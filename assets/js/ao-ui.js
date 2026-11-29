@@ -161,7 +161,7 @@
   }
 
   // ======================================================================== Super Admin панелі
-  const A = { classes: [], pages: [], cur: null, tab: "content" };
+  const A = { classes: [], pages: [], cur: null, tab: "content", open: new Set() };   // open: ашық тұрған курс/топ (қайта сызғанда сақталады)
   async function renderAdmin() {
     const p = await requireUser(); if (!p) return;
     if (p.role !== "admin" && p.role !== "teacher") { page.innerHTML = header(p, "Рұқсат жоқ") + '<div class="ao-card"><p>Бұл бет мұғалім мен Super Admin үшін. Мұғалім аккаунтын Super Admin береді. <a href="student.html">Кабинетіңізге өтіңіз</a>.</p></div>'; bindLogout(); return; }
@@ -267,12 +267,14 @@
     const g = {}; (grants || []).forEach((x) => (g[x.scope + ":" + x.target] = x));
     const byCourse = {};
     A.pages.forEach((p) => { if (p.course !== "teach") (byCourse[p.course] = byCourse[p.course] || []).push(p); });   // мұғалім жоспарлары оқушыға ашылмайды
+    const G = window.AOGroups;
+    const groupsOf = (cid) => (G ? G.group(cid, byCourse[cid], window.AO17_MODULES) : [{ key: "all", title: "Барлық бет", pages: byCourse[cid] }]);
     if (!A.pages.length) { el.innerHTML = '<p class="ao-empty">Мазмұн каталогы бос. Алдымен tools/gate.py --upload іске қосылуы керек (docs/PLATFORM.md).</p>'; return; }
     el.innerHTML = `<p class="ao-hint">Курсты ашсаңыз, оның барлық лекциясы мен тапсырмасы ашылады. Жеке бетті бөлек жабуға не ашуға болады (курстан басым). Мерзімді берсеңіз, сол уақыт аралығында ғана ашық.</p>` +
       Object.keys(byCourse).map((cid) => {
         const cg = g["course:" + cid];
         const st = cg ? (cg.open ? "open" : "closed") : "closed";
-        return `<details class="ao-course" data-course="${esc(cid)}">
+        return `<details class="ao-course" data-course="${esc(cid)}"${A.open.has("c|" + cid) ? " open" : ""}>
           <summary><b>${esc(cname(cid))}</b> <span class="ao-badge ${st}">${st === "open" ? "ашық" : "жабық"}</span> <small>${byCourse[cid].length} бет</small></summary>
           <div class="ao-grant" data-scope="course" data-target="${esc(cid)}">
             <label>Курс<select name="state"><option value="closed"${st === "closed" ? " selected" : ""}>Жабық</option><option value="open"${st === "open" ? " selected" : ""}>Ашық</option></select></label>
@@ -280,12 +282,20 @@
             <label>Жабылады<input type="datetime-local" name="to" value="${toLocal(cg && cg.closes_at)}"></label>
             <button class="btn" type="button" data-save>Сақтау</button>
           </div>
-          <ul class="ao-pages">${byCourse[cid].map((p) => {
-            const pg = g["page:" + p.path];
-            const v = pg ? (pg.open ? "open" : "closed") : "inherit";
-            return `<li class="ao-grant" data-scope="page" data-target="${esc(p.path)}"><span title="${esc(p.path)}">${esc(p.title || p.path)}</span>
-              <select name="state" aria-label="${esc(p.title || p.path)}"><option value="inherit"${v === "inherit" ? " selected" : ""}>Курс бойынша</option><option value="open"${v === "open" ? " selected" : ""}>Ашық</option><option value="closed"${v === "closed" ? " selected" : ""}>Жабық</option></select></li>`;
-          }).join("")}</ul>
+          <div class="ao-groups">${groupsOf(cid).map((gr, gi) => {
+            const o = G ? G.overrides(gr.pages, g) : { open: 0, closed: 0 };
+            const st = o.open || o.closed ? `ерекше: ${[o.open ? o.open + " ашық" : "", o.closed ? o.closed + " жабық" : ""].filter(Boolean).join(", ")}` : "курс бойынша";
+            return `<details class="ao-group" data-group="${esc(gr.key)}"${A.open.has("g|" + cid + "|" + gr.key) ? " open" : ""}>
+              <summary><b>${esc(gr.title)}</b><small>${gr.pages.length} бет · ${st}</small></summary>
+              <div class="ao-group-acts"><label>Бүкіл топ<select data-gstate aria-label="${esc(gr.title)}: бүкіл топ"><option value="inherit">Курс бойынша</option><option value="open">Ашық</option><option value="closed">Жабық</option></select></label>
+                <button class="btn ghost" type="button" data-gsave="${cid}|${gi}">Топқа қолдану</button></div>
+              <ul class="ao-pages">${gr.pages.map((p) => {
+                const pg = g["page:" + p.path];
+                const v = pg ? (pg.open ? "open" : "closed") : "inherit";
+                return `<li class="ao-grant" data-scope="page" data-target="${esc(p.path)}"><span title="${esc(p.path)}">${esc(p.title || p.path)}</span>
+                  <select name="state" aria-label="${esc(p.title || p.path)}"><option value="inherit"${v === "inherit" ? " selected" : ""}>Курс бойынша</option><option value="open"${v === "open" ? " selected" : ""}>Ашық</option><option value="closed"${v === "closed" ? " selected" : ""}>Жабық</option></select></li>`;
+              }).join("")}</ul></details>`;
+          }).join("")}</div>
         </details>`;
       }).join("");
     async function save(row) {
@@ -300,10 +310,28 @@
           const { error } = await c.from("ao_grants").upsert(rec, { onConflict: "class_id,scope,target" });
           if (error) throw error;
         }
-        msg(out, "Сақталды ✓ " + (scope === "course" ? cname(target) : target));
-        loadClasses();
+        await loadClasses();
+        msg($("[data-cmsg]", page), "Сақталды ✓ " + (scope === "course" ? cname(target) : target));
       } catch (err) { msg(out, AO.human(err), true); }
     }
+    // Бүкіл топ (апта не бөлім) бір сұраныспен: «Курс бойынша» - беттердің ерекше жазбасы өшіріледі, әйтпесе бәріне бірдей жазба
+    async function saveGroup(b) {
+      const [cid, gi] = b.dataset.gsave.split("|"), gr = groupsOf(cid)[+gi];
+      const state = b.closest(".ao-group-acts").querySelector("[data-gstate]").value, paths = gr.pages.map((p) => p.path);
+      try {
+        const r = state === "inherit"
+          ? await c.from("ao_grants").delete().eq("class_id", k.id).eq("scope", "page").in("target", paths)
+          : await c.from("ao_grants").upsert(paths.map((t) => ({ class_id: k.id, scope: "page", target: t, open: state === "open", updated_at: new Date().toISOString() })), { onConflict: "class_id,scope,target" });
+        if (r.error) throw r.error;
+        await loadClasses();
+        msg($("[data-cmsg]", page), `Сақталды ✓ ${gr.title}: ${paths.length} бет`);
+      } catch (err) { msg(out, AO.human(err), true); }
+    }
+    el.querySelectorAll("[data-gsave]").forEach((b) => b.addEventListener("click", () => saveGroup(b)));
+    el.querySelectorAll("details.ao-course, details.ao-group").forEach((d) => d.addEventListener("toggle", () => {
+      const key = d.classList.contains("ao-course") ? "c|" + d.dataset.course : "g|" + d.closest(".ao-course").dataset.course + "|" + d.dataset.group;
+      if (d.open) A.open.add(key); else A.open.delete(key);
+    }));
     el.querySelectorAll('.ao-grant[data-scope="page"] select').forEach((s) => s.addEventListener("change", () => save(s.closest(".ao-grant"))));
     el.querySelectorAll("[data-save]").forEach((b) => b.addEventListener("click", () => save(b.closest(".ao-grant"))));
   }

@@ -1155,6 +1155,13 @@ def build(write=True):
         # build.py басты (head/nav/footer) бөлікті өңдеп қойған болса, мазмұн өзгермесе файлды қозғамаймыз
         if old is None or _core(old) != _core(text):
             fp.write_text(text, encoding="utf-8")
+    # Мұғалім панелі (assets/js/ao-groups.js): «Ашылатын мазмұн» бетінде сабақтар апта атауымен топталады
+    names = {mid: kk for mid, _en, kk, _ls in C.MODULES}
+    names.update({mid: kk for mid, _en, kk, _lv, _ls in C.SENIOR_MODULES})
+    (ROOT / "assets" / "js" / "ao17-modules.js").write_text(
+        "/* © 2026 AO17 командасы. All Rights Reserved. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */\n"
+        "// Жасаған: tools/academy_build.py (tools/academy/curriculum.py) - қолмен өңдемеңіз. AO17 CS апталары мен Senior модульдерінің атаулары.\n"
+        "window.AO17_MODULES = " + json.dumps(names, ensure_ascii=False, sort_keys=True) + ";\n", encoding="utf-8")
     (ROOT / "docs" / "academy").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "academy" / "status.json").write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "docs" / "academy" / "curriculum.md").write_text(curriculum_md(st), encoding="utf-8")
