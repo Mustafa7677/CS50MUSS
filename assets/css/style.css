@@ -6166,7 +6166,18 @@ html.lite { --ink-blot: none; }
 .ao-pages { list-style: none; margin: 0; padding: 6px 14px 12px; }
 .ao-pages li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
 .ao-pages li:last-child { border-bottom: 0; }
-.ao-pages li > span { overflow: hidden; text-overflow: ellipsis; }
+.ao-pages li > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ao-pages li select { flex: none; }
+/* «Ашылатын мазмұн»: курс - бір бірлік, беттер апта/бөлім топтарында (assets/js/ao-groups.js) */
+.ao-groups { display: grid; gap: 6px; padding: 10px 14px 12px; }
+.ao-group { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.ao-group > summary { cursor: pointer; padding: 8px 12px; }   /* көрсеткі (▼) тақырыппен бір жолда */
+.ao-group > summary small { display: block; color: var(--muted); margin-left: 1.2em; }
+.ao-group[open] > summary { border-bottom: 1px solid var(--border); }
+.ao-group-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 8px 12px; background: var(--surface-2); }
+.ao-group-acts label { display: grid; gap: 4px; font-weight: 600; }
+.ao-group .ao-pages { padding: 4px 12px 10px; }
+@media (max-width: 560px) { .ao-pages li { flex-wrap: wrap; } .ao-pages li > span { flex: 1 1 100%; } }
 .ao-table-wrap { overflow-x: auto; }
 .ao-table { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .ao-table th, .ao-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
