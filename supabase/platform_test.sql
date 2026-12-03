@@ -388,4 +388,108 @@ do $$ begin
 end $$;
 reset role;
 
+-- ---------- жеке доступ: тек Super Admin ашады/жабады; курс бойынша; мерзімі мен жабылуы; екі негіз; аудит ----------
+-- оқушы да, мұғалім де доступ аша алмайды; оқушы кестеге тікелей жаза алмайды
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_admin_grant_access('hacker@example.com', 'sql', 'manual', 30, 'өзіме'); raise exception 'FAIL: оқушы өзіне доступ ашты';
+  exception when sqlstate '42501' then null; end;
+  begin insert into public.ao_access_grants (user_id, course, source) values (auth.uid(), 'sql', 'manual'); raise exception 'FAIL: оқушы кестеге жазды';
+  exception when insufficient_privilege then null; end;
+  begin perform count(*) from public.ao_audit where true; exception when insufficient_privilege then null; end;
+  if public.ao_can_view('sql/lectures/week-0.html') then raise exception 'FAIL: доступсыз sql көрінді'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_admin_grant_access('hacker@example.com', 'sql', 'manual', 30, ''); raise exception 'FAIL: мұғалім доступ ашты';
+  exception when sqlstate '42501' then null; end;
+end $$;
+reset role;
+
+-- Super Admin: сатып алу (30 күн) және сынақ (7 күн); жарамсыз мәндер қабылданбайды
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+create temp table t_ag as select * from public.ao_admin_grant_access('Hacker@Example.com ', 'sql', 'purchase', 30, 'Kaspi аударым №1');
+do $$ begin
+  perform public.ao_admin_grant_access('hacker@example.com', 'sql', 'trial', 7, 'сынақ');
+  begin perform public.ao_admin_grant_access('hacker@example.com', 'sql', 'gift', 30, ''); raise exception 'FAIL: жарамсыз негіз';
+  exception when sqlstate '22023' then null; end;
+  begin perform public.ao_admin_grant_access('hacker@example.com', 'nosuch', 'manual', 30, ''); raise exception 'FAIL: жоқ курс';
+  exception when sqlstate '22023' then null; end;
+  begin perform public.ao_admin_grant_access('hacker@example.com', 'sql', 'manual', 0, ''); raise exception 'FAIL: 0 күн';
+  exception when sqlstate '22023' then null; end;
+  begin perform public.ao_admin_grant_access('nobody@example.com', 'sql', 'manual', 30, ''); raise exception 'FAIL: жоқ пайдаланушы';
+  exception when sqlstate 'P0002' then null; end;
+  if (select count(*) from public.ao_admin_access_list('hacker')) <> 2 then raise exception 'FAIL: доступ тізімі'; end if;
+  if (select granted_by from public.ao_admin_access_list('hacker') limit 1) <> 'mustafa_admin@admin.ao17.local' then raise exception 'FAIL: кім ашқаны жоқ'; end if;
+end $$;
+reset role;
+grant select on t_ag to authenticated;
+
+-- оқушы: тек sql курсы ашылды, python - жоқ; өз доступын көреді
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  if not public.ao_can_view('sql/lectures/week-0.html') then raise exception 'FAIL: жеке доступ sql-ді ашпады'; end if;
+  if public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: жеке доступ бөтен курсты ашты'; end if;
+  if not public.ao_can_view('assets/data/sql-db.js') then raise exception 'FAIL: ашық беттің дерек файлы жабық'; end if;
+  if (select count(*) from public.ao_my_access_grants()) <> 2 then raise exception 'FAIL: оқушы өз доступын көрмеді'; end if;
+  if (select count(*) from public.ao_access_grants) <> 2 then raise exception 'FAIL: оқушы өз доступын RLS арқылы көрмеді'; end if;
+  if exists (select 1 from public.ao_my_access() where course = 'python') then raise exception 'FAIL: python ашық тізімде'; end if;
+end $$;
+reset role;
+-- басқа оқушы бөтен доступты көрмейді
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin
+  if (select count(*) from public.ao_access_grants) <> 0 then raise exception 'FAIL: бөтен оқушының доступы көрінді'; end if;
+end $$;
+reset role;
+
+-- сатып алу жабылды - сынақ әлі ашық; сынақ мерзімі бітсе - жабық
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ begin
+  perform public.ao_admin_revoke_access((select id from t_ag), 'төлем қайтарылды');
+  begin perform public.ao_admin_revoke_access((select id from t_ag), ''); raise exception 'FAIL: екі рет жабылды';
+  exception when sqlstate 'P0002' then null; end;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  if not public.ao_can_view('sql/lectures/week-0.html') then raise exception 'FAIL: бір негіз жабылғанда екіншісі де жабылды'; end if;
+end $$;
+reset role;
+update public.ao_access_grants set starts_at = now() - interval '10 days', expires_at = now() - interval '1 day' where source = 'trial';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  if public.ao_can_view('sql/lectures/week-0.html') then raise exception 'FAIL: мерзімі біткен доступ ашық'; end if;
+  if exists (select 1 from public.ao_my_access_grants() where valid) then raise exception 'FAIL: жарамсыз доступ жарамды болып көрінді'; end if;
+end $$;
+reset role;
+
+-- аудит: доступ ашу, жабу және рөл өзгерту жазылды; оны тек Super Admin оқиды
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ begin
+  if (select count(*) from public.ao_audit where action = 'access.grant') <> 2 then raise exception 'FAIL: ашу журналға жазылмады'; end if;
+  if (select count(*) from public.ao_audit where action = 'access.revoke' and target = 'hacker@example.com') <> 1 then raise exception 'FAIL: жабу журналға жазылмады'; end if;
+  if not exists (select 1 from public.ao_audit where action = 'role.set') then raise exception 'FAIL: рөл өзгерту журналға жазылмады'; end if;
+  if (select actor from public.ao_audit where action = 'access.revoke') is distinct from auth.uid() then raise exception 'FAIL: журналда кім жоқ'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  if (select count(*) from public.ao_audit) <> 0 then raise exception 'FAIL: оқушы аудит журналын көрді'; end if;
+  begin insert into public.ao_audit (action) values ('hack'); raise exception 'FAIL: оқушы журналға жазды';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 select 'platform_test: БАРЛЫҒЫ ӨТТІ' as result;

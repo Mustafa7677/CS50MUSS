@@ -14,6 +14,10 @@
   const qs = new URLSearchParams(location.search);
   const COURSES = { x: "CS50x · Информатикаға кіріспе", python: "CS50P · Python", sql: "CS50 SQL", ai: "CS50 AI", web: "CS50 Web", cpp: "C++", java: "Java", en: "English A0-C1", math: "Математика", tools: "Жаттығу, ойын, емтихан", projects: "Жобалар", academy: "AO17 CS Universe", teach: "Мұғалімге: сабақ жоспарлары" };
   const cname = (c) => COURSES[c] || c;
+  // Жеке доступ (supabase/platform.sql: ao_access_grants): негізі және қазіргі күйі
+  const SOURCES = { purchase: "Сатып алу", trial: "Сынақ мерзімі", scholarship: "Грант", subscription: "Жазылым", bundle: "Пакет", manual: "Қолмен" };
+  const accessState = (a, now) => (a.status === "revoked" ? ["revoked", "Жабылды"] : a.status === "suspended" ? ["revoked", "Тоқтатылды"]
+    : Date.parse(a.starts_at) > now ? ["pending", "Әлі басталмады"] : a.expires_at && Date.parse(a.expires_at) <= now ? ["overdue", "Мерзімі бітті"] : ["done", "Ашық"]);
   const fmt = (t) => (t ? new Date(t).toLocaleString("kk-KZ", { dateStyle: "medium", timeStyle: "short" }) : "-");
   const ago = (t) => {
     if (!t) return "әлі жоқ";
@@ -180,7 +184,21 @@
           </div>` : ""}
         </aside>
         <section class="ao-card ao-detail" data-detail><p class="ao-empty">Сол жақтан класс таңдаңыз не жаңасын ашыңыз.</p></section>
-      </div><p class="ao-msg" role="status" aria-live="polite" data-gmsg></p>`;
+      </div><p class="ao-msg" role="status" aria-live="polite" data-gmsg></p>
+      ${p.role === "admin" ? `<section class="ao-card ao-access" aria-labelledby="ao-acc-h">
+        <h2 id="ao-acc-h">Жеке доступ</h2>
+        <p class="ao-hint">Курсты класс арқылы емес, бір оқушыға ашу: сатып алу, сынақ мерзімі, грант. Оқушы алдымен өзі тіркеледі. Әр ашу мен жабу аудит журналына жазылады.</p>
+        <form class="ao-access-form" data-form="access">
+          <label>Оқушының email-і<input name="email" type="email" required autocomplete="off"></label>
+          <label>Курс<select name="course" required></select></label>
+          <label>Негізі<select name="source">${Object.entries(SOURCES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></label>
+          <label>Мерзімі<select name="days"><option value="7">7 күн</option><option value="30" selected>30 күн</option><option value="90">90 күн</option><option value="180">180 күн</option><option value="365">1 жыл</option><option value="">Мерзімсіз</option></select></label>
+          <label class="ao-wide">Себебі (мысалы, төлемнің нөмірі)<input name="reason" maxlength="300"></label>
+          <button class="btn" type="submit">Доступ ашу</button>
+        </form>
+        <form class="ao-inline" data-form="access-find"><input name="q" type="search" placeholder="email бойынша іздеу" aria-label="Доступты email бойынша іздеу"><button class="btn ghost" type="submit">Іздеу</button></form>
+        <div data-access-list><p class="ao-empty">Жүктелуде…</p></div>
+      </section>` : ""}`;
     bindLogout();
     if (p.role === "admin") bindTeachers();
     $('[data-form="new"]', page).addEventListener("submit", async (e) => {
@@ -192,6 +210,46 @@
     const { data: pages } = await c.from("ao_pages").select("path,course,kind,title,sort").order("course").order("sort").order("path");
     A.pages = pages || [];
     await loadClasses();
+    if (p.role === "admin") bindAccess();
+  }
+
+  // ---------- Super Admin: жеке доступ (ao_admin_grant_access, ao_admin_revoke_access, ao_admin_access_list) ----------
+  function bindAccess() {
+    const f = $('[data-form="access"]', page), find = $('[data-form="access-find"]', page), box = $("[data-access-list]", page), gm = $("[data-gmsg]", page);
+    if (!f) return;
+    const courses = [...new Set(A.pages.map((x) => x.course))].filter((cid) => cid !== "teach").sort((a, b) => cname(a).localeCompare(cname(b)));
+    f.course.innerHTML = courses.map((cid) => `<option value="${esc(cid)}">${esc(cname(cid))}</option>`).join("");
+    const load = async () => {
+      let rows;
+      try { rows = (await AO.rpc("ao_admin_access_list", { p_email: find.q.value.trim() })) || []; } catch (err) { box.innerHTML = `<p class="ao-empty">${esc(migr(err) ? MIGR : AO.human(err))}</p>`; return; }
+      const now = Date.now();
+      box.innerHTML = rows.length ? `<div class="ao-table-wrap"><table class="ao-table ao-access-table"><thead><tr><th scope="col">Оқушы</th><th scope="col">Курс</th><th scope="col">Негізі</th><th scope="col">Мерзімі</th><th scope="col">Күйі</th><th scope="col"><span class="sr-only">Әрекет</span></th></tr></thead><tbody>
+        ${rows.map((a) => { const [st, lb] = accessState(a, now); return `<tr data-gid="${a.id}"><td>${esc(a.display_name || a.email)}<small>${esc(a.email)}</small></td><td>${esc(cname(a.course))}</td>
+          <td>${esc(SOURCES[a.source] || a.source)}${a.reason ? `<small>${esc(a.reason)}</small>` : ""}</td><td>${a.expires_at ? esc(fmt(a.expires_at)) : "мерзімсіз"}<small>ашқан: ${esc(a.granted_by || "-")}</small></td>
+          <td><span class="ao-badge ${st}">${esc(lb)}</span></td><td>${a.status !== "revoked" ? `<button class="btn ghost danger" type="button" data-revoke="${a.id}">Жабу</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`
+        : '<p class="ao-empty">Әзірге жеке доступ жоқ.</p>';
+      box.querySelectorAll("[data-revoke]").forEach((b) => b.addEventListener("click", async () => {
+        const why = prompt("Доступты жабу себебі (міндетті емес):", "");
+        if (why === null) return;
+        try { await AO.rpc("ao_admin_revoke_access", { p_id: +b.dataset.revoke, p_reason: why }); } catch (err) { return msg(gm, AO.human(err), true); }
+        msg(gm, "Доступ жабылды ✓");
+        load();
+      }));
+    };
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = f.email.value.trim();
+      try {
+        await AO.rpc("ao_admin_grant_access", { p_email: email, p_course: f.course.value, p_source: f.source.value, p_days: f.days.value ? +f.days.value : null, p_reason: f.reason.value.trim() });
+      } catch (err) {
+        return msg(gm, /пайдаланушы жоқ/.test(String(err && err.message)) ? "Бұл email-мен тіркелген адам жоқ: алдымен оқушы өзі тіркелуі керек" : migr(err) ? MIGR : AO.human(err), true);
+      }
+      msg(gm, `${email}: «${cname(f.course.value)}» ашылды ✓`);
+      f.email.value = ""; f.reason.value = "";
+      load();
+    });
+    find.addEventListener("submit", (e) => { e.preventDefault(); load(); });
+    load();
   }
   // ---------- мұғалімдер (тек Super Admin): тағайындау және мұғалімдікті алу ----------
   async function loadTeachers() {
@@ -540,6 +598,7 @@
         <form class="ao-inline" data-form="join"><input name="code" placeholder="8 таңбалы код" maxlength="32" autocomplete="off" required aria-label="Қосылу коды"><button class="btn gold" type="submit">Қосылу</button></form>
         <p class="ao-msg" role="status" aria-live="polite" data-jmsg></p></div>
       <div class="ao-card"><h2>Менің тапсырмаларым</h2><div data-assign><p class="ao-empty">Жүктелуде…</p></div></div>
+      <div class="ao-card" data-mygrants-card hidden><h2>Менің доступым</h2><ul class="ao-list ao-mygrants" data-mygrants></ul></div>
       <div class="ao-card"><h2>Менің кластарым</h2><ul class="ao-list" data-my></ul></div>
       <div class="ao-card"><h2>Маған ашық мазмұн</h2><div data-access><p class="ao-empty">Жүктелуде…</p></div></div>`;
     bindLogout();
@@ -559,8 +618,10 @@
     async function load() {
       // тапсырмалар бөлек: дерекқор әлі жаңартылмаса да кластар мен мазмұн көрінеді
       const asgP = AO.rpc("ao_my_assignments").catch(() => null);
+      const grP = AO.rpc("ao_my_access_grants").catch(() => null);
       const [cls, acc] = await Promise.all([AO.rpc("ao_my_classes"), AO.rpc("ao_my_access")]).catch((e) => { msg(jm, AO.human(e), true); return [[], []]; });
       myAssignments(await asgP);
+      myGrants(await grP);
       $("[data-my]", page).innerHTML = (cls || []).length ? cls.map((k) => `<li><b>${esc(k.title)}</b><span>қосылған: ${esc(fmt(k.joined_at))}</span></li>`).join("") : '<li class="ao-empty">Әзірге ешбір класта емессіз. Мұғалім берген кодты жоғарыға енгізіңіз.</li>';
       const by = {};
       (acc || []).forEach((x) => (by[x.course] = by[x.course] || []).push(x));
@@ -568,6 +629,16 @@
         <ul class="ao-pages">${by[cid].map((x) => `<li><a href="${esc(ROOT + x.path)}">${esc(x.title || x.path)}</a></li>`).join("")}</ul></details>`).join("")
         : '<p class="ao-empty">Мұғалім әзірге ештеңе ашпаған.</p>';
     }
+  }
+
+  // Оқушының жеке доступы (сатып алу, сынақ, грант): курс, негізі, мерзімі, күйі
+  function myGrants(rows) {
+    const card = $("[data-mygrants-card]", page);
+    if (!card || !rows || !rows.length) return;
+    const now = Date.now();
+    $("[data-mygrants]", page).innerHTML = rows.map((a) => { const [st, lb] = accessState(a, now); return `<li><b>${esc(cname(a.course))}</b>
+      <span>${esc(SOURCES[a.source] || a.source)} · ${a.expires_at ? "мерзімі " + esc(fmt(a.expires_at)) : "мерзімсіз"} <span class="ao-badge ${st}">${esc(lb)}</span></span></li>`; }).join("");
+    card.hidden = false;
   }
 
   // Оқушының тапсырмалары: күйі осы құрылғыдағы прогрестен (бұлттан тартылған) - assets/js/ao17-assign.js

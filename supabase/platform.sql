@@ -20,6 +20,9 @@
 --   * ao_asset_refs   - жабық дерек файлдары (assets/data/*.js) қай беттерге керек ('*' - кез келген ашық бетке).
 --   * ao_can_view()   - бір ғана шешуші функция: Edge Function (ao-content) мазмұнды тек осы true болғанда береді.
 --   * ao_progress     - оқушының прогресі мен тест нәтижелері (өзі жазады, admin оқиды).
+--   * ao_access_grants - жеке доступ: курс бір оқушыға ашылады (сатып алу, сынақ, грант, жазылым, пакет, қолмен),
+--                       мерзімімен; кім, қашан, не үшін ашқаны жазылады. Тек Super Admin береді және жабады.
+--   * ao_audit        - аудит журналы: доступ ашу/жабу, рөл өзгерту (кім, қашан, не).
 --   * ao_assignments  - класқа берілген тапсырма (AO17 CS сабағы не сынағы, мерзімі): мұғалім береді, мүше көреді;
 --                       орындалғаны оқушы прогресінен есептеледі (assets/js/ao17-assign.js).
 
@@ -111,6 +114,35 @@ create table if not exists public.ao_assignments (
 );
 create index if not exists ao_assignments_class_idx on public.ao_assignments(class_id);
 
+-- ---------- жеке доступ (2026-12): класс арқылы емес, бір оқушыға - мерзімімен және негізімен
+create table if not exists public.ao_access_grants (
+  id          bigserial primary key,
+  user_id     uuid not null references public.ao_profiles(id) on delete cascade,
+  course      text not null check (course ~ '^[a-z0-9-]{1,32}$'),
+  source      text not null check (source in ('purchase', 'trial', 'scholarship', 'subscription', 'bundle', 'manual')),
+  status      text not null default 'active' check (status in ('active', 'suspended', 'revoked')),
+  starts_at   timestamptz not null default now(),
+  expires_at  timestamptz,
+  granted_by  uuid references public.ao_profiles(id) on delete set null,
+  reason      text not null default '' check (length(reason) <= 300),
+  created_at  timestamptz not null default now(),
+  revoked_at  timestamptz,
+  check (expires_at is null or expires_at > starts_at)
+);
+create index if not exists ao_access_grants_user_idx on public.ao_access_grants(user_id);
+create index if not exists ao_access_grants_course_idx on public.ao_access_grants(course);
+
+-- ---------- аудит журналы: тек SECURITY DEFINER функциялар жазады, тек Super Admin оқиды
+create table if not exists public.ao_audit (
+  id      bigserial primary key,
+  at      timestamptz not null default now(),
+  actor   uuid,
+  action  text not null check (length(action) between 1 and 60),
+  target  text not null default '' check (length(target) <= 200),
+  detail  jsonb not null default '{}'::jsonb
+);
+create index if not exists ao_audit_at_idx on public.ao_audit(at desc);
+
 -- ======================================================================== жаңа пайдаланушы → профиль
 create or replace function public.ao_on_auth_user()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -155,6 +187,23 @@ returns boolean language sql stable security definer set search_path = public as
                  where m.class_id = p_class and m.user_id = auth.uid() and not c.archived);
 $$;
 
+-- Жеке доступ қазір жарамды ма: белсенді, басталған, мерзімі бітпеген
+create or replace function public.ao_access_valid(a public.ao_access_grants)
+returns boolean language sql stable as $$
+  select a.status = 'active' and now() >= a.starts_at and (a.expires_at is null or now() < a.expires_at);
+$$;
+
+-- Ағымдағы пайдаланушының осы курсқа жарамды жеке доступы бар ма
+create or replace function public.ao_has_access(p_course text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.ao_access_grants a where a.user_id = auth.uid() and a.course = p_course and public.ao_access_valid(a));
+$$;
+
+create or replace function public.ao_log(p_action text, p_target text, p_detail jsonb)
+returns void language sql security definer set search_path = public as $$
+  insert into public.ao_audit (actor, action, target, detail) values (auth.uid(), p_action, left(coalesce(p_target, ''), 200), coalesce(p_detail, '{}'::jsonb));
+$$;
+
 -- 8 таңбалы код: адам шатастыратын 0/O, 1/I/L жоқ
 create or replace function public.ao_rand_code(n int)
 returns text language plpgsql volatile set search_path = public, extensions as $$
@@ -192,7 +241,7 @@ begin
   if public.ao_is_admin() or public.ao_is_teacher() then return true; end if;
   select * into pg from public.ao_pages where path = p_path;
   if found then
-    return exists (
+    return public.ao_has_access(pg.course) or exists (
       select 1 from public.ao_members m join public.ao_classes c on c.id = m.class_id
       where m.user_id = uid and not c.archived and public.ao_class_allows(c.id, pg.path, pg.course));
   end if;
@@ -200,10 +249,11 @@ begin
   return exists (
     select 1 from public.ao_asset_refs r
     where r.asset = p_path and (
-      (r.page = '*' and exists (
+      (r.page = '*' and (exists (
          select 1 from public.ao_members m join public.ao_classes c on c.id = m.class_id
          join public.ao_grants g on g.class_id = c.id
-         where m.user_id = uid and not c.archived and public.ao_grant_active(g)))
+         where m.user_id = uid and not c.archived and public.ao_grant_active(g))
+         or exists (select 1 from public.ao_access_grants a where a.user_id = uid and public.ao_access_valid(a))))
       or (r.page like 'course:%' and exists (
          select 1 from public.ao_pages p where p.course = substr(r.page, 8) and public.ao_can_view(p.path)))
       or (r.page <> '*' and r.page not like 'course:%' and public.ao_can_view(r.page))));
@@ -218,9 +268,11 @@ alter table public.ao_grants     enable row level security;
 alter table public.ao_asset_refs enable row level security;
 alter table public.ao_progress   enable row level security;
 alter table public.ao_assignments enable row level security;
+alter table public.ao_access_grants enable row level security;
+alter table public.ao_audit enable row level security;
 
 revoke all on public.ao_profiles, public.ao_classes, public.ao_members, public.ao_pages,
-              public.ao_grants, public.ao_asset_refs, public.ao_progress, public.ao_assignments from anon, authenticated;
+              public.ao_grants, public.ao_asset_refs, public.ao_progress, public.ao_assignments, public.ao_access_grants, public.ao_audit from anon, authenticated;
 
 grant select on public.ao_pages to anon, authenticated;                      -- каталог жария (атаулар)
 grant select on public.ao_profiles to authenticated;
@@ -231,6 +283,7 @@ grant select, insert, update on public.ao_progress to authenticated;
 grant usage, select on sequence public.ao_grants_id_seq to authenticated;
 grant select, insert, update, delete on public.ao_assignments to authenticated;   -- RLS: басқарушы жазады, мүше оқиды
 grant usage, select on sequence public.ao_assignments_id_seq to authenticated;
+grant select on public.ao_access_grants, public.ao_audit to authenticated;   -- жазу тек функциялар арқылы (ao_admin_grant_access т.б.)
 
 drop policy if exists ao_pages_read on public.ao_pages;
 create policy ao_pages_read on public.ao_pages for select using (true);
@@ -266,6 +319,11 @@ drop policy if exists ao_assignments_manage on public.ao_assignments;
 create policy ao_assignments_manage on public.ao_assignments for all using (public.ao_can_manage(class_id)) with check (public.ao_can_manage(class_id));
 drop policy if exists ao_assignments_member on public.ao_assignments;
 create policy ao_assignments_member on public.ao_assignments for select using (public.ao_is_member(class_id));
+
+drop policy if exists ao_access_grants_read on public.ao_access_grants;
+create policy ao_access_grants_read on public.ao_access_grants for select using (user_id = auth.uid() or public.ao_is_admin());
+drop policy if exists ao_audit_read on public.ao_audit;
+create policy ao_audit_read on public.ao_audit for select using (public.ao_is_admin());
 
 -- ======================================================================== оқушы функциялары
 -- Класқа қосылу: 8 таңбалы код не шақыру токені.
@@ -311,6 +369,14 @@ language sql stable security definer set search_path = public as $$
   join public.ao_members m on m.class_id = a.class_id and m.user_id = auth.uid()
   where not c.archived
   order by a.due_at nulls last, a.created_at;
+$$;
+
+-- Оқушының жеке доступы (кабинетте): курс, негізі, мерзімі, жарамдылығы
+create or replace function public.ao_my_access_grants()
+returns table (course text, source text, status text, starts_at timestamptz, expires_at timestamptz, valid boolean)
+language sql stable security definer set search_path = public as $$
+  select a.course, a.source, a.status, a.starts_at, a.expires_at, public.ao_access_valid(a)
+  from public.ao_access_grants a where a.user_id = auth.uid() order by a.created_at desc;
 $$;
 
 create or replace function public.ao_password_changed()
@@ -403,6 +469,7 @@ begin
   if p_role is null or p_role not in ('teacher', 'student') then raise exception 'рөл қате' using errcode = '22023'; end if;
   update public.ao_profiles set role = p_role where lower(email) = lower(btrim(p_email)) and role <> 'admin' returning * into r;
   if not found then raise exception 'пайдаланушы жоқ' using errcode = 'P0002'; end if;
+  perform public.ao_log('role.set', r.email, jsonb_build_object('role', r.role));
   return jsonb_build_object('id', r.id, 'email', r.email, 'display_name', r.display_name, 'role', r.role);
 end $$;
 
@@ -414,6 +481,53 @@ begin
   return query
     select p.id, p.email, p.display_name, (select count(*) from public.ao_classes c where c.owner = p.id)
     from public.ao_profiles p where p.role = 'teacher' order by p.display_name, p.email;
+end $$;
+
+-- Жеке доступ ашу (тек Super Admin): email бойынша оқушыға курс; p_days - күн саны, null - мерзімсіз
+create or replace function public.ao_admin_grant_access(p_email text, p_course text, p_source text, p_days integer, p_reason text)
+returns public.ao_access_grants language plpgsql security definer set search_path = public as $$
+declare u public.ao_profiles; r public.ao_access_grants;
+begin
+  perform public.ao_require_admin();
+  if p_source is null or p_source not in ('purchase', 'trial', 'scholarship', 'subscription', 'bundle', 'manual') then
+    raise exception 'доступ негізі қате' using errcode = '22023'; end if;
+  if p_days is not null and (p_days < 1 or p_days > 3650) then raise exception 'мерзім қате' using errcode = '22023'; end if;
+  if not exists (select 1 from public.ao_pages where course = p_course) then raise exception 'курс жоқ' using errcode = '22023'; end if;
+  select * into u from public.ao_profiles where lower(email) = lower(btrim(p_email));
+  if not found then raise exception 'пайдаланушы жоқ' using errcode = 'P0002'; end if;
+  insert into public.ao_access_grants (user_id, course, source, expires_at, granted_by, reason)
+  values (u.id, p_course, p_source, case when p_days is null then null else now() + make_interval(days => p_days) end, auth.uid(), left(coalesce(btrim(p_reason), ''), 300))
+  returning * into r;
+  perform public.ao_log('access.grant', u.email, jsonb_build_object('id', r.id, 'course', p_course, 'source', p_source, 'days', p_days));
+  return r;
+end $$;
+
+-- Жеке доступты жабу (тек Super Admin): жазба өшпейді - тарих қалады
+create or replace function public.ao_admin_revoke_access(p_id bigint, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare r public.ao_access_grants;
+begin
+  perform public.ao_require_admin();
+  update public.ao_access_grants set status = 'revoked', revoked_at = now(),
+         reason = left(btrim(reason || case when coalesce(btrim(p_reason), '') = '' then '' else ' · жабылды: ' || btrim(p_reason) end), 300)
+   where id = p_id and status <> 'revoked' returning * into r;
+  if not found then raise exception 'доступ жоқ не бұрын жабылған' using errcode = 'P0002'; end if;
+  perform public.ao_log('access.revoke', (select email from public.ao_profiles where id = r.user_id), jsonb_build_object('id', r.id, 'course', r.course, 'reason', p_reason));
+end $$;
+
+-- Жеке доступтар тізімі (тек Super Admin), email бойынша сүзуге болады
+create or replace function public.ao_admin_access_list(p_email text)
+returns table (id bigint, email text, display_name text, course text, source text, status text, starts_at timestamptz,
+               expires_at timestamptz, valid boolean, reason text, granted_by text, created_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.ao_require_admin();
+  return query
+    select a.id, p.email, p.display_name, a.course, a.source, a.status, a.starts_at, a.expires_at, public.ao_access_valid(a), a.reason,
+           (select g.email from public.ao_profiles g where g.id = a.granted_by), a.created_at
+    from public.ao_access_grants a join public.ao_profiles p on p.id = a.user_id
+    where coalesce(btrim(p_email), '') = '' or p.email ilike '%' || btrim(p_email) || '%'
+    order by a.created_at desc limit 200;
 end $$;
 
 -- Бірінші Super Admin: тек service_role, тек admin әлі жоқ кезде.
@@ -442,8 +556,10 @@ begin
 end $$;
 
 grant execute on function public.ao_is_admin(), public.ao_is_teacher(), public.ao_can_manage(uuid), public.ao_is_member(uuid), public.ao_can_view(text), public.ao_join(text),
-  public.ao_my_classes(), public.ao_my_access(), public.ao_my_assignments(), public.ao_password_changed(),
+  public.ao_my_classes(), public.ao_my_access(), public.ao_my_assignments(), public.ao_my_access_grants(), public.ao_password_changed(),
+  public.ao_has_access(text), public.ao_admin_grant_access(text, text, text, integer, text), public.ao_admin_revoke_access(bigint, text),
+  public.ao_admin_access_list(text),
   public.ao_admin_class_create(text), public.ao_admin_regen_codes(uuid), public.ao_admin_overview(),
   public.ao_admin_members(uuid), public.ao_admin_set_role(text, text), public.ao_admin_teachers() to authenticated;
--- ao_grant_active, ao_class_allows, ao_rand_*, ao_require_*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
+-- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_rand_*, ao_require_*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
 grant execute on function public.ao_bootstrap_admin(text) to service_role;

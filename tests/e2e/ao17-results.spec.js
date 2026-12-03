@@ -88,6 +88,7 @@ const MEMBERS = () => [
 
 test("AO17Results: дерек қатаң оқылады; пилот есебі - орташа, айырма, нормаланған өсім; CSV формула ретінде орындалмайды", async ({ page }) => {
   await page.goto("about:blank");
+  await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await page.addScriptTag({ content: RESULTS_JS });
   const r = await page.evaluate((rows) => {
     const R = window.AO17Results;
@@ -159,6 +160,7 @@ test("мұғалім панелі: «Нәтижелер» - сынып кест�
   await expect(pop.locator("h1")).toHaveText("AO17 CS пилот есебі");
   await expect(pop.locator("body")).toContainText("Класс: 7А сынып · 1-бөлім емтиханы");
   await expect(pop.locator("body")).toContainText("Орташа: 50% → 75% (айырма +25). Нормаланған өсім: 0.5.");
+  await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await page.addScriptTag({ content: fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8") });
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
