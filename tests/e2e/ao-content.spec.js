@@ -105,6 +105,7 @@ test("«Ашылатын мазмұн»: курс бір бірлік, бетт�
   expect(del.query).toContain("class_id=eq.c1");
   expect(del.query).toContain("scope=eq.page");
   expect(del.query).toContain("target=in.(academy/m02/l01.html,academy/m02/l02.html)");   // postgrest-js тек «,()» бар мәнді тырнақшаға алады
+  await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await page.addScriptTag({ content: AXE });
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));

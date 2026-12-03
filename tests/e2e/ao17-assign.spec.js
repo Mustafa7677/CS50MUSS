@@ -17,6 +17,7 @@ const iso = (ms) => new Date(ms).toISOString();
 
 test("AO17Assign: сабақ меңгерілсе, сынақ 70%-дан орындалды; мерзімнен кейін - кешікті; сілтемелер; жарамсыз нысана", async ({ page }) => {
   await page.goto("about:blank");
+  await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await page.addScriptTag({ content: ASSIGN_JS });
   const now = Date.now();
   const r = await page.evaluate(([now, DAY]) => {
@@ -138,6 +139,7 @@ test("мұғалім панелі: «Тапсырмалар» - тізім ме�
   await page.locator('[data-adel="12"]').click();   // растау терезесін collectErrors қабылдайды
   await expect(page.locator("[data-cmsg]")).toHaveText("Тапсырма өшірілді ✓");
   expect(reqs.find((r) => r.method === "DELETE").query).toContain("id=eq.12");
+  await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await page.addScriptTag({ content: AXE });
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
@@ -177,6 +179,7 @@ test("оқушы кабинеті: «Менің тапсырмаларым» - �
   await expect(rows.nth(1).locator("a")).toHaveAttribute("href", /academy\/exam\.html\?part=1$/);
   await expect(rows.nth(2).locator("a")).toHaveAttribute("href", /academy\/m01\/l02\.html$/);
   await expect(page.locator("[data-my] li")).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await page.addScriptTag({ content: AXE });
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
