@@ -305,6 +305,7 @@ def own_article(code, c):
             <a class="btn ghost" href="#project">Қорытынды жоба</a>
             <a class="btn ghost" href="../exam.html?course={code}">Қорытынды емтихан</a>
             <a class="btn ghost" href="../map.html?course={code}">Курс картасы</a>
+            <a class="btn ghost" href="../academy/examlab/index.html?lang={code}">Университет емтиханына дайындық</a>
           </div>
           <div class="cx-stats">
             {"".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in c['stats'])}
