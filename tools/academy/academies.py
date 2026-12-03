@@ -1,7 +1,7 @@
 # © 2026 AO17 командасы. All Rights Reserved.
 """AO17 технология академиялары: 3D зертханалар негізінде құрылған жеті академия.
 
-Әр академияның өзегі - INSIDE TECH-тің 3D зертханасы (academy/3d/<зертхана>/, tools/academy/lab3d.py): дәріс, тест, симуляция.
+Әр академияның өзегі - AO17 3D зертханасы (academy/3d/<зертхана>/, tools/academy/lab3d.py): дәріс, тест, симуляция.
 Айналасында AO17-нің бар материалы: AO17 CS модульдері, Математика академиясының сабақтары, интерактивті модельдер, CS зертханалары,
 AO17 Senior модульдері. Бет academy/<академия>/index.html; басты беттің карточкалары (<!-- build:tech-academies -->) осы деректен.
 
@@ -166,7 +166,7 @@ for _a in ACADEMIES:
         LAB_HOME[_lab] = (f"academy/{_a['id']}/index.html", _a["kk"])
 
 # Әзірге ашылмаған академиялар (стратегиялық жоспардан): басты бетте тек атауы, сілтемесіз
-PLANNED = ["Design Academy", "Business School", "Career Academy", "Research Academy", "Global Academy"]
+PLANNED = ["Design Academy", "Business School", "Research Academy", "Global Academy"]   # Career Academy ашылды: tools/academy/career.py
 
 
 def kk_num(n):
@@ -263,7 +263,8 @@ def stats(a):
 
 # ---------- басты беттің карточкалары ----------
 def cards_html(prefix=""):
-    """<!-- build:tech-academies --> блогы: жеті академияның карточкасы (басты беттегі .ac-card үлгісімен)."""
+    """<!-- build:tech-academies --> блогы: жеті академияның карточкасы (басты беттегі .ac-card үлгісімен) және Мансап академиясы."""
+    import career   # career.py осы модульді импорттайды, сондықтан мұнда, функцияның ішінде
     cards = []
     for i, a in enumerate(ACADEMIES):
         st = stats(a)
@@ -287,6 +288,7 @@ def cards_html(prefix=""):
       <p class="ac-soon">Келесі кезекте (әзірге ашылмаған): </p><ul class="ac-soon-l">{planned}</ul>
       <p class="ac-soon-f"><a href="{prefix}programs.html#waitlist">Ашылғанда хабар алу</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
     </div>
+{career.card_html(prefix)}
     <!-- /build:tech-academies -->'''
 
 
@@ -398,9 +400,10 @@ def pages(page):
 
 
 def home_marker(text):
-    """Басты беттің академия саны: қолмен жазылған карточкалар + осы жеті академия (блок әлі енгізілмесе де дұрыс)."""
+    """Басты беттің академия саны: қолмен жазылған карточкалар + құрастырылатын блок (жеті технология академиясы және Мансап академиясы).
+    Блок әлі енгізілмесе де дұрыс: оның карточкалары cards_html()-дің өзінен саналады."""
     rest = re.sub(r"<!-- build:tech-academies -->.*?<!-- /build:tech-academies -->", "", text, flags=re.S)
-    return len(re.findall(r'<span class="ac-name">', rest)) + len(ACADEMIES)
+    return len(re.findall(r'<span class="ac-name">', rest)) + len(re.findall(r'<span class="ac-name">', cards_html()))
 
 
 def validate():

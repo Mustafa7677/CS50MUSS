@@ -32,6 +32,7 @@ import comic_eps as CXE  # noqa: E402
 import course as CRS  # noqa: E402
 import lab3d as L3  # noqa: E402
 import academies as AC  # noqa: E402 - технология академиялары (3D зертханалар негізінде)
+import career as CR  # noqa: E402 - Мансап академиясы (academy/career/)
 import inside_pages as IP  # noqa: E402
 import ao17exam as AX  # noqa: E402
 import ao17plan as AP  # noqa: E402
@@ -678,7 +679,7 @@ def comics_html(lessons):
     body = f"""  <div class="layout single">
     <article class="content" id="main">
       <header class="lecture-head" style="--lc:#b3262e"><div class="num">CS Universe</div><h1>Комикс: Нұрай, Мустафа және Бота</h1>
-        <p>Нұрай - мұқият, сұрақ қоятын оқушы. Мустафа - батыл, асығыс кодтайтын, сондықтан тұзаққа жиі түсетін оқушы. Бота - AO17-нің ботақаны, ол түсіндіреді. Нұрай мен Мустафа INSIDE TECH 3D зертханаларында да кездеседі. Level I-дің әр модулі бір эпизодпен ашылады: күнделікті өмірден алынған мысал, қате және оның себебі. Комикстегі әр код кадрының шығысы сайтты құрастыру кезінде нағыз Python не gcc арқылы тексерілген. Курстың <a href="#part2">2-бөлімінде, 3D зертханаларда, тағы {n3} комикс</a>, техника-кейіпкерлердің <a href="#stories">«Тірі заттар» әңгімелері</a> және оқу туралы <a href="#learn">«Қалай оқу керек?» эпизодтары</a> бар.</p></header>
+        <p>Нұрай - мұқият, сұрақ қоятын оқушы. Мустафа - батыл, асығыс кодтайтын, сондықтан тұзаққа жиі түсетін оқушы. Бота - AO17-нің ботақаны, ол түсіндіреді. Нұрай мен Мустафа AO17 3D зертханаларында да кездеседі. Level I-дің әр модулі бір эпизодпен ашылады: күнделікті өмірден алынған мысал, қате және оның себебі. Комикстегі әр код кадрының шығысы сайтты құрастыру кезінде нағыз Python не gcc арқылы тексерілген. Курстың <a href="#part2">2-бөлімінде, 3D зертханаларда, тағы {n3} комикс</a>, техника-кейіпкерлердің <a href="#stories">«Тірі заттар» әңгімелері</a> және оқу туралы <a href="#learn">«Қалай оқу керек?» эпизодтары</a> бар.</p></header>
       <h2>Level I: {len(cards)} эпизод</h2>
       <ul class="cxh-grid">{"".join(cards)}</ul>
       <h2>«Тұзақ» комикстері: әр сабақта</h2>
@@ -733,7 +734,7 @@ def course_map(weeks, labs):
     for j, (n, lid, short) in enumerate(labs):
         g.append(station("cm-lab", lid, xl[lid], bot, n, f"{n}-зертхана: {short}", f"#lab-{lid}", j % 2 == 1))
     g.append(f'<text class="cm-ln" x="{x0 - 14}" y="30">1-бөлім · Негіз: 12 апта</text>'
-             f'<text class="cm-ln cm-ln2" x="{x0 - 14}" y="{bot + 76}">2-бөлім · Технологияның ішінен: {len(labs)} зертхана</text>')
+             f'<text class="cm-ln cm-ln2" x="{x0 - 14}" y="{bot + 76}">2-бөлім · AO17 3D: {len(labs)} зертхана</text>')
     css = "".join(f'.crs-map:has([data-st="{r}"]:is(:hover,:focus-visible)) .cx-{r}{{opacity:1;stroke:#c98a00;stroke-dasharray:none}}' for r in rules)
     return (f'<section class="crs-map" aria-labelledby="map-h" data-ao-in><h2 id="map-h">Курс картасы</h2>'
             f'<p class="crs-note">Курс - бір жол: 12 аптадан кейін 3D зертханаларға өтесің. Бекетті басса, сол апта не зертхана ашылады; үзік сызық - аптада қолданылатын 3D зертхана (бекетті нұсқағанда жанады).</p>'
@@ -743,7 +744,7 @@ def course_map(weeks, labs):
 
 def course_html(lessons, st):
     """AO17 CS: екі бөлімді курс беті. 1-бөлім «Негіз» - 12 апта (CS Universe Level I + комикс + 3D сабақ + жоба),
-    2-бөлім «Технологияның ішінен» - 3D зертхананың зертханалары (tools/academy/lab3d.py). Оқушы прогресі: assets/js/course.js."""
+    2-бөлім «AO17 3D зертханалары» - 3D зертхананың зертханалары (tools/academy/lab3d.py). Оқушы прогресі: assets/js/course.js."""
     by_mod = {}
     for L in lessons:
         by_mod.setdefault(L["moduleId"], []).append(L)
@@ -826,7 +827,7 @@ def course_html(lessons, st):
       <nav class="crs-parts" aria-label="Курс бөлімдері">
         <a class="crs-part" href="#part1"><span class="crs-pk">1-бөлім</span><b>Негіз</b><span>12 апта · {tot_l} сабақ · {tot_t} тапсырма. Логикадан жүйеге дейін: Python, C, жад.</span><span class="crs-pp" data-part="0"></span></a>
         <a class="crs-part crs-part3" href="#exam"><span class="crs-pk">Бағалау</span><b>Сынақ және сертификат</b><span>12 апта сынағы, 2 бөлім емтиханы, қорытынды емтихан. Нәтижең сертификатты ашады.</span><span class="crs-pp" data-part="exam"></span></a>
-        <a class="crs-part crs-part2" href="#part2"><span class="crs-pk">2-бөлім</span><b>Технологияның ішінен</b><span>{len(LS)} зертхана · {n3_l} сабақ · {n3_q} тест сұрағы. Машинаның ішін 3D симуляцияда көр.</span><span class="crs-pp" data-part="1"></span></a>
+        <a class="crs-part crs-part2" href="#part2"><span class="crs-pk">2-бөлім</span><b>AO17 3D зертханалары</b><span>{len(LS)} зертхана · {n3_l} сабақ · {n3_q} тест сұрағы. Машинаның ішін 3D симуляцияда көр.</span><span class="crs-pp" data-part="1"></span></a>
       </nav>
       {course_map([(n, f"w{n}", CRS.WEEK_SHORT.get(mid, mid), [L3.data()[2].get(h) for h, _ in labs if L3.data()[2].get(h)]) for n, (mid, _, labs) in enumerate(CRS.WEEKS, 1)],
                   [(no, x["id"], CRS.LAB_SHORT.get(x["id"], x["kk"])) for no, x in enumerate(LS, 1)])}
@@ -840,7 +841,7 @@ def course_html(lessons, st):
           {f'<p><a class="btn secondary" href="m12/{final["slug"]}.html#project">Жобаның талаптары</a></p>' if final else ""}</section>
       </section>
       <section class="crs-sec" id="part2" aria-labelledby="part2-h">
-        <h2 id="part2-h"><span class="crs-pk">2-бөлім</span>Технологияның ішінен: {len(LS)} зертхана</h2>
+        <h2 id="part2-h"><span class="crs-pk">2-бөлім</span>AO17 3D зертханалары: {len(LS)} зертхана</h2>
         <p class="crs-note">Бірінші бөлімде бит, код және жад туралы білгеніңді енді нақты жүйенің ішінде көресің. Әр сабақ: кино-түсіндіру, дәріс, алдымен болжау, 3D симуляциядағы тапсырма, тест, шешілген мысал және «қатені тап». Әр зертханада есептер жинағы бар: нұсқаулықсыз, тек спецификация мен автотексеруші. Зертханалар ұсынылатын ретпен тұр: архитектура мен алгоритмдер қалғанының негізі, бірақ кез келгенінен бастауға болады.</p>
         <ol class="crs-labs">{"".join(labs_html)}</ol>
         <p class="crs-more"><a class="btn secondary" href="3d/index.html">2-бөлімнің барлық {n3_l} сабағы</a> <a class="btn secondary" href="3d/app/index.html">3D қолданбаны ашу</a></p>
@@ -879,7 +880,7 @@ def course_html(lessons, st):
       <section class="crs-faq"><h2>Жиі қойылатын сұрақтар</h2>
         <details><summary>Курс кімге арналған?</summary><p>Бағдарламалауды нөлден бастағысы келетін оқушы мен студентке. Алдын ала білім керек емес: бірінші апта логикадан, «иә» мен «жоқтан» басталады.</p></details>
         <details><summary>Ақылы ма?</summary><p>Жоқ. Курс тегін, тіркеусіз ашылады. Прогресс осы құрылғыда сақталады, оны кабинеттен басқа құрылғыға көшіруге болады.</p></details>
-        <details><summary>Екі бөлімнің айырмасы неде?</summary><p>Бірінші бөлім - іргетас: логика, дәлелдеу, алгоритм, Python, C және жад, әр аптада өзің жазатын код пен жоба. Екінші бөлім - {len(LS)} зертхананың {n3_l} сабағы: әрқайсысында кино-түсіндіру, толық дәріс, тест, шешілген мысал және 3D симуляция бар. Материалдар AO17 командасының INSIDE TECH 3D платформасынан алынған. 3D зертханадағы оқу күндері «Менің шаңырағым» бетіндегі серияға да қосылады.</p></details>
+        <details><summary>Екі бөлімнің айырмасы неде?</summary><p>Бірінші бөлім - іргетас: логика, дәлелдеу, алгоритм, Python, C және жад, әр аптада өзің жазатын код пен жоба. Екінші бөлім - {len(LS)} зертхананың {n3_l} сабағы: әрқайсысында кино-түсіндіру, толық дәріс, тест, шешілген мысал және 3D симуляция бар. 3D зертханадағы оқу күндері «Менің шаңырағым» бетіндегі серияға да қосылады.</p></details>
         <details><summary>Тапсырмалар қалай тексеріледі?</summary><p>Браузерде, бірден: Python коды AO17 Judge-де нағыз тестпен тексеріледі, C мысалдарының шығысы сайтты құрастыру кезінде gcc арқылы алынған, 3D зертхананың тесттері жауапты түсіндірмесімен береді. Модуль жобасын мұғалім рубрикамен бағалайды.</p></details>
         <details><summary>Сертификат бере ме?</summary><p>Иә. Қорытынды емтиханда кемінде {AX.PASS}% алсаң, атың жазылған AO17 CS сертификаты ашылады. Ол AO17 платформасындағы оқу нәтижесін растайды; ресми білім туралы құжат емес.</p></details>
         <details><summary>Прогресім қайда көрінеді?</summary><p>Осы беттің өзінде: әр аптаның және әр зертхананың астында аяқталған сабақтар саны шығады, ал «Жалғастыру» батырмасы тоқтаған жеріңе апарады. Деректер тек осы браузерде сақталады.</p></details>
@@ -1124,7 +1125,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + IP.validate()
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + CR.validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + IP.validate()
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)
@@ -1141,7 +1142,7 @@ def build(write=True):
         return
     plan_by_id = {p["id"]: p for p in C.plan()}
     pages = [index_html(lessons, st), lab_html(), map_html(lessons), models_html(), study_html(lessons), comics_html(lessons), course_html(lessons, st),
-             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + [track_html(t) for t in TR.TRACKS]
+             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + CR.pages(page) + [track_html(t) for t in TR.TRACKS]
     by_mod = {}
     for L in lessons:
         by_mod.setdefault(L["moduleId"], []).append(L)

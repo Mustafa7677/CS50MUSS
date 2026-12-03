@@ -64,7 +64,7 @@ def back_html():
 
 
 # Бумадағы бренд: логотип, беттің аты, чиптің жазуы, паспорт, газет. Сабақ мәтініндегі «INSIDE TECH» - «AO17» (lab3d.rebrand-пен бірдей);
-# хэш есебіндегі «INSIDE TECH v1.0 / v1.O» файл атаулары қалады (олардың хэші сабақ мәтінінде есептеліп тұр).
+# хэш есебінің файлдары «AO17 v1.0 / v1.O»: қолданба ресми хэшті сол жолдан өзі есептейді (sha256), сондықтан бәрі сәйкес.
 BRAND = [
     (r'children:\["INSIDE",(\(0,[\w$]+\.jsx\)\("span",\{"aria-hidden":!0,children:"/"\}\)),"TECH"\]', r'children:["AO17",\1,"3D"]'),
     (r'children:\["INSIDE",(\(0,[\w$]+\.jsx\)\("br",\{\}\)),"TECH"\]', r'children:["AO17",\1,"3D"]'),
@@ -76,7 +76,8 @@ BRAND = [
     (r'\| INSIDE TECH`:"INSIDE TECH"', '| AO17 3D`:"AO17 3D зертханасы"'),
     (r'INSIDE TECH-\\u0442\\u0456\\u04[aA]3', r'AO17-\\u043D\\u0456\\u04A3'),
     (r'INSIDE TECH-тің', 'AO17-нің'),
-    (r'INSIDE TECH(?! v1\.)', 'AO17'),
+    (r'INSIDE TECH v1\.', 'AO17 v1.'),
+    (r'INSIDE TECH', 'AO17'),
 ]
 
 
@@ -84,7 +85,7 @@ def rebrand_bundle(js):
     for pat, rep in BRAND:
         js = re.sub(pat, rep, js)
     left = re.findall(r"INSIDE.{0,12}", js)
-    assert all(x.startswith("INSIDE TECH v1.") for x in left), f"rebrand_bundle: бренд қалды: {sorted(set(left))[:5]}"
+    assert not left, f"rebrand_bundle: бренд қалды: {sorted(set(left))[:5]}"
     return js
 
 
@@ -219,8 +220,8 @@ def notices(src):
                          capture_output=True, text=True).stdout
     data = json.loads(raw)
     rows = sorted(((p["name"], ", ".join(p.get("versions", [])), lic, p.get("paths", [""])[0]) for lic, ps in data.items() for p in ps), key=lambda r: r[0])
-    out = ["AO17 · 3D зертхана (INSIDE TECH) - үшінші тарап кітапханаларының лицензиялары",
-           "Бұл тізім INSIDE TECH веб-қолданбасының барлық өндірістік тәуелділіктерін қамтиды; app.js бумасына кіретін кітапханалар (React, three.js,",
+    out = ["AO17 3D қолданбасы - үшінші тарап кітапханаларының лицензиялары",
+           "Бұл тізім AO17 3D веб-қолданбасының барлық өндірістік тәуелділіктерін қамтиды; app.js бумасына кіретін кітапханалар (React, three.js,",
            "@react-three/*, postprocessing т.б.) осы тізімнің ішінде. Әр кітапхана өз лицензиясымен таратылады.", ""]
     for name, ver, lic, path in rows:
         out.append("=" * 78)

@@ -7,7 +7,7 @@
 # Алты сабақтың соңында «Тірі заттар» комиксі бар: сабақтағы ұғымдар техниканың өз көзімен (inside_comics.story_section).
 # Сабақтың басты атауы - қазақша (lab3d_kk.TITLE_KK), ағылшынша атауы астында (lang="en").
 # 3D симуляцияның өзі academy/3d/app/ ішінде (бір origin: прогресс «inside-tech:*» кілттерінде ортақ).
-# Бұл - AO17 CS курсының 2-бөлімі «Технологияның ішінен»: зертханалардың реті мен сабақтардың қазақша атаулары lab3d_kk.py-да.
+# Бұл - AO17 CS курсының 2-бөлімі «AO17 3D зертханалары»: зертханалардың реті мен сабақтардың қазақша атаулары lab3d_kk.py-да.
 import html
 import json
 import pathlib
@@ -36,9 +36,14 @@ _cache = {}
 
 def rebrand(text):
     """AO17 нұсқасында платформаның аты - AO17: сабақ мәтініндегі «INSIDE TECH» (сайттың өзі, оның API-і т.б.) «AO17»-ге айналады.
-    Тек хэш есебіндегі «INSIDE TECH v1.0 / v1.O» файл атаулары қалады: олардың хэші сабақтың мәтінінде есептеліп тұр."""
+    Хэш есебінің файлдары «AO17 v1.0 / v1.O», сондықтан мәтіндегі ресми хэш те жаңа жолдың SHA-256-ы (HASH_V1)."""
+    text = text.replace("INSIDE TECH v1.", "AO17 v1.").replace(HASH_V1[0], HASH_V1[1])
     text = text.replace("INSIDE TECH-тің", "AO17-нің")
-    return re.sub(r"INSIDE TECH(?! v1\.)", "AO17", text)
+    return text.replace("INSIDE TECH", "AO17")
+
+
+# SHA-256("INSIDE TECH v1.0") -> SHA-256("AO17 v1.0"): sec-4-hash сабағындағы «ресми хэш» (3D қолданба оны өзі есептейді)
+HASH_V1 = ("f01e4fbfcb61cd495e757a5e17dca40f0b9e7f4f7a739db4d8450e2e3ed5f8b0", "a9f05dd1ddb106adaca5065a6b8f6f6005e4d150c34d85af9b55308f6e16daab")
 
 
 def data():
@@ -381,13 +386,13 @@ def hub_page(page):
       <header class="l3-hero{" l3-hero-x" if home or poster else ""}{" l3-hero-p" if poster else ""}">
         <div class="l3-hx">
           <p class="l3-k">Технология академияларының 3D зертханалары</p>
-          <h1>Технологияның ішінен</h1>
+          <h1>AO17 3D зертханалары</h1>
           <p class="l3-lede">Процессордың, желінің, дерекқордың, нейрон желісінің ішін 3D симуляцияда көріп, өлшейсің. Әр зертхана - бір академияның өзегі: жасанды интеллекттен инженерияға дейін {len(AC.ACADEMIES)} технология академиясы осы зертханаларға сүйенеді. Бұл әрі AO17 CS курсының 2-бөлімі: бірінші бөлімде логикадан жүйеге дейін жүрдің, енді машинаның ішіне кіресің.</p>
           <ul class="l3-stats"><li><b>{len(labs)}</b><span>зертхана</span></li><li><b>{n_l}</b><span>сабақ</span></li><li><b>{n_q}</b><span>тест сұрағы</span></li><li><b>{len(IC.FEATURES)}</b><span>ойын мен құрал</span></li></ul>
           <p class="l3-cta"><a class="btn gold" href="{first}">Бірінші сабақтан бастау</a> <a class="btn secondary" href="../../index.html#tech-academies">Академиялар</a> <a class="btn secondary" href="app/index.html">3D қолданбаны ашу</a></p>
         </div>
-        {(f'<a class="l3-hshot l3-hpos" href="../../posters.html#cs-3d" aria-label="2-бөлімнің комикс-мұқабасы (афиша)"><img src="{poster}" alt="AO17 CS, 2-бөлімнің мұқабасы «Технологияның ішінен»: изометриялық чип ішінде ALU, кэш, жад және желі, қасында Нұрай мен Мустафа" width="1000" height="1500"></a>' if poster
-          else f'<a class="l3-hshot" href="app/index.html" aria-label="3D қолданбаның басты бетін ашу"><img src="{home}" alt="3D қолданбаның басты беті: «Технологияның ішіне кір» және 3D чип" width="560" height="350"></a>' if home else "")}
+        {(f'<a class="l3-hshot l3-hpos" href="../../posters.html#cs-3d" aria-label="2-бөлімнің комикс-мұқабасы (афиша)"><img src="{poster}" alt="AO17 CS, 2-бөлімнің мұқабасы «AO17 3D зертханалары»: изометриялық чип ішінде ALU, кэш, жад және желі, қасында Нұрай мен Мустафа" width="1000" height="1500"></a>' if poster
+          else f'<a class="l3-hshot" href="app/index.html" aria-label="3D қолданбаның басты бетін ашу"><img src="{home}" alt="AO17 3D қолданбасының басты беті: 3D чип" width="560" height="350"></a>' if home else "")}
       </header>
       <nav class="l3-secnav" aria-label="Хабтың бөлімдері">{secnav}</nav>
       <section class="l3-labs" id="labs" aria-labelledby="h-labs"><h2 id="h-labs">{len(labs)} зертхана</h2>
@@ -397,10 +402,10 @@ def hub_page(page):
       <section class="l3-all" id="all" aria-labelledby="h-all"><h2 id="h-all">Барлық {n_l} сабақ</h2>
         <p class="l3-gi">Сабақтың беті - толық дәріс пен тест; «3D симуляцияны ашу» батырмасы сол сабақты 3D қолданбада ашады. Прогресс екеуінде ортақ.</p>
         {"".join(secs)}</section>
-      <p class="l3-src">Материалдар AO17 командасының INSIDE TECH 3D платформасынан алынған. AO17 нұсқасында атаулар қазақша, Ұстаз кейіпкері жоқ. Үшінші тарап кітапханаларының лицензиялары: <a href="app/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a>.</p>
+      <p class="l3-src">AO17 3D - AO17 командасының 3D оқу платформасы: дәрістер, тесттер мен симуляциялар қазақша. Үшінші тарап кітапханаларының лицензиялары: <a href="app/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a>.</p>
     </article>
   </div>"""
-    return "academy/3d/index.html", page("academy/3d/index.html", "Технологияның ішінен: AO17 академияларының 3D зертханалары",
+    return "academy/3d/index.html", page("academy/3d/index.html", "AO17 3D зертханалары: технология академияларының өзегі",
                                          f"Технология академияларының 3D зертханалары (әрі AO17 CS курсының 2-бөлімі): {len(labs)} зертхана, {n_l} сабақ, {n_q} тест сұрағы, ойындар, комикстер, оқу құралдары.",
                                          body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css",))
 

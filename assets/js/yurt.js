@@ -1,7 +1,7 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* AO17: «Менің шаңырағым» - оқу прогресі қазақ үйіне айналады.
    Әр оқылған лекция, орындалған жаттығу мен сөздік жаттығуы шаңырақты өсіреді; күн қатарынан оқу шаңырақтың жарығын күшейтеді.
-   Деректің бәрі осы құрылғының localStorage-інен оқылады, ешқайда жіберілмейді. INSIDE TECH (3D зертханалар) осы origin-де тұрғандықтан,
+   Деректің бәрі осы құрылғының localStorage-інен оқылады, ешқайда жіберілмейді. 3D қолданба (AO17 3D) осы origin-де тұрғандықтан,
    оның «inside-tech:activity» күнделігі де есептеледі: 3D зертханадағы оқу да шаңырақты өсіреді. Сурет (canvas) осы құрылғыда салынады.
    Басқа бет те қолдана алуы үшін window.AO17Yurt ашық: read(), stage(), draw(), shareText(). */
 (function () {
@@ -56,7 +56,7 @@
     var days = obj(J("cs50kz:days", {})), act = {};
     Object.keys(days).forEach(function (d) { if (n(days[d])) act[d] = 1; });
     Object.keys(vDays).forEach(function (d) { if (n(obj(vDays[d]).n)) act[d] = 1; });
-    // INSIDE TECH: {days: {"ЖЖЖЖ-АА-КК": {lesson, review, problem, focus}}} - сабақ, қайталау, есеп әрекет болып саналады, кез келген жұмыс күнді белсенді етеді
+    // 3D қолданба: {days: {"ЖЖЖЖ-АА-КК": {lesson, review, problem, focus}}} - сабақ, қайталау, есеп әрекет болып саналады, кез келген жұмыс күнді белсенді етеді
     var itDays = obj(obj(J("inside-tech:activity", {})).days);
     Object.keys(itDays).forEach(function (d) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
