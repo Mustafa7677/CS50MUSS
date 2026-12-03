@@ -76,7 +76,7 @@ test("академия беті: маршрут төрт кезең, прогр�
 test("басты бет пен мәзір: 13 қақпа, жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("index.html");
-  await expect(page.locator(".st-s1 h1")).toContainText("он бес академия");
+  await expect(page.locator(".st-s1 h1")).toContainText("он алты академия");
   const cards = page.locator("#tech-academies .ac-card");
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {
@@ -88,7 +88,7 @@ test("басты бет пен мәзір: 13 қақпа, жеті технол�
     expect(html).toContain(`<h1>${await c.locator(".ac-name").textContent()}</h1>`);
   }
   // жоспардағы академиялар сілтемесіз, ерте тіркелуге шақырады
-  await expect(page.locator(".ac-soon-l li")).toHaveCount(3);   // Career Academy мен Business School ашылды
+  await expect(page.locator(".ac-soon-l li")).toHaveCount(2);   // Career Academy, Business School және Global Academy ашылды
   await expect(page.locator(".ac-soon-l a")).toHaveCount(0);
   await expect(page.locator('.ac-soon-f a[href="programs.html#waitlist"]')).toHaveCount(1);
   await page.click(".course-pill");
@@ -133,7 +133,7 @@ test("бағдарламалар беті: технология академия
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Технология академиялары" }) });
   await expect(sec).toContainText(`${IDS.length} академия`);
   await expect(sec.locator('a[href="index.html#tech-academies"]')).toHaveCount(1);
-  await expect(page.locator('select[name="program"] option', { hasText: "Жаңа академия" })).toHaveCount(3);
+  await expect(page.locator('select[name="program"] option', { hasText: "Жаңа академия" })).toHaveCount(2);
 });
 
 test("360px: академия беті көлденең жылжымайды; axe таза", async ({ browser }) => {

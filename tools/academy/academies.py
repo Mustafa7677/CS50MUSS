@@ -166,7 +166,7 @@ for _a in ACADEMIES:
         LAB_HOME[_lab] = (f"academy/{_a['id']}/index.html", _a["kk"])
 
 # Әзірге ашылмаған академиялар (стратегиялық жоспардан): басты бетте тек атауы, сілтемесіз
-PLANNED = ["Design Academy", "Research Academy", "Global Academy"]   # Career Academy мен Business School ашылды: tools/academy/career.py, business.py
+PLANNED = ["Design Academy", "Research Academy"]   # Career Academy, Business School және Global Academy ашылды: tools/academy/career.py, business.py, global_.py
 
 
 def kk_num(n):
@@ -399,15 +399,16 @@ def skill_academies():
     """Дағды академияларының спецификациялары. Модульдер осы модульді импорттайды, сондықтан импорт функцияның ішінде."""
     import business
     import career
-    return [career, business]
+    import global_
+    return [career, business, global_]
 
 
 def skill_cards_html(prefix=""):
     import skillacad as SA
     cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(skill_academies()))
     return f'''    <div class="ac-skills" id="{SA.HOME_ANCHOR}">
-      <h3 class="ac-tech-h">Жұмыс пен бизнес</h3>
-      <p class="ac-tech-p">Барлық академияның соңғы қадамы: үйренгеніңді жұмысқа не өз ісіңе айналдырасың. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
+      <h3 class="ac-tech-h">Жұмыс, бизнес және әлемдік нарық</h3>
+      <p class="ac-tech-p">Барлық академияның соңғы қадамы: үйренгеніңді жұмысқа, өз ісіңе не әлемдік нарыққа шығарасың. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
       <div class="ac-skill-grid">
 {cards}
       </div>

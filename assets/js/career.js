@@ -117,7 +117,7 @@
       }).join("");
       root.querySelector("[data-o]").innerHTML = `<p class="mk-plan-h"><b>${esc(a.kk)}</b> · аптасына ${h} сағат · ${12 * span} апта</p>
         ${slow ? '<p class="mk-note">Аптасына 4 сағаттан аз болғанда әр кезең екі аптаға созылады: асықпай, бірақ тоқтамай.</p>' : ""}
-        <div class="mk-tw"><table class="mk-tab"><thead><tr><th scope="col">Апта</th><th scope="col">Академия</th><th scope="col">Мансап сабағы</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="mk-tw" tabindex="0" role="region" aria-label="Апталық жоспар кестесі"><table class="mk-tab"><thead><tr><th scope="col">Апта</th><th scope="col">Академия</th><th scope="col">Мансап сабағы</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="mk-note">Бастау: <a href="${ROOT}${a.href}">${esc(a.kk)}</a> · 3D зертхананың <a href="${ROOT}${a.labHref}">бірінші сабағы</a>. Әр апта өз қолыңмен жасалған бір нәрсемен аяқталсын.</p>`;
       put("plan", { ac: a.id, h });
     };
@@ -277,7 +277,7 @@
   function toolBullet(root) {
     const saved = get("bullet", {});
     root.innerHTML = `<label class="mk-f"><span>Тармақтар (әр жолға біреу)</span><textarea name="t" rows="6" placeholder="Сайттың бэкендіне жауапты болдым&#10;Automated the weekly report with Python, cutting it from 2 hours to 5 minutes"></textarea></label>
-      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><div class="mk-tw"><table class="mk-tab mk-bt"><thead><tr><th scope="col">Тармақ</th><th scope="col">Етістік</th><th scope="col">Сан</th><th scope="col">Ұзындық</th><th scope="col">Кеңес</th></tr></thead><tbody data-o></tbody></table></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><div class="mk-tw" tabindex="0" role="region" aria-label="Тармақтар кестесі"><table class="mk-tab mk-bt"><thead><tr><th scope="col">Тармақ</th><th scope="col">Етістік</th><th scope="col">Сан</th><th scope="col">Ұзындық</th><th scope="col">Кеңес</th></tr></thead><tbody data-o></tbody></table></div></div>`;
     const ta = root.querySelector("textarea");
     ta.value = saved.text || "";
     const mark = (b) => b ? '<td class="is-ok">✓</td>' : '<td class="is-no">✗</td>';
@@ -304,7 +304,7 @@
       <h3>Өтінімдер кестесі</h3>
       <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required autocomplete="off"></label><label class="mk-f"><span>Рөл</span><input name="r" autocomplete="off"></label>
         <label class="mk-f mk-f-s"><span>Күні</span><input name="d" type="date"></label><p class="mk-f mk-f-b"><button class="btn gold" type="submit">Қосу</button></p></form>
-      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Рөл</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
+      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Рөл</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
     const lf = root.querySelector(".mk-grid2");
     fillForm(lf, get("letter", null));
     const letter = (v) => v.lg === "en"

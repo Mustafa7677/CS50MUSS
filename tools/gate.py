@@ -54,7 +54,8 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
                        # технология академиялары (tools/academy/academies.py): каталог беті, ішіндегі жабық сабақтар өз ережесімен
                        "academy/ai/", "academy/software/", "academy/security/", "academy/data/", "academy/cloud/", "academy/gamedev/", "academy/engineering/",
                        "academy/career/",   # Мансап академиясы (tools/academy/career.py): мәтін, тест және құралдар - бәрі ашық
-                       "academy/business/")   # Бизнес мектебі (tools/academy/business.py): дәл солай
+                       "academy/business/",   # Бизнес мектебі (tools/academy/business.py): дәл солай
+                       "academy/global/")   # Әлемдік нарық академиясы (tools/academy/global_.py): дәл солай
 # Курстың ішкі беттерінің түрі (атауы бойынша)
 SUB_KIND = {"exam": "test", "ubt": "test", "placement": "test", "practice": "task", "vocab": "task",
             "grammar": "task", "phrasebank": "task", "skills": "task"}

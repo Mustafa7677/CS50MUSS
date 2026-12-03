@@ -46,7 +46,7 @@
       <h3>Журнал</h3><form class="mk-row mk-appf" data-add>${h.field("who", "Кіммен сөйлестің", "8-сынып оқушысы")}
         <label class="mk-f mk-f-s"><span>Мәселенің ауырлығы</span><select name="pain">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}"${n === 3 ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         ${h.field("quote", "Өз сөзімен бір дәйексөз", "«Кезек біткенше үзіліс бітеді»")}<p class="mk-f mk-f-b"><button class="btn gold" type="submit">Қосу</button></p></form>
-      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw"><table class="mk-tab"><thead><tr><th scope="col">№</th><th scope="col">Кім</th><th scope="col">Ауырлығы</th><th scope="col">Дәйексөз</th><th scope="col">Күні</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-log></tbody></table></div>`;
+      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Клиенттің мәселелері кестесі"><table class="mk-tab"><thead><tr><th scope="col">№</th><th scope="col">Кім</th><th scope="col">Ауырлығы</th><th scope="col">Дәйексөз</th><th scope="col">Күні</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-log></tbody></table></div>`;
     const top = root.querySelector(".mk-row");
     h.fillForm(top, h.get("custScript", null));
     const script = () => { const v = h.readForm(top); return sc.map((q) => q.replace("{seg}", (v.seg || "клиент").trim()).replace("{ctx}", (v.ctx || "бұл мәселе болғанда").trim())); };
@@ -237,7 +237,7 @@
   T.channels = (root, h) => {
     const saved = h.get("channels", null);
     const base = saved && saved.rows ? saved.rows : (h.DATA.ch || []).map(([n]) => [n, 5, 5, 5]);
-    root.innerHTML = `<div class="mk-tw"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Impact</th><th scope="col">Confidence</th><th scope="col">Ease</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Impact</th><th scope="col">Confidence</th><th scope="col">Ease</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Арна қосу</button></p><div class="mk-out" aria-live="polite"><h3>30 күндік жоспар</h3><ol class="mk-tips" data-o></ol></div>`;
     const tb = root.querySelector("[data-rows]");
     const sc = (k, v, n) => `<td><input type="number" min="1" max="10" data-${k} value="${v}" aria-label="${h.esc(n)}: ${k.toUpperCase()}"></td>`;
@@ -329,7 +329,7 @@
   T.equity = (root, h) => {
     const saved = h.get("equity", null);
     const def = [["Әлия", 15, 3, 2, 0], ["Дәулет", 10, 2, 2, 0], ["Ержан", 15, 3, 2, 0]];
-    root.innerHTML = `<div class="mk-tw"><table class="mk-tab mk-eq"><thead><tr><th scope="col">Аты</th><th scope="col">Сағат / апта</th><th scope="col">Рөлдің салмағы (1-3)</th><th scope="col">Тәуекел (1-3)</th><th scope="col">Салған ақшасы, ₸</th><th scope="col">Үлес</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Үлестер кестесі"><table class="mk-tab mk-eq"><thead><tr><th scope="col">Аты</th><th scope="col">Сағат / апта</th><th scope="col">Рөлдің салмағы (1-3)</th><th scope="col">Тәуекел (1-3)</th><th scope="col">Салған ақшасы, ₸</th><th scope="col">Үлес</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Адам қосу</button></p>
       <div class="mk-out" aria-live="polite"><div class="mk-eqbar" data-bar aria-hidden="true"></div><p class="mk-note">Есеп: уақыт (аптасына сағат, ең көбі 40) + рөл × 10 + тәуекел × 5 + салған ақшасының үлесі × 30 ұпай. Бұл - әңгіменің басы, заңгерлік кеңес емес.
         Үлеске әдетте vesting қолданылады: мысалы, төрт жыл бойы біртіндеп, бірінші жыл толмай ештеңе берілмейді (cliff).</p></div>`;

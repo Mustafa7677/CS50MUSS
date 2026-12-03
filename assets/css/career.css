@@ -81,7 +81,7 @@
 .mk .mk-badge { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-text); font-size: .76rem; font-weight: 700; }
 .mk .mk-empty { color: var(--muted); list-style: none; margin-left: -1.2em; }
 .mk .mk-tw { position: relative; max-width: 100%; overflow-x: auto; }
-.mk .mk-tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.mk .mk-tab { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .92rem; }
 .mk .mk-tab th, .mk .mk-tab td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .mk .mk-tab thead th { font-size: .82rem; color: var(--muted); }
 .mk .mk-tab tbody th { white-space: nowrap; color: var(--mk-ink); }
@@ -289,7 +289,49 @@
 .mk .mk-det summary { cursor: pointer; font-weight: 700; color: var(--mk-ink); }
 .mk .mk-det summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mk .mk-det .mk-tw { max-height: 420px; margin-top: 8px; }
-.mk .mk-tw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mk .mk-tw:focus-visible, .mk .mk-pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 640px) {
   .mk .mk-canvas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "problem segment" "uvp uvp" "solution advantage" "metrics channels" "costs revenue"; }
 }
+
+/* ================================================================ Әлемдік нарық академиясының құралдары (assets/js/global.js) */
+.mk .mk-rq, .mk .mk-cq, .mk .mk-zs { min-width: 0; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mk .mk-rq legend, .mk .mk-cq legend, .mk .mk-zs legend { padding: 0 4px; font-weight: 700; line-height: 1.4; }
+.mk .mk-rq label, .mk .mk-cq label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 4px; border-radius: 8px; line-height: 1.4; cursor: pointer; }
+.mk .mk-rq label:hover, .mk .mk-cq label:hover { background: var(--mk-tint); }
+.mk .mk-rq input, .mk .mk-cq input, .mk .mk-zs input { flex: none; margin-top: .2em; accent-color: var(--a2); }
+.mk .mk-zs { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.mk .mk-zs legend { width: 100%; }
+.mk .mk-zs label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.mk .mk-cl2 { flex-direction: column; flex-wrap: nowrap; }
+.mk .mk-cl2 label { align-items: flex-start; }
+.mk .mk-cl2 span[lang] { color: var(--muted); font-size: .86rem; }
+.mk .mk-cq.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.mk .mk-cq.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+/* Жолдар: әр жолдың жолағы жауап санына қарай */
+.mk .mk-paths { list-style: none; padding: 0; }
+.mk .mk-paths li { position: relative; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.mk .mk-paths li > :not(.mk-pbar) { position: relative; }
+.mk .mk-pbar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--a2) 24%, transparent); }
+/* Уақыт белдеулері: 24 сағаттық жол, жұмыс уақыты мен ортақ терезе сенің уақытыңмен */
+.mk .mk-tzc { margin: 8px 0; }
+.mk .mk-tz-h { position: relative; height: 16px; margin: 0 0 4px; color: var(--muted); font-size: .74rem; }
+.mk .mk-tz-h span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.mk .mk-tz-h span:first-child { transform: none; }
+.mk .mk-tz-h span:last-child { transform: translateX(-100%); }
+.mk .mk-tz-r { margin: 0 0 8px; }
+.mk .mk-tz-r p { margin: 0 0 3px; font-size: .88rem; }
+.mk .mk-tz-r p span { color: var(--muted); }
+.mk .mk-tz-t { position: relative; height: 16px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden; }
+.mk .mk-tz-t i { position: absolute; top: 0; bottom: 0; }
+.mk .mk-tz-t i.w { background: color-mix(in srgb, var(--a2) 45%, transparent); }
+.mk .mk-tz-t i.o { top: 4px; bottom: 4px; border-radius: 99px; background: var(--ok); }
+.mk .mk-tz-r.is-me p b { color: var(--mk-ink); }
+/* LinkedIn тақырыптары және сұхбат */
+.mk .mk-hl { margin: 0 0 10px; padding-left: 1.3em; }
+.mk .mk-hl li { margin: 0 0 8px; line-height: 1.45; overflow-wrap: anywhere; }
+.mk .mk-hl small { color: var(--muted); }
+.mk .mk-hl small.is-no { color: var(--bad); font-weight: 700; }
+.mk .mk-ivq { margin: 0 0 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--a2) 35%, var(--border)); border-radius: 14px; background: var(--mk-tint); }
+.mk .mk-ivq .mk-pitch { font-size: 1.1rem; }
+.mk .mk-res small { display: block; color: var(--muted); font-weight: 400; }

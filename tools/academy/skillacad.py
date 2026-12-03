@@ -15,7 +15,7 @@ import academies as AC
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 SITE = "https://mustafa7677.github.io/CS50MUSS/"
-HOME_ANCHOR = "skill-academies"   # басты беттегі «Жұмыс пен бизнес» блогы
+HOME_ANCHOR = "skill-academies"   # басты беттегі «Жұмыс, бизнес және әлемдік нарық» блогы
 
 
 def lesson_no(S, L):
