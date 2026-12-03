@@ -135,6 +135,8 @@
 .xl-tools a:hover { border-color: var(--accent); text-decoration: none; }
 .xl-tools b { font-size: 16px; }
 .xl-tools span { color: var(--muted); font-size: 14px; }
+.xl-tools .xl-tool-wide { grid-column: 1 / -1; }
+.xl-tool-wide a { border-color: var(--xl-ink); box-shadow: inset 4px 0 0 var(--gold); }
 
 .xl-syl textarea, .xl-ans, .xl-stdin textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: 500 14px/1.5 var(--mono); }
 .xl-syl-act { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -436,6 +438,110 @@
 .pp-key li { break-inside: avoid; margin-bottom: 6px; }
 .pp-key .pp-small { font-size: 11px; white-space: pre-wrap; }
 .pp-key.pp-nokey { display: none; }
+
+/* ---------------------------------------------------------------- Skill DNA (dna.html): тізбек, карта, дәлелдер
+   Беттің бір ғана ерекше элементі - тізбек: бір баған бір дағды, биіктігі меңгеру, түсі күйі. Қалғаны тыныш панельдер. */
+.xl-pf-more { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+.xl-dna-h .xl-set { margin-top: 14px; }
+.xl .xl-strand { display: flex; gap: 14px; margin: 14px 0 0; padding: 20px 20px 12px; list-style: none; background: var(--xl-paper); color: var(--xl-ink); border: 1px solid var(--xl-rule); border-radius: 6px; }
+.xl-strand > li { flex: var(--n) 1 0; min-width: 0; }
+.xl .xl-strand li { margin: 0; }
+.xl .xl-strand ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 132px; margin: 0; padding: 0; list-style: none; border-bottom: 2px solid var(--xl-ink); }
+.xl-gene { position: relative; display: block; height: 132px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--xl-rule) 45%, transparent); }
+.xl-gene i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--p); border-radius: inherit; background: var(--accent); }
+.xl-gene.is-proven i { background: var(--xl-ink); box-shadow: inset 0 4px 0 var(--gold); }
+.xl-gene.is-untested { background: transparent; box-shadow: inset 0 0 0 1px var(--xl-rule); }
+.xl-gene.is-na { background: repeating-linear-gradient(135deg, var(--xl-rule) 0 2px, transparent 2px 7px); }
+.xl-gene:hover, .xl-gene:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; z-index: 1; }
+.xl-strand > li > p { display: grid; gap: 1px; margin: 8px 0 0; font: 600 12px/1.3 var(--font); }
+.xl-strand > li > p small { font-weight: 400; color: var(--muted); }
+.xl .xl-dna-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.xl .xl-dna-key li { margin: 0; display: inline-flex; align-items: center; gap: 7px; }
+.xl-dna-key li::before { content: ""; width: 12px; height: 12px; border-radius: 2px; background: var(--accent); }
+.xl-dna-key .is-proven::before { background: var(--xl-ink); box-shadow: inset 0 3px 0 var(--gold); }
+.xl-dna-key .is-untested::before { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
+.xl-dna-key .is-na::before { background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 5px); }
+.xl-dna-sum { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 16px 0 0; }
+.xl-dna-sum dt { font-size: 13px; color: var(--muted); }
+.xl-dna-sum dd { margin: 0; font: 700 28px/1.1 var(--display); }
+.xl-dna-sum dd small { font: 600 15px var(--font); color: var(--muted); }
+.xl .xl-dna-l { margin: 4px 0 0; padding: 0; list-style: none; }
+.xl .xl-dna-l > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.xl-dna-l > li:last-child { border-bottom: 0; }
+.xl-dna-l p { margin: 0; }
+.xl-dna-l small { color: var(--muted); }
+.xl-root { margin: 4px 0 6px; font-size: 14px; }
+.xl-root small { color: var(--muted); }
+.xl-skc { display: inline-flex; align-items: baseline; gap: 6px; margin: 2px 0; padding: 3px 10px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text); font: 600 14px/1.4 var(--font); cursor: pointer; }
+.xl-skc small { font: 500 12px var(--mono); color: var(--muted); }
+.xl-skc.is-proven { border-color: var(--xl-ink); }
+.xl-skc.is-learning { box-shadow: inset 3px 0 0 var(--accent); }
+.xl-skc:hover { background: var(--surface-2); }
+.xl-skc:focus-visible, .xl-node:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* карта: 7 деңгей бағаны, сызықтар түйіндердің астында */
+.xl-map { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 28px; margin: 14px 0 0; }
+.xl-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.xl-edge { fill: none; stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-width: 1.4; }
+.xl-edge.is-on { stroke: var(--gold-text); stroke-width: 2.6; }
+.xl-mcol { position: relative; min-width: 0; }
+.xl-mcol h3 { margin: 0 0 10px !important; font: 700 13px/1.3 var(--font) !important; }
+.xl-mcol h3 small { display: block; margin: 0 !important; font-weight: 400; color: var(--muted); }
+.xl .xl-mcol ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.xl .xl-mcol li { margin: 0; }
+.xl-node { position: relative; z-index: 1; display: grid; gap: 2px; width: 100%; padding: 8px 9px 8px 12px; text-align: left; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); color: var(--text); font: 600 13px/1.25 var(--font); cursor: pointer; box-shadow: inset 4px 0 0 var(--st, transparent); }
+.xl-node small { font: 500 12px var(--mono); color: var(--muted); }
+.xl-node.is-learning { --st: var(--accent); }
+.xl-node.is-proven { --st: var(--xl-ink); border-color: var(--xl-ink); }
+.xl-node.is-untested { border-style: dashed; }
+.xl-node.is-na { border-style: dashed; background: repeating-linear-gradient(135deg, var(--surface-2) 0 2px, var(--surface) 2px 7px); }
+.xl-node:hover { background: var(--surface-2); }
+.xl-node.is-pre, .xl-node.is-post { border-color: var(--gold-text); }
+.xl-node[aria-pressed="true"] { border-color: var(--gold-text); box-shadow: inset 4px 0 0 var(--st, transparent), 0 0 0 2px var(--gold); }
+.xl-nd { margin: 18px 0 0; padding: 16px 18px; border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 0 10px 10px 0; background: var(--surface); }
+.xl-nd h3 { margin: 0 0 4px !important; font: 700 18px/1.3 var(--display) !important; }
+.xl-nd h3 small { font: 500 13px var(--font); color: var(--muted); }
+.xl-nd-st { margin: 0 0 8px; font-weight: 600; }
+.xl-nd-st.is-proven { color: var(--ok); }
+.xl-nd-st.is-untested, .xl-nd-st.is-na { color: var(--muted); }
+.xl-nd-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 10px 0; font-size: 14px; }
+.xl-nd-dl > div { display: contents; }
+.xl-nd-dl dt { color: var(--muted); font-weight: 600; }
+.xl-nd-dl dd { margin: 0; line-height: 1.7; }
+
+/* дәлелдер мен дағдылар кестесі */
+.xl-tw { overflow-x: auto; }
+.xl-tw:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.xl .xl-ev { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 14px; }
+.xl-ev th, .xl-ev td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.xl-ev thead th { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.xl-ev small { color: var(--muted); }
+.xl-ev td:first-child { white-space: nowrap; font-family: var(--mono); font-size: 13px; }
+.xl-skt td:first-child { font-family: inherit; font-size: inherit; white-space: normal; }
+.xl-skt tr.is-proven th a { font-weight: 700; }
+.xl-skt tr.is-na td, .xl-skt tr.is-na th { color: var(--muted); }
+@media (max-width: 980px) {
+  .xl-map { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .xl-edges { display: none; }
+  .xl .xl-mcol ul { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+@media (max-width: 700px) {
+  .xl .xl-strand { flex-direction: column; gap: 12px; padding: 14px 14px 10px; }
+  .xl .xl-strand ol, .xl-gene { height: 64px; }
+  .xl-strand > li > p { grid-auto-flow: column; justify-content: start; gap: 8px; margin-top: 6px; }
+  .xl-dna-sum { gap: 10px 22px; }
+  .xl-dna-sum dd { font-size: 24px; }
+  .xl-nd { padding: 14px; }
+  .xl-nd-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .xl-nd-dl dd { margin-bottom: 8px; }
+}
+@media print {
+  .xl-dna .xl-strand { break-inside: avoid; }
+  .xl-dna .xl-dna-h .xl-set, .xl-dna .xl-two, .xl-dna .xl-dna-mapsec, .xl-dna .xl-cta { display: none !important; }
+  .xl-tw { overflow: visible; }
+  .xl-gene, .xl-gene i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
 
 /* ---------------------------------------------------------------- Тар экран */
 @media (max-width: 980px) {

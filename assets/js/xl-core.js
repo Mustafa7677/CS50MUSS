@@ -92,7 +92,8 @@
   function recordBoss(n, score) {   // score: 0..1
     const st = load();
     const b = st.boss[n] || { best: 0, tries: 0, passed: false };
-    b.tries++; b.best = Math.max(b.best, score); if (score >= 0.8) b.passed = true;
+    b.tries++; b.best = Math.max(b.best, score);
+    if (score >= 0.8) { if (!b.passed) b.at = Date.now(); b.passed = true; }   // at - алғаш өтілген күн (Skill DNA)
     st.boss[n] = b; save();
     return b;
   }
@@ -201,7 +202,8 @@
       record(it, ok, { exam: true, misconception: misc && misc[it.id] });
     }
     const st = load();
-    st.exams.push({ type: exam.type, mode: exam.mode, lang: exam.lang, date: Date.now(), seedBase: exam.seedBase, score: res.score, max: res.max, pct: res.pct, bySection: res.bySection, byGroup: groupPct(res.bySkill) });
+    st.exams.push({ type: exam.type, mode: exam.mode, lang: exam.lang, date: Date.now(), seedBase: exam.seedBase, score: res.score, max: res.max, pct: res.pct, bySection: res.bySection, byGroup: groupPct(res.bySkill),
+      syl: st.syllabus && st.syllabus.skills ? st.syllabus.skills.slice() : null });   // билетті қайта жинау үшін керек
     if (st.exams.length > 40) st.exams.splice(0, st.exams.length - 40);
     save();
     return res;

@@ -2,10 +2,11 @@
 /* AO17 University Exam Lab: беттердің интерфейсі (academy/examlab/*.html, tools/academy/examlab.py).
    Тапсырмаларды генераторлар жасайды (xl-gen.js, xl-traps.js, xl-problems.js), кодты интерпретатор орындайды (xl-interp.js),
    меңгеру, деңгейлер, жоспар мен емтихан құрылымы - xl-core.js. Бұл файлда: тапсырма карточкасы (6 түрі, кеңес баспалдағы,
-   кері байланыс, қатенің себебі), жеті беттің әрқайсысының көрінісі және қағаз емтихан. Дерек тек осы құрылғыда (localStorage). */
+   кері байланыс, қатенің себебі), сегіз беттің әрқайсысының көрінісі, қағаз емтихан және Skill DNA (дағдылар картасы - xl-brain.js).
+   Дерек тек осы құрылғыда (localStorage). */
 (function () {
   "use strict";
-  const XLG = window.XLG, XLC = window.XLC, XLI = window.XLI;
+  const XLG = window.XLG, XLC = window.XLC, XLI = window.XLI, XLB = window.XLB;
   const root = document.querySelector("[data-xl-view]");
   if (!root || !XLG || !XLC || !XLI) return;
   const VIEW = root.getAttribute("data-xl-view");
@@ -388,12 +389,20 @@
     if (p.pre.type !== p.post.type || p.pre.lang !== p.post.lang) h += `<p class="xl-gi">Ескерту: екі емтиханның түрі не тілі әртүрлі, салыстыру дәл емес.</p>`;
     return h + `<p class="xl-gi">Нормаланған өсім = (қорытынды − диагностика) / (100 − диагностика): қалған мүмкіндіктің қанша бөлігі игерілді.</p>`;
   }
+  const lect = (l) => `../../${l.href}`;   // academy/examlab/ -> cpp|java/lectures/
   function planHtml() {
     const P = XLC.plan();
     if (!P.steps.length) return `<p class="xl-empty">Жоспар жауаптарыңнан құралады. Диагностикадан не бірнеше жаттығудан кейін осы жерде әлсіз тақырыптар шығады.</p>`;
     let h = P.days ? `<p class="xl-gi">Емтиханға ${P.days} күн қалды: күніне шамамен ${P.perDay} тапсырма.</p>` : "";
-    h += `<ol class="xl-plan">${P.steps.map((s) => `<li><p><b>${esc(s.kk)}</b> <small>${esc(s.why)}</small></p><ul>${s.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` +
-      `<p class="xl-plan-a"><a href="train.html?skill=${s.skill}">Жаттығу</a>${XLG.PBY && XLG.PBY[s.skill] ? ` <a href="patterns.html#${s.skill}">Көрнекі түсіндіру</a> <a href="problems.html?pattern=${s.skill}">Есептер</a>` : ""}</p></li>`).join("")}</ol>`;
+    const lang = S().lang;
+    h += `<ol class="xl-plan">${P.steps.map((s) => {
+      const rt = XLB ? XLB.roots(s.skill, lang) : [];
+      const les = XLB ? XLB.lessons(s.skill, lang)[0] : null;
+      return `<li><p><b>${esc(s.kk)}</b> <small>${esc(s.why)}</small></p>` +
+        (rt.length ? `<p class="xl-root">Алдымен: ${rt.map((r) => `<a href="dna.html#sk-${r}">${esc(skillKk(r))}</a> <small>${Math.round(XLC.mastery(r) * 100)}%</small>`).join(", ")}. Бұл дағды соған сүйенеді.</p>` : "") +
+        `<ul>${s.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` +
+        `<p class="xl-plan-a"><a href="train.html?skill=${s.skill}">Жаттығу</a>${les ? ` <a href="${lect(les)}">Дәріс: ${esc(les.title)}</a>` : ""}${XLG.PBY && XLG.PBY[s.skill] ? ` <a href="patterns.html#${s.skill}">Көрнекі түсіндіру</a> <a href="problems.html?pattern=${s.skill}">Есептер</a>` : ""}</p></li>`;
+    }).join("")}</ol>`;
     if (P.misconceptions.length) h += `<h3>Жиі қате түсініктер</h3><ul class="xl-misc">${P.misconceptions.map(([k, n]) => `<li>${esc(k)} <small>${n} рет</small></li>`).join("")}</ul>`;
     return h;
   }
@@ -584,7 +593,7 @@
       src.value = handed.code; inp.value = handed.input || ""; if (ed) ed.refresh();
       note.textContent = "Тапсырманың коды ашылды: қадаммен орындап, әр айнымалының өзгерісін бақыла.";
       setTimeout(run, 0);
-    } else { smpSel.value = "0"; loadSample(0); }
+    } else { const qs = Math.max(0, XLS[langSel.value].findIndex((x) => x[0] === Q.get("sample"))); smpSel.value = String(qs); loadSample(qs); }
     function clear() { trace = []; timeBar.hidden = true; view.innerHTML = '<p class="xl-empty">«Қадаммен орындау» батырмасын бас.</p>'; stackEl.innerHTML = heapEl.innerHTML = notesEl.innerHTML = ""; outEl.textContent = ""; status.textContent = ""; if (ed) ed.mark(0); }
     function run() {
       stop();
@@ -896,7 +905,7 @@
         `<section class="xl-sec"><h2>Дағды топтары</h2>${bars(Object.keys(byG).map((g) => ({ label: esc(G[g].kk), pct: byG[g] })))}</section></div>` +
         (ex.mode === "post" || ex.mode === "diagnostic" ? `<section class="xl-sec"><h2>Диагностика және қорытынды емтихан</h2>${progressHtml()}</section>` : "") +
         `<section class="xl-sec"><h2>Әлсіз тақырыптар және жоспар</h2>${planHtml()}</section>` +
-        `<p class="xl-cta"><a class="btn gold" href="train.html">Жаттығуға</a> <a class="btn secondary" href="index.html">Басты бет</a> <a class="btn secondary" href="exam.html">Жаңа емтихан</a></p>` +
+        `<p class="xl-cta"><a class="btn gold" href="train.html">Жаттығуға</a> <a class="btn secondary" href="dna.html">Skill DNA</a> <a class="btn secondary" href="exam.html">Жаңа емтихан</a></p>` +
         `<h2 class="xl-h2">Жауаптарды талдау</h2><div data-review></div>`;
       const rv = $("[data-review]", resEl);
       let g = 0;
@@ -938,7 +947,161 @@
     }
   }
 
-  const VIEWS = { hub, train, debugger: debuggerView, patterns, traps, problems, exam };
+  // ================================================================ 8. Skill DNA және дағдылар картасы (xl-brain.js)
+  const STATE_KK = { proven: "Дәлелденген", learning: "Үйреніп жатыр", untested: "Тексерілмеген", na: "Бұл тілде тапсырма жоқ" };
+  const MODE_KK = { diagnostic: "диагностика", practice: "жаттығу емтиханы", post: "қорытынды емтихан" };
+  const dDate = (t) => (t ? new Date(t).toLocaleDateString("kk-KZ") : "-");
+  // Дәлел: кез келген емтихан, өтілген Boss Fight, емтихансыз шешілген есеп (толық шешім ашылмаған: 3-4 кеңес дәлел емес)
+  function evidence() {
+    const st = S(), out = [], seen = new Set();
+    for (const e of st.exams) out.push({ kind: "exam", t: e.date, e });
+    for (const [n, b] of Object.entries(st.boss)) if (b.passed) out.push({ kind: "boss", t: b.at || 0, n: +n, b });
+    for (const h of st.history) {
+      if (h.kind !== "problem" || !h.ok || h.ex || h.h >= 3) continue;
+      const [tid, seed, lg] = h.id.split(":");
+      if (seen.has(tid + ":" + seed + ":" + lg)) continue;
+      seen.add(tid + ":" + seed + ":" + lg);
+      out.push({ kind: "problem", t: h.t, tid, seed: +seed, lang: lg, h: h.h });
+    }
+    return out.sort((a, b) => b.t - a.t);
+  }
+  function dna() {
+    if (!XLB) return;
+    const XLS = window.XLS || { cpp: [], java: [] };
+    const strand = $("[data-dna-strand]"), sumEl = $("[data-dna-sum]"), nextEl = $("[data-dna-next]"), rootsEl = $("[data-dna-roots]");
+    const mapEl = $("[data-dna-map]"), det = $("[data-dna-detail]"), evEl = $("[data-dna-ev]"), tbl = $("[data-dna-table]");
+    const ids = XLG.GROUPS.flatMap(([g]) => Object.keys(XLG.SKILLS).filter((s) => XLG.SKILLS[s][1] === g));
+    const G = GROUP_KK();
+    const lang = () => S().lang;
+    const pct = (s) => Math.round(XLC.mastery(s) * 100);
+    const info = (s) => S().skills[s] || { p: XLC.mastery(s), n: 0, c: 0, t: 0 };
+    const has = (st) => st === "proven" || st === "learning";
+    let sel = (location.hash.match(/^#sk-(\w+)$/) || [])[1] || null;
+    if (sel && !XLG.SKILLS[sel]) sel = null;
+    const chip = (k) => { const st = XLB.state(k, lang()); return `<button type="button" class="xl-skc is-${st}" data-pick="${k}">${esc(skillKk(k))} <small>${has(st) ? pct(k) + "%" : "-"}</small></button>`; };
+
+    function render() {
+      const L = lang();
+      const states = Object.fromEntries(ids.map((s) => [s, XLB.state(s, L)]));
+      // ---- тізбек: бір баған - бір дағды
+      strand.innerHTML = XLG.GROUPS.map(([g, en]) => {
+        const sks = ids.filter((s) => XLG.SKILLS[s][1] === g);
+        return `<li style="--n:${sks.length}"><ol>${sks.map((s) => `<li><a class="xl-gene is-${states[s]}" href="#sk-${s}" data-sk="${s}" style="--p:${has(states[s]) ? pct(s) : 0}%" ` +
+          `aria-label="${esc(skillKk(s))}: ${STATE_KK[states[s]].toLowerCase()}${has(states[s]) ? ", " + pct(s) + "%" : ""}"><i></i></a></li>`).join("")}</ol>` +
+          `<p><span lang="en">${esc(en)}</span><small>${esc(G[g].kk)}</small></p></li>`;
+      }).join("");
+      const n = (k) => ids.filter((s) => states[s] === k).length;
+      const ev = evidence();
+      sumEl.innerHTML = `<div><dt>Дәлелденген</dt><dd>${n("proven")}<small> / ${ids.length - n("na")}</small></dd></div><div><dt>Үйреніп жатыр</dt><dd>${n("learning")}</dd></div>` +
+        `<div><dt>Тексерілмеген</dt><dd>${n("untested")}</dd></div><div><dt>Дәлел</dt><dd>${ev.length}</dd></div>`;
+      // ---- келесі қадам және түп себеп
+      const fr = XLB.frontier(L, 3);
+      nextEl.innerHTML = (fr.length ? `<ol class="xl-dna-l">${fr.map((s) => { const les = XLB.lessons(s, L)[0];
+        return `<li><p>${chip(s)} <small>${XLB.levelOf(s)}-деңгей${has(states[s]) ? "" : ", әлі тексерілмеген"}</small></p><p class="xl-plan-a"><a href="train.html?skill=${s}">Жаттығу</a>${les ? ` <a href="${lect(les)}">Дәріс: ${esc(les.title)}</a>` : ""}${XLG.PBY && XLG.PBY[s] ? ` <a href="patterns.html#${s}">Паттерн</a>` : ""}</p></li>`; }).join("")}</ol>`
+        : `<p class="xl-empty">Ашық қадам жоқ: дағдылар дәлелденген не алғышарттары әлі бекімеген.</p>`) +
+        (S().exams.length ? "" : `<p class="xl-gi">Диагностикалық емтихан көп дағдыны бір отырыста тексереді: <a href="exam.html?mode=diagnostic">диагностиканы бастау</a>.</p>`);
+      const w = XLC.weak(8).filter((x) => states[x.id] !== "na");
+      const rows = w.map((x) => ({ x, r: XLB.roots(x.id, L) })).filter((o) => o.r.length);
+      rootsEl.innerHTML = !w.length ? `<p class="xl-empty">Әлсіз дағды жоқ: кемінде 2 жауабы бар әрі меңгеруі 60%-дан төмен дағды табылмады.</p>`
+        : !rows.length ? `<p class="xl-empty">Әлсіз дағдылардың алғышарттары бекіген, себеп дағдының өзінде: ${w.map((x) => esc(x.kk)).join(", ")}.</p>`
+        : `<ul class="xl-dna-l">${rows.map(({ x, r }) => `<li><p><b>${esc(x.kk)}</b> <small>${x.p}%, ${x.n} жауап</small></p><p class="xl-root">Алдымен: ${r.map(chip).join(" ")}</p></li>`).join("")}</ul>`;
+      // ---- карта: деңгей бағандары, түйіндер - батырмалар, сызықтар - SVG
+      mapEl.innerHTML = `<svg class="xl-edges" aria-hidden="true" focusable="false"></svg>` + XLG.LEVELS.map((Lv) => `<section class="xl-mcol"><h3>${Lv.n}-деңгей <small lang="en">${esc(Lv.en)}</small></h3><ul>` +
+        Lv.skills.map((s) => `<li><button type="button" class="xl-node is-${states[s]}" id="sk-${s}" data-node="${s}" aria-pressed="false"><span>${esc(skillKk(s))}</span>` +
+          `<small>${states[s] === "na" ? "бұл тілде жоқ" : states[s] === "untested" ? "тексерілмеген" : pct(s) + "%"}</small></button></li>`).join("") + "</ul></section>").join("");
+      // ---- дәлелдер
+      evEl.innerHTML = !ev.length ? `<p class="xl-empty">Әлі дәлел жоқ. Дәлел - тапсырылған емтихан, өтілген Boss Fight не толық шешімді ашпай шығарылған есеп.</p><p class="xl-cta"><a class="btn gold" href="exam.html?mode=diagnostic">Диагностиканы бастау</a></p>`
+        : `<div class="xl-tw" tabindex="0" role="region" aria-label="Дәлелдер кестесі"><table class="xl-ev"><thead><tr><th scope="col">Күні</th><th scope="col">Дәлел</th><th scope="col">Нәтиже</th><th scope="col">Қайта ашу</th></tr></thead><tbody>` +
+          ev.slice(0, 60).map((x) => {
+            if (x.kind === "exam") {
+              const e = x.e;
+              return `<tr><td>${dDate(x.t)}</td><td>${esc(XLC.EXAMS[e.type].kk)}, ${LN[e.lang]}: ${MODE_KK[e.mode] || esc(e.mode)}${e.syl ? " <small>(syllabus бойынша)</small>" : ""}</td><td>${e.pct}% <small>${e.score} / ${e.max} ұпай</small></td>` +
+                `<td><a href="exam.html?paper=1&amp;seed=${e.seedBase}&amp;type=${e.type}&amp;lang=${e.lang}">Билет № ${e.seedBase}</a></td></tr>`;
+            }
+            if (x.kind === "boss") return `<tr><td>${dDate(x.t)}</td><td>Boss Fight: ${x.n}-деңгей</td><td>${Math.round(x.b.best * 100)}% <small>${x.b.tries} әрекет</small></td><td><small>кездейсоқ жиналады</small></td></tr>`;
+            const d = XLG.PROBLEMS.find((p) => p.id === x.tid);
+            return `<tr><td>${dDate(x.t)}</td><td>Есеп: ${esc(d ? d.title : x.tid)} <small>${d ? esc(XLG.TIER[d.tier]) + ", " : ""}${LN[x.lang] || esc(x.lang)}</small></td><td>барлық тест <small>${x.h ? x.h + " кеңес" : "кеңессіз"}</small></td>` +
+              `<td><a href="problems.html?seed=${x.seed}&amp;lang=${x.lang}#${x.tid}">Нұсқа № ${x.seed}</a></td></tr>`;
+          }).join("") + "</tbody></table></div>";
+      // ---- барлық дағды
+      tbl.innerHTML = `<table class="xl-ev xl-skt"><thead><tr><th scope="col">Дағды</th><th scope="col">Топ</th><th scope="col">Деңгей</th><th scope="col">Меңгеру</th><th scope="col">Дұрыс / жауап</th><th scope="col">Соңғы жауап</th><th scope="col">Күйі</th></tr></thead><tbody>` +
+        ids.map((s) => { const i = info(s), st = states[s];
+          return `<tr class="is-${st}"><th scope="row"><a href="#sk-${s}" data-sk="${s}">${esc(skillKk(s))}</a></th><td>${esc(G[XLG.SKILLS[s][1]].kk)}</td><td>${XLB.levelOf(s)}</td><td>${has(st) ? pct(s) + "%" : "-"}</td><td>${i.n ? `${i.c} / ${i.n}` : "-"}</td><td>${i.n ? dDate(i.t) : "-"}</td><td>${STATE_KK[st]}</td></tr>`; }).join("") + "</tbody></table>";
+      pick(sel || fr[0] || "types");
+    }
+    function edges() {
+      const svg = $(".xl-edges", mapEl);
+      if (!svg) return;
+      if (getComputedStyle(svg).display === "none") { svg.innerHTML = ""; return; }
+      const box = mapEl.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${Math.round(box.width)} ${Math.round(box.height)}`);
+      const pos = (s) => { const r = $(`[data-node="${s}"]`, mapEl).getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, y: r.top - box.top + r.height / 2 }; };
+      const f = (v) => Math.round(v * 10) / 10;
+      const all = [];
+      for (const s of ids) for (const p of XLB.pre(s)) {
+        const a = pos(p), b = pos(s), on = !!sel && (s === sel || p === sel);
+        const d = XLB.levelOf(p) === XLB.levelOf(s)
+          ? `M${f(a.l)} ${f(a.y)}C${f(a.l - 18)} ${f(a.y)} ${f(b.l - 18)} ${f(b.y)} ${f(b.l)} ${f(b.y)}`   // бір деңгейдің ішінде: сол жақтағы доға
+          : (() => { const dx = Math.max(10, (b.l - a.r) / 2); return `M${f(a.r)} ${f(a.y)}C${f(a.r + dx)} ${f(a.y)} ${f(b.l - dx)} ${f(b.y)} ${f(b.l)} ${f(b.y)}`; })();
+        all.push([on, `<path class="xl-edge${on ? " is-on" : ""}" d="${d}" data-e="${p}-${s}"/>`]);
+      }
+      svg.innerHTML = all.filter((x) => !x[0]).concat(all.filter((x) => x[0])).map((x) => x[1]).join("");   // таңдалғанның сызықтары үстінде
+    }
+    function detail(s) {
+      const L = lang(), st = XLB.state(s, L), i = info(s);
+      const pre = XLB.pre(s), post = XLB.after(s), les = XLB.lessons(s, L), rt = XLB.roots(s, L);
+      const smp = (XLS[L] || []).filter((x) => x[2] === s);
+      det.innerHTML = `<h3>${esc(skillKk(s))} <small>${XLB.levelOf(s)}-деңгей, ${esc(G[XLG.SKILLS[s][1]].kk)}</small></h3>` +
+        `<p class="xl-nd-st is-${st}">${STATE_KK[st]}${st === "na" ? `: бұл дағдының тапсырмалары тек ${L === "cpp" ? "Java" : "C++"} тілінде` : i.n ? `: меңгеру ${pct(s)}%, ${i.n} жауап (${i.c} дұрыс), соңғысы ${dDate(i.t)}` : ": әлі жауап жоқ"}.</p>` +
+        (rt.length ? `<p class="xl-root">Алдымен: ${rt.map(chip).join(" ")}. Бұл дағды соларға сүйенеді.</p>` : "") +
+        `<dl class="xl-nd-dl"><div><dt>Алғышарттары</dt><dd>${pre.length ? pre.map(chip).join(" ") : "жоқ: бастапқы дағды"}</dd></div>` +
+        `<div><dt>Осыған сүйенеді</dt><dd>${post.length ? post.map(chip).join(" ") : "жоқ"}</dd></div>` +
+        `<div><dt>${LN[L]} дәрісі</dt><dd>${les.length ? les.map((l) => `<a href="${lect(l)}">${l.week}-апта: ${esc(l.title)}</a>`).join("<br>") : XLG.PBY && XLG.PBY[s] ? "Дәрісте жеке бөлім жоқ: паттерн бетінде 5 көрнекі жағдай бар." : "Дәрісте жеке бөлім жоқ."}</dd></div>` +
+        (smp.length ? `<div><dt>Visual Debugger</dt><dd>${smp.map((x) => `<a href="debugger.html?lang=${L}&amp;sample=${x[0]}">${esc(x[1])}</a>`).join("<br>")}</dd></div>` : "") + "</dl>" +
+        (st === "na" ? "" : `<p class="xl-plan-a"><a href="train.html?skill=${s}">Жаттығу</a>${XLG.PBY && XLG.PBY[s] ? ` <a href="patterns.html#${s}">Паттерн: ${esc(XLG.PBY[s].kk)}</a> <a href="problems.html?pattern=${s}">Есептер</a>` : ""}${s === "complex" ? ' <a href="problems.html">Қиын есептер</a>' : ""}</p>`);
+    }
+    function pick(s, go) {
+      if (!XLG.SKILLS[s]) return;
+      sel = s;
+      $$("[data-node]", mapEl).forEach((b) => {
+        const k = b.dataset.node;
+        b.setAttribute("aria-pressed", String(k === s));
+        b.classList.toggle("is-pre", XLB.pre(s).includes(k));
+        b.classList.toggle("is-post", XLB.after(s).includes(k));
+      });
+      detail(s); edges();
+      if (go) { try { history.replaceState(null, "", "#sk-" + s); } catch (e) { /* файлдан ашылғанда */ } $(`#sk-${s}`).scrollIntoView({ block: "center" }); }
+    }
+    root.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-pick], [data-sk], [data-node]");
+      if (!t || !root.contains(t)) return;
+      if (t.dataset.node) { pick(t.dataset.node); return; }
+      e.preventDefault();
+      pick(t.dataset.pick || t.dataset.sk, true);
+    });
+    settings(root, render);
+    render();
+    if (sel && location.hash) $(`#sk-${sel}`).scrollIntoView({ block: "center" });
+    if (window.ResizeObserver) new ResizeObserver(() => edges()).observe(mapEl);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(edges);
+    $("[data-dna-print]").addEventListener("click", () => window.print());
+    $("[data-dna-json]").addEventListener("click", () => {
+      const L = lang(), iso = (t) => (t ? new Date(t).toISOString() : null);
+      const data = {
+        format: "ao17-skill-dna", version: 1, generated: iso(Date.now()), lang: L,
+        note: "Деректер тек құрылғыда сақталған, сервер тексермеген. Билет пен есептің нөмірі бойынша сол сұрақтарды AO17 Exam Lab-та қайта ашуға болады.",
+        skills: ids.map((s) => { const i = info(s); return { id: s, name: skillKk(s), group: XLG.SKILLS[s][1], level: XLB.levelOf(s), state: XLB.state(s, L), mastery: Math.round(XLC.mastery(s) * 100) / 100, answers: i.n, correct: i.c, last: iso(i.t), prerequisites: XLB.pre(s) }; }),
+        evidence: evidence().map((x) => x.kind === "exam" ? { kind: "exam", date: iso(x.t), exam: x.e.type, mode: x.e.mode, lang: x.e.lang, ticket: x.e.seedBase, pct: x.e.pct, syllabus: x.e.syl || null }
+          : x.kind === "boss" ? { kind: "boss", date: iso(x.t), level: x.n, best: x.b.best, tries: x.b.tries }
+          : { kind: "problem", date: iso(x.t), problem: x.tid, variant: x.seed, lang: x.lang, hints: x.h }),
+      };
+      const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" })), download: "ao17-skill-dna.json" });
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    });
+  }
+
+  const VIEWS = { hub, train, debugger: debuggerView, patterns, traps, problems, exam, dna };
   const run = () => { try { (VIEWS[VIEW === "index" ? "hub" : VIEW] || (() => {}))(); } catch (e) { root.insertAdjacentHTML("beforeend", `<p class="xl-v bad">Exam Lab жүктелмеді: ${esc(e.message)}</p>`); throw e; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();

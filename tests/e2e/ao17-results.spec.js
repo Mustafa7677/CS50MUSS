@@ -139,6 +139,8 @@ test("мұғалім панелі: «Нәтижелер» - сынып кест�
   await blockFonts(context);
   const errs = collectErrors(page);
   await mockPlatform(context, MEMBERS());
+  // .reveal (main.js) блоктарды 0.6 с біртіндеп көрсетеді: қозғалысты бет ашылмай тұрып азайтамыз, әйтпесе axe өтпелі мөлдірлікті өлшейді
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("admin.html");
   await page.locator('[data-class="c1"]').click();
   await page.locator('[data-t="results"]').click();

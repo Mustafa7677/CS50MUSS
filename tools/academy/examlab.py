@@ -1,10 +1,10 @@
 # © 2026 AO17 командасы. All Rights Reserved.
 """AO17 University Exam Lab: academy/examlab/*.html (жария беттер, тегін).
 
-Университеттің C++ және Java пәндері бойынша Midterm, Endterm және Final емтихандарына дайындайтын тренажердің жеті беті:
+Университеттің C++ және Java пәндері бойынша Midterm, Endterm және Final емтихандарына дайындайтын тренажердің сегіз беті:
 басты бет (тіл мен емтихан, дайындық профилі, 7 деңгей, жоспар, диагностика мен қорытынды емтиханның салыстыруы, syllabus),
-жаттығу (бейімделетін кезек және Boss Fight), Visual Debugger, паттерндер, емтихан тұзақтары, алгоритмдік есептер және емтихан
-(экранда не қағазда). Беттің мазмұнын браузерде генераторлар жасайды (assets/js/xl-*.js), интерфейс - assets/js/ao17-examlab.js.
+жаттығу (бейімделетін кезек және Boss Fight), Visual Debugger, паттерндер, емтихан тұзақтары, алгоритмдік есептер, емтихан
+(экранда не қағазда) және Skill DNA (дәлелге негізделген дағдылар профилі мен алғышарттар картасы, xl-brain.js). Беттің мазмұнын браузерде генераторлар жасайды (assets/js/xl-*.js), интерфейс - assets/js/ao17-examlab.js.
 Мазмұн көлемі ойдан жазылмайды: тексерілген шаблон мен нұсқа саны docs/examlab-verify.json файлынан алынады (tools/examlab_verify.js).
 """
 import html
@@ -17,7 +17,7 @@ N = lambda n: f"{n:,}".replace(",", "\u00a0")  # noqa: E731  мыңдықтар 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = "academy/examlab"
 REPORT = ROOT / "docs" / "examlab-verify.json"
-CORE = ("assets/js/xl-interp.js", "assets/js/xl-gen.js", "assets/js/xl-traps.js", "assets/js/xl-problems.js", "assets/js/xl-core.js")
+CORE = ("assets/js/xl-interp.js", "assets/js/xl-gen.js", "assets/js/xl-traps.js", "assets/js/xl-problems.js", "assets/js/xl-core.js", "assets/js/xl-brain.js")
 STYLES = ("assets/css/ao17-editor.css", "assets/css/ao17-examlab.css")
 
 # (файл, мәзірдегі атауы, беттің тақырыбы, сипаттамасы)
@@ -36,6 +36,8 @@ VIEWS = [
      "Жеңіл, орта және қиын алгоритмдік есептер C++ не Java-да: тесттер, уақыт шегі, кеңес баспалдағы және қатенің себебі."),
     ("exam", "Емтихан", "Exam Lab: емтихан симуляторы",
      "Midterm, Endterm не Final құрылымындағы емтихан: уақыт, бөлімдер, ұпай. Экранда не қағазда тапсыруға болады; әр билет жаңа нұсқа."),
+    ("dna", "Skill DNA", "Exam Lab: Skill DNA және дағдылар картасы",
+     "27 дағдының дәлелге негізделген картасы: әр пайыздың артында емтихан, Boss Fight не кеңессіз шығарылған есеп. Алғышарттар, келесі қадам, түп себеп және C++ мен Java дәрістері."),
 ]
 TOOLS = [  # басты беттегі құралдар
     ("train", "Жаттығу", "Бейімделетін кезек: әлсіз дағдыға көбірек есеп. Кеңес баспалдағы: бағыт, паттерн, псевдокод, толық шешім."),
@@ -44,6 +46,7 @@ TOOLS = [  # басты беттегі құралдар
     ("traps", "Тұзақтар", "4 нұсқалы тұзақ сұрақтар. Әр қате нұсқа - нақты қате түсініктің бағдарламасы."),
     ("problems", "Есептер", "Жеңіл, орта, қиын: тесттер, уақыт шегі және қатенің ықтимал себебі."),
     ("exam", "Емтихан", "Midterm, Endterm, Final: уақыт, бөлімдер, ұпай. Экранда не қағазда."),
+    ("dna", "Skill DNA", "Әр дағды және оның дәлелі: алғышарттар картасы, келесі қадам, дәріс сілтемелері. JSON-ға жүктеуге болады."),
 ]
 SKILL_GROUPS = [("basics", "Syntax & Basics"), ("loops", "Loops & Arrays"), ("algo", "Algorithms"), ("oop", "Object-Oriented Programming"), ("complex", "Complex Problem Solving")]
 
@@ -76,7 +79,7 @@ def validate():
         errs.append(f"examlab: JS-те {n} шаблон, ал тексеріс есебінде {r.get('templates')}: tools/examlab_verify.js-ті қайта іске қос")
     if not r.get("debuggerSamples"):
         errs.append("examlab: Visual Debugger мысалдары тексерілмеген (debuggerSamples)")
-    for f in CORE + ("assets/js/xl-samples.js", "assets/js/ao17-examlab.js", "assets/css/ao17-examlab.css"):
+    for f in CORE + ("assets/js/xl-samples.js", "assets/js/ao17-examlab.js", "assets/css/ao17-examlab.css"):   # xl-brain.js-тің графы: tests/academy/xlbrain.test.js
         if not (ROOT / f).exists():
             errs.append(f"examlab: {f} жоқ")
     return errs
@@ -114,7 +117,8 @@ def hub_html():
     k = r["byKind"]
     kinds = [("trace", "Код нәтижесі"), ("bug", "Қатені тап"), ("trap", "Тұзақ"), ("theory", "Теория, Big-O"), ("pattern", "Паттернді таны"), ("problem", "Алгоритмдік есеп")]
     krows = "".join(f'<tr><th scope="row">{E(lbl)}</th><td>{N(k.get(kid, 0))}</td></tr>' for kid, lbl in kinds)
-    tools = "".join(f'<li><a href="{v}.html"><b>{E(t)}</b><span>{E(d)}</span></a></li>' for v, t, d in TOOLS)
+    wide = ' class="xl-tool-wide"'   # Skill DNA - барлық құралдың жиынтығы: тордың соңғы толық жолы
+    tools = "".join(f'<li{wide if v == "dna" else ""}><a href="{v}.html"><b>{E(t)}</b><span>{E(d)}</span></a></li>' for v, t, d in TOOLS)
     groups = "".join(f'<li data-g="{g}"><span class="xl-pf-n" lang="en">{E(en)}</span><span class="xl-pf-bar"><i></i></span><b class="xl-pf-v">-</b></li>' for g, en in SKILL_GROUPS)
     inner = f"""      <header class="xl-hero">
         <div class="xl-hx">
@@ -147,6 +151,7 @@ def hub_html():
           <h2 id="h-prof">Дайындық профилі</h2>
           <p class="xl-gi">Әр топ - оның дағдыларының меңгеру ықтималдығының орташасы (Bayesian Knowledge Tracing). Жаңа студентте бәрі 20%-дан басталады.</p>
           <ul class="xl-pf" data-xl-profile>{groups}</ul>
+          <p class="xl-pf-more"><a href="dna.html">Skill DNA: әр дағды, оның дәлелі және алғышарттары</a></p>
         </section>
         <section class="xl-sec" aria-labelledby="h-plan">
           <h2 id="h-plan">Әлсіз тақырыптар және жоспар</h2>
@@ -284,13 +289,67 @@ def exam_html():
       <div data-ex-paperview hidden></div>"""
 
 
-BODIES = {"index": hub_html, "train": train_html, "debugger": debugger_html, "patterns": patterns_html, "traps": traps_html, "problems": problems_html, "exam": exam_html}
+def dna_html():
+    return """      <header class="xl-ph xl-dna-h">
+        <h1>Skill DNA</h1>
+        <p class="xl-gi">Дағдыларыңның дәлелге негізделген картасы. Әр пайыздың артында нақты жауап тұр: емтихан, Boss Fight не кеңессіз шығарылған есеп. Толық шешімді ашып алған жауап дәлел болып саналмайды.</p>
+        <div class="xl-set" data-xl-settings>
+          <fieldset class="xl-seg"><legend>Тіл</legend><label><input type="radio" name="xl-lang" value="cpp"> C++</label><label><input type="radio" name="xl-lang" value="java"> Java</label></fieldset>
+        </div>
+      </header>
+      <section class="xl-sec xl-dna-s" aria-labelledby="h-dna">
+        <h2 id="h-dna">Дағдылар тізбегі</h2>
+        <p class="xl-gi">Бір баған - бір дағды, биіктігі - меңгеру ықтималдығы. Тексерілмеген дағды бос, ал таңдалған тілде тапсырмасы жоқ дағды штрихталған.</p>
+        <ol class="xl-strand" data-dna-strand></ol>
+        <ul class="xl-dna-key" aria-label="Белгілер"><li class="is-proven">Дәлелденген: меңгеру кемінде 90%</li><li class="is-learning">Үйреніп жатыр</li><li class="is-untested">Тексерілмеген</li><li class="is-na">Бұл тілде тапсырма жоқ</li></ul>
+        <dl class="xl-dna-sum" data-dna-sum></dl>
+      </section>
+      <div class="xl-two">
+        <section class="xl-sec" aria-labelledby="h-dna-next">
+          <h2 id="h-dna-next">Келесі қадам</h2>
+          <p class="xl-gi">Алғышарттары бекіген (кемінде 60%), бірақ әлі дәлелденбеген дағдылар.</p>
+          <div data-dna-next aria-live="polite"></div>
+        </section>
+        <section class="xl-sec" aria-labelledby="h-dna-roots">
+          <h2 id="h-dna-roots">Түп себеп</h2>
+          <p class="xl-gi">Әлсіз дағдының алғышарты да әлсіз болса, қате сол жерден басталуы мүмкін: алдымен соны бекіту ұсынылады.</p>
+          <div data-dna-roots aria-live="polite"></div>
+        </section>
+      </div>
+      <section class="xl-sec xl-dna-mapsec" aria-labelledby="h-dna-map">
+        <h2 id="h-dna-map">Дағдылар картасы</h2>
+        <p class="xl-gi">Әр дағды өз деңгейінің бағанында, сызықтар - алғышарттар. Дағдыны таңдасаң, оның алғышарттары, осыған сүйенетін дағдылар және AO17 дәрістеріндегі бөлімі шығады.</p>
+        <div class="xl-map" data-dna-map></div>
+        <div class="xl-nd" data-dna-detail aria-live="polite"></div>
+      </section>
+      <section class="xl-sec" aria-labelledby="h-dna-ev">
+        <h2 id="h-dna-ev">Дәлелдер</h2>
+        <p class="xl-gi">Емтихан билетінің нөмірі - генератордың сиді: сілтеме сол сұрақтарды қайта жинайды (syllabus қосулы болса, ол да сол күйінде болуы керек). Есеп те өз сидімен ашылады.</p>
+        <div data-dna-ev></div>
+      </section>
+      <section class="xl-sec" aria-labelledby="h-dna-all">
+        <h2 id="h-dna-all">Барлық дағды</h2>
+        <div class="xl-tw" data-dna-table tabindex="0" role="region" aria-labelledby="h-dna-all"></div>
+      </section>
+      <section class="xl-sec xl-data" aria-labelledby="h-dna-out">
+        <h2 id="h-dna-out">Экспорт және шектеулер</h2>
+        <ul class="xl-proof-l">
+          <li>Деректер тек осы құрылғыда сақталады және ешкімге жіберілмейді. Оны өзің ғана жүктеп не басып шығара аласың.</li>
+          <li>Бұл сертификат емес: нәтижені сервер тексермеген. Тексеруге болатыны - билет пен есептің нөмірі бойынша сол сұрақтарды қайта ашу.</li>
+          <li>Меңгеру - Bayesian Knowledge Tracing бағасы, ал карта - ереже негізіндегі граф. Жасанды интеллект қолданылмайды.</li>
+          <li>Жауаптар журналы соңғы 600 жауапты, ал емтихандар тізімі соңғы 40 емтиханды сақтайды.</li>
+        </ul>
+        <p class="xl-cta"><button type="button" class="btn secondary" data-dna-json>JSON-ға жүктеу</button> <button type="button" class="btn secondary" data-dna-print>Басып шығару</button></p>
+      </section>"""
+
+
+BODIES = {"index": hub_html, "train": train_html, "debugger": debugger_html, "patterns": patterns_html, "traps": traps_html, "problems": problems_html, "exam": exam_html, "dna": dna_html}
 
 
 def pages(page):
     out = []
     for v, _lbl, title, desc in VIEWS:
         rel = f"{DIR}/{v}.html"
-        scripts = CORE + (("assets/js/xl-samples.js",) if v == "debugger" else ()) + ("assets/js/ao17-editor.js", "assets/js/ao17-examlab.js")
+        scripts = CORE + (("assets/js/xl-samples.js",) if v in ("debugger", "dna") else ()) + ("assets/js/ao17-editor.js", "assets/js/ao17-examlab.js")
         out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), scripts=scripts, styles=STYLES)))
     return out

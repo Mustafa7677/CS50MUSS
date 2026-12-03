@@ -263,7 +263,7 @@ test("басты бет, мәзір, футер және бағдарламал�
   await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
   await expect(page.locator('.footer a[href="academy/career/index.html"]')).toHaveText("Мансап академиясы");
   await page.click(".course-pill");
-  await expect(page.locator(".course-menu .cm-head", { hasText: "Жұмыс, бизнес және әлем" })).toHaveCount(1);
+  await expect(page.locator(".course-menu .cm-head", { hasText: "Дағды академиялары" })).toHaveCount(1);
   await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/career/index.html"]')).toHaveCount(1);
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Мансап академиясы" }) });
