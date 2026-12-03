@@ -84,29 +84,33 @@
     e.preventDefault();
     open({});
   });
-  // ---------- Серіктестер беті: пилот өтінімі (сол cs50kz_feedback кестесіне, түрі "pilot") ----------
+  // ---------- Өтінімдер: пилот (серіктестер, мектептер) және ерте тіркелу (бағдарламалар); сол cs50kz_feedback кестесіне ----------
   const ROLES = { school: "Мектеп не колледж", partner: "Серіктес ұйым", investor: "Инвестор не қор", privacy: "Деректер туралы сұрау" };
   document.querySelectorAll(".inv-form").forEach((f) => {
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const out = f.querySelector(".inv-result"), btn = f.querySelector('button[type="submit"]');
-      const v = (n) => f.elements[n].value.trim();
+      const v = (n) => (f.elements[n] ? String(f.elements[n].value).trim() : "");
+      const kind = f.dataset.kind === "waitlist" ? "waitlist" : "pilot";
+      const txt = (s) => (s && s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : "");
       const miss = ["org", "contact"].filter((n) => !v(n));
       f.querySelectorAll("input").forEach((i) => i.setAttribute("aria-invalid", miss.includes(i.name) ? "true" : "false"));
       if (miss.length) {
         out.className = "inv-result bad";
-        out.textContent = "Ұйым атауы мен байланысты толтырыңыз.";
+        out.textContent = f.dataset.miss || "Ұйым атауы мен байланысты толтырыңыз.";
         f.elements[miss[0]].focus();
         return;
       }
-      const d = { kind: "pilot", page: location.pathname.split("/").pop() || "index.html", section: ROLES[v("role")] || "", quote: v("org"),
-        message: `Байланыс: ${v("contact")}\n${v("note")}`.trim() };
+      // ерте тіркелу: бөлімі - бағдарлама; таңдаулар (data-label) хабарға «Белгі: мән» жолдарымен
+      const extra = [...f.querySelectorAll("select[data-label]")].map((s) => `${s.dataset.label}: ${txt(s)}`);
+      const d = { kind, page: location.pathname.split("/").pop() || "index.html", section: kind === "waitlist" ? txt(f.elements.program) : ROLES[v("role")] || "", quote: v("org"),
+        message: [`Байланыс: ${v("contact")}`, ...extra, v("note")].filter(Boolean).join("\n") };
       btn.disabled = true; btn.textContent = "Жіберілуде…";
       try {
         const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_kind: d.kind, p_page: d.page, p_section: d.section, p_quote: d.quote, p_message: d.message, p_student: null }) });
         if (!r.ok) throw new Error("HTTP " + r.status);
-        K.track && K.track("pilot", "");
+        K.track && K.track(kind, "");
         out.className = "inv-result ok";
         out.textContent = "Өтінім жіберілді. Жақын арада хабарласамыз.";
         f.querySelectorAll("input, select, textarea").forEach((x) => { x.disabled = true; });
