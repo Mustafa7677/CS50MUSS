@@ -166,7 +166,7 @@ for _a in ACADEMIES:
         LAB_HOME[_lab] = (f"academy/{_a['id']}/index.html", _a["kk"])
 
 # Әзірге ашылмаған академиялар (стратегиялық жоспардан): басты бетте тек атауы, сілтемесіз
-PLANNED = ["Design Academy", "Research Academy"]   # Career Academy, Business School және Global Academy ашылды: tools/academy/career.py, business.py, global_.py
+PLANNED = []   # Жоспардағы бес дағды академиясы ашылды: tools/academy/career.py, business.py, global_.py, design.py, research.py
 
 
 def kk_num(n):
@@ -277,6 +277,7 @@ def cards_html(prefix=""):
         <span class="ac-go">Академияға кіру</span>
       </a>''')
     planned = "".join(f"<li>{E(p)}</li>" for p in PLANNED)
+    soon = f'      <p class="ac-soon">Келесі кезекте (әзірге ашылмаған): </p><ul class="ac-soon-l">{planned}</ul>' if PLANNED else ""
     return f'''<!-- build:tech-academies -->
     <div class="ac-tech" id="tech-academies">
       <h3 class="ac-tech-h">Технология академиялары</h3>
@@ -284,8 +285,8 @@ def cards_html(prefix=""):
       <div class="ac-grid ac-grid-t">
 {chr(10).join(cards)}
       </div>
-      <p class="ac-soon">Келесі кезекте (әзірге ашылмаған): </p><ul class="ac-soon-l">{planned}</ul>
-      <p class="ac-soon-f"><a href="{prefix}programs.html#waitlist">Ашылғанда хабар алу</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
+{soon}
+      <p class="ac-soon-f"><a href="{prefix}programs.html#waitlist">{"Ашылғанда хабар алу" if PLANNED else "Келесі академияны ұсыну"}</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
     </div>
 {skill_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
@@ -399,16 +400,18 @@ def skill_academies():
     """Дағды академияларының спецификациялары. Модульдер осы модульді импорттайды, сондықтан импорт функцияның ішінде."""
     import business
     import career
+    import design
     import global_
-    return [career, business, global_]
+    import research
+    return [career, business, global_, design, research]
 
 
 def skill_cards_html(prefix=""):
     import skillacad as SA
     cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(skill_academies()))
     return f'''    <div class="ac-skills" id="{SA.HOME_ANCHOR}">
-      <h3 class="ac-tech-h">Жұмыс, бизнес және әлемдік нарық</h3>
-      <p class="ac-tech-p">Барлық академияның соңғы қадамы: үйренгеніңді жұмысқа, өз ісіңе не әлемдік нарыққа шығарасың. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
+      <h3 class="ac-tech-h">Дағды академиялары</h3>
+      <p class="ac-tech-p">Үйренгеніңді іске асыратын бес академия: жұмысқа орналасу, өз ісің, дизайн, ғылыми жоба және әлемдік нарық. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
       <div class="ac-skill-grid">
 {cards}
       </div>

@@ -291,6 +291,7 @@ def academy_code_block():
         first = lst[0]["url"] if lst else c["href"]
         home = "index.html#main" if cid == "x" else c["href"]
         kind = "авторлық курс" if c.get("own") else "Гарвард CS50"
+        exam = f'<a class="btn ghost pa-exam" href="academy/examlab/index.html?lang={cid}">Университет емтиханына дайындық</a>' if cid in ("cpp", "java") else ""   # University Exam Lab
         out.append(f"""        <section class="pa-track" id="t-{cid}" data-course="{cid}" style="--c:{c["c"]};--c2:{c["c2"]}" aria-labelledby="t-{cid}-h">
           <div class="pa-th">
             <svg class="pa-glyph" viewBox="0 0 64 64" aria-hidden="true">{GLYPHS[cid]}</svg>
@@ -299,7 +300,7 @@ def academy_code_block():
           </div>
           <p class="pa-desc">{html.escape(c["desc"], quote=False)}</p>
           <ol class="pa-line">{"".join(steps)}</ol>
-          <div class="pa-foot"><span class="pa-bar" aria-hidden="true"><i></i></span><span class="pa-stat">{len(lst)} лекция</span><a class="btn gold pa-next" href="{first}">Бастау</a></div>
+          <div class="pa-foot"><span class="pa-bar" aria-hidden="true"><i></i></span><span class="pa-stat">{len(lst)} лекция</span>{exam}<a class="btn gold pa-next" href="{first}">Бастау</a></div>
         </section>""")
     return "<!-- build:academy-code -->\n" + "\n".join(out) + "\n        <!-- /build:academy-code -->"
 
@@ -543,7 +544,7 @@ def footer_block(p):
         f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="52" height="52">'
         '<span><b>AO</b>17</span></a>'
         '<p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
-        + "      " + col("Академиялар", [("academy/index.html", "CS Universe"), ("index.html#tech-academies", "Технология академиялары"), ("academy/career/index.html", "Мансап академиясы"), ("academy/business/index.html", "Бизнес мектебі"), ("academy/global/index.html", "Әлемдік нарық академиясы"), ("academy/3d/index.html", "3D зертханалар"), ("programming.html", "Бағдарламалау"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
+        + "      " + col("Академиялар", [("academy/index.html", "CS Universe"), ("index.html#tech-academies", "Технология академиялары"), ("academy/career/index.html", "Мансап академиясы"), ("academy/business/index.html", "Бизнес мектебі"), ("academy/global/index.html", "Әлемдік нарық академиясы"), ("academy/design/index.html", "Дизайн академиясы"), ("academy/research/index.html", "Ғылыми зерттеу академиясы"), ("academy/3d/index.html", "3D зертханалар"), ("programming.html", "Бағдарламалау"), ("academy/examlab/index.html", "Exam Lab: C++/Java емтихан"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
         + col("Оқу", [("index.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("map.html", "Курс картасы"), ("cheatsheet.html", "Шпаргалка"), ("glossary.html", "Сөздік"), ("exam.html", "Қорытынды емтихан"), ("yurt.html", "Менің шаңырағым")])
         + col("Жаттығу", [("practice.html", "Жаттығулар"), ("playground.html", "Сынақ алаңы"), ("viz.html", "Визуализациялар"), ("flashcards.html", "Флэш-карточкалар"), ("games.html", "Ойындар"), ("debug.html", "Қатені тап"), ("detective.html", "SQL детектив"), ("flask.html", "Flask зертханасы"), ("projects.html", "Жобалар шеберханасы")])
         + col("Жоба", [("about.html", "Курс туралы"), ("team.html", "Команда"), ("alash.html", "Алаш тұлғалары"), ("posters.html", "Афиша: постер мен фильм"), ("certificate.html", "Сертификат"), ("login.html", "Кіру: оқушы мен мұғалім"), ("teacher.html", "Мұғалім беті"), ("profile.html", "Менің кабинетім"), ("programs.html", "Бағдарламалар"), ("schools.html", "Мектептерге"), ("partners.html", "Серіктестерге"), ("metrics.html", "Ашық метрикалар")])

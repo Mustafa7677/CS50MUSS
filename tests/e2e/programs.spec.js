@@ -17,7 +17,7 @@ test("бағдарламалар: қазір бар бағдарламалар, 
   await page.goto("programs.html");
   await expect(page.locator("h1")).toHaveText("Нені оқисың: AO17 бағдарламалары");
   await expect(page.locator(".inv-stats b").first()).toHaveText(String(ACADEMIES));
-  await expect(page.locator(".sch-grid section")).toHaveCount(10);
+  await expect(page.locator(".sch-grid section")).toHaveCount(12);
   await expect(page.locator(".prg-formats tbody tr")).toHaveCount(4);
   await expect(page.locator(".prg-formats")).not.toContainText("₸");   // баға жарияланбайды - ерте тіркелгендердің жауабы бойынша
   await expect(page.locator("#main")).toContainText("CC BY-NC-SA 4.0");
@@ -57,13 +57,13 @@ test("ерте тіркелу: бос өріс тексеріледі; түрі 
 });
 
 test("академия саны бір дерек көзінен: басты беттегі карталар саны серіктестер, метрика және бағдарламалар беттерінде бірдей; басты беттен кіру", async ({ page }) => {
-  expect(ACADEMIES).toBe(16);   // 6 негізгі + 7 технология академиясы (tools/academy/academies.py) + Мансап, Бизнес мектебі, Әлемдік нарық (career.py, business.py, global_.py)
+  expect(ACADEMIES).toBe(18);   // 6 негізгі + 7 технология академиясы (tools/academy/academies.py) + 5 дағды академиясы: Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу (skill_academies)
   for (const [u, sel] of [["partners.html", ".inv-stats div"], ["metrics.html", ".inv-stats div"], ["programs.html", ".inv-stats div"]]) {
     await page.goto(u);
     await expect(page.locator(sel, { hasText: "академия" }).locator("b"), u).toHaveText(String(ACADEMIES));
   }
   await page.goto("partners.html");
-  await expect(page.locator("#main")).not.toContainText(/(?<!он )(үш|төрт|бес|алты) академия/);   // «он алты академия» - дұрыс сан
+  await expect(page.locator("#main")).not.toContainText(/(?<!он )(үш|төрт|бес|алты) академия/);   // «он сегіз академия» - дұрыс сан
   await page.goto("index.html");
   await expect(page.locator('.st-acts a[href="programs.html"]')).toHaveText("Бағдарламалар");
   await expect(page.locator('footer a[href="programs.html"]')).toHaveText("Бағдарламалар");

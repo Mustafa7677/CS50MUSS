@@ -5,7 +5,8 @@
    - Tab - шегініс, Shift+Tab - шегіністі азайту; Esc, сосын Tab - редактордан шығу (пернетақта тұзағы болмасын);
    - Ctrl/Cmd+Enter - opts.onRun(); insert(мәтін) - курсорға шегіністі сақтап қою (команда түймелері үшін).
    Өзгерістер execCommand арқылы енгізіледі: Ctrl+Z жұмыс істей береді. Мәнді кодпен ауыстырсаң, refresh() шақыр.
-   window.AO17Editor.attach(textarea, { onRun, onInput }) -> { mark, insert, refresh }. */
+   opts.braces (C++/Java): «{»-дан кейін Enter шегініс қосады (жабатын «}» бөлек жолға түседі), бос жолда терілген «}» бір деңгей солға.
+   window.AO17Editor.attach(textarea, { onRun, onInput, braces }) -> { mark, insert, refresh }. */
 (function () {
   "use strict";
   function attach(ta, opts) {
@@ -64,9 +65,16 @@
       escTab = false;
       if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
         e.preventDefault();
-        edit("\n" + /^ */.exec(cur)[0] + (/:\s*(#.*)?$/.test(cur) ? "    " : ""), s, en);
+        var ind = /^ */.exec(cur)[0];
+        if (opts.braces && /\{\s*$/.test(cur)) {
+          if (s === en && v.charAt(s) === "}") { edit("\n" + ind + "    \n" + ind, s, en); ta.selectionStart = ta.selectionEnd = s + ind.length + 5; }
+          else edit("\n" + ind + "    ", s, en);
+          return;
+        }
+        edit("\n" + ind + (!opts.braces && /:\s*(#.*)?$/.test(cur) ? "    " : ""), s, en);
         return;
       }
+      if (opts.braces && e.key === "}" && s === en && /^ {4,}$/.test(cur)) { e.preventDefault(); edit("}", s - 4, s); return; }
       if (e.key === "Backspace" && s === en && s > ls && /^ +$/.test(cur) && cur.length % 4 === 0) { e.preventDefault(); edit("", s - 4, s); }
     });
     function insert(text) {

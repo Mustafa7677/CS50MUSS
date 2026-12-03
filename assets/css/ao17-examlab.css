@@ -1,0 +1,484 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 University Exam Lab (academy/examlab/*.html). Сайттың Алаш түстері мен қаріптері сақталады; Exam Lab-тың өз белгісі - емтихан
+   билеті: тесігі бар қағаз, сид-нөмір және бөлімдердің ұпайы. Қалғаны тыныш: панель, жолақ, кесте. Қағаз емтиханның басылатын нұсқасы
+   - төмендегі @media print. */
+.xl {
+  --xl-paper: #fffdf6; --xl-rule: #e3dcc8; --xl-ink: #14213d; --xl-stamp: #b3261e; --xl-hole: var(--bg);
+  --xl-code: #14213d; --xl-code-t: #f3ead6; --xl-code-g: rgb(243 234 214 / .55);
+  --tk-k: #f2b705; --tk-s: #8fe3a7; --tk-n: #ffb38a; --tk-c: #8fa3c2; --tk-t: #7fd3ff;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .xl { --xl-paper: #15233a; --xl-rule: #2a3d5e; --xl-ink: #e8eef6; --xl-stamp: #ff8a80; --xl-code: #070e1a; } }
+:root[data-theme="dark"] .xl { --xl-paper: #15233a; --xl-rule: #2a3d5e; --xl-ink: #e8eef6; --xl-stamp: #ff8a80; --xl-code: #070e1a; }
+
+.xl h1 { font-family: var(--display); letter-spacing: -.01em; }
+.xl .xl-gi { color: var(--muted); max-width: 70ch; }
+.xl-empty { color: var(--muted); font-style: italic; }
+.xl-noscript { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); }
+
+/* ---------------------------------------------------------------- Exam Lab мәзірі */
+.xl-nav { display: flex; align-items: center; gap: 14px; margin: 6px 0 22px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; scrollbar-width: thin; }
+.xl-nav-brand { flex: none; padding: 6px 10px; border-radius: 8px; background: var(--xl-ink); color: var(--bg); font: 700 13px/1.2 var(--display); text-decoration: none; }
+.xl-nav-brand:hover { text-decoration: none; }
+.xl-nav ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.xl-nav a:not(.xl-nav-brand) { display: block; padding: 7px 11px; border-radius: 8px; color: var(--text); font-weight: 600; font-size: 14px; white-space: nowrap; text-decoration: none; }
+.xl-nav a:not(.xl-nav-brand):hover { background: var(--surface-2); }
+.xl-nav a[aria-current="page"] { background: var(--gold-soft); color: var(--gold-text); }
+
+/* ---------------------------------------------------------------- Басты бет: батыр және билет */
+.xl-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 36px; align-items: start; margin-bottom: 36px; }
+.xl-hero h1 { margin: 0; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.05; }
+.xl-sub { margin: 8px 0 18px; font: 600 17px/1.4 var(--font); color: var(--accent); }
+.xl-lede { font-size: 17px; line-height: 1.6; max-width: 58ch; }
+.xl-set { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; margin: 22px 0 8px; }
+.xl-seg { display: inline-flex; margin: 0; padding: 0; border: 0; }
+.xl-seg legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-seg label { position: relative; }
+.xl-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.xl-seg label { display: inline-block; padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; }
+.xl-seg label:first-of-type { border-radius: 10px 0 0 10px; }
+.xl-seg label:last-of-type { border-radius: 0 10px 10px 0; }
+.xl-seg label + label { margin-left: -1px; }
+.xl-seg label:has(input:checked) { background: var(--xl-ink); color: var(--bg); border-color: var(--xl-ink); z-index: 1; }
+.xl-seg label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; z-index: 2; }
+.xl-date { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-date input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.xl-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+
+.xl-ticket { position: relative; margin: 0; padding: 22px 24px 18px 34px; background: var(--xl-paper); color: var(--xl-ink); border: 1px solid var(--xl-rule); border-radius: 6px;
+  box-shadow: 0 1px 0 var(--xl-rule), 0 18px 40px -24px rgb(20 33 61 / .35); }
+.xl-ticket::before { content: ""; position: absolute; top: 10px; bottom: 10px; left: 10px; width: 10px;
+  background: radial-gradient(circle at 5px 9px, var(--xl-hole) 4px, transparent 4.5px) 0 0 / 10px 22px repeat-y; }
+.xl-ticket::after { content: ""; position: absolute; top: 0; bottom: 0; left: 26px; border-left: 1.5px dashed var(--xl-rule); }
+.xl-tk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--xl-ink); }
+.xl-tk-top h2 { margin: 0; font: 700 15px/1.2 var(--display); letter-spacing: .02em; }
+.xl-tk-no { margin: 0; font: 600 15px/1 var(--mono); color: var(--xl-stamp); white-space: nowrap; }
+.xl-tk-no b { font-size: 26px; letter-spacing: .04em; }
+.xl-tk-meta { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 26px; margin: 12px 0; }
+.xl-tk-meta dt { font-size: 12px; color: var(--muted); }
+.xl-tk-meta dd { margin: 0; font-weight: 700; }
+.xl-tk-sec { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: tk; }
+.xl-tk-sec li { counter-increment: tk; display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--xl-rule); font-size: 14px; }
+.xl-tk-sec li::before { content: counter(tk) "."; font: 600 13px var(--mono); color: var(--muted); }
+.xl-tk-sec li span:first-child { min-width: 0; }
+.xl-tk-sec li span:nth-child(2) { font: 500 13px var(--mono); color: var(--muted); }
+.xl-tk-sec li b { font: 600 13px var(--mono); }
+.xl-tk-q { padding: 10px 12px; border: 1px dashed var(--xl-rule); border-radius: 6px; }
+.xl-tk-ql { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.xl-tk-q .xl-pre { max-height: 150px; margin: 0 0 6px; font-size: 12.5px; }
+.xl-tk-q p:last-child { margin: 0; font-weight: 600; }
+.xl-ticket figcaption { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.xl-tk-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.xl-tk-act .btn { padding: 7px 12px; font-size: 14px; }
+
+/* ---------------------------------------------------------------- Панельдер */
+.xl-sec { margin: 0 0 22px; padding: 22px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.xl-sec > h2, .xl-h2 { margin: 0 0 10px; font: 700 20px/1.25 var(--display); }
+.xl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.xl-two > .xl-sec { margin-bottom: 22px; }
+.xl-ph { margin: 0 0 18px; }
+.xl-ph h1 { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 38px); }
+.xl-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0 16px; padding: 0; list-style: none; counter-reset: st; }
+.xl-steps li { counter-increment: st; position: relative; padding: 12px 14px 12px 46px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.xl-steps li::before { content: counter(st); position: absolute; left: 12px; top: 11px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--xl-ink); color: var(--bg); font: 700 13px var(--display); }
+.xl-cmp-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.xl-cmp-c { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; }
+.xl-cmp-c p { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-cmp-c b { display: block; margin: 4px 0; font: 700 34px/1 var(--display); }
+.xl-cmp-c small { color: var(--muted); }
+.xl-cmp-gain { background: var(--ok-soft); border-color: transparent; }
+.xl-cmp-wait b { color: var(--muted); }
+.xl-cmp-t, .xl-ex-t, .xl-kinds { width: 100%; margin: 14px 0 6px; border-collapse: collapse; font-size: 14px; }
+.xl-cmp-t caption, .xl-ex-t caption, .xl-kinds caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.xl-cmp-t th, .xl-cmp-t td, .xl-ex-t th, .xl-ex-t td, .xl-kinds th, .xl-kinds td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.xl-cmp-t td, .xl-ex-t td, .xl-kinds td { font-family: var(--mono); text-align: right; }
+.xl-cmp-t th[scope="col"]:not(:first-child), .xl-ex-t th[scope="col"]:not(:first-child) { text-align: right; }
+.xl-ex-t small { color: var(--muted); font-weight: 400; }
+
+.xl-pf, .xl-bars { margin: 10px 0 0; padding: 0; list-style: none; }
+.xl-pf li, .xl-bars li { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 4px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.xl-pf-n { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-weight: 600; font-size: 14px; }
+.xl-pf-n small { font-weight: 400; color: var(--muted); }
+.xl-pf-bar, .xl-bt { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.xl-pf-bar i, .xl-bt i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .5s ease-out; }
+.xl-pf-v, .xl-bars b { font: 600 14px var(--mono); text-align: right; }
+.xl-bars li { grid-template-columns: minmax(120px, 1.2fr) minmax(0, 2fr) 52px; }
+.xl-bars .xl-bl { font-size: 14px; font-weight: 600; }
+.xl-bars small { grid-column: 2 / -1; color: var(--muted); font-size: 12px; }
+
+.xl-plan { margin: 8px 0 0; padding-left: 20px; }
+.xl-plan > li { margin-bottom: 12px; }
+.xl-plan > li > p { margin: 0 0 4px; }
+.xl-plan small { color: var(--muted); }
+.xl-plan ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.xl-plan-a { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0 !important; font-size: 14px; font-weight: 600; }
+.xl-misc { padding-left: 18px; font-size: 14px; }
+.xl-misc small { color: var(--muted); }
+.xl-sec h3 { font-size: 16px; margin: 16px 0 6px; }
+
+.xl-lv { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.xl-lvi { display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; border: 1px solid var(--border); border-radius: 12px; font-size: 13px; }
+.xl-lvi p { margin: 0; }
+.xl-lvn { display: flex; align-items: baseline; gap: 6px; }
+.xl-lvn b { font: 700 24px/1 var(--display); }
+.xl-lvn span { font-weight: 700; font-size: 12px; color: var(--muted); }
+.xl-lvk { min-height: 3.6em; }
+.xl-lvm small { color: var(--muted); }
+.xl-lvs { font-weight: 600; }
+.xl-lva { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: auto !important; font-weight: 600; }
+.xl-lvi.is-passed { border-color: var(--ok); box-shadow: inset 0 3px 0 var(--ok); }
+.xl-lvi.is-passed .xl-lvs { color: var(--ok); }
+.xl-lvi.is-open { box-shadow: inset 0 3px 0 var(--gold); }
+.xl-lvi.is-locked { background: var(--surface-2); color: var(--muted); }
+
+.xl-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.xl-tools a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-decoration: none; }
+.xl-tools a:hover { border-color: var(--accent); text-decoration: none; }
+.xl-tools b { font-size: 16px; }
+.xl-tools span { color: var(--muted); font-size: 14px; }
+
+.xl-syl textarea, .xl-ans, .xl-stdin textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: 500 14px/1.5 var(--mono); }
+.xl-syl-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.xl-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.xl-tags li { padding: 4px 10px; border-radius: 99px; background: var(--accent-soft); font-size: 13px; font-weight: 600; }
+.xl-proof-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.xl-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; }
+.xl-nums div { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); }
+.xl-nums dt { font-size: 13px; color: var(--muted); }
+.xl-nums dd { margin: 2px 0 0; font: 700 26px/1.1 var(--display); }
+.xl-proof-l { margin: 14px 0 0; padding-left: 20px; font-size: 14px; }
+.xl-proof-l li { margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- Тапсырма карточкасы */
+.xl-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin: 0 0 16px; }
+.xl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.xl-chips legend { width: 100%; padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-chip { position: relative; display: inline-flex; align-items: center; min-width: 38px; justify-content: center; padding: 6px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; }
+.xl-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+.xl-chip:has(input:checked) { background: var(--xl-ink); color: var(--bg); border-color: var(--xl-ink); }
+.xl-chip:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.xl-chip.is-locked { opacity: .45; cursor: not-allowed; }
+.xl-sel { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-sel select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; }
+.xl-tally { margin: 0 0 0 auto; color: var(--muted); font-size: 14px; }
+.xl-focus { margin: 0 0 10px; }
+.xl-boss-cta p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.xl-boss-cta .btn { padding: 6px 14px; }
+
+.xl-card { margin: 0 0 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.xl-card-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 13px; }
+.xl-num { font: 700 13px var(--mono); }
+.xl-kind { font-weight: 700; }
+.xl-lvl, .xl-sks { color: var(--muted); }
+.xl-sks { margin-left: auto; }
+.xl-tier { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.xl-tier.t-easy { background: var(--ok-soft); color: var(--ok); }
+.xl-tier.t-medium { background: var(--warn-soft); color: var(--warn); }
+.xl-tier.t-hard { background: var(--bad-soft); color: var(--bad); }
+.xl-card-b { padding: 16px 18px 4px; }
+.xl-prompt { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.xl-prompt code { font-family: var(--mono); font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); }
+.xl-story { padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; margin-bottom: 12px; }
+.xl-story p { margin: 0 0 4px; }
+.xl-lim { font: 500 13px var(--mono); color: var(--muted); }
+.xl-input { font-size: 14px; }
+.xl-lab { display: block; margin: 12px 0 6px; font-size: 14px; font-weight: 600; }
+.xl-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 18px 14px; }
+.xl-act:empty { display: none; }
+.xl-fb { padding: 0 18px; }
+.xl-fb:not(:empty) { padding-bottom: 16px; }
+.xl-v { margin: 0 0 8px; font-weight: 700; }
+.xl-v.ok { color: var(--ok); }
+.xl-v.bad { color: var(--bad); }
+.xl-v.warn { color: var(--warn); }
+.xl-exp { padding: 10px 14px; border-radius: 10px; background: var(--note-soft); font-size: 15px; }
+.xl-exp p:first-child { margin-top: 0; }
+.xl-exp p:last-child, .xl-exp ul:last-child { margin-bottom: 0; }
+.xl-exp code { font-family: var(--mono); font-size: .92em; }
+.xl-exp pre { overflow-x: auto; padding: 10px 12px; border-radius: 8px; background: var(--xl-code); color: var(--xl-code-t); font: 500 13px/1.5 var(--mono); }
+.xl-why { margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); }
+.xl-why p { margin: 0 0 4px; }
+.xl-next { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.xl-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.xl-diff p { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-hints { margin: 6px 0 10px; padding: 0; list-style: none; }
+.xl-hints li { margin-bottom: 8px; padding: 10px 14px; border-radius: 10px; background: var(--gold-soft); font-size: 15px; }
+.xl-hints li pre { overflow-x: auto; margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--xl-code); color: var(--xl-code-t); font: 500 13px/1.5 var(--mono); }
+.xl-hints .xl-hnote { background: var(--warn-soft); font-size: 14px; }
+
+/* код: жол нөмірлері, бояу, жолды таңдау */
+.xl-code, .xl-pre { border-radius: 12px; background: var(--xl-code); color: var(--xl-code-t); font: 500 14px/1.6 var(--mono); }
+.xl-pre { margin: 0; padding: 10px 12px; overflow-x: auto; white-space: pre; }
+.xl-code { margin: 0 0 12px; padding: 10px 0; overflow-x: auto; }
+.xl-code ol { margin: 0; padding: 0; list-style: none; counter-reset: ln; min-width: max-content; }
+.xl-code li { counter-increment: ln; display: grid; grid-template-columns: 3em auto; white-space: pre; }
+.xl-code li::before { content: counter(ln); padding-right: 12px; text-align: right; color: var(--xl-code-g); user-select: none; }
+.xl-code code { font: inherit; padding-right: 16px; }
+.xl-code.pick button { all: unset; box-sizing: border-box; display: block; width: 100%; padding-right: 16px; cursor: pointer; white-space: pre; }
+.xl-code.pick li:hover { background: rgb(255 255 255 / .06); }
+.xl-code.pick button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.xl-code.pick button[aria-pressed="true"] { background: rgb(242 183 5 / .22); box-shadow: inset 3px 0 0 var(--gold); }
+.xl-code li.is-bug { background: rgb(95 211 154 / .18); box-shadow: inset 3px 0 0 #5fd39a; }
+.xl-code li.is-wrong { background: rgb(255 122 122 / .18); box-shadow: inset 3px 0 0 #ff8a80; }
+.xl-code li.is-cur { background: rgb(242 211 107 / .18); box-shadow: inset 3px 0 0 #f2d36b; }
+.xl-code li.is-err { background: rgb(255 122 122 / .2); box-shadow: inset 3px 0 0 #ff8a80; }
+.tk-k { color: var(--tk-k); font-weight: 600; }
+.tk-s { color: var(--tk-s); }
+.tk-n { color: var(--tk-n); }
+.tk-c { color: var(--tk-c); font-style: italic; }
+.tk-t { color: var(--tk-t); }
+
+/* 4 нұсқалы жауап */
+.xl-opts { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; border: 0; }
+.xl-opt { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.xl-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+.xl-ol { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border); font: 700 13px var(--display); }
+.xl-ot { white-space: pre-wrap; overflow-wrap: anywhere; }
+.xl-opts.mono .xl-ot { font: 500 14px/1.5 var(--mono); }
+.xl-opt:hover { border-color: var(--accent); }
+.xl-opt:has(input:checked) { border-color: var(--xl-ink); background: var(--surface-2); }
+.xl-opt:has(input:checked) .xl-ol { background: var(--xl-ink); color: var(--bg); border-color: var(--xl-ink); }
+.xl-opt:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.xl-opt:has(input:disabled) { cursor: default; }
+.xl-opt.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.xl-opt.is-ok .xl-ol { background: var(--ok); border-color: var(--ok); color: #fff; }
+.xl-opt.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+
+/* алгоритмдік есеп */
+.xl-ptitle { margin: 0 0 8px; font: 700 20px/1.3 var(--display); }
+.xl-stmt > p { margin: 0 0 10px; font-size: 16px; }
+.xl-io { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0 0 12px; font-size: 14px; }
+.xl-io div { display: contents; }
+.xl-io dt { font-weight: 700; }
+.xl-io dd { margin: 0; }
+.xl-exs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 0 0 6px; }
+.xl-ex { padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+.xl-ex > p { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+.xl-ex > div { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: start; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+.xl-ex .xl-pre { font-size: 13px; }
+.xl .ae-ta { min-height: 300px; }
+.xl-pbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.xl-status { color: var(--muted); font-size: 14px; }
+.xl-status .bad { color: var(--bad); }
+.xl-run { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); }
+.xl-run p { margin: 0 0 4px; }
+.xl-run.ok b { color: var(--ok); }
+.xl-run.bad b { color: var(--bad); }
+.xl-err { font: 500 13px/1.5 var(--mono); color: var(--bad); white-space: pre-wrap; }
+.xl-tw { overflow-x: auto; }
+.xl-vt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.xl-vt th, .xl-vt td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.xl-vt td:last-child, .xl-vt th:last-child { text-align: right; font-family: var(--mono); }
+.xl-vt tr.ok td:nth-child(3) { color: var(--ok); font-weight: 600; }
+.xl-vt tr.bad td:nth-child(3) { color: var(--bad); font-weight: 600; }
+.xl-sol summary { cursor: pointer; font-weight: 600; margin: 6px 0; }
+
+/* жаттығу, Boss */
+.xl-dots { display: flex; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.xl-dots li { width: 34px; height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); }
+.xl-dots li.cur { background: var(--gold); border-color: var(--gold); }
+.xl-dots li.ok { background: var(--ok); border-color: var(--ok); }
+.xl-dots li.part { background: var(--warn); border-color: var(--warn); }
+.xl-dots li.bad { background: var(--bad); border-color: var(--bad); }
+.xl-boss-intro, .xl-boss-res, .xl-grading, .xl-resume { padding: 22px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 18px; }
+.xl-big { margin: 0; font: 700 clamp(40px, 7vw, 64px)/1 var(--display); }
+.xl-boss-res.win .xl-big { color: var(--ok); }
+.xl-boss-res.lose .xl-big { color: var(--bad); }
+.xl-back { margin: 0 0 10px; font-weight: 600; }
+
+/* ---------------------------------------------------------------- Visual Debugger */
+.xl-dbg { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.xl-dbg-note { min-height: 1.5em; margin: 0 0 10px; font-size: 14px; }
+.xl-stdin { margin: 10px 0; }
+.xl-stdin summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.xl-stdin textarea { margin-top: 6px; }
+.xl-time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.xl-time button, .xl-dctl button { min-width: 38px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer; }
+.xl-time button:hover, .xl-dctl button:hover { border-color: var(--accent); }
+.xl-time input[type="range"] { flex: 1 1 140px; accent-color: var(--gold); }
+.xl-pos { font: 500 13px var(--mono); color: var(--muted); }
+.xl-dbg-code { max-height: 320px; overflow: auto; border-radius: 12px; background: var(--xl-code); }
+.xl-dbg-code:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.xl-dbg-code .xl-code { margin: 0; }
+.xl-dbg-code > .xl-empty { margin: 0; padding: 16px; color: var(--xl-code-g); }
+.xl-dbg-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.xl-dp { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-width: 0; }
+.xl-dp h3 { margin: 0 0 8px; font-size: 14px; }
+.xl-frame { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.xl-frame.top { border-color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+.xl-frame > p { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; font-size: 14px; }
+.xl-frame small, .xl-hobj small { color: var(--muted); font-weight: 400; }
+.xl-frame dl, .xl-hobj dl { display: grid; gap: 4px; margin: 0; font-size: 13px; }
+.xl-frame dl div, .xl-hobj dl div { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr); gap: 8px; align-items: center; }
+.xl-frame dt, .xl-hobj dt { font: 600 13px var(--mono); }
+.xl-frame dd, .xl-hobj dd { margin: 0; min-width: 0; overflow-x: auto; }
+.xl-frame code, .xl-hobj code { font: 500 13px var(--mono); }
+.xl-arr { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font: 500 13px var(--mono); }
+.xl-arr span { display: grid; min-width: 28px; text-align: center; border-right: 1px solid var(--border); }
+.xl-arr span:last-child { border-right: 0; }
+.xl-arr i { font-style: normal; font-size: 10px; color: var(--muted); background: var(--surface-2); }
+.xl-ptr { font: 600 13px var(--mono); color: var(--accent); }
+.xl-hobj { margin: 0 0 8px; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: 8px; }
+.xl-hobj > p { margin: 0 0 6px; font-size: 14px; }
+.xl-hobj.dead { opacity: .55; border-color: var(--border); }
+.xl-out { min-height: 2.6em; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--xl-code); color: var(--xl-code-t); font: 500 13px/1.5 var(--mono); white-space: pre-wrap; }
+.xl-notes { margin: 0; padding-left: 18px; font-size: 13px; }
+.xl-notes li { color: var(--muted); }
+.xl-notes li.cur { color: var(--text); font-weight: 600; }
+.xl-notes li.bad { color: var(--bad); font-weight: 600; }
+.xl-notes li.xl-empty { list-style: none; margin-left: -18px; }
+
+/* ---------------------------------------------------------------- Паттерндер */
+.xl-ptabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
+.xl-ptabs button { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: 600 14px/1.3 var(--font); text-align: left; cursor: pointer; }
+.xl-ptabs button small { grid-column: 2; font-weight: 400; font-size: 12px; color: var(--muted); }
+.xl-pt-i { grid-row: span 2; font: 700 13px var(--mono); color: var(--muted); }
+.xl-ptabs button[aria-selected="true"] { background: var(--xl-ink); color: var(--bg); border-color: var(--xl-ink); }
+.xl-ptabs button[aria-selected="true"] small, .xl-ptabs button[aria-selected="true"] .xl-pt-i { color: inherit; opacity: .75; }
+.xl-ptabs button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.xl-pt { padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.xl-pt-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.xl-pt-head h2 { margin: 0; font: 700 24px/1.2 var(--display); }
+.xl-pt-head small { font: 500 14px var(--font); color: var(--muted); }
+.xl-pt-m { margin: 0; font-size: 14px; color: var(--muted); }
+.xl-pt-idea { font-size: 17px; max-width: 70ch; }
+.xl-pt-g { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 22px; align-items: start; }
+.xl-pt-txt ul { padding-left: 18px; font-size: 15px; }
+.xl-pt-txt h3:first-child, .xl-demo h3 { margin-top: 0; }
+.xl-demo { padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
+.xl-dtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.xl-dtabs button { padding: 5px 10px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text); font: 600 13px var(--font); cursor: pointer; }
+.xl-dtabs button[aria-pressed="true"] { background: var(--xl-ink); color: var(--bg); border-color: var(--xl-ink); }
+.xl-dstage { min-height: 150px; }
+.xl-cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; max-width: 100%; }
+.xl-cell { display: grid; grid-template-rows: auto 44px 20px; text-align: center; min-width: 0; }
+.xl-ci { font: 500 11px var(--mono); color: var(--muted); }
+.xl-cv { display: grid; place-items: center; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); font: 600 15px var(--mono); overflow: hidden; transition: background .25s, border-color .25s; }
+.xl-cp { font: 700 12px var(--mono); color: var(--bad); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xl-cell.win .xl-cv { background: var(--accent-soft); border-color: var(--accent); }
+.xl-cell.hl .xl-cv { background: var(--gold-soft); border-color: var(--gold); }
+.xl-aux { margin: 10px 0 0; border-collapse: collapse; font-size: 14px; }
+.xl-aux th, .xl-aux td { padding: 4px 10px 4px 0; text-align: left; }
+.xl-aux td { font-family: var(--mono); }
+.xl-dnote { min-height: 3em; margin: 10px 0; font-size: 15px; }
+.xl-dctl { display: flex; align-items: center; gap: 6px; }
+.xl-dctl span { margin-left: 6px; font: 500 13px var(--mono); color: var(--muted); }
+.xl-pt-probs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; list-style: none; }
+.xl-pt-probs a { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-weight: 600; text-decoration: none; }
+.xl-pt-probs a:hover { border-color: var(--accent); }
+
+/* ---------------------------------------------------------------- Есептер тізімі */
+.xl-prl { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.xl-prl > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.xl-pr-p { margin: 0; display: grid; gap: 2px; font-weight: 700; }
+.xl-pr-p small { font-weight: 400; color: var(--muted); }
+.xl-prl ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.xl-prl ul a { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; height: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.xl-prl ul a:hover { border-color: var(--accent); }
+.xl-prl ul a.is-solved { border-color: var(--ok); }
+.xl-done { font-size: 12px; font-weight: 600; color: var(--ok); }
+
+/* ---------------------------------------------------------------- Емтихан */
+.xl-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0; padding: 0; border: 0; }
+.xl-modes legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.xl-modes label { position: relative; display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); cursor: pointer; font-size: 14px; }
+.xl-modes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+.xl-modes b { display: block; margin-bottom: 4px; font-size: 15px; }
+.xl-modes label:has(input:checked) { border-color: var(--xl-ink); box-shadow: inset 0 0 0 1px var(--xl-ink); }
+.xl-modes label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.xl-modes label.is-off { opacity: .5; cursor: not-allowed; }
+.xl-ex-plan { max-width: 640px; }
+.xl-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.xl-resume p { margin: 0; flex: 1 1 260px; }
+.xl-run-h { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+/* сайт тақтасы мен емтихан тақтасының арасындағы саңылаудан мазмұн көрінбесін (тақтаның биіктігі экранға қарай 57-62px) */
+.xl-run-h::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: calc(100% + 1px); height: 16px; background: var(--bg); }
+.xl-run-t { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; flex: 1 1 auto; font-size: 14px; }
+.xl-run-t span { color: var(--muted); }
+.xl-timer { margin: 0; font: 700 22px/1 var(--mono); }
+.xl-timer.low { color: var(--bad); }
+.xl-qnav { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0 0 14px; }
+.xl-qnav p { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.xl-qnav ol { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.xl-qnav button { width: 32px; height: 30px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font: 600 13px var(--mono); cursor: pointer; }
+.xl-qnav button.done { background: var(--accent-soft); border-color: var(--accent); }
+.xl-qnav button.cur { background: var(--xl-ink); color: var(--bg); border-color: var(--xl-ink); }
+.xl-qsec { margin: 0 0 8px; font-weight: 700; color: var(--muted); font-size: 14px; }
+.xl-qmove { display: flex; justify-content: space-between; gap: 8px; }
+
+/* қағаз нұсқа */
+.pp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
+.xl-chk { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; }
+.pp { padding: 28px 32px; background: var(--xl-paper); color: var(--xl-ink); border: 1px solid var(--xl-rule); border-radius: 4px; }
+.pp-h { padding-bottom: 12px; margin-bottom: 18px; border-bottom: 2px solid var(--xl-ink); }
+.pp-brand { margin: 0; font: 700 12px var(--display); color: var(--muted); }
+.pp-h h1 { margin: 4px 0 10px; font-size: 26px; }
+.pp-h dl { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0 0 10px; }
+.pp-h dt { font-size: 12px; color: var(--muted); }
+.pp-h dd { margin: 0; font: 700 15px var(--mono); }
+.pp-who { font-size: 15px; }
+.pp-rule { margin: 0; font-size: 13px; color: var(--muted); }
+.pp-sec h2 { margin: 18px 0 8px; font: 700 17px var(--display); }
+.pp-sec h2 small { font: 500 13px var(--font); color: var(--muted); }
+.pp-q { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--xl-rule); break-inside: avoid; }
+.pp-n { margin: 0; font: 700 15px var(--mono); }
+.pp-q p { margin: 0 0 6px; }
+.pp-code { margin: 0 0 8px; font-size: 13px; }
+.pp-code span { color: var(--xl-code-g); }
+.pp-opts { margin: 0; padding-left: 0; list-style: none; counter-reset: op; columns: 2; font: 500 14px/1.6 var(--mono); }
+.pp-opts li { counter-increment: op; white-space: pre-wrap; break-inside: avoid; }
+.pp-opts li::before { content: counter(op, upper-alpha) ") "; font-weight: 700; }
+.pp-lines { height: 72px; background: repeating-linear-gradient(to bottom, transparent 0 23px, var(--xl-rule) 23px 24px); }
+.pp-lines.tall { height: 288px; }
+.pp-ex { display: grid; grid-template-columns: 70px repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; margin: 0 0 6px; font-size: 13px; }
+.pp-ans { font-family: var(--mono); }
+.pp-key { margin-top: 28px; padding-top: 14px; border-top: 2px dashed var(--xl-rule); }
+.pp-key ol { padding-left: 0; list-style: none; columns: 2; font-size: 14px; }
+.pp-key li { break-inside: avoid; margin-bottom: 6px; }
+.pp-key .pp-small { font-size: 11px; white-space: pre-wrap; }
+.pp-key.pp-nokey { display: none; }
+
+/* ---------------------------------------------------------------- Тар экран */
+@media (max-width: 980px) {
+  .xl-hero, .xl-dbg, .xl-pt-g, .xl-proof-g { grid-template-columns: minmax(0, 1fr); }
+  .xl-lv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xl-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xl-ptabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xl-prl > li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .xl-two, .xl-steps, .xl-cmp-g, .xl-modes, .xl-diff, .xl-dbg-g, .xl-pt-probs, .xl-prl ul, .xl-tools { grid-template-columns: minmax(0, 1fr); }
+  .xl-lv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xl-sec, .xl-pt { padding: 16px; }
+  .xl-ticket { padding: 18px 16px 16px 30px; }
+  .xl-tk-meta { grid-template-columns: repeat(2, auto); }
+  .xl-sks { margin-left: 0; width: 100%; }
+  .xl-bars li { grid-template-columns: minmax(0, 1fr) 52px; }
+  .xl-bars .xl-bt { grid-column: 1 / -1; grid-row: 2; }
+  .xl-bars small { grid-column: 1 / -1; }
+  .pp { padding: 16px; }
+  .pp-opts, .pp-key ol { columns: 1; }
+  .xl-cell { grid-template-rows: auto 36px 18px; }
+  .xl-cv { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .xl-pf-bar i, .xl-bt i, .xl-cv { transition: none; } }
+.reduce-motion .xl-pf-bar i, .reduce-motion .xl-bt i, .reduce-motion .xl-cv { transition: none; }
+
+/* ---------------------------------------------------------------- Басып шығару: тек қағаз билет */
+@media print {
+  body.ao-acad .topbar, body.ao-acad .footer, .skip-link, .xl-nav, .ac-crumb, .pp-bar, [data-ex-setup], [data-ex-run], [data-ex-result] { display: none !important; }
+  .xl { --xl-paper: #fff; --xl-ink: #000; --xl-rule: #999; --xl-code: #fff; --xl-code-t: #000; --xl-code-g: #666; --tk-k: #000; --tk-s: #000; --tk-n: #000; --tk-c: #555; --tk-t: #000; }
+  .layout.single.wide .content { max-width: none; }
+  .pp { border: 0; padding: 0; }
+  .pp-code { border: 1px solid #999; }
+  .pp-key { break-before: page; border-top: 0; }
+}
+
+/* ---------------------------------------------------------------- Сайттың жалпы ережелерінен оқшаулау (code-ның фоны, .content тізімінің шегінісі) */
+.xl .xl-code code, .xl .xl-code button, .xl .xl-pre code { background: none; color: inherit; padding: 0; border: 0; border-radius: 0; font: inherit; box-shadow: none; }
+.xl .xl-code code { padding-right: 16px; }
+.xl :is(ul, ol):is(.xl-pf, .xl-bars, .xl-lv, .xl-tools, .xl-tags, .xl-steps, .xl-tk-sec, .xl-hints, .xl-dots, .xl-prl, .xl-pt-probs, .pp-opts),
+.xl .xl-prl ul, .xl .xl-qnav ol, .xl .xl-nav ul, .xl .xl-code ol, .xl .pp-key ol { padding-left: 0; }
+.xl h2 small, .xl h3 small { margin-left: .45em; }
+.xl .pp .copy-btn, .xl .xl-tk-q .copy-btn { display: none; }
+@media print { .xl .copy-btn { display: none !important; } }
+.xl-qbox { scroll-margin-top: 150px; }

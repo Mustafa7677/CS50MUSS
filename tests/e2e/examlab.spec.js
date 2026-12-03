@@ -1,0 +1,248 @@
+// © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
+// AO17 University Exam Lab (tools/academy/examlab.py, assets/js/xl-*.js, assets/js/ao17-examlab.js). Тексереміз: басты бет (билет-сид,
+// 7 деңгей, 5 топ, syllabus, тексеріс есебінің сандары); алгоритмдік есеп (эталон AC, ашкөз шешім WA және қатенің себебі, есте
+// сақтаусыз рекурсия TLE); жаттығу карточкасы мен кеңес баспалдағы; Boss нәтижесі деңгейді ашады; Visual Debugger (виртуал деструктор,
+// String пулы); паттерндер (8 бөлім, 5 жағдай, пернетақта); емтихан (Midterm құрылымы, аяқтау, диагностика мен қорытынды салыстыру);
+// қағаз нұсқа (Final 39 сұрақ, жауап кілті); 360px, axe.
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+const ROOT = path.resolve(__dirname, "../..");
+const { blockFonts, collectErrors } = require("../support/helpers");
+const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const REPORT = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/examlab-verify.json"), "utf8"));
+const B = "academy/examlab/";
+
+async function open(page, rel) {
+  await blockFonts(page.context());
+  await page.goto(B + rel);
+}
+
+test("басты бет: билет, деңгейлер, профиль, syllabus, тексеріс есебі", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "index.html");
+  const no = page.locator("[data-tk-no]");
+  await expect(no).toHaveText(/^\d{6}$/);
+  const first = await no.innerText();
+  await page.locator("[data-tk-new]").click();
+  await expect(no).not.toHaveText(first);
+  await expect(page.locator("[data-tk-sec] li")).toHaveCount(5);
+  await expect(page.locator("[data-tk-take]")).toHaveAttribute("href", new RegExp(`seed=${await no.innerText()}`));
+  await expect(page.locator("[data-xl-levels] li")).toHaveCount(7);
+  await expect(page.locator("[data-xl-levels] li.is-open")).toHaveCount(1);
+  await expect(page.locator("[data-xl-profile] li .xl-pf-v")).toHaveText(Array(5).fill("20%"));
+  // сандар ойдан емес: docs/examlab-verify.json
+  await expect(page.locator(".xl-nums")).toContainText(String(REPORT.templates));
+  await expect(page.locator(".xl-nums")).toContainText(String(REPORT.variants).replace(/\B(?=(\d{3})+(?!\d))/g, " "));
+  // syllabus: тақырып, тіл және емтихан анықталады
+  await page.locator("[data-xl-syl-text]").fill("Java course. Week 4: arrays and strings. Week 6: recursion. Midterm. Week 9: inheritance and polymorphism.");
+  await page.locator("[data-xl-syl-go]").click();
+  await expect(page.locator("[data-xl-syl-out] li")).toContainText(["Массивтер", "Жолдар", "Рекурсия", "Мұрагерлік және полиморфизм"]);
+  await expect(page.locator('input[name="xl-lang"][value="java"]')).toBeChecked();
+  await expect(page.locator('input[name="xl-exam"][value="midterm"]')).toBeChecked();
+  await expect(page.locator("[data-tk-lang]")).toHaveText("Java");
+  await page.locator("[data-xl-syl-clear]").click();
+  await expect(page.locator("[data-xl-syl-out] li")).toHaveCount(0);
+  expect(errs).toEqual([]);
+});
+
+test("алгоритмдік есеп: эталон AC, ашкөз шешім WA + себебі, баяу рекурсия TLE", async ({ page }) => {
+  test.setTimeout(150_000);
+  const errs = collectErrors(page);
+  await open(page, "problems.html");
+  await expect(page.locator(".xl-prl > li")).toHaveCount(8);
+  await expect(page.locator(".xl-prl ul a")).toHaveCount(24);
+  await page.goto(B + "problems.html?seed=5#p-dp-coins");
+  const it = await page.evaluate(() => { const x = window.XLG.make("p-dp-coins", 5, window.XLC.load().lang); return { ref: x.ref, prompt: x.prompt, n: x.tests.length, wrong: Object.fromEntries(x.wrong.map((w) => [w.id, w.code])) }; });
+  await expect(page.locator(".xl-ptitle")).toHaveText(it.prompt);
+  const setCode = (code) => page.evaluate((c) => { const t = document.querySelector(".xl-src"); t.value = c; t.dispatchEvent(new Event("input")); }, code);
+  // мысалдарда іске қосу
+  await setCode(it.ref);
+  await page.getByRole("button", { name: "Мысалдарда іске қосу" }).click();
+  await expect(page.locator(".xl-run.ok")).toHaveCount(2);
+  // ашкөз шешім: қате жауап және себебі табылады
+  await setCode(it.wrong.greedy);
+  await page.getByRole("button", { name: "Барлық тестпен тексеру" }).click();
+  await expect(page.locator(".xl-pout .xl-v")).toContainText("Қате жауап", { timeout: 60_000 });
+  await expect(page.locator(".xl-why")).toContainText("Ашкөз тәсіл", { timeout: 30_000 });
+  // жаңа әрекет: эталон барлық тесттен өтеді
+  await setCode(it.ref);
+  await page.getByRole("button", { name: "Барлық тестпен тексеру" }).click();
+  await expect(page.locator(".xl-pout .xl-v")).toHaveText(`Қабылданды: ${it.n} / ${it.n} тест`, { timeout: 60_000 });
+  // есте сақтаусыз рекурсия: уақыт шегі
+  await page.goto(B + "problems.html?seed=5&run=2#p-dp-coins");   // жаңа құжат: шешілген есептің батырмасы бұғатталған
+  await setCode(it.wrong.rec);
+  await page.getByRole("button", { name: "Барлық тестпен тексеру" }).click();
+  await expect(page.locator(".xl-pout .xl-v")).toContainText("Уақыт шегінен асты", { timeout: 90_000 });
+  await expect(page.locator(".xl-vt tbody tr.ok").first()).toBeVisible();
+  const ex = await page.evaluate(() => window.XLC.load().misc);
+  expect(Object.keys(ex).some((k) => k.startsWith("Ашкөз тәсіл"))).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test("жаттығу: дұрыс жауап, кеңес баспалдағы, меңгеру өзгереді", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "traps.html");
+  await expect(page.locator(".xl-card .xl-opt")).toHaveCount(4);
+  // дұрыс нұсқаны интерпретатор біледі: карточканың өзіндегі «дұрыс» белгісін тексерген соң көреміз
+  await page.locator(".xl-hb").click();
+  await expect(page.locator(".xl-hints li")).toHaveCount(1);
+  await page.locator(".xl-opt").first().click();
+  await page.locator("button.xl-check").click();
+  await expect(page.locator(".xl-fb .xl-v")).toHaveText(/^(Дұрыс|Қате)\./);
+  await expect(page.locator(".xl-opt.is-ok")).toHaveCount(1);
+  await expect(page.locator(".xl-exp")).toBeVisible();
+  const hist = await page.evaluate(() => window.XLC.load().history);
+  expect(hist.length).toBe(1);
+  expect(hist[0].h).toBe(1);
+  await page.locator(".xl-next .btn.gold").click();
+  await expect(page.locator(".xl-card .xl-fb .xl-v")).toHaveCount(0);
+  // деңгей сүзгісі: 2-деңгей Boss-сыз жабық
+  await page.goto(B + "train.html");
+  await expect(page.locator('[data-xl-lvls] input[value="2"]')).toBeDisabled();
+  await page.locator("[data-xl-kind]").selectOption("problem");
+  await expect(page.locator(".xl-stage .xl-v.warn")).toContainText("деңгейден басталады");
+  expect(errs).toEqual([]);
+});
+
+test("Boss: 80% деңгейді ашады, кеңес жоқ", async ({ page }) => {
+  await open(page, "train.html?boss=1");
+  await page.locator("[data-go]").click();
+  await expect(page.locator(".xl-dots li")).toHaveCount(5);
+  await expect(page.locator(".xl-hb")).toHaveCount(0);
+  await page.evaluate(() => window.XLC.recordBoss(1, 0.8));
+  await page.goto(B + "index.html");
+  await expect(page.locator("[data-xl-levels] li").nth(0)).toHaveClass(/is-passed/);
+  await expect(page.locator("[data-xl-levels] li").nth(1)).toHaveClass(/is-open/);
+  await page.goto(B + "train.html");
+  await expect(page.locator('[data-xl-lvls] input[value="2"]')).toBeEnabled();
+});
+
+test("Visual Debugger: виртуал деструктор, үйінді, String пулы", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "debugger.html");
+  await expect(page.locator("[data-dbg-sample] option")).toHaveCount(7);
+  await page.locator("[data-dbg-sample]").selectOption({ label: "Виртуал шақыру және деструктор" });
+  await page.locator("[data-dbg-run]").click();
+  await expect(page.locator("[data-dbg-time]")).toBeVisible();
+  for (let i = 0; i < 4; i++) await page.locator('[data-go="next"]').click();
+  await expect(page.locator("[data-dbg-pos]")).toContainText("Қадам 5 /");
+  await expect(page.locator("[data-dbg-heap] .xl-hobj")).toContainText("Dog");
+  await page.locator('[data-go="last"]').click();
+  await expect(page.locator("[data-dbg-pos]")).toContainText("бағдарлама аяқталды");
+  await expect(page.locator("[data-dbg-out]")).toHaveText("Animal()\nDog()\nWoof\n~Dog()\n~Animal()\n");
+  await expect(page.locator("[data-dbg-notes]")).toContainText("деструкторы");
+  await page.locator('[data-go="prev"]').click();
+  await expect(page.locator("[data-dbg-view] li.is-cur")).toHaveCount(1);
+  await page.locator("[data-dbg-lang]").selectOption("java");
+  await page.locator("[data-dbg-sample]").selectOption({ label: "String: == және equals" });
+  await page.locator("[data-dbg-run]").click();
+  await page.locator('[data-go="last"]').click();
+  await expect(page.locator("[data-dbg-out]")).toHaveText("true\nfalse\ntrue\n");
+  // синтаксис қатесі жолымен
+  await page.locator("[data-dbg-src]").fill("public class Main {\n    public static void main(String[] args) {\n        int x = ;\n    }\n}\n");
+  await page.locator("[data-dbg-run]").click();
+  await expect(page.locator("[data-dbg-status]")).toContainText("3-жол");
+  expect(errs).toEqual([]);
+});
+
+test("паттерндер: 8 бөлім, 5 жағдай, пернетақта", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "patterns.html#window");
+  await expect(page.getByRole("tab")).toHaveCount(8);
+  await expect(page.getByRole("tab", { selected: true })).toContainText("Жылжымалы терезе");
+  await expect(page.locator("[data-d]")).toHaveCount(5);
+  const note0 = await page.locator(".xl-dnote").innerText();
+  await page.locator('[data-f="next"]').click();
+  await expect(page.locator(".xl-dnote")).not.toHaveText(note0);
+  await expect(page.locator(".xl-cell.win").first()).toBeVisible();
+  await page.getByRole("tab", { selected: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { selected: true })).toContainText("Префикс қосынды");
+  await expect(page).toHaveURL(/#prefix$/);
+  await expect(page.locator(".xl-pt-probs a")).toHaveCount(3);
+  expect(errs).toEqual([]);
+});
+
+test("емтихан: Midterm құрылымы, аяқтау, диагностика мен қорытынды салыстыру", async ({ page }) => {
+  test.setTimeout(150_000);
+  const errs = collectErrors(page);
+  await open(page, "exam.html?type=midterm");
+  await expect(page.locator('input[name="xl-mode"][value="diagnostic"]')).toBeChecked();
+  await expect(page.locator('input[name="xl-mode"][value="post"]')).toBeDisabled();
+  await expect(page.locator(".xl-ex-t caption")).toContainText("60 минут, 33 тапсырма");
+  await page.locator("[data-ex-go]").click();
+  await expect(page.locator("[data-q]")).toHaveCount(33);
+  await expect(page.locator("[data-timer]")).toHaveText(/^(60:00|59:\d\d)$/);
+  await expect(page.locator(".xl-hb")).toHaveCount(0);
+  await page.locator(".xl-opt").first().click();
+  await expect(page.locator('[data-q="0"]')).toHaveClass(/done/);
+  // беттің жаңаруы емтиханды үзбейді
+  await page.reload();
+  await expect(page.locator(".xl-resume")).toBeVisible();
+  await page.getByRole("button", { name: "Жалғастыру" }).click();
+  await expect(page.locator('[data-q="0"]')).toHaveClass(/done/);
+  await page.locator("[data-finish]").click();
+  await expect(page.locator("[data-ex-result] h1")).toHaveText(/^Нәтиже: \d+%$/, { timeout: 90_000 });
+  await expect(page.locator("[data-review] .xl-card")).toHaveCount(33);
+  // диагностикадан кейін: қорытынды емтихан ашылады, басты бетте салыстыру
+  await page.goto(B + "exam.html");
+  await expect(page.locator('input[name="xl-mode"][value="post"]')).toBeEnabled();
+  await expect(page.locator('input[name="xl-mode"][value="diagnostic"]')).toBeDisabled();
+  await page.locator('input[name="xl-mode"][value="post"]').check({ force: true });
+  await page.locator("[data-ex-go]").click();
+  await page.locator("[data-finish]").click();
+  await expect(page.locator("[data-ex-result] h1")).toBeVisible({ timeout: 90_000 });
+  await page.goto(B + "index.html");
+  await expect(page.locator(".xl-cmp-c")).toHaveCount(3);
+  await expect(page.locator(".xl-cmp-gain")).toContainText("нормаланған өсім");
+  const ex = await page.evaluate(() => window.XLC.load().exams.map((e) => e.mode));
+  expect(ex).toEqual(["diagnostic", "post"]);
+  expect(errs).toEqual([]);
+});
+
+test("қағаз нұсқа: Final билеті, жауап кілті, сол сид - сол сұрақтар", async ({ page }) => {
+  await open(page, "exam.html?paper=1&type=final&seed=482117");
+  await expect(page.locator(".pp-q")).toHaveCount(39);
+  await expect(page.locator(".pp-key li")).toHaveCount(39);
+  await expect(page.locator(".pp-h")).toContainText("№ 482117");
+  const q1 = await page.locator(".pp-q").first().innerText();
+  await page.reload();
+  await expect(page.locator(".pp-q")).toHaveCount(39);
+  expect(await page.locator(".pp-q").first().innerText()).toBe(q1);
+  await page.locator("[data-withkey]").uncheck();
+  await expect(page.locator(".pp-key")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Осы билетті экранда тапсыру" })).toHaveAttribute("href", /seed=482117/);
+});
+
+test("курс беттерінен кіру: Java курсының сілтемесі тілді бірден таңдайды", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("java/index.html");
+  const a = page.locator(".hero-actions a", { hasText: "Университет емтиханына дайындық" });
+  await expect(a).toHaveAttribute("href", "../academy/examlab/index.html?lang=java");
+  await a.click();
+  await expect(page).toHaveURL(/academy\/examlab\/index\.html\?lang=java$/);
+  await expect(page.locator('input[name="xl-lang"][value="java"]')).toBeChecked();
+  await expect(page.locator("[data-tk-lang]")).toHaveText("Java");
+  await page.goto("programming.html");
+  await expect(page.locator("#t-cpp .pa-exam")).toHaveAttribute("href", "academy/examlab/index.html?lang=cpp");
+  await expect(page.locator("#t-python .pa-exam")).toHaveCount(0);
+});
+
+for (const scheme of ["light", "dark"]) {
+  test(`360px, ${scheme}: көлденең жылжымайды, axe таза`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, colorScheme: scheme });
+    await blockFonts(ctx);
+    const p = await ctx.newPage();
+    for (const rel of ["index.html", "train.html", "debugger.html", "patterns.html", "problems.html?seed=3#p-win-maxk", "exam.html"]) {
+      await p.goto(B + rel);
+      await expect(p.locator("#main")).toBeVisible();
+      await p.waitForTimeout(150);
+      expect(await p.evaluate(() => document.documentElement.scrollWidth), rel).toBeLessThanOrEqual(360);
+      await p.addScriptTag({ content: AXE });
+      const v = await p.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
+      expect(v, rel).toEqual([]);
+    }
+    await ctx.close();
+  });
+}
