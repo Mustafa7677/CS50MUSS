@@ -63,7 +63,7 @@ def journey_html(page):
     body = f"""  <div class="layout single">
     <article class="content jr" id="main" data-total="{total}">
       <p class="ac-crumb"><a href="course.html">AO17 CS курсы</a> / <a href="3d/index.html">2-бөлім: 3D зертхана</a> / Бір басудың саяхаты</p>
-      <header class="lecture-head jr-head" style="--lc:#0a4c7a"><div class="num">INSIDE TECH · {len(stops)} аялдама</div><h1>Бір басудың саяхаты</h1>
+      <header class="lecture-head jr-head" style="--lc:#0a4c7a"><div class="num">AO17 3D · {len(stops)} аялдама</div><h1>Бір басудың саяхаты</h1>
         <p>Браузердің мекенжай жолында Enter бастың. Бет экранда пайда болғанша шамамен {total} миллисекунд өтеді. Осы уақытта сигнал он аялдамадан өтеді: пернетақта, браузер, DNS, TCP мен TLS, бұлт, дерекқор, нейрон желі және экран. Әр аялдамада бір сұрақ бар, ал оның зертханасы 2-бөлімде.</p>
         <p class="jr-prog" aria-live="polite"></p></header>
       <div class="jr-ruler" aria-hidden="true"><div class="jr-bar">{"".join(segs)}</div><p class="jr-now"><b>t = 0 мс</b><span>{total} мс</span></p></div>
@@ -112,7 +112,7 @@ def careers_html(page):
     body = f"""  <div class="layout single">
     <article class="content cr" id="main">
       <p class="ac-crumb"><a href="course.html">AO17 CS курсы</a> / <a href="3d/index.html">2-бөлім: 3D зертхана</a> / Кім боламын?</p>
-      <header class="lecture-head cr-head" style="--lc:#7a5cd6"><div class="num">INSIDE TECH · {len(d["careers"])} мамандық</div><h1>Кім боламын?</h1>
+      <header class="lecture-head cr-head" style="--lc:#7a5cd6"><div class="num">AO17 3D · {len(d["careers"])} мамандық</div><h1>Кім боламын?</h1>
         <p>Жеті сұраққа жауап бер: қай IT мамандығы саған жақын екенін көресің. Әр мамандықтың бір күні, құралдары, алғашқы жобасы бар, ал оған 2-бөлімнің сабақтарынан жол салынған.</p></header>
       <section class="cr-quiz" hidden aria-labelledby="cr-q-h"><h2 id="cr-q-h">Тест: жеті сұрақ</h2>
         <div class="cr-ask"><p class="cr-step"></p><p class="cr-qt" tabindex="-1"></p><div class="cr-opts" role="group" aria-label="Жауап нұсқалары"></div>
@@ -240,7 +240,7 @@ def problems_html(page):
     body = f"""  <div class="layout single">
     <article class="content pr" id="main">
       <p class="ac-crumb"><a href="course.html">AO17 CS курсы</a> / <a href="3d/index.html">2-бөлім: 3D зертхана</a> / Есептер залы</p>
-      <header class="lecture-head pr-head" style="--lc:#a37a00"><div class="num">INSIDE TECH · {len(probs)} қиын есеп</div><h1>Есептер залы</h1>
+      <header class="lecture-head pr-head" style="--lc:#a37a00"><div class="num">AO17 3D · {len(probs)} қиын есеп</div><h1>Есептер залы</h1>
         <p>Әр қиын есеп үш қадам: маманның шешімін фильм сияқты талда, егіз есепке қай идея керек екенін таңда, сосын өзің қадам-қадаммен шығар. Кеңес алсаң, бір жұлдыз кетеді. Күн сайын бір «бүгінгі есеп» бар: шешкен күндерің қатарға тізіледі.</p>
         <div class="pr-hud" hidden><p class="pr-daily"></p><ol class="pr-week" aria-label="Соңғы жеті күн"></ol><p class="pr-score" aria-live="polite"></p></div></header>
       <nav class="pr-nav" aria-label="Есептер"><ol>{nav}</ol></nav>
@@ -267,7 +267,7 @@ def cards_html(page):
     body = f"""  <div class="layout single">
     <article class="content cd" id="main">
       <p class="ac-crumb"><a href="course.html">AO17 CS курсы</a> / <a href="3d/index.html">2-бөлім: 3D зертхана</a> / Есте сақтау карточкалары</p>
-      <header class="lecture-head cd-head" style="--lc:#1f8a70"><div class="num">INSIDE TECH · {len(cards)} карточка · {len(labs)} зертхана</div><h1>Есте сақтау карточкалары</h1>
+      <header class="lecture-head cd-head" style="--lc:#1f8a70"><div class="num">AO17 3D · {len(cards)} карточка · {len(labs)} зертхана</div><h1>Есте сақтау карточкалары</h1>
         <p>Аралықпен қайталау: білгенің {gaps[2]}, {gaps[3]}, {gaps[4]}, {gaps[5]} күннен кейін қайтады, білмегенің бүгін қайта шығады. Карточка бес жәшік бойымен жылжиды (Лейтнер жүйесі): білсең - келесі жәшікке, білмесең - біріншіге.</p></header>
       <section class="cd-review" hidden aria-labelledby="cd-r-h"><h2 id="cd-r-h">Бүгінгі қайталау</h2><p class="cd-due" aria-live="polite"></p>
         <div class="cd-card" tabindex="-1"><p class="cd-lab"></p><p class="cd-front"></p><p class="cd-back" hidden></p></div>

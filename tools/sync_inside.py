@@ -15,8 +15,12 @@ AO17 нұсқасында Ұстаз кейіпкері жоқ: құрастыр
 INSIDE TECH клоны бастапқы күйіне қайтарылады (git checkout), ал бумада «ұстаз» сөзі (кез келген регистрде, \\uXXXX түрінде де)
 қалмағаны тексеріледі (has_ustaz). Сондай-ақ AO17 нұсқасында 3D қолданбадағы 11 зертхана мен 150 сабақтың атауы қазақша (kazakh_titles),
 ал тақырып мәзірі 721-1440px енде бір қатарда қалады (ao17_patches).
+AO17 ішінде бұл бөлек сайт емес, технология академияларының 3D зертханасы: бумадағы бренд («INSIDE/TECH» логотипі, чиптегі жазу,
+беттің аты, паспорт, газет) AO17-ге ауыстырылады (rebrand_bundle), ал бұрыштағы батырма ашық тұрған зертхананың академиясына апарады
+(back_html: зертхана -> академия, tools/academy/academies.py).
 
 Қолдану:  python3 tools/sync_inside.py /path/to/3d-learning-
+          python3 tools/sync_inside.py --rebrand   (тек academy/3d/app/ ішіндегі брендті және батырманы жаңарту, қайта құрастырмай)
 Керек: node 22, pnpm (INSIDE TECH-тің packageManager нұсқасы). Сосын: python3 tools/build.py
 """
 import json
@@ -30,10 +34,74 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "academy/3d/app"
 DATA = ROOT / "tools/academy/data/inside_lessons.json"
 MEDIA = ROOT / "tools/academy/data/inside_media.json"
-BACK = ('<a class="ao17-back" href="../index.html" title="AO17 3D зертханалары: лекциялар">AO17 · 3D зертхана</a>'
-        '<style>.ao17-back{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 12px;border-radius:99px;background:#f2b705;color:#1b1510;'
-        'font:700 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 16px rgb(0 0 0 / .35)}'
-        '.ao17-back:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>')
+BACK_RE = re.compile(r'<a class="ao17-back".*?</style>(?:<script>.*?</script>)?', re.S)
+
+
+def back_html():
+    """Бұрыштағы «академияға оралу» батырмасы: маршруттағы зертхана (не оның сабағы) бойынша сол академияның беті.
+    Маршрут - хэштің соңғы бөлігі: «#ai» (зертхана), «#ai-1-data» (сабақ), «#mission» (зертханасыз бөлім - 3D хабына)."""
+    import os
+    sys.path.insert(0, str(ROOT / "tools/academy"))
+    import academies as AC   # noqa: E402
+    import lab3d as L3   # noqa: E402
+    labs, by_lab, _ = L3.data()
+    home = {lab: [os.path.relpath(AC.LAB_HOME[lab][0], "academy/3d/app"), AC.LAB_HOME[lab][1]] for lab in by_lab}
+    pre = {}
+    for lab, ls in by_lab.items():
+        pre[lab] = lab
+        for L in ls:
+            pre[re.match(r"[a-z]+", L["id"]).group(0)] = lab
+    m = json.dumps({"home": home, "pre": pre}, ensure_ascii=False, separators=(",", ":"))
+    return ('<a class="ao17-back" href="../index.html" data-ao17-back>AO17 · 3D зертханалар</a>'
+            '<style>.ao17-back{position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 12px;border-radius:99px;background:#f2b705;color:#1b1510;'
+            'font:700 12px/1.2 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 16px rgb(0 0 0 / .35)}'
+            '.ao17-back:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>'
+            '<script>(function(){var M=' + m + ',a=document.querySelector("[data-ao17-back]");'
+            'function f(){var h=decodeURIComponent(location.hash.replace(/^#/,"")).split("?")[0].split("/").filter(Boolean).pop()||"",'
+            'p=(h.match(/^[a-z]+/)||[""])[0],lab=M.pre[p],x=lab&&M.home[lab];'
+            'if(x){a.href=x[0];a.textContent="\u2190 "+x[1];}else{a.href="../index.html";a.textContent="AO17 \u00b7 3D зертханалар";}}'
+            'f();addEventListener("hashchange",f);})();</script>')
+
+
+# Бумадағы бренд: логотип, беттің аты, чиптің жазуы, паспорт, газет. Сабақ мәтініндегі «INSIDE TECH» - «AO17» (lab3d.rebrand-пен бірдей);
+# хэш есебіндегі «INSIDE TECH v1.0 / v1.O» файл атаулары қалады (олардың хэші сабақ мәтінінде есептеліп тұр).
+BRAND = [
+    (r'children:\["INSIDE",(\(0,[\w$]+\.jsx\)\("span",\{"aria-hidden":!0,children:"/"\}\)),"TECH"\]', r'children:["AO17",\1,"3D"]'),
+    (r'children:\["INSIDE",(\(0,[\w$]+\.jsx\)\("br",\{\}\)),"TECH"\]', r'children:["AO17",\1,"3D"]'),
+    (r'"aria-label":"INSIDE TECH, ', '"aria-label":"AO17 3D, '),
+    (r'(className:[\w$]+\.brand,children:)"INSIDE TECH"', r'\1"AO17 3D"'),
+    (r'(\("span",\{children:)"INSIDE TECH"\}', r'\1"AO17 3D"}'),
+    (r'fillText\("INSIDE TECH",', 'fillText("AO17 3D",'),
+    (r'P<KAZ<INSIDE<TECH<<', 'P<KAZ<AO17<3D<<'),
+    (r'\| INSIDE TECH`:"INSIDE TECH"', '| AO17 3D`:"AO17 3D зертханасы"'),
+    (r'INSIDE TECH-\\u0442\\u0456\\u04[aA]3', r'AO17-\\u043D\\u0456\\u04A3'),
+    (r'INSIDE TECH-тің', 'AO17-нің'),
+    (r'INSIDE TECH(?! v1\.)', 'AO17'),
+]
+
+
+def rebrand_bundle(js):
+    for pat, rep in BRAND:
+        js = re.sub(pat, rep, js)
+    left = re.findall(r"INSIDE.{0,12}", js)
+    assert all(x.startswith("INSIDE TECH v1.") for x in left), f"rebrand_bundle: бренд қалды: {sorted(set(left))[:5]}"
+    return js
+
+
+def rebrand_app():
+    """academy/3d/app/ ішіндегі бумаға AO17 брендін және батырманы қолдану (қайта қолдануға болады)."""
+    for f in ("app.js", "ai-lab-worker.js"):
+        p = APP / f
+        t = p.read_text(encoding="utf-8")
+        t2 = rebrand_bundle(t)
+        if t2 != t:
+            p.write_text(t2, encoding="utf-8")
+    p = APP / "index.html"
+    t = p.read_text(encoding="utf-8")
+    t2 = BACK_RE.sub(lambda _: back_html(), t, count=1).replace("<title>3D зертхана · AO17 (INSIDE TECH)</title>", "<title>AO17 3D зертханасы</title>", 1)
+    assert "data-ao17-back" in t2
+    if t2 != t:
+        p.write_text(t2, encoding="utf-8")
 
 
 def strip_ustaz(src):
@@ -135,12 +203,12 @@ def adapt_index(html):
     """INSIDE TECH-тің index.html-ін AO17 ішінде жұмыс істеуге бейімдеу."""
     html = re.sub(r'\s*<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>', "", html)
     html = re.sub(r'\s*<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">', "", html)
-    html = html.replace("<title>INSIDE TECH</title>", "<title>3D зертхана · AO17 (INSIDE TECH)</title>", 1)
+    html = html.replace("<title>INSIDE TECH</title>", "<title>AO17 3D зертханасы</title>", 1)
     head_add = ('\n<link rel="stylesheet" href="../../../assets/fonts/fonts.css">\n<meta name="robots" content="noindex">'
                 '\n<style>:root{--font-body:"Inter",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace}</style>\n')
     assert "</head>" in html and "</body>" in html
     html = html.replace("</head>", head_add + "</head>", 1)
-    html = html.replace("</body>", BACK + "\n</body>", 1)
+    html = html.replace("</body>", back_html() + "\n</body>", 1)
     assert "fonts.googleapis.com" not in html, "Google Fonts сілтемесі қалып қойды"
     return html
 
@@ -168,6 +236,10 @@ def notices(src):
 
 
 def main():
+    if sys.argv[1:] == ["--rebrand"]:
+        rebrand_app()
+        print("sync_inside: бренд пен батырма жаңартылды ->", APP.relative_to(ROOT))
+        return
     if len(sys.argv) != 2:
         print(__doc__)
         sys.exit(2)
@@ -203,10 +275,11 @@ def main():
     for f in ("app.js", "ai-lab-worker.js"):
         shutil.copy2(art / f, APP / f)
     (APP / "index.html").write_text(adapt_index((art / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
+    rebrand_app()
     (APP / "THIRD-PARTY-NOTICES.txt").write_text(notices(src), encoding="utf-8")
     (APP / "SOURCE.json").write_text(json.dumps({"repo": "https://github.com/Mustafa7677/3d-learning-", "commit": commit,
                                                  "build": "FULL_HTML=1 pnpm --filter @inside-tech/web build:artifact",
-                                                 "ao17": "Ұстаз кейіпкері алынған (strip_ustaz); тақырып 721-1440px-те бір қатарда (ao17_patches); зертхана мен сабақ атаулары қазақша (kazakh_titles)"}, indent=1) + "\n", encoding="utf-8")
+                                                 "ao17": "Ұстаз кейіпкері алынған (strip_ustaz); тақырып 721-1440px-те бір қатарда (ao17_patches); зертхана мен сабақ атаулары қазақша (kazakh_titles); бренд AO17 (rebrand_bundle)"}, indent=1) + "\n", encoding="utf-8")
     print("sync_inside: дайын ->", APP.relative_to(ROOT), ",", DATA.relative_to(ROOT), "және", MEDIA.relative_to(ROOT))
 
 

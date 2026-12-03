@@ -7,10 +7,11 @@
   function J(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function real(q) { return !/:(predict|contrast)$/.test(q); }
   // хаб (academy/3d/index.html): басталған және аяқталған сабақтар, әр зертхананың прогресі
-  var hub = document.querySelector(".l3-hub");
+  var hub = document.querySelector(".l3-hub, .acx");   // 3D хаб және технология академиясының беті (tools/academy/academies.py)
   if (hub) {
     var all = J("ao17:lab3d", {});
     if (!all || typeof all !== "object") all = {};
+    var tot = { done: 0, started: 0, all: 0 };
     Array.prototype.forEach.call(hub.querySelectorAll(".l3-lab"), function (sec) {
       var links = sec.querySelectorAll(".l3-lessons a[data-lid]"), done = 0, started = 0;
       Array.prototype.forEach.call(links, function (a) {
@@ -23,7 +24,11 @@
       });
       var p = sec.querySelector(".l3-labp");
       if (p && started) p.textContent = " · аяқталды: " + done + " / " + links.length;
+      tot.done += done; tot.started += started; tot.all += links.length;
     });
+    // академия беті: барлық зертханасы бойынша жиынтық
+    var ap = hub.querySelector("[data-acx-prog]");
+    if (ap && tot.started) ap.textContent = "Сенің прогресің: " + tot.done + " / " + tot.all + " сабақ аяқталды, " + (tot.started - tot.done) + " басталды.";
   }
   var root = document.querySelector(".l3[data-lesson]");
   if (!root) return;

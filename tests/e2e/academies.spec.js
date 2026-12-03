@@ -19,19 +19,24 @@ test("оқиға: 1-сахна бірден ойналады, келесі са�
   await expect(page.locator(".ax17")).toHaveCount(0);  // тесттерде кіріспе «көрілген» (helpers.js)
   await expect(page.locator("#scene-2")).not.toHaveClass(/is-on/);
   await expect(page.locator("#academies")).not.toHaveClass(/is-on/);
-  await expect(page.locator(".st-s1 h1")).toHaveText("Бір шаңырақ алты академия");
+  await expect(page.locator(".st-s1 h1")).toHaveText("Бір шаңырақ он үш академия");
   // скролл сахнаны тек бастайды: экранға кіргенде is-on, анимация өздігінен соңына дейін ойналады
   await page.locator("#scene-2").scrollIntoViewIfNeeded();
   await expect(page.locator("#scene-2")).toHaveClass(/is-on/);
   // шаңырақ арқылы өту: скролл тек іске қосады, шаңырақ өзі үлкейіп жоғалады, үш қақпа өзі ашылады
   await page.locator("#academies").scrollIntoViewIfNeeded();
   await expect(page.locator("#academies")).toHaveClass(/is-on/);
-  await page.locator("#academies .ac-grid").scrollIntoViewIfNeeded();
-  // алты қақпа: үш негізгі академия + CS Universe, IELTS, Digital SAT
-  await expect(page.locator(".ac-card")).toHaveCount(6);
-  await expect(page.locator(".ac-card.is-open")).toHaveCount(6, { timeout: 10000 });
-  await expect(page.locator(".ac-card").nth(5)).toHaveCSS("opacity", "1", { timeout: 8000 });
-  expect(await page.locator(".ac-card").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["programming.html", "en/", "math/", "academy/index.html", "academy/ielts/index.html", "academy/sat/index.html"]);
+  await page.locator("#academies .ac-grid:not(.ac-grid-t)").scrollIntoViewIfNeeded();
+  // алты қақпа: үш негізгі академия + CS Universe, IELTS, Digital SAT; астында жеті технология академиясы (tools/academy/academies.py)
+  const main6 = page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card"), tech = page.locator("#tech-academies .ac-card");
+  await expect(page.locator(".ac-card")).toHaveCount(13);
+  await expect(main6).toHaveCount(6);
+  await expect(page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card.is-open")).toHaveCount(6, { timeout: 10000 });
+  await expect(main6.nth(5)).toHaveCSS("opacity", "1", { timeout: 8000 });
+  expect(await main6.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["programming.html", "en/", "math/", "academy/index.html", "academy/ielts/index.html", "academy/sat/index.html"]);
+  expect(await tech.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["ai", "software", "security", "data", "cloud", "gamedev", "engineering"].map((a) => `academy/${a}/index.html`));
+  await tech.last().scrollIntoViewIfNeeded();
+  await expect(page.locator("#tech-academies .ac-card.is-open")).toHaveCount(7, { timeout: 10000 });
   await expect(page.locator('.ac-more-f a[href="academy/study.html"]')).toHaveCount(1);
   await expect(page.locator('.ac-card[href="programming.html"] .ac-facts')).toContainText(`${S.by_course.x.lect + CODE.slice(1).reduce((n, c) => n + S.by_course[c].lect, 0)} лекция`);
   // Дизайн 6.0: мультфильм кейіпкері жоқ; сахна деректі фильмдегідей ара-жазумен (intertitle) сөйлейді
@@ -160,9 +165,9 @@ test("мәзір мен витрина: курстар үш академия б�
   await expect(page.locator(".course-menu .cm-sep")).toHaveCount(3);
   expect(await page.locator(".course-menu .cm-sep").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["programming.html", "en/", "math/"]);
   await expect(page.locator(".course-menu .cm-row")).toHaveCount(9);
-  // мәзірдің басында біздің курс: AO17 CS, 3D зертхана, INSIDE TECH, комикстер
+  // мәзірдің басында біздің курс: AO17 CS, 3D зертханалар, 3D қолданба, комикстер
   expect(await page.locator(".course-menu .cm-ao .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/course.html", "academy/3d/index.html", "academy/3d/app/index.html", "academy/comics.html", "academy/methods.html", "academy/oyu.html", "academy/bota.html", "academy/xray.html", "academy/morph.html"]);
   await expect(page.locator(".course-menu .cm-head").first()).toHaveText("Біздің курс");
-  expect(await page.locator(".course-menu .cm-acad:not(.cm-ao) .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/index.html", "academy/labs/index.html", "academy/ielts/index.html", "academy/sat/index.html", "academy/study.html"]);
+  expect(await page.locator(".course-menu .cm-acad:not(.cm-ao):not(.cm-tech) .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/index.html", "academy/labs/index.html", "academy/ielts/index.html", "academy/sat/index.html", "academy/study.html"]);
   await expect(page.locator('.footer .ft-col h4:text-is("Академиялар")')).toHaveCount(1);
 });

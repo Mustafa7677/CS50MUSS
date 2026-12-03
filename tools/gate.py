@@ -50,7 +50,9 @@ ACADEMY_PUBLIC = {"academy/index.html", "academy/map.html", "academy/models.html
                   "academy/morph.html"}   # AO17 MORPH: математиканың пішінге айналуы (түпнұсқа сахналар)
 ACADEMY_TESTS = {"academy/exam.html"}   # AO17 CS емтиханы: 1-бөлімнің сұрақтары жабық сабақтардан, сондықтан бет те жабық
 # IELTS, Digital SAT және CS зертханалары - ашық жаттығу орталары (деректері браузерде): жария
-ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "academy/labs/", "academy/3d/")   # 3D зертхана: ашық лекциялар мен симуляция
+ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "academy/labs/", "academy/3d/",   # 3D зертхана: ашық лекциялар мен симуляция
+                       # технология академиялары (tools/academy/academies.py): каталог беті, ішіндегі жабық сабақтар өз ережесімен
+                       "academy/ai/", "academy/software/", "academy/security/", "academy/data/", "academy/cloud/", "academy/gamedev/", "academy/engineering/")
 # Курстың ішкі беттерінің түрі (атауы бойынша)
 SUB_KIND = {"exam": "test", "ubt": "test", "placement": "test", "practice": "task", "vocab": "task",
             "grammar": "task", "phrasebank": "task", "skills": "task"}

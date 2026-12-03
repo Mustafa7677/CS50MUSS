@@ -1,0 +1,81 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* Технология академиясының беті (tools/academy/academies.py): academy/<академия>/index.html.
+   Түс: академияның --a (ашық) және --a2 (терең) түстері; 3D сабақтарының тізімі lab3d.css-тен (.l3-lab, .l3-lessons). */
+.acx { --a: #93c5fd; --a2: #1e40af; }
+
+/* ---------- кіріспе: академияның түсімен боялған қараңғы тақта және 3D зертхананың комикс-мұқабасы ---------- */
+.acx .acx-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(18px, 3vw, 40px); align-items: center; margin: 8px 0 26px;
+  padding: clamp(20px, 4vw, 38px); border-radius: 18px; color: #f2f5fa; box-shadow: 0 24px 50px -30px rgb(0 0 0 / .7);
+  background: radial-gradient(120% 140% at 100% 0%, var(--a2) 0%, #0b1324 72%); }
+.acx .acx-hx { min-width: 0; }
+.acx .acx-ico { width: 52px; height: 52px; margin: 0 0 10px; fill: none; stroke: var(--a); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.acx .acx-hero h1 { margin: 0; color: #fff; font: 800 clamp(1.7rem, 4vw, 2.6rem)/1.1 Unbounded, Inter, system-ui, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.acx .acx-en { margin: 6px 0 14px; color: var(--a); font-weight: 700; font-size: .98rem; }
+.acx .acx-lede { margin: 0 0 14px; max-width: 62ch; color: #dbe4f0; font-size: 1.04rem; line-height: 1.6; }
+.acx .acx-out { margin: 0 0 18px; max-width: 62ch; padding: 10px 14px; border-left: 4px solid var(--a); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .07); color: #e8edf6; line-height: 1.5; }
+.acx .acx-out b { color: #fff; }
+.acx .acx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; list-style: none; margin: 0 0 18px; padding: 0; max-width: 620px; }
+.acx .acx-stats li { padding: 9px 12px; border-radius: 12px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); }
+.acx .acx-stats b { display: block; font: 800 1.35rem/1.1 Unbounded, Inter, sans-serif; color: var(--a); }
+.acx .acx-stats span { font-size: .84rem; color: #dbe4f0; }
+.acx .acx-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.acx .acx-prog { margin: 12px 0 0; color: #f2d36b; font-weight: 600; font-size: .92rem; }
+.acx .acx-prog:empty { display: none; }
+.acx .acx-covers { position: relative; display: flex; align-items: center; justify-content: center; }
+.acx .acx-covers a { display: block; width: clamp(130px, 15vw, 190px); border: 2px solid #1b1510; border-radius: 6px; box-shadow: 6px 6px 0 rgb(0 0 0 / .55);
+  transform: rotate(3deg); transition: transform .2s ease; }
+.acx .acx-covers img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 4px; }
+.acx .acx-two a:first-child { transform: rotate(-5deg) translateX(18px); z-index: 1; }
+.acx .acx-two a:last-child { transform: rotate(5deg) translate(-18px, 22px); }
+.acx .acx-covers a:hover, .acx .acx-covers a:focus-visible { transform: rotate(0) translateY(-3px); z-index: 2; }
+.acx .acx-covers a:focus-visible { outline: 3px solid #f2d36b; outline-offset: 4px; }
+
+/* ---------- маршрут: төрт кезең ретімен (тік сызық - академияның түсі) ---------- */
+.acx h2 { scroll-margin-top: 80px; }
+.acx .acx-gi { color: var(--muted); max-width: 70ch; }
+.acx .acx-stages { list-style: none; margin: 18px 0 30px; padding: 0; counter-reset: st; }
+.acx .acx-stage { position: relative; padding: 0 0 26px 52px; counter-increment: st; scroll-margin-top: 80px; }
+.acx .acx-stage::before { content: counter(st); position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--a2); color: #fff; font: 800 .95rem/1 Unbounded, Inter, sans-serif; }
+.acx .acx-stage::after { content: ""; position: absolute; left: 16px; top: 40px; bottom: 6px; width: 2px; background: color-mix(in srgb, var(--a2) 35%, transparent); }
+.acx .acx-stage:last-child::after { display: none; }
+.acx .acx-stage > h3 { margin: 4px 0 6px; font-size: 1.3rem; }
+.acx .acx-stage > p { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.acx .acx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.acx .acx-list a { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 11px 14px; border: 1px solid var(--border); border-left: 4px solid var(--a2);
+  border-radius: 10px; background: var(--card, transparent); color: var(--text); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.acx .acx-list a:hover { border-color: var(--a2); transform: translateY(-1px); }
+.acx .acx-list a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.acx .acx-list b { font-size: .97rem; line-height: 1.3; }
+.acx .acx-list small { color: var(--muted); font-size: .8rem; }
+.acx .acx-lock { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 99px; border: 1px solid var(--border); font-size: .74rem; }
+.acx .acx-lab > h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 6px 0 8px; border-left: 6px solid var(--lc); padding-left: 12px; font-size: 1.15rem; }
+.acx .acx-lab > h4 small { font: 500 .85rem/1.3 Inter, system-ui, sans-serif; color: var(--muted); }
+.acx .acx-steps { margin: 0 0 12px; padding-left: 1.3em; }
+.acx .acx-steps > li { margin: 0 0 12px; }
+.acx .acx-steps > li > p { margin: 0 0 6px; }
+.acx .acx-refs { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.acx .acx-refs a { display: inline-block; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); font-size: .84rem; text-decoration: none; color: var(--text); }
+.acx .acx-refs a:hover { border-color: var(--a2); }
+.acx .acx-res { margin: 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--a2) 9%, transparent); }
+
+/* ---------- мамандық, жоспар, басқа академиялар ---------- */
+.acx .acx-more, .acx .acx-plan, .acx .acx-others { margin: 0 0 28px; }
+.acx .acx-careers, .acx .acx-tracks { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.acx .acx-careers a { font-weight: 700; }
+.acx .acx-tracks small { color: var(--muted); }
+.acx .acx-plan { padding: 16px 18px; border: 1px dashed var(--border); border-radius: 14px; }
+.acx .acx-plan h2 { margin-top: 0; }
+.acx .acx-plan ul { margin: 0 0 10px; padding-left: 1.2em; color: var(--muted); }
+.acx .acx-others ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 10px; padding: 0; }
+.acx .acx-others li a { display: inline-block; padding: 7px 12px; border: 1px solid var(--border); border-left: 4px solid var(--a2); border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.acx .acx-others li a:hover { border-color: var(--a2); }
+
+@media (max-width: 720px) {
+  .acx .acx-hero { grid-template-columns: minmax(0, 1fr); }
+  .acx .acx-covers { order: -1; justify-content: flex-start; }
+  .acx .acx-covers a { width: 110px; }
+  .acx .acx-two { padding-bottom: 20px; }
+  .acx .acx-stage { padding-left: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .acx-covers a, .acx-list a { transition: none; } }
