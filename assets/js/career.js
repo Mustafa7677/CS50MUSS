@@ -1,10 +1,13 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Мансап академиясы (tools/academy/career.py): сабақтың тесті мен тізімі, 12 интерактив құрал, академия бетіндегі прогресс
+/* Дағды академияларының қозғалтқышы (tools/academy/skillacad.py): Мансап академиясы, Бизнес мектебі. Тест, тізім, прогресс, пакет;
+   Мансап академиясының 12 құралы осында, басқа академиялардың құралдары өз файлында (business.js) window.AO17SkillTools-қа тіркеледі,
+   ал пакет ережелері window.AO17SkillPack-қа. Кілт беттің data-mk-key атрибутынан (әдепкі «ao17:career»).
+   Мансап академиясы (tools/academy/career.py): сабақтың тесті мен тізімі, 12 интерактив құрал, академия бетіндегі прогресс
    және «Өтінімге дайын пакет». Барлық дерек осы құрылғыда: localStorage «ao17:career» = {lessons: {c01: {quiz, ck, at}}, skills, plan,
    idea, readme, case, cv, bullet, letter, apps, star, iv, rate}. Ешқандай мәтін ешқайда жіберілмейді. */
 (function () {
   "use strict";
-  const KEY = "ao17:career";
+  const KEY = ((document.querySelector("[data-mk-key]") || {}).dataset || {}).mkKey || "ao17:career";
   const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим: құрал жұмыс істей береді, тек сақталмайды */ } };
   const get = (k, d) => { const v = load()[k]; return v === undefined ? d : v; };
@@ -601,14 +604,14 @@
   }
 
   // ================================================================ академия беті: прогресс және пакет
-  const PACK = {
+  const PACK = Object.assign({}, window.AO17SkillPack || {}, {
     cv: (s) => !!(s.cv && s.cv.ok),
     readme: (s) => ((s.readme || {}).best || 0) >= 7,
     case: (s) => ((s.case || {}).filled || 0) >= 6,
     star: (s) => (s.star || []).length >= 3,
     iv: (s) => (s.iv || []).length >= 5,
     apps: (s) => (s.apps || []).length >= 5,
-  };
+  });
   function initHome(art) {
     const s = load(), ls = s.lessons || {};
     const items = [...art.querySelectorAll("[data-mk-lid]")];
@@ -628,13 +631,16 @@
       if (ok) n++;
     });
     const pn = art.querySelector("[data-mk-pack]");
-    if (pn) pn.textContent = `${n} / ${pk.length} дайын` + (n === pk.length ? ": өтінім беруге болады ✓" : "");
+    if (pn) pn.textContent = `${n} / ${pk.length} дайын` + (n === pk.length ? `: ${pn.dataset.done || "өтінім беруге болады"} ✓` : "");
   }
 
+  // Басқа академиялардың құралдарына ортақ көмекшілер (business.js: (root, h) => ...)
+  const H = { get, put, esc, field, readForm, fillForm, copyBtn, printOnly, words, fmt, today, ROOT, DATA, KEY };
   function init() {
+    Object.assign(TOOLS, window.AO17SkillTools || {});
     document.querySelectorAll(".mk-app[data-tool]").forEach((root) => {
       const f = TOOLS[root.getAttribute("data-tool")];
-      if (f) { try { f(root); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
+      if (f) { try { f(root, H); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
     });
     const art = document.querySelector("[data-mk-lesson]");
     if (art) initLesson(art);

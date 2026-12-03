@@ -53,7 +53,8 @@ ACADEMY_TESTS = {"academy/exam.html"}   # AO17 CS емтиханы: 1-бөлім
 ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "academy/labs/", "academy/3d/",   # 3D зертхана: ашық лекциялар мен симуляция
                        # технология академиялары (tools/academy/academies.py): каталог беті, ішіндегі жабық сабақтар өз ережесімен
                        "academy/ai/", "academy/software/", "academy/security/", "academy/data/", "academy/cloud/", "academy/gamedev/", "academy/engineering/",
-                       "academy/career/")   # Мансап академиясы (tools/academy/career.py): мәтін, тест және құралдар - бәрі ашық
+                       "academy/career/",   # Мансап академиясы (tools/academy/career.py): мәтін, тест және құралдар - бәрі ашық
+                       "academy/business/")   # Бизнес мектебі (tools/academy/business.py): дәл солай
 # Курстың ішкі беттерінің түрі (атауы бойынша)
 SUB_KIND = {"exam": "test", "ubt": "test", "placement": "test", "practice": "task", "vocab": "task",
             "grammar": "task", "phrasebank": "task", "skills": "task"}

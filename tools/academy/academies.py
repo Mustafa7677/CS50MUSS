@@ -166,7 +166,7 @@ for _a in ACADEMIES:
         LAB_HOME[_lab] = (f"academy/{_a['id']}/index.html", _a["kk"])
 
 # Әзірге ашылмаған академиялар (стратегиялық жоспардан): басты бетте тек атауы, сілтемесіз
-PLANNED = ["Design Academy", "Business School", "Research Academy", "Global Academy"]   # Career Academy ашылды: tools/academy/career.py
+PLANNED = ["Design Academy", "Research Academy", "Global Academy"]   # Career Academy мен Business School ашылды: tools/academy/career.py, business.py
 
 
 def kk_num(n):
@@ -264,7 +264,6 @@ def stats(a):
 # ---------- басты беттің карточкалары ----------
 def cards_html(prefix=""):
     """<!-- build:tech-academies --> блогы: жеті академияның карточкасы (басты беттегі .ac-card үлгісімен) және Мансап академиясы."""
-    import career   # career.py осы модульді импорттайды, сондықтан мұнда, функцияның ішінде
     cards = []
     for i, a in enumerate(ACADEMIES):
         st = stats(a)
@@ -288,7 +287,7 @@ def cards_html(prefix=""):
       <p class="ac-soon">Келесі кезекте (әзірге ашылмаған): </p><ul class="ac-soon-l">{planned}</ul>
       <p class="ac-soon-f"><a href="{prefix}programs.html#waitlist">Ашылғанда хабар алу</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
     </div>
-{career.card_html(prefix)}
+{skill_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
 
@@ -393,6 +392,36 @@ def _careers(a, pre):
         m = re.search(rf'<h2 id="{cid}-h">([^<]+)</h2>', s)
         out.append(f'<li><a href="{pre}academy/careers.html#{cid}">{E(html.unescape(m.group(1)) if m else cid)}</a></li>')
     return "".join(out)
+
+
+# ---------- дағды академиялары (skillacad.py): Мансап академиясы, Бизнес мектебі ----------
+def skill_academies():
+    """Дағды академияларының спецификациялары. Модульдер осы модульді импорттайды, сондықтан импорт функцияның ішінде."""
+    import business
+    import career
+    return [career, business]
+
+
+def skill_cards_html(prefix=""):
+    import skillacad as SA
+    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(skill_academies()))
+    return f'''    <div class="ac-skills" id="{SA.HOME_ANCHOR}">
+      <h3 class="ac-tech-h">Жұмыс пен бизнес</h3>
+      <p class="ac-tech-p">Барлық академияның соңғы қадамы: үйренгеніңді жұмысқа не өз ісіңе айналдырасың. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
+      <div class="ac-skill-grid">
+{cards}
+      </div>
+    </div>'''
+
+
+def skill_pages(page):
+    import skillacad as SA
+    sk = skill_academies()
+    return [x for S in sk for x in SA.pages(S, page, sk)]
+
+
+def skill_validate():
+    return [e for S in skill_academies() for e in S.validate()]
 
 
 def pages(page):
