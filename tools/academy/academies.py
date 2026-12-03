@@ -286,7 +286,7 @@ def cards_html(prefix=""):
 {chr(10).join(cards)}
       </div>
 {soon}
-      <p class="ac-soon-f"><a href="{prefix}programs.html#waitlist">{"Ашылғанда хабар алу" if PLANNED else "Келесі академияны ұсыну"}</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
+      <p class="ac-soon-f"><a href="{prefix}programs.html#early">{"Ашылғанда хабар алу" if PLANNED else "Келесі академияны ұсыну"}</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
     </div>
 {skill_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
@@ -377,7 +377,7 @@ def page_html(a, page):
         {f'<ul class="acx-tracks">{tracks}</ul>' if tracks else ""}</section>
       <section class="acx-plan" aria-labelledby="h-plan"><h2 id="h-plan">Жоспарда</h2>
         <p>Бұл тақырыптар академияға әлі қосылған жоқ. Дайын болмайынша сілтемесі де болмайды.</p><ul>{planned}</ul>
-        <p><a href="{pre}programs.html#waitlist">Ашылғанда хабар алу</a></p></section>
+        <p><a href="{pre}programs.html#early">Ашылғанда хабар алу</a></p></section>
       <nav class="acx-others" aria-labelledby="h-others"><h2 id="h-others">Басқа технология академиялары</h2><ul>{others}</ul>
         <p><a href="{pre}academy/3d/index.html">Барлық 3D зертханалар бір бетте</a> · <a href="{pre}index.html#academies">Барлық академиялар</a></p></nav>
     </article>

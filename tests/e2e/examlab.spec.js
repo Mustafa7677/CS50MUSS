@@ -3,7 +3,8 @@
 // 7 деңгей, 5 топ, syllabus, тексеріс есебінің сандары); алгоритмдік есеп (эталон AC, ашкөз шешім WA және қатенің себебі, есте
 // сақтаусыз рекурсия TLE); жаттығу карточкасы мен кеңес баспалдағы; Boss нәтижесі деңгейді ашады; Visual Debugger (виртуал деструктор,
 // String пулы); паттерндер (8 бөлім, 5 жағдай, пернетақта); емтихан (Midterm құрылымы, аяқтау, диагностика мен қорытынды салыстыру);
-// қағаз нұсқа (Final 39 сұрақ, жауап кілті); 360px, axe.
+// қағаз нұсқа (Final 39 сұрақ, жауап кілті); Skill DNA (тізбек, дағдылар картасы, түп себеп, дәлелдер, JSON) және жоспардағы
+// дәріс сілтемелері; 360px, axe.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -12,6 +13,22 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const REPORT = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/examlab-verify.json"), "utf8"));
 const B = "academy/examlab/";
+const XLB = require(path.join(ROOT, "assets/js/xl-brain.js"));
+const EDGES = Object.values(XLB.GRAPH).reduce((a, g) => a + g[0].length, 0);   // картадағы алғышарт сызықтары
+// Skill DNA үшін дайын күй: 3 дәлелденген дағды, әлсіз функциялар (рекурсия мен ДБ соған сүйенеді), диагностика, Boss, екі есеп
+const NOW = Date.parse("2026-12-01T10:00:00Z");
+const SK = (p, n, c, d) => ({ p, n, c, t: NOW - d * 864e5 });
+const DNA_STATE = {
+  v: 1, lang: "cpp", exam: "final", examDate: "", syllabus: null, misc: {}, seen: {},
+  skills: { types: SK(0.96, 6, 6, 3), ops: SK(0.93, 5, 5, 3), cond: SK(0.91, 5, 5, 2), loop: SK(0.78, 6, 5, 2), nested: SK(0.62, 3, 2, 2), arr: SK(0.71, 4, 3, 1), str: SK(0.55, 3, 2, 1),
+    func: SK(0.34, 4, 1, 1), rec: SK(0.38, 3, 1, 1), dp: SK(0.3, 2, 0, 1), oop: SK(0.66, 3, 2, 1), ptr: SK(0.5, 3, 1, 1), cx: SK(0.45, 2, 1, 1) },
+  boss: { 1: { best: 0.8, tries: 2, passed: true, at: NOW - 3 * 864e5 } },
+  history: [{ t: NOW - 864e5, id: "p-dp-coins:5:cpp", kind: "problem", ok: true, h: 1, ex: false, lv: 7 },
+    { t: NOW - 2 * 864e5, id: "p-freq-mode:17:cpp", kind: "problem", ok: true, h: 4, ex: false, lv: 6 }],   // толық шешім ашылған: дәлел емес
+  exams: [{ type: "final", mode: "diagnostic", lang: "cpp", date: NOW - 4 * 864e5, seedBase: 482117, score: 41.5, max: 100, pct: 42, bySection: [], byGroup: { basics: 70, loops: 50 }, syl: null }],
+};
+const seed = (ctx) => ctx.addInitScript((st) => { if (!localStorage.getItem("ao17:examlab")) localStorage.setItem("ao17:examlab", st); }, JSON.stringify(DNA_STATE));
+const axeMain = (p) => p.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`));
 
 async function open(page, rel) {
   await blockFonts(page.context());
@@ -229,12 +246,101 @@ test("курс беттерінен кіру: Java курсының сілтем
   await expect(page.locator("#t-python .pa-exam")).toHaveCount(0);
 });
 
+test("Skill DNA: бос күй - тізбек, келесі қадам, дағдылар картасы, тілге байланысты дағды", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "dna.html");
+  await expect(page.locator(".xl-gene")).toHaveCount(27);
+  await expect(page.locator(".xl-gene.is-untested")).toHaveCount(26);
+  await expect(page.locator(".xl-gene.is-na")).toHaveCount(1);   // String-ті салыстыру (== және equals) тапсырмалары тек Java-да
+  await expect(page.locator("[data-dna-sum] dd").first()).toHaveText("0 / 26");
+  await expect(page.locator("[data-dna-next] .xl-skc")).toHaveText([/^Типтер және бүтін бөлу/]);
+  await expect(page.locator("[data-dna-ev] .xl-empty")).toBeVisible();
+  await expect(page.locator(".xl-mcol")).toHaveCount(7);
+  await expect(page.locator(".xl-node")).toHaveCount(27);
+  await expect(page.locator(".xl-edges path")).toHaveCount(EDGES);
+  await page.locator('[data-node="rec"]').click();
+  const det = page.locator("[data-dna-detail]");
+  await expect(det.locator("h3")).toContainText("Рекурсия");
+  await expect(det.getByRole("link", { name: "1-апта: Рекурсияға кіріспе" })).toHaveAttribute("href", "../../cpp/lectures/week-1.html#recursion");
+  await expect(det.getByRole("link", { name: "Рекурсия: факториал" })).toHaveAttribute("href", "debugger.html?lang=cpp&sample=rec");
+  await expect(page.locator('[data-node="func"]')).toHaveClass(/is-pre/);
+  await expect(page.locator('[data-node="dp"]')).toHaveClass(/is-post/);
+  await expect(page.locator(".xl-edges path.is-on")).toHaveCount(3);   // функциялар → рекурсия → бэктрекинг, ДБ
+  await page.locator('input[name="xl-lang"][value="java"]').check();
+  await expect(page.locator(".xl-gene.is-na")).toHaveCount(0);
+  await expect(det.getByRole("link", { name: "1-апта: Рекурсия", exact: true })).toHaveAttribute("href", "../../java/lectures/week-1.html#recursion");
+  await page.locator('[data-node="jstr"]').click();
+  await expect(det.getByRole("link", { name: "3-апта: toString, equals, hashCode" })).toHaveAttribute("href", "../../java/lectures/week-3.html#object-methods");
+  expect(errs).toEqual([]);
+});
+
+test("Skill DNA: дәлелдер, түп себеп, JSON, қайта ашылатын билет; жоспардағы дәріс; debugger ?sample", async ({ page }) => {
+  const errs = collectErrors(page);
+  await seed(page.context());
+  await open(page, "dna.html#sk-dp");
+  const det = page.locator("[data-dna-detail]");
+  await expect(det.locator("h3")).toContainText("Динамикалық бағдарламалау");
+  await expect(page.locator('[data-node="dp"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(det.locator(".xl-root .xl-skc")).toHaveText([/^Функциялар/]);   // рекурсия да әлсіз, бірақ ол функцияларға сүйенеді
+  await expect(page.locator("[data-dna-sum] dd").first()).toHaveText("3 / 26");
+  await expect(page.locator(".xl-gene.is-proven")).toHaveCount(3);
+  await expect(page.locator("[data-dna-roots] li").filter({ hasText: "Рекурсия" }).locator(".xl-skc")).toHaveText([/^Функциялар/]);
+  const rows = page.locator("[data-dna-ev] tbody tr");
+  await expect(rows).toHaveCount(3);   // есеп (1 кеңес), Boss, диагностика; толық шешімі ашылған есеп дәлел емес
+  await expect(rows.nth(0)).toContainText("1 кеңес");
+  await expect(rows.nth(1)).toContainText("Boss Fight: 1-деңгей");
+  await expect(page.getByRole("link", { name: "Нұсқа № 5" })).toHaveAttribute("href", "problems.html?seed=5&lang=cpp#p-dp-coins");
+  await expect(page.getByRole("link", { name: "Билет № 482117" })).toHaveAttribute("href", "exam.html?paper=1&seed=482117&type=final&lang=cpp");
+  await page.addScriptTag({ content: AXE });
+  expect(await axeMain(page)).toEqual([]);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("[data-dna-json]").click()]);
+  expect(dl.suggestedFilename()).toBe("ao17-skill-dna.json");
+  const j = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+  expect(j.format).toBe("ao17-skill-dna");
+  expect(j.skills).toHaveLength(27);
+  expect(j.skills.find((x) => x.id === "jstr").state).toBe("na");
+  expect(j.skills.find((x) => x.id === "rec")).toMatchObject({ level: 4, state: "learning", mastery: 0.38, answers: 3, prerequisites: ["func"] });
+  expect(j.evidence.map((e) => e.kind)).toEqual(["problem", "boss", "exam"]);
+  expect(j.evidence[2]).toMatchObject({ exam: "final", mode: "diagnostic", ticket: 482117, pct: 42 });
+  // билет сол сидпен қайта жиналады
+  await page.getByRole("link", { name: "Билет № 482117" }).click();
+  await expect(page.locator(".pp-h dd").first()).toHaveText("№ 482117");
+  await expect(page.locator(".pp-q")).toHaveCount(39);
+  // басты беттегі жоспар: түп себеп және AO17 дәрісі
+  await page.goto(B + "index.html");
+  await expect(page.locator(".xl-pf-more a")).toHaveAttribute("href", "dna.html");
+  const step = page.locator(".xl-plan > li").filter({ has: page.locator("p > b", { hasText: /^Рекурсия$/ }) });
+  await expect(step.locator(".xl-root a")).toHaveText(["Функциялар"]);
+  await expect(step.locator(".xl-plan-a a", { hasText: "Дәріс" })).toHaveAttribute("href", "../../cpp/lectures/week-1.html#recursion");
+  // Visual Debugger мысалы сілтемеден бірден таңдалады
+  await page.goto(B + "debugger.html?lang=java&sample=str");
+  await expect(page.locator("[data-dbg-lang]")).toHaveValue("java");
+  await expect(page.locator("[data-dbg-sample] option:checked")).toHaveText("String: == және equals");
+  expect(errs).toEqual([]);
+});
+
+for (const scheme of ["light", "dark"]) {
+  test(`Skill DNA 360px, ${scheme}: деректері бар бет көлденең жылжымайды, axe таза`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, colorScheme: scheme });
+    await blockFonts(ctx);
+    await seed(ctx);
+    const p = await ctx.newPage();
+    await p.goto(B + "dna.html#sk-rec");
+    await expect(p.locator("[data-dna-detail] h3")).toContainText("Рекурсия");
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await expect(p.locator(".xl-edges")).toBeHidden();   // тар экранда карта деңгей бойынша тізім болады
+    await p.addScriptTag({ content: AXE });
+    expect(await axeMain(p)).toEqual([]);
+    await ctx.close();
+  });
+}
+
 for (const scheme of ["light", "dark"]) {
   test(`360px, ${scheme}: көлденең жылжымайды, axe таза`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, colorScheme: scheme });
     await blockFonts(ctx);
     const p = await ctx.newPage();
-    for (const rel of ["index.html", "train.html", "debugger.html", "patterns.html", "problems.html?seed=3#p-win-maxk", "exam.html"]) {
+    for (const rel of ["index.html", "train.html", "debugger.html", "patterns.html", "problems.html?seed=3#p-win-maxk", "exam.html", "dna.html"]) {
       await p.goto(B + rel);
       await expect(p.locator("#main")).toBeVisible();
       await p.waitForTimeout(150);

@@ -163,7 +163,7 @@ def index_html(S, page, siblings=()):
 {S.extra_html(pre)}
       <section class="acx-plan" aria-labelledby="h-plan"><h2 id="h-plan">Жоспарда</h2>
         <p>Бұл мүмкіндіктер академияға әлі қосылған жоқ. Дайын болмайынша сілтемесі де болмайды.</p><ul>{planned}</ul>
-        <p><a href="{pre}programs.html#waitlist">Ашылғанда хабар алу</a></p></section>
+        <p><a href="{pre}programs.html#early">Ашылғанда хабар алу</a></p></section>
       <nav class="acx-others" aria-labelledby="h-others"><h2 id="h-others">Басқа академиялар</h2><ul>{others}</ul>
         <p><a href="{pre}index.html#academies">Барлық академиялар</a></p></nav>
     </article>

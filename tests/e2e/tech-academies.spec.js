@@ -89,7 +89,7 @@ test("басты бет пен мәзір: 13 қақпа, жеті технол�
   }
   // жоспардағы академиялардың бәрі ашылды (Дизайн мен Ғылыми зерттеу соңғылары): тізім жоқ, келесі академияны ұсынуға шақырады
   await expect(page.locator(".ac-soon-l")).toHaveCount(0);
-  await expect(page.locator('.ac-soon-f a[href="programs.html#waitlist"]')).toHaveText("Келесі академияны ұсыну");
+  await expect(page.locator('.ac-soon-f a[href="programs.html#early"]')).toHaveText("Келесі академияны ұсыну");
   await page.click(".course-pill");
   expect(await page.locator(".course-menu .cm-tech .cm-ac").evaluateAll((as) => as.map((a) => new URL(a.href).pathname.replace(/^\//, ""))))
     .toEqual(IDS.map((id) => `academy/${id}/index.html`));
