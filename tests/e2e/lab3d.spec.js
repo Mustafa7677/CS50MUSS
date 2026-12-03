@@ -16,7 +16,11 @@ test("хаб: 11 зертхана, 160 сабақ; әр сілтеме бар ф
   await page.goto("academy/3d/index.html");
   await expect(page.locator(".l3-lab")).toHaveCount(11);
   await expect(page.locator(".l3-lab").first()).toHaveAttribute("id", "arch");   // курстың 2-бөліміндегі ұсынылатын рет
-  await expect(page.locator(".l3-hero .l3-k")).toHaveText("AO17 CS курсы · 2-бөлім");
+  await expect(page.locator(".l3-hero .l3-k")).toHaveText("Технология академияларының 3D зертханалары");
+  // әр зертхана өз академиясының ішінде (tools/academy/academies.py): тақтайшада академия атауы, бөлімде академияға сілтеме
+  await expect(page.locator('.l3-tile[href="#ai"] .l3-tac')).toHaveText("Жасанды интеллект академиясы");
+  await expect(page.locator("#sec .l3-home")).toHaveAttribute("href", "../../academy/security/index.html");
+  await expect(page.locator("#algo .l3-home")).toHaveAttribute("href", "../../academy/index.html");
   const hrefs = await page.locator(".l3-lessons a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(hrefs.length).toBe(DATA.lessons.length);
   for (const h of hrefs) expect(fs.existsSync(path.join(ROOT, "academy/3d", h)), h).toBe(true);
@@ -93,7 +97,9 @@ test("лекция беті: дәріс Markdown-нан, тапсырма, те�
   const L = DATA.lessons.find((x) => x.lesson.id === "arch-1-binary").lesson;
   await expect(p.locator("h1")).toHaveText("Екілік жүйе");   // басты атау қазақша, ағылшынша атауы астында
   await expect(p.locator(".l3-en")).toHaveText(L.title);
-  await expect(p.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../course.html");
+  // нан қиқымы: зертхананың академиясы, сосын 3D зертхана (бөлек сайт емес, академияның бөлігі)
+  expect(await p.locator(".ac-crumb a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.textContent]))).toEqual([
+    ["../../../academy/engineering/index.html", "Инженерия академиясы"], ["../index.html#arch", "3D зертхана: Компьютер архитектурасы"]]);
   await expect(p.locator(".l3-step")).toHaveCount(L.steps.length);
   const s1 = p.locator("#s1");
   await expect(s1.locator(".l3-body h3").first()).toHaveText("Идея");
@@ -134,7 +140,9 @@ test("3D қолданба AO17 ішінде: қатесіз ашылады, сы
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => { if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(r.url()) && !r.url().startsWith("data:")) external.push(r.url()); });
   await page.goto("academy/3d/app/index.html#arch-1-binary");
-  await expect(page.locator("a.ao17-back")).toHaveAttribute("href", "../index.html");
+  // оралу батырмасы сабақтың академиясына апарады (sync_inside.back_html)
+  await expect(page.locator("a.ao17-back")).toHaveAttribute("href", "../../engineering/index.html");
+  await expect(page.locator("a.ao17-back")).toHaveText("← Инженерия академиясы");
   await expect(page).toHaveTitle(/Екілік жүйе/, { timeout: 20000 });   // AO17 нұсқасында 3D қолданбадағы атаулар да қазақша (sync_inside: kazakh_titles)
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);

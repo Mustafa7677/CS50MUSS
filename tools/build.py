@@ -543,7 +543,7 @@ def footer_block(p):
         f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="52" height="52">'
         '<span><b>AO</b>17</span></a>'
         '<p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
-        + "      " + col("Академиялар", [("academy/index.html", "CS Universe"), ("academy/3d/index.html", "3D зертхана"), ("programming.html", "Бағдарламалау"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
+        + "      " + col("Академиялар", [("academy/index.html", "CS Universe"), ("index.html#tech-academies", "Технология академиялары"), ("academy/3d/index.html", "3D зертханалар"), ("programming.html", "Бағдарламалау"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
         + col("Оқу", [("index.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("map.html", "Курс картасы"), ("cheatsheet.html", "Шпаргалка"), ("glossary.html", "Сөздік"), ("exam.html", "Қорытынды емтихан"), ("yurt.html", "Менің шаңырағым")])
         + col("Жаттығу", [("practice.html", "Жаттығулар"), ("playground.html", "Сынақ алаңы"), ("viz.html", "Визуализациялар"), ("flashcards.html", "Флэш-карточкалар"), ("games.html", "Ойындар"), ("debug.html", "Қатені тап"), ("detective.html", "SQL детектив"), ("flask.html", "Flask зертханасы"), ("projects.html", "Жобалар шеберханасы")])
         + col("Жоба", [("about.html", "Курс туралы"), ("team.html", "Команда"), ("alash.html", "Алаш тұлғалары"), ("posters.html", "Афиша: постер мен фильм"), ("certificate.html", "Сертификат"), ("login.html", "Кіру: оқушы мен мұғалім"), ("teacher.html", "Мұғалім беті"), ("profile.html", "Менің кабинетім"), ("programs.html", "Бағдарламалар"), ("schools.html", "Мектептерге"), ("partners.html", "Серіктестерге"), ("metrics.html", "Ашық метрикалар")])
@@ -600,6 +600,10 @@ def process_page(path, prefix, active):
         og = f"assets/img/og/course-{rel.split('/')[0]}.jpg"   # курс беттерін бөліскенде - курс постерінің баннері (tools/make_posters.py)
     if rel in ("posters.html", "academy/course.html", "academy/comics.html", "academy/exam.html", "academy/certificate.html", "academy/plan.html", "academy/methods.html", "academy/oyu.html", "academy/bota.html", "academy/xray.html", "academy/morph.html") or rel.startswith("academy/teach/"):
         og = "assets/img/og/course-ao17cs.jpg"   # AO17 CS курсының мұқабасы (tools/make_course_posters.py)
+    import academy_build
+    tech = academy_build.AC.BY_ID.get(rel.split("/")[1]) if rel.startswith("academy/") and rel.endswith("/index.html") and rel.count("/") == 2 else None
+    if tech:   # технология академиясы: оның (бірінші) 3D зертханасының мұқабасы
+        og = f"assets/img/og/ao17cs-3d-{tech['labs'][0]}.jpg"
     if rel.startswith("academy/3d/") and not rel.startswith("academy/3d/app/"):
         og = "assets/img/og/ao17cs-3d.jpg"
         lab = rel.split("/")[2] if rel.count("/") == 3 else ""   # зертхананың сабағы: сол зертхананың мұқабасы (tools/make_lab_posters.py)
@@ -626,6 +630,9 @@ def process_page(path, prefix, active):
     if "<!-- build:courses" in s:
         skip = ("x",) if rel == "index.html" else ()
         s = re.sub(r"<!-- build:courses -->.*?<!-- /build:courses -->", lambda _: courses_block(prefix, skip), s, flags=re.S)
+    if "<!-- build:tech-academies -->" in s:   # технология академияларының карточкалары (tools/academy/academies.py)
+        import academy_build
+        s = re.sub(r"<!-- build:tech-academies -->.*?<!-- /build:tech-academies -->", lambda _: academy_build.AC.cards_html(prefix), s, flags=re.S)
     if "<!-- build:ao17cs-home -->" in s:
         s = re.sub(r"<!-- build:ao17cs-home -->.*?<!-- /build:ao17cs-home -->", lambda _: ao17cs_home_block(prefix), s, flags=re.S)
     if "<!-- build:route -->" in s:
@@ -913,10 +920,12 @@ def flat_stats(st):
     f["lab3d_labs"], f["lab3d_lessons"] = str(len(labs)), str(sum(len(x["lessons"]) for x in labs))
     pub = [L for L in academy_build.load_lessons() if L["reviewStatus"] != "draft"]   # мұғалімге сабақ жоспарлары (academy/teach/)
     f["teach_plans"] = str(sum(len(ls) for *_x, ls in academy_build.TC.weeks(pub)))
-    # академия саны: басты беттің академия карталарынан (серіктестер, метрика, бағдарламалар беттері бірдей санды көрсетеді)
-    n_ac = len(re.findall(r'<span class="ac-name">', (ROOT / "index.html").read_text(encoding="utf-8")))
-    assert n_ac >= 1, "басты бетте академия карталары табылмады"
-    f["academies"] = str(n_ac)
+    # академия саны: басты беттің академия карталарынан + технология академиялары (серіктестер, метрика, бағдарламалар беттері бірдей санды көрсетеді)
+    n_ac = academy_build.AC.home_marker((ROOT / "index.html").read_text(encoding="utf-8"))
+    assert n_ac > len(academy_build.AC.ACADEMIES), "басты бетте академия карталары табылмады"
+    f["academies"], f["academies_word"] = str(n_ac), academy_build.AC.kk_num(n_ac)
+    f["Academies_word"] = f["academies_word"][:1].upper() + f["academies_word"][1:]
+    f["tech_academies"] = str(len(academy_build.AC.ACADEMIES))
     return f
 
 

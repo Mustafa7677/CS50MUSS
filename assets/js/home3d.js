@@ -1,6 +1,6 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
    Басты беттің 1-сахнасы «Алаш 1917»: SVG-дегі шаңырақ пен шаң 3D-ге (WebGL, three.js r160, MIT) ауысады.
-   Шаңырақ SVG-дегі орнында тұрады: уықтар бірінен соң бірі өседі, алты асыл тас - алты академия кезекпен жанады,
+   Шаңырақ SVG-дегі орнында тұрады: уықтар бірінен соң бірі өседі, әр академияның асыл тасы кезекпен жанады,
    жарық сәулесінде алтын шаң қалқиды. Тінтуір шаңырақты сәл бұрады, скролл оны айналдырып көтереді.
    Тек қозғалыс рұқсат етілсе (html.st-js), жеңіл режим (.lite) болмаса және WebGL бар болса; әйтпесе SVG қалады.
    Сахна экраннан шыққанда не бет жасырылғанда кадр салынбайды. Барлық пішін кодпен құрылады. */
@@ -48,8 +48,9 @@ function start(THREE) {
   spin.add(uyks);
   const UP = new THREE.Vector3(0, 1, 0);
   const setUyks = (grow, spread) => { for (let i = 0; i < NU; i++) { const k = Math.max(0, Math.min(1, grow * 1.6 - i / NU * .6)), a = i / NU * Math.PI * 2; pos.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0); q.setFromUnitVectors(UP, uykDir[i]); sc.set(1, (1.25 + spread * .5) * (1 - Math.pow(1 - k, 3)) + 1e-4, 1); m4.compose(pos, q, sc); uyks.setMatrixAt(i, m4); } uyks.instanceMatrix.needsUpdate = true; };
-  // алты асыл тас - алты академия
-  const gems = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + i / 6 * Math.PI * 2, g = new THREE.Mesh(new THREE.OctahedronGeometry(.055, 0), new THREE.MeshStandardMaterial({ color: i % 2 ? GOLD : BURG, emissive: i % 2 ? GOLD : BURG, emissiveIntensity: .4, metalness: .4, roughness: .3, transparent: true, opacity: 0 })); g.position.set(Math.cos(a), Math.sin(a), .03); spin.add(g); gems.push(g); }
+  // асыл тастар - әр академияға бір (басты беттегі академия карточкаларының саны)
+  const NG = document.querySelectorAll("#academies .ac-card").length || 6;
+  const gems = []; for (let i = 0; i < NG; i++) { const a = Math.PI / 2 + i / NG * Math.PI * 2, g = new THREE.Mesh(new THREE.OctahedronGeometry(.055, 0), new THREE.MeshStandardMaterial({ color: i % 2 ? GOLD : BURG, emissive: i % 2 ? GOLD : BURG, emissiveIntensity: .4, metalness: .4, roughness: .3, transparent: true, opacity: 0 })); g.position.set(Math.cos(a), Math.sin(a), .03); spin.add(g); gems.push(g); }
   const dot = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,250,230,1)"); gr.addColorStop(.3, "rgba(255,226,170,.7)"); gr.addColorStop(1, "rgba(255,210,140,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffe4a8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); glow.scale.setScalar(2.6); glow.position.z = -.2; shan.add(glow);
   const gemGlow = gems.map((g) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffd28a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.45); s.position.copy(g.position); spin.add(s); return s; });
@@ -103,7 +104,7 @@ function start(THREE) {
     bars.forEach((b, i) => { b.scale.setScalar(Math.max(1e-4, ease((life - .4 - i * .06) / .8))); });
     setUyks(aU, sy);
     glow.material.opacity = dim * aR * (.32 + Math.sin(t * .9) * .06) * (1 - sy * .6);
-    const hot = Math.floor(t / 1.4) % 6;
+    const hot = Math.floor(t / 1.4) % NG;
     gems.forEach((g, i) => { const f = i === hot ? 1 : .25; g.material.opacity = aG * dim; g.material.emissiveIntensity += ((.35 + f * 1.4) - g.material.emissiveIntensity) * .08; g.rotation.y = t * 1.3 + i; gemGlow[i].material.opacity += ((aG * f * .9 * dim) - gemGlow[i].material.opacity) * .08; });
     // қозғалыс: баяу айналу, тінтуірмен еңкею, скроллмен көтерілу
     spin.rotation.z = t * .05 + sy * 1.4;

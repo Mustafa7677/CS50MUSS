@@ -13,6 +13,7 @@ import json
 import pathlib
 import re
 
+import academies as AC
 import cine as CN
 import cine3d as C3
 import inside_catalog as IC
@@ -33,9 +34,16 @@ SPECIAL = {"blackbox": "«Қара жәшік»: жасырын ережені �
 _cache = {}
 
 
+def rebrand(text):
+    """AO17 нұсқасында платформаның аты - AO17: сабақ мәтініндегі «INSIDE TECH» (сайттың өзі, оның API-і т.б.) «AO17»-ге айналады.
+    Тек хэш есебіндегі «INSIDE TECH v1.0 / v1.O» файл атаулары қалады: олардың хэші сабақтың мәтінінде есептеліп тұр."""
+    text = text.replace("INSIDE TECH-тің", "AO17-нің")
+    return re.sub(r"INSIDE TECH(?! v1\.)", "AO17", text)
+
+
 def data():
     if "d" not in _cache:
-        d = json.loads(DATA.read_text(encoding="utf-8"))
+        d = json.loads(rebrand(DATA.read_text(encoding="utf-8")))
         labs = [l for l in d["labs"] if any(x["labId"] == l["id"] for x in d["lessons"])]
         labs.sort(key=lambda l: KK.ORDER.index(l["id"]) if l["id"] in KK.ORDER else len(KK.ORDER))   # курстағы ұсынылатын рет
         by_lab = {l["id"]: sorted([x["lesson"] for x in d["lessons"] if x["labId"] == l["id"]], key=lambda s: s["order"]) for l in labs}
@@ -264,7 +272,7 @@ def lesson_page(lab, L, idx, prev_l, next_l, page):
                f'<img src="{cv}" alt="" width="240" height="360"></a>') if cv else ""
     body = f"""  <div class="layout single">
     <article class="content l3" id="main" data-lesson="{E(L['id'])}" style="--lc:{LAB_COLOR.get(lab['id'], '#0a4c7a')};--mh:{LAB_COLOR.get(lab['id'], '#0a4c7a')}">
-      <p class="ac-crumb"><a href="../../course.html">AO17 CS курсы</a> / <a href="../index.html">2-бөлім: 3D зертхана</a> / <a href="../index.html#{lab['id']}">{E(LAB_KK.get(lab['id'], lab['title']))}</a></p>
+      <p class="ac-crumb"><a href="../../../{AC.LAB_HOME[lab['id']][0]}">{E(AC.LAB_HOME[lab['id']][1])}</a> / <a href="../index.html#{lab['id']}">3D зертхана: {E(LAB_KK.get(lab['id'], lab['title']))}</a></p>
       <header class="l3-head{" l3-hc" if cv_html else ""}">{cv_html}
         <p class="l3-k">{E(LAB_KK.get(lab['id'], lab['title']))} · {idx}-сабақ · ≈{L.get('estimatedMinutes', 10)} мин · {len(steps)} қадам · {nq} сұрақ</p>
         <h1>{E(kk(L))}</h1>{sub}
@@ -277,12 +285,12 @@ def lesson_page(lab, L, idx, prev_l, next_l, page):
       {"".join(step_html(L, i, s, IX.section(cx, lab["id"]) if s["id"] == cx_step else "", IF.section(bf) if s["id"] == bf_step else "")
                for i, s in enumerate(steps, 1))}
       {IX.story_section(tz) if tz else ""}
-      <p class="l3-src">Сабақ AO17 командасының INSIDE TECH 3D платформасынан алынған: дәріс, тест және 3D симуляция - бір сабақтың бөліктері. Симуляция осы сайттың ішінде ашылады, прогресі «Менің шаңырағым» бетіне қосылады.</p>
+      <p class="l3-src">Дәріс, тест және 3D симуляция - бір сабақтың бөліктері (AO17 командасының 3D платформасы). Симуляция осы сайттың ішінде ашылады, прогресі «Менің шаңырағым» бетіне қосылады.</p>
       {nav}
     </article>
   </div>"""
     rel = f"academy/3d/{lab['id']}/{L['id']}.html"
-    return rel, page(rel, f"{kk(L)} · {LAB_KK.get(lab['id'], lab['title'])}", f"AO17 CS, 2-бөлім (3D зертхана): {L.get('summary', '')}"[:300], body,
+    return rel, page(rel, f"{kk(L)} · {LAB_KK.get(lab['id'], lab['title'])}", f"{AC.LAB_HOME[lab['id']][1]}, 3D зертхана: {L.get('summary', '')}"[:300], body,
                      scripts=("assets/js/lab3d.js",) + (("assets/js/board-film.js",) if bf else ()), styles=("assets/css/lab3d.css",))
 
 
@@ -351,12 +359,13 @@ def hub_page(page):
                     f'<h3 id="h-{lab["id"]}"><span class="l3-no">{no}</span>{E(name)} <small lang="en">{E(lab["title"])}</small></h3>'
                     + (f'<p class="l3-tag">{E(lab["inside"])}</p>' if lab.get("inside") else "")
                     + f'<p class="l3-labn">{len(ls)} сабақ · ≈{round(mins / 60, 1):g} сағат<span class="l3-labp" aria-live="polite"></span>'
-                    f' · <a href="app/index.html#{lab["id"]}">3D беті</a></p><ol class="l3-lessons">{items}</ol></section>')
+                    f' · <a href="app/index.html#{lab["id"]}">3D беті</a> · <a class="l3-home" href="../../{AC.LAB_HOME[lab["id"]][0]}">{E(AC.LAB_HOME[lab["id"]][1])}</a></p><ol class="l3-lessons">{items}</ol></section>')
         cv = cover(lab["id"])
         img = cv or shot(f"lab-{lab['id']}")
         tiles.append(f'<li style="--lc:{color}"><a class="l3-tile{" l3-tcov" if cv else ""}" href="#{lab["id"]}">'
                      + (f'<img src="{img}" alt="" width="{240 if cv else 560}" height="{360 if cv else 350}" loading="lazy">' if img else "")
-                     + f'<span class="l3-tt"><span class="l3-no">{no}</span><b>{E(name)}</b><small>{len(ls)} сабақ · ≈{round(mins / 60):g} сағат</small></span></a></li>')
+                     + f'<span class="l3-tt"><span class="l3-no">{no}</span><b>{E(name)}</b><small>{len(ls)} сабақ · ≈{round(mins / 60):g} сағат</small>'
+                     f'<small class="l3-tac">{E(AC.LAB_HOME[lab["id"]][1])}</small></span></a></li>')
     groups = []
     for gid, gname, _, gdesc in IC.GROUPS:
         cards = "".join(feature_card(r, t, d) for r, g, t, d in IC.FEATURES if g == gid)
@@ -368,31 +377,31 @@ def hub_page(page):
     secnav = "".join(f'<a href="#{h}">{E(t)}</a>' for h, t in [("labs", f"{len(labs)} зертхана"), *[(g, short) for g, _, short, _ in IC.GROUPS], ("all", f"{n_l} сабақ")])
     body = f"""  <div class="layout single">
     <article class="content l3 l3-hub" id="main">
-      <p class="ac-crumb"><a href="../course.html">AO17 CS курсы</a> / 2-бөлім: 3D зертхана</p>
+      <p class="ac-crumb"><a href="../../index.html#tech-academies">Академиялар</a> / 3D зертханалар</p>
       <header class="l3-hero{" l3-hero-x" if home or poster else ""}{" l3-hero-p" if poster else ""}">
         <div class="l3-hx">
-          <p class="l3-k">AO17 CS курсы · 2-бөлім</p>
+          <p class="l3-k">Технология академияларының 3D зертханалары</p>
           <h1>Технологияның ішінен</h1>
-          <p class="l3-lede">Курстың бірінші бөлімінде логикадан жүйеге дейін жүрдің. Енді машинаның ішіне кіресің: процессордың, желінің, дерекқордың, нейрон желінің ішін 3D симуляцияда көріп, өлшейсің. INSIDE TECH-тің бәрі осы жерде: {len(labs)} зертхана, ойындар, комикстер және оқу құралдары.</p>
+          <p class="l3-lede">Процессордың, желінің, дерекқордың, нейрон желісінің ішін 3D симуляцияда көріп, өлшейсің. Әр зертхана - бір академияның өзегі: жасанды интеллекттен инженерияға дейін {len(AC.ACADEMIES)} технология академиясы осы зертханаларға сүйенеді. Бұл әрі AO17 CS курсының 2-бөлімі: бірінші бөлімде логикадан жүйеге дейін жүрдің, енді машинаның ішіне кіресің.</p>
           <ul class="l3-stats"><li><b>{len(labs)}</b><span>зертхана</span></li><li><b>{n_l}</b><span>сабақ</span></li><li><b>{n_q}</b><span>тест сұрағы</span></li><li><b>{len(IC.FEATURES)}</b><span>ойын мен құрал</span></li></ul>
-          <p class="l3-cta"><a class="btn gold" href="{first}">Бірінші сабақтан бастау</a> <a class="btn secondary" href="app/index.html">INSIDE TECH-ті толық ашу</a> <a class="btn secondary" href="../course.html#part2">Курс бағдарламасы</a></p>
+          <p class="l3-cta"><a class="btn gold" href="{first}">Бірінші сабақтан бастау</a> <a class="btn secondary" href="../../index.html#tech-academies">Академиялар</a> <a class="btn secondary" href="app/index.html">3D қолданбаны ашу</a></p>
         </div>
         {(f'<a class="l3-hshot l3-hpos" href="../../posters.html#cs-3d" aria-label="2-бөлімнің комикс-мұқабасы (афиша)"><img src="{poster}" alt="AO17 CS, 2-бөлімнің мұқабасы «Технологияның ішінен»: изометриялық чип ішінде ALU, кэш, жад және желі, қасында Нұрай мен Мустафа" width="1000" height="1500"></a>' if poster
-          else f'<a class="l3-hshot" href="app/index.html" aria-label="INSIDE TECH басты бетін ашу"><img src="{home}" alt="INSIDE TECH басты беті: «Технологияның ішіне кір» және 3D чип" width="560" height="350"></a>' if home else "")}
+          else f'<a class="l3-hshot" href="app/index.html" aria-label="3D қолданбаның басты бетін ашу"><img src="{home}" alt="3D қолданбаның басты беті: «Технологияның ішіне кір» және 3D чип" width="560" height="350"></a>' if home else "")}
       </header>
       <nav class="l3-secnav" aria-label="Хабтың бөлімдері">{secnav}</nav>
       <section class="l3-labs" id="labs" aria-labelledby="h-labs"><h2 id="h-labs">{len(labs)} зертхана</h2>
-        <p class="l3-gi">Әр зертхана - 2-бөлімнің бір нөмірі. Ұсынылатын рет: архитектура мен алгоритмдер қалғанының негізі. Әр зертханада 10-15 сабақ, әр сабақта кино-түсіндіру, дәріс, тест және 3D симуляция.</p>
+        <p class="l3-gi">Әр зертхананың астында - оның академиясы. Курстың 2-бөлімі ретінде оқысаң, ұсынылатын рет осы: архитектура мен алгоритмдер қалғанының негізі. Әр зертханада 10-15 сабақ, әр сабақта кино-түсіндіру, дәріс, тест және 3D симуляция.</p>
         <ol class="l3-tiles{" l3-rack" if cover(labs[0]["id"]) else ""}">{"".join(tiles)}</ol></section>
       {"".join(groups)}
       <section class="l3-all" id="all" aria-labelledby="h-all"><h2 id="h-all">Барлық {n_l} сабақ</h2>
-        <p class="l3-gi">Сабақтың беті - толық дәріс пен тест; «3D симуляцияны ашу» батырмасы сол сабақты INSIDE TECH қолданбасында ашады. Прогресс екеуінде ортақ.</p>
+        <p class="l3-gi">Сабақтың беті - толық дәріс пен тест; «3D симуляцияны ашу» батырмасы сол сабақты 3D қолданбада ашады. Прогресс екеуінде ортақ.</p>
         {"".join(secs)}</section>
       <p class="l3-src">Материалдар AO17 командасының INSIDE TECH 3D платформасынан алынған. AO17 нұсқасында атаулар қазақша, Ұстаз кейіпкері жоқ. Үшінші тарап кітапханаларының лицензиялары: <a href="app/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a>.</p>
     </article>
   </div>"""
-    return "academy/3d/index.html", page("academy/3d/index.html", "Технологияның ішінен: AO17 CS курсының 2-бөлімі (3D зертхана)",
-                                         f"AO17 CS курсының 2-бөлімі және INSIDE TECH-тің толық порталы: {len(labs)} зертхана, {n_l} сабақ, {n_q} тест сұрағы, ойындар, комикстер, оқу құралдары.",
+    return "academy/3d/index.html", page("academy/3d/index.html", "Технологияның ішінен: AO17 академияларының 3D зертханалары",
+                                         f"Технология академияларының 3D зертханалары (әрі AO17 CS курсының 2-бөлімі): {len(labs)} зертхана, {n_l} сабақ, {n_q} тест сұрағы, ойындар, комикстер, оқу құралдары.",
                                          body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css",))
 
 

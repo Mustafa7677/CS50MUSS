@@ -1436,15 +1436,21 @@
           <span class="cm-txt"><b>${c.name}</b><small>${escapeHtml(c.title)}</small></span>
           <span class="cm-prog"><i style="width:${pct}%"></i></span><span class="cm-n">${read}/${c.total}</span></a>`;
       }).join("");
-      // біздің курс бірінші: AO17 CS (екі бөлім), 3D зертхана, INSIDE TECH қолданбасы, комикстер, оқу тактикалары, ою студиясы, Бота әлемі
-      const ao = [["academy/course.html", "AO17 CS курсы", "Екі бөлім: 12 апта және 3D", "#b3262e"], ["academy/3d/index.html", "3D зертхана", "11 зертхана, 160 сабақ", "#1d6ea6"],
-        ["academy/3d/app/index.html", "INSIDE TECH", "Архипелаг, ойындар, құралдар", "#4a67c8"], ["academy/comics.html", "Комикстер", "Нұрай мен Мустафа", "#8a1f17"],
+      // біздің курс бірінші: AO17 CS (екі бөлім), 3D зертханалар, 3D қолданба, комикстер, оқу тактикалары, ою студиясы, Бота әлемі
+      const ao = [["academy/course.html", "AO17 CS курсы", "Екі бөлім: 12 апта және 3D", "#b3262e"], ["academy/3d/index.html", "3D зертханалар", "11 зертхана, 160 сабақ", "#1d6ea6"],
+        ["academy/3d/app/index.html", "3D қолданба", "Архипелаг, ойындар, құралдар", "#4a67c8"], ["academy/comics.html", "Комикстер", "Нұрай мен Мустафа", "#8a1f17"],
         ["academy/methods.html", "Оқу тактикалары", "Қалай оқыған дұрыс", "#1f7a4d"], ["academy/oyu.html", "Ою студиясы", "Python-мен қазақ оюы", "#c99a2e"],
         ["academy/bota.html", "Бота әлемі", "Python-мен Ботаны жүргіз", "#a8662a"], ["academy/xray.html", "AO17 X-RAY", "Кодтың рентгені", "#1d6ea6"],
         ["academy/morph.html", "AO17 MORPH", "Математиканың пішінге айналуы", "#7a3aa6"]]
         .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("");
       menu.innerHTML = `<div class="cm-head">Біздің курс</div><div class="cm-acad cm-ao">${ao}</div>
         <div class="cm-head cm-head2">Академиялар</div>${rows}
+        <div class="cm-head cm-head2">Технология академиялары</div>
+        <div class="cm-acad cm-tech">${[["ai", "Жасанды интеллект", "Нейрон, оқыту, MLOps", "#6d28d9"], ["software", "Бағдарламалық инженерия", "Веб, тест, архитектура", "#0369a1"],
+          ["security", "Киберқауіпсіздік", "Шифрлау, шабуыл, желі", "#b91c1c"], ["data", "Деректер", "SQL, индекс, статистика", "#1e40af"],
+          ["cloud", "Бұлт және DevOps", "Контейнер, CI/CD, SRE", "#0e7490"], ["gamedev", "Ойын әзірлеу", "Цикл, физика, жол табу", "#be185d"],
+          ["engineering", "Инженерия", "Процессор, датчик, робот", "#c2410c"]]
+          .map(([id, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL}academy/${id}/index.html" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
         <div class="cm-head cm-head2">Терең информатика және емтихан дайындығы</div>
         <div class="cm-acad">${[["academy/index.html", "CS Universe", "Информатика: Негізден Senior-ға", "#2f7d68"], ["academy/labs/index.html", "CS зертханалары", "BFS, Дейкстра, Python, желі, ДҚ", "#173e35"], ["academy/ielts/index.html", "IELTS", "Төрт дағды, толық сынақтар", "#733c3c"], ["academy/sat/index.html", "Digital SAT", "Math, R&W, емтихан тренажері", "#8a6a2f"], ["academy/study.html", "Менің оқуым", "Меңгеру, қателер, қайталау", "#56627a"]]
           .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>

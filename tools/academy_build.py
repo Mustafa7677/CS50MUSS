@@ -31,6 +31,7 @@ import comic as CX  # noqa: E402
 import comic_eps as CXE  # noqa: E402
 import course as CRS  # noqa: E402
 import lab3d as L3  # noqa: E402
+import academies as AC  # noqa: E402 - технология академиялары (3D зертханалар негізінде)
 import inside_pages as IP  # noqa: E402
 import ao17exam as AX  # noqa: E402
 import ao17plan as AP  # noqa: E402
@@ -684,7 +685,7 @@ def comics_html(lessons):
       <p>Әр сабақтың «Жиі қателер» бөлімінде төрт кадрлық комикс бар: Нұрай не Мустафа жиі кездесетін қатені жасайды, Бота тоқтатады, себебін түсіндіреді және ережені айтады. Мәтін сабақтың тексерілген деректерінен алынады, сондықтан {len(lessons)} сабақтың әрқайсысында өз тұзағы бар. Мысал - «{E(sample["title"])}» сабағы:</p>
       {CX.trap_html(sample)}
       <h2 id="part2">2-бөлім: 3D зертхана, {n3} комикс</h2>
-      <p>INSIDE TECH 3D зертханаларының комикстері. Әр зертхананың алғашқы екі сабағы күнделікті өмірдегі бір жағдайдан басталады, ал үшінші сабағы - кино-комикс: тыңшылық триллер, ғылыми фантастика, детектив және тағы жеті жанр. Математика сабақтарының өз комикстері бар. Комикс сабақтың өз қадамында, дәрістің алдында тұрады. Мұнда да түсіндіретін - Бота.</p>
+      <p>3D зертханалардың комикстері. Әр зертхананың алғашқы екі сабағы күнделікті өмірдегі бір жағдайдан басталады, ал үшінші сабағы - кино-комикс: тыңшылық триллер, ғылыми фантастика, детектив және тағы жеті жанр. Математика сабақтарының өз комикстері бар. Комикс сабақтың өз қадамында, дәрістің алдында тұрады. Мұнда да түсіндіретін - Бота.</p>
       {L3.comics_shelf()}
       <h2 id="stories">«Тірі заттар»: {len(L3.IX.stories())} әңгіме</h2>
       <p>Бұл әңгімелерде ноутбук, сервер, процессор, желі пакеті, телефон, робот және вирус өздері сөйлейді: сабақтағы ұғымды техниканың өз көзімен көресің. Әр әңгіме өз сабағының соңында тұр.</p>
@@ -1123,7 +1124,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + IP.validate()
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + IP.validate()
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)
@@ -1140,7 +1141,7 @@ def build(write=True):
         return
     plan_by_id = {p["id"]: p for p in C.plan()}
     pages = [index_html(lessons, st), lab_html(), map_html(lessons), models_html(), study_html(lessons), comics_html(lessons), course_html(lessons, st),
-             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + [track_html(t) for t in TR.TRACKS]
+             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + [track_html(t) for t in TR.TRACKS]
     by_mod = {}
     for L in lessons:
         by_mod.setdefault(L["moduleId"], []).append(L)

@@ -4947,8 +4947,8 @@ a.cx-card:hover { transform: none; box-shadow: none; }
 :root[data-theme="dark"] .om-ht i { background: #1a9fc8; }
 @media (max-width: 760px) { .om-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .content .om-hbars li { grid-template-columns: 1fr 48px; row-gap: 4px; } .om-hl { grid-column: 1 / -1; } .om-bars { height: 140px; } }
 .inv-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-.inv-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.92); }
-.inv-form input, .inv-form select, .inv-form textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; }
+.inv-form label { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.92); }
+.inv-form input, .inv-form select, .inv-form textarea { min-width: 0; max-width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; }
 .inv-form select option { color: #14213d; }
 .inv-form input[aria-invalid="true"] { border-color: #ffb4a8; }
 .inv-form .inv-wide { grid-column: 1 / -1; }
@@ -4958,7 +4958,7 @@ a.cx-card:hover { transform: none; box-shadow: none; }
 .inv-result.bad { color: #ffd0c8; }
 .inv-result a { color: #ffd75e; }
 .inv-small { margin: 0; font-size: 13px; color: rgba(255,255,255,.7) !important; }
-@media (max-width: 760px) { .inv-form { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .inv-form { grid-template-columns: minmax(0, 1fr); } }   /* ұзын опция (жаңа академиялар) торды кеңейтпесін */
 
 /* Басты бет, код сахнасы: «Өзің жазып көр» */
 .axc-ed { position: relative; }
@@ -6215,6 +6215,20 @@ html.lite { --ink-blot: none; }
 /* ---------- Басты бет: алты қақпаның астындағы «Менің оқуым» жолы ---------- */
 .ac-more-f { position: relative; z-index: 2; margin: 22px auto 0; text-align: center; color: #b8bde3; font-size: .92rem; }
 .ac-more-f a { color: #f2d48a; font-weight: 600; }
+/* Технология академиялары (tools/academy/academies.py): басты беттегі екінші қатар; 7 карточка - соңғы қатары ортада */
+.ac-tech { position: relative; z-index: 2; max-width: 1200px; margin: 46px auto 0; }
+.ac-tech-h { margin: 0 0 8px; text-align: center; color: #fff; font-family: var(--display); font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.2; }
+.ac-tech-p { max-width: 40rem; margin: 0 auto 22px; text-align: center; color: #cfd3f0; line-height: 1.6; }
+.ac-grid.ac-grid-t { display: flex; flex-wrap: wrap; justify-content: center; }
+.ac-grid-t .ac-card { flex: 1 1 250px; max-width: 286px; padding: 22px 20px 20px; }
+.ac-grid-t .ac-name { font-size: 1.05rem; }
+.ac-soon { display: inline; color: #b8bde3; font-size: .92rem; }
+.ac-tech .ac-soon { display: block; margin: 24px 0 8px; text-align: center; }
+.ac-soon-l { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.ac-soon-l li { padding: 5px 12px; border: 1px dashed rgb(255 255 255 / .28); border-radius: 99px; color: #d3d7f2; font-size: .88rem; }
+.ac-soon-f { margin: 12px 0 0; text-align: center; font-size: .92rem; color: #b8bde3; }
+.ac-soon-f a { color: #f2d48a; font-weight: 600; }
+@media (max-width: 600px) { .ac-grid-t .ac-card { max-width: none; } }
 
 /* Курс мәзірі: CS Universe, зертханалар, IELTS, Digital SAT және «Менің оқуым» - ықшам екі баған */
 .course-menu { max-height: calc(100vh - 80px); overflow-y: auto; overscroll-behavior: contain; }
