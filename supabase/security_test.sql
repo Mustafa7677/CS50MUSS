@@ -56,5 +56,11 @@ begin
   if (public.cs50kz_pull('KZ-CISE-PLS1', 'secret12')->'class_msg'->>'text') is distinct from 'Ертең бақылау жұмысы' then raise exception 'FAIL: хабарлама оқушыға жетпеді'; end if;
   perform public.cs50kz_class_set_msg(c, 'mugalim9', '');
   if (public.cs50kz_class_view(c, 'mugalim9')->'msg') <> 'null'::jsonb then raise exception 'FAIL: хабарлама өшпеді'; end if;
+  -- 5) Өтінімдер: пилот пен ерте тіркелу қабылданады (бұрын pilot шектеуден өтпейтін), белгісіз түр - жоқ; санақ та
+  perform public.cs50kz_feedback_send('pilot', 'schools.html', 'Мектеп не колледж', '№ 1 мектеп', 'Байланыс: +7 700 000 00 00', null);
+  perform public.cs50kz_feedback_send('waitlist', 'programs.html', 'AO17 CS: компьютерлік ғылым', 'Айгүл', 'Байланыс: @aigul', null);
+  begin perform public.cs50kz_feedback_send('hack', 'x.html', '', '', 'x', null); raise exception 'FAIL: белгісіз өтінім түрі қабылданды';
+  exception when check_violation then null; end;
+  perform public.cs50kz_track('waitlist', '');
   raise notice 'Қауіпсіздік тесттері: бәрі өтті ✓';
 end $$;

@@ -302,6 +302,11 @@ create table if not exists public.cs50kz_feedback (
   status     text not null default 'new' check (status in ('new', 'fixed', 'wontfix')),
   created_at timestamptz not null default now()
 );
+-- Өтінімдер де осы кестеге: мектеп/серіктес пилоты (pilot, schools.html, partners.html) және ақылы форматтарға ерте тіркелу
+-- (waitlist, programs.html). Бұрын шектеуде pilot жоқ еді - өтінім дерекқорда қабылданбайтын. Бар дерекқорда да жаңартылады.
+alter table public.cs50kz_feedback drop constraint if exists cs50kz_feedback_kind_check;
+alter table public.cs50kz_feedback add constraint cs50kz_feedback_kind_check
+  check (kind in ('translation', 'code', 'unclear', 'idea', 'other', 'pilot', 'waitlist'));
 alter table public.cs50kz_feedback enable row level security;
 revoke all on public.cs50kz_feedback from anon, authenticated;
 
@@ -337,6 +342,7 @@ grant execute on function public.cs50kz_feedback_send(text, text, text, text, te
 --   lesson - кілт: сабақ беті (python/lectures/week-1.html); бүгін ашылды
 --   done   - кілт: сабақ беті; оқылды деп белгіленді
 --   pilot  - кілт: '' ; серіктестер бетінен пилот өтінімі жіберілді
+--   waitlist - кілт: '' ; бағдарламалар бетінен ерте тіркелу жіберілді
 --   demo   - кілт: '' ; басты беттегі «Өзің жазып көр» редакторы ашылды
 create table if not exists public.cs50kz_metrics (
   day  date not null default (now() at time zone 'Asia/Almaty')::date,
@@ -347,7 +353,7 @@ create table if not exists public.cs50kz_metrics (
 );
 -- Түрлер тізімі өскенде шектеуді жаңартамыз (қайта іске қосуға болады)
 alter table public.cs50kz_metrics drop constraint if exists cs50kz_metrics_kind_check;
-alter table public.cs50kz_metrics add constraint cs50kz_metrics_kind_check check (kind in ('visit', 'return', 'lesson', 'done', 'pilot', 'demo'));
+alter table public.cs50kz_metrics add constraint cs50kz_metrics_kind_check check (kind in ('visit', 'return', 'lesson', 'done', 'pilot', 'demo', 'waitlist'));
 alter table public.cs50kz_metrics enable row level security;
 revoke all on public.cs50kz_metrics from anon, authenticated;
 
@@ -356,7 +362,7 @@ returns void
 language plpgsql security definer set search_path = public as $$
 declare k text := left(coalesce(p_key, ''), 80);
 begin
-  if p_kind not in ('visit', 'return', 'lesson', 'done', 'pilot', 'demo') then
+  if p_kind not in ('visit', 'return', 'lesson', 'done', 'pilot', 'demo', 'waitlist') then
     raise exception 'bad kind' using errcode = '22023';
   end if;
   -- Кілт тек сайттағы жол не академия коды болады: басқа мәтінді (жеке дерек т.б.) қабылдамаймыз
