@@ -6229,17 +6229,31 @@ html.lite { --ink-blot: none; }
 .ac-soon-f { margin: 12px 0 0; text-align: center; font-size: .92rem; color: #b8bde3; }
 .ac-soon-f a { color: #f2d48a; font-weight: 600; }
 @media (max-width: 600px) { .ac-grid-t .ac-card { max-width: none; } }
-/* Мансап академиясы (tools/academy/career.py): технология академияларынан кейін, барлығының соңғы қадамы ретінде бір кең карточка */
-.ac-career { position: relative; z-index: 2; max-width: 900px; margin: 40px auto 0; }
-.ac-card.ac-card-x { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ico name go" "ico en go" "ico desc go" "ico facts go"; column-gap: 22px; row-gap: 4px; align-items: center; }
-.ac-card-x .ac-ico { grid-area: ico; width: 64px; height: 64px; margin: 0; align-self: start; }
-.ac-card-x .ac-name { grid-area: name; }
-.ac-card-x .ac-en { grid-area: en; }
-.ac-card-x .ac-desc { grid-area: desc; margin: 4px 0; }
+/* «Жұмыс пен бизнес» (tools/academy/skillacad.py): технология академияларынан кейін, барлығының соңғы қадамы - Мансап академиясы мен Бизнес мектебі.
+   Екі кең карточка қатар тұрады: белгі мен атау жоғарыда, сипаттама толық енінде, астында деректер мен батырма; әр карточканың өз фоны бар. */
+.ac-skills { position: relative; z-index: 2; max-width: 1200px; margin: 46px auto 0; }
+.ac-skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.ac-card.ac-card-x { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "ico name" "ico en" "desc desc" "facts facts" "go go"; column-gap: 18px; row-gap: 4px; align-items: center; padding: 26px 26px 24px; }
+.ac-card-x .ac-ico { grid-area: ico; width: 58px; height: 58px; margin: 0; }
+.ac-card-x .ac-name { grid-area: name; align-self: end; font-size: 1.22rem; }
+.ac-card-x .ac-en { grid-area: en; align-self: start; }
+.ac-card-x .ac-desc { grid-area: desc; align-self: start; margin: 14px 0 10px; max-width: 34rem; }
 .ac-card-x .ac-facts { grid-area: facts; }
-.ac-card-x .ac-go { grid-area: go; margin: 0; align-self: center; }
-.ac-card[data-career] .ac-world { background: repeating-linear-gradient(90deg, rgb(110 231 183 / .1) 0 1px, transparent 1px 44px), radial-gradient(70% 90% at 100% 100%, rgb(4 120 87 / .35), transparent 70%); }
-@media (max-width: 640px) { .ac-card.ac-card-x { display: flex; } .ac-card-x .ac-ico { width: 46px; height: 46px; } .ac-card-x .ac-go { margin-top: 10px; align-self: flex-start; } }
+.ac-card-x .ac-go { grid-area: go; justify-self: start; margin: 14px 0 0; white-space: nowrap; }
+/* Мансап: тік сызықтар - баспалдақ пен кесте; Бизнес: өсіп келе жатқан үш баған мен көлденең тор; Әлем: меридиан шеңберлері мен ендік сызықтары */
+.ac-card[data-skill="career"] .ac-world { background: repeating-linear-gradient(90deg, rgb(110 231 183 / .1) 0 1px, transparent 1px 44px), radial-gradient(70% 90% at 100% 100%, rgb(4 120 87 / .35), transparent 70%); }
+.ac-card[data-skill="business"] .ac-world { --bz: rgb(252 211 77 / .3);
+  background: linear-gradient(var(--bz), var(--bz)) right 84px top 56px / 14px 26px no-repeat, linear-gradient(var(--bz), var(--bz)) right 62px top 40px / 14px 42px no-repeat,
+    linear-gradient(var(--bz), var(--bz)) right 40px top 22px / 14px 60px no-repeat, repeating-linear-gradient(0deg, rgb(252 211 77 / .07) 0 1px, transparent 1px 34px),
+    radial-gradient(70% 90% at 100% 100%, rgb(180 83 9 / .42), transparent 70%); }
+.ac-card[data-skill="global"] .ac-world { background: radial-gradient(circle at 86% 26%, transparent 0 30px, rgb(125 211 252 / .32) 31px 32px, transparent 33px 50px, rgb(125 211 252 / .22) 51px 52px, transparent 53px 70px, rgb(125 211 252 / .14) 71px 72px, transparent 73px),
+    repeating-linear-gradient(0deg, rgb(125 211 252 / .07) 0 1px, transparent 1px 30px), radial-gradient(70% 90% at 100% 100%, rgb(3 105 161 / .45), transparent 70%); }
+@media (max-width: 640px) {
+  .ac-card.ac-card-x { padding: 22px 20px 20px; }
+  .ac-card-x .ac-ico { width: 46px; height: 46px; }
+  .ac-card[data-skill="global"] .ac-world { background: repeating-linear-gradient(0deg, rgb(125 211 252 / .07) 0 1px, transparent 1px 30px), radial-gradient(70% 90% at 100% 100%, rgb(3 105 161 / .45), transparent 70%); }
+  .ac-card[data-skill="business"] .ac-world { background: repeating-linear-gradient(0deg, rgb(252 211 77 / .07) 0 1px, transparent 1px 34px), radial-gradient(70% 90% at 100% 100%, rgb(180 83 9 / .42), transparent 70%); }
+}
 
 /* Курс мәзірі: CS Universe, зертханалар, IELTS, Digital SAT және «Менің оқуым» - ықшам екі баған */
 .course-menu { max-height: calc(100vh - 80px); overflow-y: auto; overscroll-behavior: contain; }

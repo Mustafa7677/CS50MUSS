@@ -1,10 +1,13 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Мансап академиясы (tools/academy/career.py): сабақтың тесті мен тізімі, 12 интерактив құрал, академия бетіндегі прогресс
+/* Дағды академияларының қозғалтқышы (tools/academy/skillacad.py): Мансап академиясы, Бизнес мектебі. Тест, тізім, прогресс, пакет;
+   Мансап академиясының 12 құралы осында, басқа академиялардың құралдары өз файлында (business.js) window.AO17SkillTools-қа тіркеледі,
+   ал пакет ережелері window.AO17SkillPack-қа. Кілт беттің data-mk-key атрибутынан (әдепкі «ao17:career»).
+   Мансап академиясы (tools/academy/career.py): сабақтың тесті мен тізімі, 12 интерактив құрал, академия бетіндегі прогресс
    және «Өтінімге дайын пакет». Барлық дерек осы құрылғыда: localStorage «ao17:career» = {lessons: {c01: {quiz, ck, at}}, skills, plan,
    idea, readme, case, cv, bullet, letter, apps, star, iv, rate}. Ешқандай мәтін ешқайда жіберілмейді. */
 (function () {
   "use strict";
-  const KEY = "ao17:career";
+  const KEY = ((document.querySelector("[data-mk-key]") || {}).dataset || {}).mkKey || "ao17:career";
   const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим: құрал жұмыс істей береді, тек сақталмайды */ } };
   const get = (k, d) => { const v = load()[k]; return v === undefined ? d : v; };
@@ -114,7 +117,7 @@
       }).join("");
       root.querySelector("[data-o]").innerHTML = `<p class="mk-plan-h"><b>${esc(a.kk)}</b> · аптасына ${h} сағат · ${12 * span} апта</p>
         ${slow ? '<p class="mk-note">Аптасына 4 сағаттан аз болғанда әр кезең екі аптаға созылады: асықпай, бірақ тоқтамай.</p>' : ""}
-        <div class="mk-tw"><table class="mk-tab"><thead><tr><th scope="col">Апта</th><th scope="col">Академия</th><th scope="col">Мансап сабағы</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="mk-tw" tabindex="0" role="region" aria-label="Апталық жоспар кестесі"><table class="mk-tab"><thead><tr><th scope="col">Апта</th><th scope="col">Академия</th><th scope="col">Мансап сабағы</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="mk-note">Бастау: <a href="${ROOT}${a.href}">${esc(a.kk)}</a> · 3D зертхананың <a href="${ROOT}${a.labHref}">бірінші сабағы</a>. Әр апта өз қолыңмен жасалған бір нәрсемен аяқталсын.</p>`;
       put("plan", { ac: a.id, h });
     };
@@ -274,7 +277,7 @@
   function toolBullet(root) {
     const saved = get("bullet", {});
     root.innerHTML = `<label class="mk-f"><span>Тармақтар (әр жолға біреу)</span><textarea name="t" rows="6" placeholder="Сайттың бэкендіне жауапты болдым&#10;Automated the weekly report with Python, cutting it from 2 hours to 5 minutes"></textarea></label>
-      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><div class="mk-tw"><table class="mk-tab mk-bt"><thead><tr><th scope="col">Тармақ</th><th scope="col">Етістік</th><th scope="col">Сан</th><th scope="col">Ұзындық</th><th scope="col">Кеңес</th></tr></thead><tbody data-o></tbody></table></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><div class="mk-tw" tabindex="0" role="region" aria-label="Тармақтар кестесі"><table class="mk-tab mk-bt"><thead><tr><th scope="col">Тармақ</th><th scope="col">Етістік</th><th scope="col">Сан</th><th scope="col">Ұзындық</th><th scope="col">Кеңес</th></tr></thead><tbody data-o></tbody></table></div></div>`;
     const ta = root.querySelector("textarea");
     ta.value = saved.text || "";
     const mark = (b) => b ? '<td class="is-ok">✓</td>' : '<td class="is-no">✗</td>';
@@ -301,7 +304,7 @@
       <h3>Өтінімдер кестесі</h3>
       <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required autocomplete="off"></label><label class="mk-f"><span>Рөл</span><input name="r" autocomplete="off"></label>
         <label class="mk-f mk-f-s"><span>Күні</span><input name="d" type="date"></label><p class="mk-f mk-f-b"><button class="btn gold" type="submit">Қосу</button></p></form>
-      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Рөл</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
+      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Рөл</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
     const lf = root.querySelector(".mk-grid2");
     fillForm(lf, get("letter", null));
     const letter = (v) => v.lg === "en"
@@ -601,14 +604,14 @@
   }
 
   // ================================================================ академия беті: прогресс және пакет
-  const PACK = {
+  const PACK = Object.assign({}, window.AO17SkillPack || {}, {
     cv: (s) => !!(s.cv && s.cv.ok),
     readme: (s) => ((s.readme || {}).best || 0) >= 7,
     case: (s) => ((s.case || {}).filled || 0) >= 6,
     star: (s) => (s.star || []).length >= 3,
     iv: (s) => (s.iv || []).length >= 5,
     apps: (s) => (s.apps || []).length >= 5,
-  };
+  });
   function initHome(art) {
     const s = load(), ls = s.lessons || {};
     const items = [...art.querySelectorAll("[data-mk-lid]")];
@@ -628,13 +631,16 @@
       if (ok) n++;
     });
     const pn = art.querySelector("[data-mk-pack]");
-    if (pn) pn.textContent = `${n} / ${pk.length} дайын` + (n === pk.length ? ": өтінім беруге болады ✓" : "");
+    if (pn) pn.textContent = `${n} / ${pk.length} дайын` + (n === pk.length ? `: ${pn.dataset.done || "өтінім беруге болады"} ✓` : "");
   }
 
+  // Басқа академиялардың құралдарына ортақ көмекшілер (business.js: (root, h) => ...)
+  const H = { get, put, esc, field, readForm, fillForm, copyBtn, printOnly, words, fmt, today, ROOT, DATA, KEY };
   function init() {
+    Object.assign(TOOLS, window.AO17SkillTools || {});
     document.querySelectorAll(".mk-app[data-tool]").forEach((root) => {
       const f = TOOLS[root.getAttribute("data-tool")];
-      if (f) { try { f(root); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
+      if (f) { try { f(root, H); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
     });
     const art = document.querySelector("[data-mk-lesson]");
     if (art) initLesson(art);

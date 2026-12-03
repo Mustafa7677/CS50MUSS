@@ -1,19 +1,19 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Мансап академиясы (tools/academy/career.py, assets/js/career.js): сабақ беті, 12 құрал, академия беті және «Өтінімге дайын пакет».
+/* AO17 дағды академияларының ортақ стилі (tools/academy/skillacad.py, assets/js/career.js): Мансап академиясы мен Бизнес мектебі. Сабақ беті, құралдар, академия беті және дайын пакет.
    Академия бетінің кіріспесі мен маршруты academies.css-тен (.acx); мұнда тек мансапқа тән бөліктер. Түс: --a (ашық жасыл), --a2 (терең жасыл). */
 .mk { --a: #6ee7b7; --a2: #047857; --mk-ink: color-mix(in srgb, var(--a2) 78%, var(--text)); --mk-tint: color-mix(in srgb, var(--a2) 8%, var(--surface)); }
 .mk h2 { scroll-margin-top: 80px; }
 
 /* ================================================================ сабақтың кіріспесі */
-.mk .mk-hero { margin: 8px 0 18px; padding: clamp(20px, 4vw, 36px); border-radius: 18px; color: #eef6f2;
-  background: radial-gradient(130% 150% at 100% 0%, var(--a2) 0%, #0a1a17 70%); box-shadow: 0 24px 50px -32px rgb(0 0 0 / .7); }
+.mk .mk-hero { margin: 8px 0 18px; padding: clamp(20px, 4vw, 36px); border-radius: 18px; color: #f3f4f1;
+  background: radial-gradient(130% 150% at 100% 0%, var(--a2) 0%, color-mix(in srgb, var(--a2) 14%, #090c10) 70%); box-shadow: 0 24px 50px -32px rgb(0 0 0 / .7); }
 .mk .mk-hero .mk-k { margin: 0 0 10px; color: var(--a); font-weight: 700; font-size: .92rem; }
 .mk .mk-hero h1 { margin: 0; color: #fff; font: 800 clamp(1.6rem, 4vw, 2.4rem)/1.12 Unbounded, Inter, system-ui, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
-.mk .mk-hero .mk-en { margin: 6px 0 14px; color: #b9eedb; font-weight: 600; }
+.mk .mk-hero .mk-en { margin: 6px 0 14px; color: color-mix(in srgb, var(--a) 45%, #fff); font-weight: 600; }
 .mk .mk-hero .mk-goal { margin: 0 0 14px; max-width: 64ch; padding: 10px 14px; border-left: 4px solid var(--a); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .07); line-height: 1.55; }
 .mk .mk-hero .mk-goal b { color: #fff; }
 .mk .mk-meta { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.mk .mk-meta li { padding: 4px 11px; border: 1px solid rgb(255 255 255 / .2); border-radius: 99px; font-size: .86rem; color: #dcefe7; }
+.mk .mk-meta li { padding: 4px 11px; border: 1px solid rgb(255 255 255 / .2); border-radius: 99px; font-size: .86rem; color: rgb(255 255 255 / .86); }
 .mk .mk-state { margin: 12px 0 0; color: #f2d36b; font-weight: 600; font-size: .92rem; }
 .mk .mk-state:empty { display: none; }
 .mk .mk-state.is-done { color: var(--a); }
@@ -80,8 +80,8 @@
 .mk .mk-x:focus-visible, .mk .mk-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mk .mk-badge { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-text); font-size: .76rem; font-weight: 700; }
 .mk .mk-empty { color: var(--muted); list-style: none; margin-left: -1.2em; }
-.mk .mk-tw { max-width: 100%; overflow-x: auto; }
-.mk .mk-tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.mk .mk-tw { position: relative; max-width: 100%; overflow-x: auto; }
+.mk .mk-tab { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .92rem; }
 .mk .mk-tab th, .mk .mk-tab td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .mk .mk-tab thead th { font-size: .82rem; color: var(--muted); }
 .mk .mk-tab tbody th { white-space: nowrap; color: var(--mk-ink); }
@@ -203,13 +203,13 @@
 .mk.mk-home .acx-stats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .mk .mk-pack { min-width: 0; padding: 16px 18px; border-radius: 14px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .18); }
 .mk .mk-pack h2 { margin: 0 0 6px; color: #fff; font-size: 1.12rem; }
-.mk .mk-pack > p { margin: 0 0 10px; color: #cfe3da; font-size: .88rem; line-height: 1.45; }
+.mk .mk-pack > p { margin: 0 0 10px; color: rgb(255 255 255 / .8); font-size: .88rem; line-height: 1.45; }
 .mk .mk-pack-l { list-style: none; margin: 0 0 10px; padding: 0; counter-reset: pk; }
-.mk .mk-pack-l a { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 8px; color: #eef6f2; text-decoration: none; font-size: .93rem; line-height: 1.35; }
+.mk .mk-pack-l a { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 8px; color: #f3f4f1; text-decoration: none; font-size: .93rem; line-height: 1.35; }
 .mk .mk-pack-l a:hover { background: rgb(255 255 255 / .08); }
 .mk .mk-pack-l a:focus-visible { outline: 3px solid #f2d36b; outline-offset: 1px; }
 .mk .mk-pk { flex: none; width: 18px; height: 18px; border: 2px solid rgb(255 255 255 / .55); border-radius: 5px; }
-.mk .mk-pack-l .is-done .mk-pk { border-color: var(--a); background: var(--a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23064e3b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.mk .mk-pack-l .is-done .mk-pk { border-color: var(--a); background: var(--a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%231b1f24' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .mk .mk-pack-l .is-done a { color: #fff; font-weight: 600; }
 .mk .mk-pack-n { margin: 0; color: var(--a); font-weight: 700; }
 .mk.mk-home .acx-list a.is-done { border-left-color: var(--ok); background: var(--ok-soft); }
@@ -246,3 +246,92 @@
   body.mk-printing .mk-cv-sheet.mk-print-target h3 { font-size: 18pt; }
   body.mk-printing .mk-print-target a { color: inherit; }
 }
+
+/* ================================================================ Бизнес мектебінің құралдары (assets/js/business.js) */
+.mk .mk-script { margin: 0 0 10px; padding-left: 1.4em; line-height: 1.55; }
+.mk .mk-script li + li { margin-top: 5px; }
+.mk .mk-tab input { width: 100%; min-width: 3.5rem; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .9rem; }
+.mk .mk-tab input[type=number] { max-width: 6.5rem; }
+.mk .mk-tab td:first-child input { min-width: 9rem; }
+.mk .mk-tab input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.mk .mk-tab td[data-ice], .mk .mk-tab td[data-p] { font-weight: 700; color: var(--mk-ink); white-space: nowrap; }
+.mk .mk-tab tr.is-neg td { color: var(--bad); }
+/* Lean Canvas: классикалық бес бағанды тор (мәселе | шешім, метрика | құндылық | артықшылық, арна | сегмент; астында шығын мен табыс) */
+.mk .mk-canvas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: "problem solution uvp advantage segment" "problem metrics uvp channels segment" "costs costs costs revenue revenue";
+  gap: 3px; border: 2px solid var(--a2); border-radius: 10px; overflow: hidden; background: var(--a2); font-size: .84rem; }
+.mk .mk-cvf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 14px; }
+.mk .mk-cvf textarea { min-height: 84px; }
+.mk .mk-cv-c { min-height: 84px; min-width: 0; padding: 8px 9px; background: var(--surface); overflow-wrap: break-word; hyphens: auto; }
+.mk .mk-cv-c b { display: block; margin-bottom: 4px; color: var(--mk-ink); font-size: .8rem; line-height: 1.2; }
+.mk .mk-cv-c p { margin: 0; line-height: 1.35; color: var(--text); }
+.mk .mk-cv-c.is-risk { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); box-shadow: inset 0 0 0 2px var(--bad); }
+.mk .c-problem { grid-area: problem; } .mk .c-segment { grid-area: segment; } .mk .c-uvp { grid-area: uvp; } .mk .c-solution { grid-area: solution; } .mk .c-channels { grid-area: channels; }
+.mk .c-revenue { grid-area: revenue; } .mk .c-costs { grid-area: costs; } .mk .c-metrics { grid-area: metrics; } .mk .c-advantage { grid-area: advantage; }
+/* Баға шкаласы: өзіндік құн мен клиенттің пайдасы арасындағы аймақ және баға белгісі */
+.mk .mk-range { position: relative; height: 18px; margin: 6px 0 14px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.mk .mk-range .r-zone { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: color-mix(in srgb, var(--a2) 55%, transparent); }
+.mk .mk-range .r-p { position: absolute; top: -5px; width: 4px; height: 28px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.mk .mk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 8px; }
+.mk .mk-kpis p { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--surface); }
+.mk .mk-kpis span { display: block; color: var(--muted); font-size: .8rem; }
+.mk .mk-kpis b { color: var(--mk-ink); font: 800 1.08rem/1.3 Unbounded, Inter, sans-serif; }
+/* Воронка: әр кезеңнің жолағы бірінші кезеңге қатысты, ең тар жер қызылмен */
+.mk .mk-fun { list-style: none; margin: 0 0 8px; padding: 0; }
+.mk .mk-fun li { position: relative; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.mk .mk-fun li > * { position: relative; }
+.mk .mk-fun .mk-fun-b { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--a2) 26%, transparent); }
+.mk .mk-fun li.is-worst { box-shadow: inset 0 0 0 2px var(--bad); }
+.mk .mk-fun li.is-worst .mk-fun-b { background: color-mix(in srgb, var(--bad) 22%, transparent); }
+/* Үлес жолағы */
+.mk .mk-eqbar { display: flex; min-height: 34px; margin: 0 0 8px; border-radius: 10px; overflow: hidden; }
+.mk .mk-eqbar i { display: flex; align-items: center; min-width: 0; padding: 0 8px; color: #fff; font-style: normal; font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.mk .mk-det { margin: 14px 0 0; }
+.mk .mk-det summary { cursor: pointer; font-weight: 700; color: var(--mk-ink); }
+.mk .mk-det summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mk .mk-det .mk-tw { max-height: 420px; margin-top: 8px; }
+.mk .mk-tw:focus-visible, .mk .mk-pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .mk .mk-canvas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "problem segment" "uvp uvp" "solution advantage" "metrics channels" "costs revenue"; }
+}
+
+/* ================================================================ Әлемдік нарық академиясының құралдары (assets/js/global.js) */
+.mk .mk-rq, .mk .mk-cq, .mk .mk-zs { min-width: 0; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mk .mk-rq legend, .mk .mk-cq legend, .mk .mk-zs legend { padding: 0 4px; font-weight: 700; line-height: 1.4; }
+.mk .mk-rq label, .mk .mk-cq label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 4px; border-radius: 8px; line-height: 1.4; cursor: pointer; }
+.mk .mk-rq label:hover, .mk .mk-cq label:hover { background: var(--mk-tint); }
+.mk .mk-rq input, .mk .mk-cq input, .mk .mk-zs input { flex: none; margin-top: .2em; accent-color: var(--a2); }
+.mk .mk-zs { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.mk .mk-zs legend { width: 100%; }
+.mk .mk-zs label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.mk .mk-cl2 { flex-direction: column; flex-wrap: nowrap; }
+.mk .mk-cl2 label { align-items: flex-start; }
+.mk .mk-cl2 span[lang] { color: var(--muted); font-size: .86rem; }
+.mk .mk-cq.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.mk .mk-cq.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+/* Жолдар: әр жолдың жолағы жауап санына қарай */
+.mk .mk-paths { list-style: none; padding: 0; }
+.mk .mk-paths li { position: relative; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.mk .mk-paths li > :not(.mk-pbar) { position: relative; }
+.mk .mk-pbar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--a2) 24%, transparent); }
+/* Уақыт белдеулері: 24 сағаттық жол, жұмыс уақыты мен ортақ терезе сенің уақытыңмен */
+.mk .mk-tzc { margin: 8px 0; }
+.mk .mk-tz-h { position: relative; height: 16px; margin: 0 0 4px; color: var(--muted); font-size: .74rem; }
+.mk .mk-tz-h span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.mk .mk-tz-h span:first-child { transform: none; }
+.mk .mk-tz-h span:last-child { transform: translateX(-100%); }
+.mk .mk-tz-r { margin: 0 0 8px; }
+.mk .mk-tz-r p { margin: 0 0 3px; font-size: .88rem; }
+.mk .mk-tz-r p span { color: var(--muted); }
+.mk .mk-tz-t { position: relative; height: 16px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden; }
+.mk .mk-tz-t i { position: absolute; top: 0; bottom: 0; }
+.mk .mk-tz-t i.w { background: color-mix(in srgb, var(--a2) 45%, transparent); }
+.mk .mk-tz-t i.o { top: 4px; bottom: 4px; border-radius: 99px; background: var(--ok); }
+.mk .mk-tz-r.is-me p b { color: var(--mk-ink); }
+/* LinkedIn тақырыптары және сұхбат */
+.mk .mk-hl { margin: 0 0 10px; padding-left: 1.3em; }
+.mk .mk-hl li { margin: 0 0 8px; line-height: 1.45; overflow-wrap: anywhere; }
+.mk .mk-hl small { color: var(--muted); }
+.mk .mk-hl small.is-no { color: var(--bad); font-weight: 700; }
+.mk .mk-ivq { margin: 0 0 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--a2) 35%, var(--border)); border-radius: 14px; background: var(--mk-tint); }
+.mk .mk-ivq .mk-pitch { font-size: 1.1rem; }
+.mk .mk-res small { display: block; color: var(--muted); font-weight: 400; }
