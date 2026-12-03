@@ -135,16 +135,16 @@
   ];
   function toolIdea(root) {
     root.innerHTML = `<div class="mk-grid2"><div>${field("name", "Жобаның атауы", "Ауылдағы ауа райы")}${field("user", "Кімге", "ата-анама")}${field("problem", "Қандай мәселені шешеді", "егін суаруға ыңғайлы күнді көрсетеді")}
-      <fieldset class="mk-cks"><legend>Алты белгі</legend>${IDEA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${esc(t)}</label>`).join("")}</fieldset></div>
+      <fieldset class="mk-cks"><legend>Алты белгі</legend>${IDEA.map(([k, t]) => `<label><input type="checkbox" name="ck_${k}"> ${esc(t)}</label>`).join("")}</fieldset></div>
       <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><p class="mk-pitch" data-p></p><ul class="mk-tips" data-t></ul></div></div>`;
     fillForm(root, get("idea", null));
     const draw = () => {
       const v = readForm(root);
-      const n = IDEA.filter(([k]) => v[k]).length;
+      const n = IDEA.filter(([k]) => v["ck_" + k]).length;   // белгілердің атауы «ck_»: «user», «problem» мәтін өрістері де бар
       const msg = n === 6 ? "Күшті идея: бастай бер." : n === 5 ? "Жақсы идея. Белгіленбеген тармақты түзетуге бола ма?" : n >= 3 ? "Әлсіз жері бар: төмендегіні түзетсең, жоба күшейеді." : "Бұл идеямен портфолио қиын болады: басқа идея ізде не төмендегіні түзет.";
       root.querySelector("[data-s]").innerHTML = `<b>${n} / 6</b> ${esc(msg)}`;
       root.querySelector("[data-p]").textContent = v.name && v.user && v.problem ? `«${v.name.trim()}» - ${v.user.trim()} үшін: ${v.problem.trim().replace(/\.$/, "")}.` : "Үш өрісті толтырсаң, мұнда жобаның бір сөйлемдік сипаттамасы шығады.";
-      root.querySelector("[data-t]").innerHTML = IDEA.filter(([k]) => !v[k]).map(([, , tip]) => `<li>${esc(tip)}</li>`).join("");
+      root.querySelector("[data-t]").innerHTML = IDEA.filter(([k]) => !v["ck_" + k]).map(([, , tip]) => `<li>${esc(tip)}</li>`).join("");
       put("idea", { ...v, score: n });
     };
     root.addEventListener("input", draw);
@@ -305,8 +305,8 @@
     const lf = root.querySelector(".mk-grid2");
     fillForm(lf, get("letter", null));
     const letter = (v) => v.lg === "en"
-      ? `Hello,\n\nI'm applying for the ${v.ro || "[role]"} position at ${v.co || "[company]"}. ${v.fact || ""}\n\n${v.proj || ""}\n\nI'd be glad to talk in a short interview at any time.\n\nBest regards,\n${v.nm || ""}`
-      : `Сәлеметсіз бе!\n\n${v.co || "[компания]"} компаниясындағы ${v.ro || "[рөл]"} рөліне өтінім беріп отырмын. ${v.fact || ""}\n\n${v.proj || ""}\n\nҚысқа сұхбатқа кез келген уақытта дайынмын.\n\nҚұрметпен,\n${v.nm || ""}`;
+      ? `Hello,\n\nI'm applying for the ${v.ro || "[role]"} position at ${v.co || "[company]"}. ${v.fact || ""}\n\n${v.proj || ""}\n\nI'd be glad to talk in a short interview at any time.\n\nBest regards,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n")
+      : `Сәлеметсіз бе!\n\n${v.co || "[компания]"} компаниясындағы ${v.ro || "[рөл]"} рөліне өтінім беріп отырмын. ${v.fact || ""}\n\n${v.proj || ""}\n\nҚысқа сұхбатқа кез келген уақытта дайынмын.\n\nҚұрметпен,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n");
     const drawL = () => {
       const v = readForm(lf), t = letter(v), n = words(t);
       root.querySelector("[data-o]").textContent = t;

@@ -376,7 +376,7 @@
 
   // Код блоктарына «Көшіру» батырмасы
   function addCopyButtons() {
-    document.querySelectorAll("pre:not(.py-win-code):not(.axc-code)").forEach((pre) => {
+    document.querySelectorAll("pre:not(.py-win-code):not(.axc-code):not(.mk-pre)").forEach((pre) => {   // .mk-pre: Мансап академиясының құралдарында өз батырмасы бар
       const btn = document.createElement("button");
       btn.className = "copy-btn";
       btn.type = "button";
