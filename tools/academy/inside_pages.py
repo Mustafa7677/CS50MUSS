@@ -71,7 +71,7 @@ def journey_html(page):
       <section class="jr-end" aria-labelledby="jr-end-h"><h2 id="jr-end-h">{total} мс: саяхат аяқталды</h2>
         <p>Бір басу он зертхананың бәрін аралап шықты. Ең ұзақ аялдамалар - желі: қол алысу, шифрлау және жауаптың қайтуы. Сондықтан сайттар серверді пайдаланушыға жақын қояды және бір қосылымды қайта қолданады.</p>
         <p><a class="btn gold" href="3d/index.html#labs">Зертханаларды ашу</a> <a class="btn secondary" href="3d/app/index.html#journey">3D-дегі фильм нұсқасы</a></p></section>
-      <p class="l3-src">Аялдамалар мен сұрақтар AO17 командасының INSIDE TECH платформасынан алынған. Уақыттар - бір мысалдың әдеттегі мәндері: сервермен бару-қайту уақыты шамамен 40 мс.</p>
+      <p class="l3-src">Аялдамалар мен сұрақтар - AO17 3D платформасынан. Уақыттар - бір мысалдың әдеттегі мәндері: сервермен бару-қайту уақыты шамамен 40 мс.</p>
     </article>
   </div>"""
     return "academy/journey.html", page("academy/journey.html", "Бір басудың саяхаты: Enter-ден экранға дейін",
@@ -122,7 +122,7 @@ def careers_html(page):
         <script type="application/json" class="cr-data">{{"quiz":{quiz},"names":{names}}}</script></section>
       <nav class="cr-nav" aria-label="Мамандықтар"><ol>{"".join(nav)}</ol></nav>
       {"".join(cards)}
-      <p class="l3-src">Мамандықтар мен тест AO17 командасының INSIDE TECH платформасынан алынған. Тест жауаптары INSIDE TECH-тің «Кім боламын?» бөлімімен ортақ сақталады. Жолдағы сабақ оның барлық тесті шешілгенде «өтті» деп белгіленеді.</p>
+      <p class="l3-src">Мамандықтар мен тест - AO17 3D платформасынан. Тест жауаптары 3D қолданбаның «Кім боламын?» бөлімімен ортақ сақталады. Мамандыққа дайындықтың өзі - <a href="career/index.html">Мансап академиясында</a>. Жолдағы сабақ оның барлық тесті шешілгенде «өтті» деп белгіленеді.</p>
     </article>
   </div>"""
     return "academy/careers.html", page("academy/careers.html", "Кім боламын? Сегіз IT мамандығы",
@@ -245,7 +245,7 @@ def problems_html(page):
         <div class="pr-hud" hidden><p class="pr-daily"></p><ol class="pr-week" aria-label="Соңғы жеті күн"></ol><p class="pr-score" aria-live="polite"></p></div></header>
       <nav class="pr-nav" aria-label="Есептер"><ol>{nav}</ol></nav>
       {"".join(arts)}
-      <p class="l3-src">Есептер, фильмдер мен егіз есептер AO17 командасының INSIDE TECH платформасынан алынған. Жұлдыздар мен күндер INSIDE TECH-тің «Есептер залымен» ортақ сақталады.</p>
+      <p class="l3-src">Есептер, фильмдер мен егіз есептер - AO17 3D платформасынан. Жұлдыздар мен күндер 3D қолданбаның «Есептер залымен» ортақ сақталады.</p>
     </article>
   </div>"""
     return "academy/problems.html", page("academy/problems.html", "Есептер залы: қиын есепті үш қадаммен",
@@ -277,7 +277,7 @@ def cards_html(page):
       <section class="cd-all" aria-labelledby="cd-a-h"><h2 id="cd-a-h">Барлық {len(cards)} карточка</h2><ul>{allc}</ul></section>
       <p>Курстың терминдері де карточкамен жатталады: <a href="../flashcards.html">AO17 терминдер карточкалары</a>.</p>
       <script type="application/json" class="cd-data">{data}</script>
-      <p class="l3-src">Карточкалар AO17 командасының INSIDE TECH платформасынан алынған. Жәшіктер INSIDE TECH-тің карточкаларымен ортақ сақталады.</p>
+      <p class="l3-src">Карточкалар - AO17 3D платформасынан. Жәшіктер 3D қолданбаның карточкаларымен ортақ сақталады.</p>
     </article>
   </div>"""
     return "academy/cards.html", page("academy/cards.html", "Есте сақтау карточкалары: аралықпен қайталау",

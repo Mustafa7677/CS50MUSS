@@ -376,7 +376,7 @@
 
   // Код блоктарына «Көшіру» батырмасы
   function addCopyButtons() {
-    document.querySelectorAll("pre:not(.py-win-code):not(.axc-code)").forEach((pre) => {
+    document.querySelectorAll("pre:not(.py-win-code):not(.axc-code):not(.mk-pre)").forEach((pre) => {   // .mk-pre: Мансап академиясының құралдарында өз батырмасы бар
       const btn = document.createElement("button");
       btn.className = "copy-btn";
       btn.type = "button";
@@ -1451,6 +1451,8 @@
           ["cloud", "Бұлт және DevOps", "Контейнер, CI/CD, SRE", "#0e7490"], ["gamedev", "Ойын әзірлеу", "Цикл, физика, жол табу", "#be185d"],
           ["engineering", "Инженерия", "Процессор, датчик, робот", "#c2410c"]]
           .map(([id, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL}academy/${id}/index.html" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
+        <div class="cm-head cm-head2">Жұмысқа дайындық</div>
+        <div class="cm-acad cm-career"><a class="cm-ac" href="${ROOT_URL}academy/career/index.html" style="--c:#047857"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Мансап академиясы</b><small>Түйіндеме, портфолио, сұхбат</small></span></a></div>
         <div class="cm-head cm-head2">Терең информатика және емтихан дайындығы</div>
         <div class="cm-acad">${[["academy/index.html", "CS Universe", "Информатика: Негізден Senior-ға", "#2f7d68"], ["academy/labs/index.html", "CS зертханалары", "BFS, Дейкстра, Python, желі, ДҚ", "#173e35"], ["academy/ielts/index.html", "IELTS", "Төрт дағды, толық сынақтар", "#733c3c"], ["academy/sat/index.html", "Digital SAT", "Math, R&W, емтихан тренажері", "#8a6a2f"], ["academy/study.html", "Менің оқуым", "Меңгеру, қателер, қайталау", "#56627a"]]
           .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>

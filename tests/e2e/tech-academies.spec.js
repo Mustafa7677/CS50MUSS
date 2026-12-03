@@ -1,9 +1,9 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
 // Технология академиялары (tools/academy/academies.py): 3D зертханалар бөлек сайт емес, жеті академияның өзегі.
 // Тексереміз: әр академия беті бар, әр сілтемесі бар файлға апарады, сандар беттің өз тізімінен шығады; әр зертхана (algo мен
-// math-тен басқа) дәл бір академияда; прогресс ортақ кілттен («ao17:lab3d») академия бетінде жиналады; басты бетте 13 қақпа,
+// math-тен басқа) дәл бір академияда; прогресс ортақ кілттен («ao17:lab3d») академия бетінде жиналады; басты бетте 14 қақпа,
 // мәзірде технология тобы; 3D қолданбаның «оралу» батырмасы сабақтың академиясына апарады; бумада бұрынғы атау қалмаған
-// (тек хэш-жұмбақтағы «INSIDE TECH v1.»); бағдарламалар бетінде бөлім мен ерте тіркелу; 360px, axe.
+// (хэш-жұмбақ та «AO17 v1.0»); бағдарламалар бетінде бөлім мен ерте тіркелу; 360px, axe.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -76,7 +76,7 @@ test("академия беті: маршрут төрт кезең, прогр�
 test("басты бет пен мәзір: 13 қақпа, жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("index.html");
-  await expect(page.locator(".st-s1 h1")).toContainText("он үш академия");
+  await expect(page.locator(".st-s1 h1")).toContainText("он төрт академия");
   const cards = page.locator("#tech-academies .ac-card");
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {
@@ -88,7 +88,7 @@ test("басты бет пен мәзір: 13 қақпа, жеті технол�
     expect(html).toContain(`<h1>${await c.locator(".ac-name").textContent()}</h1>`);
   }
   // жоспардағы академиялар сілтемесіз, ерте тіркелуге шақырады
-  await expect(page.locator(".ac-soon-l li")).toHaveCount(5);
+  await expect(page.locator(".ac-soon-l li")).toHaveCount(4);   // Career Academy ашылды
   await expect(page.locator(".ac-soon-l a")).toHaveCount(0);
   await expect(page.locator('.ac-soon-f a[href="programs.html#waitlist"]')).toHaveCount(1);
   await page.click(".course-pill");
@@ -124,7 +124,7 @@ test("3D қолданба: «оралу» батырмасы сабақтың а
   await expect(back).toHaveAttribute("href", "../index.html");
   await expect(page).toHaveTitle(/AO17/, { timeout: 20000 });
   for (const f of ["academy/3d/app/app.js", "academy/3d/app/ai-lab-worker.js", "academy/3d/app/index.html"])
-    expect(read(f).match(/INSIDE(?! TECH v1\.)/g), f).toBeNull();
+    expect(read(f).match(/INSIDE/g), f).toBeNull();   // бұрынғы атау мүлде жоқ: хэш-жұмбақ та «AO17 v1.0»
   expect(errors).toEqual([]);
 });
 
@@ -133,7 +133,7 @@ test("бағдарламалар беті: технология академия
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Технология академиялары" }) });
   await expect(sec).toContainText(`${IDS.length} академия`);
   await expect(sec.locator('a[href="index.html#tech-academies"]')).toHaveCount(1);
-  await expect(page.locator('select[name="program"] option', { hasText: "Жаңа академия" })).toHaveCount(5);
+  await expect(page.locator('select[name="program"] option', { hasText: "Жаңа академия" })).toHaveCount(4);
 });
 
 test("360px: академия беті көлденең жылжымайды; axe таза", async ({ browser }) => {
