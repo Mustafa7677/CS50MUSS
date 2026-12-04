@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A variable is a named box - Code Exam Academy - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="A variable is a named box - Code Exam Academy - AO17">
+  <meta property="og:description" content="An assignment first works out the right side, then overwrites the box on the left; the old value is gone for good.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/codeexam/c02.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/codeexam/c02.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A variable is a named box - Code Exam Academy - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/codeexam/c02.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="An assignment first works out the right side, then overwrites the box on the left; the old value is gone for good.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/codeexam.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/codeexam.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single wide">
+    <article class="content ce" id="main" lang="en" data-ce-lesson="c02">
+      <p class="ac-crumb"><a href="../../index.html#intl-academies" lang="kk">Басты бет</a> / <a href="index.html">Code Exam Academy</a> / Lesson 2</p>
+      <header class="ce-head">
+        <p class="ce-kicker">Module 1 · The Machine · Lesson 2 of 10</p>
+        <h1>A variable is a named box</h1>
+        <p class="ce-big">An assignment first works out the right side, then overwrites the box on the left; the old value is gone for good.</p>
+        <div class="ce-langsw" role="group" aria-label="Exam language"><span class="ce-langsw-l">Exam language</span><button type="button" data-ce-lang="cpp" aria-pressed="true">C++</button><button type="button" data-ce-lang="java" aria-pressed="false">Java</button></div>
+        <ol class="ce-stations" aria-label="Stations of this lesson"><li><a href="#rule" data-ce-st="rule"><span class="ce-sn">1</span>Rule<span class="ce-ss" data-ce-ss="rule"></span></a></li><li><a href="#trace" data-ce-st="trace"><span class="ce-sn">2</span>Trace<span class="ce-ss" data-ce-ss="trace"></span></a></li><li><a href="#fade" data-ce-st="fade"><span class="ce-sn">3</span>Fade<span class="ce-ss" data-ce-ss="fade"></span></a></li><li><a href="#exam" data-ce-st="exam"><span class="ce-sn">4</span>Exam<span class="ce-ss" data-ce-ss="exam"></span></a></li><li><a href="#recall" data-ce-st="recall"><span class="ce-sn">5</span>Recall<span class="ce-ss" data-ce-ss="recall"></span></a></li></ol>
+      </header>
+      <section class="ce-st" id="rule" aria-labelledby="h-rule">
+        <h2 id="h-rule"><span class="ce-n">1</span>Rule</h2>
+        <div class="ce-rule"><p class="ce-rule-name">Rule 2 · Evaluate right, then overwrite left</p><p>A declaration such as <code>int score = 10;</code> creates a <b>box</b> in memory with a name (<code>score</code>), a type (<code>int</code>) and a value (<code>10</code>).</p><p>An assignment <code>score = score + bonus;</code> is not an equation. The machine does two things in order: <b>1)</b> it evaluates the right side using the values in the boxes right now; <b>2)</b> it puts the result into the box on the left, <b>overwriting</b> what was there. The old value is not saved anywhere.</p><p>Reading a variable copies its value; it does not empty the box. After <code>b = a;</code> both boxes hold the same value, and changing <code>a</code> later does not change <code>b</code>.</p><ul class="ce-points"><li>A box holds one value at a time.</li><li>The right side is evaluated before the box on the left changes.</li><li>b = a copies a value; the boxes stay independent.</li></ul></div>
+        <h3>Watch the machine</h3><p class="ce-intro">Watch the memory boxes. A box flashes when its value changes.</p><div class="ce-machine" data-ce-machine><pre class="ce-pre" tabindex="0"><code>int score = 10;
+int bonus = 5;
+score = score + bonus;
+bonus = 0;
+cout &lt;&lt; score &lt;&lt; &quot; &quot; &lt;&lt; bonus &lt;&lt; endl;</code></pre></div>
+      </section>
+      <section class="ce-st" id="trace" aria-labelledby="h-trace">
+        <h2 id="h-trace"><span class="ce-n">2</span>Trace</h2>
+        <p class="ce-intro">After each line write the new value of the box that changed. The last line asks for the printed text. Then type the whole output. Check as often as you like: the first row where your model splits from the machine is marked and explained.</p>
+        <div class="ce-trace" data-ce-trace><pre class="ce-pre" tabindex="0"><code>int a = 4;
+int b = a;
+a = 9;
+b = b + a;
+a = b - a;
+cout &lt;&lt; a &lt;&lt; &quot; &quot; &lt;&lt; b &lt;&lt; endl;</code></pre></div>
+      </section>
+      <section class="ce-st" id="fade" aria-labelledby="h-fade">
+        <h2 id="h-fade"><span class="ce-n">3</span>Fade</h2>
+        <p class="ce-intro">Pattern: <b>Swap two boxes with a temporary box</b>. Three rounds, each with less help: read a worked example, fill two blank lines, then put the lines in order yourself.</p>
+        <div class="ce-fade" data-ce-fade><pre class="ce-pre" tabindex="0"><code>int x = 3;
+int y = 8;
+int temp = x;
+x = y;
+y = temp;
+cout &lt;&lt; x &lt;&lt; &quot; &quot; &lt;&lt; y &lt;&lt; endl;</code></pre></div>
+      </section>
+      <section class="ce-st" id="exam" aria-labelledby="h-exam">
+        <h2 id="h-exam"><span class="ce-n">4</span>Exam</h2>
+        <p class="ce-intro">3 questions, 8 marks. Answer all of them, then hand in: each answer is marked against a mark scheme. Pass mark: 60%. You can sit the paper again; your best mark is kept.</p>
+        <div class="ce-exam" data-ce-exam><ol class="ce-qs-static"><li><p><b>[2 marks]</b> What does the program print?</p><pre class="ce-pre" tabindex="0"><code>int p = 2;
+int q = p * 3;
+p = q;
+q = p + q;
+cout &lt;&lt; p &lt;&lt; &quot; &quot; &lt;&lt; q &lt;&lt; endl;</code></pre></li><li><p><b>[3 marks]</b> Find and fix the bug.</p><pre class="ce-pre" tabindex="0"><code>int a = 1;
+int b = 7;
+int t = a;
+a = b;
+b = a;
+cout &lt;&lt; a &lt;&lt; &quot; &quot; &lt;&lt; b &lt;&lt; endl;</code></pre></li><li><p><b>[3 marks]</b> The program must print the coins left after spending: 12.</p><pre class="ce-pre" tabindex="0"><code>int coins = 20;
+int spent = 8;
+coins = coins - spent;
+cout &lt;&lt; coins &lt;&lt; endl;</code></pre></li></ol></div>
+      </section>
+      <section class="ce-st" id="recall" aria-labelledby="h-recall">
+        <h2 id="h-recall"><span class="ce-n">5</span>Recall</h2>
+        <p class="ce-intro">Answer each card in your head, then reveal. Cards you know come back after longer and longer gaps (1, 3, 7, 14 and 30 days); cards you miss come back tomorrow.</p>
+        <div class="ce-recall" data-ce-recall></div>
+      </section>
+      <nav class="ce-pager" aria-label="Lessons"><a class="ce-prev" href="c01.html">← Programs run top to bottom</a><a class="ce-next" href="c03.html">Every box has a type →</a></nav>
+      <noscript><p class="ce-noscript">The interactive stations need JavaScript. The rules, code and questions above can still be read.</p></noscript>
+    </article>
+  </div>
+  <script type="application/json" id="ce-data">{"id":"c02","n":2,"title":"A variable is a named box","kind":"lesson","machine":{"code":{"cpp":["int score = 10;","int bonus = 5;","score = score + bonus;","bonus = 0;","cout << score << \" \" << bonus << endl;"],"java":["int score = 10;","int bonus = 5;","score = score + bonus;","bonus = 0;","System.out.println(\"\" + score + \" \" + bonus);"]},"steps":{"cpp":[{"ln":0,"k":"decl","vars":[["score","int","10"]],"out":"","note":"A box named score (int) is created and gets 10.","ans":"10","ask":"score","ch":"score"},{"ln":1,"k":"decl","vars":[["score","int","10"],["bonus","int","5"]],"out":"","note":"A box named bonus (int) is created and gets 5.","ans":"5","ask":"bonus","ch":"bonus"},{"ln":2,"k":"set","vars":[["score","int","15"],["bonus","int","5"]],"out":"","note":"score changes from 10 to 15 (score + bonus → 10 + 5 → 15). The old value is gone. The right side used the old score (10). Only then was the box overwritten.","ans":"15","ask":"score","ch":"score"},{"ln":3,"k":"set","vars":[["score","int","15"],["bonus","int","0"]],"out":"","note":"bonus changes from 5 to 0. The old value is gone. Changing bonus does not change score: score already holds its own copy.","ans":"0","ask":"bonus","ch":"bonus"},{"ln":4,"k":"print","vars":[["score","int","15"],["bonus","int","0"]],"out":"15 0\n","note":"Prints \"15 0\" and then a new line.","ans":"15 0","ask":"out","ch":null}],"java":[{"ln":0,"k":"decl","vars":[["score","int","10"]],"out":"","note":"A box named score (int) is created and gets 10.","ans":"10","ask":"score","ch":"score"},{"ln":1,"k":"decl","vars":[["score","int","10"],["bonus","int","5"]],"out":"","note":"A box named bonus (int) is created and gets 5.","ans":"5","ask":"bonus","ch":"bonus"},{"ln":2,"k":"set","vars":[["score","int","15"],["bonus","int","5"]],"out":"","note":"score changes from 10 to 15 (score + bonus → 10 + 5 → 15). The old value is gone. The right side used the old score (10). Only then was the box overwritten.","ans":"15","ask":"score","ch":"score"},{"ln":3,"k":"set","vars":[["score","int","15"],["bonus","int","0"]],"out":"","note":"bonus changes from 5 to 0. The old value is gone. Changing bonus does not change score: score already holds its own copy.","ans":"0","ask":"bonus","ch":"bonus"},{"ln":4,"k":"print","vars":[["score","int","15"],["bonus","int","0"]],"out":"15 0\n","note":"Prints \"15 0\" and then a new line.","ans":"15 0","ask":"out","ch":null}]},"out":{"cpp":"15 0\n","java":"15 0\n"}},"trace":{"code":{"cpp":["int a = 4;","int b = a;","a = 9;","b = b + a;","a = b - a;","cout << a << \" \" << b << endl;"],"java":["int a = 4;","int b = a;","a = 9;","b = b + a;","a = b - a;","System.out.println(\"\" + a + \" \" + b);"]},"steps":{"cpp":[{"ln":0,"k":"decl","vars":[["a","int","4"]],"out":"","note":"A box named a (int) is created and gets 4.","ans":"4","ask":"a","ch":"a"},{"ln":1,"k":"decl","vars":[["a","int","4"],["b","int","4"]],"out":"","note":"A box named b (int) is created and gets 4. Evaluate a → 4 → 4.","ans":"4","ask":"b","ch":"b"},{"ln":2,"k":"set","vars":[["a","int","9"],["b","int","4"]],"out":"","note":"a changes from 4 to 9. The old value is gone.","ans":"9","ask":"a","ch":"a"},{"ln":3,"k":"set","vars":[["a","int","9"],["b","int","13"]],"out":"","note":"b changes from 4 to 13 (b + a → 4 + 9 → 13). The old value is gone.","ans":"13","ask":"b","ch":"b"},{"ln":4,"k":"set","vars":[["a","int","4"],["b","int","13"]],"out":"","note":"a changes from 9 to 4 (b - a → 13 - 9 → 4). The old value is gone.","ans":"4","ask":"a","ch":"a"},{"ln":5,"k":"print","vars":[["a","int","4"],["b","int","13"]],"out":"4 13\n","note":"Prints \"4 13\" and then a new line.","ans":"4 13","ask":"out","ch":null}],"java":[{"ln":0,"k":"decl","vars":[["a","int","4"]],"out":"","note":"A box named a (int) is created and gets 4.","ans":"4","ask":"a","ch":"a"},{"ln":1,"k":"decl","vars":[["a","int","4"],["b","int","4"]],"out":"","note":"A box named b (int) is created and gets 4. Evaluate a → 4 → 4.","ans":"4","ask":"b","ch":"b"},{"ln":2,"k":"set","vars":[["a","int","9"],["b","int","4"]],"out":"","note":"a changes from 4 to 9. The old value is gone.","ans":"9","ask":"a","ch":"a"},{"ln":3,"k":"set","vars":[["a","int","9"],["b","int","13"]],"out":"","note":"b changes from 4 to 13 (b + a → 4 + 9 → 13). The old value is gone.","ans":"13","ask":"b","ch":"b"},{"ln":4,"k":"set","vars":[["a","int","4"],["b","int","13"]],"out":"","note":"a changes from 9 to 4 (b - a → 13 - 9 → 4). The old value is gone.","ans":"4","ask":"a","ch":"a"},{"ln":5,"k":"print","vars":[["a","int","4"],["b","int","13"]],"out":"4 13\n","note":"Prints \"4 13\" and then a new line.","ans":"4 13","ask":"out","ch":null}]},"out":{"cpp":"4 13\n","java":"4 13\n"}},"worked":{"code":{"cpp":["int x = 3;","int y = 8;","int temp = x;","x = y;","y = temp;","cout << x << \" \" << y << endl;"],"java":["int x = 3;","int y = 8;","int temp = x;","x = y;","y = temp;","System.out.println(\"\" + x + \" \" + y);"]},"out":{"cpp":"8 3\n","java":"8 3\n"},"explain":{"2":"Save x before it is overwritten. Without temp, the 3 would be lost on the next line.","3":"Now x holds 8. The old 3 survives only in temp.","4":"y gets the saved value. The swap is complete: 8 3."}},"blanks":{"task":"Swap left and right so that the program prints 2 15.","code":{"cpp":["int left = 15;","int right = 2;","int temp = left;","left = right;","right = temp;","cout << left << \" \" << right << endl;"],"java":["int left = 15;","int right = 2;","int temp = left;","left = right;","right = temp;","System.out.println(\"\" + left + \" \" + right);"]},"holes":{"3":{"cpp":["left=right"],"java":["left=right"]},"4":{"cpp":["right=temp"],"java":["right=temp"]}},"out":{"cpp":"2 15\n","java":"2 15\n"}},"parsons":{"task":"Rotate the three values to the left so that the program prints 2 3 1. The first three lines are fixed.","fixed":{"cpp":["int a = 1;","int b = 2;","int c = 3;"],"java":["int a = 1;","int b = 2;","int c = 3;"]},"items":{"cpp":["int t = a;","a = b;","b = c;","c = t;","cout << a << \" \" << b << \" \" << c << endl;"],"java":["int t = a;","a = b;","b = c;","c = t;","System.out.println(\"\" + a + \" \" + b + \" \" + c);"]},"start":[2,4,1,3,0],"ok":[[0,1,2,3,4]],"out":{"cpp":"2 3 1\n","java":"2 3 1\n"}},"exam":[{"type":"output","marks":2,"scheme":"1 mark for each number. A common wrong answer is 6 8 (using the old p in the last assignment).","code":{"cpp":["int p = 2;","int q = p * 3;","p = q;","q = p + q;","cout << p << \" \" << q << endl;"],"java":["int p = 2;","int q = p * 3;","p = q;","q = p + q;","System.out.println(\"\" + p + \" \" + q);"]},"out":{"cpp":"6 12\n","java":"6 12\n"}},{"type":"bug","marks":3,"scheme":"1 mark for line 5, 2 marks for b = t: after a = b the old value of a lives only in t.","code":{"cpp":["int a = 1;","int b = 7;","int t = a;","a = b;","b = a;","cout << a << \" \" << b << endl;"],"java":["int a = 1;","int b = 7;","int t = a;","a = b;","b = a;","System.out.println(\"\" + a + \" \" + b);"]},"want":{"cpp":"7 1\n","java":"7 1\n"},"have":{"cpp":"7 7\n","java":"7 7\n"},"bug":4,"fixes":{"cpp":["a = t;","t = b;","b = t;"],"java":["a = t;","t = b;","b = t;"]},"fix":2},{"type":"fill","marks":3,"scheme":"3 marks for updating coins using both variables. Writing coins = 12 earns no marks: it only works for these numbers.","task":"The program must print the coins left after spending: 12.","code":{"cpp":["int coins = 20;","int spent = 8;","coins = coins - spent;","cout << coins << endl;"],"java":["int coins = 20;","int spent = 8;","coins = coins - spent;","System.out.println(coins);"]},"hole":2,"accept":{"cpp":["coins=coins-spent","coins-=spent","coins=-spent+coins"],"java":["coins=coins-spent","coins-=spent","coins=-spent+coins"]},"out":{"cpp":"12\n","java":"12\n"}}],"cards":[{"id":"c02-1","q":"What happens to the old value when you assign a new one?","a":"It is overwritten and gone. A box holds one value at a time."},{"id":"c02-2","q":"In x = x + 1, what does the machine do first?","a":"It evaluates x + 1 with the current x, then stores the result back into x."},{"id":"c02-3","q":"Why do you need a temporary box to swap two variables?","a":"After a = b the old value of a is lost; temp saves it first."}],"cards_all":[{"id":"c01-1","q":"In what order does the machine run statements?","a":"One at a time, top to bottom, until a statement changes the flow (if, loops).","lesson":1},{"id":"c01-2","q":"What is the difference between print and println?","a":"println adds a line break after the text, print does not. In C++: cout << x << endl ends the line.","lesson":1},{"id":"c01-3","q":"Where does the machine start in a C++ or Java program?","a":"At the first statement inside main().","lesson":1},{"id":"c02-1","q":"What happens to the old value when you assign a new one?","a":"It is overwritten and gone. A box holds one value at a time.","lesson":2},{"id":"c02-2","q":"In x = x + 1, what does the machine do first?","a":"It evaluates x + 1 with the current x, then stores the result back into x.","lesson":2},{"id":"c02-3","q":"Why do you need a temporary box to swap two variables?","a":"After a = b the old value of a is lost; temp saves it first.","lesson":2}],"pass_":0.6}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programs run top to bottom - Code Exam Academy - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Programs run top to bottom - Code Exam Academy - AO17">
+  <meta property="og:description" content="The machine runs one statement at a time, from the top, and only a print statement puts text on the output.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/codeexam/c01.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/codeexam/c01.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Programs run top to bottom - Code Exam Academy - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/codeexam/c01.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="The machine runs one statement at a time, from the top, and only a print statement puts text on the output.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/codeexam.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/codeexam.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single wide">
+    <article class="content ce" id="main" lang="en" data-ce-lesson="c01">
+      <p class="ac-crumb"><a href="../../index.html#intl-academies" lang="kk">Басты бет</a> / <a href="index.html">Code Exam Academy</a> / Lesson 1</p>
+      <header class="ce-head">
+        <p class="ce-kicker">Module 1 · The Machine · Lesson 1 of 10</p>
+        <h1>Programs run top to bottom</h1>
+        <p class="ce-big">The machine runs one statement at a time, from the top, and only a print statement puts text on the output.</p>
+        <div class="ce-langsw" role="group" aria-label="Exam language"><span class="ce-langsw-l">Exam language</span><button type="button" data-ce-lang="cpp" aria-pressed="true">C++</button><button type="button" data-ce-lang="java" aria-pressed="false">Java</button></div>
+        <ol class="ce-stations" aria-label="Stations of this lesson"><li><a href="#rule" data-ce-st="rule"><span class="ce-sn">1</span>Rule<span class="ce-ss" data-ce-ss="rule"></span></a></li><li><a href="#trace" data-ce-st="trace"><span class="ce-sn">2</span>Trace<span class="ce-ss" data-ce-ss="trace"></span></a></li><li><a href="#fade" data-ce-st="fade"><span class="ce-sn">3</span>Fade<span class="ce-ss" data-ce-ss="fade"></span></a></li><li><a href="#exam" data-ce-st="exam"><span class="ce-sn">4</span>Exam<span class="ce-ss" data-ce-ss="exam"></span></a></li><li><a href="#recall" data-ce-st="recall"><span class="ce-sn">5</span>Recall<span class="ce-ss" data-ce-ss="recall"></span></a></li></ol>
+      </header>
+      <section class="ce-st" id="rule" aria-labelledby="h-rule">
+        <h2 id="h-rule"><span class="ce-n">1</span>Rule</h2>
+        <div class="ce-rule"><p class="ce-rule-name">Rule 1 · One statement at a time</p><p>Think of the computer as a machine with two parts you can watch: <b>memory</b>, a row of labelled boxes, and the <b>output</b>, a strip of paper that only grows. This lesson uses only the output.</p><p>The machine starts at the first statement inside <code>main()</code> and runs statements <b>one at a time, top to bottom</b>. It never looks ahead and never goes back unless a statement tells it to (that comes in lessons 8 and 9).</p><p>A print statement adds text to the end of the output. <code>print</code> leaves the paper on the same line; <code>println</code> also adds a line break. In C++ that is <code>cout &lt;&lt; x</code> and <code>cout &lt;&lt; x &lt;&lt; endl</code>; in Java <code>System.out.print(x)</code> and <code>System.out.println(x)</code>.</p><ul class="ce-points"><li>Statements run in order, one at a time.</li><li>Only print statements change the output.</li><li>A line break appears only where you ask for one.</li></ul></div>
+        <figure class="ce-full"><figcaption>A complete program. Every snippet in this academy is the inside of <code>main()</code>.</figcaption><div class="ce-full-g"><div><p class="ce-full-l">C++</p><pre class="ce-pre" tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; &quot;Hello, exam!&quot; &lt;&lt; endl;
+    return 0;
+}</code></pre></div><div><p class="ce-full-l">Java</p><pre class="ce-pre" tabindex="0"><code>public class Main {
+    public static void main(String[] args) {
+        System.out.println(&quot;Hello, exam!&quot;);
+    }
+}</code></pre></div></div></figure><h3>Watch the machine</h3><p class="ce-intro">Press Step and watch the output strip. Every snippet in this academy runs inside main().</p><div class="ce-machine" data-ce-machine><pre class="ce-pre" tabindex="0"><code>cout &lt;&lt; &quot;Exam day&quot; &lt;&lt; endl;
+cout &lt;&lt; &quot;C++&quot;;
+cout &lt;&lt; &quot; and &quot;;
+cout &lt;&lt; &quot;Java&quot; &lt;&lt; endl;
+cout &lt;&lt; endl;
+cout &lt;&lt; &quot;Good luck!&quot; &lt;&lt; endl;</code></pre></div>
+      </section>
+      <section class="ce-st" id="trace" aria-labelledby="h-trace">
+        <h2 id="h-trace"><span class="ce-n">2</span>Trace</h2>
+        <p class="ce-intro">Write exactly what each statement prints. Spaces and line breaks count. Then type the whole output. Check as often as you like: the first row where your model splits from the machine is marked and explained.</p>
+        <div class="ce-trace" data-ce-trace><pre class="ce-pre" tabindex="0"><code>cout &lt;&lt; &quot;A&quot;;
+cout &lt;&lt; &quot;B&quot; &lt;&lt; endl;
+cout &lt;&lt; &quot;C&quot;;
+cout &lt;&lt; &quot;D&quot;;
+cout &lt;&lt; endl;
+cout &lt;&lt; &quot;E&quot; &lt;&lt; endl;</code></pre></div>
+      </section>
+      <section class="ce-st" id="fade" aria-labelledby="h-fade">
+        <h2 id="h-fade"><span class="ce-n">3</span>Fade</h2>
+        <p class="ce-intro">Pattern: <b>Build a line in pieces</b>. Three rounds, each with less help: read a worked example, fill two blank lines, then put the lines in order yourself.</p>
+        <div class="ce-fade" data-ce-fade><pre class="ce-pre" tabindex="0"><code>cout &lt;&lt; &quot;Name: &quot;;
+cout &lt;&lt; &quot;Aru&quot; &lt;&lt; endl;
+cout &lt;&lt; &quot;Score: &quot;;
+cout &lt;&lt; 87;
+cout &lt;&lt; &quot;/100&quot; &lt;&lt; endl;</code></pre></div>
+      </section>
+      <section class="ce-st" id="exam" aria-labelledby="h-exam">
+        <h2 id="h-exam"><span class="ce-n">4</span>Exam</h2>
+        <p class="ce-intro">3 questions, 8 marks. Answer all of them, then hand in: each answer is marked against a mark scheme. Pass mark: 60%. You can sit the paper again; your best mark is kept.</p>
+        <div class="ce-exam" data-ce-exam><ol class="ce-qs-static"><li><p><b>[2 marks]</b> What does the program print?</p><pre class="ce-pre" tabindex="0"><code>cout &lt;&lt; &quot;x&quot;;
+cout &lt;&lt; &quot;y&quot;;
+cout &lt;&lt; endl;
+cout &lt;&lt; &quot;z&quot; &lt;&lt; endl;
+cout &lt;&lt; &quot;w&quot;;</code></pre></li><li><p><b>[3 marks]</b> Find and fix the bug.</p><pre class="ce-pre" tabindex="0"><code>cout &lt;&lt; &quot;Hello&quot;;
+cout &lt;&lt; &quot;World&quot; &lt;&lt; endl;</code></pre></li><li><p><b>[3 marks]</b> The program must print Total: 42 on one line.</p><pre class="ce-pre" tabindex="0"><code>cout &lt;&lt; &quot;Total&quot;;
+cout &lt;&lt; &quot;: &quot;;
+cout &lt;&lt; &quot;42&quot; &lt;&lt; endl;</code></pre></li></ol></div>
+      </section>
+      <section class="ce-st" id="recall" aria-labelledby="h-recall">
+        <h2 id="h-recall"><span class="ce-n">5</span>Recall</h2>
+        <p class="ce-intro">Answer each card in your head, then reveal. Cards you know come back after longer and longer gaps (1, 3, 7, 14 and 30 days); cards you miss come back tomorrow.</p>
+        <div class="ce-recall" data-ce-recall></div>
+      </section>
+      <nav class="ce-pager" aria-label="Lessons"><a class="ce-prev" href="index.html">← Academy home</a><a class="ce-next" href="c02.html">A variable is a named box →</a></nav>
+      <noscript><p class="ce-noscript">The interactive stations need JavaScript. The rules, code and questions above can still be read.</p></noscript>
+    </article>
+  </div>
+  <script type="application/json" id="ce-data">{"id":"c01","n":1,"title":"Programs run top to bottom","kind":"lesson","machine":{"code":{"cpp":["cout << \"Exam day\" << endl;","cout << \"C++\";","cout << \" and \";","cout << \"Java\" << endl;","cout << endl;","cout << \"Good luck!\" << endl;"],"java":["System.out.println(\"Exam day\");","System.out.print(\"C++\");","System.out.print(\" and \");","System.out.println(\"Java\");","System.out.println();","System.out.println(\"Good luck!\");"]},"steps":{"cpp":[{"ln":0,"k":"print","vars":[],"out":"Exam day\n","note":"Prints \"Exam day\" and then a new line.","ans":"Exam day","ask":"out","ch":null},{"ln":1,"k":"print","vars":[],"out":"Exam day\nC++","note":"Prints \"C++\" (no new line).","ans":"C++","ask":"out","ch":null},{"ln":2,"k":"print","vars":[],"out":"Exam day\nC++ and ","note":"Prints \" and \" (no new line).","ans":" and ","ask":"out","ch":null},{"ln":3,"k":"print","vars":[],"out":"Exam day\nC++ and Java\n","note":"Prints \"Java\" and then a new line.","ans":"Java","ask":"out","ch":null},{"ln":4,"k":"print","vars":[],"out":"Exam day\nC++ and Java\n\n","note":"A new line is added to the output. An empty println only ends the line, so an empty line appears.","ans":"","ask":"out","ch":null},{"ln":5,"k":"print","vars":[],"out":"Exam day\nC++ and Java\n\nGood luck!\n","note":"Prints \"Good luck!\" and then a new line.","ans":"Good luck!","ask":"out","ch":null}],"java":[{"ln":0,"k":"print","vars":[],"out":"Exam day\n","note":"Prints \"Exam day\" and then a new line.","ans":"Exam day","ask":"out","ch":null},{"ln":1,"k":"print","vars":[],"out":"Exam day\nC++","note":"Prints \"C++\" (no new line).","ans":"C++","ask":"out","ch":null},{"ln":2,"k":"print","vars":[],"out":"Exam day\nC++ and ","note":"Prints \" and \" (no new line).","ans":" and ","ask":"out","ch":null},{"ln":3,"k":"print","vars":[],"out":"Exam day\nC++ and Java\n","note":"Prints \"Java\" and then a new line.","ans":"Java","ask":"out","ch":null},{"ln":4,"k":"print","vars":[],"out":"Exam day\nC++ and Java\n\n","note":"A new line is added to the output. An empty println only ends the line, so an empty line appears.","ans":"","ask":"out","ch":null},{"ln":5,"k":"print","vars":[],"out":"Exam day\nC++ and Java\n\nGood luck!\n","note":"Prints \"Good luck!\" and then a new line.","ans":"Good luck!","ask":"out","ch":null}]},"out":{"cpp":"Exam day\nC++ and Java\n\nGood luck!\n","java":"Exam day\nC++ and Java\n\nGood luck!\n"}},"trace":{"code":{"cpp":["cout << \"A\";","cout << \"B\" << endl;","cout << \"C\";","cout << \"D\";","cout << endl;","cout << \"E\" << endl;"],"java":["System.out.print(\"A\");","System.out.println(\"B\");","System.out.print(\"C\");","System.out.print(\"D\");","System.out.println();","System.out.println(\"E\");"]},"steps":{"cpp":[{"ln":0,"k":"print","vars":[],"out":"A","note":"Prints \"A\" (no new line).","ans":"A","ask":"out","ch":null},{"ln":1,"k":"print","vars":[],"out":"AB\n","note":"Prints \"B\" and then a new line.","ans":"B","ask":"out","ch":null},{"ln":2,"k":"print","vars":[],"out":"AB\nC","note":"Prints \"C\" (no new line).","ans":"C","ask":"out","ch":null},{"ln":3,"k":"print","vars":[],"out":"AB\nCD","note":"Prints \"D\" (no new line).","ans":"D","ask":"out","ch":null},{"ln":4,"k":"print","vars":[],"out":"AB\nCD\n","note":"A new line is added to the output.","ans":"","ask":"out","ch":null},{"ln":5,"k":"print","vars":[],"out":"AB\nCD\nE\n","note":"Prints \"E\" and then a new line.","ans":"E","ask":"out","ch":null}],"java":[{"ln":0,"k":"print","vars":[],"out":"A","note":"Prints \"A\" (no new line).","ans":"A","ask":"out","ch":null},{"ln":1,"k":"print","vars":[],"out":"AB\n","note":"Prints \"B\" and then a new line.","ans":"B","ask":"out","ch":null},{"ln":2,"k":"print","vars":[],"out":"AB\nC","note":"Prints \"C\" (no new line).","ans":"C","ask":"out","ch":null},{"ln":3,"k":"print","vars":[],"out":"AB\nCD","note":"Prints \"D\" (no new line).","ans":"D","ask":"out","ch":null},{"ln":4,"k":"print","vars":[],"out":"AB\nCD\n","note":"A new line is added to the output.","ans":"","ask":"out","ch":null},{"ln":5,"k":"print","vars":[],"out":"AB\nCD\nE\n","note":"Prints \"E\" and then a new line.","ans":"E","ask":"out","ch":null}]},"out":{"cpp":"AB\nCD\nE\n","java":"AB\nCD\nE\n"}},"worked":{"code":{"cpp":["cout << \"Name: \";","cout << \"Aru\" << endl;","cout << \"Score: \";","cout << 87;","cout << \"/100\" << endl;"],"java":["System.out.print(\"Name: \");","System.out.println(\"Aru\");","System.out.print(\"Score: \");","System.out.print(87);","System.out.println(\"/100\");"]},"out":{"cpp":"Name: Aru\nScore: 87/100\n","java":"Name: Aru\nScore: 87/100\n"},"explain":{"0":"print keeps the paper on the same line, so the next text continues after the space.","1":"println finishes the first line.","3":"A number can be printed directly.","4":"The last piece ends the second line."}},"blanks":{"task":"Complete the program so that it prints exactly two lines: City: Almaty and Year: 2027.","code":{"cpp":["cout << \"City: \";","cout << \"Almaty\" << endl;","cout << \"Year: \";","cout << 2027 << endl;"],"java":["System.out.print(\"City: \");","System.out.println(\"Almaty\");","System.out.print(\"Year: \");","System.out.println(2027);"]},"holes":{"1":{"cpp":["cout<<\"Almaty\"<<endl"],"java":["System.out.println(\"Almaty\")"]},"3":{"cpp":["cout<<2027<<endl","cout<<\"2027\"<<endl"],"java":["System.out.println(2027)","System.out.println(\"2027\")"]}},"out":{"cpp":"City: Almaty\nYear: 2027\n","java":"City: Almaty\nYear: 2027\n"}},"parsons":{"task":"Put the lines in an order that prints 1, 2, 3 on the first line and Go! on the second.","fixed":{"cpp":[],"java":[]},"items":{"cpp":["cout << \"1, \";","cout << \"2, \";","cout << \"3\" << endl;","cout << \"Go!\" << endl;"],"java":["System.out.print(\"1, \");","System.out.print(\"2, \");","System.out.println(\"3\");","System.out.println(\"Go!\");"]},"start":[1,3,2,0],"ok":[[0,1,2,3]],"out":{"cpp":"1, 2, 3\nGo!\n","java":"1, 2, 3\nGo!\n"}},"exam":[{"type":"output","marks":2,"scheme":"1 mark for xy on the first line, 1 mark for z and w on separate lines. No marks lost for a missing final line break.","code":{"cpp":["cout << \"x\";","cout << \"y\";","cout << endl;","cout << \"z\" << endl;","cout << \"w\";"],"java":["System.out.print(\"x\");","System.out.print(\"y\");","System.out.println();","System.out.println(\"z\");","System.out.print(\"w\");"]},"out":{"cpp":"xy\nz\nw","java":"xy\nz\nw"}},{"type":"bug","marks":3,"scheme":"1 mark for the line, 2 marks for the fix: the first line must end with a line break, so print becomes println.","code":{"cpp":["cout << \"Hello\";","cout << \"World\" << endl;"],"java":["System.out.print(\"Hello\");","System.out.println(\"World\");"]},"want":{"cpp":"Hello\nWorld\n","java":"Hello\nWorld\n"},"have":{"cpp":"HelloWorld\n","java":"HelloWorld\n"},"bug":0,"fixes":{"cpp":["cout << \"World\";","cout << \"Hello \";","cout << \"Hello\" << endl;"],"java":["System.out.print(\"World\");","System.out.print(\"Hello \");","System.out.println(\"Hello\");"]},"fix":2},{"type":"fill","marks":3,"scheme":"3 marks for a print (not println) of a colon and a space. println here would split the line.","task":"The program must print Total: 42 on one line.","code":{"cpp":["cout << \"Total\";","cout << \": \";","cout << \"42\" << endl;"],"java":["System.out.print(\"Total\");","System.out.print(\": \");","System.out.println(\"42\");"]},"hole":1,"accept":{"cpp":["cout<<\": \""],"java":["System.out.print(\": \")"]},"out":{"cpp":"Total: 42\n","java":"Total: 42\n"}}],"cards":[{"id":"c01-1","q":"In what order does the machine run statements?","a":"One at a time, top to bottom, until a statement changes the flow (if, loops)."},{"id":"c01-2","q":"What is the difference between print and println?","a":"println adds a line break after the text, print does not. In C++: cout << x << endl ends the line."},{"id":"c01-3","q":"Where does the machine start in a C++ or Java program?","a":"At the first statement inside main()."}],"cards_all":[{"id":"c01-1","q":"In what order does the machine run statements?","a":"One at a time, top to bottom, until a statement changes the flow (if, loops).","lesson":1},{"id":"c01-2","q":"What is the difference between print and println?","a":"println adds a line break after the text, print does not. In C++: cout << x << endl ends the line.","lesson":1},{"id":"c01-3","q":"Where does the machine start in a C++ or Java program?","a":"At the first statement inside main().","lesson":1}],"pass_":0.6}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

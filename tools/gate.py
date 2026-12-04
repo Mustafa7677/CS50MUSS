@@ -62,7 +62,8 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
                        "academy/mobile/",   # Мобильді қосымша инженериясы академиясы (tools/academy/mobile.py): дәл солай
                        "academy/qa/",   # QA және тестілеуді автоматтандыру академиясы (tools/academy/qa.py): дәл солай
                        "academy/pro/",   # кәсіби IT бағдарламаларының картасы (tools/academy/programs.py): жоспар, ашық
-                       "academy/examlab/")   # University Exam Lab (tools/academy/examlab.py): оқу тегін, барлық бет ашық
+                       "academy/examlab/",   # University Exam Lab (tools/academy/examlab.py): оқу тегін, барлық бет ашық
+                       "academy/codeexam/")   # Code Exam Academy (tools/academy/codeexam.py): ағылшынша жеке академия, барлық бет ашық
 # Курстың ішкі беттерінің түрі (атауы бойынша)
 SUB_KIND = {"exam": "test", "ubt": "test", "placement": "test", "practice": "task", "vocab": "task",
             "grammar": "task", "phrasebank": "task", "skills": "task"}
