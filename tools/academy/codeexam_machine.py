@@ -28,7 +28,7 @@ TOK = re.compile(r"""\s*(?:
   | (?P<chr>'(?:\\.|[^'\\])')
   | (?P<str>"(?:\\.|[^"\\])*")
   | (?P<id>[A-Za-z_]\w*)
-  | (?P<op>\+\+|--|\+=|-=|\*=|/=|%=|<=|>=|==|!=|&&|\|\||[-+*/%<>!=(),;{}?:])
+  | (?P<op>\+\+|--|\+=|-=|\*=|/=|%=|<=|>=|==|!=|&&|\|\||[-+*/%<>!=(),;{}?:\[\].])
 )""", re.X)
 
 
@@ -131,6 +131,15 @@ class P:
         if k == "id":
             if v in ("true", "false"):
                 return ("lit", "bool", v == "true")
+            if self.peek()[1] == "[":
+                self.eat("[")
+                ix = self.expr()
+                self.eat("]")
+                return ("idx", v, ix)
+            if self.peek()[1] == "." and self.peek(1)[1] == "length":
+                self.eat(".")
+                self.eat()
+                return ("len", v)
             return ("var", v)
         if v == "(":
             e = self.expr()
@@ -215,6 +224,11 @@ def parse_line(line):
         return ("if", parse_expr(t[2:-2]))
     if v[:2] == ["while", "("] and v[-1] == "{" and v[-2] == ")":
         return ("while", parse_expr(t[2:-2]))
+    if v[:2] == ["for", "("] and v[-1] == "{" and v[-2] == ")" and ":" in v:
+        inner = t[2:-2]
+        if len(inner) == 4 and inner[0][1] in TYPES and inner[1][0] == "id" and inner[2][1] == ":" and inner[3][0] == "id":
+            return ("foreach", inner[0][1], inner[1][1], inner[3][1])
+        raise MachineError("for-each is written for (type x : array) {")
     if v[:2] == ["for", "("] and v[-1] == "{" and v[-2] == ")":
         inner = t[2:-2]
         parts, cur = [], []
@@ -233,10 +247,39 @@ def parse_line(line):
     return parse_simple(t[:-1])
 
 
+def _close_bracket(v, i):
+    """v[i] == "[" болса, оған сәйкес "]"-тің орны."""
+    depth = 0
+    for j in range(i, len(v)):
+        depth += {"[": 1, "]": -1}.get(v[j], 0)
+        if depth == 0:
+            return j
+    raise MachineError("missing ']'")
+
+
 def parse_simple(t):
     v = [x[1] for x in t]
     if v and v[0] in ("print", "println") and v[1] == "(" and v[-1] == ")":
         return ("print", v[0] == "println", [parse_expr(a) for a in split_args(t[2:-1])])
+    if len(v) >= 4 and v[0] in TYPES and v[1:3] == ["[", "]"] and t[3][0] == "id":
+        name, rest = v[3], t[5:]
+        rv = [x[1] for x in rest]
+        if len(v) < 6 or v[4] != "=":
+            raise MachineError("an array needs '=' and then {values} or new type[size]")
+        if rv[0] == "{" and rv[-1] == "}":
+            return ("adecl", v[0], name, "list", [parse_expr(a) for a in split_args(rest[1:-1])] if len(rest) > 2 else [])
+        if rv[:3] == ["new", v[0], "["] and rv[-1] == "]":
+            return ("adecl", v[0], name, "new", parse_expr(rest[3:-1]))
+        raise MachineError("an array is created with {values} or new type[size]; this module does not assign one array to another")
+    if len(v) >= 4 and t[0][0] == "id" and v[1] == "[":
+        j = _close_bracket(v, 1)
+        ix = parse_expr(t[2:j])
+        tail = v[j + 1:]
+        if tail in (["++"], ["--"]):
+            return ("ainc", v[0], ix, tail[0])
+        if len(tail) >= 2 and tail[0] in ("=", "+=", "-=", "*=", "/=", "%="):
+            return ("aset", v[0], ix, tail[0], parse_expr(t[j + 2:]))
+        raise MachineError(f"cannot understand: {' '.join(v)}")
     if v and v[0] in TYPES and len(v) >= 2 and t[1][0] == "id":
         if len(v) == 2:
             return ("decl", v[0], v[1], None)
@@ -291,7 +334,7 @@ def structure(lines):
                 nodes.append(("if", branches, else_body, else_ln, i))
                 i = j + 1
                 continue
-            if k in ("while", "for"):
+            if k in ("while", "for", "foreach"):
                 body, j = block(i + 1)
                 if j >= len(parsed) or parsed[j][0] != "close":
                     raise MachineError(f"unclosed {k} at line {i + 1}")
@@ -310,8 +353,10 @@ def structure(lines):
 
 # ---------------------------------------------------------------- мәндер
 def show(v):
-    """Машинаның «жад терезесіндегі» мәні (тілге тәуелсіз)."""
+    """Машинаның «жад терезесіндегі» мәні (тілге тәуелсіз). Массив: {3, 1, 4}."""
     t, x = v
+    if t.endswith("[]"):
+        return "{" + ", ".join(show(e) for e in x) + "}"
     if t == "double":
         return repr(float(x))
     if t == "char":
@@ -326,6 +371,8 @@ def show(v):
 def out_text(v, lang):
     """Мәннің шығысқа басылған түрі (тілге тәуелді)."""
     t, x = v
+    if t.endswith("[]"):
+        raise MachineError("an array cannot be printed in one go: print its elements one at a time")
     if t == "double":
         if lang == "cpp":
             return "%g" % x
@@ -398,6 +445,11 @@ class Run:
             return (e[1], e[2])
         if k == "paren":
             return self.ev(e[1])
+        if k == "idx":
+            arr, i = self.index(e[1], e[2])
+            return arr[1][i]
+        if k == "len":
+            return ("int", len(self.array(e[1])[1]))
         if k == "var":
             if e[1] not in self.env:
                 raise MachineError(f"{e[1]} is not declared")
@@ -474,9 +526,33 @@ class Run:
             return ("double", {"+": x + y, "-": x - y, "*": x * y, "/": x / y if op == "/" else 0}[op])
         raise MachineError(f"unknown expression {k}")
 
+    # ---- массив
+    def array(self, name):
+        if name not in self.env:
+            raise MachineError(f"{name} is not declared")
+        v = self.env[name]
+        if not self.types[name].endswith("[]"):
+            raise MachineError(f"{name} is not an array")
+        return v
+
+    def index(self, name, ix):
+        arr = self.array(name)
+        iv = self.ev(ix)
+        if iv[0] != "int":
+            raise MachineError("an index must be an int")
+        if not 0 <= iv[1] < len(arr[1]):
+            raise MachineError(f"index {iv[1]} is outside {name}: valid indexes are 0 to {len(arr[1]) - 1}")
+        return arr, iv[1]
+
     # ---- қадамдар
     def snap(self):
-        return [[n, self.types[n], None if self.env[n] is None else show(self.env[n])] for n in self.order if n in self.env]
+        out = []
+        for n in self.order:
+            if n not in self.env:
+                continue
+            v = self.env[n]
+            out.append([n, self.types[n], None if v is None else [show(x) for x in v[1]] if self.types[n].endswith("[]") else show(v)])
+        return out
 
     def step(self, ln, kind, note, ans=None, ask=None, changed=None):
         if len(self.steps) >= self.max:
@@ -484,11 +560,24 @@ class Run:
         self.steps.append({"ln": ln, "k": kind, "vars": self.snap(), "out": self.out, "note": note, "ans": ans, "ask": ask, "ch": changed})
 
     def sub(self, e):
-        """Өрнектің мәтіні, айнымалылары мәндерімен ауыстырылған."""
-        return render_expr(e, lambda n: show(self.env[n]) if self.env.get(n) is not None else n)
+        """Өрнектің мәтіні, айнымалылары мәндерімен ауыстырылған (a[i] - сол қораптың мәні, a.length - сан)."""
+        def val(n):
+            return show(self.env[n]) if self.env.get(n) is not None else n
+
+        def item(name, ix):
+            try:
+                arr, i = self.index(name, ix)
+            except MachineError:
+                return None
+            return show(arr[1][i])
+
+        def length(name):
+            v = self.env.get(name)
+            return str(len(v[1])) if v is not None and self.types.get(name, "").endswith("[]") else None
+        return render_expr(e, val, item, length, self.lang)
 
     def explain_eval(self, e, v):
-        src = render_expr(e)
+        src = render_expr(e, lang=self.lang)
         s = self.sub(e)
         if e[0] == "lit":
             return show(v)
@@ -513,7 +602,8 @@ class Run:
             self.env[name], self.types[name] = v, t
             self.order.append(name)
             conv = f", stored in the {t} box as {show(v)}" if raw[0] != t else ""
-            how = (f" The literal {show(raw)} is {conv[2:]}." if conv else "") if e[0] == "lit" else f" Evaluate {render_expr(e)}" + (f" → {pre}" if pre != render_expr(e) else "") + f" → {show(raw)}{conv}."
+            src = render_expr(e, lang=self.lang)
+            how = (f" The literal {show(raw)} is {conv[2:]}." if conv else "") if e[0] == "lit" else f" Evaluate {src}" + (f" → {pre}" if pre != src else "") + f" → {show(raw)}{conv}."
             self.step(ln, "decl", f"A box named {name} ({t}) is created and gets {show(v)}.{how}", ans=show(v), ask=name, changed=name)
             return
         if k == "assign":
@@ -527,14 +617,15 @@ class Run:
                 raw = self.ev(e)
                 v = assignable(t, raw, literal=e[0] == "lit")
                 conv = f", stored as {show(v)}" if raw[0] != t else ""
-                how = (f" ({show(raw)}{conv})" if conv else "") if e[0] == "lit" else f" ({render_expr(e)}" + (f" → {pre}" if pre != render_expr(e) else "") + f" → {show(raw)}{conv})"
+                src = render_expr(e, lang=self.lang)
+                how = (f" ({show(raw)}{conv})" if conv else "") if e[0] == "lit" else f" ({src}" + (f" → {pre}" if pre != src else "") + f" → {show(raw)}{conv})"
             else:
                 if old is None:
                     raise MachineError(f"{name} has no value yet")
                 r = self.ev(("bin", op[0], ("var", name), ("paren", e)))
                 v = coerce_compound(t, r)
                 conv = f", stored as {show(v)}" if r[0] != t else ""
-                how = f" ({name} {op[0]} {render_expr(e)} → {show(old)} {op[0]} {pre} → {show(r)}{conv})"
+                how = f" ({name} {op[0]} {render_expr(e, lang=self.lang)} → {show(old)} {op[0]} {pre} → {show(r)}{conv})"
             self.env[name] = v
             was = "nothing" if old is None else show(old)
             self.step(ln, "set", f"{name} changes from {was} to {show(v)}{how}. The old value is gone.", ans=show(v), ask=name, changed=name)
@@ -544,6 +635,60 @@ class Run:
             old = self.ev(("var", name))
             v = self.ev(("pre", op, name))
             self.step(ln, "set", f"{name}{op}: {name} changes from {show(old)} to {show(v)}.", ans=show(v), ask=name, changed=name)
+            return
+        if k == "adecl":
+            _, et, name, how, x = p
+            if name in self.env:
+                raise MachineError(f"{name} is declared twice")
+            if how == "list":
+                if not 1 <= len(x) <= 8:
+                    raise MachineError("keep arrays between 1 and 8 elements so the machine can show them")
+                items = [assignable(et, self.ev(e), literal=e[0] == "lit") for e in x]
+                note = f"An array {name} of {len(items)} {et} boxes is created: {show((et + '[]', items))}. Indexes go from 0 to {len(items) - 1}."
+            else:
+                n = self.ev(x)
+                if n[0] != "int" or not 1 <= n[1] <= 8:
+                    raise MachineError("the size of a new array must be an int from 1 to 8 here")
+                if et not in ("int", "double", "bool"):
+                    raise MachineError(f"new {et}[...] starts with different values in C++ and Java; use {{values}}")
+                zero = {"int": ("int", 0), "double": ("double", 0.0), "bool": ("bool", False)}[et]
+                items = [zero] * n[1]
+                src = render_expr(x, lang=self.lang)
+                size = f"{src} → {n[1]}" if x[0] != "lit" else str(n[1])
+                note = f"new {et}[{size}] creates {n[1]} {et} boxes, all {show(zero)}: a new array always starts with zeros (false for bool). Indexes go from 0 to {n[1] - 1}."
+            v = (et + "[]", items)
+            self.env[name], self.types[name] = v, et + "[]"
+            self.order.append(name)
+            self.step(ln, "decl", note, ans=show(v), ask=name, changed=name)
+            return
+        if k in ("aset", "ainc"):
+            name, ix = p[1], p[2]
+            arr, i = self.index(name, ix)
+            et = arr[0][:-2]
+            old = arr[1][i]
+            cell = f"{name}[{i}]"
+            src_ix = render_expr(ix, lang=self.lang)
+            where = cell if ix[0] == "lit" else f"{name}[{src_ix}] → {cell}"
+            if k == "ainc":
+                if old[0] not in ("int", "double"):
+                    raise MachineError("++/-- needs a number")
+                d = 1 if p[3] == "++" else -1
+                v = (old[0], chk_int(old[1] + d) if old[0] == "int" else old[1] + d)
+                how = f"{p[3]}: {show(old)} → {show(v)}"
+            else:
+                op, e = p[3], p[4]
+                pre = self.sub(e)
+                if op == "=":
+                    raw = self.ev(e)
+                    v = assignable(et, raw, literal=e[0] == "lit")
+                    src = render_expr(e, lang=self.lang)
+                    how = show(v) if e[0] == "lit" else f"{src}" + (f" → {pre}" if pre != src else "") + f" → {show(raw)}"
+                else:
+                    r = self.ev(("bin", op[0], ("idx", name, ("lit", "int", i)), ("paren", e)))
+                    v = coerce_compound(et, r)
+                    how = f"{cell} {op[0]} {render_expr(e, lang=self.lang)} → {show(old)} {op[0]} {pre} → {show(r)}"
+            arr[1][i] = v
+            self.step(ln, "set", f"{where}: the box at index {i} changes from {show(old)} to {show(v)} ({how}). The other boxes do not change.", ans=show(v), ask=cell, changed=cell)
             return
         if k == "print":
             _, nl, args = p
@@ -564,11 +709,20 @@ class Run:
         if v[0] != "bool":
             raise MachineError("a condition must be a bool (true/false)")
         s = self.sub(e)
-        src = render_expr(e)
+        src = render_expr(e, lang=self.lang)
         expl = f"{src} → {s} → {show(v)}" if s != src else f"{src} → {show(v)}"
         verdict = {"if": ("run its block", "skip its block"), "while": ("run the body", "leave the loop"), "for": ("run the body", "leave the loop")}[what]
         self.step(ln, "cond", f"Check {expl}: {verdict[0] if v[1] else verdict[1]}.", ans=show(v), ask="cond")
         return v[1]
+
+    def scoped(self, nodes):
+        """Жақша ішіндегі блок: онда жарияланған айнымалы жабылатын } жақшада жойылады (C++ пен Java-дағыдай),
+        сондықтан цикл денесіндегі int t = ...; әр айналымда жаңадан жасалады."""
+        before = set(self.env)
+        self.block(nodes)
+        for name in [x for x in self.order if x not in before]:
+            del self.env[name]
+            self.order.remove(name)
 
     def block(self, nodes):
         for n in nodes:
@@ -579,28 +733,46 @@ class Run:
                 _, branches, else_body, else_ln, _ln = n
                 for cond, ln, body in branches:
                     if self.cond(cond, ln, "if"):
-                        self.block(body)
+                        self.scoped(body)
                         break
                 else:
                     if else_body is not None:
                         self.step(else_ln, "else", "No condition above was true: run the else block.")
-                        self.block(else_body)
+                        self.scoped(else_body)
             elif k == "while":
                 _, p, body, ln = n
                 while self.cond(p[1], ln, "while"):
-                    self.block(body)
+                    self.scoped(body)
             elif k == "for":
                 _, p, body, ln = n
                 _, init, cond, upd = p
                 scope = set(self.env)
                 self.exec_stmt(init, ln)
                 while self.cond(cond, ln, "for"):
-                    self.block(body)
+                    self.scoped(body)
                     self.exec_stmt(upd, ln)
                 for name in list(self.env):   # for-тың айнымалысы циклден кейін жойылады
                     if name not in scope:
                         del self.env[name]
                         self.order.remove(name)
+            elif k == "foreach":
+                _, p, body, ln = n
+                _, et, var, name = p
+                arr = self.array(name)
+                if arr[0][:-2] != et:
+                    raise MachineError(f"for-each over {name} needs the type {arr[0][:-2]}")
+                if var in self.env:
+                    raise MachineError(f"{var} is declared twice")
+                for i in range(len(arr[1])):
+                    self.env[var], self.types[var] = arr[1][i], et
+                    if var not in self.order:
+                        self.order.append(var)
+                    self.step(ln, "each", f"{var} gets a copy of {name}[{i}]: {show(arr[1][i])}. Changing {var} will not change the array.", ans=show(arr[1][i]), ask=var, changed=var)
+                    self.scoped(body)
+                if var in self.env:
+                    del self.env[var]
+                    self.order.remove(var)
+                self.step(ln, "done", f"No boxes left in {name}: leave the loop. {var} is gone.")
             else:
                 raise MachineError(f"unknown node {k}")
 
@@ -622,8 +794,19 @@ def output(lines, lang):
 PREC = {"||": 1, "&&": 2, "==": 3, "!=": 3, "<": 4, "<=": 4, ">": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "%": 6}
 
 
-def render_expr(e, val=None):
+def render_expr(e, val=None, item=None, length=None, lang=None):
+    """Өрнектің мәтіні. val/item/length берілсе, айнымалы, a[i] және a.length мәнімен ауыстырылады.
+    lang="cpp" болса a.length → a.size() (C++-та массив орнына vector)."""
     k = e[0]
+    if k == "idx":
+        if item:
+            got = item(e[1], e[2])
+            if got is not None:
+                return got
+        return f"{e[1]}[{render_expr(e[2], val, item, length, lang)}]"
+    if k == "len":
+        got = length(e[1]) if length else None
+        return got if got is not None else (f"{e[1]}.size()" if lang == "cpp" else f"{e[1]}.length")
     if k == "lit":
         t, x = e[1], e[2]
         if t == "double":
@@ -639,17 +822,17 @@ def render_expr(e, val=None):
     if k == "var":
         return val(e[1]) if val else e[1]
     if k == "paren":
-        return "(" + render_expr(e[1], val) + ")"
+        return "(" + render_expr(e[1], val, item, length, lang) + ")"
     if k == "un":
-        return e[1] + render_expr(e[2], val)
+        return e[1] + render_expr(e[2], val, item, length, lang)
     if k == "pre":
         return e[1] + e[2]
     if k == "post":
         return e[2] + e[1]
     if k == "cast":
-        return f"({e[1]}) " + render_expr(e[2], val)
+        return f"({e[1]}) " + render_expr(e[2], val, item, length, lang)
     if k == "bin":
-        return render_expr(e[2], val) + f" {e[1]} " + render_expr(e[3], val)
+        return render_expr(e[2], val, item, length, lang) + f" {e[1]} " + render_expr(e[3], val, item, length, lang)
     raise MachineError(k)
 
 
@@ -666,17 +849,36 @@ def _types_in(lines):
             continue
         if p[0] == "decl":
             ty[p[2]] = p[1]
+        if p[0] == "adecl":
+            ty[p[2]] = p[1] + "[]"
+        if p[0] == "foreach":
+            ty[p[2]] = p[1]
         if p[0] == "for" and p[1][0] == "decl":
             ty[p[1][2]] = p[1][1]
     return ty
 
 
 def _arg(e, lang, multi):
-    s = render_expr(e)
+    s = render_expr(e, lang=lang)
     op = top_op(e)
     if op and (multi or (lang == "cpp" and PREC[op] < 5)):
         return f"({s})"
     return s
+
+
+STRLIT = re.compile(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])\')')
+
+
+def _outside_strings(code, fn):
+    parts = STRLIT.split(code)
+    return "".join(x if i % 2 else fn(x) for i, x in enumerate(parts))
+
+
+def _cpp_arrays(code):
+    """Бейтарап массив → C++ vector: int[] a = {..} → vector<int> a = {..}; new int[n] → vector<int> a(n); a.length → a.size()."""
+    code = re.sub(r"^(\w+)\[\]\s+(\w+)\s*=\s*new\s+\w+\[(.+)\];$", r"vector<\1> \2(\3);", code)
+    code = re.sub(r"^(\w+)\[\]\s+(\w+)\s*=\s*\{", r"vector<\1> \2 = {", code)
+    return _outside_strings(code, lambda x: re.sub(r"\b(\w+)\.length\b", r"\1.size()", x))
 
 
 def render_line(line, lang, types):
@@ -708,7 +910,9 @@ def render_line(line, lang, types):
         return ind + body + tail
     out = code
     if lang == "java":
-        out = re.sub(r"(?<![\w\"])(bool|string)(?=\s+\w|\))", lambda m: JAVA_T[m.group(1)], code)
+        out = re.sub(r"(?<![\w\"])(bool|string)(?=\s+\w|\)|\[)", lambda m: JAVA_T[m.group(1)], code)
+    else:
+        out = _cpp_arrays(code)
     return ind + out + tail
 
 
@@ -721,7 +925,8 @@ def program(lines, lang):
     body = snippet(lines, lang)
     if lang == "cpp":
         inner = "\n".join(("    " + x) if x.strip() else "" for x in body)
-        return f"#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {{\n{inner}\n    return 0;\n}}\n"
+        vec = "#include <vector>\n" if any("vector<" in x for x in body) else ""
+        return f"#include <iostream>\n#include <string>\n{vec}using namespace std;\n\nint main() {{\n{inner}\n    return 0;\n}}\n"
     inner = "\n".join(("        " + x) if x.strip() else "" for x in body)
     return f"public class Main {{\n    public static void main(String[] args) {{\n{inner}\n    }}\n}}\n"
 
