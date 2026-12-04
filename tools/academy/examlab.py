@@ -158,6 +158,7 @@ def hub_html():
           <div data-xl-plan aria-live="polite"></div>
         </section>
       </div>
+{_method()}
       <section class="xl-sec" aria-labelledby="h-levels">
         <h2 id="h-levels">7 деңгей</h2>
         <p class="xl-gi">Келесі деңгей алдыңғы деңгейдің Boss Fight-ынан кемінде 80% алғанда ашылады: 5 тапсырма, кеңессіз.</p>
@@ -267,6 +268,11 @@ def traps_html():
       <div class="xl-stage" data-xl-stage aria-live="polite"></div>"""
 
 
+def _method():
+    import acadmethod
+    return acadmethod.section_html("examlab", "../../")
+
+
 def _mission():
     import bank_pages   # «Build a Bank» миссиясы: 5-6-деңгейдің жалғасы (academy/bank/)
     return bank_pages.mission_html("../../")
@@ -357,5 +363,5 @@ def pages(page):
     for v, _lbl, title, desc in VIEWS:
         rel = f"{DIR}/{v}.html"
         scripts = CORE + (("assets/js/xl-samples.js",) if v in ("debugger", "dna") else ()) + ("assets/js/ao17-editor.js", "assets/js/ao17-examlab.js")
-        out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), scripts=scripts, styles=STYLES)))
+        out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), scripts=scripts, styles=STYLES + (("assets/css/amt.css",) if v == "index" else ()))))
     return out

@@ -43,6 +43,7 @@ import xray as XR  # noqa: E402
 import morph as MO  # noqa: E402
 import examlab as XL  # noqa: E402  University Exam Lab (academy/examlab/)
 import codeexam as CE  # noqa: E402  Code Exam Academy (academy/codeexam/, ағылшынша)
+import acadmethod as AMT  # noqa: E402  19 академияның постері және «Әдіс пен техника» бөлімі
 import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank/)
 import bank_pages as BKP  # noqa: E402
 sys.path.insert(0, str(ROOT / "assets" / "py"))
@@ -1128,7 +1129,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + BK.validate() + IP.validate()
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + BK.validate() + IP.validate() + AMT.validate()
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)
@@ -1160,6 +1161,13 @@ def build(write=True):
         # build.py басты (head/nav/footer) бөлікті өңдеп қойған болса, мазмұн өзгермесе файлды қозғамаймыз
         if old is None or _core(old) != _core(text):
             fp.write_text(text, encoding="utf-8")
+    # SAT пен IELTS хабы қолмен жазылған: «Әдіс пен техника» бөлімі <!-- acad:method --> белгілерінің арасына қойылады
+    for aid in ("sat", "ielts"):
+        fp = ROOT / "academy" / aid / "index.html"
+        old = fp.read_text(encoding="utf-8")
+        new = AMT.inject(old, aid, "../../")
+        if new != old:
+            fp.write_text(new, encoding="utf-8")
     # Мұғалім панелі (assets/js/ao-groups.js): «Ашылатын мазмұн» бетінде сабақтар апта атауымен топталады
     names = {mid: kk for mid, _en, kk, _ls in C.MODULES}
     names.update({mid: kk for mid, _en, kk, _lv, _ls in C.SENIOR_MODULES})

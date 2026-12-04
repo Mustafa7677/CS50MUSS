@@ -209,6 +209,7 @@ def index_html(S, page, siblings=()):
           <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p>
         </section>
       </header>
+{AC._method(S.ID, pre)}
       <section class="acx-route" id="route" aria-labelledby="h-route">
         <h2 id="h-route">Маршрут</h2>
         <p class="acx-gi">{E(S.ROUTE_NOTE)} Прогресс пен құралдардың деректері осы құрылғыда ғана сақталады.</p>
@@ -224,7 +225,7 @@ def index_html(S, page, siblings=()):
   </div>
   <script type="application/ld+json">{course_ld(S)}</script>"""
     desc = f"{S.KK} ({S.EN}): {st['lessons']} сабақ, {st['quiz']} тест сұрағы, {st['tools']} интерактив құрал. {S.OUTCOME}"[:300]
-    return rel, page(rel, S.KK, desc, body, scripts=_scripts(S), styles=_styles(S))
+    return rel, page(rel, S.KK, desc, body, scripts=_scripts(S), styles=_styles(S) + ("assets/css/amt.css",))
 
 
 # ---------------------------------------------------------------- басты беттің карточкасы

@@ -1,0 +1,44 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* «Әдіс пен техника» (tools/academy/acadmethod.py): барлық 19 академияда бірдей бөлім.
+   Сол жақта - академияның постері (tools/make_academy_posters.py), оң жақта - формула, әдістің 4 қадамы, 4 техника және тексеріс.
+   Түсі: сайттың токендері (жарық/қараңғы) + академияның реңі --pc (техниканың сол жақ сызығы). Формула постердегідей PT Serif курсивімен. */
+.amt {
+  --amt-acc: color-mix(in srgb, var(--pc, var(--gold-text)) 55%, var(--gold-text));
+  display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 26px 36px; align-items: start;
+  margin: 8px 0 44px; padding: 28px 30px 26px; position: relative;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: inset 0 3px 0 var(--amt-acc);
+}
+.amt-poster { grid-row: 1 / span 2; display: grid; gap: 10px; justify-items: start; text-decoration: none; color: var(--link); font-size: 14px; }
+.amt-poster img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 1px 2px rgb(20 33 61 / .12), 0 14px 32px rgb(20 33 61 / .22); }
+.amt-poster:hover span, .amt-poster:focus-visible span { text-decoration: underline; }
+.content .amt .amt-m h2 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; }
+.content .amt .amt-f { margin: 0 0 14px; font: italic 400 clamp(19px, 2.2vw, 24px)/1.3 "PT Serif", Georgia, serif; color: var(--gold-text); text-wrap: balance; }
+.content .amt .amt-lead { margin: 0; max-width: 70ch; }
+.content .amt .amt-h { margin: 22px 0 4px; font-size: 17px; line-height: 1.3; }
+.content .amt .amt-fl { margin: 0 0 14px; max-width: 70ch; color: var(--muted); font-size: 15px; }
+.content .amt .amt-steps { counter-reset: amt; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.content .amt .amt-steps li { counter-increment: amt; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-content: start; column-gap: 12px; margin: 0; }
+.content .amt .amt-steps li::before { content: counter(amt); grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--gold-text); color: var(--gold-text); font: 700 14px/1 var(--font); }
+.content .amt .amt-steps b { font-size: 15px; line-height: 1.35; }
+.content .amt .amt-steps span { color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.amt-x { grid-column: 2; }
+.content .amt .amt-tl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.content .amt .amt-t { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--amt-acc); }
+.content .amt .amt-t dt { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.content .amt .amt-t dd { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.content .amt .amt-t dd a { display: inline-block; margin-top: 3px; color: var(--link); }
+.content .amt .amt-c { margin: 20px 0 0; padding: 12px 16px; background: var(--surface-2); border-radius: 10px; font-size: 14.5px; line-height: 1.55; }
+.content .amt .amt-all { margin: 12px 0 0; font-size: 14px; }
+@media (max-width: 860px) {
+  .amt { grid-template-columns: minmax(130px, 170px) minmax(0, 1fr); padding: 24px 20px 22px; gap: 22px 22px; }
+  .amt-x { grid-column: 1 / -1; }
+  .content .amt .amt-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .amt { grid-template-columns: 1fr; padding: 20px 16px; }
+  .amt-poster { grid-row: auto; grid-template-columns: 96px minmax(0, 1fr); align-items: end; justify-items: start; }
+  .content .amt .amt-tl { grid-template-columns: 1fr; }
+}
+@media print { .amt { box-shadow: none; } .amt-poster img { box-shadow: none; max-width: 160px; } }

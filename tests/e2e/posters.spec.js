@@ -14,7 +14,7 @@ test("афиша: 9 постер жүктеледі, әрқайсысы курс
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.goto("posters.html");
-  const cards = page.locator(".ps-card:not(.ps-cs)");
+  const cards = page.locator(".ps-card[data-course]");
   await expect(cards).toHaveCount(9);
   expect(await cards.evaluateAll((c) => c.map((n) => n.dataset.course))).toEqual(IDS);
   for (const id of IDS) {

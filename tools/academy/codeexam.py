@@ -388,6 +388,12 @@ def lesson_html(L, d, prev_l, next_l, all_cards):
     return body
 
 
+def _method():
+    """Method and technique: the poster and the Machine Method (tools/academy/acadmethod.py, shared by all AO17 academies)."""
+    import acadmethod
+    return acadmethod.section_html("codeexam", "../../")
+
+
 def index_html(lessons):
     st = stats()
     r = report() or {}
@@ -395,7 +401,6 @@ def index_html(lessons):
         f'<li data-ce-row="{d["id"]}"><a href="{d["id"]}.html"><span class="ce-ln">{"Exam" if d["kind"] == "exam" else d["n"]}</span>'
         f'<span class="ce-lt"><b>{E(L["title"])}</b><small>{E(L["rule_name"])}</small></span><span class="ce-lp" data-ce-lp="{d["id"]}">Not started</span></a></li>'
         for L, d in zip(CC.LESSONS, lessons))
-    method = "".join(f'<li><b><span class="ce-sn">{i + 1}</span>{E(lbl)}</b><span>{E(desc)}</span></li>' for i, (_sid, lbl, desc) in enumerate(STATIONS))
     comp = r.get("compilers", {})
     proof = (f'<dl class="ce-nums"><div><dt>programs checked</dt><dd>{r.get("programs", "-")}</dd></div><div><dt>compiler runs</dt><dd>{r.get("runs", "-")}</dd></div>'
              f'<div><dt>exam questions</dt><dd>{st["questions"]}</dd></div><div><dt>recall cards</dt><dd>{st["cards"]}</dd></div></dl>')
@@ -418,11 +423,7 @@ double d = a / b;</code></pre>
           <figcaption>Line 3: <code>a / b</code> → <code>7 / 2</code> → 3 (int division), stored in the double box as 3.0. C++ prints 3, Java prints 3.0.</figcaption>
         </figure>
       </header>
-      <section class="ce-sec" aria-labelledby="h-method">
-        <h2 id="h-method">The Machine Method</h2>
-        <p class="ce-gi">Every lesson teaches one rule of how the machine executes code, then moves you from watching to doing in five stations. The stations follow well-studied ideas in learning programming: tracing with tables, worked examples whose help fades step by step, ordering code lines (Parsons problems) and spaced retrieval.</p>
-        <ol class="ce-method">{method}</ol>
-      </section>
+{_method()}
       <section class="ce-sec" aria-labelledby="h-map">
         <h2 id="h-map">Module 1 · {E(CC.MODULE[0])}</h2>
         <p class="ce-gi">{E(CC.MODULE[1])}. Nine lessons and a module exam. No programming experience needed.</p>
@@ -462,7 +463,7 @@ def pages(page):
     all_cards = []
     out = []
     desc = "Code Exam Academy: C++ and Java from zero for university programming exams, taught in English with the Machine Method."
-    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), scripts=SCRIPTS, styles=STYLES)))
+    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
     for i, (L, d) in enumerate(zip(CC.LESSONS, lessons)):
         all_cards = all_cards + [dict(c, lesson=d["n"]) for c in d["cards"]]
         prev_l = lessons[i - 1] if i else None
