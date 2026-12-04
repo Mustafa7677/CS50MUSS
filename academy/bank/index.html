@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build a Bank: банк жүйесінің моделі, C++ және Java - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Build a Bank: банк жүйесінің моделі, C++ және Java - AO17">
+  <meta property="og:description" content="Build a Bank: банк жүйесінің бағдарламалық моделін C++ не Java-да нөлден құратын 6 кезеңдік миссия. Класс, ерекшеліктер, аударым, тарих, мұрагерлік, сақтау.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/bank/index.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/bank/index.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Build a Bank: банк жүйесінің моделі, C++ және Java - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/bank/index.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Build a Bank: банк жүйесінің бағдарламалық моделін C++ не Java-да нөлден құратын 6 кезеңдік миссия. Класс, ерекшеліктер, аударым, тарих, мұрагерлік, сақтау.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/ao17-editor.css">
+  <link rel="stylesheet" href="../../assets/css/bank.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/xl-interp.js" defer></script>
+  <script src="../../assets/js/ao17-editor.js" defer></script>
+  <script src="../../assets/js/bank.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single wide">
+    <article class="content bnk" id="main" data-bk-home>
+      <p class="ac-crumb"><a href="../../index.html">Басты бет</a> / <a href="../examlab/index.html">Exam Lab</a> / Build a Bank</p>
+      <header class="bnk-hero">
+        <div class="bnk-hx">
+          <p class="bnk-kick">AO17 миссиясы</p>
+          <h1>Build a Bank</h1>
+          <p class="bnk-sub">Банк жүйесінің бағдарламалық моделі: C++ не Java, 6 кезең</p>
+          <p class="bnk-lede">Шағын банктің есеп жүйесін нөлден құрасың. Бағдарлама командаларды кірістен жол-жолымен оқиды да, әрқайсысына дәл жауап береді. Әр кезең - банктің бір тапсырмасы: жаңа командалар, шығыстың пішімі және қателердің ережесі. Кодыңды осы беттерде жазасың, тесттерден өткізесің, ал өткен соң код шолуының тізімін, типтік қателерді және AO17 эталонын көресің.</p>
+          <div class="bnk-langsw" role="group" aria-label="Бағдарламалау тілі"><span class="bnk-langsw-l">Тіл</span><button type="button" data-bk-lang="cpp" aria-pressed="true">C++</button><button type="button" data-bk-lang="java" aria-pressed="false">Java</button></div>
+          <p class="bnk-act"><a class="btn gold" href="s1.html" data-bk-go>1-кезеңнен бастау</a></p>
+        </div>
+        <figure class="bnk-stmt" aria-labelledby="bnk-stmt-h">
+          <p class="bnk-stmt-top" id="bnk-stmt-h"><span class="bnk-mono">STATEMENT</span> миссияның 6 кезеңі</p>
+          <ol class="bnk-rows"><li><a href="s1.html"><span class="bnk-seq">1</span><span class="bnk-rt"><b>Шот ашу</b><span>OPEN, DEPOSIT, BALANCE: ақша тиынмен, шот - класс, шоттар - тізім.</span></span><span class="bnk-cmd">+OPEN +DEPOSIT +BALANCE</span><span class="bnk-ss" data-bk-ss="s1"></span></a></li><li><a href="s2.html"><span class="bnk-seq">2</span><span class="bnk-rt"><b>Ақша шешу және ерекшеліктер</b><span>WITHDRAW: қаражат жетпесе - ерекшелік, ал қате болған команда ештеңені өзгертпейді.</span></span><span class="bnk-cmd">+WITHDRAW</span><span class="bnk-ss" data-bk-ss="s2"></span></a></li><li><a href="s3.html"><span class="bnk-seq">3</span><span class="bnk-rt"><b>Аударым: бәрі немесе ештеңе</b><span>TRANSFER және REPORT: екі шот бірге өзгереді, банктегі ақшаның жалпы сомасы сақталады.</span></span><span class="bnk-cmd">+TRANSFER +REPORT</span><span class="bnk-ss" data-bk-ss="s3"></span></a></li><li><a href="s4.html"><span class="bnk-seq">4</span><span class="bnk-rt"><b>Үзінді көшірме</b><span>STATEMENT: әр шоттың операциялар тарихы - құрама дерек және тізім.</span></span><span class="bnk-cmd">+STATEMENT</span><span class="bnk-ss" data-bk-ss="s4"></span></a></li><li><a href="s5.html"><span class="bnk-seq">5</span><span class="bnk-rt"><b>Шот түрлері</b><span>SAVINGS, CREDIT, MONTH: мұрагерлік, виртуал әдістер, полиморфизм.</span></span><span class="bnk-cmd">+SAVINGS +CREDIT +MONTH</span><span class="bnk-ss" data-bk-ss="s5"></span></a></li><li><a href="s6.html"><span class="bnk-seq">6</span><span class="bnk-rt"><b>Сақтау және қалпына келтіру</b><span>SAVE және LOAD: күйді мәтінге жазу және қайта оқу; файлдар.</span></span><span class="bnk-cmd">+SAVE +LOAD</span><span class="bnk-ss" data-bk-ss="s6"></span></a></li></ol>
+          <p class="bnk-stmt-foot"><span class="bnk-mono">REPORT</span> <span data-bk-total>өткен кезең: 0, барлығы 6</span></p>
+        </figure>
+      </header>
+      <section class="bnk-sec" id="protocol" aria-labelledby="h-proto">
+        <h2 id="h-proto">Хаттама: барлық кезеңге ортақ</h2>
+        <ul class="bnk-list"><li>Кіріс: әр жолда бір команда, сөздер бос орынмен бөлінеді. Шот нөмірі - бүтін сан, иесінің аты - бос орынсыз бір сөз.</li><li>Сома: цифрлар, нүкте және дәл екі цифр (0.05, 12.50, 1000.00), ұзындығы 4-тен 13 таңбаға дейін. Басқа пішім: ERROR invalid amount.</li><li>Ақша бүтін тиынмен сақталады: 12.50 - бұл 1250 тиын. double қолданылмайды (неге екені 1-кезеңде).</li><li>Шығыстағы сома екі ондық таңбамен, теріс болса алдында минус: 0.05, -12.50.</li><li>Әр команда бір жол басады (STATEMENT пен SAVE бірнеше жол). Сәтсіз команда ештеңені өзгертпейді және ERROR &lt;себеп&gt; басады.</li><li>Белгісіз команда: ERROR unknown command, жолдың қалғаны оқылып тасталады.</li></ul>
+      </section>
+      <section class="bnk-sec" aria-labelledby="h-method">
+        <h2 id="h-method">Әдіс: тапсырма, теория, код, шолу</h2>
+        <ol class="bnk-method"><li><b>Тапсырма.</b> Банктің талабы командалар кестесімен, шығыстың пішімімен және қателердің ретімен беріледі: нақты жұмыстағы техникалық тапсырмадай.</li><li><b>Теория.</b> Кезеңге керек тақырып қана: класс, ерекшелік, атомарлық, тарих, полиморфизм, сериализация. Әр мысал - компилятормен тексерілген толық бағдарлама.</li><li><b>Код және тест.</b> Кодыңды өзің жазасың. Тест құласа, қай тест, қай жол және не күтілгені көрсетіледі. Кеңестер бірте-бірте ашылады.</li><li><b>Шолу.</b> Өткен соң код шолуының тізімі, кезеңнің типтік қателері (әрқайсысын қай тест ұстайтыны) және AO17 эталоны. Келесі кезең өз кодыңнан басталады: жоба өседі, қайта басталмайды.</li></ol>
+      </section>
+      <section class="bnk-sec" aria-labelledby="h-need">
+        <h2 id="h-need">Миссияға не керек</h2>
+        <p>Миссия - Exam Lab-тың 5-6-деңгейінің жалғасы. Керегі: класс пен нысан, ерекшеліктер (throw, try, catch), vector не ArrayList, мұрагерлік және виртуал әдістер, cin / Scanner арқылы кіріс. Бұлар әлі таныс болмаса, алдымен <a href="../examlab/train.html">Exam Lab жаттығуы</a> мен <a href="../examlab/debugger.html">Visual Debugger</a>.</p>
+      </section>
+      <section class="bnk-sec" aria-labelledby="h-check">
+        <h2 id="h-check">Қалай тексеріледі</h2>
+        <ul class="bnk-list">
+          <li>Кодың браузердегі C++ / Java интерпретаторында (Exam Lab-тағы) іске қосылады: 6 кезеңде барлығы 61 тест, 1948 команда. Шығыс жолма-жол салыстырылады; жол соңындағы бос орындар ескерілмейді.</li>
+          <li>Тесттердің күтілген шығысын спецификацияның эталон кодынан бөлек жазылған үлгісі береді. Әр кезеңде қолмен жазылған шекаралық тесттер, кездейсоқ сценарийлер және бір ұзын сценарий бар.</li>
+          <li>AO17 эталоны g++ 13.3.0 (C++17) және javac 21.0.13.1 арқылы ескертусіз компиляцияланып, әр тесттен өтеді; интерпретатор да дәл сол шығысты береді.</li>
+          <li>20 типтік қатенің әрқайсысы (мысалы, «жарты аударым» не «нөл сома қабылданады») нақты компиляторда да, интерпретаторда да кемінде бір тестте құлайды. Теориядағы толық бағдарламалар да компилятормен тексерілген.</li>
+          <li>Кері байланыс ережеге негізделген: тест пен шығыс. Жасанды интеллект қолданылмайды.</li>
+        </ul>
+      </section>
+      <section class="bnk-sec" aria-labelledby="h-limits">
+        <h2 id="h-limits">Шектеулері</h2>
+        <ul class="bnk-list">
+          <li>Интерпретатор - оқу құралы: C++ пен Java-ның бірінші курста оқытылатын бөлігін орындайды. Ол қолдамайтын мүмкіндікті қолдансаң, соны айтады; онда кодыңды өз компиляторыңда тексер.</li>
+          <li>Браузердегі бағдарламаның файлы жоқ: 6-кезеңде күй кіріс пен шығыс арқылы сақталады. Файлмен жұмыс істейтін нұсқасы сол кезеңде көрсетілген.</li>
+          <li>Тест кодтың сапасын толық бағаламайды. Сондықтан әр кезеңнен кейін код шолуының тізімі бар; оны өзің тексересің.</li>
+          <li>Прогресс пен код тек осы құрылғыда сақталады, ешқайда жіберілмейді. Бұл сертификат емес.</li>
+        </ul>
+        <p><button type="button" class="btn secondary" data-bk-reset>Прогресс пен кодты өшіру</button></p>
+      </section>
+      <noscript><p class="bnk-noscript">Редактор мен тесттер үшін JavaScript керек. Тапсырма, хаттама және теория JavaScript-сіз де оқылады.</p></noscript>
+    </article>
+  </div>
+  <script type="application/json" id="bnk-data">{"home":true,"ids":["s1","s2","s3","s4","s5","s6"]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

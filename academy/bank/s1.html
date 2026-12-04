@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1-кезең. Шот ашу - Build a Bank - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="1-кезең. Шот ашу - Build a Bank - AO17">
+  <meta property="og:description" content="OPEN, DEPOSIT, BALANCE: ақша тиынмен, шот - класс, шоттар - тізім.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/bank/s1.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/bank/s1.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"1-кезең. Шот ашу - Build a Bank - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/bank/s1.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="OPEN, DEPOSIT, BALANCE: ақша тиынмен, шот - класс, шоттар - тізім.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/ao17-editor.css">
+  <link rel="stylesheet" href="../../assets/css/bank.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/xl-interp.js" defer></script>
+  <script src="../../assets/js/ao17-editor.js" defer></script>
+  <script src="../../assets/js/bank.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single wide">
+    <article class="content bnk" id="main" data-bk-stage="s1">
+      <p class="ac-crumb"><a href="../../index.html">Басты бет</a> / <a href="../examlab/index.html">Exam Lab</a> / <a href="index.html">Build a Bank</a> / 1-кезең</p>
+      <header class="bnk-head">
+        <p class="bnk-kick">1-кезең, барлығы 6</p>
+        <h1>Шот ашу</h1>
+        <p class="bnk-big">OPEN, DEPOSIT, BALANCE: ақша тиынмен, шот - класс, шоттар - тізім.</p>
+        <div class="bnk-langsw" role="group" aria-label="Бағдарламалау тілі"><span class="bnk-langsw-l">Тіл</span><button type="button" data-bk-lang="cpp" aria-pressed="true">C++</button><button type="button" data-bk-lang="java" aria-pressed="false">Java</button></div>
+        <ol class="bnk-strip" aria-label="Миссияның кезеңдері"><li><a href="s1.html" aria-current="page"><span class="bnk-sn">1</span><span class="bnk-stt">Шот ашу</span><span class="bnk-ss" data-bk-ss="s1"></span></a></li><li><a href="s2.html"><span class="bnk-sn">2</span><span class="bnk-stt">Ақша шешу және ерекшеліктер</span><span class="bnk-ss" data-bk-ss="s2"></span></a></li><li><a href="s3.html"><span class="bnk-sn">3</span><span class="bnk-stt">Аударым: бәрі немесе ештеңе</span><span class="bnk-ss" data-bk-ss="s3"></span></a></li><li><a href="s4.html"><span class="bnk-sn">4</span><span class="bnk-stt">Үзінді көшірме</span><span class="bnk-ss" data-bk-ss="s4"></span></a></li><li><a href="s5.html"><span class="bnk-sn">5</span><span class="bnk-stt">Шот түрлері</span><span class="bnk-ss" data-bk-ss="s5"></span></a></li><li><a href="s6.html"><span class="bnk-sn">6</span><span class="bnk-stt">Сақтау және қалпына келтіру</span><span class="bnk-ss" data-bk-ss="s6"></span></a></li></ol>
+      </header>
+      <section class="bnk-ticket" aria-labelledby="h-ticket">
+        <h2 id="h-ticket">Банктің тапсырмасы</h2>
+        <p class="bnk-lede">Банк қағаз журналдан бас тартады. Бірінші нұсқаға үш команда жеткілікті: клиентке шот ашу, шотқа ақша салу және қалдықты көрсету. Шоттар 1-ден бастап ретімен нөмірленеді және ешқашан өшірілмейді.</p>
+        <div class="bnk-tw" tabindex="0" role="region" aria-label="Жаңа командалар"><table class="bnk-tab"><thead><tr><th scope="col">Команда</th><th scope="col">Сәтті болса</th><th scope="col">Не істейді</th></tr></thead><tbody><tr><th scope="row"><code>OPEN owner amount</code></th><td><code>OK id</code></td><td>Жаңа шот ашады. Бастапқы сома 0.00 болуы мүмкін. Нөмірлері: 1, 2, 3, ...</td></tr><tr><th scope="row"><code>DEPOSIT id amount</code></th><td><code>OK balance</code></td><td>Шотқа ақша салады, жаңа қалдықты басады. Сома 0-ден үлкен болуы керек.</td></tr><tr><th scope="row"><code>BALANCE id</code></th><td><code>balance</code></td><td>Шоттың қалдығы (OK сөзінсіз).</td></tr></tbody></table></div>
+        
+        <h3>Қателер және олардың реті</h3>
+        <ol class="bnk-errs"><li>Алдымен сома: пішімі қате не 0.00 (DEPOSIT-та) болса - ERROR invalid amount.</li><li>Сосын шот: ондай нөмір жоқ болса - ERROR no such account.</li><li>Басқа сөзбен басталған жол - ERROR unknown command.</li></ol>
+        <p class="bnk-note">Бұрынғы кезеңдердің командалары өзгеріссіз жұмыс істей береді. Жалпы ережелер: <a href="index.html#protocol">миссияның хаттамасы</a>.</p>
+        <h3>Мысал</h3>
+        <div class="bnk-io"><div><p class="bnk-io-l">Кіріс</p><pre class="bnk-pre" tabindex="0"><code>OPEN Aru 100.00
+DEPOSIT 1 25.50
+BALANCE 1
+OPEN Bekzat 0.00
+DEPOSIT 2 0.05
+DEPOSIT 3 10.00
+DEPOSIT 1 7.5
+HELLO</code></pre></div><div><p class="bnk-io-l">Шығыс</p><pre class="bnk-pre bnk-outp" tabindex="0"><code>OK 1
+OK 125.50
+125.50
+OK 2
+OK 0.05
+ERROR no such account
+ERROR invalid amount
+ERROR unknown command</code></pre></div></div>
+      </section>
+      <section class="bnk-sec" id="learn" aria-labelledby="h-learn">
+        <h2 id="h-learn">Не үйренеміз</h2>
+        <h3>Ақша - бүтін тиын</h3><p>Нақты сандар (double) екілік жүйеде сақталады, сондықтан 0.1 + 0.2 дәл 0.3 емес. Банкте бір тиынның қатесі де қате. Сондықтан соманы мәтін ретінде оқып, тиынға айналдырамыз: «12.50» - 1250. Төмендегі бағдарлама екі тілде де соны көрсетеді: (long long)(0.29 * 100) 29 емес, 28 береді.</p><figure class="bnk-demo"><figcaption>Толық бағдарлама: g++ және javac-пен іске қосылып тексерілген.</figcaption><div class="bnk-demo-g"><div class="bnk-demo-c" data-bk-only="cpp"><p class="bnk-io-l">C++</p><pre class="bnk-pre" tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+int main() {
+    double a = 0.1 + 0.2;
+    cout &lt;&lt; setprecision(17) &lt;&lt; a &lt;&lt; endl;
+    cout &lt;&lt; (a == 0.3 ? &quot;equal&quot; : &quot;not equal&quot;) &lt;&lt; endl;
+    cout &lt;&lt; (long long)(0.29 * 100) &lt;&lt; endl;
+    long long t = 10 + 20;   // тиынмен: 0.10 + 0.20
+    cout &lt;&lt; t &lt;&lt; &quot; tiyn&quot; &lt;&lt; endl;
+    return 0;
+}</code></pre><p class="bnk-io-l">Шығысы</p><pre class="bnk-pre bnk-outp" tabindex="0"><code>0.30000000000000004
+not equal
+28
+30 tiyn</code></pre></div><div class="bnk-demo-c" data-bk-only="java"><p class="bnk-io-l">Java</p><pre class="bnk-pre" tabindex="0"><code>public class Main {
+    public static void main(String[] args) {
+        double a = 0.1 + 0.2;
+        System.out.println(a);
+        System.out.println(a == 0.3 ? &quot;equal&quot; : &quot;not equal&quot;);
+        System.out.println((long) (0.29 * 100));
+        long t = 10 + 20;   // тиынмен: 0.10 + 0.20
+        System.out.println(t + &quot; tiyn&quot;);
+    }
+}</code></pre><p class="bnk-io-l">Шығысы</p><pre class="bnk-pre bnk-outp" tabindex="0"><code>0.30000000000000004
+not equal
+28
+30 tiyn</code></pre></div></div></figure><h3>Класс: дерек пен ереже бірге</h3><p>Account класы шоттың өрістерін (нөмір, иесі, қалдық) жасырады: оларды тек әдістер өзгертеді. Қалдықты сырттан тікелей өзгерту мүмкін болмаса, «теріс сома салынды» сияқты қате бір жерде ғана тексеріледі. Bank класы шоттардың тізімін ұстайды. Шот өшірілмейді, сондықтан нөмірі - тізімдегі орны + 1, ал find(id) шотты бірден табады.</p><h3>Көшірме мен сілтеме</h3><p>C++-та vector-дағы шотты өзгерту үшін сілтеме (Account&amp;) керек: Account a = ... - бұл көшірме, оған салынған ақша тізімдегі шотқа жетпейді. Java-да нысан айнымалысы әрқашан сілтеме, сондықтан онда бұл қате болмайды.</p><figure class="bnk-demo"><figcaption>Толық бағдарлама: g++ және javac-пен іске қосылып тексерілген.</figcaption><div class="bnk-demo-g"><div class="bnk-demo-c" data-bk-only="cpp"><p class="bnk-io-l">C++</p><pre class="bnk-pre" tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+struct Box {
+    int value;
+};
+
+int main() {
+    vector&lt;Box&gt; v(1);
+    v[0].value = 10;
+    Box copy = v[0];   // көшірме: жаңа қорап
+    copy.value = 99;
+    Box&amp; ref = v[0];   // сілтеме: сол қораптың екінші аты
+    ref.value += 5;
+    cout &lt;&lt; v[0].value &lt;&lt; &quot; &quot; &lt;&lt; copy.value &lt;&lt; endl;
+    return 0;
+}</code></pre><p class="bnk-io-l">Шығысы</p><pre class="bnk-pre bnk-outp" tabindex="0"><code>15 99</code></pre></div><div class="bnk-demo-c" data-bk-only="java"><p class="bnk-io-l">Java</p><pre class="bnk-pre" tabindex="0"><code>import java.util.ArrayList;
+
+class Box {
+    int value;
+}
+
+public class Main {
+    public static void main(String[] args) {
+        ArrayList&lt;Box&gt; v = new ArrayList&lt;&gt;();
+        v.add(new Box());
+        v.get(0).value = 10;
+        Box same = v.get(0);   // сілтеме: сол нысан
+        same.value = 99;
+        System.out.println(v.get(0).value);
+    }
+}</code></pre><p class="bnk-io-l">Шығысы</p><pre class="bnk-pre bnk-outp" tabindex="0"><code>99</code></pre></div></div></figure>
+      </section>
+      <section class="bnk-sec bnk-work" id="code" aria-labelledby="h-code">
+        <h2 id="h-code">Код</h2>
+        
+        <div class="bnk-ide" data-bk-ide>
+          <p class="bnk-gi">Бағдарлама командаларды кірістен (cin / Scanner) оқып, жауапты шығысқа басады. Кодың осы құрылғыда сақталады. Ctrl+Enter - іске қосу.</p>
+          <div class="bnk-act bnk-starts"><button type="button" class="btn secondary" data-bk-start="start">Бастапқы үлгіні қайта жүктеу</button></div>
+          <label class="sr-only" for="bnk-src">Бағдарлама коды</label>
+          <textarea id="bnk-src" data-bk-src spellcheck="false" autocapitalize="off" autocomplete="off" rows="22"></textarea>
+          <details class="bnk-stdin"><summary>Кіріс: өз тексеруің үшін</summary><label class="sr-only" for="bnk-in">Кіріс</label><textarea id="bnk-in" data-bk-in rows="6" spellcheck="false">OPEN Aru 100.00
+DEPOSIT 1 25.50
+BALANCE 1
+OPEN Bekzat 0.00
+DEPOSIT 2 0.05
+DEPOSIT 3 10.00
+DEPOSIT 1 7.5
+HELLO
+</textarea></details>
+          <p class="bnk-act"><button type="button" class="btn secondary" data-bk-run>Іске қосу</button><button type="button" class="btn gold" data-bk-check>Тесттерден өткізу</button><span class="bnk-status" data-bk-status role="status"></span></p>
+          <div class="bnk-run" data-bk-runout hidden><p class="bnk-io-l">Шығыс</p><pre class="bnk-pre bnk-outp" tabindex="0" data-bk-out></pre></div>
+          <div class="bnk-res" data-bk-res></div>
+        </div>
+      </section>
+      <section class="bnk-sec" id="hints" aria-labelledby="h-hints">
+        <h2 id="h-hints">Кеңестер</h2>
+        <p class="bnk-gi">Кеңес бірте-бірте ашылады: алдымен өзің ойлан.</p>
+        <details class="bnk-hint"><summary>1-кеңес</summary><p>Алдымен parseMoney (Java-да Money.parse) жаз: ұзындығы 4..13, соңынан үшінші таңба нүкте, қалғаны цифр. Цифрларды бір-бірлеп қосып, тиын жина: v = v * 10 + цифр.</p></details><details class="bnk-hint"><summary>2-кеңес</summary><p>Шығыс үшін: v / 100 - теңге, v % 100 - тиын. Тиын 10-нан кіші болса, алдына 0 қос: 5 тиын - 0.05, 0.5 емес.</p></details><details class="bnk-hint"><summary>3-кеңес</summary><p>find(id) шот жоқ болса ерекшелік лақтырсын. Сонда DEPOSIT пен BALANCE-тың барлық қатесі main-дегі бір catch-қа түседі.</p></details>
+      </section>
+      <section class="bnk-sec" id="after" aria-labelledby="h-after">
+        <h2 id="h-after">Өткен соң</h2>
+        <p class="bnk-gi" data-bk-after-lock>Барлық тест өткенде ашылады: код шолуының тізімі, осы кезеңнің типтік қателері және AO17 эталоны.</p>
+        <div data-bk-after hidden>
+          <h3>Код шолуы</h3>
+          <p class="bnk-gi">Тесттер шығысты тексереді, ал мына сұрақтар кодтың өзін. Өз кодыңды осы тізіммен қарап шық.</p>
+          <ul class="bnk-review"><li><label><input type="checkbox" data-bk-rv="0"> Ақша бүтін санмен сақталады (long long / long), double жоқ.</label></li><li><label><input type="checkbox" data-bk-rv="1"> Қалдықты тек Account әдістері өзгертеді; өрістер сырттан жабық.</label></li><li><label><input type="checkbox" data-bk-rv="2"> Шоттың бар-жоғы бір жерде тексеріледі: find(id).</label></li><li><label><input type="checkbox" data-bk-rv="3"> Сома шоттан бұрын тексеріледі.</label></li><li><label><input type="checkbox" data-bk-rv="4"> C++: тізімдегі шотқа сілтеме (Account&amp;) арқылы жүгінесің, көшірмемен емес.</label></li></ul>
+          <h3>Типтік қателер</h3>
+          <p class="bnk-gi">Әрқайсысы - эталонға әдейі енгізілген бір қате. Әр қатенің кемінде бір тестте құлайтыны тексерілген.</p>
+          <ul class="bnk-wrongs"><li><h4>0.05 орнына 0.5</h4><p>Тиын 10-нан кіші болғанда алдына 0 қосылмаған: 5 тиын «0.5» болып басылады, ал оны оқыған адам 50 тиын деп түсінеді.</p><p class="bnk-catch">Ұстайтын тест: 1-тест, «мысал».</p></li><li><h4>Нөл сома қабылданады</h4><p>DEPOSIT 1 0.00 сәтті болып кетеді. Пішімі дұрыс сома да ереже бойынша 0-ден үлкен болуы керек.</p><p class="bnk-catch">Ұстайтын тест: 2-тест, «сома пішімі».</p></li><li><h4>Қателердің реті ауысқан</h4><p>Шот сомадан бұрын тексерілген: DEPOSIT 5 1.5 «invalid amount» орнына «no such account» береді. Хаттамада реті белгіленген: алдымен сома.</p><p class="bnk-catch">Ұстайтын тест: 4-тест, «шот нөмірі».</p></li><li data-bk-only="cpp"><h4>Сілтеме орнына көшірме <span class="bnk-tag">тек C++</span></h4><div data-bk-only="cpp"><p>Account a = bank.find(id) - көшірме. Ақша көшірмеге салынады, тізімдегі шот өзгермейді: DEPOSIT дұрыс жауап береді, бірақ кейінгі BALANCE ескі қалдықты көрсетеді.</p><p class="bnk-catch">Ұстайтын тест: 1-тест, «мысал».</p></div></li></ul>
+          <h3>AO17 эталоны</h3>
+          <p class="bnk-gi">Бір дұрыс шешім, жалғыз дұрысы емес. Келесі кезең осы кодтан не өз кодыңнан басталады.</p>
+          <pre class="bnk-pre" tabindex="0" data-bk-ref><code></code></pre>
+        </div>
+      </section>
+      <nav class="bnk-nav" aria-label="Кезеңдер"><a class="btn secondary" href="index.html">Миссияның басты беті</a><a class="btn secondary" href="s2.html">2-кезең: Ақша шешу және ерекшеліктер</a></nav>
+      <noscript><p class="bnk-noscript">Редактор мен тесттер үшін JavaScript керек. Тапсырма, хаттама және теория JavaScript-сіз де оқылады.</p></noscript>
+    </article>
+  </div>
+  <script type="application/json" id="bnk-data">{"stage":"s1","n":1,"prev":null,"next":"s2","start":{"cpp":"#include <iostream>\n#include <string>\n#include <vector>\n#include <stdexcept>\nusing namespace std;\n\n// \"12.50\" -> 1250 тиын. Пішімі қате болса: throw invalid_argument(\"invalid amount\");\nlong long parseMoney(string s) {\n    // TODO\n    return 0;\n}\n\n// 1250 -> \"12.50\", 5 -> \"0.05\", -1250 -> \"-12.50\"\nstring money(long long v) {\n    // TODO\n    return \"\";\n}\n\nclass Account {\n    // TODO: нөмір, иесі, қалдық және оларды өзгертетін әдістер\n};\n\nclass Bank {\n    // TODO: шоттардың тізімі, open(...), find(id)\n};\n\nint main() {\n    Bank bank;\n    string cmd;\n    while (cin >> cmd) {\n        try {\n            if (cmd == \"OPEN\") {\n                string owner, amount;\n                cin >> owner >> amount;\n                // TODO: OK id\n            } else if (cmd == \"DEPOSIT\") {\n                int id;\n                string amount;\n                cin >> id >> amount;\n                // TODO: OK balance\n            } else if (cmd == \"BALANCE\") {\n                int id;\n                cin >> id;\n                // TODO: balance\n            } else {\n                string rest;\n                getline(cin, rest);\n                cout << \"ERROR unknown command\" << endl;\n            }\n        } catch (exception& e) {\n            cout << \"ERROR \" << e.what() << endl;\n        }\n    }\n    return 0;\n}\n","java":"import java.util.ArrayList;\nimport java.util.Scanner;\n\nclass Money {\n    // \"12.50\" -> 1250 тиын. Пішімі қате болса: throw new IllegalArgumentException(\"invalid amount\");\n    static long parse(String s) {\n        // TODO\n        return 0;\n    }\n\n    // 1250 -> \"12.50\", 5 -> \"0.05\", -1250 -> \"-12.50\"\n    static String format(long v) {\n        // TODO\n        return \"\";\n    }\n}\n\nclass Account {\n    // TODO: нөмір, иесі, қалдық және оларды өзгертетін әдістер\n}\n\nclass Bank {\n    // TODO: шоттардың тізімі (ArrayList<Account>), add(...), find(id)\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        Bank bank = new Bank();\n        while (in.hasNext()) {\n            String cmd = in.next();\n            try {\n                if (cmd.equals(\"OPEN\")) {\n                    String owner = in.next();\n                    String amount = in.next();\n                    // TODO: OK id\n                } else if (cmd.equals(\"DEPOSIT\")) {\n                    int id = in.nextInt();\n                    String amount = in.next();\n                    // TODO: OK balance\n                } else if (cmd.equals(\"BALANCE\")) {\n                    int id = in.nextInt();\n                    // TODO: balance\n                } else {\n                    in.nextLine();\n                    System.out.println(\"ERROR unknown command\");\n                }\n            } catch (RuntimeException e) {\n                System.out.println(\"ERROR \" + e.getMessage());\n            }\n        }\n    }\n}\n"},"ref":{"cpp":"#include <iostream>\n#include <string>\n#include <vector>\n#include <stdexcept>\nusing namespace std;\n\n// Ақша тиынмен, бүтін санмен сақталады: \"12.50\" -> 1250. double қолданылмайды.\nlong long parseMoney(string s) {\n    if (s.size() < 4 || s.size() > 13) throw invalid_argument(\"invalid amount\");\n    long long v = 0;\n    for (int i = 0; i < (int)s.size(); i++) {\n        if (i == (int)s.size() - 3) {\n            if (s[i] != '.') throw invalid_argument(\"invalid amount\");\n        } else {\n            if (s[i] < '0' || s[i] > '9') throw invalid_argument(\"invalid amount\");\n            v = v * 10 + (s[i] - '0');\n        }\n    }\n    return v;\n}\n\nstring money(long long v) {\n    string sign = \"\";\n    if (v < 0) { sign = \"-\"; v = -v; }\n    long long c = v % 100;\n    string cents = to_string(c);\n    if (c < 10) cents = \"0\" + cents;\n    return sign + to_string(v / 100) + \".\" + cents;\n}\n\nclass Account {\nprotected:\n    int id;\n    string owner;\n    long long balance;\npublic:\n    Account(int id, string owner, long long initial) {\n        this->id = id;\n        this->owner = owner;\n        this->balance = initial;\n    }\n    int getId() { return id; }\n    string getOwner() { return owner; }\n    long long getBalance() { return balance; }\n    void deposit(long long amount) {\n        balance += amount;\n    }\n};\n\nclass Bank {\n    vector<Account> accounts;   // id = орны + 1: шоттар өшірілмейді, сондықтан id-лар 1, 2, 3, ...\npublic:\n    int open(string owner, long long initial) {\n        int id = (int)accounts.size() + 1;\n        accounts.push_back(Account(id, owner, initial));\n        return id;\n    }\n    Account& find(int id) {\n        if (id < 1 || id > (int)accounts.size()) throw runtime_error(\"no such account\");\n        return accounts[id - 1];\n    }\n};\n\nint main() {\n    Bank bank;\n    string cmd;\n    while (cin >> cmd) {\n        try {\n            if (cmd == \"OPEN\") {\n                string owner, amount;\n                cin >> owner >> amount;\n                long long v = parseMoney(amount);\n                cout << \"OK \" << bank.open(owner, v) << endl;\n            } else if (cmd == \"DEPOSIT\") {\n                int id;\n                string amount;\n                cin >> id >> amount;\n                long long v = parseMoney(amount);\n                if (v <= 0) throw invalid_argument(\"invalid amount\");\n                Account& a = bank.find(id);\n                a.deposit(v);\n                cout << \"OK \" << money(a.getBalance()) << endl;\n            } else if (cmd == \"BALANCE\") {\n                int id;\n                cin >> id;\n                cout << money(bank.find(id).getBalance()) << endl;\n            } else {\n                string rest;\n                getline(cin, rest);\n                cout << \"ERROR unknown command\" << endl;\n            }\n        } catch (exception& e) {\n            cout << \"ERROR \" << e.what() << endl;\n        }\n    }\n    return 0;\n}\n","java":"import java.util.ArrayList;\nimport java.util.Scanner;\n\nclass Money {\n    // Ақша тиынмен, бүтін санмен сақталады: \"12.50\" -> 1250. double қолданылмайды.\n    static long parse(String s) {\n        if (s.length() < 4 || s.length() > 13) throw new IllegalArgumentException(\"invalid amount\");\n        long v = 0;\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            if (i == s.length() - 3) {\n                if (c != '.') throw new IllegalArgumentException(\"invalid amount\");\n            } else {\n                if (c < '0' || c > '9') throw new IllegalArgumentException(\"invalid amount\");\n                v = v * 10 + (c - '0');\n            }\n        }\n        return v;\n    }\n\n    static String format(long v) {\n        String sign = \"\";\n        if (v < 0) { sign = \"-\"; v = -v; }\n        long c = v % 100;\n        String cents = \"\" + c;\n        if (c < 10) cents = \"0\" + cents;\n        return sign + (v / 100) + \".\" + cents;\n    }\n}\n\nclass Account {\n    protected int id;\n    protected String owner;\n    protected long balance;\n\n    Account(int id, String owner, long initial) {\n        this.id = id;\n        this.owner = owner;\n        this.balance = initial;\n    }\n\n    int getId() { return id; }\n    String getOwner() { return owner; }\n    long getBalance() { return balance; }\n\n    void deposit(long amount) {\n        balance += amount;\n    }\n}\n\nclass Bank {\n    private ArrayList<Account> accounts = new ArrayList<>();   // id = орны + 1: шоттар өшірілмейді\n\n    int nextId() { return accounts.size() + 1; }\n\n    int add(Account a) {\n        accounts.add(a);\n        return a.getId();\n    }\n\n    Account find(int id) {\n        if (id < 1 || id > accounts.size()) throw new IllegalArgumentException(\"no such account\");\n        return accounts.get(id - 1);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        Bank bank = new Bank();\n        while (in.hasNext()) {\n            String cmd = in.next();\n            try {\n                if (cmd.equals(\"OPEN\")) {\n                    String owner = in.next();\n                    long v = Money.parse(in.next());\n                    System.out.println(\"OK \" + bank.add(new Account(bank.nextId(), owner, v)));\n                } else if (cmd.equals(\"DEPOSIT\")) {\n                    int id = in.nextInt();\n                    long v = Money.parse(in.next());\n                    if (v <= 0) throw new IllegalArgumentException(\"invalid amount\");\n                    Account a = bank.find(id);\n                    a.deposit(v);\n                    System.out.println(\"OK \" + Money.format(a.getBalance()));\n                } else if (cmd.equals(\"BALANCE\")) {\n                    System.out.println(Money.format(bank.find(in.nextInt()).getBalance()));\n                } else {\n                    in.nextLine();\n                    System.out.println(\"ERROR unknown command\");\n                }\n            } catch (RuntimeException e) {\n                System.out.println(\"ERROR \" + e.getMessage());\n            }\n        }\n    }\n}\n"},"tests":[{"tag":"мысал","input":"OPEN Aru 100.00\nDEPOSIT 1 25.50\nBALANCE 1\nOPEN Bekzat 0.00\nDEPOSIT 2 0.05\nDEPOSIT 3 10.00\nDEPOSIT 1 7.5\nHELLO\n","output":"OK 1\nOK 125.50\n125.50\nOK 2\nOK 0.05\nERROR no such account\nERROR invalid amount\nERROR unknown command\n"},{"tag":"сома пішімі","input":"OPEN Dana 10.00\nDEPOSIT 1 0.00\nDEPOSIT 1 -5.00\nDEPOSIT 1 5\nDEPOSIT 1 1.234\nDEPOSIT 1 abc\nDEPOSIT 1 0.01\nBALANCE 1\nOPEN Erlan 1.2\nOPEN Erlan 3.07\nBALANCE 2\n","output":"OK 1\nERROR invalid amount\nERROR invalid amount\nERROR invalid amount\nERROR invalid amount\nERROR invalid amount\nOK 10.01\n10.01\nERROR invalid amount\nOK 2\n3.07\n"},{"tag":"тиын","input":"OPEN Madi 0.00\nDEPOSIT 1 0.10\nDEPOSIT 1 0.20\nBALANCE 1\nDEPOSIT 1 0.70\nBALANCE 1\nDEPOSIT 1 99999999.99\nBALANCE 1\n","output":"OK 1\nOK 0.10\nOK 0.30\n0.30\nOK 1.00\n1.00\nOK 100000000.99\n100000000.99\n"},{"tag":"шот нөмірі","input":"BALANCE 1\nOPEN Saule 5.00\nBALANCE 0\nBALANCE 2\nDEPOSIT 2 1.00\nDEPOSIT 5 1.5\nBALANCE 1\nOPEN Timur 6.00\nBALANCE 2\n","output":"ERROR no such account\nOK 1\nERROR no such account\nERROR no such account\nERROR no such account\nERROR invalid amount\n5.00\nOK 2\n6.00\n"},{"tag":"кездейсоқ","input":"OPEN Saule 1752.47\nOPEN Nurlan 474.75\nOPEN Bekzat 684.16\nDEPOSIT 2 416.69\nBALANCE 10\nBALANCE 3\nDEPOSIT 2 238.89\nDEPOSIT 2 245.77\nBALANCE 1\nDEPOSIT 3 144.73\ndeposit 1 5.00\nBALANCE 1\nDEPOSIT 2 316.50\nDEPOSIT 3 280.91\nCLOSE 1\nBALANCE 3\nDEPOSIT 3 309.61\nDEPOSIT 2 321.63\nOPEN Saule 848.53\nDEPOSIT 4 270.00\nDEPOSIT 2 49.01\n","output":"OK 1\nOK 2\nOK 3\nOK 891.44\nERROR no such account\n684.16\nOK 1130.33\nOK 1376.10\n1752.47\nOK 828.89\nERROR unknown command\n1752.47\nOK 1692.60\nOK 1109.80\nERROR unknown command\n1109.80\nOK 1419.41\nOK 2014.23\nOK 4\nOK 1118.53\nOK 2063.24\n"},{"tag":"кездейсоқ","input":"OPEN Bekzat 476.56\nOPEN Kamila 663.95\nDEPOSIT 2 76.90\nOPEN Erlan 169.17\nDEPOSIT 1 386.38\nDEPOSIT 3 315.13\nOPEN Madi 343.30\nBALANCE 1\nOPEN Saule 1580.97\nBALANCE 1\nCLOSE 1\nBALANCE 1\nDEPOSIT 2 230.98\nBALANCE 4\nBALANCE 1\nBALANCE 4\nBALANCE 4\nOPEN Dana 742.10\nOPEN Timur 71.74\nDEPOSIT 3 10\nBALANCE 1\nOPEN Dana 956.15\nOPEN Aru 448.88\nDEPOSIT 6 18.14\nDEPOSIT 6 0.00\nOPEN Madi 10\n","output":"OK 1\nOK 2\nOK 740.85\nOK 3\nOK 862.94\nOK 484.30\nOK 4\n862.94\nOK 5\n862.94\nERROR unknown command\n862.94\nOK 971.83\n343.30\n862.94\n343.30\n343.30\nOK 6\nOK 7\nERROR invalid amount\n862.94\nOK 8\nOK 9\nOK 760.24\nERROR invalid amount\nERROR invalid amount\n"},{"tag":"кездейсоқ","input":"OPEN Ilyas 1694.11\nOPEN Zhanna 158.11\nDEPOSIT 1 367.58\nDEPOSIT 2 367.02\nOPEN Nurlan 1130.80\nDEPOSIT 2 349.70\nOPEN Zhanna 78.44\nOPEN Kamila 286.99\nBALANCE 4\nDEPOSIT 3 372.45\nDEPOSIT 5 333.89\nBALANCE 5\nBALANCE 1\nOPEN Aru 33.82\nDEPOSIT 4 54.87\ndeposit 1 5.00\nBALANCE 99\nOPEN Kamila 983.88\n","output":"OK 1\nOK 2\nOK 2061.69\nOK 525.13\nOK 3\nOK 874.83\nOK 4\nOK 5\n78.44\nOK 1503.25\nOK 620.88\n620.88\n2061.69\nOK 6\nOK 133.31\nERROR unknown command\nERROR no such account\nOK 7\n"},{"tag":"кездейсоқ","input":"OPEN Kamila 1602.91\nOPEN Zhanna 1373.28\nBALANCE 2\nDEPOSIT 1 461.25\nOPEN Nurlan 77.97\nDEPOSIT 3 120.55\nBALANCE 0\nDEPOSIT 2 439.38\nBALANCE 0\nDEPOSIT 1 80.35\nDEPOSIT 3 385.09\nDEPOSIT 3 397.08\nDEPOSIT 2 284.37\nDEPOSIT 3 263.41\nOPEN Bekzat 1457.79\n","output":"OK 1\nOK 2\n1373.28\nOK 2064.16\nOK 3\nOK 198.52\nERROR no such account\nOK 1812.66\nERROR no such account\nOK 2144.51\nOK 583.61\nOK 980.69\nOK 2097.03\nOK 1244.10\nOK 4\n"},{"tag":"кездейсоқ","input":"OPEN Kamila 1361.17\nOPEN Aru 1391.56\nBALANCE 2\nDEPOSIT 1 97.25\nDEPOSIT 2 493.77\nDEPOSIT 1 1.234\nOPEN Ilyas 375.51\nHELLO\nDEPOSIT 3 165.64\nDEPOSIT 3 305.45\nDEPOSIT 1 484.30\nBALANCE 3\nDEPOSIT 1 0.00\nOPEN Gulnar 628.28\nDEPOSIT 2 352.83\nOPEN Nurlan 1715.12\nDEPOSIT 0 161.71\nDEPOSIT 4 96.38\nBALANCE 1\nDEPOSIT 2 433.57\nOPEN Dana 1567.58\nOPEN Zhanna 1475.51\nDEPOSIT 4 280.55\nOPEN Nurlan 1513.72\nBALANCE 1\n","output":"OK 1\nOK 2\n1391.56\nOK 1458.42\nOK 1885.33\nERROR invalid amount\nOK 3\nERROR unknown command\nOK 541.15\nOK 846.60\nOK 1942.72\n846.60\nERROR invalid amount\nOK 4\nOK 2238.16\nOK 5\nERROR no such account\nOK 724.66\n1942.72\nOK 2671.73\nOK 6\nOK 7\nOK 1005.21\nOK 8\n1942.72\n"},{"tag":"кездейсоқ","input":"OPEN Gulnar 729.43\nOPEN Gulnar 875.74\ndeposit 1 5.00\nBALANCE 1\nOPEN Dana 414.97\nDEPOSIT 2 10\nOPEN Kamila 382.84\nOPEN Timur 1019.23\nDEPOSIT 4 398.43\nOPEN Ilyas 1643.68\nDEPOSIT 5 429.20\nOPEN Aru 831.35\nOPEN Madi 1549.51\nDEPOSIT 5 211.13\nDEPOSIT 1 7.99\nDEPOSIT 2 109.19\nOPEN Aru 786.59\nDEPOSIT 3 310.82\nOPEN Dana 1753.25\nDEPOSIT 1 1,50\nDEPOSIT 9 63.18\nOPEN Zhanna 1166.50\nDEPOSIT 6 38.94\nOPEN Madi 388.61\nDEPOSIT 3 -5.00\nOPEN Zhanna 343.49\nDEPOSIT 6 0.00\nDEPOSIT 13 71.34\nBALANCE 3\nOPEN Saule 415.30\n","output":"OK 1\nOK 2\nERROR unknown command\n729.43\nOK 3\nERROR invalid amount\nOK 4\nOK 5\nOK 781.27\nOK 6\nOK 1448.43\nOK 7\nOK 8\nOK 1659.56\nOK 737.42\nOK 984.93\nOK 9\nOK 725.79\nOK 10\nERROR invalid amount\nOK 849.77\nOK 11\nOK 1682.62\nOK 12\nERROR invalid amount\nOK 13\nERROR invalid amount\nOK 414.83\n725.79\nOK 14\n"},{"tag":"ұзын","input":"OPEN Timur 1497.80\nOPEN Bekzat 563.38\nOPEN Zhanna 619.02\nBALANCE 2\ndeposit 1 5.00\nDEPOSIT 2 492.73\nDEPOSIT 1 421.26\nDEPOSIT 1 437.06\nBALANCE 3\nBALANCE 1\nBALANCE 3\nDEPOSIT 1 .50\nBALANCE 2\nOPEN Zhanna 490.82\nDEPOSIT 1 315.33\nHELLO\nBALANCE 4\nOPEN Ilyas 1372.89\nOPEN Bekzat 1042.71\nBALANCE 1\nOPEN Gulnar 1875.44\nBALANCE 2\nOPEN Erlan 1205.53\nDEPOSIT 1 252.99\nOPEN Nurlan 1908.92\nDEPOSIT 4 143.67\nOPEN Kamila 570.34\nDEPOSIT 1 374.68\nOPEN Kamila 1581.47\nDEPOSIT 2 10.5\nOPEN Timur 1323.85\nOPEN Saule 1946.93\nDEPOSIT 6 342.55\nDEPOSIT 0 414.90\nDEPOSIT 9 439.77\nBALANCE 4\nBALANCE 11\nDEPOSIT 5 328.05\nBALANCE 13\nDEPOSIT 9 12.\nOPEN Zhanna 952.58\nOPEN Madi 793.63\nDEPOSIT 7 182.58\nCLOSE 1\nDEPOSIT 4 357.58\nDEPOSIT 14 .50\nDEPOSIT 3 420.19\nDEPOSIT 4 214.72\nOPEN Timur 1691.86\nDEPOSIT 6 139.19\nDEPOSIT 7 463.72\nDEPOSIT 0 361.31\nOPEN Kamila 797.42\nDEPOSIT 2 42.72\nDEPOSIT 8 0.00\nDEPOSIT 2 203.50\nBALANCE 2\nDEPOSIT 9 89.71\nBALANCE 12\nDEPOSIT 3 437.67\nDEPOSIT 5 348.38\nBALANCE 14\nDEPOSIT 9 57.41\nDEPOSIT 5 26.58\nDEPOSIT 12 269.66\nDEPOSIT 2 79.13\nDEPOSIT 10 113.03\nDEPOSIT 24 70.23\nDEPOSIT 16 114.18\nDEPOSIT 14 486.21\nDEPOSIT 3 497.43\nDEPOSIT 10 0.00\nDEPOSIT 16 250.50\nDEPOSIT 17 63.49\nDEPOSIT 1 10.5\nDEPOSIT 2 261.18\nDEPOSIT 99 239.89\nOPEN Kamila 997.09\nDEPOSIT 19 465.63\nDEPOSIT 14 499.40\nOPEN Saule 1519.64\nOPEN Bekzat 1.234\nDEPOSIT 2 431.03\nDEPOSIT 8 486.48\nOPEN Timur 1585.30\nDEPOSIT 15 0.00\nOPEN Erlan 1753.79\nDEPOSIT 8 161.85\ndeposit 1 5.00\nDEPOSIT 1 184.33\nBALANCE 17\nDEPOSIT 14 458.74\nOPEN Aru 840.80\nOPEN Timur 1319.40\nBALANCE 6\nDEPOSIT 22 408.18\nOPEN Zhanna 506.81\nBALANCE 99\nDEPOSIT 3 200.30\nDEPOSIT 20 390.43\nOPEN Saule 962.10\nOPEN Timur 446.08\nOPEN Kamila 860.37\nOPEN Aru 1226.86\nDEPOSIT 25 67.34\nDEPOSIT 10 194.27\nDEPOSIT 11 423.93\nBALANCE 4\nDEPOSIT 17 258.29\nDEPOSIT 27 30.95\nDEPOSIT 14 6.47\nOPEN Aru 1932.79\nDEPOSIT 26 170.61\nBALANCE 3\nDEPOSIT 27 497.14\nDEPOSIT 11 290.93\nDEPOSIT 6 28.05\nOPEN Madi 281.97\nDEPOSIT 16 0.00\nOPEN Saule 1231.54\nDEPOSIT 21 0.09\nDEPOSIT 18 469.65\nBALANCE 10\nOPEN Saule 836.43\nOPEN Ilyas 473.21\nBALANCE 30\nOPEN Timur 00000000000.00\nDEPOSIT 29 130.84\nBALANCE 31\nOPEN Madi 1044.48\nDEPOSIT 22 58.09\nBALANCE 33\nDEPOSIT 23 270.95\nDEPOSIT 14 419.69\nDEPOSIT 6 442.26\nBALANCE 3\nBALANCE 18\nOPEN Kamila 620.14\nDEPOSIT 28 264.12\nDEPOSIT 34 48.93\nOPEN Ilyas 1383.58\nDEPOSIT 16 78.27\nDEPOSIT 32 132.20\nDEPOSIT 10 320.84\nBALANCE 30\nOPEN Aru 1873.93\nDEPOSIT 28 225.41\nBALANCE 23\nDEPOSIT 30 200.22\nBALANCE 27\nBALANCE 13\nBALANCE 38\nOPEN Gulnar 633.55\nOPEN Zhanna 19.82\nBALANCE 25\nDEPOSIT 30 311.07\nBALANCE 13\nDEPOSIT 11 2.94\nOPEN Ilyas 214.55\nDEPOSIT 17 308.73\n","output":"OK 1\nOK 2\nOK 3\n563.38\nERROR unknown command\nOK 1056.11\nOK 1919.06\nOK 2356.12\n619.02\n2356.12\n619.02\nERROR invalid amount\n1056.11\nOK 4\nOK 2671.45\nERROR unknown command\n490.82\nOK 5\nOK 6\n2671.45\nOK 7\n1056.11\nOK 8\nOK 2924.44\nOK 9\nOK 634.49\nOK 10\nOK 3299.12\nOK 11\nERROR invalid amount\nOK 12\nOK 13\nOK 1385.26\nERROR no such account\nOK 2348.69\n634.49\n1581.47\nOK 1700.94\n1946.93\nERROR invalid amount\nOK 14\nOK 15\nOK 2058.02\nERROR unknown command\nOK 992.07\nERROR invalid amount\nOK 1039.21\nOK 1206.79\nOK 16\nOK 1524.45\nOK 2521.74\nERROR no such account\nOK 17\nOK 1098.83\nERROR invalid amount\nOK 1302.33\n1302.33\nOK 2438.40\n1323.85\nOK 1476.88\nOK 2049.32\n952.58\nOK 2495.81\nOK 2075.90\nOK 1593.51\nOK 1381.46\nOK 683.37\nERROR no such account\nOK 1806.04\nOK 1438.79\nOK 1974.31\nERROR invalid amount\nOK 2056.54\nOK 860.91\nERROR invalid amount\nOK 1642.64\nERROR no such account\nOK 18\nERROR no such account\nOK 1938.19\nOK 19\nERROR invalid amount\nOK 2073.67\nOK 1692.01\nOK 20\nERROR invalid amount\nOK 21\nOK 1853.86\nERROR unknown command\nOK 3483.45\n860.91\nOK 2396.93\nOK 22\nOK 23\n1524.45\nOK 1248.98\nOK 24\nERROR no such account\nOK 2174.61\nOK 1975.73\nOK 25\nOK 26\nOK 27\nOK 28\nOK 1029.44\nOK 877.64\nOK 2005.40\n1206.79\nOK 1119.20\nOK 891.32\nOK 2403.40\nOK 29\nOK 616.69\n2174.61\nOK 1388.46\nOK 2296.33\nOK 1552.50\nOK 30\nERROR invalid amount\nOK 31\nOK 1753.88\nOK 1466.74\n877.64\nOK 32\nOK 33\n281.97\nERROR invalid amount\nOK 2063.63\n1231.54\nOK 34\nOK 1307.07\n473.21\nOK 1590.35\nOK 2823.09\nOK 1994.76\n2174.61\n1466.74\nOK 35\nOK 1490.98\nOK 1093.41\nOK 36\nOK 2134.81\nOK 968.63\nOK 1198.48\n281.97\nOK 37\nOK 1716.39\n1590.35\nOK 482.19\n1388.46\n1946.93\nERROR no such account\nOK 38\nOK 39\n1029.44\nOK 793.26\n1946.93\nOK 2299.27\nOK 40\nOK 1427.93\n"}],"steps":400000,"ids":["s1","s2","s3","s4","s5","s6"]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

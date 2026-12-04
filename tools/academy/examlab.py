@@ -167,6 +167,7 @@ def hub_html():
         <h2 id="h-tools">Құралдар</h2>
         <ul class="xl-tools">{tools}</ul>
       </section>
+{_mission()}
       <section class="xl-sec xl-syl" aria-labelledby="h-syl">
         <h2 id="h-syl">Syllabus бойынша бейімдеу</h2>
         <p class="xl-gi">Пәніңнің syllabus-ын не тақырыптар тізімін қой (қазақша, орысша не ағылшынша). Тақырыптар, тіл және емтихан түрі анықталады: жаттығу мен емтихан сол тақырыптардан құралады. Мәтін құрылғыдан шықпайды.</p>
@@ -264,6 +265,11 @@ def traps_html():
     return """      <header class="xl-ph"><h1>Емтихан тұзақтары</h1><p class="xl-gi">Төрт нұсқалы сұрақтар. Дұрыс жауапты интерпретатор табады, ал әр қате нұсқа нақты бір қате түсініктің бағдарламасынан шығады: мысалы virtual жоқ деп есептеу, == мен equals-ті шатастыру. Қате таңдасаң, сол қате түсінік жоспарыңа жазылады.</p></header>
       <div class="xl-bar"><fieldset class="xl-chips" data-trap-skills><legend>Тақырып</legend></fieldset><p class="xl-tally" data-xl-tally aria-live="polite"></p></div>
       <div class="xl-stage" data-xl-stage aria-live="polite"></div>"""
+
+
+def _mission():
+    import bank_pages   # «Build a Bank» миссиясы: 5-6-деңгейдің жалғасы (academy/bank/)
+    return bank_pages.mission_html("../../")
 
 
 def problems_html():
