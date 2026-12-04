@@ -259,8 +259,11 @@ def build(film, chrome_top, chrome_ui, home):
     """film: tools/film_*.py-дағы сипаттама. home: басты беттің академиялары {href: (атау, ағылшынша атау, --a, --a2)}."""
     import make_academy_posters as MAP
     aid, grp, title, lang = BY_ID[film["id"]]
-    name, en, a1, a2 = home[page_of(aid)]
-    name = en if lang == "en" else name
+    if page_of(aid) in home:
+        name, en, a1, a2 = home[page_of(aid)]
+    else:   # басты бетте карточкасы жоқ академия (Exam Lab): атауы мен түсі сипаттамада
+        name, en, (a1, a2) = film["name"], film.get("en", film["name"]), film["colors"]
+    name = film.get("name") or (en if lang == "en" else name)   # басты беттің карточкасында атау мен ағылшынша жол кейде орын ауыстырады
     dur = film.get("dur", DUR)
     scenes = film["scenes"]
     assert len(scenes) == 4, f"{aid}: төрт сахна және финал керек"

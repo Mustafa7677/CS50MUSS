@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0806">
+<meta name="color-scheme" content="dark only">
+<link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<title>Шекарадан ізде: QA және тестілеуді автоматтандыру академиясы - AO17</title>
+<meta name="description" content="AO17 QA және тестілеуді автоматтандыру академиясының фильмі: тауар санының шекаралық мәндері, тест пирамидасы, промокод валидаторының 8 мутанты және 1-модульдің маршруты.">
+<meta name="copyright" content="© 2026 AO17 командасы. All Rights Reserved.">
+<!-- © 2026 AO17 командасы. Бастапқы мәтін: film/src/academy-kit.html, сахналар tools/film_*.py ішінде; жинау: python3 tools/make_film.py -->
+<style>
+/* © 2026 AO17 командасы. AO17 фильмдерінің ортақ дизайн жүйесі: түс, әріп, материалдар, басқару.
+   Қолданатындар: академия фильмдері (film/src/academy-*.html). «Шақыру» (film/src/film.html) осы жүйенің түпнұсқасы. */
+/* Фильм өзі қараңғы. Samsung Internet пен Chrome-ның «күшпен қараңғылау» режимі қағаз бен суретті күңгірттемесін:
+   бет қараңғы тақырыпты өзі қолдайтынын осылай хабарлайды. */
+:root { color-scheme: dark only; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark only; --paper: #e8dcc2; --paper-hi: #f3ead6; } }
+:root {
+  --black: #0b0806; --ink: #1f1812; --gold: #c9a24a; --gold-hi: #e6c47c; --gold-lo: #8a6634; --paper: #e8dcc2; --paper-hi: #f3ead6; --wine: #7a1f2b;
+  --serif: "PT Serif", Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--black); color: var(--paper); overflow: hidden; overscroll-behavior: none; }
+body { font-family: var(--serif); -webkit-font-smoothing: antialiased; touch-action: none; }
+a { color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Сахна: барлық кадр бір экранда, әр сахна өз камерасымен */
+#stage { position: fixed; inset: 0; overflow: hidden; contain: strict; }
+.sc { position: absolute; inset: 0; visibility: hidden; contain: layout paint; }
+.sc.on { visibility: visible; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.lyr { position: absolute; will-change: transform; translate: calc(var(--cx, 0px) + var(--ppx, 0px) * var(--d, 0)) calc(var(--cy, 0px) + var(--ppy, 0px) * var(--d, 0)); }
+.h-m { font: 700 clamp(28px, 3.3vw, 54px)/1.06 var(--serif); color: var(--paper-hi); margin: 0; }
+
+/* Жалпы материалдар */
+.paper { background:
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .13 0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+  radial-gradient(120% 90% at 50% 40%, var(--paper-hi), var(--paper) 55%, #cbb98f);
+  color: var(--ink); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .85), 0 2px 0 rgb(255 255 255 / .1) inset; }
+.desk { position: absolute; inset: -10%; background:
+  radial-gradient(60% 55% at 56% 42%, rgb(240 200 120 / .22), transparent 70%),
+  repeating-linear-gradient(92deg, rgb(255 255 255 / .012) 0 2px, transparent 2px 9px),
+  linear-gradient(180deg, #1b130d, #120c08 60%, #0b0705); }
+.vign { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(0 0 0 / .78)); }
+.lamp { position: absolute; left: 50%; top: -20%; width: 120vmax; height: 140vmax; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(50% 45% at 50% 30%, rgb(243 213 138 / .26), rgb(224 182 100 / .07) 55%, transparent 72%); }
+.tag { position: absolute; font: italic 400 12px/1.3 var(--serif); letter-spacing: .04em; color: rgb(232 220 194 / .62); }
+.tag b { font-style: normal; font-weight: 700; color: var(--gold-hi); letter-spacing: .08em; }
+
+/* Типографика */
+.kicker { font: italic 400 clamp(14px, 1.5vw, 19px)/1.3 var(--serif); color: var(--gold-hi); letter-spacing: .04em; }
+.h-xl { font: 700 clamp(46px, 9vw, 150px)/.95 var(--serif); letter-spacing: -.01em; color: var(--paper-hi); margin: 0; }
+.h-l { font: 700 clamp(34px, 5.2vw, 84px)/1.02 var(--serif); color: var(--paper-hi); margin: 0; }
+.lead { font: 400 clamp(16px, 1.45vw, 21px)/1.6 var(--serif); color: rgb(232 220 194 / .86); margin: 0; max-width: 34em; }
+.gold { color: var(--gold-hi); }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
+
+/* Фото: үстелде жатқан баспа сурет (2.5D: тереңдік, жарық жолағы, көлеңке) */
+.print { position: absolute; margin: 0; padding: 0; container-type: inline-size; background: #efe6d1; box-shadow: 0 2px 0 rgb(255 255 255 / .4) inset, 0 40px 60px -24px rgb(0 0 0 / .9), 0 8px 18px rgb(0 0 0 / .5);
+  transform-style: preserve-3d; will-change: transform; }
+.print .ph { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #222; margin: 6cqw 6cqw 17cqw; }   /* жиек картаның өз енінен (cqw), сахнадан емес */
+.print.wide .ph { aspect-ratio: 1100 / 676; margin: 4cqw 4cqw 10cqw; }
+.print .ph img { object-position: 50% 22%; }
+.print img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.35) contrast(1.06) brightness(.97); will-change: transform; }
+.print .ph::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, rgb(255 240 200 / .22) 50%, transparent 58%); transform: translateX(var(--sweep, -60%)); mix-blend-mode: screen; }
+.print figcaption { position: absolute; left: 0; right: 0; bottom: 4cqw; text-align: center; font: italic 400 clamp(11px, 1vw, 14px)/1.25 var(--serif); color: #3a2a1a; }
+
+/* Кесу (монтаж) сәтіндегі жұқа жарқыл - тек ырғақ үшін */
+#flash { position: fixed; inset: 0; pointer-events: none; background: #fff2d6; opacity: 0; mix-blend-mode: soft-light; z-index: 5; }
+#grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .09; mix-blend-mode: overlay; z-index: 6; image-rendering: pixelated; }
+#dust { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.letterbox { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 7; pointer-events: none; }
+
+/* ==== Басқару: тарау шкаласы, ойнату, дыбыс, өткізу ==== */
+#ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 0 max(18px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom)); display: grid; gap: 10px;
+  background: linear-gradient(0deg, rgb(0 0 0 / .7), transparent); pointer-events: none; }
+#ui > * { pointer-events: auto; }
+.cap { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-height: 22px; }
+.cap .ch { font: 700 15px var(--serif); color: var(--paper-hi); letter-spacing: .03em; }
+.cap .src { font: italic 400 12.5px var(--serif); color: rgb(232 220 194 / .62); }
+.bar { display: flex; align-items: center; gap: 12px; }
+.btn { flex: 0 0 auto; min-width: 44px; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgb(217 180 104 / .45); background: rgb(11 8 6 / .55); color: var(--gold-hi); font: 700 14px var(--serif); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .2s, border-color .2s; }
+.btn:hover { border-color: var(--gold-hi); background: rgb(40 28 18 / .7); }
+.btn:focus-visible, .tl:focus-visible, .chips button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.tl { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
+.tl .track { position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%; background: rgb(232 220 194 / .18); }
+.tl .fill { position: absolute; left: 0; top: 50%; height: 2px; translate: 0 -50%; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); width: 0; }
+.tl .tick { position: absolute; top: 50%; width: 7px; height: 7px; translate: -50% -50%; rotate: 45deg; background: var(--black); border: 1px solid rgb(217 180 104 / .7); }
+.tl .tick.done { background: var(--gold-hi); }
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand svg { height: 26px; width: auto; }
+.top .r { display: flex; gap: 8px; }
+.hint { position: fixed; left: 50%; bottom: 112px; translate: -50% 0; z-index: 9; font: italic 400 13px var(--serif); color: rgb(232 220 194 / .7); letter-spacing: .04em; transition: opacity .8s; pointer-events: none; text-align: center; }
+.hint.off { opacity: 0; }
+
+.portrait .hint { bottom: 120px; }
+.portrait .tag { display: none; }
+.still .cam, .still .lyr, .still .print { transition: none !important; }
+@media print { #ui, .top, #grain, #dust { display: none; } }
+/* © 2026 AO17 командасы. Академия фильмдерінің ортақ бөлігі: финал (академияға кіру), басқа фильмдер.
+   Әр академияның өз түсі бар: --ac (негізгі), --ac-hi (жарық). Алаш алтыны бәріне ортақ жіп болып қалады. */
+.fin { background: radial-gradient(70% 60% at 50% 34%, var(--fin-bg, #231a12), var(--black) 72%); }
+.fin .hd { left: 50%; top: 46%; --cx: -50%; --cy: -50%; width: min(88vw, 760px); text-align: center; }
+.fin .hd .kicker { margin: 0 0 14px; }
+.fin .hd .h-l { font-size: clamp(36px, 5.6vw, 76px); }
+.fin .hd .lead { margin: 18px auto 0; text-align: center; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.cta a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 24px; font: 700 16px var(--serif); text-decoration: none; letter-spacing: .02em;
+  border: 1px solid rgb(217 180 104 / .5); color: var(--gold-hi); transition: background .2s, border-color .2s; }
+.cta a.go { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #1b130d; border-color: transparent; }
+.cta a:hover { border-color: var(--gold-hi); background: rgb(40 28 18 / .7); }
+.cta a.go:hover { background: linear-gradient(180deg, #f3d897, var(--gold-hi)); }
+.cta a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.more { margin-top: 22px; font: italic 400 14px/1.6 var(--serif); color: rgb(232 220 194 / .66); }
+.more a { color: var(--gold-hi); text-decoration: none; border-bottom: 1px solid rgb(217 180 104 / .4); margin: 0 6px; white-space: nowrap; }
+.more a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.txt { max-width: 30em; }
+.portrait .fin .hd { width: 88vw; top: 44%; }
+.portrait .fin .hd .lead { font-size: 15px; }
+.portrait .cta a { width: 100%; justify-content: center; }
+.hint { top: calc(max(14px, env(safe-area-inset-top)) + 58px); bottom: auto; }
+.portrait .hint { bottom: auto; }
+
+/* Таза кадр: басқару жасырылады, шетте тек «Өткізу». Дерек көзі жолы фильм кезінде көрсетілмейді. */
+.cap .src { display: none; }
+#ui, .top .brand { transition: opacity .7s var(--ease); }
+.idle #ui, .idle .top .brand { opacity: 0; }
+.idle #ui, .idle #ui * { pointer-events: none; }
+#ui > * { pointer-events: none; }
+#ui .bar > * { pointer-events: auto; }
+.skipb { height: 40px; min-width: 44px; padding: 0 16px; border-radius: 20px; border: 1px solid rgb(217 180 104 / .3); background: rgb(11 8 6 / .35); color: rgb(243 234 214 / .82); font: italic 400 14px var(--serif); letter-spacing: .04em; cursor: pointer; transition: color .3s, border-color .3s; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.skipb:hover { color: var(--gold-hi); border-color: var(--gold-hi); }
+.skipb:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.portrait .skipb { height: 44px; }
+/* Пролог біткенде: «Академияға кіру» астында 4 с толатын алтын сызық, сосын академия ашылады */
+.cta a.go { position: relative; overflow: hidden; }
+.cta a.go::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #1b130d; opacity: .55; }
+.auto .cta a.go::after { width: 100%; transition: width 4s linear; }
+/* Мәтін суреттің үстінде қара қорапсыз оқылады: тек жұмсақ көлеңке */
+.txt .h-m, .txt .lead, .txt .kicker, .txt .fx { text-shadow: 0 2px 14px rgb(0 0 0 / .9), 0 0 40px rgb(0 0 0 / .65), 0 1px 2px rgb(0 0 0 / .95); }
+
+/* © 2026 AO17 командасы. Академия фильмдерінің деректі сахналары (kit): орналасу және сызбаның материалдары.
+   Әр фильм өзі береді: --ac (академияның жарық түсі), --ac2 (қою түсі), сахна фоны --bg1/--bg2, финал фоны --fin-bg.
+   Сызба бір өлшемде салынады (viewBox 0 0 1000 560), сондықтан орналасу барлық фильмде бірдей. */
+:root { --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --ink-box: #14100c; }
+.sc:not(.fin) { background: radial-gradient(78% 72% at 58% 44%, var(--bg1, #1d160f), var(--bg2, #0b0806) 80%); }
+.svgw svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* Орналасу: lay-r - сызба оңда, мәтін солда; lay-l - керісінше; lay-c - сызба ортада, мәтін астында */
+.art { left: 64%; top: 46%; width: min(57vw, 100vh); --cx: -50%; --cy: -50%; }
+.lay-l .art { left: 36%; }
+.lay-c .art { left: 50%; top: 36%; width: min(58vw, 84vh); }
+.txt { left: 5.5%; bottom: 17%; width: 30%; }
+.lay-l .txt { left: auto; right: 5.5%; }
+.lay-c .txt { left: 50%; --cx: -50%; bottom: 15%; width: min(82vw, 780px); text-align: center; max-width: none; }
+.lay-c .txt .lead { margin-left: auto; margin-right: auto; }
+.txt .kicker { margin: 0 0 10px; }
+.txt .lead { margin-top: 12px; }
+
+/* Сызбаның материалдары */
+.k-ln { fill: none; stroke: var(--gold-hi); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-ac { fill: none; stroke: var(--ac); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-thin { fill: none; stroke: rgb(232 220 194 / .26); stroke-width: 1.5; }
+.k-dash { fill: none; stroke: rgb(232 220 194 / .4); stroke-width: 2; stroke-dasharray: 6 8; }
+.k-box { fill: var(--ink-box); stroke: rgb(232 220 194 / .28); stroke-width: 2; transition: fill .5s, stroke .5s; }
+.k-box.lit { fill: color-mix(in srgb, var(--ac2) 38%, #0b0806); stroke: var(--ac); }
+.k-gbox { fill: color-mix(in srgb, var(--gold) 16%, #0b0806); stroke: var(--gold-hi); stroke-width: 2.5; }
+.k-fill { fill: var(--ac); }
+.k-fill2 { fill: var(--ac2); }
+.k-gold { fill: var(--gold-hi); }
+.k-paper { fill: var(--paper-hi); }
+.k-dim { fill: rgb(232 220 194 / .22); }
+.k-bad { fill: #f08a7e; }
+.k-badl { fill: none; stroke: #f08a7e; stroke-width: 3; stroke-linecap: round; }
+.k-ok { fill: #9fdcb4; }
+.k-okl { fill: none; stroke: #9fdcb4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-t { font: 400 28px var(--serif); fill: var(--paper-hi); }
+.k-ti { font: italic 400 23px var(--serif); fill: rgb(232 220 194 / .8); }
+.k-ts { font: italic 400 21px var(--serif); fill: rgb(232 220 194 / .7); }
+.k-tb { font: 700 31px var(--serif); fill: var(--gold-hi); }
+.k-ta { font: 700 30px var(--serif); fill: var(--ac); }
+.k-big { font: 700 68px var(--serif); fill: var(--gold-hi); }
+.k-m { font: 500 22px var(--mono); fill: #ece4d2; }
+.k-ms { font: 400 17px var(--mono); fill: rgb(236 228 210 / .7); }
+.k-mb { font: 700 26px var(--mono); fill: var(--ac); }
+.lit.k-t, .lit.k-ti { fill: var(--gold-hi); }
+/* Код ligature-сыз: <= белгісі ≤ болып көрінсе, оқушы оны C++/Java синтаксисі деп қалуы мүмкін */
+.k-m, .k-ms, .k-mb { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.k-dot { fill: var(--ac); transition: fill .4s; }
+.k-dot.lit { fill: var(--gold-hi); }
+.k-halo { fill: var(--ac); opacity: .16; }
+[data-a] { transform-box: fill-box; transform-origin: 50% 50%; }
+.k-up { transform-origin: 50% 100% !important; }
+.k-left { transform-origin: 0 50% !important; }
+
+/* Финал: академияның бейнесі (постер эмблемасы) күңгірт фонда */
+.fin .emb { left: 50%; top: 46%; width: min(86vh, 92vw); --cx: -50%; --cy: -50%; opacity: .2; }
+.fin .emb svg { width: 100%; height: auto; display: block; }
+.fin .hd .h-l.lg { font-size: clamp(28px, 4.1vw, 58px); }
+
+/* ==== Телефон ==== */
+.portrait .art, .portrait .lay-l .art, .portrait .lay-c .art { left: 50%; top: 29%; width: 106vw; }
+.portrait .txt, .portrait .lay-l .txt, .portrait .lay-c .txt { left: 6%; right: 6%; bottom: 19%; width: auto; --cx: 0px; text-align: left; }
+.portrait .lay-c .txt .lead { margin-left: 0; }
+.portrait .txt .lead { font-size: 14.5px; line-height: 1.5; }
+.portrait .txt .h-m { font-size: 26px; }
+.portrait .fin .hd .h-l.lg { font-size: 27px; }
+
+:root { --ac: #facc15; --ac2: #3f3f46; }
+
+</style>
+</head>
+<body>
+<a class="sr" href="#stage" id="skipLink">Фильмді өткізіп, академияға өту</a>
+<div class="top">
+  <a class="brand" href="../../index.html" aria-label="AO17 басты беті"><svg viewBox="0 0 462 136" aria-hidden="true"><g transform="translate(6 10) scale(2.4)"><g fill="none" stroke="#d9b468" stroke-width="2.6" stroke-linecap="round"><path d="M24 44 V26"/><path d="M24 26 C24 14 12 8 7 14 C3 19 9 25 13 21 C15.5 18.5 13 15.5 11 17"/><path d="M24 26 C24 14 36 8 41 14 C45 19 39 25 35 21 C32.5 18.5 35 15.5 37 17"/><path d="M24 36 C20 32 15 33 15 37 M24 36 C28 32 33 33 33 37"/><path d="M24 4 L28 9 L24 14 L20 9 Z"/></g></g>
+  <path fill="#efe6d3" d="M160.7742734375 94.1374921875V78.1441171875H210.32950390625V94.1374921875ZM199.0204765625 36.0 231.79494921875 108.0H210.54086328124998L183.06550390625 44.48625H188.82546875L161.350109375 108.0H140.0960234375L172.87049609375 36.0Z M278.1823671875 109.574390625Q265.37598828125 109.574390625 255.74720117187502 104.870390625Q246.11841406250002 100.166390625 240.76162109375002 91.70879296875Q235.40482812500002 83.2511953125 235.40482812500002 72.0Q235.40482812500002 60.7488046875 240.76162109375002 52.291207031249996Q246.11841406250002 43.833609374999995 255.74720117187502 39.129609374999994Q265.37598828125 34.42560937499999 278.1823671875 34.42560937499999Q290.98874609375 34.42560937499999 300.61753320312505 39.129609374999994Q310.2463203125 43.833609374999995 315.60311328125 52.291207031249996Q320.95990625 60.7488046875 320.95990625 72.0Q320.95990625 83.2511953125 315.60311328125 91.70879296875Q310.2463203125 100.166390625 300.61753320312505 104.870390625Q290.98874609375 109.574390625 278.1823671875 109.574390625ZM278.1823671875 91.795453125Q285.19043750000003 91.795453125 290.2592890625 89.405021484375Q295.328140625 87.01458984375 298.08337109375 82.569732421875Q300.8386015625 78.124875 300.8386015625 72.0Q300.8386015625 65.875125 298.08337109375 61.430267578125Q295.328140625 56.98541015625 290.2592890625 54.594978515625Q285.19043750000003 52.204546875 278.1823671875 52.204546875Q271.21269921875 52.204546875 266.12464648437503 54.594978515625Q261.03659375 56.98541015625 258.28136328125004 61.430267578125Q255.5261328125 65.875125 255.5261328125 72.0Q255.5261328125 78.124875 258.28136328125004 82.569732421875Q261.03659375 87.01458984375 266.12464648437503 89.405021484375Q271.21269921875 91.795453125 278.1823671875 91.795453125Z"/>
+  <path fill="#d9b468" d="M367.32775390625 36.0V108.0H347.62883984375003V42.9502734375L356.90234375 51.45577734375L325.83678125 56.9085703125V41.5295859375L352.6975625 36.0Z M386.27847265625 108.0 425.88809375 46.21426171875 425.84969140625003 51.7437890625H375.69918359375004V36.0H444.0510078125V51.858972656249996L409.03009765625 108.0Z"/></svg></a>
+  <div class="r">
+    <button class="skipb" id="skip" type="button">Өткізу</button>
+  </div>
+</div>
+
+<main id="stage" aria-label="«Шекарадан ізде»: QA және тестілеуді автоматтандыру академиясы фильмі">
+  <section class="sc lay-r" id="f0" data-title="Шекара" data-src="Мысал: «Себеттегі» тауар саны 1-20 (академияның 3-сабағы)" data-cam="1 1.06 -8 8 0 0" style="--bg1:#261d17;--bg2:#0a0705">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><line class="k-thin" x1="110" y1="300" x2="916" y2="300" style="stroke-width:2.5"/><rect class="k-box" x="110" y="262" width="77.5" height="76" rx="8" data-a="in .08 .16" style="fill:#3a1714;stroke:#f08a7e"/><rect class="k-box" x="187.5" y="262" width="620" height="76" rx="8" data-a="in .12 .2; lit .16"/><rect class="k-box" x="807.5" y="262" width="108.5" height="76" rx="8" data-a="in .16 .24" style="fill:#3a1714;stroke:#f08a7e"/><text class="k-ta" x="497.5" y="240" text-anchor="middle" data-a="in .16 .26">жарамды: 1-20</text><text class="k-ts" x="141" y="240" text-anchor="middle" data-a="in .1 .2">қате</text><text class="k-ts" x="854" y="240" text-anchor="middle" data-a="in .2 .3">қате</text><line class="k-thin" x1="110" y1="292" x2="110" y2="308"/><line class="k-thin" x1="141" y1="292" x2="141" y2="308"/><line class="k-thin" x1="172" y1="292" x2="172" y2="308"/><line class="k-thin" x1="203" y1="292" x2="203" y2="308"/><line class="k-thin" x1="234" y1="292" x2="234" y2="308"/><line class="k-thin" x1="265" y1="292" x2="265" y2="308"/><line class="k-thin" x1="296" y1="292" x2="296" y2="308"/><line class="k-thin" x1="327" y1="292" x2="327" y2="308"/><line class="k-thin" x1="358" y1="292" x2="358" y2="308"/><line class="k-thin" x1="389" y1="292" x2="389" y2="308"/><line class="k-thin" x1="420" y1="292" x2="420" y2="308"/><line class="k-thin" x1="451" y1="292" x2="451" y2="308"/><line class="k-thin" x1="482" y1="292" x2="482" y2="308"/><line class="k-thin" x1="513" y1="292" x2="513" y2="308"/><line class="k-thin" x1="544" y1="292" x2="544" y2="308"/><line class="k-thin" x1="575" y1="292" x2="575" y2="308"/><line class="k-thin" x1="606" y1="292" x2="606" y2="308"/><line class="k-thin" x1="637" y1="292" x2="637" y2="308"/><line class="k-thin" x1="668" y1="292" x2="668" y2="308"/><line class="k-thin" x1="699" y1="292" x2="699" y2="308"/><line class="k-thin" x1="730" y1="292" x2="730" y2="308"/><line class="k-thin" x1="761" y1="292" x2="761" y2="308"/><line class="k-thin" x1="792" y1="292" x2="792" y2="308"/><line class="k-thin" x1="823" y1="292" x2="823" y2="308"/><line class="k-thin" x1="854" y1="292" x2="854" y2="308"/><line class="k-thin" x1="885" y1="292" x2="885" y2="308"/><line class="k-thin" x1="916" y1="292" x2="916" y2="308"/><circle class="k-bad" cx="172" cy="300" r="13" data-a="in 0.34 0.39; grow 0.34 0.42 .3"/><text class="k-big" x="172" y="384" text-anchor="middle" data-a="in 0.34 0.42" style="font-size:44px">0</text><circle class="k-ok" cx="203" cy="300" r="13" data-a="in 0.43 0.48; grow 0.43 0.51 .3"/><text class="k-big" x="203" y="428" text-anchor="middle" data-a="in 0.43 0.51" style="font-size:44px">1</text><circle class="k-ok" cx="792" cy="300" r="13" data-a="in 0.52 0.57; grow 0.52 0.60 .3"/><text class="k-big" x="792" y="384" text-anchor="middle" data-a="in 0.52 0.60" style="font-size:44px">20</text><circle class="k-bad" cx="823" cy="300" r="13" data-a="in 0.61 0.66; grow 0.61 0.69 .3" data-focus/><text class="k-big" x="823" y="428" text-anchor="middle" data-a="in 0.61 0.69" style="font-size:44px">21</text><text class="k-ti" x="497.5" y="506" text-anchor="middle" data-a="in .7 .8">төрт тест жеткілікті: 0, 1, 20, 21</text></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">QA және тестілеуді автоматтандыру академиясы</p><h2 class="h-m">Қате шекарада жасырынады</h2><p class="lead">Тауар саны 1-ден 20-ға дейін. Шекараның өзі және оның сыртындағы ең жақын мән: 0, 1, 20 және 21. Әзірлеуші ≥ орнына &gt; жазса, қате дәл осында ұсталады.</p></div>
+    </div>
+  </section>
+  <section class="sc lay-l" id="f1" data-title="Пирамида" data-src="Дерек: бір тесттің уақыты, академияның тест пирамидасы құралынан (5-сабақ)" data-cam="1 1.06 8 -8 4 -4" style="--bg1:#171515;--bg2:#080807">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><path class="k-box" d="M150 520 L850 520 L740 420 L260 420 Z" data-a="in 0.08 0.16; grow 0.08 0.20 .6; lit 0.18" style="transform-origin:50% 100%"/><text class="k-tb" x="500" y="470" text-anchor="middle" data-a="in 0.12 0.20">Unit</text><text class="k-ms" x="500" y="502" text-anchor="middle" data-a="in 0.14 0.22">бір тест ≈ 0,05 с</text><path class="k-box" d="M260 400 L740 400 L630 300 L370 300 Z" data-a="in 0.22 0.30; grow 0.22 0.34 .6; lit 0.32" style="transform-origin:50% 100%"/><text class="k-tb" x="500" y="350" text-anchor="middle" data-a="in 0.26 0.34">Интеграция</text><text class="k-ms" x="500" y="382" text-anchor="middle" data-a="in 0.28 0.36">бір тест ≈ 3 с</text><path class="k-box" d="M370 280 L630 280 L550 180 L450 180 Z" data-a="in 0.36 0.44; grow 0.36 0.48 .6; lit 0.46" style="transform-origin:50% 100%"/><text class="k-tb" x="500" y="230" text-anchor="middle" data-a="in 0.40 0.48" data-focus>E2E</text><text class="k-ms" x="500" y="262" text-anchor="middle" data-a="in 0.42 0.50">бір тест ≈ 25 с</text><path class="k-ln" d="M950 520L950 200M955.2 210.8L950 200L944.8 210.8" data-a="draw .5 .62"/><text class="k-ts" x="930" y="236" text-anchor="end" data-a="in .58 .68"><tspan x="930" dy="0">баяу,</tspan><tspan x="930" dy="26">әрі аз</tspan></text><text class="k-ts" x="930" y="470" text-anchor="end" data-a="in .54 .64"><tspan x="930" dy="0">жылдам,</tspan><tspan x="930" dy="26">әрі көп</tspan></text></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">Тест деңгейлері</p><h2 class="h-m">Тест пирамидасы</h2><p class="lead">Unit-тест жылдам әрі тұрақты, сондықтан көп. E2E-тест баяу әрі кейде себепсіз құлайды, сондықтан аз. Пирамида тестілеудің уақыты мен күшін бөледі.</p></div>
+    </div>
+  </section>
+  <section class="sc lay-r" id="f2" data-title="Мутанттар" data-src="Мысал: промокод валидаторының 8 мутанты (академияның 9-сабағы)" data-cam="1.02 1.06 -6 6 0 0" style="--bg1:#151313;--bg2:#080807">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><rect class="k-box" x="30" y="70" width="216" height="180" rx="14" data-a="in 0.04 0.10; move 0.04 0.14 0 30"/><text class="k-tb" x="50" y="118" data-a="in 0.04 0.12">M1</text><text class="k-ts" x="50" y="162" data-a="in 0.06 0.14"><tspan x="50" dy="0">12 таңба</tspan><tspan x="50" dy="27">өтпейді</tspan></text><g data-a="in 0.36 0.40; grow 0.36 0.42 1.6"><path class="k-badl" d="M180 96 l36 36 M216 96 l-36 36" style="stroke-width:5"/><text class="k-ts" x="226" y="232" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="270" y="70" width="216" height="180" rx="14" data-a="in 0.07 0.13; move 0.07 0.17 0 30"/><text class="k-tb" x="290" y="118" data-a="in 0.07 0.15">M2</text><text class="k-ts" x="290" y="162" data-a="in 0.09 0.17"><tspan x="290" dy="0">6 таңба</tspan><tspan x="290" dy="27">өтпейді</tspan></text><g data-a="in 0.41 0.45; grow 0.41 0.47 1.6"><path class="k-badl" d="M420 96 l36 36 M456 96 l-36 36" style="stroke-width:5"/><text class="k-ts" x="466" y="232" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="510" y="70" width="216" height="180" rx="14" data-a="in 0.10 0.16; move 0.10 0.20 0 30"/><text class="k-tb" x="530" y="118" data-a="in 0.10 0.18">M3</text><text class="k-ts" x="530" y="162" data-a="in 0.12 0.20"><tspan x="530" dy="0">кіші әріп</tspan><tspan x="530" dy="27">өтеді</tspan></text><g data-a="in 0.46 0.50; grow 0.46 0.52 1.6"><path class="k-badl" d="M660 96 l36 36 M696 96 l-36 36" style="stroke-width:5"/><text class="k-ts" x="706" y="232" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="750" y="70" width="216" height="180" rx="14" data-a="in 0.13 0.19; move 0.13 0.23 0 30"/><text class="k-tb" x="770" y="118" data-a="in 0.13 0.21">M4</text><text class="k-ts" x="770" y="162" data-a="in 0.15 0.23"><tspan x="770" dy="0">дәл 5 000 ₸</tspan><tspan x="770" dy="27">өтпейді</tspan></text><g data-a="in 0.51 0.55; grow 0.51 0.57 1.6"><path class="k-badl" d="M900 96 l36 36 M936 96 l-36 36" style="stroke-width:5"/><text class="k-ts" x="946" y="232" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="30" y="290" width="216" height="180" rx="14" data-a="in 0.16 0.22; move 0.16 0.26 0 30"/><text class="k-tb" x="50" y="338" data-a="in 0.16 0.24">M5</text><text class="k-ts" x="50" y="382" data-a="in 0.18 0.26"><tspan x="50" dy="0">шегі 500 ₸,</tspan><tspan x="50" dy="27">бір нөл жоқ</tspan></text><g data-a="in 0.56 0.60; grow 0.56 0.62 1.6"><path class="k-badl" d="M180 316 l36 36 M216 316 l-36 36" style="stroke-width:5"/><text class="k-ts" x="226" y="452" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="270" y="290" width="216" height="180" rx="14" data-a="in 0.19 0.25; move 0.19 0.29 0 30"/><text class="k-tb" x="290" y="338" data-a="in 0.19 0.27">M6</text><text class="k-ts" x="290" y="382" data-a="in 0.21 0.29"><tspan x="290" dy="0">соңғы күні</tspan><tspan x="290" dy="27">өтпейді</tspan></text><g data-a="in 0.61 0.65; grow 0.61 0.67 1.6"><path class="k-badl" d="M420 316 l36 36 M456 316 l-36 36" style="stroke-width:5"/><text class="k-ts" x="466" y="452" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="510" y="290" width="216" height="180" rx="14" data-a="in 0.22 0.28; move 0.22 0.32 0 30"/><text class="k-tb" x="530" y="338" data-a="in 0.22 0.30">M7</text><text class="k-ts" x="530" y="382" data-a="in 0.24 0.32"><tspan x="530" dy="0">мерзім</tspan><tspan x="530" dy="27">тексерілмейді</tspan></text><g data-a="in 0.66 0.70; grow 0.66 0.72 1.6"><path class="k-badl" d="M660 316 l36 36 M696 316 l-36 36" style="stroke-width:5"/><text class="k-ts" x="706" y="452" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g><rect class="k-box" x="750" y="290" width="216" height="180" rx="14" data-a="in 0.25 0.31; move 0.25 0.35 0 30"/><text class="k-tb" x="770" y="338" data-a="in 0.25 0.33">M8</text><text class="k-ts" x="770" y="382" data-a="in 0.27 0.35"><tspan x="770" dy="0">ЖӘНЕ орнына</tspan><tspan x="770" dy="27">НЕМЕСЕ</tspan></text><g data-a="in 0.71 0.75; grow 0.71 0.77 1.6" data-focus><path class="k-badl" d="M900 316 l36 36 M936 316 l-36 36" style="stroke-width:5"/><text class="k-ts" x="946" y="452" text-anchor="end" style="fill:#f08a7e">ұсталды</text></g></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">Дербес тапсырма</p><h2 class="h-m">Сегіз мутант</h2><p class="lead">Промокод валидаторының сегіз қате нұсқасы. Әрқайсысын ұстайтын тест жазасың: тест жинағының күші ұсталған мутанттың санымен өлшенеді.</p></div>
+    </div>
+  </section>
+  <section class="sc lay-c" id="f3" data-title="Маршрут" data-src="AO17 QA және тестілеуді автоматтандыру академиясы: 1-модульдің кезеңдері (академияның өз дерегі)" data-cam="1 1.05 0 0 6 -6" style="--bg1:#1a1718;--bg2:#080807">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><path class="k-thin" d="M30 490 C70 460 60 450 90 450 C213.0 450 240.3 406.667 363.333 406.667 C486.3 406.667 513.7 293.333 636.667 293.333 C759.7 293.333 787.0 230 910 230" style="stroke-width:26;stroke:rgb(232 220 194 / .06)"/><path class="k-dash" d="M30 490 C70 460 60 450 90 450 C213.0 450 240.3 406.667 363.333 406.667 C486.3 406.667 513.7 293.333 636.667 293.333 C759.7 293.333 787.0 230 910 230" data-a="draw .02 .7" id="k-road"/><circle class="k-halo" cx="90" cy="450" r="30" data-a="in 0.10 0.20"/><circle class="k-dot" cx="90" cy="450" r="11" data-a="lit 0.10"/><text class="k-tb" x="66" y="386" data-a="in 0.10 0.20"><tspan x="66" dy="0">Негізгі білім</tspan></text><text class="k-ts" x="66" y="414" data-a="in 0.14 0.24"><tspan x="66" dy="0">5 сабақ</tspan></text><circle class="k-halo" cx="363.333" cy="406.667" r="30" data-a="in 0.29 0.39"/><circle class="k-dot" cx="363.333" cy="406.667" r="11" data-a="lit 0.29"/><text class="k-tb" x="363.333" y="460.667" text-anchor="middle" data-a="in 0.29 0.39"><tspan x="363.333" dy="0">Терең</tspan><tspan x="363.333" dy="30">зертханалар</tspan></text><text class="k-ts" x="363.333" y="518.667" text-anchor="middle" data-a="in 0.33 0.43"><tspan x="363.333" dy="0">3 зертхана</tspan></text><circle class="k-halo" cx="636.667" cy="293.333" r="30" data-a="in 0.48 0.58"/><circle class="k-dot" cx="636.667" cy="293.333" r="11" data-a="lit 0.48"/><text class="k-tb" x="636.667" y="229.333" text-anchor="middle" data-a="in 0.48 0.58"><tspan x="636.667" dy="0">Дербес тапсырма</tspan></text><text class="k-ts" x="636.667" y="257.333" text-anchor="middle" data-a="in 0.52 0.62"><tspan x="636.667" dy="0">промокодтың 8 мутанты</tspan></text><path class="k-ln" d="M910 230V138" data-a="draw 0.67 0.75"/><path class="k-gbox" d="M910 138h58l-14 18l14 18h-58z" data-a="in 0.73 0.81; grow 0.73 0.83 .2" style="transform-origin:0 50%"/><circle class="k-halo" cx="910" cy="230" r="30" data-a="in 0.67 0.77"/><circle class="k-dot" cx="910" cy="230" r="11" data-a="lit 0.67" data-focus/><text class="k-ta" x="968" y="48" text-anchor="end" data-a="in 0.67 0.77"><tspan x="968" dy="0">Тест</tspan><tspan x="968" dy="30">стратегиясы</tspan></text><text class="k-ts" x="968" y="106" text-anchor="end" data-a="in 0.71 0.81"><tspan x="968" dy="0">8 тармақ</tspan></text><circle class="k-gold" cx="0" cy="0" r="9" data-a="along .02 .78 k-road" style="filter:drop-shadow(0 0 8px #f6e2b0)"/></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">1-модуль</p><h2 class="h-m">Сападан стратегияға</h2><p class="lead">10 сабақ, шамамен 30 сағат, 10 құрал, 40 тест сұрағы. Қазір 1-модуль ашық; 2-8 модульдер жоспарда: Python, API тестілеу, Playwright және CI/CD.</p></div>
+    </div>
+  </section>
+  <section class="sc fin" id="f4" data-title="QA және тестілеуді автоматтандыру академиясы" data-src="AO17 академиясы · QA &amp; Test Automation Academy" data-cam="1.05 1 0 0 0 0" style="--fin-bg:#1e1c1d">
+    <div class="cam">
+      <div class="lyr emb" data-depth="0.2" aria-hidden="true"><svg viewBox="0 0 600 600"><path d="M60 540 L360 540 L335.5 470 L84.5 470 Z" fill="#0b0806" stroke="#e6c47c" stroke-width="3.5"/><text x="210.0" y="513.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="22" font-weight="400" fill="#f6e2b0">unit</text><path d="M110 465 L360 465 L335.5 395 L134.5 395 Z" fill="#0b0806" stroke="#e6c47c" stroke-width="3.5"/><text x="235.0" y="438.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="22" font-weight="400" fill="#e6c47c">API</text><path d="M160 390 L360 390 L335.5 320 L184.5 320 Z" fill="#0b0806" stroke="#e6c47c" stroke-width="3.5"/><text x="260.0" y="363.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="22" font-weight="400" fill="#e6c47c">E2E</text><circle cx="420" cy="230" r="120" fill="#0b0806" stroke="#e6c47c" stroke-width="6"/><circle cx="420" cy="230" r="106" fill="none" stroke="#8a6634" stroke-width="1.6"/><g fill="none" stroke="#e6c47c" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"><path d="M505 315L575 385"/></g><g fill="none" stroke="#0b0806" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M505 315L575 385"/></g><ellipse cx="420" cy="245" rx="34" ry="46" fill="#2a2012" stroke="#f6e2b0" stroke-width="4"/><circle cx="420" cy="188" r="18" fill="#2a2012" stroke="#f6e2b0" stroke-width="4"/><g fill="none" stroke="#f6e2b0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M388 220 L358 206"/><path d="M388 246 L358 236"/><path d="M388 272 L358 266"/><path d="M452 220 L482 206"/><path d="M452 246 L482 236"/><path d="M452 272 L482 266"/><path d="M410 172 L396 146 M430 172 L444 146 M420 205 V290"/></g><text x="386" y="440" text-anchor="start" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="24" font-weight="400" fill="#e6c47c">шекара: 17 | 18</text><text x="180" y="300" text-anchor="middle" font-family="PT Serif, serif" font-size="22" font-weight="400" fill="#e6c47c" font-style="italic">мутант ұсталды</text></svg></div>
+      <div class="lyr hd" data-depth="0.8">
+        <p class="kicker">AO17 · Шекарадан ізде</p>
+        <h1 class="h-l lg">QA және тестілеуді автоматтандыру академиясы</h1>
+        <p class="lead">Өнімнің сапасына жауап беретін, тестті жобалайтын және кейін бағдарламалайтын инженерге апаратын жол. Автотесттен бұрын - аз тестпен көп ақау ұстау.</p>
+        <nav class="cta" aria-label="Әрі қарай"><a class="go" href="../../academy/qa/index.html">Академияға кіру</a><a href="../../academy/qa/q01.html">Бірінші сабақ</a></nav>
+        <p class="more">Басқа фильмдер: <a href="../automation/">AI және автоматтандыру</a><a href="../mobile/">Мобильді қосымша</a><a href="../ai/">Жасанды интеллект</a><a href="../">«Шақыру»</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<canvas id="dust" aria-hidden="true"></canvas>
+<canvas id="grain" width="160" height="160" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<div class="letterbox" id="lbT" aria-hidden="true"></div><div class="letterbox" id="lbB" aria-hidden="true"></div>
+<p class="hint" id="hint">Фильм өзі жүреді · скролл не сырғыту камераны алға-артқа жүргізеді</p>
+<div id="ui">
+  <div class="cap" aria-live="polite"><span class="ch" id="capCh"></span><span class="src" id="capSrc"></span></div>
+  <div class="bar">
+    <button class="btn" id="play" type="button" aria-label="Тоқтату"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIco" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button class="btn" id="snd" type="button" aria-pressed="false" aria-label="Дыбыс: өшірулі"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button>
+    <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Фильмнің уақыты" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="fill"></div></div>
+  </div>
+</div>
+<script type="application/json" id="film-cfg">{"lang": "kk", "dur": [7.5, 8, 8.5, 8.5, 9], "drone": [58.3, 87.3, 116.5]}</script>
+<script>
+/* © 2026 AO17 командасы. AO17 фильмдерінің ортақ қозғалтқышы (академия фильмдері осыны қолданады).
+   «Шақыру» фильмінің (film/src/film.html) архитектурасы, деректермен басқарылатын түрде:
+   - Бір уақыт ойнатқышы: бүкіл кадр render(t), t секундпен. Autoplay, скролл/тач/перне және шкала бір t-ны басқарады;
+     әрекет біткен соң 0.9 с кейін фильм сол жерден жалғасады.
+   - Сахна = {a, b}. Көршілер T секунд қабаттасады: шығатын камера өз [data-focus] элементіне кіреді, келесі сахна
+     сол нүктеден дөңгелек терезе болып ашылады.
+   - Әр фильм өзі береді: DUR (сахна ұзақтығы), inner[i](p, s) (сахна ішіндегі қозғалыс, камераны қайтарады),
+     setup() (бір реттік дайындық), beat(ch) (тарау басындағы ұрма), drone (дыбыс жиіліктері), ambient (шаң түсі). */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const io = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const eo = (k) => 1 - Math.pow(1 - k, 3);
+  const ei = (k) => k * k * k;
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  window.AO17Kit = { $, $$, clamp, lerp, io, eo, ei, seg };
+
+  window.AO17Engine = function (cfg) {
+    const root = document.documentElement;
+    // Интерфейс мәтіні: әдепкіде қазақша, ағылшынша фильм (film/codeexam/) өзінікін береді
+    const L = Object.assign({ play: "Ойнату", pause: "Тоқтату", sndOn: "Дыбыс: қосулы", sndOff: "Дыбыс: өшірулі", stillHint: "Тарауларды шкаладан не ← → пернелерімен ауыстырыңыз" }, cfg.i18n || {});
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) root.classList.add("still");
+    const BEAT = 60 / (cfg.bpm || 72), BAR = BEAT * 4, T = 1.6;
+    const scenes = $$(".sc").map((el, i) => ({ el, i, cam: $(".cam", el), lyrs: $$(".lyr", el), focus: $("[data-focus]", el) }));
+    let acc = 0;
+    scenes.forEach((s, i) => { s.a = acc; s.b = acc + cfg.dur[i]; acc = s.b - (i < scenes.length - 1 ? T : 0); });
+    const LAST = scenes.length - 1, END = scenes[LAST].b;
+    const CH = scenes.map((s) => s.a + (s.i ? T * .5 : 0));
+    const ctx = { BEAT, T, still, get portrait() { return portrait; }, get W() { return W; }, get H() { return H; }, flash };
+
+    // ---------- Ойнатқыш ----------
+    let t = 0, target = 0, playing = !still, lastInput = -1e9, interacting = false, wasPlaying = false;
+    const now = () => performance.now() / 1000;
+    function seek(v, smooth = true) { target = clamp(v, 0, END); if (!smooth) t = target; lastInput = now(); interacting = true; }
+    function setPlaying(v) {
+      playing = v;
+      $("#play").setAttribute("aria-label", v ? L.pause : L.play);
+      $("#playIco").setAttribute("d", v ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z");
+    }
+    const chapterAt = (x) => { let c = 0; CH.forEach((v, i) => { if (x >= v - .01) c = i; }); return c; };
+
+    // ---------- Енгізу ----------
+    const K_WHEEL = 0.0065, K_TOUCH = 0.022, SAFE = "#ui, .top, .cta";
+    addEventListener("wheel", (e) => { if (e.target.closest && e.target.closest(".cta")) return; e.preventDefault(); seek(target + e.deltaY * K_WHEEL * (e.deltaMode === 1 ? 30 : 1)); hideHint(); }, { passive: false });
+    let ty = null, tvel = 0, tlast = 0;
+    addEventListener("touchstart", (e) => { if (e.target.closest(SAFE)) return; ty = e.touches[0].clientY; tvel = 0; tlast = now(); seek(t); }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (ty == null) return;
+      const y = e.touches[0].clientY, dy = ty - y, n = now();
+      tvel = dy / Math.max(.008, n - tlast); tlast = n; ty = y;
+      seek(target + dy * K_TOUCH); hideHint();
+    }, { passive: true });
+    addEventListener("touchend", () => { if (ty == null) return; ty = null; seek(target + clamp(tvel * K_TOUCH * .12, -3, 3)); });
+    addEventListener("keydown", (e) => {
+      if (e.target.closest && e.target.closest("a, input")) return;
+      const cur = chapterAt(t);
+      if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); setPlaying(!playing); }
+      else if (["ArrowDown", "ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); seek(CH[Math.min(LAST, cur + 1)]); }
+      else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); seek(t - CH[cur] > 1.2 ? CH[cur] : CH[Math.max(0, cur - 1)]); }
+      else if (e.key === "End") seek(END - .01);
+      else if (e.key === "Home") seek(0);
+    });
+    const tl = $("#tl");
+    const tlSeek = (x) => { const r = tl.getBoundingClientRect(); seek(clamp((x - r.left) / r.width) * END, false); };
+    tl.addEventListener("pointerdown", (e) => { tl.setPointerCapture(e.pointerId); tlSeek(e.clientX); });
+    tl.addEventListener("pointermove", (e) => { if (tl.hasPointerCapture(e.pointerId)) tlSeek(e.clientX); });
+    CH.forEach((c) => { const d = document.createElement("i"); d.className = "tick"; d.style.left = (c / END * 100) + "%"; tl.appendChild(d); });
+    const ticks = $$(".tick", tl);
+    $("#play").addEventListener("click", () => setPlaying(!playing));
+    // Академияға кірер алдындағы пролог (?intro=1): «Өткізу» бірден академияға апарады,
+    // фильм біткен соң академия 4 с кейін өзі ашылады (кез келген әрекет мұны тоқтатады - таңдау адамда қалады).
+    const intro = /[?&]intro=1/.test(location.search), home = $(".cta a.go") && $(".cta a.go").href;
+    $("#skip").addEventListener("click", () => { if (intro && home) location.href = home; else seek(CH[LAST]); });
+    let autoGo = 0, autoOff = false;
+    function armAuto() {
+      if (!intro || !home || autoOff || autoGo) return;
+      root.classList.add("auto");
+      autoGo = setTimeout(() => { location.href = home; }, 4000);
+    }
+    function cancelAuto() { clearTimeout(autoGo); autoGo = 0; root.classList.remove("auto"); }
+    // Басқару фильм жүріп тұрғанда жасырылады; тышқан, тач не перне қайта көрсетеді. Шетте тек «Өткізу» қалады.
+    let idleT = 0;
+    function wake(e) {
+      root.classList.remove("idle"); clearTimeout(idleT);
+      if (e && e.type !== "focusin" && t > END - .3) { autoOff = true; cancelAuto(); }
+      idleT = setTimeout(() => { if (playing && chapterAt(t) < LAST && !$("#ui").contains(document.activeElement)) root.classList.add("idle"); else wake(); }, 2600);
+    }
+    ["pointerdown", "keydown", "touchstart", "wheel", "focusin"].forEach((ev) => addEventListener(ev, wake, { passive: true }));
+    addEventListener("pointermove", () => { root.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => wake(), 0); }, { passive: true });
+    $("#skipLink").addEventListener("click", (e) => { e.preventDefault(); seek(END - .01, false); setTimeout(() => $(".cta a").focus(), 50); });
+    let hinted = false;
+    function hideHint() { if (!hinted) { hinted = true; $("#hint").classList.add("off"); } }
+    setTimeout(hideHint, 7000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { wasPlaying = playing; setPlaying(false); } else if (wasPlaying) setPlaying(true); });
+
+    // ---------- Композиция ----------
+    let W = innerWidth, H = innerHeight, portrait = H > W * 1.05;
+    function resize() { W = innerWidth; H = innerHeight; portrait = H > W * 1.05; root.classList.toggle("portrait", portrait); sizeCanvas(); scenes.forEach((s) => s.fRect = null); }
+    addEventListener("resize", resize);
+
+    // ---------- Рендер ----------
+    let px = 0, py = 0, lastCh = -1, irisX = 50, irisY = 50;
+    if (matchMedia("(pointer: fine)").matches && !still) addEventListener("pointermove", (e) => { px = e.clientX / W - .5; py = e.clientY / H - .5; });
+    const stage = $("#stage");
+    function render(tt, rt) {
+      if (!still) { stage.style.setProperty("--ppx", (px * -26).toFixed(2) + "px"); stage.style.setProperty("--ppy", (py * -18).toFixed(2) + "px"); }
+      scenes.forEach((s, i) => {
+        const vis = tt >= s.a - .001 && tt <= s.b + .001;
+        s.el.classList.toggle("on", vis);
+        if (!vis) return;
+        const p = clamp((tt - s.a) / (s.b - s.a));
+        const c = (cfg.inner[i] && cfg.inner[i](p, s, ctx, rt)) || { z: 1, x: 0, y: 0 };
+        let z = c.z, x = c.x, y = c.y, op = 1, clip = "none", origin = "50% 50%";
+        if (i > 0 && tt < s.a + T) {
+          const q = (tt - s.a) / T;
+          clip = still ? "none" : `circle(${io(seg(q, .42, 1)) * 150}% at ${irisX.toFixed(1)}% ${irisY.toFixed(1)}%)`;
+          op = still ? seg(q, .45, .55) : 1;
+          z *= still ? 1 : lerp(1.35, 1, eo(q));
+        }
+        if (i < LAST && tt > s.b - T && s.focus && !still) {
+          const q = (tt - (s.b - T)) / T;
+          const f = s.fRect || (s.fRect = s.focus.getBoundingClientRect());
+          const fx = f.left + f.width / 2, fy = f.top + f.height / 2;
+          origin = `${fx}px ${fy}px`;
+          const fill = clamp(Math.max(W / Math.max(8, f.width), H / Math.max(8, f.height)) * 1.4, 2, 16);
+          const e = ei(q);
+          z *= lerp(1, fill, e);
+          x += (W / 2 - fx) * e; y += (H / 2 - fy) * e;
+          irisX = (fx + (W / 2 - fx) * e) / W * 100; irisY = (fy + (H / 2 - fy) * e) / H * 100;
+        } else s.fRect = null;
+        s.cam.style.transformOrigin = origin;
+        s.cam.style.transform = still ? "none" : `translate3d(${x + px * -14}px, ${y + py * -10}px, 0) scale(${z})`;
+        s.el.style.clipPath = clip;
+        s.el.style.opacity = op;
+        s.el.style.zIndex = i;
+      });
+      const lb = (1 - seg(tt, scenes[LAST].a, scenes[LAST].a + T)) * seg(tt, 1, 4) * (portrait ? 0 : 1);
+      $("#lbT").style.height = $("#lbB").style.height = (lb * 5.2) + "vh";
+      $("#fill").style.width = (tt / END * 100) + "%";
+      const ch = chapterAt(tt);
+      tl.setAttribute("aria-valuenow", Math.round(tt / END * 100));
+      tl.setAttribute("aria-valuetext", scenes[ch].el.dataset.title);
+      ticks.forEach((k, i) => k.classList.toggle("done", i <= ch));
+      if (ch !== lastCh) { if (ch > 0) hideHint(); lastCh = ch; $("#skip").hidden = ch === LAST; $("#capCh").textContent = scenes[ch].el.dataset.title; $("#capSrc").textContent = scenes[ch].el.dataset.src; if (cfg.beat) cfg.beat(ch, thump); }
+    }
+
+    // ---------- Монтаж жарқылы ----------
+    function flash() { if (still) return; $("#flash").animate([{ opacity: .55 }, { opacity: 0 }], { duration: 260, easing: "ease-out" }); thump(640, .25, .08); }
+
+    // ---------- Шаң мен түйіршік ----------
+    const dc = $("#dust"), dx = dc.getContext("2d"), gc = $("#grain"), gx = gc.getContext("2d");
+    const mote = cfg.ambient || "246,226,176";
+    let motes = [];
+    function sizeCanvas() {
+      const r = Math.min(devicePixelRatio || 1, 1.5);
+      dc.width = W * r; dc.height = H * r; dx.setTransform(r, 0, 0, r, 0, 0);
+      motes = Array.from({ length: still ? 0 : Math.round(Math.min(60, W * H / 24000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .4 + Math.random() * 1.5, v: .05 + Math.random() * .22, ph: Math.random() * 6.28 }));
+    }
+    const grainImg = gx.createImageData(160, 160);
+    function drawAmbient(rt, tt) {
+      dx.clearRect(0, 0, W, H);
+      if (tt < scenes[LAST].a + T * .5) motes.forEach((m) => {
+        m.y -= m.v; m.x += Math.sin(rt * .4 + m.ph) * .15;
+        if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+        const a = (.1 + .5 * Math.max(0, 1 - Math.abs(m.x - W * .55) / (W * .4))) * (.6 + .4 * Math.sin(rt * 1.3 + m.ph));
+        dx.fillStyle = `rgba(${mote},${a.toFixed(3)})`; dx.beginPath(); dx.arc(m.x, m.y, m.r, 0, 6.283); dx.fill();
+      });
+      if ((rt * 24 | 0) % 2 === 0) {
+        const d = grainImg.data;
+        for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+        gx.putImageData(grainImg, 0, 0);
+      }
+    }
+
+    // ---------- Дыбыс (WebAudio, әдепкіде өшірулі) ----------
+    let ac = null, master = null;
+    function audioOn() {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+      master.gain.linearRampToValueAtTime(.5, ac.currentTime + 2);
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.connect(master);
+      (cfg.drone || [55, 82.4, 110.2]).forEach((f, i) => { const o = ac.createOscillator(); o.type = i ? "triangle" : "sine"; o.frequency.value = f; o.detune.value = (i - 1) * 6; const g = ac.createGain(); g.gain.value = i ? .05 : .09; o.connect(g); g.connect(lp); o.start(); });
+    }
+    function audioOff() { if (master) { master.gain.linearRampToValueAtTime(0, ac.currentTime + .6); const m = master; setTimeout(() => m.disconnect(), 700); master = null; } }
+    function thump(freq = 52, dur = 1.1, vol = .5) {
+      if (!master) return;
+      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(freq * 2, ac.currentTime); o.frequency.exponentialRampToValueAtTime(freq, ac.currentTime + .12);
+      g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + dur);
+    }
+    $("#snd").addEventListener("click", (e) => {
+      const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+      e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.setAttribute("aria-label", on ? L.sndOn : L.sndOff);
+      on ? audioOn() : audioOff();
+    });
+
+    // ---------- Цикл ----------
+    let prev = now(), lastBar = -1;
+    function frame() {
+      const n = now(), dt = Math.min(.05, n - prev); prev = n;
+      if (interacting) {
+        t += (target - t) * (1 - Math.pow(.0009, dt));
+        if (n - lastInput > .9 && Math.abs(target - t) < .01) interacting = false;
+      } else if (playing) { t = Math.min(END, t + dt); target = t; if (t >= END) { setPlaying(false); armAuto(); } }
+      const bar = Math.floor(t / BAR);
+      if (bar !== lastBar) { if (playing && !interacting && master && bar > lastBar) thump(49, .9, .16); lastBar = bar; }
+      render(t, n);
+      drawAmbient(n, t);
+      requestAnimationFrame(frame);
+    }
+
+    $$(".lyr").forEach((l) => { if (l.dataset.depth) l.style.setProperty("--d", l.dataset.depth); });
+    $$("[data-draw]").forEach((p) => { p.setAttribute("pathLength", 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; });
+    resize();
+    if (cfg.setup) cfg.setup(ctx);
+    setPlaying(playing);
+    wake();
+    if (still) $("#hint").textContent = L.stillHint;
+    Promise.all([document.fonts ? document.fonts.ready : 0, ...$$("img").map((i) => i.decode ? i.decode().catch(() => 0) : 0)]).then(() => { prev = now(); requestAnimationFrame(frame); });
+    window.AO17Film = { seek: (v) => seek(v, false), get t() { return t; }, END, CH, scenes };
+  };
+})();
+
+/* © 2026 AO17 командасы. Академия фильмдерінің деректі сахна жинағы (kit): film/src/academy-kit.html осыны қолданады.
+   Сахна мен сызба Python-да жиналады (tools/film_kit.py, tools/film_*.py), бұл файл тек оларды жүргізеді.
+   Әр элемент өз қозғалысын data-a атрибутында жазады; p - сахнаның прогресі, 0-ден 1-ге дейін:
+     in a b               пайда болады (мөлдірлік 0 -> 1, p ∈ [a, b])
+     out a b              жоғалады (1 -> 0)
+     draw a b             сызық сызылады (pathLength = 1)
+     lit a                p ≥ a болса .lit класы қосылады
+     count a b x y [d]    мәтіндегі сан x-тен y-ке жетеді (d - үтірден кейінгі таңба саны)
+     move a b dx dy       (dx, dy) ығысудан өз орнына келеді
+     grow a b [s0]        s0 (әдепкі 0) масштабтан 1-ге өседі; бастау нүктесі CSS-те (transform-origin)
+     rot a b d0 d1        d0°-тан d1°-қа бұрылады
+     along a b id         id жолымен жүреді (элемент 0,0 нүктесінде салынады)
+     type a b             мәтін әріптеп жазылады
+   Бір элементте бірнеше әрекет болуы мүмкін: data-a="in .1 .2; move .1 .3 0 40".
+   Камера: сахнаның data-cam="z0 z1 x0 x1 y0 y1". Қозғалыс азайтылса, әр сахна бірден толық күйінде көрінеді (p = 1). */
+(() => {
+  "use strict";
+  const { $, $$, seg, lerp, io, eo } = window.AO17Kit;
+  const cfg = JSON.parse($("#film-cfg").textContent);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sep = cfg.lang === "en" ? [",", "."] : [" ", ","];
+  const nf = (v, d) => {
+    const s = Math.abs(v).toFixed(d), [i, f] = s.split(".");
+    return (v < 0 ? "−" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, sep[0]) + (f ? sep[1] + f : "");
+  };
+
+  function parse(el) {
+    const ops = el.dataset.a.split(";").map((s) => s.trim().split(/\s+/)).filter((x) => x[0]).map(([k, ...a]) => ({ k, a: a.map((v) => (isNaN(+v) ? v : +v)) }));
+    const it = { el, ops, last: {}, fade: ops.some((o) => o.k === "in" || o.k === "out"), tf: ops.some((o) => ["move", "grow", "rot", "along"].includes(o.k)) };
+    for (const o of ops) {
+      if (o.k === "draw") { el.setAttribute("pathLength", 1); el.style.strokeDasharray = 1; el.style.strokeDashoffset = 1; }
+      if (o.k === "type") it.full = el.textContent;
+      if (o.k === "along") { o.path = document.getElementById(o.a[2]); o.len = o.path.getTotalLength(); }
+    }
+    return it;
+  }
+  function set(it, key, v, fn) { if (it.last[key] !== v) { it.last[key] = v; fn(v); } }
+  function apply(it, p) {
+    let op = 1, tx = 0, ty = 0, sc = 1, rot = 0;
+    for (const o of it.ops) {
+      const k = seg(p, o.a[0], o.a[1]);
+      switch (o.k) {
+        case "in": op *= eo(k); break;
+        case "out": op *= 1 - k; break;
+        case "draw": set(it, "d", (1 - eo(k)).toFixed(4), (v) => { it.el.style.strokeDashoffset = v; }); break;
+        case "lit": set(it, "l", p >= o.a[0], (v) => it.el.classList.toggle("lit", v)); break;
+        case "count": set(it, "t", nf(lerp(o.a[2], o.a[3], eo(k)), o.a[4] || 0), (v) => { it.el.textContent = v; }); break;
+        case "move": { const e = 1 - eo(k); tx += o.a[2] * e; ty += o.a[3] * e; break; }
+        case "grow": sc *= lerp(o.a.length > 2 ? o.a[2] : 0, 1, eo(k)); break;
+        case "rot": rot += lerp(o.a[2], o.a[3], io(k)); break;
+        case "along": { const pt = o.path.getPointAtLength(o.len * io(k)); tx += pt.x; ty += pt.y; break; }
+        case "type": set(it, "t", it.full.slice(0, Math.round(it.full.length * k)), (v) => { it.el.textContent = v; }); break;
+      }
+    }
+    if (it.fade) set(it, "o", op.toFixed(3), (v) => { it.el.style.opacity = v; });
+    if (it.tf) set(it, "f", `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`, (v) => { it.el.style.transform = v; });
+  }
+
+  const inner = $$("#stage .sc").map((sc) => {
+    const items = $$("[data-a]", sc).map(parse);
+    const c = (sc.dataset.cam || "1 1.06 0 0 0 0").split(/\s+/).map(Number);
+    return (p, s, ctx) => {
+      const q = still ? 1 : p;
+      for (const it of items) apply(it, q);
+      return { z: lerp(c[0], c[1], io(p)), x: lerp(c[2], c[3], p) * (ctx.portrait ? .3 : 1), y: lerp(c[4], c[5], p) };
+    };
+  });
+  window.AO17Engine({
+    dur: cfg.dur, drone: cfg.drone, ambient: cfg.ambient, i18n: cfg.i18n, inner,
+    beat: (ch, thump) => thump(ch === inner.length - 1 ? 41 : 52, ch === inner.length - 1 ? 2.2 : 1.1, ch === inner.length - 1 ? .7 : .4),
+  });
+})();
+
+</script>
+</body>
+</html>
