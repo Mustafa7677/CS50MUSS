@@ -413,9 +413,10 @@ def skill_academies():
     import business
     import career
     import design
+    import finance
     import global_
     import research
-    return [career, business, global_, design, research]
+    return [career, business, global_, design, research, finance]
 
 
 def pro_academies():

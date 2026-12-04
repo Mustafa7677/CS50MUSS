@@ -1,6 +1,6 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
 // Дағды академияларының кино-скролы «Академия бес тарауда» (tools/academy/reels.py, assets/js/reel.js, assets/css/reel.css).
-// Тексереміз: бес академияда бір бөлім, бес тарау, сілтемелер бар; кәсіби академияларда жоқ; жылжытқанда сахна тарауға ауысады
+// Тексереміз: алты дағды академиясында бір бөлім, бес тарау, сілтемелер бар; кәсіби академияларда жоқ; жылжытқанда сахна тарауға ауысады
 // (сахнадағы бөлшек, нөмір, атау); глобус пен 24 нүкте қозғалады; Tab-пен фокус тарауды ауыстырады; қозғалыс азайтылса да жұмыс істейді;
 // JS жоқ болса тараулар қатар тұрады; телефонда сахна жабысады, ағымдағы тарау сахнаның астында көрінеді; axe таза.
 const { test, expect } = require("@playwright/test");
@@ -10,7 +10,7 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 
 const ROOT = path.resolve(__dirname, "../..");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const IDS = ["career", "business", "global", "design", "research"];
+const IDS = ["career", "business", "global", "design", "research", "finance"];
 
 // k-тараудың ортасын тарау ауысатын сызыққа әкеледі (reel.js: компьютерде 50%, телефонда 64%)
 const toStep = (page, k) => page.evaluate((k) => {
@@ -28,7 +28,7 @@ const state = (page) => page.evaluate(() => {
 
 test.beforeEach(async ({ context }) => { await blockFonts(context); });
 
-test("бес дағды академиясында бір кино-скрол: бес тарау, сілтемелер бар; кәсіби академияларда жоқ", () => {
+test("алты дағды академиясында бір кино-скрол: бес тарау, сілтемелер бар; кәсіби академияларда жоқ", () => {
   for (const id of IDS) {
     const f = `academy/${id}/index.html`, html = fs.readFileSync(path.join(ROOT, f), "utf8");
     const secs = html.match(/<section class="reel" id="reel"[\s\S]*?<\/section>/g) || [];

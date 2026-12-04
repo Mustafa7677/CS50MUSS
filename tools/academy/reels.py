@@ -201,7 +201,60 @@ def scene_research():
     return s
 
 
-SCENES = {"career": scene_career, "business": scene_business, "global": scene_global, "design": scene_design, "research": scene_research}
+# ---------------------------------------------------------------- Қаржылық сауаттылық: тиын бағаналары тарау сайын өседі
+def _arc(cx, cy, r, a0, a1):
+    """Шеңбердің доғасы: a0-ден a1-ге дейін (градус, 0 - жоғары, сағат тілімен)."""
+    p0 = (cx + r * math.sin(math.radians(a0)), cy - r * math.cos(math.radians(a0)))
+    p1 = (cx + r * math.sin(math.radians(a1)), cy - r * math.cos(math.radians(a1)))
+    return f"M{p0[0]:.1f} {p0[1]:.1f}A{r} {r} 0 {1 if a1 - a0 > 180 else 0} 1 {p1[0]:.1f} {p1[1]:.1f}"
+
+
+def scene_finance():
+    xs, coins, base = (80, 140, 200, 260, 320), (1, 2, 3, 5, 8), 372
+    s = f'<path class="r-ln r-faint" d="M40 {base + 8}H360"/>'
+    tops = []
+    for k, (x, n) in enumerate(zip(xs, coins), 1):
+        st = "".join(f'<ellipse class="{"r-card r-hl" if j == n - 1 else "r-card"}" cx="{x}" cy="{base - j * 11}" rx="20" ry="6"/>' for j in range(n))
+        s += _g(st, on=k) + _t(x, base + 26, k, 11, "r-tx r-dim")
+        tops.append((x, base - (n - 1) * 11 - 18))
+    d = f"M50 {base - 8} " + " ".join(f"L{x} {y}" for x, y in tops) + f" L352 {tops[-1][1] - 26}"
+    s += f'<path class="r-ln r-faint r-dash" d="{d}"/><path class="r-ac r-draw" d="{d}" pathLength="1"/>'
+    # 1 бюджет: 50/30/20 сақинасы
+    b = (f'<path class="r-ac" d="{_arc(200, 140, 70, 2, 178)}" stroke-width="22"/>'
+         f'<path class="r-ln" d="{_arc(200, 140, 70, 182, 286)}" stroke-width="22"/>'
+         f'<path class="r-ln r-faint" d="{_arc(200, 140, 70, 290, 358)}" stroke-width="22" stroke-opacity=".9"/>'
+         + _t(200, 136, "100%", 18) + _t(200, 156, "кіріс", 11, "r-tx r-dim")
+         + _t(300, 132, "50", 14) + _t(108, 214, "30", 14) + _t(118, 72, "20", 14))
+    s += _g(b, inn=1, cls="r-rv")
+    # 2 жинақ: күрделі пайыз, екі есе
+    j = ('<path class="r-card" d="M146 70H254V86Q270 96 270 120V206Q270 222 254 222H146Q130 222 130 206V120Q130 96 146 86Z"/>'
+         '<path class="r-fillk" d="M132 150H268V206Q268 220 254 220H146Q132 220 132 206Z"/>'
+         '<path class="r-ln" d="M146 70H254"/>'
+         + "".join(f'<ellipse class="r-card r-hl" cx="{x}" cy="{y}" rx="16" ry="5"/>' for x, y in ((170, 206), (200, 206), (230, 206), (185, 195), (215, 195), (200, 184)))
+         + _t(200, 128, "72 / r", 18, "r-tx r-serif") + '<path class="r-ac" d="M300 190V96M288 108L300 96L312 108"/>' + _t(300, 214, "×2", 14))
+    s += _g(j, inn=2, cls="r-rv")
+    # 3 несие және қауіпсіздік: қалқан мен төлем кестесі
+    c = ('<path class="r-card r-hl" d="M126 70L176 86V128Q176 170 126 194Q76 170 76 128V86Z"/><path class="r-ink" d="M106 132L122 148L148 116"/>'
+         + "".join(f'<rect class="{"r-af" if i == 0 else "r-lf"}" x="{206 + i * 22}" y="{210 - h}" width="14" height="{h}" rx="2"/>'
+                   for i, h in enumerate((112, 104, 96, 88, 80, 72, 64)))
+         + '<path class="r-ln" d="M198 212H366"/>' + _t(282, 232, "төлем азаяды", 11, "r-tx r-dim"))
+    s += _g(c, inn=3, cls="r-rv")
+    # 4 болашақ: тәуекелдің желпуіші
+    f = ('<path class="r-ln" d="M84 214H330M84 214V62"/>'
+         '<path class="r-fillk" d="M86 190L320 80L320 176Z"/><path class="r-ln r-faint r-dash" d="M86 190L320 80M86 190L320 176"/>'
+         '<path class="r-ac" d="M86 190Q200 156 320 122"/><circle class="r-af" cx="320" cy="122" r="6"/>'
+         + _t(338, 84, "90%", 11, "r-tx r-dim", "start") + _t(338, 126, "50%", 11, "r-tx", "start") + _t(338, 180, "10%", 11, "r-tx r-dim", "start"))
+    s += _g(f, inn=4, cls="r-rv")
+    # 5 жоспар: бір беттік құжат
+    q = ('<rect class="r-card r-hl" x="128" y="56" width="144" height="176" rx="8"/><path class="r-ln" d="M146 84H220"/>'
+         + "".join(f'<circle class="r-af" cx="154" cy="{118 + i * 34}" r="9"/><path class="r-ink" d="M149 {118 + i * 34}L153 {122 + i * 34}L160 {113 + i * 34}" stroke-width="3"/>'
+                   f'<path class="r-ln" d="M172 {118 + i * 34}H{252 - i * 12}"/>' for i in range(3)))
+    s += _g(q, inn=5, cls="r-rv")
+    return s
+
+
+SCENES = {"career": scene_career, "business": scene_business, "global": scene_global, "design": scene_design, "research": scene_research,
+          "finance": scene_finance}
 SVG_ATTRS = {"global": f' data-ends="{";".join(f"{x},{y}" for x, y in ENDS)}"'}
 
 

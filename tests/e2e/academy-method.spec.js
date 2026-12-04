@@ -1,7 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
-// 19 академияның бірыңғай постері және «Әдіс пен техника» бөлімі (tools/academy/acadmethod.py, tools/make_academy_posters.py, assets/css/amt.css).
+// 20 академияның бірыңғай постері және «Әдіс пен техника» бөлімі (tools/academy/acadmethod.py, tools/make_academy_posters.py, assets/css/amt.css).
 // Тексереміз: әр академияның басты бетінде бір #method бөлімі, әдістің қадамдары, 4 техника және олардың сілтемелері (файл мен якорь бар);
-// постер, кішірейтілген нұсқа және OG баннер бар, бөлісу суреті - академияның өз баннері; posters.html#academies галереясында 19 постер;
+// постер, кішірейтілген нұсқа және OG баннер бар, бөлісу суреті - академияның өз баннері; posters.html#academies галереясында 20 постер;
 // бетте постер жүктеледі; 360px-те көлденең жылжымайды; axe таза (жарық және қараңғы тақырып).
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
@@ -17,8 +17,8 @@ const SAMPLE = ["ai", "career", "automation", "examlab", "codeexam", "sat", "iel
 
 test.beforeEach(async ({ context }) => { await blockFonts(context); });
 
-test("19 академия: бір бөлім, әдіс, 4 техника, сілтемелер, постер және бөлісу баннері", () => {
-  expect(IDS.length).toBe(19);
+test("20 академия: бір бөлім, әдіс, 4 техника, сілтемелер, постер және бөлісу баннері", () => {
+  expect(IDS.length).toBe(20);
   for (const id of IDS) {
     const f = `academy/${id}/index.html`;
     const html = read(f);
@@ -46,7 +46,7 @@ test("19 академия: бір бөлім, әдіс, 4 техника, сіл
   }
   const gal = read("posters.html");
   for (const id of IDS) expect(gal, id).toContain(`id="acad-${id}"`);
-  expect((gal.match(/class="ps-card ps-acad"/g) || []).length).toBe(19);
+  expect((gal.match(/class="ps-card ps-acad"/g) || []).length).toBe(20);
 });
 
 test("бетте постер жүктеледі, галереяға сілтеме жұмыс істейді", async ({ page }) => {
@@ -60,7 +60,7 @@ test("бетте постер жүктеледі, галереяға сілте�
   await expect(sec.locator(".amt-t")).toHaveCount(4);
   await sec.getByRole("link", { name: "Барлық академиялардың постерлері" }).click();
   await expect(page).toHaveURL(/posters\.html#academies$/);
-  await expect(page.locator(".ps-acad")).toHaveCount(19);
+  await expect(page.locator(".ps-acad")).toHaveCount(20);
   await page.goto("academy/codeexam/index.html");
   await expect(page.locator("#method h2")).toHaveText("Method and technique");
   expect(errors).toEqual([]);

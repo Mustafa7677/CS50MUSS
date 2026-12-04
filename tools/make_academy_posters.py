@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # © 2026 AO17 командасы. All Rights Reserved.
-"""AO17 академияларының постер сериясы: 19 академия, бір жүйе.
+"""AO17 академияларының постер сериясы: 20 академия, бір жүйе.
 
 Жақтау, фон, қаріп (PT Serif) және алтын сызық - курс постерлерінікі (tools/make_posters.py), сондықтан академиялар мен курстар
 бір сөреде қатар тұрады. Әр академияда өзгеретіні үшеу ғана: бір бейне (алтын гравюра, SVG), әдістің формуласы және реңі.
@@ -249,6 +249,23 @@ def em_research():
     return g + txt(300, 540, "t = 2.41 · p = 0.019", 24, G, font=MONO)
 
 
+def em_finance():
+    """Күрделі пайыз: өсетін тиын бағаналары, экспонента, теңге белгісі және формула."""
+    g = f'<circle cx="130" cy="150" r="86" fill="{DK}" stroke="{G}" stroke-width="5"/><circle cx="130" cy="150" r="70" fill="none" stroke="{GL}" stroke-width="2"/>'
+    g += stroke('<path d="M92 112H168M92 136H168M130 136V200"/>', 9, LT)
+    base, xs = 470, (250, 320, 390, 460, 530)
+    for i, x in enumerate(xs):
+        n = round(1.6 ** (i + 1))
+        for k in range(n):
+            y = base - k * 15
+            g += f'<ellipse cx="{x}" cy="{y}" rx="26" ry="8" fill="{DK}" stroke="{LT if k == n - 1 else G}" stroke-width="3"/>'
+    pts = " ".join(f"{x:.0f},{base - 15 * (1.6 ** (1 + (x - 250) / 70)) - 22:.1f}" for x in range(230, 551, 10))
+    g += stroke(f'<path d="M210 {base + 14}H560"/>', 2.5, GL)
+    g += f'<polyline points="{pts}" fill="none" stroke="{LT}" stroke-width="4" stroke-dasharray="10 8"/>'
+    g += txt(300, 300, "72 / r", 28, G, italic=True)
+    return g + txt(300, 560, "S = P (1 + r)ⁿ", 30, G, font=MONO)
+
+
 def em_automation():
     """Триггер → қадам → шешім → автомат не адам; тісті доңғалақ."""
     g = f'<circle cx="80" cy="140" r="38" fill="{DK}" stroke="{G}" stroke-width="4"/><path d="M84 112 L66 146 H82 L74 170 L96 132 H80 Z" fill="{LT}"/>'
@@ -366,7 +383,7 @@ def em_ielts():
 
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
-          "research": em_research, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
+          "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
           "codeexam": em_codeexam, "sat": em_sat, "ielts": em_ielts}
 
 # ---------------------------------------------------------------- бет
