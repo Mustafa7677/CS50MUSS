@@ -290,6 +290,7 @@ def cards_html(prefix=""):
     </div>
 {skill_cards_html(prefix)}
 {pro_cards_html(prefix)}
+{intl_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
 
@@ -430,6 +431,18 @@ def pro_cards_html(prefix=""):
 {cards}
       </div>
       <p class="ac-soon-f"><a href="{prefix}academy/pro/index.html">10 кәсіби бағдарламаның картасы</a></p>
+    </div>'''
+
+
+def intl_cards_html(prefix=""):
+    """Ағылшын тіліндегі жеке академия (Code Exam Academy): басты беттің #intl-academies блогы."""
+    import codeexam as CE
+    return f'''    <div class="ac-skills ac-intl" id="intl-academies">
+      <h3 class="ac-tech-h">Ағылшын тіліндегі академия</h3>
+      <p class="ac-tech-p">Халықаралық бағыт: шетелдегі не ағылшын тілінде оқытатын университеттің бағдарламалау емтиханына C++ және Java тілдерінде нөлден дайындайтын жеке академия. Мазмұны мен оқыту әдісі өзінікі, сабақтар ағылшынша.</p>
+      <div class="ac-skill-grid">
+{CE.card_html(prefix)}
+      </div>
     </div>'''
 
 
