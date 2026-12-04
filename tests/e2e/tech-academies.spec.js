@@ -52,7 +52,8 @@ test("академия беті: маршрут төрт кезең, прогр�
   await expect(page.locator(".ac-crumb a")).toHaveAttribute("href", "../../index.html#tech-academies");
   expect(await page.locator(".acx-stage > h3").allTextContents()).toEqual(["Негіз", "3D зертхана", "Тереңдету", "Жоба: Өз классификаторың: деректен адал есепке дейін"]);
   await expect(page.locator(".acx-steps > li")).toHaveCount(4);
-  await expect(page.locator('.acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
+  await expect(page.locator('section:not(.pro-sec) .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
+  await expect(page.locator('#pro-ai-llm .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);   // кәсіби бағдарламаның модулі де осы сабаққа сүйенеді (programs.py)
   await expect(page.locator("[data-acx-prog]")).toBeHidden();   // прогресс жоқ - жол жасырын
   const a1 = page.locator('.l3-lessons a[data-lid="ai-1-data"]');
   const q = +(await a1.getAttribute("data-q"));
@@ -76,7 +77,7 @@ test("академия беті: маршрут төрт кезең, прогр�
 test("басты бет пен мәзір: 13 қақпа, жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("index.html");
-  await expect(page.locator(".st-s1 h1")).toContainText("он сегіз академия");
+  await expect(page.locator(".st-s1 h1")).toContainText("он тоғыз академия");
   const cards = page.locator("#tech-academies .ac-card");
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {

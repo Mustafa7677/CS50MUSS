@@ -1,0 +1,227 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 Global IT Academy: кәсіби бағдарламалар (tools/academy/programs.py: academy/pro/*.html, технология академиясының бетіндегі бағдарлама бөлімі),
+   кәсіби академиялардың 7 кезеңді сабағы (skillacad.py, .pro-*) және AI & Business Automation құралдары (assets/js/automation.js, .au-*).
+   Түс: obsidian #0d1720 (кіріспе), heritage gold #dbc79b (белгі), technology #345e96, mastery #259c85. Кезеңдердің түсі: --ph1..--ph4. */
+:root { --ph1: #345e96; --ph2: #7c5cbf; --ph3: #259c85; --ph4: #b7791f; --pro-ink: #0d1720; --pro-gold: #dbc79b; }
+.acx.pro { --a: #dbc79b; --a2: #345e96; }
+
+/* ================================================================ кіріспе: бағдарлама беті мен хаб */
+.pro .pro-hero { margin: 8px 0 26px; padding: clamp(20px, 4vw, 38px); border-radius: 18px; color: #f3efe8; box-shadow: 0 24px 50px -30px rgb(0 0 0 / .7);
+  background: linear-gradient(160deg, #0d1720 0%, #13243a 62%, color-mix(in srgb, var(--a2) 55%, #0d1720) 100%); border-bottom: 4px solid var(--pro-gold); }
+.pro .pro-k { margin: 0 0 10px; color: var(--pro-gold); font-weight: 700; font-size: .92rem; }
+.pro .pro-hero h1 { margin: 0; color: #fff; font: 800 clamp(1.6rem, 4vw, 2.5rem)/1.12 Unbounded, Inter, system-ui, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.pro .pro-kk { margin: 8px 0 16px; max-width: 64ch; color: #dfe6ef; font-size: 1.04rem; line-height: 1.6; }
+.pro .pro-hero .acx-stats b { color: var(--pro-gold); }
+.pro .pro-home { margin: 0; color: #dfe6ef; }
+.pro .pro-hero a { color: #fff; }
+.pro .pro-hero small { color: #c3cdd9; }
+.pro .pro-hero .pro-note { margin: 14px 0 0; padding: 10px 14px; border-left: 4px solid var(--pro-gold); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .07); color: #e8edf3; }
+.pro .pro-note, .pro-sec .pro-note { max-width: 70ch; margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--pro-gold); border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--pro-gold) 14%, var(--surface)); line-height: 1.55; }
+.pro .pro-back { margin: 30px 0 10px; font-weight: 600; }
+
+/* рөлдер мен технологиялар */
+.pro-roles, .pro-tech { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
+.pro-roles li { padding: 4px 11px; border-radius: 99px; background: color-mix(in srgb, var(--ph1) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ph1) 35%, var(--border)); font-size: .88rem; font-weight: 600; }
+.pro-tech li { padding: 3px 10px; border-radius: 6px; border: 1px dashed var(--border); font-size: .86rem; color: var(--muted); }
+
+/* ================================================================ бағдарлама картасы: модульдер */
+.pro-mods { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pro-mod { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.pro-mod.is-open { border-color: color-mix(in srgb, var(--ph3) 60%, var(--border)); box-shadow: inset 4px 0 0 var(--ph3); }
+.pro-mn { font: 800 1.5rem/1 Unbounded, Inter, sans-serif; color: var(--muted); }
+.pro-mod.is-open .pro-mn { color: var(--ph3); }
+.pro-mod h3 { margin: 0 0 2px; font-size: 1.04rem; }
+.pro-mod > div > p { margin: 0 0 6px; color: var(--muted); line-height: 1.5; }
+.pro-st { display: inline-block; margin: 2px 0 8px !important; padding: 2px 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); font-size: .82rem; font-weight: 700; }
+.pro-st.is-open { background: color-mix(in srgb, var(--ph3) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ph3) 50%, var(--border)); color: color-mix(in srgb, var(--ph3) 70%, var(--text)); }
+.pro-ls { margin: 0 0 8px; padding-left: 1.4em; columns: 2 16rem; column-gap: 24px; }
+.pro-ls li { break-inside: avoid; margin: 0 0 4px; line-height: 1.4; }
+.pro-ls small { color: var(--muted); }
+.pro-rel summary { cursor: pointer; color: var(--link); font-size: .88rem; font-weight: 600; }
+.pro-rel summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.pro-rel[open] summary { margin-bottom: 8px; }
+.pro-rel0 { margin: 0; color: var(--muted); font-size: .86rem; font-style: italic; }
+.pro-sec .acx-refs, .pro .acx-refs { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.pro-sec .acx-refs a, .pro .acx-refs a { display: inline-block; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); font-size: .84rem; text-decoration: none; color: var(--text); }
+.pro-sec .acx-refs a:hover, .pro .acx-refs a:hover { border-color: var(--ph1); }
+
+/* ерекше зертханалар, портфолио */
+.pro-labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.pro-labs li { padding: 12px 14px; border: 1px solid var(--border); border-top: 4px solid var(--ph1); border-radius: 12px; background: var(--surface); }
+.pro-labs p { margin: 4px 0 0; line-height: 1.5; }
+.pro-near { color: var(--muted); font-size: .86rem; }
+
+/* ================================================================ хаб: жол, бағдарламалар, Foundation, сабақ, баға, кезеңдер */
+.pro-path { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.pro-path li { flex: 1 1 150px; position: relative; padding: 10px 14px 10px 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); counter-increment: s; }
+.pro-path li::before { content: counter(s); position: absolute; left: 12px; top: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pro-ink); color: var(--pro-gold); font-size: .8rem; font-weight: 800; }
+.pro-path b { display: block; }
+.pro-path span { color: var(--muted); font-size: .88rem; }
+
+.pro-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.pro-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-top: 5px solid var(--ph); border-radius: 14px; background: var(--surface); }
+.pro-cl { display: block; color: var(--text); text-decoration: none; }
+.pro-cl b { display: block; font-size: 1.06rem; }
+.pro-cl span { color: var(--muted); font-size: .9rem; }
+.pro-cl:hover b { text-decoration: underline; }
+.pro-cl:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.pro-card p { margin: 0; font-size: .88rem; line-height: 1.45; }
+.pro-cm { font-weight: 700; }
+.pro-ch small, .pro-co { color: var(--muted); }
+
+.pro-found { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.pro-found li { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pro-found h3 { margin: 0; font-size: 1rem; }
+.pro-found p { margin: 2px 0 8px; color: var(--muted); font-size: .88rem; }
+
+.pro-flow { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 6px; counter-reset: f; }
+.pro-flow li { display: grid; grid-template-columns: 2rem minmax(0, 9rem) minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); counter-increment: f; }
+.pro-flow li::before { content: counter(f); font: 800 1rem/1 Unbounded, Inter, sans-serif; color: var(--ph1); }
+.pro-flow span { color: var(--muted); line-height: 1.45; }
+.pro-flow small { font-weight: 700; white-space: nowrap; }
+.pro-shape, .pro-modes, .pro-levels { margin: 0 0 14px; padding-left: 1.2em; line-height: 1.6; }
+.pro-shape b { color: var(--ph3); }
+
+.pro-score { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; max-width: 640px; }
+.pro-score li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+.pro-score li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: color-mix(in srgb, var(--ph3) 20%, transparent); }
+.pro-score span, .pro-score b { position: relative; }
+
+.pro-tw { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.pro-tw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pro-t { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.pro-t th, .pro-t td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.5; }
+.pro-t thead th { background: var(--surface); font-size: .84rem; color: var(--muted); }
+.pro-t tr:last-child td { border-bottom: 0; }
+
+.pro-phases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pro-ph { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); border-left: 5px solid var(--ph); background: var(--surface); }
+.pro-ph > b { font: 800 1.6rem/1 Unbounded, Inter, sans-serif; color: var(--ph); }
+.pro-ph h3 { margin: 0 0 2px; font-size: 1.02rem; }
+.pro-ph p { margin: 0 0 4px; line-height: 1.5; }
+.pro-phl small { color: var(--muted); }
+
+/* басты беттегі «Кәсіби IT академиялары» блогы (.ac-skills.ac-pro) */
+.ac-pro { margin-top: 26px; }
+
+/* ================================================================ кәсіби академияның 7 кезеңді сабағы (skillacad.py) */
+.mk .pro-lflow { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 16px 0 0; padding: 0; }
+.mk .pro-lflow a { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 99px; border: 1px solid rgb(255 255 255 / .22); color: #f3efe8; font-size: .82rem; text-decoration: none; }
+.mk .pro-lflow a:hover { background: rgb(255 255 255 / .1); }
+.mk .pro-lflow a:focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+.mk .pro-lflow b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--a); color: #1b1404; font-size: .74rem; }
+.mk .pro-lflow small { color: rgb(255 255 255 / .7); }
+.mk .mk-sec h2 small, .mk .mk-tool h2 small, .mk .mk-quiz h2 small { margin-left: 6px; color: var(--muted); font: 600 .8rem/1 Inter, system-ui, sans-serif; white-space: nowrap; }
+.mk .pro-mission { padding: 16px 20px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--a2) 40%, var(--border)); background: var(--mk-tint); }
+.mk .pro-mission > :last-child { margin-bottom: 0; }
+.mk .pro-steps { padding-left: 1.4em; }
+.mk .pro-steps li { padding-left: 4px; }
+.mk .pro-steps li::marker { color: var(--mk-ink); font-weight: 800; }
+.mk .pro-challenge { padding: 16px 20px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--a2) 50%, var(--border)); }
+.mk .pro-crit { padding-left: 1.2em; }
+.mk .pro-own { margin-bottom: 0; color: var(--muted); font-size: .92rem; }
+.mk .pro-code { margin: 10px 0; max-width: 100%; overflow-x: auto; padding: 12px 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-text); font-size: .88rem; line-height: 1.5; white-space: pre; }
+.mk .pro-ans { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.mk .pro-ans summary { cursor: pointer; font-weight: 700; color: var(--mk-ink); }
+.mk .pro-ans summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.mk .pro-ans[open] summary { margin-bottom: 8px; }
+
+/* ================================================================ AI & Business Automation құралдары (.au-*) */
+.mk ul.mk-kpis { list-style: none; padding: 0; }
+.mk ul.mk-kpis li { padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .86rem; color: var(--muted); }
+.mk ul.mk-kpis li b { display: block; color: var(--mk-ink); font: 800 1.12rem/1.3 Unbounded, Inter, sans-serif; }
+.mk ul.mk-kpis li.is-no b { color: var(--bad); }
+.mk ul.mk-kpis li.is-ok b { color: var(--ok); }
+.mk .mk-tips li.is-ok, .mk p.is-ok { color: var(--ok); }
+.mk .mk-tips li.is-no, .mk p.is-no { color: var(--bad); }
+.mk .mk-tips li small { display: block; color: var(--muted); font-weight: 400; }
+.mk .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mk .mk-chk { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; line-height: 1.45; cursor: pointer; }
+.mk .mk-chk input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--a2); }
+.mk .mk-cta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 1. SIPOC: бес баған */
+.mk .au-sipoc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.mk .au-sipoc > div { min-width: 0; padding: 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .84rem; overflow-wrap: anywhere; }
+.mk .au-sipoc b { display: block; font: 800 1.2rem/1 Unbounded, Inter, sans-serif; color: var(--mk-ink); }
+.mk .au-sipoc small { color: var(--muted); }
+.mk .au-sipoc p { margin: 6px 0 0; }
+.mk .au-sipoc ol { margin: 6px 0 0; padding-left: 1.2em; }
+
+/* 2. Жолақты диаграмма */
+.mk .au-lanes-w { max-width: 100%; overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mk .au-lanes-w:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mk .au-lanes { display: grid; grid-template-columns: 8.5rem repeat(var(--n), minmax(7.5rem, 1fr)); grid-auto-rows: minmax(64px, auto); min-width: max-content; }
+.mk .au-ln { grid-column: 1; position: sticky; left: 0; z-index: 1; display: flex; align-items: center; padding: 6px 10px; background: var(--surface); border-right: 2px solid var(--border); border-bottom: 1px solid var(--border); font-size: .84rem; }
+.mk .au-row { grid-column: 2 / -1; border-bottom: 1px dashed var(--border); }
+.mk .au-st { position: relative; z-index: 0; align-self: center; margin: 6px; padding: 6px 8px 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: .8rem; line-height: 1.3; }
+.mk .au-st em { display: block; font-style: normal; font-weight: 800; color: var(--muted); font-size: .72rem; }
+.mk .au-system { border-color: color-mix(in srgb, var(--ph1) 60%, var(--border)); background: color-mix(in srgb, var(--ph1) 10%, var(--bg)); }
+.mk .au-decision { border: 2px solid var(--ph4); clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%); padding-inline: 14px; }
+.mk .au-wait { border-style: dashed; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--bg)); }
+.mk .au-st.is-hand::before { content: "↪"; position: absolute; top: -9px; left: -9px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ph4); color: #fff; font-size: .7rem; }
+.mk .au-steps { margin: 0 0 8px; padding-left: 0; list-style: none; }
+.mk .au-steps li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: .9rem; }
+.mk .au-steps li small { color: var(--muted); }
+.mk .au-steps button { margin-left: 8px; }
+.mk .au-add { margin: 0; }
+
+/* 3. Тар жер */
+.mk .au-tabs { display: inline-flex; gap: 4px; margin: 0 0 12px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.mk .au-tabs button { padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.mk .au-tabs button.on { background: var(--a2); color: #fff; }
+.mk .au-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.mk .au-bt tr.is-bn td { background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.mk .au-bt td[data-cap] { min-width: 150px; white-space: nowrap; font-weight: 700; }
+.mk .au-bt td[data-cap] b { color: var(--bad); font-size: .82rem; }
+.mk .au-capb { display: block; height: 6px; width: var(--w); margin: 0 0 4px; border-radius: 99px; background: linear-gradient(90deg, var(--a2), var(--a)); }
+.mk .au-bt tr.is-bn .au-capb { background: var(--bad); }
+
+/* 4. Матрица */
+.mk .au-mx tbody th { white-space: normal; min-width: 12rem; }
+.mk .au-dc { min-width: 11rem; font-weight: 700; font-size: .86rem; }
+.mk .au-full { color: var(--ok); }
+.mk .au-human { color: color-mix(in srgb, var(--ph4) 80%, var(--text)); }
+.mk .au-assist { color: color-mix(in srgb, var(--ph1) 80%, var(--text)); }
+.mk .au-std, .mk .au-low { color: var(--bad); }
+
+/* 6. Workflow Factory */
+.mk .au-wf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.mk .au-wf-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; min-width: 0; }
+.mk .au-wf-c > .au-trig, .mk .au-wf-c > p:last-child { grid-column: 1 / -1; margin: 0; }
+.mk .au-node { position: relative; margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mk .au-node legend { padding: 0 6px; font-weight: 700; font-size: .9rem; }
+.mk .au-trig { font-weight: 700; border-left: 5px solid var(--a2); }
+.mk .au-log { font-size: .84rem; }
+.mk .au-log td:nth-child(2) { min-width: 14rem; }
+.mk .au-log td:nth-child(3), .mk .au-log td:nth-child(4) { min-width: 8rem; }
+.mk .au-log td:last-child { min-width: 12rem; }
+.mk .au-log tr.is-err td { background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.mk .au-log tr.is-human td:nth-child(4) { color: color-mix(in srgb, var(--ph4) 80%, var(--text)); font-weight: 700; }
+.mk .au-log tr.is-skip td:nth-child(4) { color: var(--muted); font-weight: 700; }
+
+/* 7. Талаптар, 8. Ұсыныс */
+.mk .au-stories { margin: 0; padding-left: 1.4em; }
+.mk .au-stories > li { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.mk .au-stories > li.is-no { border-left: 4px solid var(--bad); }
+.mk .au-stories > li.is-ok { border-left: 4px solid var(--ok); }
+.mk .au-stories p { margin: 0 0 4px; }
+.mk .au-stories ul { margin: 0 0 4px; padding-left: 1.2em; font-size: .88rem; color: var(--muted); }
+.mk .au-prop h3 { margin-top: 0; }
+.mk .au-parts { margin: 0 0 14px; padding-left: 1.4em; }
+.mk .au-parts li { margin: 0 0 8px; }
+.mk .au-parts li.is-ok b { color: var(--ok); }
+.mk .au-parts li.is-no b { color: var(--bad); }
+.mk .au-parts p { margin: 2px 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .mk .au-sipoc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk .au-sipoc > div:nth-child(3) { grid-column: 1 / -1; }
+  .pro-flow li { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+  .pro-flow li span { grid-column: 2 / -1; }
+  .pro-mod { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media print {
+  .mk .au-prop textarea { border: 0; resize: none; }
+}
