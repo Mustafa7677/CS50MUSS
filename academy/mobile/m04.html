@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Класс және объект: «Әдет» моделі · Мобильді қосымша инженериясы академиясы - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Класс және объект: «Әдет» моделі · Мобильді қосымша инженериясы академиясы - AO17">
+  <meta property="og:description" content="Мобильді қосымша инженериясы академиясы, 4-сабақ: Класс және объект: «Әдет» моделі. Деректі класс ретінде сипаттау: өрістер, конструктор, getter, fromJson мен toJson, copyWith.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/mobile/m04.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/mobile/m04.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Класс және объект: «Әдет» моделі · Мобильді қосымша инженериясы академиясы - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/mobile/m04.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Мобильді қосымша инженериясы академиясы, 4-сабақ: Класс және объект: «Әдет» моделі. Деректі класс ретінде сипаттау: өрістер, конструктор, getter, fromJson мен toJson, copyWith.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/academies.css">
+  <link rel="stylesheet" href="../../assets/css/career.css">
+  <link rel="stylesheet" href="../../assets/css/pro.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/mobile.js" defer></script>
+  <script src="../../assets/js/career.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single">
+    <article class="content mk mk-lesson" id="main" data-mk-lesson="m04" data-mk-key="ao17:mobile" style="--a:#a5b4fc;--a2:#4338ca">
+      <p class="ac-crumb"><a href="../../index.html#pro-academies">Академиялар</a> / <a href="index.html">Мобильді қосымша инженериясы академиясы</a> / Негізгі білім</p>
+      <header class="mk-hero">
+        <p class="mk-k">Негізгі сабақ · 1-модуль · 4-сабақ, 10 сабақтың ішінде · Негізгі білім</p>
+        <h1>Класс және объект: «Әдет» моделі</h1>
+        <p class="mk-en" lang="en">Classes and Objects: the Habit Model</p>
+        <p class="mk-goal"><b>Мақсат:</b> Деректі класс ретінде сипаттау: өрістер, конструктор, getter, fromJson мен toJson, copyWith.</p>
+        <ul class="mk-meta"><li>≈180 мин</li><li>4 тест сұрағы</li><li>Құрал: Класс құрастырушы</li></ul>
+        <p class="mk-state" data-mk-state aria-live="polite"></p><ol class="pro-lflow" aria-label="Сабақтың 7 кезеңі"><li><a href="#mission"><b>1</b><span lang="en">Mission</span><small>5 мин</small></a></li><li><a href="#theory"><b>2</b><span lang="en">Deep Theory</span><small>20 мин</small></a></li><li><a href="#tool"><b>3</b><span lang="en">Visual Lab</span><small>15 мин</small></a></li><li><a href="#practice"><b>4</b><span lang="en">Guided Practice</span><small>35 мин</small></a></li><li><a href="#challenge"><b>5</b><span lang="en">Independent Challenge</span><small>60 мин</small></a></li><li><a href="#debug"><b>6</b><span lang="en">Debugging</span><small>30 мин</small></a></li><li><a href="#quiz"><b>7</b><span lang="en">Assessment</span><small>15 мин</small></a></li></ol>
+      </header>
+      <nav class="mk-toc" aria-label="Сабақтың бөлімдері"><a href="#mission">Миссия</a><a href="#theory">Терең теория</a><a href="#tool">Визуал зертхана</a><a href="#practice">Қадамдық практика</a><a href="#challenge">Дербес тапсырма</a><a href="#debug">Debugging</a><a href="#quiz">Бағалау</a></nav>
+      <section class="mk-sec pro-mission" id="mission" aria-labelledby="h-mission"><h2 id="h-mission">1. Миссия <small>5 мин</small></h2>
+<p>Әдет туралы дерек кодта әр жерде Map болып жүр: <code>habit['goal']</code>, бір жерде <code>habit['gaol']</code>... Бір әріптің қатесін компилятор ұстамайды, ол тек пайдаланушыда шығады. Бүгінгі міндет: Habit класын жобалап, JSON-нан объект жасайтын және оны кері JSON-ға айналдыратын кодты құрастыру, сосын модельді үш жазбамен тексеру.</p>
+      </section>
+      <section class="mk-sec pro-theory" id="theory" aria-labelledby="h-theory"><h2 id="h-theory">2. Терең теория <small>20 мин</small></h2>
+        <h3 id="h-s1">Класс, өріс, конструктор</h3>
+<pre><code>class Habit {
+  final String name;
+  final int goal;
+  final int done;
+
+  const Habit({required this.name, required this.goal, this.done = 0});
+
+  bool get isDone =&gt; done &gt;= goal;   // getter: есептелетін қасиет
+}
+
+final h = Habit(name: 'Су ішу', goal: 7);
+print(h.isDone); // false</code></pre><p>Класс - объектінің сызбасы, объект - оның нақты данасы. <b>this.name</b> конструктор параметрін өріске бірден береді. Өрістер <b>final</b> болса, объект өзгермейді (immutable): өзгерген нұсқа керек болса, жаңа объект жасалады.</p>
+        <h3 id="h-s2">JSON мен класс арасындағы көпір</h3>
+<p>Сервер деректі JSON түрінде жібереді. <b>dart:convert</b> кітапханасының <b>jsonDecode</b> функциясы оны <code>Map&lt;String, dynamic&gt;</code>-ке айналдырады: мәндердің типі компиляция кезінде белгісіз (dynamic). Сондықтан класқа <b>fromJson</b> зауыттық (factory) конструкторы жазылады:</p><pre><code>factory Habit.fromJson(Map&lt;String, dynamic&gt; json) =&gt; Habit(
+      name: json['name'] as String,
+      goal: json['goal'] as int,
+      done: json['done'] as int? ?? 0,
+    );
+
+Map&lt;String, dynamic&gt; toJson() =&gt; {'name': name, 'goal': goal, 'done': done};</code></pre><p><b>as String</b> - «бұл мән String болуы тиіс» деген тексеріс. Басқа тип келсе: «type 'int' is not a subtype of type 'String' in type cast».</p>
+        <h3 id="h-s3">copyWith және атау ережелері</h3>
+<p>Өзгермейтін объектінің бір өрісін өзгерту үшін <b>copyWith</b>: <code>h.copyWith(done: h.done + 1)</code> - қалған өрістер көшіріледі. Атау ережесі (Effective Dart): класс - <b>UpperCamelCase</b> (Habit), өріс пен айнымалы - <b>lowerCamelCase</b> (goalPerWeek). Серверде кілт басқаша болуы мүмкін (goal_per_week): кілт пен өріс атауы fromJson-да сәйкестендіріледі.</p>
+      </section>
+      <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">Мысал: бір жазба және оның объектісі</h2>
+<pre><code>// сервер: {"name": "Жүгіру", "goal": 3, "done": 4}
+final h = Habit.fromJson(jsonDecode(body));
+print(h.isDone);              // true
+final next = h.copyWith(done: 5);
+print(next.toJson());         // {name: Жүгіру, goal: 3, done: 5}</code></pre>
+      </aside>
+      <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">3. Визуал зертхана: Класс құрастырушы <small>15 мин</small></h2>
+        <p class="mk-ti">Класс атауын және өрістерін (тип, null болуы, JSON кілті) енгіз. Құрал Dart кодын (конструктор, fromJson, toJson, copyWith) жасап, JSON-дағы әр жазбаны Dart ережесімен оқып көреді: қай жазба қай өрісте құлайтынын қате хабарымен көрсетеді. Хабарлар Dart VM хабарына жақын, бірақ кейбірі қысқартылған.</p>
+        <div class="mk-app" data-tool="model"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
+      </section>
+      <section class="mk-sec pro-practice" id="practice" aria-labelledby="h-practice"><h2 id="h-practice">4. Қадамдық практика <small>35 мин</small></h2>
+        <ol class="pro-steps"><li>Әдепкі үш өріспен JSON-ды тексер: қай жазба құлады және неге?</li><li>done өрісін null болуы мүмкін (?) ет. Енді қай жазба құлайды?</li><li>Үшінші жазбада сервер goal-ды мәтін ('5') етіп жіберген. Модельді емес, JSON-ды түзет және себебін жаз: бұл кімнің қатесі?</li><li>Атау ережесін әдейі бұзып көр: өрісті Goal не goal_count деп жаз. Құрал не дейді?</li><li>Жасалған кодтағы fromJson мен toJson-ды оқып, әр жолдың не істейтінін өз сөзіңмен түсіндір.</li></ol>
+      </section>
+      <section class="mk-sec pro-challenge" id="challenge" aria-labelledby="h-challenge"><h2 id="h-challenge">5. Дербес тапсырма <small>60 мин</small></h2>
+<p>«Тұлпар» мектебінің оқушысы үшін <b>Student</b> класын жобала: аты, сыныбы, туған күні (DateTime), әдеттерінің тізімі (<code>List&lt;String&gt;</code>), телефоны (міндетті емес). Құралда класты құрастырып, 3 жазбадан тұратын өз JSON-ыңды жаз: біреуі дұрыс, біреуінде телефон жоқ, біреуінде қате тип.</p>
+        <h3>Қабылдау критерийлері</h3><ul class="pro-crit"><li>Класс пен өріс атаулары ережеге сай</li><li>Тек міндетті емес өрістің типінде ? бар</li><li>Дұрыс және телефоны жоқ жазба оқылады, қате типті жазба нақты хабармен құлайды</li><li>Қате хабарының мағынасын түсіндіріп бердім</li></ul>
+        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>
+      </section>
+      <section class="mk-sec pro-debug" id="debug" aria-labelledby="h-debug"><h2 id="h-debug">6. Debugging <small>30 мин</small></h2>
+        <p>JSON-да прогресс 0.5 болғанда бәрі жұмыс істейді, ал 1 болғанда қосымша құлайды. Неге?</p>
+        <pre class="pro-code"><code>factory Habit.fromJson(Map&lt;String, dynamic&gt; json) =&gt; Habit(
+      name: json[&#x27;name&#x27;] as String,
+      progress: json[&#x27;progress&#x27;] as double,
+    );
+
+// сервер: {&quot;name&quot;: &quot;Жүгіру&quot;, &quot;progress&quot;: 1}</code></pre>
+        <details class="pro-ans"><summary>Алдымен өзің тап, сосын жауабын аш</summary><ul><li><b>JSON-дағы 1 - int:</b> jsonDecode бүтін санды int етіп оқиды, ал <code>as double</code> int-ті қабылдамайды: «type 'int' is not a subtype of type 'double' in type cast».</li><li><b>Түзету:</b> <code>progress: (json['progress'] as num).toDouble()</code>. num - int пен double-дың ортақ типі.</li></ul></details>
+      </section>
+      <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">7. Бағалау: өзіңді тексер <small>15 мин</small></h2>
+        <form class="mk-qf" data-mk-quiz novalidate><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">1</span> Класс пен объектінің айырмасы:</legend><label class="mk-opt"><input type="radio" name="q0" value="0"> <span>Айырмасы жоқ</span></label><label class="mk-opt"><input type="radio" name="q0" value="1"> <span>Класс - сызба, объект - оның нақты данасы</span></label><label class="mk-opt"><input type="radio" name="q0" value="2"> <span>Объект - бірнеше кластың жиыны</span></label><p class="mk-why" hidden>Habit - класс, Habit(name: &#x27;Су ішу&#x27;, goal: 7) - объект.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">2</span> jsonDecode нәтижесіндегі мәндердің типі:</legend><label class="mk-opt"><input type="radio" name="q1" value="0"> <span>Әрқашан String</span></label><label class="mk-opt"><input type="radio" name="q1" value="1"> <span>dynamic: компиляция кезінде белгісіз</span></label><label class="mk-opt"><input type="radio" name="q1" value="2"> <span>Әрқашан int</span></label><p class="mk-why" hidden>Сондықтан fromJson-да as арқылы тип тексеріледі.</p></fieldset><fieldset class="mk-q" data-a="2"><legend><span class="mk-qn">3</span> Өріс атауы Effective Dart бойынша қалай жазылады?</legend><label class="mk-opt"><input type="radio" name="q2" value="0"> <span>goal_per_week</span></label><label class="mk-opt"><input type="radio" name="q2" value="1"> <span>GoalPerWeek</span></label><label class="mk-opt"><input type="radio" name="q2" value="2"> <span>goalPerWeek</span></label><p class="mk-why" hidden>Өріс пен айнымалы - lowerCamelCase; snake_case кілтін fromJson-да сәйкестендіреміз.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">4</span> final өрістері бар объектінің done мәнін арттыру жолы:</legend><label class="mk-opt"><input type="radio" name="q3" value="0"> <span>h.done++</span></label><label class="mk-opt"><input type="radio" name="q3" value="1"> <span>h.copyWith(done: h.done + 1)</span></label><label class="mk-opt"><input type="radio" name="q3" value="2"> <span>Мүмкін емес</span></label><p class="mk-why" hidden>Өзгермейтін объект өзгермейді: copyWith жаңа объект жасайды.</p></fieldset>
+          <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
+        </form>
+      </section>
+      <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
+        <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
+        <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Конструкторы мен getter-і бар класс жаза аламын</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>fromJson мен toJson-ның не үшін керек екенін түсіндіре аламын</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>Құралда модельді JSON жазбаларымен тексердім</span></label></li></ul>
+      </section>
+      <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/s01/l01.html">Бағдарламалық архитектура</a></li><li><a href="../../java/index.html">Java: класс және объект</a></li></ul></section>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="m03.html"><small>Алдыңғы сабақ</small><b>Функциялар мен коллекциялар: List, Map, Set</b></a><a class="mk-next" href="m05.html"><small>Келесі сабақ</small><b>Асинхронды Dart: Future, async/await және event loop</b></a></nav>
+    </article>
+  </div>
+  <script type="application/json" id="mk-data">{"m04": "[\n  {\"name\": \"Су ішу\", \"goal\": 7, \"done\": 4},\n  {\"name\": \"Жүгіру\", \"goal\": 3},\n  {\"name\": \"Кітап оқу\", \"goal\": \"5\", \"done\": 1}\n]", "m07": "[\n  {\"id\": 1, \"title\": \"Су ішу\", \"goal_per_week\": 7, \"done\": 5, \"progress\": 0.71, \"start_date\": \"2026-11-02\", \"tags\": [\"денсаулық\"]},\n  {\"id\": 2, \"title\": \"Кітап оқу\", \"goal_per_week\": 5, \"done\": null, \"progress\": 0, \"start_date\": \"2026-11-10\", \"tags\": []},\n  {\"id\": 3, \"title\": \"Жүгіру\", \"goal_per_week\": 3, \"done\": 3, \"progress\": 1, \"start_date\": \"2026-11-15T07:30:00Z\", \"tags\": [\"спорт\", \"денсаулық\"]},\n  {\"id\": 4, \"title\": \"Домбыра\", \"goal_per_week\": 4, \"done\": 1, \"progress\": 0.25, \"start_date\": null, \"tags\": [\"өнер\"]},\n  {\"id\": 5, \"title\": \"Код жазу\", \"goal_per_week\": 5, \"done\": 2, \"progress\": 0.4, \"start_date\": \"2026-11-20\", \"note\": \"кешкі уақытта\"}\n]", "keys": ["id", "title", "goal_per_week", "done", "progress", "start_date", "tags"]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

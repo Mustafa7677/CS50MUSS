@@ -413,7 +413,8 @@ def skill_academies():
 def pro_academies():
     """Кәсіби IT академиялары (AO17 Global IT Academy, tools/academy/programs.py): skillacad қозғалтқышы, 7 кезеңді сабақ."""
     import automation
-    return [automation]
+    import mobile
+    return [automation, mobile]
 
 
 def pro_cards_html(prefix=""):
