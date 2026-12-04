@@ -52,7 +52,8 @@ test("академия беті: маршрут төрт кезең, прогр�
   await expect(page.locator(".ac-crumb a")).toHaveAttribute("href", "../../index.html#tech-academies");
   expect(await page.locator(".acx-stage > h3").allTextContents()).toEqual(["Негіз", "3D зертхана", "Тереңдету", "Жоба: Өз классификаторың: деректен адал есепке дейін"]);
   await expect(page.locator(".acx-steps > li")).toHaveCount(4);
-  await expect(page.locator('.acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
+  await expect(page.locator('section:not(.pro-sec) .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
+  await expect(page.locator('#pro-ai-llm .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);   // кәсіби бағдарламаның модулі де осы сабаққа сүйенеді (programs.py)
   await expect(page.locator("[data-acx-prog]")).toBeHidden();   // прогресс жоқ - жол жасырын
   const a1 = page.locator('.l3-lessons a[data-lid="ai-1-data"]');
   const q = +(await a1.getAttribute("data-q"));
