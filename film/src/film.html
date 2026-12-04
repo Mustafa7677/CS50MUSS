@@ -162,26 +162,65 @@ a { color: inherit; }
 #s7 .tq { left: auto; right: 2%; top: 58%; width: 20%; transform: rotate(6deg); }
 #s7 .glow { position: absolute; left: 45%; top: 5%; width: 10%; height: 90%; background: radial-gradient(50% 50% at 50% 50%, rgb(255 240 200 / .9), transparent 70%); mix-blend-mode: screen; pointer-events: none; }
 
-/* ==== 8 · AO17: үш академия - үш постер-есік ==== */
+/* ==== 8 · AO17: барлық академия - үш постер-есік және қақпалар қабырғасы ==== */
 #s8 { background: radial-gradient(70% 55% at 50% 22%, #2a1f15, var(--black) 72%); }
-#s8 .hd { left: 0; right: 0; top: 5%; text-align: center; }
-#s8 .hd svg { width: min(30vw, 250px); height: auto; }
-#s8 .hd .lead { margin: 12px auto 0; text-align: center; font-style: italic; color: var(--gold-hi); }
-#s8 .worlds { left: 50%; top: 54%; --cx: -50%; --cy: -50%; width: min(86vw, 1060px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2.2vw, 30px); }
-.world { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 26px 22px 20px; overflow: hidden; text-decoration: none; text-align: center;
+#s8 .hd { left: 0; right: 0; top: 4%; text-align: center; }
+#s8 .hd svg { width: min(22vw, 200px); height: auto; }
+#s8 .hd .lead { margin: 8px auto 0; text-align: center; font-style: italic; color: var(--gold-hi); font-size: clamp(16px, 1.5vw, 20px); }
+/* Академиялар панелі: логотип пен батырманың арасы. Экран аласа болса, панельдің өзі жылжиды (фильм емес). */
+#s8 .fin { left: 50%; --cx: -50%; top: calc(4% + min(6.5vw, 59px) + 52px); bottom: calc(9% + 58px); width: min(92vw, 1120px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 22px); scrollbar-width: thin; scrollbar-color: rgb(217 180 104 / .4) transparent; }
+#s8 .fin > * { flex: none; }
+#s8 .fin > :first-child { margin-top: auto; }
+#s8 .fin > :last-child { margin-bottom: auto; }
+#s8 .fin.more { mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); }   /* төменде тағы қақпа бар */
+#s8 .worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.8vw, 24px); }
+.world { position: relative; display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 16px; padding: 14px 18px; overflow: hidden; text-decoration: none; text-align: left;
   border: 1px solid rgb(217 180 104 / .3); border-radius: 3px; color: var(--paper-hi); isolation: isolate; transition: border-color .4s, transform .6s var(--ease), box-shadow .6s;
   background: radial-gradient(80% 55% at 50% 30%, color-mix(in srgb, var(--wc) 30%, transparent), transparent 75%), linear-gradient(180deg, #15100b, #0b0806); box-shadow: 0 30px 60px -30px #000; }
 .world::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgb(217 180 104 / .14); pointer-events: none; }
 .world:hover, .world:focus-visible { border-color: var(--gold-hi); transform: translateY(-6px); box-shadow: 0 40px 70px -30px #000, 0 0 50px -20px var(--wc); outline: none; }
 .world:focus-visible { box-shadow: 0 0 0 3px var(--black), 0 0 0 5px var(--gold-hi); }
-.world .em { width: min(52%, 190px); margin: 0 auto 16px; transition: transform .8s var(--ease); }
+.world > * { grid-column: 2; }
+.world .em { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: clamp(60px, 6.6vw, 92px); margin: 0; transition: transform .8s var(--ease); }
 .world .em svg { display: block; width: 100%; height: auto; overflow: visible; }
 .world:hover .em { transform: scale(1.04); }
 .world .k { font: italic 400 13px/1.2 var(--serif); color: var(--gold-hi); letter-spacing: .06em; }
-.world h3 { margin: 6px 0 6px; font: 700 clamp(22px, 2.2vw, 32px)/1.1 var(--serif); }
-.world p { margin: 0 auto; max-width: 22em; font: 400 14.5px/1.5 var(--serif); color: rgb(232 220 194 / .78); }
-.world .go { margin-top: auto; padding-top: 14px; font: 700 14px var(--serif); color: var(--gold-hi); letter-spacing: .04em; }
+.world h3 { margin: 4px 0 2px; font: 700 clamp(19px, 1.7vw, 25px)/1.12 var(--serif); }
+.world p { display: none; margin: 2px 0 0; font: 400 13.5px/1.45 var(--serif); color: rgb(232 220 194 / .78); }
+.world .go { padding-top: 6px; font: 700 13.5px var(--serif); color: var(--gold-hi); letter-spacing: .04em; }
+@media (min-height: 860px) { .world p { display: block; } }
+/* Қақпалар: әр академия - доғалы кіші есік; топтың атауы үстінде. Финал ашылғанда қақпалар бір-бірлеп жанады (--k, JS). */
+.gates { --gw: clamp(76px, 7.3vw, 100px); display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 16px); }
+.g-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: clamp(8px, 1.6vh, 16px) clamp(16px, 2.4vw, 30px); }
+.grp { min-width: 0; display: flex; flex-direction: column; }
+.grp-h { margin: 0 0 6px 2px; font: italic 400 13px/1.2 var(--serif); color: var(--gold-hi); white-space: nowrap; }
+.grp-h::after { content: ""; display: inline-block; vertical-align: middle; width: 26px; height: 1px; margin-left: 8px; background: rgb(217 180 104 / .45); }
+.grp-g { flex: 1; display: flex; gap: 6px; }
+.gate { --k: 1; position: relative; flex: none; width: var(--gw); display: flex; flex-direction: column; align-items: center; padding: calc(var(--gw) * .14) 4px 8px; text-decoration: none; color: var(--paper-hi);
+  border: 1px solid rgb(217 180 104 / .3); border-radius: calc(var(--gw) * .5) calc(var(--gw) * .5) 3px 3px; isolation: isolate;
+  background: radial-gradient(90% 60% at 50% 34%, color-mix(in srgb, var(--wc) 42%, transparent), transparent 78%), linear-gradient(180deg, #15100b, #0b0806);
+  opacity: var(--k); translate: 0 calc((1 - var(--k)) * 14px); transition: border-color .4s, transform .5s var(--ease), box-shadow .5s; }
+.gate::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgb(217 180 104 / .13); border-radius: inherit; pointer-events: none; }
+.gate .em { width: 62%; aspect-ratio: 1; }
+.gate .em svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gate .nm { margin-top: 6px; font: 700 clamp(10.5px, calc(var(--gw) * .118), 11.5px)/1.18 var(--serif); text-align: center; hyphens: manual; max-width: 100%; }
+.gate:hover, .gate:focus-visible { --k: 1 !important; border-color: var(--gold-hi); transform: translateY(-4px); box-shadow: 0 22px 40px -22px #000, 0 0 34px -14px var(--wl); outline: none; }
+.gate:focus-visible { box-shadow: 0 0 0 3px var(--black), 0 0 0 5px var(--gold-hi); }
 #s8 .foot { left: 0; right: 0; bottom: 9%; display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #s8 .hd { top: 3%; }
+  #s8 .hd svg { width: 120px; }
+  #s8 .hd .lead { display: none; }
+  #s8 .fin { top: 64px; bottom: 92px; }
+  #s8 .foot { left: auto; right: 16px; top: 10px; bottom: auto; gap: 2px 12px; justify-content: flex-end; }
+  #s8 .enter { min-height: 44px; padding: 0 18px; font-size: 14px; }
+  #s8 .credits .box { bottom: auto; top: 52px; left: auto; right: 0; translate: none; max-height: calc(100vh - 80px); }
+  .world { padding: 8px 14px; }
+  .world .em { width: 52px; }
+  .world h3 { font-size: 17px; }
+  .world .go { display: none; }
+}
 #s8 .enter { display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; border-radius: 24px; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #1b130d; font: 700 16px var(--serif); text-decoration: none; letter-spacing: .02em; }
 #s8 .enter:hover { background: linear-gradient(180deg, #f3d897, var(--gold-hi)); }
 #s8 .enter:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
@@ -271,15 +310,24 @@ a { color: inherit; }
 .portrait #s7 .textbook { left: 8%; top: 9%; width: 28%; }
 .portrait #s7 .tq { left: auto; right: 4%; top: 14%; width: 52%; }
 .portrait #s7 .book { width: 92vw; top: 46%; }
-.portrait #s8 .hd { top: 7%; }
-.portrait #s8 .hd svg { width: 42vw; }
-.portrait #s8 .worlds { top: 49%; grid-template-columns: 1fr; gap: 10px; width: 90vw; }
+.portrait #s8 .hd { top: 6%; }
+.portrait #s8 .hd svg { width: 34vw; }
+.portrait #s8 .hd .lead { font-size: 15px; padding: 0 6vw; }
+.portrait #s8 .fin { top: calc(6% + 10vw + 70px); bottom: calc(12% + 52px); width: 92vw; justify-content: flex-start; gap: 12px; }
 .portrait #s8 .foot { bottom: 12%; gap: 4px 14px; }
-.portrait .world { min-height: 0; padding: 14px 16px 12px 96px; text-align: left; }
-.portrait .world .em { position: absolute; left: 12px; top: 50%; width: 70px; margin: 0; translate: 0 -50%; }
-.portrait .world h3 { font-size: 21px; margin: 2px 0; }
-.portrait .world p { display: none; }
-.portrait .world .go { margin-top: 6px; }
+.portrait #s8 .worlds { gap: 6px; }
+.portrait .world { display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 10px 4px 9px; text-align: center; }
+.portrait .world .em { width: 46px; margin: 0 0 6px; }
+.portrait .world .k { font: 700 12px/1.2 var(--serif); letter-spacing: 0; color: var(--paper-hi); }
+.portrait .world h3, .portrait .world p, .portrait .world .go { display: none; }
+.portrait .gates, .portrait .g-row, .portrait .grp, .portrait .grp-g { display: contents; }
+.portrait .grp-h { display: none; }
+.portrait #s8 .fin { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; gap: 6px; }
+.portrait #s8 .fin > :first-child { margin-top: 0; }
+@media (max-width: 370px) { .portrait #s8 .fin { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.portrait #s8 .worlds { grid-column: 1 / -1; margin-bottom: 6px; }
+.portrait .gate { width: auto; min-width: 0; --gw: 17vw; padding: 7px 2px 6px; }
+.portrait .gate .nm { font-size: 10.5px; }
 .portrait .hint { bottom: 120px; }
 .portrait .tag { display: none; }   /* телефонда дерек көзі төменгі жолда (capSrc) тұрады */
 
@@ -437,16 +485,19 @@ a { color: inherit; }
   </section>
 
   <!-- 8 · AO17 -->
-  <section class="sc" id="s8" data-title="AO17" data-src="Бір шаңырақ - үш академия">
+  <section class="sc" id="s8" data-title="AO17" data-src="Бір шаңырақ - {{N_ACAD}} академия">
     <div class="cam">
       <div class="lyr hd" data-depth="0.5">
         <svg viewBox="0 0 462 136" role="img" aria-label="AO17"><!--{{LOGO}}--></svg>
-        <p class="lead">Бір шаңырақ - үш академия. Ана тілінде, тегін, браузерде.</p>
+        <p class="lead">Бір шаңырақ - {{N_ACAD}} академия. Тегін, браузерде: ана тілінен әлемге.</p>
       </div>
-      <nav class="lyr worlds" data-depth="0.8" aria-label="Үш академия">
+      <nav class="lyr fin" data-depth="0.8" aria-label="AO17 академиялары">
+      <div class="worlds">
         <a class="world w-code" href="../programming.html" style="--wc:#3776ab"><div class="em" aria-hidden="true"><svg viewBox="0 0 600 600"><!--{{EM_CODE}}--></svg></div><span class="k">Бағдарламалау академиясы</span><h3>Әріптен кодқа</h3><p>CS50x, Python, SQL, AI, Web, C++, Java: код браузерде орындалады.</p><span class="go">Академияға кіру</span></a>
         <a class="world w-math" href="../math/" style="--wc:#15803d"><div class="em" aria-hidden="true"><svg viewBox="0 0 600 600"><!--{{EM_MATH}}--></svg></div><span class="k">Математика академиясы</span><h3>Шаңырақтан шексіздікке</h3><p>Нөлден жоғары математикаға дейін 25 пән.</p><span class="go">Академияға кіру</span></a>
         <a class="world w-en" href="../en/" style="--wc:#0f766e"><div class="em" aria-hidden="true"><svg viewBox="0 0 600 600"><!--{{EM_EN}}--></svg></div><span class="k">English Academy</span><h3>Кітапхана бөлмелері</h3><p>A0-ден C1-ге дейін алты деңгей.</p><span class="go">Академияға кіру</span></a>
+      </div>
+      <!--{{GATES}}-->
       </nav>
       <div class="lyr foot" data-depth="1">
         <a class="enter" href="../index.html">AO17 сайтына кіру</a>
@@ -518,9 +569,9 @@ a { color: inherit; }
 
   // ---------- Енгізу: скролл, тач, пернелер, шкала ----------
   const K_WHEEL = 0.0065, K_TOUCH = 0.022;
-  addEventListener("wheel", (e) => { if (e.target.closest && e.target.closest(".world, .credits")) return; e.preventDefault(); seek(target + e.deltaY * K_WHEEL * (e.deltaMode === 1 ? 30 : 1)); hideHint(); }, { passive: false });
+  addEventListener("wheel", (e) => { if (e.target.closest && e.target.closest(".fin, .credits")) return; e.preventDefault(); seek(target + e.deltaY * K_WHEEL * (e.deltaMode === 1 ? 30 : 1)); hideHint(); }, { passive: false });
   let ty = null, tvel = 0, tlast = 0;
-  addEventListener("touchstart", (e) => { if (e.target.closest("#ui, .top, .world, .foot")) return; ty = e.touches[0].clientY; tvel = 0; tlast = now(); seek(t); }, { passive: true });
+  addEventListener("touchstart", (e) => { if (e.target.closest("#ui, .top, .fin, .foot")) return; ty = e.touches[0].clientY; tvel = 0; tlast = now(); seek(t); }, { passive: true });
   addEventListener("touchmove", (e) => {
     if (ty == null) return;
     const y = e.touches[0].clientY, dy = ty - y, n = now();
@@ -561,7 +612,7 @@ a { color: inherit; }
 
   // ---------- Композиция: экран бағыты ----------
   let W = innerWidth, H = innerHeight, portrait = H > W * 1.05;
-  function resize() { W = innerWidth; H = innerHeight; portrait = H > W * 1.05; root.classList.toggle("portrait", portrait); sizeCanvas(); }
+  function resize() { W = innerWidth; H = innerHeight; portrait = H > W * 1.05; root.classList.toggle("portrait", portrait); sizeCanvas(); finMore(); }
   addEventListener("resize", resize);
 
   // ---------- Сахна ішіндегі қозғалыс (local p ∈ [0..1]) ----------
@@ -570,6 +621,9 @@ a { color: inherit; }
   const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const hands = $$("#s2 .hand path");
   const routes = $$("#routes path");
+  const gates = $$("#s8 .gate"), fin = $("#s8 .fin");
+  const finMore = () => fin.classList.toggle("more", fin.scrollTop + fin.clientHeight < fin.scrollHeight - 4);
+  fin.addEventListener("scroll", finMore, { passive: true });
   const words = $$("#s1 .q .w"), intro1 = $("#s1 .intro");
   const alash = $("#alashTitle"), s6prints = $$("#s6 .print"), lid = $("#s7 .lid"), glow = $("#s7 .glow");
   const prints = $$(".print");
@@ -629,7 +683,10 @@ a { color: inherit; }
       $("#callTo").style.opacity = seg(p, .62, .8);
       return { z: lerp(1.15, 1.0, eo(p)), x: 0, y: 0 };
     },
-    /* 8 */ (p) => ({ z: lerp(1.04, 1.0, eo(p)), x: 0, y: 0 }),
+    /* 8 */ (p) => {
+      gates.forEach((g, i) => g.style.setProperty("--k", still ? 1 : eo(seg(p, .1 + i * .02, .22 + i * .02)).toFixed(3)));
+      return { z: lerp(1.04, 1.0, eo(p)), x: 0, y: 0 };
+    },
   ];
 
   // ---------- Негізгі рендер: t -> кадр ----------

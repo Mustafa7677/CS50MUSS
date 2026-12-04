@@ -1,10 +1,18 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // «Шақыру» интерактивті тарихи фильмі (film/index.html): бір уақыт ойнатқышы, скролл/перне/шкала, қозғалыс азайту,
-// архив пен реконструкцияның белгісі, телефон композициясы, финалдағы үш академия.
+// архив пен реконструкцияның белгісі, телефон композициясы, финалда басты беттегі барлық академия (үш постер-есік және қақпалар).
 const { test, expect } = require("@playwright/test");
 const { blockFonts, collectErrors } = require("../support/helpers");
 
 const T = (page) => page.evaluate(() => window.AO17Film.t);
+const fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, "..", "..");
+// басты беттің «Шаңырақтан өтсең - N қақпа» сахнасындағы академиялар (tools/make_film.py финалды осыдан құрады)
+const HOME = (() => {
+  const t = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const s = t.slice(t.indexOf('id="academies"'), t.indexOf('id="scene-code"'));
+  return [...s.matchAll(/<a class="ac-card[^"]*"(?: id="[^"]*")? href="([^"]+)"/g)].map((m) => "../" + m[1]);
+})();
 
 test("фильм өзі жүреді; скролл алға-артқа жүргізеді, тоқтаған соң сол жерден жалғасады; перне мен «Өткізу»", async ({ page }) => {
   await blockFonts(page.context());
@@ -28,6 +36,43 @@ test("фильм өзі жүреді; скролл алға-артқа жүрг�
   const worlds = page.locator("#s8 .world");
   await expect(worlds).toHaveCount(3);
   expect(await worlds.evaluateAll((a) => a.map((n) => n.getAttribute("href")))).toEqual(["../programming.html", "../math/", "../en/"]);
+  expect(errs).toEqual([]);
+});
+
+test("финал: басты беттегі әр академия бар (үш есік + қақпалар), сан сөзбен, сілтемелер жұмыс істейді, қақпалар бір-бірлеп жанады", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("film/index.html");
+  await page.waitForFunction(() => window.AO17Film);
+  expect(HOME.length).toBeGreaterThanOrEqual(22);
+  const hrefs = await page.locator("#s8 .fin a").evaluateAll((a) => a.map((n) => n.getAttribute("href")));
+  expect([...hrefs].sort()).toEqual([...HOME].sort());                        // басты беттегідей: артық та, кем де емес
+  const gates = page.locator("#s8 .gate");
+  await expect(gates).toHaveCount(HOME.length - 3);
+  for (const h of hrefs) expect(fs.existsSync(path.join(ROOT, "film", h, h.endsWith("/") ? "index.html" : "")), h).toBe(true);
+  // әр қақпаның атауы (aria-label), бейнесі және тобы бар; топтар басты беттегідей
+  const info = await gates.evaluateAll((a) => a.map((g) => ({ name: g.getAttribute("aria-label"), svg: !!g.querySelector(".em svg *"), grp: g.closest(".grp").getAttribute("aria-label") })));
+  info.forEach((x) => { expect(x.name.length, JSON.stringify(x)).toBeGreaterThan(2); expect(x.svg, x.name).toBe(true); });
+  expect([...new Set(info.map((x) => x.grp))].sort()).toEqual(["Ағылшын тіліндегі академия", "Дағды академиялары", "Информатика және емтихан", "Кәсіби IT академиялары", "Технология академиялары"]);
+  const words = { 22: "жиырма екі", 23: "жиырма үш", 24: "жиырма төрт", 25: "жиырма бес" };
+  await expect(page.locator("#s8 .lead")).toContainText(`Бір шаңырақ - ${words[HOME.length]} академия`);
+  // финалдың басында қақпалар әлі жанбаған, соңында бәрі көрінеді
+  const s8a = await page.evaluate(() => window.AO17Film.END - 8.9);
+  await page.evaluate((v) => window.AO17Film.seek(v, false), s8a + 0.3);
+  await expect.poll(() => gates.last().evaluate((g) => +getComputedStyle(g).opacity)).toBeLessThan(0.2);
+  await page.evaluate(() => window.AO17Film.seek(window.AO17Film.END - 0.01, false));
+  await expect.poll(() => gates.evaluateAll((a) => Math.min(...a.map((g) => +getComputedStyle(g).opacity)))).toBe(1);
+  // финалда бәрі экранда, панель жылжымайды (1280×720)
+  const r = await page.evaluate(() => {
+    const f = document.querySelector("#s8 .fin"), b = [...f.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
+    return { scroll: f.scrollHeight - f.clientHeight, top: Math.min(...b.map((x) => x.top)), bottom: Math.max(...b.map((x) => x.bottom)), enter: document.querySelector("#s8 .enter").getBoundingClientRect().top };
+  });
+  expect(r.scroll).toBeLessThanOrEqual(1);
+  expect(r.bottom).toBeLessThan(r.enter);
+  // Tab: қақпаға фокус түседі, ол көрінеді
+  await page.locator("#s8 .gate").first().focus();
+  await expect(page.locator("#s8 .gate").first()).toBeFocused();
   expect(errs).toEqual([]);
 });
 
@@ -89,7 +134,7 @@ test("телефон: тігінен композиция, көлденең жы
   await page.evaluate(() => window.AO17Film.seek(window.AO17Film.END - 0.01));
   await page.waitForTimeout(300);
   const r = await page.evaluate(() => {
-    const ws = [...document.querySelectorAll("#s8 .world")].map((w) => w.getBoundingClientRect());
+    const ws = [...document.querySelectorAll("#s8 .world, #s8 .gate")].map((w) => w.getBoundingClientRect());
     return { over: document.documentElement.scrollWidth - innerWidth, left: Math.min(...ws.map((w) => w.left)), right: Math.max(...ws.map((w) => w.right)), bottom: Math.max(...ws.map((w) => w.bottom)), h: innerHeight };
   });
   expect(r.over).toBe(0);
