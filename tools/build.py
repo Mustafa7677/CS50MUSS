@@ -610,6 +610,9 @@ def process_page(path, prefix, active):
         lab = rel.split("/")[2] if rel.count("/") == 3 else ""   # зертхананың сабағы: сол зертхананың мұқабасы (tools/make_lab_posters.py)
         if lab and (ROOT / f"assets/img/og/ao17cs-3d-{lab}.jpg").exists():
             og = f"assets/img/og/ao17cs-3d-{lab}.jpg"
+    aid = rel.split("/")[1] if rel.startswith("academy/") and rel.endswith("/index.html") and rel.count("/") == 2 else ""
+    if aid and (ROOT / f"assets/img/og/acad-{aid}.jpg").exists():   # 19 академияның басты беті: өз постерінің баннері (tools/make_academy_posters.py)
+        og = f"assets/img/og/acad-{aid}.jpg"
     for code, c in ALL_COURSES.items():  # басқа курс лекцияларының баннер түсі мен нөмірі
         m = re.match(rf"{code}/lectures/week-(\d+)\.html$", rel)
         if m:

@@ -332,6 +332,12 @@ def _covers(a, pre):
                       for lab, src in imgs) + "</div>")
 
 
+def _method(aid, pre):
+    """«Әдіс пен техника»: постер, әдіс, техника (tools/academy/acadmethod.py - барлық академияға ортақ бөлім)."""
+    import acadmethod
+    return acadmethod.section_html(aid, pre)
+
+
 def page_html(a, page):
     rel = f"academy/{a['id']}/index.html"
     pre = "../../"
@@ -367,6 +373,7 @@ def page_html(a, page):
         </div>
         {_covers(a, pre)}
       </header>
+{_method(a['id'], pre)}
       <section class="acx-route" id="route" aria-labelledby="h-route">
         <h2 id="h-route">Маршрут</h2>
         <p class="acx-gi">Төрт кезең, ретімен. Әр сабақтың прогресі осы құрылғыда сақталады, 3D қолданбада да, «Менің шаңырағым» бетінде де көрінеді.</p>
@@ -388,7 +395,7 @@ def page_html(a, page):
     </article>
   </div>"""
     desc = f"{a['kk']} ({a['en']}): {st['lessons']} 3D сабақ, {st['quiz']} тест сұрағы, AO17 CS, математика және жоба. {a['outcome']}"[:300]
-    return rel, page(rel, a["kk"], desc, body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css", "assets/css/academies.css") + (("assets/css/pro.css",) if pro else ()))
+    return rel, page(rel, a["kk"], desc, body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css", "assets/css/academies.css", "assets/css/amt.css") + (("assets/css/pro.css",) if pro else ()))
 
 
 def _careers(a, pre):
