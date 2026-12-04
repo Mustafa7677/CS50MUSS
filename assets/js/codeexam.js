@@ -49,11 +49,30 @@
   function valEq(user, ans, kind) {
     const u = String(user).trim();
     if (kind === "print") return u === String(ans).trim();
+    if (/^\{.*\}$/.test(ans)) {   // массив: {3, 1, 4}; жақшасыз, [ ] жақшамен не бос орынсыз жазуға да болады
+      const items = (x) => x.replace(/^[{[]\s*|\s*[}\]]$/g, "").split(",").map((y) => y.trim()).filter((y, i, a) => y !== "" || a.length > 1);
+      const a = items(ans), b = items(u);
+      return a.length === b.length && a.every((x, i) => valEq(b[i], x, "item"));
+    }
     if (ans === "true" || ans === "false") return u.toLowerCase() === ans || (u === "1" && ans === "true") || (u === "0" && ans === "false");
     if (/^'.*'$/.test(ans)) return u === ans || u === ans.slice(1, -1);
     if (/^".*"$/.test(ans)) return u === ans || u === ans.slice(1, -1);
     if (u === "" || isNaN(Number(u))) return false;
     return Number(u) === Number(ans);
+  }
+
+  // ------------------------------------------------------------------ жад: қорап және массив (қатар тұрған нөмірлі қораптар)
+  function typeName(t) {
+    const arr = t.endsWith("[]"), base = arr ? t.slice(0, -2) : t;
+    const b = lang === "java" ? ({ bool: "boolean", string: "String" }[base] || base) : base;
+    return arr ? (lang === "java" ? b + "[]" : `vector<${b}>`) : b;
+  }
+  function box(n, t, v, ch) {
+    if (Array.isArray(v)) {
+      const cells = v.map((x, i) => `<span class="ce-cell${ch === `${n}[${i}]` ? " is-ch" : ""}"><span class="ce-ci">${i}</span><span class="ce-cv">${esc(x)}</span></span>`).join("");
+      return `<div class="ce-box ce-arr${ch === n ? " is-ch" : ""}" role="group" aria-label="${esc(`${n}: ${v.length} boxes, ${v.join(", ")}`)}"><span class="ce-bt">${esc(typeName(t))}</span><span class="ce-bn">${esc(n)}<small> · length ${v.length}</small></span><span class="ce-cells">${cells}</span></div>`;
+    }
+    return `<div class="ce-box${ch === n ? " is-ch" : ""}"><span class="ce-bt">${esc(typeName(t))}</span><span class="ce-bn">${esc(n)}</span><span class="ce-bv">${v === null ? "?" : esc(v)}</span></div>`;
   }
 
   // ------------------------------------------------------------------ код көрсету
@@ -122,7 +141,7 @@
       const s = i >= 0 ? steps[i] : null;
       if (s) { const li = $(`li[data-ln="${s.ln}"]`, left); if (li) li.classList.add("is-cur"); }
       const vars = s ? s.vars : [];
-      $(".ce-mem", right).innerHTML = vars.length ? vars.map(([n, t, v]) => `<div class="ce-box${s && s.ch === n ? " is-ch" : ""}"><span class="ce-bt">${esc(t === "bool" && lang === "java" ? "boolean" : t === "string" && lang === "java" ? "String" : t)}</span><span class="ce-bn">${esc(n)}</span><span class="ce-bv">${v === null ? "?" : esc(v)}</span></div>`).join("") : '<p class="ce-empty">No boxes yet.</p>';
+      $(".ce-mem", right).innerHTML = vars.length ? vars.map(([n, t, v]) => box(n, t, v, s && s.ch)).join("") : '<p class="ce-empty">No boxes yet.</p>';
       $(".ce-tape", right).innerHTML = `<pre>${esc(s ? s.out : "")}<span class="ce-caret" aria-hidden="true"></span></pre>`;
       $(".ce-note", right).textContent = s ? `Line ${s.ln + 1}: ${s.note}` : "Press Step to run the first line.";
       $(".ce-pos", ctrl).textContent = `Step ${Math.max(0, i + 1)} of ${steps.length}`;
@@ -142,7 +161,8 @@
   }
 
   // ------------------------------------------------------------------ 2. трасса
-  const ASK = { decl: (s) => `value of ${s.ask}`, set: (s) => `value of ${s.ask}`, print: () => "printed text", cond: () => "true or false" };
+  const ASK = { decl: (s) => /^\{/.test(s.ans) ? `all values of ${s.ask}, like {1, 2}` : `value of ${s.ask}`, set: (s) => `value of ${s.ask}`, each: (s) => `value of ${s.ask}`, print: () => "printed text", cond: () => "true or false" };
+  const INFO = { else: "else block runs", done: "no boxes left: loop ends", decl: "box made, no value yet" };
   function trace(host) {
     const T = D.trace;
     function draw() {
@@ -154,7 +174,7 @@
       const rows = steps.map((s, i) => {
         const line = T.code[lang][s.ln].trim();
         const info = s.ans === null || s.ans === undefined;
-        const cell = info ? `<td class="ce-tr-info">${s.k === "else" ? "else block runs" : "box made, no value yet"}</td>` :
+        const cell = info ? `<td class="ce-tr-info">${INFO[s.k] || INFO.decl}</td>` :
           `<td><label class="sr-only" for="tr-${i}">Step ${i + 1}, ${esc(ASK[s.k](s))}</label><input id="tr-${i}" type="text" data-tr="${i}" autocomplete="off" spellcheck="false" placeholder="${esc(ASK[s.k](s))}"></td>`;
         return `<tr data-row="${i}"><th scope="row">${i + 1}</th><td class="ce-tr-ln">${s.ln + 1}</td><td><code>${esc(line)}</code></td><td class="ce-tr-ask">${info ? "-" : esc(ASK[s.k](s))}</td>${cell}</tr>`;
       }).join("");

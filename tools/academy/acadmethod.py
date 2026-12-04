@@ -392,7 +392,8 @@ def facts(aid):
     if aid == "codeexam":
         import codeexam as CE
         st = CE.stats()
-        return [[st["lessons"] - 1, "lessons"], [1, "module exam"], [st["questions"], "exam questions"], [st["cards"], "recall cards"]]
+        ex = sum(1 for L in CE.LESSONS if L.get("kind") == "exam")
+        return [[st["lessons"] - ex, "lessons"], [ex, "module exams" if ex > 1 else "module exam"], [st["questions"], "exam questions"], [st["cards"], "recall cards"]]
     d = ROOT / "academy" / aid
     lessons = len(list(d.glob("lesson-*.html")))
     tools = len([p for p in d.glob("*.html") if not p.name.startswith("lesson-") and p.name != "index.html"])
