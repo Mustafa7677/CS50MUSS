@@ -120,11 +120,14 @@ SHORT = {   # қақпадағы қысқа атау: ұзын сөзде &shy; 
     "academy/engineering/index.html": "Инженерия", "academy/career/index.html": "Мансап",
     "academy/business/index.html": "Бизнес мектебі", "academy/global/index.html": "Әлемдік нарық",
     "academy/design/index.html": "Дизайн", "academy/research/index.html": "Ғылыми зерттеу",
+    "academy/finance/index.html": "Қаржылық сауаттылық",
     "academy/automation/index.html": "AI және автоматтан&shy;дыру", "academy/mobile/index.html": "Мобильді қосымша",
     "academy/qa/index.html": "QA және тест", "academy/codeexam/index.html": "Code Exam",
 }
 # Қақпалар екі қатар: 1) технология + кәсіби IT; 2) информатика мен емтихан + дағды + ағылшын тіліндегі академия
 ROWS = (("Технология академиялары", "Кәсіби IT академиялары"), (REST, "Дағды академиялары", "Ағылшын тіліндегі академия"))
+# Топтың экрандағы қысқа атауы: бір қақпалы топтың ұзын тақырыбы қатарды кеңейтіп, финалды 1280×720-ға сыйғызбайды. Толық атауы - aria-label-да.
+GRP_SHORT = {"Ағылшын тіліндегі академия": "Ағылшынша"}
 
 
 def home_academies():
@@ -183,7 +186,7 @@ def finale():
                              f'<span class="em" aria-hidden="true"><svg viewBox="0 0 600 600">{em}</svg></span>'
                              f'<span class="nm" aria-hidden="true">{SHORT[href]}</span></a>')
                 i += 1
-            out.append(f'<div class="grp" role="group" aria-label="{g}"><p class="grp-h" aria-hidden="true">{g}</p><div class="grp-g">{"".join(gates)}</div></div>')
+            out.append(f'<div class="grp" role="group" aria-label="{g}"><p class="grp-h" aria-hidden="true">{GRP_SHORT.get(g, g)}</p><div class="grp-g">{"".join(gates)}</div></div>')
         rows.append(f'<div class="g-row">{"".join(out)}</div>')
     n = len(hrefs)
     assert i + len(WORLDS) == n, f"финалда {i + len(WORLDS)} академия, басты бетте {n}"

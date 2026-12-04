@@ -43,7 +43,7 @@ import xray as XR  # noqa: E402
 import morph as MO  # noqa: E402
 import examlab as XL  # noqa: E402  University Exam Lab (academy/examlab/)
 import codeexam as CE  # noqa: E402  Code Exam Academy (academy/codeexam/, ағылшынша)
-import acadmethod as AMT  # noqa: E402  19 академияның постері және «Әдіс пен техника» бөлімі
+import acadmethod as AMT  # noqa: E402  20 академияның постері және «Әдіс пен техника» бөлімі
 import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank/)
 import bank_pages as BKP  # noqa: E402
 sys.path.insert(0, str(ROOT / "assets" / "py"))

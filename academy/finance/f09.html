@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Қаржылық алаяқтық: қызыл жалаушалар · Қаржылық сауаттылық академиясы - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Қаржылық алаяқтық: қызыл жалаушалар · Қаржылық сауаттылық академиясы - AO17">
+  <meta property="og:description" content="Қаржылық сауаттылық академиясы, 9-сабақ: Қаржылық алаяқтық: қызыл жалаушалар. Алаяқтықтың жиі кездесетін белгілерін танып, ақша мен деректі қорғау.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/finance/f09.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/finance/f09.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Қаржылық алаяқтық: қызыл жалаушалар · Қаржылық сауаттылық академиясы - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/finance/f09.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Қаржылық сауаттылық академиясы, 9-сабақ: Қаржылық алаяқтық: қызыл жалаушалар. Алаяқтықтың жиі кездесетін белгілерін танып, ақша мен деректі қорғау.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/academies.css">
+  <link rel="stylesheet" href="../../assets/css/career.css">
+  <link rel="stylesheet" href="../../assets/css/finance.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/finance.js" defer></script>
+  <script src="../../assets/js/career.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single">
+    <article class="content mk mk-lesson" id="main" data-mk-lesson="f09" data-mk-key="ao17:finance" style="--a:#bef264;--a2:#4d7c0f">
+      <p class="ac-crumb"><a href="../../index.html#skill-academies">Академиялар</a> / <a href="index.html">Қаржылық сауаттылық академиясы</a> / Несие және қауіпсіздік</p>
+      <header class="mk-hero">
+        <p class="mk-k">9-сабақ, 12 сабақтың ішінде · Несие және қауіпсіздік</p>
+        <h1>Қаржылық алаяқтық: қызыл жалаушалар</h1>
+        <p class="mk-en" lang="en">Financial Fraud: Red Flags</p>
+        <p class="mk-goal"><b>Мақсат:</b> Алаяқтықтың жиі кездесетін белгілерін танып, ақша мен деректі қорғау.</p>
+        <ul class="mk-meta"><li>≈20 мин</li><li>4 тест сұрағы</li><li>Құрал: Қызыл жалаушаны тап</li></ul>
+        <p class="mk-state" data-mk-state aria-live="polite"></p>
+      </header>
+      <nav class="mk-toc" aria-label="Сабақтың бөлімдері"><a href="#s1">Алаяқ ақшаны емес, шешімді ұрлайды</a><a href="#s2">Қызыл жалаушалар</a><a href="#s3">Алданып қалсаң</a><a href="#tool">Құрал</a><a href="#quiz">Тест</a></nav>
+      <section class="mk-sec" id="s1" aria-labelledby="h-s1"><h2 id="h-s1">Алаяқ ақшаны емес, шешімді ұрлайды</h2>
+<p>Алаяқтың мақсаты - сені <b>асықтыру</b> және <b>ойланбай әрекет етуге</b> мәжбүрлеу. Сондықтан хабарламада үрей («картаң бұғатталды»), ашкөздік («айына 30% кепілді табыс») не құпиялық («ешкімге айтпа») болады. Ең қарапайым қорғаныс - тоқта, тексер, сосын шеш.</p>
+      </section>
+      <section class="mk-sec" id="s2" aria-labelledby="h-s2"><h2 id="h-s2">Қызыл жалаушалар</h2>
+<ul><li>Кепілді жоғары табыс және «тәуекел жоқ».</li><li>Табыс жаңа қатысушыларды әкелуге байланысты (пирамида).</li><li>SMS-код, PIN, CVV не құпия сөзді сұрау. Банк қызметкері оларды ешқашан сұрамайды.</li><li>Асықтыру: «1 сағат ішінде», «соңғы мүмкіндік».</li><li>Сілтеме арқылы карта дерегін енгізуді сұрау.</li><li>Алдымен «тіркеу ақысын» не «салықты» төлеуді талап ету.</li><li>Ұйымның лицензиясы жоқ не тексерілмейді.</li></ul>
+      </section>
+      <section class="mk-sec" id="s3" aria-labelledby="h-s3"><h2 id="h-s3">Алданып қалсаң</h2>
+<p>Бірден банкке хабарла және картаны бұғатта, құпия сөздерді ауыстыр, полицияға арыз жаз, хат-хабар мен скриншотты сақта. Ұялма: алаяқтар тәжірибелі адамдарды да алдайды. Қаржы пирамидасын құру Қазақстанда қылмыс болып саналады. Досыңа «оңай табыс» жөнелтпес бұрын осы тізіммен тексер.</p>
+      </section>
+      <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">Мысал: «бонус» хабарлама</h2>
+<p>Ержанға мессенджерде «Құттықтаймыз! Сіз 50 000 теңге ұтып алдыңыз. Алу үшін сілтемеге өтіп, карта нөмірі мен SMS-кодты енгізіңіз. Ұсыныс 30 минут жарамды» деген хат келді. Ол үш жалауша тапты: асықтыру, сілтеме арқылы карта дерегі, SMS-код. Хатқа жауап бермей, нөмірді бұғаттады және сыныптастарына ескертті.</p>
+      </aside>
+      <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">Құрал: Қызыл жалаушаны тап</h2>
+        <p class="mk-ti">Әр жағдайды оқып, «алаяқтық» не «қалыпты» деп шеш: құрал жауабыңды тексеріп, қай белгіге қарау керегін түсіндіреді. Төменде өзіңе келген хабарламаны тексеруге болады: мәтін ешқайда жіберілмейді.</p>
+        <div class="mk-app" data-tool="scam"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
+      </section>
+      <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">Өзіңді тексер</h2>
+        <form class="mk-qf" data-mk-quiz novalidate><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">1</span> Банк қызметкері телефонмен SMS-кодты сұрады. Не істейсің?</legend><label class="mk-opt"><input type="radio" name="q0" value="0"> <span>Айтамын</span></label><label class="mk-opt"><input type="radio" name="q0" value="1"> <span>Тұтқаны қойып, банктің ресми нөміріне өзім қоңырау шаламын</span></label><label class="mk-opt"><input type="radio" name="q0" value="2"> <span>Жартысын айтамын</span></label><p class="mk-why" hidden>Банк SMS-кодты ешқашан сұрамайды.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">2</span> Табыс жаңа қатысушыларды әкелуге байланысты. Бұл не?</legend><label class="mk-opt"><input type="radio" name="q1" value="0"> <span>Депозит</span></label><label class="mk-opt"><input type="radio" name="q1" value="1"> <span>Пирамиданың белгісі</span></label><label class="mk-opt"><input type="radio" name="q1" value="2"> <span>Жалақы</span></label><p class="mk-why" hidden>Пирамида жаңа салымшылардың ақшасымен ғана өмір сүреді.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">3</span> «Айына 30% кепілді табыс, тәуекел жоқ» - не дейсің?</legend><label class="mk-opt"><input type="radio" name="q2" value="0"> <span>Тамаша ұсыныс</span></label><label class="mk-opt"><input type="radio" name="q2" value="1"> <span>Қызыл жалауша: жоғары табыс тәуекелсіз болмайды</span></label><label class="mk-opt"><input type="radio" name="q2" value="2"> <span>Тек досыма айтамын</span></label><p class="mk-why" hidden>Табыс пен тәуекел әрдайым бірге жүреді.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">4</span> Алданып қалсаң, бірінші не істейсің?</legend><label class="mk-opt"><input type="radio" name="q3" value="0"> <span>Ешкімге айтпаймын</span></label><label class="mk-opt"><input type="radio" name="q3" value="1"> <span>Банкке хабарлап, картаны бұғаттаймын</span></label><label class="mk-opt"><input type="radio" name="q3" value="2"> <span>Тағы ақша саламын</span></label><p class="mk-why" hidden>Неғұрлым тез хабарласаң, ақшаны тоқтату мүмкіндігі соғұрлым жоғары.</p></fieldset>
+          <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
+        </form>
+      </section>
+      <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
+        <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
+        <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Жеті қызыл жалаушаны өз сөзіммен атай аламын</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>Банктің ресми нөмірін телефоныма сақтадым</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>Отбасыма не досыма бір жалауша туралы айттым</span></label></li></ul>
+      </section>
+      <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/security/index.html">Киберқауіпсіздік академиясы</a></li></ul></section>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="f08.html"><small>Алдыңғы сабақ</small><b>Жылдық тиімді мөлшерлеме: жасырын шығын</b></a><a class="mk-next" href="f10.html"><small>Келесі сабақ</small><b>Тәуекел, табыс және әртараптандыру</b></a></nav>
+    </article>
+  </div>
+  <script type="application/json" id="mk-data">{"cases": [["Банктен деп хабарласқан адам: «Картаңызбен күдікті операция жасалды. Тоқтату үшін SMS-кодты айтыңыз».", true, ["code", "rush"], "Банк SMS-кодты ешқашан сұрамайды. Тұтқаны қойып, картаның артындағы ресми нөмірге өзің қоңырау шал."], ["Банк қосымшасындағы хабарлама: «Айлық үзінді көшірме дайын». Сілтеме жоқ, қосымшаның өзінде ашылады.", false, [], "Ресми қосымшаның ішіндегі хабарлама, ешқандай дерек не ақша сұралмайды."], ["Әлеуметтік желідегі жарнама: «Айына 30% кепілді табыс. 3 досыңды әкелсең, бонус. Тәуекел жоқ».", true, ["guarantee", "pyramid"], "Кепілді жоғары табыс және жаңа қатысушыны әкелуге бонус - пирамиданың белгілері."], ["Мессенджерде: «Сіз 50 000 теңге ұтып алдыңыз! Алу үшін 2 000 теңге тіркеу ақысын төлеңіз».", true, ["fee", "prize"], "Ұтыс үшін алдымен ақша төлеу талап етілсе, бұл алаяқтық. Сен ешқандай ұтысқа қатыспадың."], ["Мектептің ресми сайтында экскурсия ақысы туралы хабарландыру, төлем мектеп бухгалтериясының шотына.", false, [], "Ресми дереккөз, белгілі алушы, асықтыру жоқ. Күмәндансаң, сынып жетекшісінен сұра."], ["Таныс емес нөмір: «Мама, телефоным сынды, бұл жаңа нөмірім. Шұғыл 40 000 аудар, кейін түсіндіремін».", true, ["rush", "imperson"], "Жақыныңның атынан жазу және асықтыру. Ескі нөміріне қоңырау шалып, өзі екенін тексер."], ["Интернет-дүкен: тауар нарықтан үш есе арзан, төлем тек картадан картаға аударыммен, сайт кеше ашылған.", true, ["price", "transfer"], "Тым арзан баға, қорғалмаған төлем тәсілі және жаңа сайт - үш жалауша бірге."], ["Жұмыс ұсынысы: «Үйден жұмыс, күніне 50 000. Тек картаңды бізге беріп, аударымдарды өткіз».", true, ["mule", "guarantee"], "Бұл - «дроп» схемасы: сенің картаң арқылы ұрланған ақша өтеді, ал жауапкершілік саған түседі."]], "flags": {"code": "SMS-код не құпия сөзді сұрау", "rush": "Асықтыру", "guarantee": "Кепілді жоғары табыс", "pyramid": "Табыс жаңа қатысушыға байланысты", "fee": "Алдын ала төлем талабы", "prize": "Қатыспаған ұтыс", "imperson": "Біреудің атынан жазу", "price": "Тым төмен баға", "transfer": "Қорғалмаған төлем тәсілі", "mule": "Картаңды не шотыңды пайдалануды сұрау"}, "words": {"code": ["sms", "смс", "код", "pin", "пин", "cvv", "құпия сөз", "пароль"], "rush": ["шұғыл", "тез", "дереу", "сағат ішінде", "минут", "соңғы мүмкіндік", "бүгін ғана", "срочно"], "guarantee": ["кепіл", "тәуекел жоқ", "гарант", "100%", "пассив"], "pyramid": ["досыңды әкел", "досыңды шақыр", "команда жина", "реферал", "бонус әр"], "fee": ["тіркеу ақы", "алдымен төле", "комиссия төле", "салықты төле", "жеткізу ақысын"], "prize": ["ұтып алдыңыз", "ұттыңыз", "жеңімпаз", "сыйлық", "приз"], "transfer": ["картадан картаға", "аударым", "аудар"], "mule": ["картаңды бер", "шотыңды бер", "карта арқылы өткіз"]}}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/finance/index.html">Қаржылық сауаттылық академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>
