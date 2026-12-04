@@ -289,6 +289,7 @@ def cards_html(prefix=""):
       <p class="ac-soon-f"><a href="{prefix}programs.html#early">{"Ашылғанда хабар алу" if PLANNED else "Келесі академияны ұсыну"}</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
     </div>
 {skill_cards_html(prefix)}
+{pro_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
 
@@ -344,6 +345,8 @@ def page_html(a, page):
     psteps = "".join(f'<li><p>{E(t)}</p><ul class="acx-refs">' + "".join(
         f'<li><a href="{pre}{E(resolve(r)["href"])}">{E(resolve(r)["title"])}</a></li>' for r in refs) + "</ul></li>" for t, refs in steps)
     careers_html = _careers(a, pre)
+    import programs as PR
+    pro = "\n".join(PR.program_section(x, pre) for x in PR.PROGRAMS if x["home"] == a["id"])   # кәсіби бағдарламалар (AO17 Global IT Academy)
     tracks = "".join(f'<li><a href="{pre}{t}">{E(_page_title(t).replace(" - бағыт", ""))}</a> <small>бағыттың Негізден Senior-ға картасы</small></li>' for t in a["tracks"])
     others = "".join(f'<li><a href="{pre}academy/{o["id"]}/index.html" style="--a:{o["a"]};--a2:{o["a2"]}">{E(o["kk"])}</a></li>' for o in ACADEMIES if o is not a)
     planned = "".join(f"<li>{E(p)}</li>" for p in a["planned"])
@@ -373,6 +376,7 @@ def page_html(a, page):
           <li class="acx-stage" id="project"><h3>Жоба: {E(ptitle)}</h3><p>Академияның қорытындысы - өз қолыңмен жасалған жұмыс. Әр қадамның жанында сүйенетін сабақтар.</p><ol class="acx-steps">{psteps}</ol><p class="acx-res">{E(result)}</p></li>
         </ol>
       </section>
+{pro}
       <section class="acx-more" aria-labelledby="h-career"><h2 id="h-career">Қай мамандыққа апарады</h2><ul class="acx-careers">{careers_html}</ul>
         {f'<ul class="acx-tracks">{tracks}</ul>' if tracks else ""}</section>
       <section class="acx-plan" aria-labelledby="h-plan"><h2 id="h-plan">Жоспарда</h2>
@@ -383,7 +387,7 @@ def page_html(a, page):
     </article>
   </div>"""
     desc = f"{a['kk']} ({a['en']}): {st['lessons']} 3D сабақ, {st['quiz']} тест сұрағы, AO17 CS, математика және жоба. {a['outcome']}"[:300]
-    return rel, page(rel, a["kk"], desc, body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css", "assets/css/academies.css"))
+    return rel, page(rel, a["kk"], desc, body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css", "assets/css/academies.css") + (("assets/css/pro.css",) if pro else ()))
 
 
 def _careers(a, pre):
@@ -406,6 +410,27 @@ def skill_academies():
     return [career, business, global_, design, research]
 
 
+def pro_academies():
+    """Кәсіби IT академиялары (AO17 Global IT Academy, tools/academy/programs.py): skillacad қозғалтқышы, 7 кезеңді сабақ."""
+    import automation
+    return [automation]
+
+
+def pro_cards_html(prefix=""):
+    import programs as PR
+    import skillacad as SA
+    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(pro_academies()))
+    t = PR.totals()
+    return f'''    <div class="ac-skills ac-pro" id="pro-academies">
+      <h3 class="ac-tech-h">Кәсіби IT академиялары</h3>
+      <p class="ac-tech-p">AO17 Global IT Academy: нөлден халықаралық IT мансабына апаратын {t["programs"]} кәсіби бағдарлама. Үшеуі жаңа академия болып ашылады, қалғаны жоғарыдағы технология академияларының ішінде. Әр сабақ - 7 кезеңді шағын кәсіби тәжірибе.</p>
+      <div class="ac-skill-grid">
+{cards}
+      </div>
+      <p class="ac-soon-f"><a href="{prefix}academy/pro/index.html">10 кәсіби бағдарламаның картасы</a></p>
+    </div>'''
+
+
 def skill_cards_html(prefix=""):
     import skillacad as SA
     cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(skill_academies()))
@@ -420,16 +445,18 @@ def skill_cards_html(prefix=""):
 
 def skill_pages(page):
     import skillacad as SA
-    sk = skill_academies()
+    sk = skill_academies() + pro_academies()
     return [x for S in sk for x in SA.pages(S, page, sk)]
 
 
 def skill_validate():
-    return [e for S in skill_academies() for e in S.validate()]
+    import programs as PR
+    return [e for S in skill_academies() + pro_academies() for e in S.validate()] + PR.validate()
 
 
 def pages(page):
-    return [page_html(a, page) for a in ACADEMIES]
+    import programs as PR
+    return [page_html(a, page) for a in ACADEMIES] + PR.pages(page)
 
 
 def home_marker(text):

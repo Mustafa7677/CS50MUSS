@@ -76,7 +76,7 @@ test("академия беті: маршрут төрт кезең, прогр�
 test("басты бет пен мәзір: 13 қақпа, жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("index.html");
-  await expect(page.locator(".st-s1 h1")).toContainText("он сегіз академия");
+  await expect(page.locator(".st-s1 h1")).toContainText("он тоғыз академия");
   const cards = page.locator("#tech-academies .ac-card");
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {
