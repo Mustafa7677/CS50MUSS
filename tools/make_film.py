@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import make_posters  # noqa: E402  (финалдағы үш академияның бейнесі - курс постерлерімен бір)
+import make_posters  # noqa: E402  (финалдағы үш үлкен есіктің бейнесі - курс постерлерімен бір; қалған академиялар - finale())
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "film" / "src" / "film.html"
@@ -104,6 +104,90 @@ def code_cols(rng):
         txt = "\n".join(rng.choice(lines) for _ in range(18))
         out.append(f'<i style="left:{4 + k * 14}%;animation:codeflow {18 + k * 3}s linear {-k * 2}s infinite">{txt}</i>')
     return "".join(out)
+
+
+# ---------------------------------------------------------------- финал: барлық академиялар
+# Тізім басты беттің «Шаңырақтан өтсең - N қақпа» сахнасынан алынады (index.html#academies, tools/build.py жинағаннан кейін),
+# сондықтан фильмнің финалы мен басты беттегі академиялар әрдайым бірдей. Үшеуі (бағдарламалау, математика, ағылшын тілі) -
+# үлкен постер-есік; қалғаны топ-топпен кіші қақпа. Бейнесі - академия постерінің бейнесі (tools/make_academy_posters.py).
+WORLDS = ("programming.html", "math/", "en/")
+REST = "Информатика және емтихан"   # басты беттегі алғашқы алты картаның (тақырыбы жоқ) үш үлкен есіктен қалғаны
+SHORT = {   # қақпадағы қысқа атау: ұзын сөзде &shy; - тар экранда сөз әдемі бөлінеді
+    "academy/index.html": "CS Universe", "academy/ielts/index.html": "IELTS", "academy/sat/index.html": "Digital SAT",
+    "academy/ai/index.html": "Жасанды интеллект", "academy/software/index.html": "Бағдарлама&shy;лық инженерия",
+    "academy/security/index.html": "Кибер&shy;қауіп&shy;сіздік", "academy/data/index.html": "Деректер",
+    "academy/cloud/index.html": "Бұлт және DevOps", "academy/gamedev/index.html": "Ойын әзірлеу",
+    "academy/engineering/index.html": "Инженерия", "academy/career/index.html": "Мансап",
+    "academy/business/index.html": "Бизнес мектебі", "academy/global/index.html": "Әлемдік нарық",
+    "academy/design/index.html": "Дизайн", "academy/research/index.html": "Ғылыми зерттеу",
+    "academy/automation/index.html": "AI және автоматтан&shy;дыру", "academy/mobile/index.html": "Мобильді қосымша",
+    "academy/qa/index.html": "QA және тест", "academy/codeexam/index.html": "Code Exam",
+}
+# Қақпалар екі қатар: 1) технология + кәсіби IT; 2) информатика мен емтихан + дағды + ағылшын тіліндегі академия
+ROWS = (("Технология академиялары", "Кәсіби IT академиялары"), (REST, "Дағды академиялары", "Ағылшын тіліндегі академия"))
+
+
+def home_academies():
+    """index.html#academies: [(топ, [(href, толық атау, ағылшынша атау, --a, --a2)])], ретімен. Бірінші топтың тақырыбы жоқ ("")."""
+    t = (ROOT / "index.html").read_text(encoding="utf8")
+    s = t[t.index('id="academies"'):t.index('id="scene-code"')]
+    groups, cur = [], None
+    for m in re.finditer(r'<h3 class="ac-tech-h">(.*?)</h3>|<a class="ac-card[^"]*"(?: id="[^"]*")? href="([^"]+)"[^>]*?style="--a:(#[0-9a-f]{6});--a2:(#[0-9a-f]{6})[^>]*>'
+                         r'.*?<span class="ac-name">(.*?)</span>\s*<span class="ac-en">(.*?)</span>', s, re.S):
+        if m.group(1) or cur is None:
+            cur = (m.group(1) or "", [])
+            groups.append(cur)
+        if m.group(2):
+            cur[1].append(m.group(2, 5, 6, 3, 4))
+    return groups
+
+
+def em_csu():
+    """CS Universe: үш орбитадағы жұлдыздар графы, ортасында { } - информатиканың әлемі."""
+    import make_academy_posters as MAP
+    G, GL, LT, DK = MAP.G, MAP.GL, MAP.LT, MAP.DK
+    orbit = ((250, 110, -24), (250, 110, 36), (170, 250, 0))
+    g = "".join(f'<ellipse cx="300" cy="300" rx="{rx}" ry="{ry}" fill="none" stroke="{GL}" stroke-width="2" transform="rotate({a} 300 300)"/>' for rx, ry, a in orbit)
+
+    def on(k, deg):   # k-орбитадағы deg бұрыштағы нүкте
+        rx, ry, a = orbit[k]
+        x, y, r = rx * math.cos(math.radians(deg)), ry * math.sin(math.radians(deg)), math.radians(a)
+        return 300 + x * math.cos(r) - y * math.sin(r), 300 + x * math.sin(r) + y * math.cos(r)
+    pts = [on(0, 20), on(1, 150), on(2, 250), on(0, 205), on(1, 320)]
+    g += MAP.stroke("".join(f'<path d="M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}"/>' for a, b in zip(pts, pts[1:] + pts[:1])), 1.6, GL)
+    g += "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{13 if i % 2 else 10}" fill="{DK}" stroke="{LT if i == 0 else G}" stroke-width="3"/>' for i, (x, y) in enumerate(pts))
+    g += f'<circle cx="300" cy="300" r="86" fill="{DK}" stroke="{G}" stroke-width="5"/><circle cx="300" cy="300" r="74" fill="none" stroke="{GL}" stroke-width="1.6"/>'
+    return g + MAP.txt(300, 322, "{ }", 62, LT, font=MAP.MONO, weight=700)
+
+
+def finale():
+    """Финал: (қақпалардың HTML-і, академия саны, саны сөзбен). Басты беттегі әр академия финалда бар ма, бейнесі бар ма - тексереді."""
+    import make_academy_posters as MAP
+    sys.path.insert(0, str(ROOT / "tools/academy"))
+    import academies as AC   # kk_num: санның қазақша жазылуы (басты беттегідей)
+    groups = home_academies()
+    hrefs = [c[0] for _, cs in groups for c in cs]
+    assert set(WORLDS) <= set(hrefs[:6]), "үш үлкен есік басты беттің алғашқы карталарында жоқ"
+    by = {(g or REST): [c for c in cs if c[0] not in WORLDS] for g, cs in groups}
+    assert {g for row in ROWS for g in row} == set(by), f"басты беттегі топтар өзгерді: {sorted(by)}"
+    i, rows = 0, []
+    for row in ROWS:
+        out = []
+        for g in row:
+            gates = []
+            for href, name, _en, a, a2 in by[g]:
+                key = "csu" if href == "academy/index.html" else href.split("/")[1]
+                assert href in SHORT, f"{href}: қақпаның қысқа атауы жоқ (SHORT)"
+                em = em_csu() if key == "csu" else MAP.EMBLEM[key]()
+                gates.append(f'<a class="gate" href="../{href}" style="--wc:{a2};--wl:{a};--i:{i}" aria-label="{name}">'
+                             f'<span class="em" aria-hidden="true"><svg viewBox="0 0 600 600">{em}</svg></span>'
+                             f'<span class="nm" aria-hidden="true">{SHORT[href]}</span></a>')
+                i += 1
+            out.append(f'<div class="grp" role="group" aria-label="{g}"><p class="grp-h" aria-hidden="true">{g}</p><div class="grp-g">{"".join(gates)}</div></div>')
+        rows.append(f'<div class="g-row">{"".join(out)}</div>')
+    n = len(hrefs)
+    assert i + len(WORLDS) == n, f"финалда {i + len(WORLDS)} академия, басты бетте {n}"
+    return f'<div class="gates">{"".join(rows)}</div>', n, AC.kk_num(n)
 
 
 # ---------------------------------------------------------------- академия фильмдері: ортақ бөліктер
@@ -439,6 +523,7 @@ def main():
     rng = random.Random(1917)
     s = SRC.read_text(encoding="utf8")
     img = lambda n: b64(ROOT / "assets/img/film" / (n + ".jpg"), "image/jpeg")
+    gates, _n, n_word = finale()
     rep = {
         "/*{{FONTS}}*/": fonts() + "\n@keyframes codeflow { from { transform: translateY(0); } to { transform: translateY(-50%); } }",
         "<!--{{LOGO}}-->": logo(),
@@ -449,6 +534,8 @@ def main():
         "<!--{{EM_MATH}}-->": make_posters.em_math(),
         "<!--{{EM_EN}}-->": make_posters.em_en(),
         "<!--{{CREDITS}}-->": credits(),
+        "<!--{{GATES}}-->": gates,
+        "{{N_ACAD}}": n_word,
         "{{IMG_BOKEIKHAN}}": img("bokeikhan"),
         "{{IMG_BAITURSYNULY}}": img("baitursynuly"),
         "{{IMG_DULATULY}}": img("dulatuly"),
