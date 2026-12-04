@@ -15,6 +15,7 @@ import json
 import re
 
 import academies as AC
+import reels as RL  # noqa: E402  (дағды академияларының кино-скролы)
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 SITE = "https://mustafa7677.github.io/CS50MUSS/"
@@ -210,7 +211,7 @@ def index_html(S, page, siblings=()):
         </section>
       </header>
 {AC._method(S.ID, pre)}
-      <section class="acx-route" id="route" aria-labelledby="h-route">
+{RL.section_html(S)}      <section class="acx-route" id="route" aria-labelledby="h-route">
         <h2 id="h-route">Маршрут</h2>
         <p class="acx-gi">{E(S.ROUTE_NOTE)} Прогресс пен құралдардың деректері осы құрылғыда ғана сақталады.</p>
         <ol class="acx-stages">{"".join(stages)}</ol>
@@ -225,7 +226,9 @@ def index_html(S, page, siblings=()):
   </div>
   <script type="application/ld+json">{course_ld(S)}</script>"""
     desc = f"{S.KK} ({S.EN}): {st['lessons']} сабақ, {st['quiz']} тест сұрағы, {st['tools']} интерактив құрал. {S.OUTCOME}"[:300]
-    return rel, page(rel, S.KK, desc, body, scripts=_scripts(S), styles=_styles(S) + ("assets/css/amt.css",))
+    reel = S.ID in RL.SCENES   # кино-скрол: assets/js/reel.js, assets/css/reel.css
+    return rel, page(rel, S.KK, desc, body, scripts=_scripts(S) + (("assets/js/reel.js",) if reel else ()),
+                     styles=_styles(S) + ("assets/css/amt.css",) + (("assets/css/reel.css",) if reel else ()))
 
 
 # ---------------------------------------------------------------- басты беттің карточкасы
