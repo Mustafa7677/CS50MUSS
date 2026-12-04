@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ақау қайдан шығады: талап, жобалау, код және орта · QA және тестілеуді автоматтандыру академиясы - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Ақау қайдан шығады: талап, жобалау, код және орта · QA және тестілеуді автоматтандыру академиясы - AO17">
+  <meta property="og:description" content="QA және тестілеуді автоматтандыру академиясы, 2-сабақ: Ақау қайдан шығады: талап, жобалау, код және орта. Ақаудың көбі кодқа дейін, талапта пайда болатынын түсіну, талапты тексеруге келетіндей етіп қайта жазу және тестілеудің жеті принципін қолдану.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/qa/q02.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/qa/q02.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Ақау қайдан шығады: талап, жобалау, код және орта · QA және тестілеуді автоматтандыру академиясы - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/qa/q02.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="QA және тестілеуді автоматтандыру академиясы, 2-сабақ: Ақау қайдан шығады: талап, жобалау, код және орта. Ақаудың көбі кодқа дейін, талапта пайда болатынын түсіну, талапты тексеруге келетіндей етіп қайта жазу және тестілеудің жеті принципін қолдану.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/academies.css">
+  <link rel="stylesheet" href="../../assets/css/career.css">
+  <link rel="stylesheet" href="../../assets/css/pro.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/qa.js" defer></script>
+  <script src="../../assets/js/career.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single">
+    <article class="content mk mk-lesson" id="main" data-mk-lesson="q02" data-mk-key="ao17:qa" style="--a:#facc15;--a2:#3f3f46">
+      <p class="ac-crumb"><a href="../../index.html#pro-academies">Академиялар</a> / <a href="index.html">QA және тестілеуді автоматтандыру академиясы</a> / Негізгі білім</p>
+      <header class="mk-hero">
+        <p class="mk-k">Негізгі сабақ · 1-модуль · 2-сабақ, 10 сабақтың ішінде · Негізгі білім</p>
+        <h1>Ақау қайдан шығады: талап, жобалау, код және орта</h1>
+        <p class="mk-en" lang="en">Where Defects Come From: Requirements, Design, Code and Environment</p>
+        <p class="mk-goal"><b>Мақсат:</b> Ақаудың көбі кодқа дейін, талапта пайда болатынын түсіну, талапты тексеруге келетіндей етіп қайта жазу және тестілеудің жеті принципін қолдану.</p>
+        <ul class="mk-meta"><li>≈180 мин</li><li>4 тест сұрағы</li><li>Құрал: Талап сүзгісі</li></ul>
+        <p class="mk-state" data-mk-state aria-live="polite"></p><ol class="pro-lflow" aria-label="Сабақтың 7 кезеңі"><li><a href="#mission"><b>1</b><span lang="en">Mission</span><small>5 мин</small></a></li><li><a href="#theory"><b>2</b><span lang="en">Deep Theory</span><small>20 мин</small></a></li><li><a href="#tool"><b>3</b><span lang="en">Visual Lab</span><small>15 мин</small></a></li><li><a href="#practice"><b>4</b><span lang="en">Guided Practice</span><small>35 мин</small></a></li><li><a href="#challenge"><b>5</b><span lang="en">Independent Challenge</span><small>60 мин</small></a></li><li><a href="#debug"><b>6</b><span lang="en">Debugging</span><small>30 мин</small></a></li><li><a href="#quiz"><b>7</b><span lang="en">Assessment</span><small>15 мин</small></a></li></ol>
+      </header>
+      <nav class="mk-toc" aria-label="Сабақтың бөлімдері"><a href="#mission">Миссия</a><a href="#theory">Терең теория</a><a href="#tool">Визуал зертхана</a><a href="#practice">Қадамдық практика</a><a href="#challenge">Дербес тапсырма</a><a href="#debug">Debugging</a><a href="#quiz">Бағалау</a></nav>
+      <section class="mk-sec pro-mission" id="mission" aria-labelledby="h-mission"><h2 id="h-mission">1. Миссия <small>5 мин</small></h2>
+<p>«Себет» 1.5-тің талаптар құжаты дайын: әзірлеушілер ертең код жазуды бастайды. Өнім иесі сенен бір сағатта құжатты қарап шығуды сұрады. Бүгінгі міндет: екі мағыналы, тексеруге келмейтін сөздерді тауып, әрқайсысын өлшенетін талапқа айналдыру. Кодқа дейін табылған әр ақау кейін әлдеқайда арзанға түседі.</p>
+      </section>
+      <section class="mk-sec pro-theory" id="theory" aria-labelledby="h-theory"><h2 id="h-theory">2. Терең теория <small>20 мин</small></h2>
+        <h3 id="h-s1">Ақаудың төрт көзі</h3>
+<p><b>Талап:</b> екі мағыналы, толық емес не өзіне-өзі қайшы («жеткізу әдетте тегін»). <b>Жобалау:</b> архитектура жүктемені көтермейді, екі модуль бір деректі әртүрлі түсінеді. <b>Код:</b> шекарадағы шарт, бос мән, дөңгелектеу, жарыс күйі (race condition). <b>Орта:</b> браузер нұсқасы, уақыт белдеуі, баптау, сыртқы сервис.</p><p>Талаптағы ақау ең қымбат: оның негізінде жобалау, код, тест және құжат жасалады. Талапта бір сөзді түзету оңай, ал релизден кейін сол сөздің салдарын бүкіл тізбек бойынша қайта жасауға тура келеді.</p>
+        <h3 id="h-s2">Shift-left: тексеруді ертерек бастау</h3>
+<p>Әзірлеу кезеңдерін солдан оңға жазсақ (талап, жобалау, код, тест, релиз), <b>shift-left</b> - тексеруді мүмкіндігінше сол жаққа, ертерек жылжыту. Тестілеуші талапты оқып, «мұны қалай тексеремін?» деп сұрайды; жауап жоқ болса, талап әлі дайын емес.</p><p>Тексеруге келетін талаптың белгілері: <b>нақты сан</b> (2 секунд, 15 000 ₸), <b>шарт</b> (қай жағдайда), <b>байқалатын нәтиже</b> (не көрінеді, не сақталады) және <b>бір мағына</b>. «Тез», «ыңғайлы», «тиісті», «әдетте», «т.б.» сияқты сөздер - белгі: олардың артында екі адамның екі түрлі түсінігі тұр.</p>
+        <h3 id="h-s3">Тестілеудің жеті принципі</h3>
+<ol><li>Тестілеу ақаудың бар екенін көрсетеді, жоқ екенін дәлелдемейді.</li><li>Барлық жағдайды тексеру мүмкін емес: тәуекел мен техникаға сүйеніп таңдаймыз.</li><li>Ерте тестілеу уақыт пен ақшаны үнемдейді.</li><li>Ақаулар топталады: ақаудың көбі аз ғана модульде болады.</li><li>Тесттер «тозады»: бір жинақты өзгертпей қайталай берсең, ол жаңа ақау таппай қалады, сондықтан тесттерді жаңартып отырамыз.</li><li>Тестілеу контекстке тәуелді: банк қосымшасы мен ойынның тәуекелі әртүрлі.</li><li>«Ақау жоқ» деген - сапалы деген емес: пайдаланушыға керек емес өнімнің ақаусыз болуы көмектеспейді.</li></ol>
+      </section>
+      <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">Мысал: бір талапты қайта жазу</h2>
+<p>Бастапқы: «Каталог беті тез ашылуы керек». Сұрақтар: тез деген қанша? Қай құрылғыда? Қай желіде? Бос кэшпен бе? Қайта жазылғаны: «Каталог беті (20 тауар) 4G желісінде, бос кэшпен, сұраныстардың 95%-ында 2 секундтан аз уақытта толық көрінеді». Енді тестілеуші өлшей алады, ал әзірлеуші мақсатын біледі.</p>
+      </aside>
+      <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">3. Визуал зертхана: Талап сүзгісі <small>15 мин</small></h2>
+        <p class="mk-ti">«Себет» 1.5 талаптарының 8 сөйлемі. Екі мағыналы не тексеруге келмейтін бөлікті бас: ол белгіленеді. «Тексеру» басылған соң әр бөліктің себебі мен өлшенетін нұсқасы ашылады. Пакетке: 10 бөліктің кемінде 8-і табылсын, ал артық белгі 2-ден аспасын.</p>
+        <div class="mk-app" data-tool="reqs"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
+      </section>
+      <section class="mk-sec pro-practice" id="practice" aria-labelledby="h-practice"><h2 id="h-practice">4. Қадамдық практика <small>35 мин</small></h2>
+        <ol class="pro-steps"><li>Әр сөйлемді «мұны қалай тексеремін?» деген сұрақпен оқы. Жауап бере алмаған сөзді белгіле.</li><li>Сан жоқ сын есімдерге («тез», «көп», «оңай») ерекше назар аудар.</li><li>«Әдетте», «мүмкін», «қажет болса» сияқты шартты сөздер кімнің шешіміне тәуелді екенін анықта.</li><li>Тексер. Өткізіп алған бөлікті ұсынылған қайта жазылған нұсқамен салыстыр.</li><li>Артық белгілеген бөлігің неге тексеруге келетінін түсіндір: онда сан, шарт пен нәтиже бар ма?</li></ol>
+      </section>
+      <section class="mk-sec pro-challenge" id="challenge" aria-labelledby="h-challenge"><h2 id="h-challenge">5. Дербес тапсырма <small>60 мин</small></h2>
+<p>Өзің қолданатын бір қосымшаның (мысалы, мектеп күнделігі) бір функциясына 5 талап жаз: әрқайсысы тексеруге келетін болсын. Сосын әр талапқа бір тексеру тәсілін (қандай дерек енгіземін, не күтемін) қос.</p>
+        <h3>Қабылдау критерийлері</h3><ul class="pro-crit"><li>5 талаптың әрқайсысында нақты сан не шарт бар</li><li>Екі мағыналы сөз жоқ («тез», «ыңғайлы», «әдетте»)</li><li>Әр талапқа күтілетін нәтижесі бар тексеру тәсілі жазылған</li><li>Кемінде біреуі қате жағдайды сипаттайды</li></ul>
+        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>
+      </section>
+      <section class="mk-sec pro-debug" id="debug" aria-labelledby="h-debug"><h2 id="h-debug">6. Debugging <small>30 мин</small></h2>
+        <p>Релизден кейін клиенттер жеткізу ақысына шағымданды. Әзірлеуші: «Мен талап бойынша жасадым» дейді. Талап пен кодты салыстыр: ақау қай кезеңде пайда болды?</p>
+        <pre class="pro-code"><code>Талап (1.4): «Үлкен тапсырыс үшін жеткізу тегін.»
+
+// әзірлеушінің коды
+const BIG_ORDER = 20000;
+function deliveryFee(subtotal) {
+  return subtotal &gt; BIG_ORDER ? 0 : 1200;
+}
+
+// маркетингтің жарнамасы: «15 000 ₸-ден бастап жеткізу тегін!»</code></pre>
+        <details class="pro-ans"><summary>Алдымен өзің тап, сосын жауабын аш</summary><ul><li><b>Ақау талапта:</b> «үлкен тапсырыс» деген сан емес. Әзірлеуші 20 000 ₸ деп өзі шешті, маркетинг 15 000 ₸ деп жариялады.</li><li><b>Екінші ақау:</b> «бастап» сөзі 15 000 ₸-нің өзін қамтиды, ал код <code>&gt;</code> қолданады.</li><li><b>Shift-left сабағы:</b> талапты оқыған тестілеуші «үлкен деген қанша?» деп сұраса, ақау кодқа жетпес еді.</li><li><b>Түзету:</b> талап «Тауарлар сомасы 15 000 ₸ не одан көп болса, жеткізу тегін, әйтпесе 1 200 ₸»; код <code>subtotal &gt;= 15000</code>; 14 999 пен 15 000 мәндеріне тест.</li></ul></details>
+      </section>
+      <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">7. Бағалау: өзіңді тексер <small>15 мин</small></h2>
+        <form class="mk-qf" data-mk-quiz novalidate><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">1</span> Қай талап тексеруге келеді?</legend><label class="mk-opt"><input type="radio" name="q0" value="0"> <span>Бет жылдам ашылады</span></label><label class="mk-opt"><input type="radio" name="q0" value="1"> <span>Іздеу нәтижесі 4G желісінде 1 секундтан аз уақытта шығады</span></label><label class="mk-opt"><input type="radio" name="q0" value="2"> <span>Интерфейс ыңғайлы болуы керек</span></label><p class="mk-why" hidden>Онда сан (1 секунд), шарт (4G) және байқалатын нәтиже бар.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">2</span> Shift-left деген не?</legend><label class="mk-opt"><input type="radio" name="q1" value="0"> <span>Тестілеуді релизден кейін жүргізу</span></label><label class="mk-opt"><input type="radio" name="q1" value="1"> <span>Тексеруді ертерек кезеңге, мысалы талапқа жылжыту</span></label><label class="mk-opt"><input type="radio" name="q1" value="2"> <span>Тесттерді сол жақ мониторда іске қосу</span></label><p class="mk-why" hidden>Ақау неғұрлым ерте табылса, соғұрлым арзан түзетіледі.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">3</span> Бір тест жинағын айлар бойы өзгертпей қайталасаң, жаңа ақау табылмай қалады. Бұл қай принцип?</legend><label class="mk-opt"><input type="radio" name="q2" value="0"> <span>Ақаулар топталады</span></label><label class="mk-opt"><input type="radio" name="q2" value="1"> <span>Тесттер «тозады»</span></label><label class="mk-opt"><input type="radio" name="q2" value="2"> <span>Тестілеу контекстке тәуелді</span></label><p class="mk-why" hidden>Тесттерді жаңартып, жаңа жағдай қосып отыру керек.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">4</span> Соңғы үш релиздің ақауларының көбі төлем мен промокод модулінде табылды. Келесі релизде не істейсің?</legend><label class="mk-opt"><input type="radio" name="q3" value="0"> <span>Барлық модульге бірдей уақыт бөлемін</span></label><label class="mk-opt"><input type="radio" name="q3" value="1"> <span>Ол модульдерге көбірек тест бөлемін: ақаулар топталады</span></label><label class="mk-opt"><input type="radio" name="q3" value="2"> <span>Ол модульдерді тексермеймін, онсыз да белгілі</span></label><p class="mk-why" hidden>Ақаулар топталатындықтан, тарихы нашар модульдің тәуекелі жоғары.</p></fieldset>
+          <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
+        </form>
+      </section>
+      <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
+        <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
+        <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Ақаудың төрт көзін мысалмен атай аламын</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>Екі мағыналы талапты өлшенетін етіп қайта жаза аламын</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>Тестілеудің жеті принципін нақты жағдайға қолдана аламын</span></label></li></ul>
+      </section>
+      <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/automation/a09.html">AI және бизнес автоматтандыру: талаптар және қате жағдайлары</a></li></ul></section>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="q01.html"><small>Алдыңғы сабақ</small><b>Сапа деген не: сипаттамалар, қате, ақау, сәтсіздік</b></a><a class="mk-next" href="q03.html"><small>Келесі сабақ</small><b>Тест жобалау: эквиваленттік кластар мен шекаралық мәндер</b></a></nav>
+    </article>
+  </div>
+  <script type="application/json" id="mk-data">{"reqs": [{"segs": [["Каталог беті ", ""], ["тез", "Қанша секунд? Қай құрылғыда, қай желіде?"], [" ашылуы керек.", ""]], "fix": "Каталог беті (20 тауар) 4G желісінде, бос кэшпен, сұраныстардың 95%-ында 2 секундтан аз уақытта толық көрінеді."}, {"segs": [["Іздеу ", ""], ["барлық қажетті", "Кімге қажет? Іздеу қай өрістерден және қалай салыстырады?"], [" тауарларды табады.", ""]], "fix": "Іздеу атауы не санаты сұраудағы сөзді қамтитын тауарларды көрсетеді, әріптің бас-кішісі ескерілмейді."}, {"segs": [["Пайдаланушы промокодты ", ""], ["оңай", "«Оңай» өлшенбейді: неше қадам, қай жерде?"], [" енгізеді және жеңілдік ", ""], ["бірден", "Қанша уақытта? Қандай әрекеттен кейін?"], [" көрінеді.", ""]], "fix": "Промокод өрісі себет бетінде; «Қолдану» басылғаннан кейін 1 секундта жеңілдік пен жаңа сома көрінеді."}, {"segs": [["Себет ", ""], ["көп", "Қанша позиция?"], [" тауарды ", ""], ["жылдам", "Қанша уақытта?"], [" көрсетеді.", ""]], "fix": "Себет 100 позицияға дейін көтереді, сан өзгергенде сома 1 секундта жаңарады."}, {"segs": [["Қате енгізілсе, жүйе ", ""], ["тиісті", "Қай хабар, қай жерде? Тестілеуші нені салыстырады?"], [" хабар шығарады.", ""]], "fix": "Өріс қате болса, оның астында қатенің себебі жазылған хабар шығады және тапсырыс жіберілмейді."}, {"segs": [["Жеткізу ", ""], ["әдетте", "Қай жағдайда? «Әдетте» - ереже емес."], [" тегін ", ""], ["болуы мүмкін", "Болады ма, болмай ма? Шарты жоқ."], [".", ""]], "fix": "Тауарлар сомасы 15 000 ₸ не одан көп болса, жеткізу тегін, әйтпесе 1 200 ₸."}, {"segs": [["Тапсырыс беру батырмасы ", ""], ["қажет болса", "Кім шешеді? Қандай шарт?"], [" сұр түске боялып, басылмайды.", ""]], "fix": "Міндетті өрістің бірі бос не қате болса, тапсырыс беру батырмасы сұр түсті және басылмайды."}, {"segs": [["Тапсырыс расталғаннан кейін клиентке ", ""], ["5 минут ішінде", ""], [" SMS жіберіледі.", ""]], "fix": "Бұл сөйлем тексеруге келеді: оқиға, уақыт және нәтиже нақты."}]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>
