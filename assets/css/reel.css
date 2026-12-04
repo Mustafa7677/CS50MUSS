@@ -1,0 +1,85 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* Дағды академияларының кино-скролы «Академия бес тарауда» (tools/academy/reels.py, assets/js/reel.js).
+   Сол жақта жабысқақ сахна (SVG), оң жақта бес тарау. Тарау экранның ортасынан өткенде сахна ауысады.
+   Сахна әрдайым қараңғы (кинозал): академияның түсі (--a, --a2) тек жарық пен сызықта. Жарық және қараңғы тақырыпта бірдей оқылады.
+   JS жоқ болса: тараулар қатар тұрады, сахна соңғы күйде. Қозғалыс азайтылса: ауысу бірден, transition жоқ. */
+.reel { --rink: #f3f1ea; --rbg: #0b0d10; --ease: cubic-bezier(.2, .7, .2, 1); margin: 0 0 34px; }
+.reel > h2 { margin: 0 0 6px; }
+.reel-lead { max-width: 68ch; margin: 0 0 18px; color: var(--muted, inherit); line-height: 1.6; }
+.reel-body { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: clamp(18px, 3vw, 40px); align-items: start; }
+
+/* ---------------------------------------------------------------- сахна */
+.reel-stage { position: sticky; top: 76px; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; color: var(--rink); isolation: isolate;
+  background: radial-gradient(110% 90% at 85% 8%, color-mix(in srgb, var(--a2) 62%, var(--rbg)) 0%, var(--rbg) 68%);
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06); }
+.reel-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;   /* кинотаспаның шеті */
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / .07) 0 10px, transparent 10px 22px) top / 100% 7px no-repeat,
+              repeating-linear-gradient(90deg, rgb(255 255 255 / .07) 0 10px, transparent 10px 22px) bottom / 100% 7px no-repeat; }
+.reel-svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); margin: 10px auto 0; overflow: visible; }
+.reel-cap { margin: 0; padding: 4px 18px 16px; font-size: .92rem; color: rgb(243 241 234 / .78); }
+.reel-cap b { color: var(--a); font-size: 1.15rem; }
+.reel-cap span { color: var(--rink); font-weight: 700; }
+
+/* сызық пен бояу: SVG-дегі класстар (reels.py) */
+.reel-svg .r-ln { fill: none; stroke: rgb(243 241 234 / .62); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.reel-svg .r-faint { stroke-opacity: .32; }
+.reel-svg .r-ac { fill: none; stroke: var(--a); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.reel-svg .r-dash { stroke-dasharray: 6 7; }
+.reel-svg .r-af { fill: var(--a); }
+.reel-svg .r-lf { fill: rgb(243 241 234 / .55); }
+.reel-svg .r-tf { fill: var(--rink); }
+.reel-svg .r-ink { fill: none; stroke: var(--rbg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.reel-svg .r-card { fill: rgb(255 255 255 / .05); stroke: rgb(243 241 234 / .62); stroke-width: 2; stroke-linejoin: round; }
+.reel-svg .r-card.r-hl { fill: color-mix(in srgb, var(--a) 16%, transparent); stroke: var(--a); }
+.reel-svg .r-fillk { fill: var(--a); fill-opacity: .24; }
+.reel-svg .r-globe { fill: color-mix(in srgb, var(--a2) 40%, var(--rbg)); }
+.reel-svg .r-tx { fill: var(--rink); font-family: Inter, system-ui, sans-serif; font-weight: 700; }
+.reel-svg .r-tx.r-dim { fill-opacity: .62; font-weight: 600; }
+.reel-svg .r-tx.r-serif { font-family: "PT Serif", Georgia, serif; font-weight: 400; }
+.reel-svg .r-tx.r-ink-t { fill: var(--rbg); }
+.reel-svg .r-draw { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+.reel-svg .reel-arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.reel-svg .reel-dot { fill: var(--rink); transition: transform .9s var(--ease); }
+.reel-svg .reel-dot.r-hl { fill: var(--a); }
+.reel-svg .r-pulse { transform-box: fill-box; transform-origin: center; animation: reel-pulse 2.4s ease-out infinite; }
+@keyframes reel-pulse { from { transform: scale(.6); stroke-opacity: .9; } to { transform: scale(1.6); stroke-opacity: 0; } }
+
+/* тарау ауысқанда: бөлшек жанады (opacity), «rv» бөлшегі сәл көтеріліп кіреді */
+.reel.is-live [data-on], .reel.is-live [data-in] { opacity: 0; transition: opacity .55s var(--ease), translate .7s var(--ease); }
+.reel.is-live .r-rv { translate: 0 12px; }
+.reel.is-live .on { opacity: 1; translate: 0 0; }
+.reel:not(.is-live) [data-in]:not([data-in~="5"]) { display: none; }   /* JS жоқ: сахна соңғы тарауда */
+.reel.is-still [data-on], .reel.is-still [data-in], .reel.is-still .reel-dot, .reel.is-still .reel-step { transition: none; }
+.reel.is-still .r-pulse { animation: none; }
+
+/* ---------------------------------------------------------------- тараулар */
+.reel-steps { list-style: none; margin: 0; padding: 4vh 0 22vh; counter-reset: none; }
+.reel-step { display: flex; flex-direction: column; justify-content: center; min-height: 62vh; padding: 0 4px 0 20px; border-left: 3px solid var(--border, rgb(127 127 127 / .3));
+  transition: border-color .45s, background-color .45s; }
+/* ағымдағы тарау: академияның түсіндегі қалың сызық (мәтін күңгірттелмейді - контраст сақталады) */
+.reel-step.is-cur { border-left-color: var(--a2); box-shadow: inset 3px 0 0 var(--a2); }
+.reel:not(.is-live) .reel-step { min-height: 0; margin-bottom: 22px; }
+.reel-step .reel-k { margin: 0 0 4px; color: color-mix(in srgb, var(--a2) 58%, var(--text)); font-weight: 700; font-size: .9rem; }   /* екі тақырыпта да ≥4.5:1 */
+.reel-step h3 { margin: 0 0 8px; font-size: clamp(1.25rem, 2.2vw, 1.6rem); line-height: 1.2; }
+.reel-step p { margin: 0 0 8px; max-width: 46ch; line-height: 1.6; }
+.reel-step .reel-m { color: var(--muted, inherit); font-size: .92rem; }
+.reel-step a { align-self: flex-start; font-weight: 700; }
+.reel-step a:focus-visible { outline: 3px solid var(--accent, var(--a2)); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------------------------------------------------------------- телефон: сахна жоғарыда жабысады, тараулар астынан өтеді */
+@media (max-width: 820px) {
+  .reel-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .reel-stage { top: 58px; z-index: 3; flex-direction: row; align-items: center; border-radius: 14px; }
+  .reel-svg { width: auto; height: min(38vh, 300px); max-height: none; margin: 6px 0 6px 4px; flex: none; }
+  .reel-cap { padding: 8px 14px 8px 4px; font-size: .86rem; }
+  .reel-cap b { display: block; font-size: 1.4rem; }
+  .reel-steps { padding: 2vh 0 34vh; }
+  .reel-step { min-height: 44vh; }   /* мазмұн ортада: тарау ауысатын сызық (64%) сахнаның астында */
+}
+@media (max-width: 420px) {
+  .reel-stage { flex-direction: column; align-items: stretch; }
+  .reel-svg { width: 100%; height: min(34vh, 260px); margin: 6px 0 0; }
+  .reel-cap { padding: 2px 14px 10px; }
+  .reel-cap b { display: inline; }
+  .reel-cap b { font-size: 1.05rem; }
+}

@@ -473,7 +473,8 @@ def skill_pages(page):
 
 def skill_validate():
     import programs as PR
-    return [e for S in skill_academies() + pro_academies() for e in S.validate()] + PR.validate()
+    import reels as RL
+    return [e for S in skill_academies() + pro_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
 
 
 def pages(page):

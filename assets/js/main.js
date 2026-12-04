@@ -1651,8 +1651,9 @@
     filmFinale(still);
     if (still || !("IntersectionObserver" in window)) return;
     const CARD = /(^|-)(card|tile|step|feature|tool)$/;
-    // Ойын алаңы, тест, форма - интерактивті: олар ешқашан «ашылмайды», бірден тұрады
-    const skip = ".topbar, .footer, .has-film, .fm-finale, .toc, nav, dialog, .course-menu, .bota-pop, .game-stage, .gx-play, .quiz, form, .tb, .axc-studio, [data-math-app] .mx-loading";
+    // Ойын алаңы, тест, форма - интерактивті: олар ешқашан «ашылмайды», бірден тұрады.
+    // .reel - дағды академияларының кино-скролы (reel.js): өз қозғалысы бар, екінші қабат керек емес
+    const skip = ".topbar, .footer, .has-film, .fm-finale, .toc, nav, dialog, .course-menu, .bota-pop, .game-stage, .gx-play, .quiz, form, .tb, .axc-studio, [data-math-app] .mx-loading, .reel";
     const seen = new WeakSet();
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const el = e.target;
