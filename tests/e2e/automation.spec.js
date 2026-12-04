@@ -24,7 +24,7 @@ const links = (f, main) => {
 
 test("кәсіби бағдарламалар: 10 бағдарлама, 990 сабақ, сілтемелер бар файлға апарады; әр бағдарлама өз академиясының бетінде", () => {
   const hub = read("academy/pro/index.html");
-  expect(hub).toContain("<li><b>10</b><span>бағдарлама</span></li><li><b>990</b><span>сабақ (жоспар)</span></li><li><b>2970</b><span>сағат (жоспар)</span></li><li><b>20</b><span>ашық сабақ</span></li>");
+  expect(hub).toContain("<li><b>10</b><span>бағдарлама</span></li><li><b>990</b><span>сабақ (жоспар)</span></li><li><b>2970</b><span>сағат (жоспар)</span></li><li><b>30</b><span>ашық сабақ</span></li>");
   expect([...hub.matchAll(/<li class="pro-card"[^>]*><a class="pro-cl" href="\.\.\/\.\.\/academy\/pro\/([a-z-]+)\.html"/g)].map((m) => m[1])).toEqual(PROGS);
   expect(hub).toContain("GitHub Pages");
   expect(hub).toMatch(/аккредит/);
@@ -40,7 +40,7 @@ test("кәсіби бағдарламалар: 10 бағдарлама, 990 са
   }
   expect(sum).toBe(990);
   // бір тақырып екі жерде жазылмайды: бағдарлама өз академиясының бетінде бөлім ретінде
-  for (const [acad, ids] of [["ai", ["ai-llm"]], ["software", ["fullstack"]], ["data", ["data-eng", "data-sci"]], ["cloud", ["cloud"]], ["security", ["cyber"]], ["engineering", ["embedded"]], ["automation", ["automation"]], ["mobile", ["mobile"]]]) {
+  for (const [acad, ids] of [["ai", ["ai-llm"]], ["software", ["fullstack"]], ["data", ["data-eng", "data-sci"]], ["cloud", ["cloud"]], ["security", ["cyber"]], ["engineering", ["embedded"]], ["automation", ["automation"]], ["mobile", ["mobile"]], ["qa", ["qa"]]]) {
     const html = read(`academy/${acad}/index.html`);
     for (const id of ids) expect(html, `${acad} ${id}`).toContain(`id="pro-${id}"`);
   }
