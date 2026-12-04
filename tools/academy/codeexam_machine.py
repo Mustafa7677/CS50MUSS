@@ -682,7 +682,7 @@ class Run:
                     raw = self.ev(e)
                     v = assignable(et, raw, literal=e[0] == "lit")
                     src = render_expr(e, lang=self.lang)
-                    how = show(v) if e[0] == "lit" else f"{src}" + (f" → {pre}" if pre != src else "") + f" → {show(raw)}"
+                    how = show(v) if e[0] == "lit" else f"{src}" + (f" → {pre}" if pre not in (src, show(raw)) else "") + f" → {show(raw)}"
                 else:
                     r = self.ev(("bin", op[0], ("idx", name, ("lit", "int", i)), ("paren", e)))
                     v = coerce_compound(et, r)

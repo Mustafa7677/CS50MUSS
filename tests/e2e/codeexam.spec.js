@@ -1,6 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
 // Code Exam Academy (tools/academy/codeexam.py, assets/js/codeexam.js): ағылшын тіліндегі жеке C++/Java академиясы, Machine Method.
-// Тексереміз: 1-модульдің 10 беті бес бекеттен (10-сабақ - модуль емтиханы) және компилятор есебі; машина қадаммен жүреді, жад пен
+// Тексереміз: екі модульдің 20 беті бес бекеттен (10- және 20-сабақ - модуль емтиханы) және компилятор есебі; 2-модульдің массиві
+// жадта нөмірлі қораптар қатары болып көрінеді, трассада массивтің мәні бірнеше жазылуда қабылданады, for-each-тің соңы көрсетіледі; машина қадаммен жүреді, жад пен
 // шығыс көрінеді, тіл ауыстырылады және сақталады; трасса бірінші алшақтықты белгілейді және түсіндіреді; сөнетін мысалдың раундтары
 // ретімен ашылады, бос жолдың қабылданатын нұсқасы мен Parsons-тың дұрыс реті қабылданады; емтихан балмен және схемамен бағаланады,
 // ең жақсы баға сақталады; Лейтнер карталары; басты бет, мәзір, футер; 360px және axe. Дұрыс жауаптар беттің өз дерегінен (#ce-data) алынады.
@@ -11,7 +12,7 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 
 const ROOT = path.resolve(__dirname, "../..");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const IDS = Array.from({ length: 10 }, (_, i) => `c${String(i + 1).padStart(2, "0")}`);
+const IDS = Array.from({ length: 20 }, (_, i) => `c${String(i + 1).padStart(2, "0")}`);
 const PAGES = ["index", ...IDS].map((x) => `academy/codeexam/${x}.html`);
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const dataOf = (f) => JSON.parse(read(f).match(/<script type="application\/json" id="ce-data">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, "</"));
@@ -19,7 +20,7 @@ const store = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("ao1
 
 test.beforeEach(async ({ context }) => { await blockFonts(context); });
 
-test("1-модуль: 10 бет, бес бекет (емтиханда үшеу), ағылшынша мақала, дерек пен компилятор есебі, сілтемелер", () => {
+test("екі модуль: 20 бет, бес бекет (емтиханда үшеу), ағылшынша мақала, дерек пен компилятор есебі, сілтемелер", () => {
   const rep = JSON.parse(read("docs/codeexam-verify.json"));
   expect(rep.fail).toBe(0);
   expect(rep.programs).toBeGreaterThan(100);
@@ -50,6 +51,11 @@ test("1-модуль: 10 бет, бес бекет (емтиханда үшеу)
       }
       expect(d.machine.code.java.join("\n"), f).toContain("System.out");
       expect(d.machine.code.cpp.join("\n"), f).toContain("cout");
+      if (d.n > 10) {   // 2-модуль: массив C++-та vector, Java-да T[]
+        expect(d.machine.code.cpp.join("\n"), f).toMatch(/vector<(int|double|bool|string)>/);
+        expect(d.machine.code.java.join("\n"), f).toMatch(/(int|double|boolean|String)\[\]/);
+        expect(d.machine.code.java.join("\n"), f).not.toContain("vector<");
+      }
     } else expect(d.exam.length).toBe(6);
     questions += d.exam.length;
     cards += d.cards.length;
@@ -290,7 +296,7 @@ test("басты бет: #intl-academies картасы, мәзір, футер;
   const card = page.locator('#intl-academies a#codeexam-academy[data-skill="codeexam"]');
   await expect(card).toHaveAttribute("href", "academy/codeexam/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Code Exam Academy");
-  await expect(card.locator(".ac-facts")).toContainText("10 сабақ");
+  await expect(card.locator(".ac-facts")).toContainText("20 сабақ");
   await expect(page.locator("#intl-academies .ac-tech-h")).toHaveText("Ағылшын тіліндегі академия");
   await expect(page.locator('footer a[href="academy/codeexam/index.html"]')).toHaveText("Code Exam Academy (English)");
   await page.click(".course-pill");
@@ -302,6 +308,56 @@ test("басты бет: #intl-academies картасы, мәзір, футер;
   await page.goto("academy/codeexam/c01.html");
   await expect(page.locator(".ce-full pre")).toHaveCount(2);
   await expect(page.locator(".ce-full")).toContainText("public class Main");
+  await page.goto("academy/codeexam/c11.html");   // 2-модульдің толық бағдарламасы: C++-та #include <vector>
+  await expect(page.locator(".ce-full pre").first()).toContainText("#include <vector>");
+  await expect(page.locator(".ce-full pre").first()).toContainText("vector<int> marks = {70, 85, 62};");
+  await expect(page.locator(".ce-full pre").nth(1)).toContainText("int[] marks = {70, 85, 62};");
+  await expect(page.locator(".ce-kicker")).toHaveText("Module 2 · Rows of boxes · Lesson 11");
+  await page.goto("academy/codeexam/index.html");
+  await expect(page.locator("#h-map1")).toHaveText("Module 1 · The Machine");
+  await expect(page.locator("#h-map2")).toHaveText("Module 2 · Rows of boxes");
+  await expect(page.locator('[data-ce-row^="c"]')).toHaveCount(20);
+});
+
+test("2-модуль: массив жадта нөмірлі қораптар, өзгерген қорап жанады; трассада массивтің мәні; for-each-тің соңы; Java-да int[]", async ({ page }) => {
+  const errors = collectErrors(page);
+  const d = dataOf("academy/codeexam/c18.html");
+  await page.goto("academy/codeexam/c18.html");
+  const m = page.locator("[data-ce-machine]");
+  await m.getByRole("button", { name: "Step", exact: true }).click();
+  const arr = m.locator(".ce-arr");
+  await expect(arr.locator(".ce-bt")).toHaveText("vector<int>");
+  await expect(arr.locator(".ce-cv")).toHaveText(["1", "2", "3", "4", "5"]);
+  await expect(arr.locator(".ce-ci")).toHaveText(["0", "1", "2", "3", "4"]);
+  await expect(arr).toHaveClass(/is-ch/);
+  // 6-қадам: a[left] = a[right] → тек 0-қорап өзгереді және жанады
+  const i = d.machine.steps.cpp.findIndex((s) => s.ch === "a[0]");
+  for (let k = 1; k <= i; k++) await m.getByRole("button", { name: "Step", exact: true }).click();
+  await expect(arr.locator(".ce-cell.is-ch .ce-ci")).toHaveText("0");
+  await expect(arr.locator(".ce-cell.is-ch .ce-cv")).toHaveText("5");
+  await expect(m.locator(".ce-note")).toContainText("the box at index 0 changes from 1 to 5");
+  await m.getByRole("button", { name: "Run to end" }).click();
+  await expect(m.locator(".ce-tape pre")).toHaveText(d.machine.out.cpp);
+  await page.locator('.ce-head [data-ce-lang="java"]').click();
+  await expect(m.locator(".ce-arr .ce-bt")).toHaveText("int[]");
+  await expect(m.locator(".ce-code")).toContainText("a.length - 1");
+  // трасса: массивтің мәні {..}, [..] не жақшасыз жазылса да қабылданады; бір сан қате болса - бірінші алшақтық
+  await page.goto("academy/codeexam/c11.html");
+  const t = page.locator("[data-ce-trace]");
+  await expect(t.locator("td.ce-tr-ask").first()).toHaveText("all values of a, like {1, 2}");
+  for (const [v, ok] of [["{4, 7, 1, 9}", true], ["[4,7,1,9]", true], ["4, 7, 1, 9", true], ["{4, 7, 1, 8}", false], ["{4, 7, 1}", false]]) {
+    await t.locator("#tr-0").fill(v);
+    await t.getByRole("button", { name: "Check" }).click();
+    await expect(t.locator('tr[data-row="0"]'), v).toHaveClass(ok ? /is-ok/ : /is-no/);
+  }
+  // for-each: әр айналымда x-тің көшірмесі, соңында «no boxes left» жолы
+  const d19 = dataOf("academy/codeexam/c19.html");
+  await page.goto("academy/codeexam/c19.html");
+  const t19 = page.locator("[data-ce-trace]");
+  await expect(t19.locator("td.ce-tr-info")).toHaveText(["no boxes left: loop ends"]);
+  expect(d19.trace.steps.cpp.filter((s) => s.k === "each").map((s) => s.ans)).toEqual(["1.5", "2.0", "4.5"]);
+  expect(d19.trace.out).toEqual({ cpp: "1 8\n", java: "1 8.0\n" });
+  expect(errors).toEqual([]);
 });
 
 test("360px: академия мен сабақтар көлденең жылжымайды; axe таза (жарық және қараңғы тақырып)", async ({ browser }) => {
@@ -311,7 +367,7 @@ test("360px: академия мен сабақтар көлденең жылж�
     const page = await ctx.newPage();
     for (const u of PAGES) {
       await page.goto(u);
-      if (!u.endsWith("index.html") && !u.endsWith("c10.html")) {
+      if (!u.endsWith("index.html") && dataOf(u).kind !== "exam") {
         await page.locator("[data-ce-machine]").getByRole("button", { name: "Step", exact: true }).click();
         await page.locator("[data-ce-machine]").getByRole("button", { name: "Step", exact: true }).click();
         await page.locator("[data-ce-trace]").getByRole("button", { name: "Check" }).click();

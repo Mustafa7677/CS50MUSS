@@ -1,9 +1,11 @@
 # © 2026 AO17 командасы. All Rights Reserved.
-"""Code Exam Academy: academy/codeexam/index.html және 1-модульдің 10 сабағы academy/codeexam/c01..c10.html (ағылшынша).
+"""Code Exam Academy: academy/codeexam/index.html және екі модульдің 20 сабағы academy/codeexam/c01..c20.html (ағылшынша).
+1-модуль «The Machine» (c01..c10, codeexam_content.py), 2-модуль «Rows of boxes» - массивтер (c11..c20, codeexam_content2.py);
+әр модульдің соңғы сабағы - модуль емтиханы.
 
 Халықаралық бағыттағы жеке академия: университеттің C++ / Java бағдарламалау емтиханына нөлден дайындайды. Сайттағы басқа
 курстар мен Exam Lab-қа сүйенбейді: өз әдісі (Machine Method: Rule → Trace → Fade → Exam → Recall), өз «машинасы»
-(codeexam_machine.py) және өз браузер қозғалтқышы (assets/js/codeexam.js). Мазмұн - codeexam_content.py.
+(codeexam_machine.py) және өз браузер қозғалтқышы (assets/js/codeexam.js). Мазмұн - codeexam_content.py, codeexam_content2.py.
 Build кезінде әр бағдарлама екі тілге аударылып, машинада орындалады: трасса, шығыс, бос жолдың қабылданатын нұсқалары
 (әрқайсысы орындалып, күтілген шығысты беруі керек), Parsons-тың дұрыс реттері (барлық ауыстыру тексеріледі) және
 «қатені тап» сұрағының дұрыс емес нұсқалары (күтілген шығысты бермеуі керек) есептеледі. Нақты g++ / javac тексерісі -
@@ -18,6 +20,7 @@ import random
 from pathlib import Path
 
 import codeexam_content as CC
+import codeexam_content2 as CC2
 import codeexam_machine as M
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
@@ -37,6 +40,9 @@ STATIONS = [("rule", "Rule", "One rule of the machine, then watch it run step by
             ("exam", "Exam", "Exam-style questions with marks and a mark scheme: output, find the bug, missing line."),
             ("recall", "Recall", "Spaced review cards from this and earlier lessons, scheduled on this device.")]
 PASS = 0.6
+MODULES = [(1, CC.MODULE, CC.LESSONS), (2, CC2.MODULE, CC2.LESSONS)]   # (нөмірі, (атауы, сипаттамасы), сабақтары)
+LESSONS = [L for _m, _t, ls in MODULES for L in ls]
+MOD_OF = {L["id"]: (m, t) for m, t, ls in MODULES for L in ls}
 SCRIPTS = ("assets/js/codeexam.js",)
 STYLES = ("assets/css/codeexam.css",)
 
@@ -227,7 +233,7 @@ _CACHE = {}
 def data():
     if "d" not in _CACHE:
         lessons, progs = [], []
-        for L in CC.LESSONS:
+        for L in LESSONS:
             d, ps = compute(L)
             lessons.append(d)
             progs.extend(ps)
@@ -259,10 +265,13 @@ def validate():
         lessons, progs = data()
     except (M.MachineError, ValueError) as e:
         return [f"codeexam: {e}"]
-    ids = [L["id"] for L in CC.LESSONS]
-    if ids != [f"c{i:02d}" for i in range(1, 11)]:
-        errs.append("codeexam: 1-модуль c01..c10 сабақтарынан тұруы керек")
-    for L in CC.LESSONS:
+    ids = [L["id"] for L in LESSONS]
+    if ids != [f"c{i:02d}" for i in range(1, 10 * len(MODULES) + 1)]:
+        errs.append("codeexam: модульдер c01..c10, c11..c20 ... сабақтарынан тұруы керек")
+    for m, _t, ls in MODULES:
+        if len(ls) != 10 or [L.get("kind") == "exam" for L in ls] != [False] * 9 + [True]:
+            errs.append(f"codeexam: {m}-модульде 9 сабақ және соңында модуль емтиханы болуы керек")
+    for L in LESSONS:
         exam = L.get("kind") == "exam"
         need = ("rule", "exam", "cards") if exam else ("rule", "machine", "trace", "fade", "exam", "cards")
         for k in need:
@@ -335,12 +344,12 @@ def lesson_html(L, d, prev_l, next_l, all_cards):
     pts = "".join(f"<li>{E(p)}</li>" for p in L["points"])
     full = ""
     if L.get("full_program"):
-        demo = ['println("Hello, exam!");']
+        demo = L["full_program"] if isinstance(L["full_program"], list) else ['println("Hello, exam!");']
         full = (f'<figure class="ce-full"><figcaption>A complete program. Every snippet in this academy is the inside of <code>main()</code>.</figcaption>'
                 f'<div class="ce-full-g"><div><p class="ce-full-l">C++</p>{_code_pre(M.program(demo, "cpp").rstrip().split(chr(10)))}</div>'
                 f'<div><p class="ce-full-l">Java</p>{_code_pre(M.program(demo, "java").rstrip().split(chr(10)))}</div></div></figure>')
     parts = [f"""      <header class="ce-head">
-        <p class="ce-kicker">Module 1 · {E(CC.MODULE[0])} · {"Module exam" if exam_only else f"Lesson {n} of 10"}</p>
+        <p class="ce-kicker">Module {MOD_OF[d["id"]][0]} · {E(MOD_OF[d["id"]][1][0])} · {"Module exam" if exam_only else f"Lesson {n}"}</p>
         <h1>{E(L["title"])}</h1>
         <p class="ce-big">{E(L["big"])}</p>
         {_langsw()}
@@ -397,10 +406,19 @@ def _method():
 def index_html(lessons):
     st = stats()
     r = report() or {}
-    rows = "".join(
-        f'<li data-ce-row="{d["id"]}"><a href="{d["id"]}.html"><span class="ce-ln">{"Exam" if d["kind"] == "exam" else d["n"]}</span>'
-        f'<span class="ce-lt"><b>{E(L["title"])}</b><small>{E(L["rule_name"])}</small></span><span class="ce-lp" data-ce-lp="{d["id"]}">Not started</span></a></li>'
-        for L, d in zip(CC.LESSONS, lessons))
+    by_id = {d["id"]: d for d in lessons}
+
+    def rows(ls):
+        return "".join(
+            f'<li data-ce-row="{L["id"]}"><a href="{L["id"]}.html"><span class="ce-ln">{"Exam" if L.get("kind") == "exam" else by_id[L["id"]]["n"]}</span>'
+            f'<span class="ce-lt"><b>{E(L["title"])}</b><small>{E(L["rule_name"])}</small></span><span class="ce-lp" data-ce-lp="{L["id"]}">Not started</span></a></li>'
+            for L in ls)
+    need = {1: "No programming experience needed.", 2: "Builds on module 1: loops, if and int division come back with every array."}
+    maps = "\n".join(f"""      <section class="ce-sec" aria-labelledby="h-map{m}">
+        <h2 id="h-map{m}">Module {m} · {E(t[0])}</h2>
+        <p class="ce-gi">{E(t[1])}. Nine lessons and a module exam. {need.get(m, "")}</p>
+        <ol class="ce-map">{rows(ls)}</ol>
+      </section>""" for m, t, ls in MODULES)
     comp = r.get("compilers", {})
     proof = (f'<dl class="ce-nums"><div><dt>programs checked</dt><dd>{r.get("programs", "-")}</dd></div><div><dt>compiler runs</dt><dd>{r.get("runs", "-")}</dd></div>'
              f'<div><dt>exam questions</dt><dd>{st["questions"]}</dd></div><div><dt>recall cards</dt><dd>{st["cards"]}</dd></div></dl>')
@@ -424,11 +442,7 @@ double d = a / b;</code></pre>
         </figure>
       </header>
 {_method()}
-      <section class="ce-sec" aria-labelledby="h-map">
-        <h2 id="h-map">Module 1 · {E(CC.MODULE[0])}</h2>
-        <p class="ce-gi">{E(CC.MODULE[1])}. Nine lessons and a module exam. No programming experience needed.</p>
-        <ol class="ce-map">{rows}</ol>
-      </section>
+{maps}
       <section class="ce-sec" id="recall" aria-labelledby="h-rc">
         <h2 id="h-rc">Today's recall</h2>
         <p class="ce-gi">Cards from the lessons you have opened, due today on this device.</p>
@@ -447,7 +461,7 @@ double d = a / b;</code></pre>
       <section class="ce-sec" aria-labelledby="h-limits">
         <h2 id="h-limits">Good to know</h2>
         <ul class="ce-list">
-          <li>Module 1 of the planned course is open. Later modules (arrays, functions, strings, classes, memory) are not written yet.</li>
+          <li>Modules 1 and 2 of the planned course are open. Later modules (functions, strings, classes, memory) are not written yet.</li>
           <li>Snippets cover the shared part of C++ and Java taught in first-year courses. Where the two languages print differently, the academy shows both.</li>
           <li>Progress and recall cards are stored only on this device and are not sent anywhere. This is not a certificate and is not affiliated with any university.</li>
         </ul>
@@ -464,7 +478,7 @@ def pages(page):
     out = []
     desc = "Code Exam Academy: C++ and Java from zero for university programming exams, taught in English with the Machine Method."
     out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
-    for i, (L, d) in enumerate(zip(CC.LESSONS, lessons)):
+    for i, (L, d) in enumerate(zip(LESSONS, lessons)):
         all_cards = all_cards + [dict(c, lesson=d["n"]) for c in d["cards"]]
         prev_l = lessons[i - 1] if i else None
         next_l = lessons[i + 1] if i + 1 < len(lessons) else None
