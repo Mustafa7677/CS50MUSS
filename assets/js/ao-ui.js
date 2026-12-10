@@ -25,7 +25,12 @@
   const SOURCES = { purchase: "Сатып алу", trial: "Сынақ мерзімі", scholarship: "Грант", subscription: "Жазылым", bundle: "Пакет", manual: "Қолмен" };
   const accessState = (a, now) => (a.status === "revoked" ? ["revoked", "Жабылды"] : a.status === "suspended" ? ["revoked", "Тоқтатылды"]
     : Date.parse(a.starts_at) > now ? ["pending", "Әлі басталмады"] : a.expires_at && Date.parse(a.expires_at) <= now ? ["overdue", "Мерзімі бітті"] : ["done", "Ашық"]);
-  const fmt = (t) => (t ? new Date(t).toLocaleString("kk-KZ", { dateStyle: "medium", timeStyle: "short" }) : "-");
+  // Күн қолмен пішімделеді: Chromium-ның ICU дерегінде қазақша ай атаулары жоқ, toLocaleString("kk-KZ") «2026 M12 23» береді.
+  // Пішім - CLDR kk (Firefox/Safari да осылай көрсетеді): «2026 ж. 04 қаз., 23:59»; кестеде қысқа «04.10.2026».
+  const MON = ["қаң.", "ақп.", "нау.", "сәу.", "мам.", "мау.", "шіл.", "там.", "қыр.", "қаз.", "қар.", "жел."];
+  const p2 = (n) => String(n).padStart(2, "0");
+  const fmt = (t) => { if (!t) return "-"; const d = new Date(t); return `${d.getFullYear()} ж. ${p2(d.getDate())} ${MON[d.getMonth()]}, ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const day = (t) => { const d = new Date(t); return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`; };
   const ago = (t) => {
     if (!t) return "әлі жоқ";
     const s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000);
@@ -483,6 +488,13 @@
     };
     const HINT_AO17 = `Оқушы тапсырманы ашуы үшін сабақ не сынақ «Ашылатын мазмұн» қойындысында ашық болуы керек. Сынақ ${T.PASS}%-дан бастап, сабақ меңгерілгенде орындалды деп саналады.`;
     const HINT_ACAD = "Академия сабақтары бәріне ашық: доступ ашудың қажеті жоқ. Сабақ аяқталғанда орындалды деп саналады: 3D сабақта барлық тест шешілгенде, дағды және кәсіби академияда сабақтың тесті толық тапсырылғанда, Code Exam Academy-де барлық бекет біткенде. Прогресс оқушы жабық платформаға кірген құрылғыдан келеді.";
+    // Бүкіл академия - курс ретінде (AOAcad.plan): сабақтар аптаға топталады, бұл класқа бұрын берілгені өткізіледі
+    const given = new Set(list.filter((a) => a.kind === "acad").map((a) => a.target));
+    const optAcad = groups.map(([g, label]) => {
+      const xs = ACS.filter((a) => a.g === g);
+      return xs.length ? `<optgroup label="${esc(label)}">${xs.map((a) => `<option value="${esc(a.id)}">${esc(a.kk)} (${a.lessons.length} сабақ)</option>`).join("")}</optgroup>` : "";
+    }).join("");
+    const today = toLocal(new Date().toISOString()).slice(0, 10);
     const item = (a) => {
       const s = T.summary(a, rows, now);
       const past = a.due_at && Date.parse(a.due_at) < now;
@@ -503,6 +515,18 @@
         <button class="btn" type="submit">Тапсырма беру</button>
       </form>
       <p class="ao-hint" data-ahint></p>
+      ${ACS.length && X.plan ? `<details class="ao-cplan" data-cplan>
+        <summary>Бүкіл академияны курс ретінде беру</summary>
+        <form class="ao-assign-form" data-form="course">
+          <label>Академия<select name="acad">${optAcad}</select></label>
+          <label>Басталуы<input type="date" name="start" value="${today}" required></label>
+          <label>Аптасына сабақ<input type="number" name="per" min="1" max="7" value="2" required></label>
+          <label>Қай сабақтан<select name="from"></select></label>
+          <button class="btn" type="submit">Курсты беру</button>
+        </form>
+        <p class="ao-hint">Сабақтар ретімен аптаға топталады: әр аптаның сабақтарының мерзімі - сол аптаның соңғы күні, 23:59. Бұл класқа бұрын берілген сабақ қайта берілмейді.</p>
+        <div data-cprev></div>
+      </details>` : ""}
       ${lessons.length ? "" : '<p class="ao-hint" data-anolessons>AO17 CS сабақтарының тізімі мазмұн каталогынан алынады. Каталог бос болса, AO17 CS бойынша тек сынақ беруге болады.</p>'}
       <ul class="ao-assign-list" data-alist>${list.length ? list.map(item).join("") : '<li class="ao-empty">Әзірге тапсырма жоқ.</li>'}</ul>`;
     const f = $('[data-form="assign"]', el);
@@ -513,6 +537,50 @@
     };
     if (f.src) f.src.addEventListener("change", fill);
     fill();
+    const cf = $('[data-form="course"]', el);
+    if (cf) {
+      const E = cf.elements, prev = $("[data-cprev]", el);
+      const cur = () => ACS.find((x) => x.id === E.acad.value);
+      const rowsOf = () => X.plan(cur(), E.start.value, E.per.value, E.from.value);
+      const fillFrom = () => { E.from.innerHTML = cur().lessons.map((L, i) => `<option value="${i + 1}">${i + 1}. ${esc(L.t)}</option>`).join(""); };
+      const draw = () => {
+        const a = cur(), p = rowsOf(), mine = list.filter((x) => x.kind === "acad" && x.target.startsWith(a.id + "/"));
+        const del = mine.length ? `<p><button class="ao-link-btn danger" type="button" data-cdel>Бұл академияның барлық тапсырмасын өшіру (${mine.length})</button></p>` : "";
+        if (!p.length) { prev.innerHTML = '<p class="ao-empty">Басталу күнін және аптасына 1-ден 7-ге дейін сабақ санын енгізіңіз.</p>' + del; return; }
+        const weeks = [];
+        p.forEach((r) => (weeks[r.week - 1] = weeks[r.week - 1] || []).push(r));
+        const old = p.filter((r) => given.has(r.target)).length;
+        const num = new Map(a.lessons.map((L, i) => [`${a.id}/${L.id}`, i + 1]));   // академиядағы реті - «Қай сабақтан» тізіміндегідей
+        const li = (r) => { const t = esc(X.find(r.target).L.t); return `<li value="${num.get(r.target)}">${given.has(r.target) ? `<s>${t}</s> <span class="ao-badge done">берілген</span>` : t}</li>`; };
+        prev.innerHTML = `<p class="ao-cplan-sum">${esc(a.kk)}: <b>${p.length}</b> сабақ, <b>${weeks.length}</b> апта, соңғы мерзімі ${esc(fmt(p[p.length - 1].due_at))}.${old ? ` Бұрын берілген ${old} сабақ өткізіледі.` : ""}</p>
+          <ol class="ao-cplan-weeks" aria-label="Курс кестесі: апталар, сабақтар және мерзімдері">${weeks.map((w, i) => `<li>
+            <p class="ao-cplan-wk"><b>${i + 1}-апта</b> <span>мерзімі ${esc(day(w[0].due_at))}</span></p>
+            <ol class="ao-cplan-ls">${w.map(li).join("")}</ol></li>`).join("")}</ol>${del}`;
+        const b = $("[data-cdel]", prev);
+        if (b) b.addEventListener("click", async () => {
+          if (!confirm(`«${a.kk}» академиясының ${mine.length} тапсырмасын өшіресіз бе? Оқушылардың прогресі сақталады.`)) return;
+          const { error } = await c.from("ao_assignments").delete().eq("class_id", k.id).in("id", mine.map((x) => x.id));
+          if (error) return msg(out, AO.human(error), true);
+          msg(out, `${mine.length} тапсырма өшірілді ✓`);
+          paneAssign(k, el, out);
+        });
+      };
+      E.acad.addEventListener("change", () => { fillFrom(); draw(); });
+      ["start", "per", "from"].forEach((n) => E[n].addEventListener(n === "from" ? "change" : "input", draw));
+      fillFrom();
+      draw();
+      cf.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const all = rowsOf(), p = all.filter((r) => !given.has(r.target));
+        if (!all.length) return msg(out, "Басталу күнін және аптасына 1-ден 7-ге дейін сабақ санын енгізіңіз", true);
+        if (!p.length) return msg(out, "Бұл сабақтардың бәрі бұл класқа бұрын берілген", true);
+        const { error } = await c.from("ao_assignments").upsert(p.map((r) => ({ class_id: k.id, kind: "acad", target: r.target, title: r.title, due_at: r.due_at })),
+          { onConflict: "class_id,kind,target", ignoreDuplicates: true });
+        if (error) return msg(out, migr(error) ? MIGR : AO.human(error), true);
+        msg(out, `Курс берілді: ${p.length} сабақ ✓`);
+        paneAssign(k, el, out);
+      });
+    }
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const [kind, target] = f.what.value.split("|");

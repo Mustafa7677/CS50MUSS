@@ -370,6 +370,21 @@ begin
   begin insert into public.ao_assignments (class_id, kind, target, title) select id, 'acad', 'career/c04', 'бөтен класс' from t1_class;
         raise exception 'FAIL: мұғалім бөтен класқа академия сабағын берді';
   exception when insufficient_privilege then null; end;
+  -- бүкіл академия курс ретінде (admin.html, assets/js/ao-acad.js: plan): бір сұраныспен көп сабақ, бұрын берілгені өткізіледі
+  -- (PostgREST: Prefer: resolution=ignore-duplicates -> on conflict do nothing)
+  insert into public.ao_assignments (class_id, kind, target, title, due_at)
+    select (select id from t2_class), 'acad', x.tg, 'курс', now() + interval '7 days'
+    from unnest(array['career/c03', 'career/c04', 'career/c05']) as x(tg)
+    on conflict (class_id, kind, target) do nothing;
+  if (select count(*) from public.ao_assignments where kind = 'acad') <> 4 then raise exception 'FAIL: курс бір сұраныспен берілмеді'; end if;
+  if (select title from public.ao_assignments where target = 'career/c03') <> 'Жоба идеясы (Мансап академиясы)' then
+    raise exception 'FAIL: бұрын берілген сабақ курс берілгенде қайта жазылды';
+  end if;
+  begin insert into public.ao_assignments (class_id, kind, target, title)
+          select (select id from t1_class), 'acad', x.tg, 'бөтен' from unnest(array['career/c06', 'career/c07']) as x(tg)
+          on conflict (class_id, kind, target) do nothing;
+        raise exception 'FAIL: мұғалім бөтен класқа курс берді';
+  exception when insufficient_privilege then null; end;
   delete from public.ao_assignments where kind = 'acad';
   if exists (select 1 from public.ao_assignments where kind = 'acad') then raise exception 'FAIL: мұғалім академия тапсырмасын өшіре алмады'; end if;
 end $$;

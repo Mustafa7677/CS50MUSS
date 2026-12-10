@@ -114,3 +114,30 @@ test("find: тек каталогтағы сабақ; жарамсыз ныса�
   assert.strictEqual(X.find("security/sec-1-caesar").a.id, "security");
   for (const t of ["career/c99", "career", "../x", "Career/c01", "career/c01/x", "examlab/x01", null, 5]) assert.strictEqual(X.find(t), null, String(t));
 });
+
+test("plan: курс кестесі - аптасына n сабақ, мерзімі аптаның соңғы күні 23:59, «қай сабақтан», жарамсыз дерек - бос", () => {
+  const car = ac("career");
+  const p = X.plan(car, "2026-09-07", 2);   // 2026-09-07 - дүйсенбі
+  assert.strictEqual(p.length, car.lessons.length);
+  assert.deepStrictEqual(p.map((r) => r.week), car.lessons.map((_, i) => Math.floor(i / 2) + 1));
+  assert.deepStrictEqual(p[0], { week: 1, target: "career/c01", title: `${car.lessons[0].t} (${car.kk})`.slice(0, 160), due_at: new Date(2026, 8, 13, 23, 59).toISOString() });
+  assert.strictEqual(p[1].due_at, p[0].due_at);
+  assert.strictEqual(p[2].due_at, new Date(2026, 8, 20, 23, 59).toISOString());
+  for (const r of p) {
+    const d = new Date(r.due_at);
+    assert.deepStrictEqual([d.getDay(), d.getHours(), d.getMinutes()], [0, 23, 59], r.target);   // жексенбі, 23:59
+    assert.match(r.target, X.TARGET);
+    assert.ok(X.find(r.target), r.target);
+  }
+  const q = X.plan(car, "2026-09-07", "3", "4");   // формадан жол болып келеді
+  assert.strictEqual(q.length, car.lessons.length - 3);
+  assert.deepStrictEqual([q[0].target, q[0].week, q[3].week], ["career/c04", 1, 2]);
+  assert.strictEqual(X.plan(car, "2026-12-28", 7).at(-1).due_at, new Date(2027, 0, 10, 23, 59).toISOString());   // жыл ауысады
+  const sec = ac("security"), t = X.plan(sec, "2026-09-07", 5);
+  assert.deepStrictEqual(t.map((r) => r.target), sec.lessons.map((L) => "security/" + L.id));   // 3D: зертханалар ретімен
+  assert.strictEqual(t.at(-1).week, Math.ceil(sec.lessons.length / 5));
+  const bad = [[car, "2026-13-01", 2], [car, "2026-02-30", 2], [car, "07.09.2026", 2], [car, "", 2], [car, "2026-09-07", 0], [car, "2026-09-07", 8],
+               [car, "2026-09-07", 2.5], [car, "2026-09-07", ""], [car, "2026-09-07", 2, 0], [car, "2026-09-07", 2, "x"], [null, "2026-09-07", 2], [{ id: "x" }, "2026-09-07", 2]];
+  for (const b of bad) assert.deepStrictEqual(X.plan(...b), [], JSON.stringify(b.slice(1)));
+  assert.deepStrictEqual(X.plan(car, "2026-09-07", 2, 99), []);   // соңғы сабақтан кейін - бос
+});

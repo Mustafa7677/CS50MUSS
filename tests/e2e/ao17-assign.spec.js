@@ -74,7 +74,7 @@ async function mockPlatform(context, role, over = {}) {
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: CORS, body: body == null ? "" : JSON.stringify(body) });
     if (p.endsWith("/rest/v1/ao_assignments")) {
-      reqs.push({ method: req.method(), query: u.search, body: req.postData() ? JSON.parse(req.postData()) : null });
+      reqs.push({ method: req.method(), query: u.search, body: req.postData() ? JSON.parse(req.postData()) : null, prefer: req.headers()["prefer"] || "" });
       if (req.method() === "GET") return json(over.assignments || []);
       if (req.method() === "POST") return over.insertError ? json(over.insertError, 409) : json(null, 201);
       if (req.method() === "DELETE") return json(null, 204);
@@ -264,6 +264,70 @@ test("мұғалім панелі: академия сабағын беру (б�
   await expect(page.locator('[data-form="assign"] [name=what] option').first()).toHaveAttribute("value", "test|w1");
   await expect(page.locator("[data-ahint]")).toContainText("«Ашылатын мазмұн» қойындысында ашық болуы керек");
   expect(await axeClean(page)).toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+test("мұғалім панелі: бүкіл академияны курс ретінде беру - кесте, бұрын берілгені өткізіледі, бір сұраныс; академияның тапсырмаларын өшіру; 390px, axe таза", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page);
+  const reqs = await mockPlatform(context, "teacher", { members: MEMBERS_A, assignments: ASSIGNMENTS_A, pages: PAGES });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("admin.html");
+  await page.locator('[data-class="c1"]').click();
+  await page.locator('[data-t="assign"]').click();
+  const box = page.locator("[data-cplan]");
+  await box.locator("summary").click();
+  const cf = box.locator('[data-form="course"]');
+  await expect(cf.locator("[name=acad] optgroup")).toHaveCount(4);
+  const car = CATALOG.academies.find((a) => a.id === "career"), n = car.lessons.length, weeks = Math.ceil(n / 3);
+  await cf.locator("[name=acad]").selectOption("career");
+  await expect(cf.locator("[name=from] option")).toHaveCount(n);
+  await cf.locator("[name=start]").fill("2026-09-07");   // дүйсенбі
+  await cf.locator("[name=per]").fill("3");
+  const sum = box.locator(".ao-cplan-sum");
+  await expect(sum).toContainText(`Мансап академиясы: ${n} сабақ, ${weeks} апта, соңғы мерзімі 2026 ж. 04 қаз., 23:59.`);   // 4-апта: жексенбі (ICU-ге тәуелсіз, «M10» емес)
+  await expect(sum).toContainText("Бұрын берілген 1 сабақ өткізіледі.");   // ASSIGNMENTS_A: career/c03
+  const rows = box.locator(".ao-cplan-weeks > li");
+  await expect(rows).toHaveCount(weeks);
+  await expect(rows.nth(0).locator(".ao-cplan-wk")).toHaveText("1-апта мерзімі 13.09.2026");   // 1-апта: жексенбі
+  await expect(rows.nth(0)).toContainText(lessonT("career", "c01"));
+  await expect(rows.nth(0).locator("s")).toHaveText(lessonT("career", "c03"));
+  await expect(rows.nth(1).locator(".ao-cplan-ls li")).toHaveCount(3);
+  await expect(rows.nth(1).locator(".ao-cplan-ls li").first()).toHaveText(lessonT("career", "c04"));
+  await expect(rows.nth(1).locator(".ao-cplan-ls li").first()).toHaveAttribute("value", "4");   // академиядағы реті
+  // 390px: апта карточкалары да, бет те көлденең жылжымайды
+  expect(await rows.evaluateAll((xs) => Math.max(...xs.map((x) => x.scrollWidth - x.clientWidth)))).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await axeClean(page)).toEqual([]);
+  // ең ұзын сөзі бар академия («автоматтандырылмайды») да 390px-ке сыяды
+  await cf.locator("[name=acad]").selectOption("automation");
+  await expect(sum).toContainText("AI және бизнес автоматтандыру академиясы: 10 сабақ");
+  expect(await rows.evaluateAll((xs) => Math.max(...xs.map((x) => x.scrollWidth - x.clientWidth)))).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await cf.locator("[name=acad]").selectOption("career");
+  // жарамсыз сан - кесте жоқ, кеңес бар
+  await cf.locator("[name=per]").fill("9");
+  await expect(box.locator("[data-cprev] .ao-empty")).toContainText("1-ден 7-ге дейін");
+  await cf.locator("[name=per]").fill("3");
+  await cf.locator('button[type="submit"]').click();
+  await expect(page.locator("[data-cmsg]")).toHaveText(`Курс берілді: ${n - 1} сабақ ✓`);
+  const post = reqs.find((r) => r.method === "POST");
+  expect(new URLSearchParams(post.query).get("on_conflict")).toBe("class_id,kind,target");
+  expect(post.prefer).toContain("resolution=ignore-duplicates");
+  expect(post.body.map((r) => r.target)).toEqual(car.lessons.filter((L) => L.id !== "c03").map((L) => "career/" + L.id));
+  expect(post.body[0]).toEqual({ class_id: "c1", kind: "acad", target: "career/c01", title: `${lessonT("career", "c01")} (Мансап академиясы)`, due_at: new Date(2026, 8, 13, 23, 59).toISOString() });
+  expect(post.body[2].due_at).toBe(new Date(2026, 8, 20, 23, 59).toISOString());   // c04: 2-апта (c03 өткізілді, кесте сабақ ретімен)
+  // «Қай сабақтан» және академияның барлық тапсырмасын өшіру (тек осы академияның, тек осы класта)
+  await box.locator("summary").click();
+  await cf.locator("[name=acad]").selectOption("career");
+  await cf.locator("[name=per]").fill("3");   // қайта салынған форма: әдепкі мәндер
+  await cf.locator("[name=from]").selectOption("10");
+  await expect(sum).toContainText(`Мансап академиясы: ${n - 9} сабақ, 1 апта`);
+  await box.locator("[data-cdel]").click();   // collectErrors: confirm - «иә»
+  await expect(page.locator("[data-cmsg]")).toHaveText("1 тапсырма өшірілді ✓");
+  const del = reqs.find((r) => r.method === "DELETE");
+  const dq = new URLSearchParams(del.query);
+  expect([dq.get("class_id"), dq.get("id")]).toEqual(["eq.c1", "in.(21)"]);
   expect(errs).toEqual([]);
 });
 
