@@ -1751,6 +1751,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "intuition"
    },
    {
+    "t": "Шығу тегі: ұғым қандай сұрақтан туды",
+    "id": "origin"
+   },
+   {
     "t": "Белгілерді оқу",
     "id": "symbols"
    },
@@ -1783,6 +1787,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "viz"
    },
    {
+    "t": "Зертхана: алдымен болжа, сосын өлше",
+    "id": "lab"
+   },
+   {
     "t": "Интерактивті есептер",
     "id": "exercises"
    },
@@ -1791,11 +1799,19 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "project"
    },
    {
+    "t": "Қолданыс: бір ұғым, әртүрлі сала",
+    "id": "apply"
+   },
+   {
+    "t": "Шеберлік: ойлау қатесін тап",
+    "id": "mastery"
+   },
+   {
     "t": "Қайталау тізімі",
     "id": "review"
    }
   ],
-  "minutes": 30,
+  "minutes": 38,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
