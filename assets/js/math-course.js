@@ -1827,7 +1827,8 @@
   function depthLab(el) {
     var cfg;
     try { cfg = JSON.parse(el.getAttribute("data-lab")); } catch (e) { return; }
-    var riem = cfg.kind === "riemann", shift = cfg.kind === "shift", power = cfg.kind === "power", diff = !riem && !shift && !power;
+    var riem = cfg.kind === "riemann", shift = cfg.kind === "shift", power = cfg.kind === "power", dice = cfg.kind === "dice";
+    var diff = !riem && !shift && !power && !dice;
     var fn = function (src) { var c = compile(parse(src)); return function (x) { return c({ x: x }); }; };
     var F = cfg.f ? fn(cfg.f) : null, a = +cfg.a, b = +cfg.b, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
     // power: 2×2 бүтін матрицаның дәрежесі қайталап көбейтумен (элементтер 2^53-тен кіші - tools/math_depth.py тексереді)
@@ -1846,14 +1847,46 @@
     var rsum = function (G, lo, hi, n, right) { var dx = (hi - lo) / n, s = 0, k; for (k = right ? 1 : 0; k < (right ? n + 1 : n); k++) s += G(lo + k * dx); return s * dx; };
     var r4 = function (v) { return depthNum(Math.round(v * 1e4) / 1e4); };
     var r6 = function (v) { return depthNum(Math.round(v * 1e6) / 1e6); };
-    var pars = (riem || power ? cfg.ns : shift ? cfg.xs : cfg.hs).map(Number);
+    var pars = (riem || power || dice ? cfg.ns : shift ? cfg.xs : cfg.hs).map(Number);
+    // dice: сүйек ойынын модельдеу. Кездейсоқ сандар - mulberry32(seed): кесте әр ашылғанда бірдей, ал tools/math_depth.py
+    // осы кодтың Python көшірмесімен жиіліктің дәл мәннен алыс еместігін тексереді. Бір ұзақ тәжірибе: N жолы - алғашқы N ойын.
+    var rng = function (seed) {
+      var s = seed >>> 0;
+      return function () {
+        s = (s + 0x6D2B79F5) >>> 0;
+        var t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    var play = function (G) {
+      if (G.hits) return G.hits;
+      var R = rng(G.seed), top = Math.max.apply(null, pars), hits = 0, out = {}, i, r, k, all, won;
+      for (i = 1; i <= top; i++) {
+        won = false;
+        // ерте тоқтамаймыз: әр ойын rolls · dice кездейсоқ сан алады (Python көшірмесімен бірдей)
+        for (r = 0; r < G.rolls; r++) {
+          all = true;
+          for (k = 0; k < G.dice; k++) if (1 + Math.floor(R() * 6) !== G.face) all = false;
+          if (all) won = true;
+        }
+        if (won) hits++;
+        if (pars.indexOf(i) >= 0) out[i] = hits;
+      }
+      G.hits = out;
+      return out;
+    };
+    // 10 000 және одан үлкен сан топтап жазылады (бөлінбейтін бос орынмен), төрт таңбалы сан топталмайды
+    var grp = function (n) { var t = String(n); return t.length <= 4 ? t : t.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); };
     var row = riem
       ? function (n) { return [String(n), r4(rsum(F, a, b, n, false)), r4(rsum(F, a, b, n, true))]; }
       : shift
         ? function (x) { return [depthNum(x), depthNum(x - a), depthNum(F(x - a))]; }
         : power
           ? function (n) { var P = mpow(cfg.m, n); return [String(n), mat(P), r6(P[0][0] / P[0][1])]; }
-          : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
+          : dice
+            ? function (n) { var h = play(cfg)[n]; return [grp(n), grp(h), r4(h / n)]; }
+            : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
     var tds = function (cells) { return cells.map(function (c) { return "<td>" + c + "</td>"; }).join(""); };
     var form = el.querySelector(".mx-lab-pred"), fb = el.querySelector(".mx-lab-fb"), tb = el.querySelector(".mx-lab-table tbody");
     var rev = el.querySelector("[data-lab-reveal]"), res = el.querySelector(".mx-lab-res"), need = el.querySelector(".mx-lab-need"), truth = el.querySelector(".mx-lab-truth");
@@ -1899,8 +1932,10 @@
       });
     });
     rev.addEventListener("click", function () {
-      var ans = +cfg.answer, d = Math.abs(guess - ans), exact = d < 1e-9, hit = d <= Math.max(1e-9, +cfg.tol || 0), key = fmtNum(guess);
-      [].forEach.call(whys, function (p) { p.hidden = hit || p.getAttribute("data-wrong") !== key; });
+      var ans = +cfg.answer, d = Math.abs(guess - ans), exact = d < 1e-9, hit = d <= Math.max(1e-9, +cfg.tol || 0);
+      // қате болжам деректегі мәннен wtol-дан алыс болмаса танылады (әдепкі - сол сан: 2/3 пен 4/6 бірдей, 0,67 - басқа)
+      var wt = Math.max(1e-9, +cfg.wtol || 0);
+      [].forEach.call(whys, function (p) { p.hidden = hit || !(Math.abs(guess - parseFloat(p.getAttribute("data-wrong"))) <= wt); });
       if (truth) truth.hidden = false;
       res.className = "mx-lab-res " + (hit ? "ok" : "bad");
       res.textContent = "Болжамыңыз: " + said + "." + (exact ? " Дәл таптыңыз." : hit ? " Өте жақын таптыңыз." : " Айырманың себебін «Түсіндір» қадамы көрсетеді.");
@@ -1917,10 +1952,12 @@
       };
       body.innerHTML = pars.map(function (p) {
         return "<tr>" + tds(riem ? [String(p), r4(rsum(G, +T.a, +T.b, p, true))] : shift ? [depthNum(p), ys(p)]
-          : power ? [String(p), mat(mpow(T.m, p))] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
+          : power ? [String(p), mat(mpow(T.m, p))] : dice ? [grp(p), r4(play(T)[p] / p)] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
       }).join("");
       t.hidden = false;
       tw.disabled = true;
+      var why = el.querySelector(".mx-lab-twin-why");
+      if (why) why.hidden = false;
     });
   }
 
