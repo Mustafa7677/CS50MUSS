@@ -1827,63 +1827,73 @@
   function depthLab(el) {
     var cfg;
     try { cfg = JSON.parse(el.getAttribute("data-lab")); } catch (e) { return; }
+    var riem = cfg.kind === "riemann";
     var fn = function (src) { var c = compile(parse(src)); return function (x) { return c({ x: x }); }; };
-    var F = fn(cfg.f), a = +cfg.a, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
+    var F = fn(cfg.f), a = +cfg.a, b = +cfg.b, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
+    // Риман қосындысы: сол жақ (k = 0..n-1) не оң жақ (k = 1..n) ұштардағы мәндер
+    var rsum = function (G, lo, hi, n, right) { var dx = (hi - lo) / n, s = 0, k; for (k = right ? 1 : 0; k < (right ? n + 1 : n); k++) s += G(lo + k * dx); return s * dx; };
+    var r4 = function (v) { return depthNum(Math.round(v * 1e4) / 1e4); };
+    var pars = (riem ? cfg.ns : cfg.hs).map(Number);
+    var row = riem
+      ? function (n) { return [String(n), r4(rsum(F, a, b, n, false)), r4(rsum(F, a, b, n, true))]; }
+      : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
+    var tds = function (cells) { return cells.map(function (c) { return "<td>" + c + "</td>"; }).join(""); };
     var form = el.querySelector(".mx-lab-pred"), fb = el.querySelector(".mx-lab-fb"), tb = el.querySelector(".mx-lab-table tbody");
-    var rev = el.querySelector("[data-lab-reveal]"), res = el.querySelector(".mx-lab-res"), need = el.querySelector(".mx-lab-need");
-    var guess = null, hs = [];
+    var rev = el.querySelector("[data-lab-reveal]"), res = el.querySelector(".mx-lab-res"), need = el.querySelector(".mx-lab-need"), truth = el.querySelector(".mx-lab-truth");
+    var whys = el.querySelectorAll("[data-wrong]");
+    var guess = null, said = "", got = [];
     function ready() {
-      var ok = guess !== null && hs.length >= 3 && hs.some(function (h) { return h > 0; }) && hs.some(function (h) { return h < 0; });
+      var ok = guess !== null && got.length >= 3 && (riem || (got.some(function (h) { return h > 0; }) && got.some(function (h) { return h < 0; })));
       rev.disabled = !ok;
       if (need) need.hidden = ok;
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var v = NaN;
-      try { v = evalNumber(normalizeInput(String(form.p.value).replace(/(\d),(\d)/g, "$1.$2"))); } catch (err) { v = NaN; }
-      if (typeof v !== "number" || !isFinite(v)) { fb.className = "mx-lab-fb bad"; fb.textContent = "Сан енгізіңіз, мысалы 4 не 2,5."; return; }
+      var raw = String(form.p.value).trim(), v = NaN;
+      try { v = evalNumber(normalizeInput(raw.replace(/(\d),(\d)/g, "$1.$2"))); } catch (err) { v = NaN; }
+      if (typeof v !== "number" || !isFinite(v)) { fb.className = "mx-lab-fb bad"; fb.textContent = "Сан енгізіңіз, мысалы 4, 2,5 не 7/3."; return; }
       guess = v;
+      // қарапайым санды үтірмен көрсетеміз, бөлшек не өрнек - оқушы жазғандай
+      said = /^-?\d+(?:[.,]\d+)?$/.test(raw) ? depthNum(v) : raw;
       fb.className = "mx-lab-fb";
-      fb.textContent = "Болжамыңыз бекітілді: " + depthNum(v) + ". Енді өлшеңіз.";
+      fb.textContent = "Болжамыңыз бекітілді: " + said + ". Енді өлшеңіз.";
       // жаңа болжам - ескі салыстыру жарамсыз
       res.textContent = "";
       res.className = "mx-lab-res";
-      [].forEach.call(el.querySelectorAll("[data-wrong]"), function (p) { p.hidden = true; });
+      if (truth) truth.hidden = true;
+      [].forEach.call(whys, function (p) { p.hidden = true; });
       ready();
     });
-    [].forEach.call(el.querySelectorAll(".mx-lab-hs [data-h]"), function (b) {
-      b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () {
-        var h = +b.getAttribute("data-h");
-        if (hs.indexOf(h) >= 0) return;
-        hs.push(h);
-        b.setAttribute("aria-pressed", "true");
-        b.disabled = true;
-        // жолдар cfg.hs ретімен: оң h кішірейеді, сосын теріс h - жақындау екі жақтан көрінеді
-        var i = cfg.hs.map(Number).indexOf(h), tr = document.createElement("tr"), after = null;
+    [].forEach.call(el.querySelectorAll(".mx-lab-hs [data-h], .mx-lab-hs [data-n]"), function (btn) {
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", function () {
+        var p = +(btn.getAttribute("data-h") || btn.getAttribute("data-n"));
+        if (got.indexOf(p) >= 0) return;
+        got.push(p);
+        btn.setAttribute("aria-pressed", "true");
+        btn.disabled = true;
+        // жолдар деректегі ретпен: h кішірейеді (оң, сосын теріс) не n өседі - жақындау көрінеді
+        var i = pars.indexOf(p), tr = document.createElement("tr"), after = null;
         tr.setAttribute("data-i", i);
-        tr.innerHTML = "<td>" + depthNum(h) + "</td><td>" + depthNum(F(a + h)) + "</td><td>" + depthNum(ratio(F, a, h)) + "</td>";
+        tr.innerHTML = tds(row(p));
         [].some.call(tb.children, function (r) { if (+r.getAttribute("data-i") > i) { after = r; return true; } return false; });
         tb.insertBefore(tr, after);
         ready();
       });
     });
     rev.addEventListener("click", function () {
-      var ans = +cfg.answer, hit = Math.abs(guess - ans) < 1e-9, key = fmtNum(guess);
-      [].forEach.call(el.querySelectorAll("[data-wrong]"), function (p) { p.hidden = hit || p.getAttribute("data-wrong") !== key; });
+      var ans = +cfg.answer, d = Math.abs(guess - ans), exact = d < 1e-9, hit = d <= Math.max(1e-9, +cfg.tol || 0), key = fmtNum(guess);
+      [].forEach.call(whys, function (p) { p.hidden = hit || p.getAttribute("data-wrong") !== key; });
+      if (truth) truth.hidden = false;
       res.className = "mx-lab-res " + (hit ? "ok" : "bad");
-      res.textContent = "Өлшеу: h кішірейгенде қатынас " + depthNum(ans) + " санына жақындайды. Болжамыңыз: " + depthNum(guess) + "."
-        + (hit ? " Дәл таптыңыз." : " Айырманың себебін «Түсіндір» қадамы көрсетеді.");
+      res.textContent = "Болжамыңыз: " + said + "." + (exact ? " Дәл таптыңыз." : hit ? " Өте жақын таптыңыз." : " Айырманың себебін «Түсіндір» қадамы көрсетеді.");
     });
-    var tw = el.querySelector("[data-lab-twin]");
-    if (tw && cfg.twin) tw.addEventListener("click", function () {
-      var G = fn(cfg.twin.f), b = +cfg.twin.a, t = el.querySelector("[data-twin-table]"), body = t.querySelector("tbody");
-      body.textContent = "";
-      cfg.hs.forEach(function (s) {
-        var h = +s, tr = document.createElement("tr");
-        tr.innerHTML = "<td>" + depthNum(h) + "</td><td>" + depthNum(ratio(G, b, h)) + "</td>";
-        body.appendChild(tr);
-      });
+    var tw = el.querySelector("[data-lab-twin]"), T = cfg.twin;
+    if (tw && T) tw.addEventListener("click", function () {
+      var G = fn(T.f), t = el.querySelector("[data-twin-table]"), body = t.querySelector("tbody");
+      body.innerHTML = pars.map(function (p) {
+        return "<tr>" + tds(riem ? [String(p), r4(rsum(G, +T.a, +T.b, p, true))] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
+      }).join("");
       t.hidden = false;
       tw.disabled = true;
     });
