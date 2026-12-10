@@ -20,6 +20,7 @@ math_pedagogy) қақтығыспайды: навигатор «Бір сөйл�
 «Интерактивті есептер» алдында (есептер аймағынан тыс), қолданыс пен шеберлік «Қорытынды формулалар» алдында.
 """
 import html
+from fractions import Fraction
 import importlib.util
 import json
 import re
@@ -42,6 +43,8 @@ PATHS = [("quick", "Жылдам түсіну", [1, 2, 4, 9]),
          ("full", "Толық жол", list(range(1, 11))),
          ("uni", "Университет деңгейі", [5, 6, 7, 8, 10])]
 NEW_IDS = ("origin", "lab", "apply", "mastery")
+# Зертхана түрлері және әр түрдің қосымша кілттері: diff - айырымдық қатынас (h -> 0), riemann - Риман қосындылары (n -> ∞)
+KINDS = {"diff": ("hs",), "riemann": ("b", "ns")}
 
 
 def md(t):
@@ -81,12 +84,20 @@ def check(D, name):
     if not o.get("lead") or len(o.get("events") or []) < 3:
         errs.append("origin: lead және кемінде 3 оқиға керек")
     lab = D.get("lab") or {}
-    for k in ("f", "tex", "a", "hs", "predict", "answer", "observe", "explain"):
+    kind = lab.get("kind", "diff")
+    if kind not in KINDS:
+        errs.append(f"lab.kind: «{kind}» белгісіз ({', '.join(KINDS)})")
+    for k in ("f", "tex", "a", "predict", "answer", "truth", "observe", "explain") + KINDS.get(kind, ()):
         if k not in lab:
             errs.append(f"lab: «{k}» жоқ")
-    hs = lab.get("hs") or []
-    if not any(float(h) > 0 for h in hs) or not any(float(h) < 0 for h in hs) or any(float(h) == 0 for h in hs):
-        errs.append("lab.hs: оң және теріс h керек, h = 0 болмайды")
+    if kind == "diff":
+        hs = lab.get("hs") or []
+        if not any(float(h) > 0 for h in hs) or not any(float(h) < 0 for h in hs) or any(float(h) == 0 for h in hs):
+            errs.append("lab.hs: оң және теріс h керек, h = 0 болмайды")
+    if kind == "riemann":
+        ns_ = [int(n) for n in lab.get("ns") or []]
+        if len(ns_) < 4 or ns_ != sorted(set(ns_)) or ns_[0] < 1 or ns_[-1] < 100:
+            errs.append("lab.ns: кемінде 4 өсетін n керек, ең үлкені 100-ден кем емес")
     if len(D.get("apply") or []) < 3:
         errs.append("apply: кемінде 3 сала керек")
     dg = D.get("diagnose") or []
@@ -124,6 +135,7 @@ def verify(D, name):
     ns = {k: getattr(sp, k) for k in dir(sp) if not k.startswith("_")}
     for s in "x t q w".split():
         ns[s] = sp.Symbol(s, real=True)
+    ns["n"], ns["k"] = sp.Symbol("n", positive=True, integer=True), sp.Symbol("k", integer=True)
     safe = {"__builtins__": {}}
     bad = []
 
@@ -131,31 +143,57 @@ def verify(D, name):
         return sp.sympify(eval(src, safe, ns))
 
     lab = D["lab"]
+    kind = lab.get("kind", "diff")
     x = ns["x"]
-    f = sp.sympify(lab["f"].replace("^", "**").replace("abs(", "Abs("), locals={"x": x})
+    fx = lambda src: sp.sympify(src.replace("^", "**").replace("abs(", "Abs("), locals={"x": x})  # noqa: E731
+    f = fx(lab["f"])
     a = sp.Rational(str(lab["a"]))
-    d = sp.diff(f, x).subs(x, a)
+    if kind == "diff":
+        d, what = sp.diff(f, x).subs(x, a), f"f'({lab['a']})"
+    else:
+        b = sp.Rational(str(lab["b"]))
+        d, what = sp.integrate(f, (x, a, b)), f"∫ {lab['a']}..{lab['b']}"
+        # сандық тексеріс: ең үлкен n-де екі қосынды да интегралға жақын
+        n = int(lab["ns"][-1])
+        F, dx = sp.lambdify(x, f), float(b - a) / n
+        lo = dx * sum(F(float(a) + i * dx) for i in range(n))
+        hi = dx * sum(F(float(a) + i * dx) for i in range(1, n + 1))
+        if abs(lo - float(d)) > 0.01 * max(1, abs(float(d))) or abs(hi - float(d)) > 0.01 * max(1, abs(float(d))):
+            bad.append(f"{name} lab: n={n} кезінде L={lo:.4f}, R={hi:.4f} интегралдан ({float(d):.4f}) алыс")
     if sp.simplify(d - sp.Rational(str(lab["answer"]))) != 0:
-        bad.append(f"{name} lab: f'({lab['a']}) = {d}, ал answer = {lab['answer']}")
+        bad.append(f"{name} lab: {what} = {d}, ал answer = {lab['answer']}")
     for k in lab.get("wrong", {}):
         if sp.Rational(str(k)) == d:
             bad.append(f"{name} lab.wrong: {k} - дұрыс жауап, қате болжам емес")
     tw = lab.get("twin")
-    if tw:  # туындысы жоқ нүкте: оң және теріс жақты қатынастың шегі әртүрлі
-        g = sp.sympify(tw["f"].replace("^", "**").replace("abs(", "Abs("), locals={"x": x})
+    if tw and kind == "diff":  # туындысы жоқ нүкте: оң және теріс жақты қатынастың шегі әртүрлі
+        g = fx(tw["f"])
         b, h = sp.Rational(str(tw["a"])), sp.Symbol("h", positive=True)
         r = sp.limit((g.subs(x, b + h) - g.subs(x, b)) / h, h, 0)
         L = sp.limit((g.subs(x, b - h) - g.subs(x, b)) / (-h), h, 0)
         if r == L:
             bad.append(f"{name} lab.twin: {tw['f']} функциясының {tw['a']}-дегі туындысы бар ({r}), «туындысы жоқ» мысал емес")
-    for i, ap in enumerate(D["apply"], 1):
-        for lhs, rhs in ap.get("v", []):
+    if tw and kind == "riemann":  # интегралдың шекті мәні жоқ
+        g = fx(tw["f"])
+        val = sp.integrate(g, (x, sp.Rational(str(tw["a"])), sp.Rational(str(tw["b"]))))
+        if val.is_finite:
+            bad.append(f"{name} lab.twin: {tw['f']} интегралы шекті ({val}), «интегралы жоқ» мысал емес")
+
+    def vcheck(where, vs):
+        for lhs, rhs in vs:
             try:
                 ok = sp.simplify(ev(lhs) - ev(rhs)) == 0
             except Exception as e:  # noqa: BLE001
                 ok, lhs = False, f"{lhs} (қате: {e})"
             if not ok:
-                bad.append(f"{name} apply {i}: {lhs} ≠ {rhs}")
+                bad.append(f"{name} {where}: {lhs} ≠ {rhs}")
+
+    for i, ap in enumerate(D["apply"], 1):
+        vcheck(f"apply {i}", ap.get("v", []))
+    for i, q in enumerate(D["diagnose"], 1):
+        vcheck(f"diagnose {i}", q.get("v", []))
+    for i, c in enumerate(D["claims"], 1):
+        vcheck(f"claims {i}", c.get("v", []))
     return bad
 
 
@@ -191,27 +229,55 @@ def origin(D):
       '''
 
 
+def _num(v):
+    """Деректегі жауап («8/3», 6) -> JSON саны: бүтін болса бүтін, әйтпесе float."""
+    q = Fraction(str(v))
+    return q.numerator if q.denominator == 1 else float(q)
+
+
 def lab(D):
     L = D["lab"]
-    cfg = {"f": L["f"], "a": L["a"], "hs": L["hs"], "answer": L["answer"]}
-    if L.get("twin"):
-        cfg["twin"] = {"f": L["twin"]["f"], "a": L["twin"]["a"]}
+    kind = L.get("kind", "diff")
     a = L["a"]
+    cfg = {"kind": kind, "f": L["f"], "a": a, "answer": _num(L["answer"])}
+    if L.get("tol"):
+        cfg["tol"] = float(L["tol"])
+    if kind == "diff":
+        cfg["hs"] = L["hs"]
+        setup = f'функция ${md(L["tex"])}$, нүкте $x={a}$'
+        btns = "".join(f'<button type="button" data-h="{html.escape(h)}">h = {html.escape(h.replace(".", ","))}</button>' for h in L["hs"])
+        measure = f'$h$ мәнін таңдаңыз: кестеге $\\frac{{f({a}+h)-f({a})}}{{h}}$ қатынасы қосылады. Оң да, теріс те $h$ алыңыз.'
+        group, cap = "h мәні", "Айырымдық қатынастар кестесі"
+        head = f'<th scope="col">$h$</th><th scope="col">$f({a}+h)$</th><th scope="col">Қатынас</th>'
+        need = "Алдымен болжаңыз және кемінде үш $h$ өлшеңіз (оң да, теріс те)."
+    else:
+        b = L["b"]
+        cfg["b"], cfg["ns"] = b, [int(n) for n in L["ns"]]
+        setup = f'функция ${md(L["tex"])}$, кесінді $[{a};{b}]$'
+        btns = "".join(f'<button type="button" data-n="{int(n)}">n = {int(n)}</button>' for n in L["ns"])
+        measure = "Бөлік санын $n$ таңдаңыз: кестеге сол жақ $L_n$ және оң жақ $R_n$ қосындылары қосылады. Кіші $n$-нен бастап, үлкеніне дейін алыңыз."
+        group, cap = "n мәні", "Риман қосындыларының кестесі"
+        head = '<th scope="col">$n$</th><th scope="col">$L_n$</th><th scope="col">$R_n$</th>'
+        need = "Алдымен болжаңыз және кемінде үш $n$ өлшеңіз."
     wrong = "".join(f'<p class="mx-lab-why" data-wrong="{html.escape(str(k))}" hidden>{md(t)}</p>' for k, t in L.get("wrong", {}).items())
-    hs = "".join(f'<button type="button" data-h="{html.escape(h)}">h = {html.escape(h.replace(".", ","))}</button>' for h in L["hs"])
     twin = ""
-    if L.get("twin"):
-        T = L["twin"]
+    T = L.get("twin")
+    if T:
+        cfg["twin"] = {"f": T["f"], "a": T["a"], **({"b": T["b"]} if kind == "riemann" else {})}
+        if kind == "diff":
+            th, tcap, thead = "Тексер: туындысы жоқ нүкте", "Екінші функция үшін айырымдық қатынастар", '<th scope="col">$h$</th><th scope="col">Қатынас</th>'
+        else:
+            th, tcap, thead = "Тексер: интегралы жоқ жағдай", "Екінші функция үшін оң жақ қосындылар", '<th scope="col">$n$</th><th scope="col">$R_n$</th>'
         twin = f'''
-          <li class="mx-lab-step" data-step="twin"><h3>Тексер: туындысы жоқ нүкте</h3>
+          <li class="mx-lab-step" data-step="twin"><h3>{th}</h3>
             <p>{md(T["note"])}</p>
             <p><button type="button" class="btn secondary" data-lab-twin>${md(T["tex"])}$ үшін өлшеу</button></p>
-            <table class="math-table mx-lab-table" data-twin-table hidden><caption class="sr-only">Екінші функция үшін айырымдық қатынастар</caption>
-              <thead><tr><th scope="col">$h$</th><th scope="col">Қатынас</th></tr></thead><tbody></tbody></table>
+            <table class="math-table mx-lab-table" data-twin-table hidden><caption class="sr-only">{tcap}</caption>
+              <thead><tr>{thead}</tr></thead><tbody></tbody></table>
           </li>'''
     return f'''{OPEN}<h2 id="lab">Зертхана: алдымен болжа, сосын өлше</h2>
-      <p>Ғалым алдымен болжайды, сосын өлшейді, соңында болжамы неге дұрыс не бұрыс болғанын түсіндіреді. Сіз де солай істейсіз: функция ${md(L["tex"])}$, нүкте $x={a}$.</p>
-      <div class="mx-lab" data-lab="{html.escape(json.dumps(cfg, separators=(",", ":")), quote=True)}">
+      <p>Ғалым алдымен болжайды, сосын өлшейді, соңында болжамы неге дұрыс не бұрыс болғанын түсіндіреді. Сіз де солай істейсіз: {setup}.</p>
+      <div class="mx-lab" data-lab="{html.escape(json.dumps(cfg, separators=(",", ":"), ensure_ascii=False), quote=True)}">
         <ol class="mx-lab-steps">
           <li class="mx-lab-step" data-step="predict"><h3>Болжа</h3>
             <p>{md(L["predict"])}</p>
@@ -219,15 +285,15 @@ def lab(D):
             <p class="mx-lab-fb" aria-live="polite"></p>
           </li>
           <li class="mx-lab-step" data-step="measure"><h3>Өлше</h3>
-            <p>$h$ мәнін таңдаңыз: кестеге $\\frac{{f({a}+h)-f({a})}}{{h}}$ қатынасы қосылады. Оң да, теріс те $h$ алыңыз.</p>
-            <div class="mx-lab-hs" role="group" aria-label="h мәні">{hs}</div>
-            <table class="math-table mx-lab-table"><caption class="sr-only">Айырымдық қатынастар кестесі</caption>
-              <thead><tr><th scope="col">$h$</th><th scope="col">$f({a}+h)$</th><th scope="col">Қатынас</th></tr></thead><tbody></tbody></table>
+            <p>{measure}</p>
+            <div class="mx-lab-hs" role="group" aria-label="{group}">{btns}</div>
+            <table class="math-table mx-lab-table"><caption class="sr-only">{cap}</caption>
+              <thead><tr>{head}</tr></thead><tbody></tbody></table>
           </li>
           <li class="mx-lab-step" data-step="observe"><h3>Бақыла</h3>
             <p>{md(L["observe"])}</p>
-            <p><button type="button" class="btn secondary" data-lab-reveal disabled>Өлшеуді болжаммен салыстыру</button> <small class="mx-lab-need">Алдымен болжаңыз және кемінде үш $h$ өлшеңіз (оң да, теріс те).</small></p>
-            <p class="mx-lab-res" aria-live="polite"></p>{wrong}
+            <p><button type="button" class="btn secondary" data-lab-reveal disabled>Өлшеуді болжаммен салыстыру</button> <small class="mx-lab-need">{need}</small></p>
+            <div class="mx-lab-out" aria-live="polite"><p class="mx-lab-truth" hidden><b>Өлшеу:</b> {md(L["truth"])}</p><p class="mx-lab-res"></p>{wrong}</div>
           </li>
           <li class="mx-lab-step" data-step="explain"><h3>Түсіндір</h3>
             <p class="mx-lab-explain">{md(L["explain"])}</p>
