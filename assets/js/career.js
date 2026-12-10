@@ -4,7 +4,8 @@
    ал пакет ережелері window.AO17SkillPack-қа. Кілт беттің data-mk-key атрибутынан (әдепкі «ao17:career»).
    Мансап академиясы (tools/academy/career.py): сабақтың тесті мен тізімі, 12 интерактив құрал, академия бетіндегі прогресс
    және «Өтінімге дайын пакет». Барлық дерек осы құрылғыда: localStorage «ao17:career» = {lessons: {c01: {quiz, ck, at}}, skills, plan,
-   idea, readme, case, cv, bullet, letter, apps, star, iv, rate}. Ешқандай мәтін ешқайда жіберілмейді. */
+   idea, readme, case, cv, bullet, letter, apps, star, iv, rate}. Ешқандай мәтін ешқайда жіберілмейді: жабық платформаға кірген
+   оқушының мұғаліміне тек сабақтың тесті тапсырылғаны мен уақыты көрінеді (assets/js/ao-acad.js). */
 (function () {
   "use strict";
   const KEY = ((document.querySelector("[data-mk-key]") || {}).dataset || {}).mkKey || "ao17:career";
@@ -595,7 +596,7 @@
       });
       const res = form.querySelector("[data-mk-qres]");
       if (ok === qs.length) {
-        setLesson(id, { quiz: true, at: today() });
+        setLesson(id, { quiz: true, at: today(), t: lessonState(id).t || Date.now() });   // t - алғаш тапсырылған уақыты (мұғалім журналы, assets/js/ao-acad.js)
         res.textContent = `${ok} / ${qs.length} дұрыс. Сабақ аяқталды ✓`;
       } else res.textContent = `${ok} / ${qs.length} дұрыс.` + (empty ? ` Жауапсыз сұрақ: ${empty}.` : " Түсіндірмені оқып, қайта байқап көр.");
       showState();

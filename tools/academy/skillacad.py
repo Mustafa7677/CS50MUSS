@@ -214,7 +214,7 @@ def index_html(S, page, siblings=()):
 {AC._method(S.ID, pre)}
 {RL.section_html(S)}      <section class="acx-route" id="route" aria-labelledby="h-route">
         <h2 id="h-route">Маршрут</h2>
-        <p class="acx-gi">{E(S.ROUTE_NOTE)} Прогресс пен құралдардың деректері осы құрылғыда ғана сақталады.</p>
+        <p class="acx-gi">{E(S.ROUTE_NOTE)} Прогресс пен құралдардың деректері осы құрылғыда сақталады. Мектеп аккаунтымен кірсең, сынып мұғалімі тек қай сабақты бастағаныңды, қайсысының тестін өткеніңді және қашан өткеніңді көреді: құралдағы жазбаларың жіберілмейді.</p>
         <ol class="acx-stages">{"".join(stages)}</ol>
       </section>
 {S.extra_html(pre)}

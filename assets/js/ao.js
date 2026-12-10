@@ -56,6 +56,7 @@
   }
   async function signIn(login, password) {
     const c = await client();
+    forgetAcad();   // бұрынғы аккаунттың академия жиынтығы бұл аккаунтқа қосылмасын (ортақ компьютер)
     const { error } = await c.auth.signInWithPassword({ email: loginToEmail(login), password });
     if (error) throw error;
     return me();
@@ -67,7 +68,7 @@
     if (error) throw error;
     return data;   // data.session null болса - email растау керек
   }
-  async function signOut() { const c = await client(); await c.auth.signOut(); try { localStorage.removeItem("ao17:auth"); } catch (e) {} }
+  async function signOut() { const c = await client(); await c.auth.signOut(); try { localStorage.removeItem("ao17:auth"); } catch (e) {} forgetAcad(); }
   async function rpc(fn, args) { const c = await client(); const { data, error } = await c.rpc(fn, args || {}); if (error) throw error; return data; }
 
   // Жабық файлды алу: 200 - мәтін; 401 - кіру керек; 403 - ашылмаған
@@ -84,28 +85,46 @@
   }
 
   // ---------- прогресс: құрылғыдағы localStorage ⇄ ao_progress ----------
+  // snapshot.d - курстардың прогресі (profile.js); snapshot.a - академиялардың ықшам жиынтығы (ao-acad.js): тек сабақ id-лері мен
+  // сандар, құралдардың мәтіні жоқ. Жиынтық бір бағытта жүреді: мұғалім журналы үшін бұлтқа, құрылғыға қайтып жазылмайды.
   let pushT = null, lastHash = null;
+  const ACAD_CACHE = "ao17:acad-cloud";   // бұлттағы соңғы жиынтық: оқушы кабинеті басқа құрылғыдағы прогресті де көрсетеді
+  function keepAcad(a) { try { if (a && typeof a === "object") localStorage.setItem(ACAD_CACHE, JSON.stringify(a)); else localStorage.removeItem(ACAD_CACHE); } catch (e) {} }
+  function forgetAcad() { keepAcad(null); }
+  function localAcad() {
+    const X = window.AOAcad; if (!X) return null;
+    let ls = null; try { ls = window.localStorage; } catch (e) { return null; }
+    return ls ? X.digest((k) => ls.getItem(k)) : null;
+  }
   async function pushProgress() {
     const S = window.CS50KZ_SYNC; if (!S) return;
     const s = await session(); if (!s) return;
-    const snap = S.snapshot(false), summary = S.summary();
-    const body = JSON.stringify([snap.d, summary]);
+    const snap = S.snapshot(false), summary = S.summary(), acad = localAcad();
+    const body = JSON.stringify([snap.d, acad, summary]);
     if (body === lastHash) return;
     const c = await client();
+    if (acad) {
+      // басқа құрылғыда оқығаны жоғалмасын: бұлттағы соңғы жиынтықпен біріктіреміз (оқылмаса - бұл жолы жібермейміз)
+      const r = await c.from("ao_progress").select("a:snapshot->a").eq("user_id", s.user.id).maybeSingle();
+      if (r.error) return;
+      snap.a = window.AOAcad.merge(acad, r.data && r.data.a);
+    }
     const { error } = await c.from("ao_progress").upsert({ user_id: s.user.id, snapshot: snap, summary, updated_at: new Date().toISOString() });
-    if (!error) lastHash = body;
+    if (!error) { lastHash = body; if (snap.a) keepAcad(snap.a); }
   }
   async function pullProgress() {
     const S = window.CS50KZ_SYNC; const s = await session(); if (!S || !s) return;
     const c = await client();
     const { data } = await c.from("ao_progress").select("snapshot").eq("user_id", s.user.id).maybeSingle();
     if (data && data.snapshot && data.snapshot.d) S.applyData(data.snapshot);
+    keepAcad(data && data.snapshot && data.snapshot.a);
   }
   async function startSync() {
     if (!hasSession() || startSync.on) return;
     startSync.on = true;
     const K = window.CS50KZ;
     if (!window.CS50KZ_SYNC && K && K.loadScript) await K.loadScript("assets/js/profile.js").catch(() => {});
+    if (!window.AOAcad && K && K.loadScript) await K.loadScript("assets/js/ao-acad.js").catch(() => {});
     try { if (!sessionStorage.getItem("ao17:pulled")) { await pullProgress(); sessionStorage.setItem("ao17:pulled", "1"); } } catch (e) {}
     const later = () => { clearTimeout(pushT); pushT = setTimeout(() => pushProgress().catch(() => {}), 4000); };
     document.addEventListener("cs50kz:week", later);
