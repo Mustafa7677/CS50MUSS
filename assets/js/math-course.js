@@ -1827,25 +1827,40 @@
   function depthLab(el) {
     var cfg;
     try { cfg = JSON.parse(el.getAttribute("data-lab")); } catch (e) { return; }
-    var riem = cfg.kind === "riemann", shift = cfg.kind === "shift";
+    var riem = cfg.kind === "riemann", shift = cfg.kind === "shift", power = cfg.kind === "power", diff = !riem && !shift && !power;
     var fn = function (src) { var c = compile(parse(src)); return function (x) { return c({ x: x }); }; };
-    var F = fn(cfg.f), a = +cfg.a, b = +cfg.b, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
+    var F = cfg.f ? fn(cfg.f) : null, a = +cfg.a, b = +cfg.b, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
+    // power: 2×2 бүтін матрицаның дәрежесі қайталап көбейтумен (элементтер 2^53-тен кіші - tools/math_depth.py тексереді)
+    var mmul = function (A, B) {
+      return [[A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]],
+        [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]]];
+    };
+    var mpow = function (M, n) { var P = [[1, 0], [0, 1]], k; for (k = 0; k < n; k++) P = mmul(P, M); return P; };
+    // кестедегі матрица: көзге 2×2 тор (жақшамен), экран оқитын құралға жол-жолымен мәтін
+    var mat = function (P) {
+      var e = [P[0][0], P[0][1], P[1][0], P[1][1]].map(depthNum);
+      return '<span class="sr-only">1-жол: ' + e[0] + " және " + e[1] + "; 2-жол: " + e[2] + " және " + e[3] + "</span>" +
+        '<span class="mx-lab-mat" aria-hidden="true">' + e.map(function (v) { return "<span>" + v + "</span>"; }).join("") + "</span>";
+    };
     // Риман қосындысы: сол жақ (k = 0..n-1) не оң жақ (k = 1..n) ұштардағы мәндер
     var rsum = function (G, lo, hi, n, right) { var dx = (hi - lo) / n, s = 0, k; for (k = right ? 1 : 0; k < (right ? n + 1 : n); k++) s += G(lo + k * dx); return s * dx; };
     var r4 = function (v) { return depthNum(Math.round(v * 1e4) / 1e4); };
-    var pars = (riem ? cfg.ns : shift ? cfg.xs : cfg.hs).map(Number);
+    var r6 = function (v) { return depthNum(Math.round(v * 1e6) / 1e6); };
+    var pars = (riem || power ? cfg.ns : shift ? cfg.xs : cfg.hs).map(Number);
     var row = riem
       ? function (n) { return [String(n), r4(rsum(F, a, b, n, false)), r4(rsum(F, a, b, n, true))]; }
       : shift
         ? function (x) { return [depthNum(x), depthNum(x - a), depthNum(F(x - a))]; }
-        : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
+        : power
+          ? function (n) { var P = mpow(cfg.m, n); return [String(n), mat(P), r6(P[0][0] / P[0][1])]; }
+          : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
     var tds = function (cells) { return cells.map(function (c) { return "<td>" + c + "</td>"; }).join(""); };
     var form = el.querySelector(".mx-lab-pred"), fb = el.querySelector(".mx-lab-fb"), tb = el.querySelector(".mx-lab-table tbody");
     var rev = el.querySelector("[data-lab-reveal]"), res = el.querySelector(".mx-lab-res"), need = el.querySelector(".mx-lab-need"), truth = el.querySelector(".mx-lab-truth");
     var whys = el.querySelectorAll("[data-wrong]");
     var guess = null, said = "", got = [];
     function ready() {
-      var ok = guess !== null && got.length >= 3 && (riem || shift || (got.some(function (h) { return h > 0; }) && got.some(function (h) { return h < 0; })));
+      var ok = guess !== null && got.length >= 3 && (!diff || (got.some(function (h) { return h > 0; }) && got.some(function (h) { return h < 0; })));
       rev.disabled = !ok;
       if (need) need.hidden = ok;
     }
@@ -1901,7 +1916,8 @@
         return vs.length ? vs.map(r4).join("; ") : "жоқ";
       };
       body.innerHTML = pars.map(function (p) {
-        return "<tr>" + tds(riem ? [String(p), r4(rsum(G, +T.a, +T.b, p, true))] : shift ? [depthNum(p), ys(p)] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
+        return "<tr>" + tds(riem ? [String(p), r4(rsum(G, +T.a, +T.b, p, true))] : shift ? [depthNum(p), ys(p)]
+          : power ? [String(p), mat(mpow(T.m, p))] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
       }).join("");
       t.hidden = false;
       tw.disabled = true;

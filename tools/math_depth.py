@@ -6,13 +6,15 @@
   1) «Тереңдікті таңдаңыз» навигаторы: 10 деңгей, әрқайсысы сабақтың нақты бөліміне сілтеме; үш жол (жылдам, толық, университет).
   2) h2#origin «Шығу тегі»: ұғым қандай сұрақтан туды (уақыт сызығы).
   3) h2#lab «Зертхана»: алдымен болжа, сосын өлше, бақыла, түсіндір. Түрлері: diff (айырымдық
-     қатынас), riemann (Риман қосындылары), shift (g(x) = f(x - a) мәндері: графиктің жылжуы).
-  4) h2#apply «Қолданыс» және h2#mastery «Шеберлік»: ойлау қатесін табу (әр қате жауап - нақты қате ой) және «шын ба, жалған ба».
+     қатынас), riemann (Риман қосындылары), shift (g(x) = f(x - a) мәндері: графиктің жылжуы),
+     power (2×2 матрицаның дәрежелері M^n және жоғарғы жолдың қатынасы (M^n)11/(M^n)12).
+  4) h2#apply «Қолданыс» (кіріспесі - apply_lead) және h2#mastery «Шеберлік»: ойлау қатесін табу (әр қате жауап - нақты
+     қате ой) және «шын ба, жалған ба».
 
-Дерек: tools/math_depth/<slug>/d<k>.py, ішінде DEPTH = dict(levels, origin, lab, apply, diagnose, claims).
+Дерек: tools/math_depth/<slug>/d<k>.py, ішінде DEPTH = dict(levels, origin, lab, apply_lead, apply, diagnose, claims).
 Мәтінде TeX $...$ және **қалың**; HTML-ді генератор экрандайды (< белгісін қалыпты жазыңыз).
-Есептелетін әр нәтиже sympy-мен тексеріледі: lab.answer (туынды, интеграл не төбенің орны), lab.wrong кілттері
-(жауапқа тең емес), егіз-мысал, apply/diagnose/claims[].v.
+Есептелетін әр нәтиже sympy-мен тексеріледі: lab.answer (туынды, интеграл, төбенің орны не дәрежелер қатынасының шегі),
+lab.wrong кілттері (жауапқа тең емес және tol-дан алыс), егіз-мысал, lab/apply/diagnose/claims[].v (матрица да болады).
 
   python3 tools/math_depth.py            # беттерге енгізу (тексерістермен)
   python3 tools/math_depth.py --check    # беттер сәйкес пе және тексерістер өте ме (өзгертпейді)
@@ -47,8 +49,10 @@ PATHS = [("quick", "Жылдам түсіну", [1, 2, 4, 9]),
          ("uni", "Университет деңгейі", [5, 6, 7, 8, 10])]
 NEW_IDS = ("origin", "lab", "apply", "mastery")
 # Зертхана түрлері және әр түрдің қосымша кілттері: diff - айырымдық қатынас (h -> 0), riemann - Риман қосындылары (n -> ∞),
-# shift - g(x) = f(x - a) мәндерінің кестесі (төбе қай x-те, a - жылжу)
-KINDS = {"diff": ("hs",), "riemann": ("b", "ns"), "shift": ("xs",)}
+# shift - g(x) = f(x - a) мәндерінің кестесі (төбе қай x-те, a - жылжу), power - 2×2 бүтін матрицаның дәрежелері
+# (name - атауы, m - элементтері, ns - дәрежелер; өлшенетіні (M^n)11/(M^n)12, n -> ∞)
+BASE = ("tex", "predict", "answer", "truth", "observe", "explain")
+KINDS = {"diff": ("f", "a", "hs"), "riemann": ("f", "a", "b", "ns"), "shift": ("f", "a", "xs"), "power": ("name", "m", "ns")}
 
 
 def md(t):
@@ -91,7 +95,7 @@ def check(D, name):
     kind = lab.get("kind", "diff")
     if kind not in KINDS:
         errs.append(f"lab.kind: «{kind}» белгісіз ({', '.join(KINDS)})")
-    for k in ("f", "tex", "a", "predict", "answer", "truth", "observe", "explain") + KINDS.get(kind, ()):
+    for k in BASE + KINDS.get(kind, ()):
         if k not in lab:
             errs.append(f"lab: «{k}» жоқ")
     if kind == "diff":
@@ -112,6 +116,21 @@ def check(D, name):
         tw_ = lab.get("twin")
         if tw_ and not (tw_.get("rel") and tw_.get("ys")):
             errs.append("lab.twin: shift түрінде rel (= 0 теңдеуінің сол жағы) және ys (y-тің тармақтары) керек")
+    if kind == "power":
+        mat2 = lambda m: isinstance(m, list) and len(m) == 2 and all(isinstance(r, list) and len(r) == 2 and all(type(e) is int for e in r) for r in m)  # noqa: E731
+        if not mat2(lab.get("m")):
+            errs.append("lab.m: 2×2 бүтін сандар матрицасы керек, мысалы [[1, 1], [1, 0]]")
+        ns_ = [int(n) for n in lab.get("ns") or []]
+        if len(ns_) < 4 or ns_ != sorted(set(ns_)) or ns_[0] < 1 or ns_[-1] < 10:
+            errs.append("lab.ns: кемінде 4 өсетін дәреже керек (1-ден бастап), ең үлкені 10-нан кем емес")
+        tw_ = lab.get("twin")
+        for nm in [lab.get("name")] + ([tw_.get("name")] if tw_ else []):
+            if not re.fullmatch(r"[A-Z]", str(nm or "")):
+                errs.append(f"lab.name: матрицаның атауы - бір латын бас әрпі («{nm}» емес)")
+        if tw_ and not (mat2(tw_.get("m")) and tw_.get("tex") and tw_.get("note") and int(tw_.get("period") or 0) >= 2):
+            errs.append("lab.twin: power түрінде m (2×2 бүтін), tex, note және period (кемінде 2) керек")
+    if not D.get("apply_lead"):
+        errs.append("apply_lead: «Қолданыс» бөлімінің кіріспесі керек (осы сабақтың салаларын біріктіретін сұрақ)")
     if len(D.get("apply") or []) < 3:
         errs.append("apply: кемінде 3 сала керек")
     dg = D.get("diagnose") or []
@@ -156,13 +175,40 @@ def verify(D, name):
     def ev(src):
         return sp.sympify(eval(src, safe, ns))
 
+    def vcheck(where, vs):
+        for lhs, rhs in vs:
+            try:
+                dd = sp.simplify(ev(lhs) - ev(rhs))
+                # матрица да тексеріледі: айырмасы нөл матрица болуы керек (өлшемі басқа болса - қате)
+                ok = dd.is_zero_matrix is True if isinstance(dd, sp.MatrixBase) else dd == 0
+            except Exception as e:  # noqa: BLE001
+                ok, lhs = False, f"{lhs} (қате: {e})"
+            if not ok:
+                bad.append(f"{name} {where}: {lhs} ≠ {rhs}")
+
     lab = D["lab"]
     kind = lab.get("kind", "diff")
     x = ns["x"]
     fx = lambda src: sp.sympify(src.replace("^", "**").replace("abs(", "Abs("), locals={"x": x})  # noqa: E731
-    f = fx(lab["f"])
-    a = sp.Rational(str(lab["a"]))
-    if kind == "diff":
+    # жауап: сан («8/3», «1.75») дәл бөлшек ретінде, өрнек («(1+sqrt(5))/2») sympy-мен
+    exact = lambda v: sp.Rational(str(v)) if re.fullmatch(r"-?\d+(?:\.\d+)?(?:/\d+)?", str(v)) else sp.sympify(str(v).replace("^", "**"))  # noqa: E731
+    ans = exact(lab["answer"])
+    if kind != "power":
+        f, a = fx(lab["f"]), sp.Rational(str(lab["a"]))
+    if kind == "power":
+        # бетте JS дәрежелерді бүтін сандармен есептейді: элементтер 2^53-тен кіші, (M^n)12 нөл емес (қатынас анықталған)
+        M, ns_ = sp.Matrix(lab["m"]), [int(v) for v in lab["ns"]]
+        for k in ns_:
+            P = M ** k
+            if P[0, 1] == 0 or max(abs(e) for e in P) >= 2 ** 53:
+                bad.append(f"{name} lab: n={k} кезінде (M^n)12 = 0 не элементі 2^53-тен үлкен (бетте дәл есептелмейді)")
+        # шек: деректегі ең үлкен n-нен әлдеқайда үлкен екі көрші дәрежеде қатынас жауаптан 10^-9-дан аз ауытқиды
+        big = max(60, 3 * ns_[-1])
+        rs = [P[0, 0] / P[0, 1] if P[0, 1] != 0 else sp.nan for P in (M ** big, M ** (big + 1))]
+        near = all(r.is_finite and abs(float(r) - float(ans)) < 1e-9 for r in rs)
+        d = ans if near else (sp.N(rs[-1], 15) if rs[-1].is_finite else sp.nan)
+        what = f"(M^n)11/(M^n)12 (n = {big}, {big + 1})"
+    elif kind == "diff":
         d, what = sp.diff(f, x).subs(x, a), f"f'({lab['a']})"
     elif kind == "shift":
         # g(x) = f(x - a): жалғыз ең кіші нүкте (төбе), ол өлшенетін x-тердің ішінде де ең кіші мән береді
@@ -183,11 +229,17 @@ def verify(D, name):
         hi = dx * sum(F(float(a) + i * dx) for i in range(1, n + 1))
         if abs(lo - float(d)) > 0.01 * max(1, abs(float(d))) or abs(hi - float(d)) > 0.01 * max(1, abs(float(d))):
             bad.append(f"{name} lab: n={n} кезінде L={lo:.4f}, R={hi:.4f} интегралдан ({float(d):.4f}) алыс")
-    if sp.simplify(d - sp.Rational(str(lab["answer"]))) != 0:
+    if sp.simplify(d - ans) != 0:
         bad.append(f"{name} lab: {what} = {d}, ал answer = {lab['answer']}")
+    tol = float(lab.get("tol", 0))
     for k in lab.get("wrong", {}):
-        if sp.Rational(str(k)) == d:
+        gap = abs(float(sp.N(sp.Rational(str(k)) - ans)))
+        if gap == 0:
             bad.append(f"{name} lab.wrong: {k} - дұрыс жауап, қате болжам емес")
+        elif gap <= tol:
+            # бетте tol ішіндегі болжам «өте жақын» саналады: бұл қатенің түсіндірмесін ешкім көрмейді
+            bad.append(f"{name} lab.wrong: {k} жауаптан tol = {tol} ішінде, «қате болжам» бола алмайды")
+    vcheck("lab", lab.get("v", []))
     tw = lab.get("twin")
     if tw and kind == "diff":  # туындысы жоқ нүкте: оң және теріс жақты қатынастың шегі әртүрлі
         g = fx(tw["f"])
@@ -210,15 +262,13 @@ def verify(D, name):
                 bad.append(f"{name} lab.twin: y = {src} тармағы {tw['rel']} = 0 теңдеуін қанағаттандырмайды")
         if not any(len({v for v in (br.subs(x, sp.Rational(str(p))) for br in ys) if v.is_real}) >= 2 for p in lab["xs"]):
             bad.append(f"{name} lab.twin: өлшенетін x-тердің ешқайсысында екі y жоқ, «функция емес» мысал емес")
-
-    def vcheck(where, vs):
-        for lhs, rhs in vs:
-            try:
-                ok = sp.simplify(ev(lhs) - ev(rhs)) == 0
-            except Exception as e:  # noqa: BLE001
-                ok, lhs = False, f"{lhs} (қате: {e})"
-            if not ok:
-                bad.append(f"{name} {where}: {lhs} ≠ {rhs}")
+    if tw and kind == "power":  # дәрежелер шекке жақындамайды: period қадам сайын қайталанады, одан ертерек емес
+        R, per = sp.Matrix(tw["m"]), int(tw["period"])
+        E = sp.eye(2)
+        if R ** per != E or any(R ** k == E for k in range(1, per)):
+            bad.append(f"{name} lab.twin: {tw['m']} дәрежелерінің периоды {per} емес")
+    if tw:
+        vcheck("lab.twin", tw.get("v", []))
 
     for i, ap in enumerate(D["apply"], 1):
         vcheck(f"apply {i}", ap.get("v", []))
@@ -263,16 +313,22 @@ def origin(D):
 
 
 def _num(v):
-    """Деректегі жауап («8/3», 6) -> JSON саны: бүтін болса бүтін, әйтпесе float."""
-    q = Fraction(str(v))
+    """Деректегі жауап («8/3», 6, «(1+sqrt(5))/2») -> JSON саны: бүтін болса бүтін, әйтпесе float."""
+    try:
+        q = Fraction(str(v))
+    except ValueError:  # өрнек: иррационал жауап (мысалы алтын қима) сандық мәнімен
+        import sympy as sp
+        return float(sp.sympify(str(v).replace("^", "**")))
     return q.numerator if q.denominator == 1 else float(q)
 
 
 def lab(D):
     L = D["lab"]
     kind = L.get("kind", "diff")
-    a = L["a"]
-    cfg = {"kind": kind, "f": L["f"], "a": a, "answer": _num(L["answer"])}
+    a = L.get("a")
+    cfg = {"kind": kind, "answer": _num(L["answer"])}
+    if kind != "power":
+        cfg.update(f=L["f"], a=a)
     if L.get("tol"):
         cfg["tol"] = float(L["tol"])
     if kind == "diff":
@@ -293,6 +349,16 @@ def lab(D):
         group, cap = "x мәні", "g(x) мәндерінің кестесі"
         head = f'<th scope="col">$x$</th><th scope="col">${sh}$</th><th scope="col">$g(x)$</th>'
         need = "Алдымен болжаңыз және кемінде үш $x$ өлшеңіз."
+    elif kind == "power":
+        N = L["name"]
+        cfg["m"], cfg["ns"] = L["m"], [int(n) for n in L["ns"]]
+        setup = f'матрица ${md(L["tex"])}$ және оның дәрежелері ${N}^n$'
+        btns = "".join(f'<button type="button" data-n="{int(n)}">n = {int(n)}</button>' for n in L["ns"])
+        measure = (f'Дәреже $n$-ді таңдаңыз: кестеге ${N}^n$ матрицасы және оның жоғарғы жолындағы екі элементтің қатынасы '
+                   f'$({N}^n)_{{11}}/({N}^n)_{{12}}$ қосылады. Кіші $n$-нен бастап, үлкеніне дейін алыңыз.')
+        group, cap = "n мәні", f"{N} матрицасының дәрежелері"
+        head = f'<th scope="col">$n$</th><th scope="col">${N}^n$</th><th scope="col">$({N}^n)_{{11}}/({N}^n)_{{12}}$</th>'
+        need = "Алдымен болжаңыз және кемінде үш $n$ өлшеңіз."
     else:
         b = L["b"]
         cfg["b"], cfg["ns"] = b, [int(n) for n in L["ns"]]
@@ -308,12 +374,17 @@ def lab(D):
     if T:
         if kind == "shift":
             cfg["twin"] = {"ys": T["ys"]}
+        elif kind == "power":
+            cfg["twin"] = {"m": T["m"]}
         else:
             cfg["twin"] = {"f": T["f"], "a": T["a"], **({"b": T["b"]} if kind == "riemann" else {})}
         if kind == "diff":
             th, tcap, thead = "Тексер: туындысы жоқ нүкте", "Екінші функция үшін айырымдық қатынастар", '<th scope="col">$h$</th><th scope="col">Қатынас</th>'
         elif kind == "shift":
             th, tcap, thead = "Тексер: функция емес сәйкестік", "Екінші сәйкестік үшін y мәндері", '<th scope="col">$x$</th><th scope="col">$y$ мәндері</th>'
+        elif kind == "power":
+            th, tcap, thead = ("Тексер: дәрежелері тұрақтанбайтын матрица", f"{T['name']} матрицасының дәрежелері",
+                               f'<th scope="col">$n$</th><th scope="col">${T["name"]}^n$</th>')
         else:
             th, tcap, thead = "Тексер: интегралы жоқ жағдай", "Екінші функция үшін оң жақ қосындылар", '<th scope="col">$n$</th><th scope="col">$R_n$</th>'
         tal = f' aria-label="{html.escape(x)}"' if (x := say(f"${T['tex']}$ үшін өлшеу")) else ""
@@ -356,29 +427,34 @@ def lab(D):
 def apply_(D):
     items = "\n".join(f'''        <div class="mx-apply-i"><h3>{md(ap["area"])}</h3><p>{md(ap["what"])}</p><p>{md(ap["meaning"])}</p></div>''' for ap in D["apply"])
     return f'''<h2 id="apply">Қолданыс: бір ұғым, әртүрлі сала</h2>
-      <p>Салалар әртүрлі, сұрақ біреу: бір шама сәл өзгергенде екіншісі қаншалықты тез өзгереді? Сол сұрақтың жауабы - туынды.</p>
+      <p>{md(D["apply_lead"])}</p>
       <div class="mx-apply">
 {items}
       </div>
 '''
 
 
-SUP = str.maketrans("0123456789n-", "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻")
+SUP = str.maketrans("0123456789n-T", "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻ᵀ")
 SUB = str.maketrans("0123456789n", "₀₁₂₃₄₅₆₇₈₉ₙ")
 STRUCT = {"frac", "dfrac", "tfrac", "sqrt"}
 SAY = {"infty": "∞", "cdot": "·", "pi": "π", "circ": "∘", "cup": " ∪ ", "cap": " ∩ ", "ne": " ≠ ", "neq": " ≠ ",
        "le": " ≤ ", "leq": " ≤ ", "ge": " ≥ ", "geq": " ≥ ", "to": " → ", "left": "", "right": "",
        "sum": "∑", "int": "∫", "dots": "…", "ldots": "…", "cdots": "⋯", "approx": " ≈ ", "times": "×", "pm": "±",
-       "in": " ∈ ", "quad": " ", "qquad": " ",
+       "in": " ∈ ", "quad": " ", "qquad": " ", "Rightarrow": " ⇒ ", "mapsto": " ↦ ", "varphi": "φ", "psi": "ψ",
        **{g: chr(c) for g, c in (("alpha", 945), ("beta", 946), ("gamma", 947), ("delta", 948), ("Delta", 916), ("varepsilon", 949),
                                  ("epsilon", 1013), ("theta", 952), ("lambda", 955), ("mu", 956), ("sigma", 963), ("phi", 966), ("omega", 969))},
-       **{f: f + " " for f in ("sin", "cos", "tan", "ln", "log", "exp", "min", "max", "lim")}}
+       **{f: f + " " for f in ("sin", "cos", "tan", "ln", "log", "exp", "min", "max", "lim", "det")}}
+MATS = {"pmatrix": "()", "bmatrix": "[]", "vmatrix": "||"}
 
 
 def _tex_say(s):
-    """TeX формуласы -> экран оқитын мәтін (8/3, 2π, x ≠ 5, f⁻¹(x), ∫₀³ x² dx); белгісіз команда болса None."""
+    """TeX формуласы -> экран оқитын мәтін (8/3, 2π, x ≠ 5, f⁻¹(x), ∫₀³ x² dx, (0, −1; 1, 0)); белгісіз команда болса None."""
     s = re.sub(r"\\[,;:!]", " ", s)
-    s = re.sub(r"\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\(?:text|mathrm|operatorname|mathbf|boldsymbol)\s*\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\^\s*\{?\s*\\circ\s*\}?", "°", s)  # 90^\circ -> 90°
+    # матрица жол-жолымен: элементтер үтірмен, жолдар нүктелі үтірмен - (0, −1; 1, 0)
+    s = re.sub(r"\\begin\{([pbv]matrix)\}(.*?)\\end\{\1\}", lambda m: MATS[m.group(1)][0] + "; ".join(
+        ", ".join(c.strip() for c in row.split("&")) for row in m.group(2).split("\\\\")) + MATS[m.group(1)][1], s, flags=re.S)
     if any(c not in SAY and c not in STRUCT for c in re.findall(r"\\([A-Za-z]+)", s)) or "\\" in re.sub(r"\\[A-Za-z]+", "", s):
         return None
     # белгілер (π, ∞, ≠); команданың артындағы бос орын - тек бөлгіш. Бөлшек пен түбір - келесі қадамда
@@ -388,7 +464,7 @@ def _tex_say(s):
     prev = None
     while prev != s:  # ішкі жақшадан бастап: \dfrac{1}{\sqrt{x+1}}
         prev = s
-        s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", lambda m: "√" + wrap(m.group(1)), s)
+        s = re.sub(r"\\sqrt\s*(?:\{([^{}]*)\}|(\w))", lambda m: "√" + wrap(m.group(1) if m.group(1) is not None else m.group(2)), s)
         s = re.sub(r"\\[dt]?frac\s*(\{[^{}]*\}|\w)\s*(\{[^{}]*\}|\w)", lambda m: wrap(m.group(1).strip("{}")) + "/" + wrap(m.group(2).strip("{}")), s)
     if "\\" in s:
         return None

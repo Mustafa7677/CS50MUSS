@@ -1,17 +1,18 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // Тереңдік қабаты (tools/math_depth.py, docs/EXPLANATION-STANDARD.md): 10 деңгей навигаторы, оқу жолдары, «шығу тегі»,
 // зертхана (болжа - өлше - бақыла - түсіндір), «ойлау қатесін тап», «шын ба, жалған ба», тар экран мен қолжетімділік.
-// Үлгі сабақтар: «Функция ұғымы мен графигі» (week-0, графикті жылжыту), «Туынды» (week-24, айырымдық қатынас),
-// «Анықталған интеграл» (week-30, Риман қосындылары).
+// Үлгі сабақтар: «Функция ұғымы мен графигі» (week-0, графикті жылжыту), «Матрицалар» (week-10, матрицаның дәрежелері),
+// «Туынды» (week-24, айырымдық қатынас), «Анықталған интеграл» (week-30, Риман қосындылары).
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { ROOT, blockFonts, collectErrors, addAxe } = require("../support/helpers");
 
-const LESSONS = ["week-0", "week-24", "week-30"];
-// әр сұрақтың дұрыс жауабының экран оқитын атауы (формуладан: 8/3, Lₙ < I, f⁻¹(x))
+const LESSONS = ["week-0", "week-10", "week-24", "week-30"];
+// әр сұрақтың дұрыс жауабының экран оқитын атауы (формуладан: 8/3, Lₙ < I, f⁻¹(x), матрица (0, 1; 1, 0))
 const OK_NAMES = {
   "week-0": ["3 бірлік солға жылжыту", "[2;5) ∪ (5;+∞)", "f⁻¹(x) = (x−3)/2", "9"],
+  "week-10": ["19", "3×4", "A²+AB+BA+B²", "−I"],
   "week-24": ["6", "3x²", "2x", "жоқ"],
   "week-30": ["8/3", "0", "Lₙ < I", "−1/2"],
 };
@@ -27,7 +28,7 @@ const visibleRows = (lab, sel) => lab.locator(`${sel} tbody tr`).evaluateAll((tr
 
 test("тереңдік: беттер tools/math_depth/ деректерімен сәйкес, деректер sympy-мен тексерілген (math_depth.py --check)", () => {
   const out = execFileSync("python3", [path.join(ROOT, "tools/math_depth.py"), "--check"], { encoding: "utf8" });
-  expect(out).toMatch(/3 сабақ сәйкес/);
+  expect(out).toMatch(/4 сабақ сәйкес/);
 });
 
 for (const w of LESSONS) {
@@ -49,9 +50,12 @@ for (const w of LESSONS) {
     const ids = await page.locator("article h2[id]").evaluateAll((els) => els.map((e) => e.id));
     const order = ["intuition", "origin", "symbols", "explain", "theory", "viz", "lab", "exercises", "project", "apply", "mastery", "summary"];
     expect(order.map((id) => ids.indexOf(id)).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])), ids.join(" ")).toBe(true);
-    // шығу тегі: уақыт сызығы, қолданыс: кемінде 3 сала
+    // шығу тегі: уақыт сызығы, қолданыс: кемінде 3 сала және сабақтың өз кіріспесі (басқа сабақтың ұғымы емес)
     expect(await page.locator(".mx-timeline > li").count()).toBeGreaterThanOrEqual(5);
     expect(await page.locator(".mx-apply-i").count()).toBeGreaterThanOrEqual(3);
+    const lead = await page.locator("#apply + p").textContent();
+    expect(lead).toMatch(/^Салалар әртүрлі, сұрақ біреу: /);
+    if (w !== "week-24") expect(lead).not.toContain("туынды");
     // формуласы бар сілтеме мен батырманың атауы aria-label-де: KaTeX-тің MathML бөлігі атауға кірмейді,
     // әйтпесе «$3$ бірлік оңға» батырмасы «бірлік оңға» деп оқылады
     const unnamed = await page.locator("nav.mx-depth a, .mx-lab button, .mx-diag button, .mx-diag summary")
@@ -237,6 +241,75 @@ test("зертхана (функция): f(x-2) төбесі, қате болж�
   expect(errs).toEqual([]);
 });
 
+// матрицаның дәрежелері: көзге 2×2 тор (aria-hidden), экран оқитын құралға жол-жолымен мәтін
+const matRows = (lab, sel) => lab.locator(`${sel} tbody tr`).evaluateAll((tr) => tr.map((r) => {
+  const c = [...r.cells];
+  return [c[0].textContent, [...c[1].querySelectorAll(".mx-lab-mat > span")].map((x) => x.textContent), c[1].querySelector(".sr-only").textContent, c[2] ? c[2].textContent : null];
+}));
+
+test("зертхана (матрица): F^n дәрежелері n ретімен, қатынас алтын қимаға жақындайды, қате болжамның себебі, R егізі 4 қадам сайын қайталанады", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "week-10");
+  const lab = page.locator(".mx-lab");
+  const rev = lab.locator("[data-lab-reveal]");
+  await expect(rev).toBeDisabled();
+  // «екі есе өседі» - ең жиі қате болжам
+  await lab.locator("input[name=p]").fill("2");
+  await lab.locator(".mx-lab-pred button").click();
+  await expect(lab.locator(".mx-lab-fb")).toHaveText("Болжамыңыз бекітілді: 2. Енді өлшеңіз.");
+  // үш өлшем керек (таңба шарты жоқ); жолдар басу ретімен емес, n өсуімен
+  for (const n of ["20", "1"]) await lab.locator(`.mx-lab-hs [data-n="${n}"]`).click();
+  await expect(rev).toBeDisabled();
+  await lab.locator('.mx-lab-hs [data-n="4"]').click();
+  await expect(rev).toBeEnabled();
+  await expect(lab.locator(".mx-lab-need")).toBeHidden();
+  expect(await matRows(lab, ".mx-lab-table:not([data-twin-table])")).toEqual([
+    ["1", ["1", "1", "1", "0"], "1-жол: 1 және 1; 2-жол: 1 және 0", "1"],
+    ["4", ["5", "3", "3", "2"], "1-жол: 5 және 3; 2-жол: 3 және 2", "1,666667"],
+    ["20", ["10946", "6765", "6765", "4181"], "1-жол: 10946 және 6765; 2-жол: 6765 және 4181", "1,618034"],
+  ]);
+  // тор тек көзге: экран оқитын құрал мәтінді бір рет оқиды
+  await expect(lab.locator(".mx-lab-mat").first()).toHaveAttribute("aria-hidden", "true");
+  await rev.click();
+  await expect(lab.locator(".mx-lab-truth")).toBeVisible();
+  await expect(lab.locator(".mx-lab-truth")).toContainText("алтын қима");
+  await expect(lab.locator(".mx-lab-res")).toHaveClass(/bad/);
+  await expect(lab.locator('[data-wrong="2"]')).toBeVisible();
+  await expect(lab.locator('[data-wrong="2"]')).toContainText("13=8+5");
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(1);
+  // бөлшек болжам: n = 3 кездегі мәнді шек деп санау
+  await lab.locator("input[name=p]").fill("3/2");
+  await lab.locator(".mx-lab-pred button").click();
+  await expect(lab.locator(".mx-lab-fb")).toHaveText("Болжамыңыз бекітілді: 3/2. Енді өлшеңіз.");
+  await rev.click();
+  await expect(lab.locator('[data-wrong="1.5"]')).toBeVisible();
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(1);
+  // ондық жуықтау tol ішінде - «өте жақын», түбірмен жазылған дәл жауап - «дәл»
+  await lab.locator("input[name=p]").fill("1,62");
+  await lab.locator(".mx-lab-pred button").click();
+  await rev.click();
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: 1,62. Өте жақын таптыңыз.");
+  await lab.locator("input[name=p]").fill("(1+sqrt(5))/2");
+  await lab.locator(".mx-lab-pred button").click();
+  await rev.click();
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: (1+sqrt(5))/2. Дәл таптыңыз.");
+  await expect(lab.locator(".mx-lab-res")).toHaveClass(/ok/);
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(0);
+  await expect(lab.locator(".mx-lab-explain")).toContainText("Фибоначчи");
+
+  // егіз: R - 90°-қа бұру, дәрежелері R, -I, -R, I, ... қайталанады, шегі жоқ
+  const twin = lab.locator("[data-lab-twin]");
+  await expect(twin).toHaveAccessibleName("R = (0, −1; 1, 0) үшін өлшеу");
+  await twin.click();
+  await expect(twin).toBeDisabled();
+  const tw = await matRows(lab, "table[data-twin-table]");
+  expect(tw.map((r) => r[0])).toEqual(["1", "2", "3", "4", "5", "6", "10", "20"]);
+  const R = ["0", "-1", "1", "0"], mI = ["-1", "0", "0", "-1"], mR = ["0", "1", "-1", "0"], I = ["1", "0", "0", "1"];
+  expect(tw.map((r) => r[1])).toEqual([R, mI, mR, I, R, mI, mI, I]);
+  expect(tw.every((r) => r[3] === null)).toBe(true);
+  expect(errs).toEqual([]);
+});
+
 test("зертхана (интеграл): Риман қосындылары n ретімен, бөлшек болжам, жақын болжам, 1/x егізі шексіз өседі", async ({ page }) => {
   const errs = collectErrors(page);
   await open(page, "week-30");
@@ -357,7 +430,7 @@ for (const w of LESSONS) {
   });
 }
 
-for (const [w, scheme, lesson] of [[360, "light", "week-24"], [390, "dark", "week-24"], [360, "dark", "week-30"], [390, "light", "week-0"]]) {
+for (const [w, scheme, lesson] of [[360, "light", "week-24"], [390, "dark", "week-24"], [360, "dark", "week-30"], [390, "light", "week-0"], [360, "light", "week-10"], [390, "dark", "week-10"]]) {
   test(`тереңдік (${lesson}): ${w}px (${scheme}) - көлденең айналдыру жоқ, ашылған күйде axe таза`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, colorScheme: scheme, reducedMotion: "reduce" });
     const page = await ctx.newPage();

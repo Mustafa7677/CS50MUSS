@@ -709,6 +709,14 @@ svg.mf { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 
 .mx-lab-hs button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--mc-line); border-radius: 8px; background: var(--surface); color: var(--text); font: 600 14px var(--mono); cursor: pointer; }
 .mx-lab-hs button[aria-pressed="true"] { background: var(--mc-soft); border-color: var(--mc); color: var(--text); cursor: default; }
 .mx-lab-table td { font-family: var(--mono); }
+/* power зертханасы: кестедегі 2×2 матрица, жақшасы - сол және оң жақтағы дөңгеленген жиек */
+.mx-lab-mat { display: inline-grid; grid-template-columns: repeat(2, auto); gap: 2px 10px; padding: 2px 8px; border: 2px solid currentColor; border-block: 0; border-radius: 10px; text-align: right; font-variant-numeric: tabular-nums; vertical-align: middle; }
+/* өлшеу кестесіндегі сан бөлінбейді (.content td-ның overflow-wrap: anywhere ережесі 10946-ны «10 94 6» етіп бұзады) */
+.content .mx-lab-table td { overflow-wrap: normal; white-space: nowrap; }
+@media (max-width: 480px) {
+  .content .mx-lab-table th, .content .mx-lab-table td { padding-inline: 7px; }
+  .mx-lab-mat { gap: 1px 7px; padding: 1px 6px; font-size: 13px; }
+}
 .content .mx-lab-table { width: fit-content; max-width: 100%; margin: 10px 0; }
 .mx-lab-need { color: var(--muted); }
 .mx-lab-explain { padding: 10px 14px; border-radius: 10px; background: var(--mc-soft); }
