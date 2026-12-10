@@ -467,12 +467,21 @@ def intl_cards_html(prefix=""):
     </div>'''
 
 
+# Басты беттегі «Дағды академиялары» абзацы: skill_academies() ретімен әр академияның тақырыбы
+SKILL_TOPICS = {"career": "жұмысқа орналасу", "business": "өз ісің", "global": "әлемдік нарық", "design": "дизайн",
+                "research": "ғылыми жоба", "finance": "қаржылық сауаттылық"}
+
+
 def skill_cards_html(prefix=""):
     import skillacad as SA
-    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(skill_academies()))
+    sk = skill_academies()
+    missing = [S.ID for S in sk if S.ID not in SKILL_TOPICS]
+    assert not missing, f"SKILL_TOPICS-ке тақырып қосыңыз: {missing}"
+    topics = [SKILL_TOPICS[S.ID] for S in sk]
+    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(sk))
     return f'''    <div class="ac-skills" id="{SA.HOME_ANCHOR}">
       <h3 class="ac-tech-h">Дағды академиялары</h3>
-      <p class="ac-tech-p">Үйренгеніңді іске асыратын бес академия: жұмысқа орналасу, өз ісің, дизайн, ғылыми жоба және әлемдік нарық. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
+      <p class="ac-tech-p">Үйренгеніңді іске асыратын {kk_num(len(sk))} академия: {", ".join(topics[:-1])} және {topics[-1]}. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
       <div class="ac-skill-grid">
 {cards}
       </div>
