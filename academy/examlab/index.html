@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* Академияға кірер алдында - оның фильм-прологы: әр сеанста бір рет. Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */
+  (function () { try {
+    var k = "ao17-intro-examlab";
+    if (sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    sessionStorage.setItem(k, "1");
+    location.replace("../../film/examlab/?intro=1");
+  } catch (e) {} })();
+  </script>
   <title>University Exam Lab: C++ және Java емтихандарына дайындық - AO17</title>
   <!-- build:head -->
   <meta name="theme-color" content="#120d0a">
@@ -89,6 +97,7 @@
           <label class="xl-date"><span>Емтихан күні</span><input type="date" data-xl-date></label>
         </div>
           <p class="xl-cta"><a class="btn gold" href="exam.html?mode=diagnostic" data-xl-start>Диагностикадан бастау</a> <a class="btn secondary" href="train.html">Жаттығу</a></p>
+          <p><a class="ac-film" href="../../film/examlab/">Фильм: «Екі емтиханның айырмасы», 35 секунд</a></p>
         </div>
         <figure class="xl-ticket" aria-labelledby="xl-tk-h" data-xl-ticket>
           <div class="xl-tk-top"><h2 id="xl-tk-h">Емтихан билеті</h2><p class="xl-tk-no">№ <b data-tk-no>------</b></p></div>

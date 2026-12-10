@@ -1,5 +1,5 @@
 // © 2026 AO17 командасы. All Rights Reserved.
-// Академия фильмдері (film/code/, film/math/, film/en/, film/cs/, film/ielts/, film/sat/): ортақ қозғалтқыш, финалдағы академияға кіру, телефон композициясы,
+// Академия фильмдері (film/code/, film/math/, film/en/, film/cs/, film/ielts/, film/sat/ және tools/film_kit.py жинайтын 18 фильм): ортақ қозғалтқыш, финалдағы академияға кіру, телефон композициясы,
 // қозғалыс азайту, академия бетінен фильмге сілтеме.
 const { test, expect } = require("@playwright/test");
 const { blockFonts, collectErrors } = require("../support/helpers");
@@ -11,6 +11,9 @@ const FILMS = [
   { dir: "cs", page: "academy/index.html", go: "../../academy/index.html", fin: "#u4" },
   { dir: "ielts", page: "academy/ielts/index.html", go: "../../academy/ielts/index.html", fin: "#i4" },
   { dir: "sat", page: "academy/sat/index.html", go: "../../academy/sat/index.html", fin: "#t4" },
+  // фильмі деректі жинақпен жиналатын 18 академия (tools/film_kit.py): бәрінің финалы #f4
+  ...["ai", "software", "security", "data", "cloud", "gamedev", "engineering", "career", "business", "global", "design", "research", "finance",
+    "automation", "mobile", "qa", "examlab", "codeexam"].map((d) => ({ dir: d, page: `academy/${d}/index.html`, go: `../../academy/${d}/index.html`, fin: "#f4" })),
 ];
 const T = (page) => page.evaluate(() => window.AO17Film.t);
 

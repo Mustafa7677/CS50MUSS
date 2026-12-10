@@ -201,6 +201,7 @@ def index_html(S, page, siblings=()):
           <p class="acx-out"><b>Академияның соңында:</b> {E(S.OUTCOME)}</p>
           <ul class="acx-stats"><li><b>{st['lessons']}</b><span>сабақ</span></li><li><b>{st['quiz']}</b><span>тест сұрағы</span></li><li><b>{st['tools']}</b><span>интерактив құрал</span></li><li><b>≈{st['hours']}</b><span>сағат</span></li></ul>
           <p class="acx-cta"><a class="btn gold" href="{ls[0]['id']}.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="#route">Маршрутты көру</a></p>
+          {AC._film(S.ID, pre)}
           <p class="acx-prog" data-mk-prog aria-live="polite"></p>
         </div>
         <section class="mk-pack" id="pack" aria-labelledby="h-pack">
@@ -227,7 +228,7 @@ def index_html(S, page, siblings=()):
   <script type="application/ld+json">{course_ld(S)}</script>"""
     desc = f"{S.KK} ({S.EN}): {st['lessons']} сабақ, {st['quiz']} тест сұрағы, {st['tools']} интерактив құрал. {S.OUTCOME}"[:300]
     reel = S.ID in RL.SCENES   # кино-скрол: assets/js/reel.js, assets/css/reel.css
-    return rel, page(rel, S.KK, desc, body, scripts=_scripts(S) + (("assets/js/reel.js",) if reel else ()),
+    return rel, page(rel, S.KK, desc, body, intro=AC._intro(S.ID), scripts=_scripts(S) + (("assets/js/reel.js",) if reel else ()),
                      styles=_styles(S) + ("assets/css/amt.css",) + (("assets/css/reel.css",) if reel else ()))
 
 

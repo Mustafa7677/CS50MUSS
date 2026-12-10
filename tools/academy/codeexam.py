@@ -403,6 +403,12 @@ def _method():
     return acadmethod.section_html("codeexam", "../../")
 
 
+def _film():
+    """The academy's own film (film/codeexam/, tools/film_kit.py)."""
+    import film_kit as FK
+    return FK.link_html("codeexam", "../../")
+
+
 def index_html(lessons):
     st = stats()
     r = report() or {}
@@ -432,6 +438,7 @@ def index_html(lessons):
           <p class="ce-lede">Most first-year programming exams ask one thing in many forms: can you run code in your head exactly as the machine does? This academy teaches that skill from the very first line, with its own method and its own exercises.</p>
           {_langsw()}
           <p class="ce-cta"><a class="btn gold" href="c01.html" data-ce-continue>Start lesson 1</a> <a class="btn secondary" href="#recall">Today's recall <span data-ce-due>0</span></a></p>
+          {_film()}
         </div>
         <figure class="ce-hero-m" aria-label="The machine: memory boxes and the output strip">
           <div class="ce-hm-boxes"><div class="ce-box"><span class="ce-bt">int</span><span class="ce-bn">a</span><span class="ce-bv">7</span></div><div class="ce-box"><span class="ce-bt">int</span><span class="ce-bn">b</span><span class="ce-bv">2</span></div><div class="ce-box is-ch"><span class="ce-bt">double</span><span class="ce-bn">d</span><span class="ce-bv">3.0</span></div></div>
@@ -477,7 +484,7 @@ def pages(page):
     all_cards = []
     out = []
     desc = "Code Exam Academy: C++ and Java from zero for university programming exams, taught in English with the Machine Method."
-    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
+    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), intro="codeexam", scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
     for i, (L, d) in enumerate(zip(LESSONS, lessons)):
         all_cards = all_cards + [dict(c, lesson=d["n"]) for c in d["cards"]]
         prev_l = lessons[i - 1] if i else None

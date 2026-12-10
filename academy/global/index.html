@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* Академияға кірер алдында - оның фильм-прологы: әр сеанста бір рет. Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */
+  (function () { try {
+    var k = "ao17-intro-global";
+    if (sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    sessionStorage.setItem(k, "1");
+    location.replace("../../film/global/?intro=1");
+  } catch (e) {} })();
+  </script>
   <title>Әлемдік нарық академиясы - AO17</title>
   <!-- build:head -->
   <meta name="theme-color" content="#120d0a">
@@ -82,6 +90,7 @@
           <p class="acx-out"><b>Академияның соңында:</b> Әлемдік нарыққа дайын пакет: ағылшынша түйіндеме, LinkedIn тақырыбы мен «About» мәтіні, фриланс ұсынысы, долларлық мөлшерлеме, шарттың тізімі және ағылшынша сұхбат жаттығулары.</p>
           <ul class="acx-stats"><li><b>12</b><span>сабақ</span></li><li><b>48</b><span>тест сұрағы</span></li><li><b>12</b><span>интерактив құрал</span></li><li><b>≈5</b><span>сағат</span></li></ul>
           <p class="acx-cta"><a class="btn gold" href="g01.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="#route">Маршрутты көру</a></p>
+          <p><a class="ac-film" href="../../film/global/">Фильм: «Әлем ояу», 35 секунд</a></p>
           <p class="acx-prog" data-mk-prog aria-live="polite"></p>
         </div>
         <section class="mk-pack" id="pack" aria-labelledby="h-pack">

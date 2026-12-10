@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* Академияға кірер алдында - оның фильм-прологы: әр сеанста бір рет. Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */
+  (function () { try {
+    var k = "ao17-intro-ai";
+    if (sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    sessionStorage.setItem(k, "1");
+    location.replace("../../film/ai/?intro=1");
+  } catch (e) {} })();
+  </script>
   <title>Жасанды интеллект академиясы - AO17</title>
   <!-- build:head -->
   <meta name="theme-color" content="#120d0a">
@@ -80,6 +88,7 @@
           <p class="acx-out"><b>Академияның соңында:</b> Өз шағын AI моделің: деректі дайындап, желіні оқытып, нәтижесін адал метрикамен бағалап, шектеулерін ашық жазған есеп.</p>
           <ul class="acx-stats"><li><b>15</b><span>3D сабақ</span></li><li><b>100</b><span>тест сұрағы</span></li><li><b>≈5</b><span>сағат 3D зертханада</span></li><li><b>2</b><span>Senior модуль</span></li></ul>
           <p class="acx-cta"><a class="btn gold" href="../../academy/3d/ai/ai-1-data.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="#route">Маршрутты көру</a></p>
+          <p><a class="ac-film" href="../../film/ai/">Фильм: «Мысалдан ережеге», 35 секунд</a></p>
           <p class="acx-prog" data-acx-prog aria-live="polite"></p>
         </div>
         <div class="acx-covers"><a href="#lab-ai" aria-label="Жасанды интеллект: зертхананың сабақтары"><img src="../../assets/img/posters/thumb/ao17cs-3d-ai.jpg" alt="" width="240" height="360"></a></div>

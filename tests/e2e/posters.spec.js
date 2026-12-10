@@ -1,7 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // Афиша (posters.html): тоғыз курс постері, жүктеу сілтемесі, фильмдер; курс беттерін бөліскенде курс постерінің баннері.
 // AO17 CS: 25 комикс-мұқаба: негізгі, 2-бөлім, 12 апта (tools/make_course_posters.py) және 2-бөлімнің 11 зертханасы (tools/make_lab_posters.py);
-// курс бетіндегі апта мен зертхана карточкаларында, 3D хабы мен сабақтың басында кішірейтілген нұсқасы. Афишада AO17-нің жеті фильмі.
+// курс бетіндегі апта мен зертхана карточкаларында, 3D хабы мен сабақтың басында кішірейтілген нұсқасы. Афишада AO17-нің 25 фильмі (7 + академиялардың 18 фильмі).
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -9,6 +9,9 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 
 const ROOT = path.join(__dirname, "..", "..");
 const IDS = ["x", "python", "sql", "ai", "web", "cpp", "java", "en", "math"];
+// Афишаның фильмдері: жеті алғашқы фильм, сосын академия фильмдері топ-топ бойынша (tools/film_kit.py FILMS ретімен)
+const FILM_IDS = ["alash", "cs", "code", "math", "en", "ielts", "sat", "ai", "software", "security", "data", "cloud", "gamedev", "engineering",
+  "career", "business", "global", "design", "research", "finance", "automation", "mobile", "qa", "examlab", "codeexam"];
 
 test("афиша: 9 постер жүктеледі, әрқайсысы курсқа апарады және жүктеп алуға болады", async ({ page }) => {
   await blockFonts(page.context());
@@ -25,12 +28,12 @@ test("афиша: 9 постер жүктеледі, әрқайсысы курс
     expect((await img.getAttribute("alt")).length).toBeGreaterThan(10);
     await expect(page.locator(`.ps-card[data-course="${id}"] .ps-dl`)).toHaveAttribute("download", `AO17-${id}-poster.jpg`);
   }
-  expect(await page.locator(".ps-films a").evaluateAll((a) => a.map((n) => n.getAttribute("href")))).toEqual(["film/", "film/cs/", "film/code/", "film/math/", "film/en/", "film/ielts/", "film/sat/"]);
+  expect(await page.locator(".ps-films a").evaluateAll((a) => a.map((n) => n.getAttribute("href")))).toEqual(FILM_IDS.map((f) => (f === "alash" ? "film/" : `film/${f}/`)));
   for (const h of await page.locator(".ps-films a").evaluateAll((a) => a.map((n) => n.getAttribute("href"))))
     expect(fs.existsSync(path.join(ROOT, h, "index.html")), h).toBe(true);
   // әр фильмнің карточкасында өз кадры (tools/make_film_stills.py, 640×360)
   const stills = await page.locator(".ps-films .ps-fimg img").evaluateAll((a) => a.map((i) => i.getAttribute("src")));
-  expect(stills).toEqual(["alash", "cs", "code", "math", "en", "ielts", "sat"].map((f) => `assets/img/posters/films/${f}.jpg`));
+  expect(stills).toEqual(FILM_IDS.map((f) => `assets/img/posters/films/${f}.jpg`));
   for (const src of stills) expect(fs.existsSync(path.join(ROOT, src)), src).toBe(true);
   const st = page.locator(".ps-films .ps-fimg img").nth(1);
   await st.scrollIntoViewIfNeeded();

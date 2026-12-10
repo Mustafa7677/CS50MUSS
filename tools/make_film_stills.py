@@ -23,6 +23,9 @@ OUT = ROOT / "assets/img/posters/films"
 FILMS = [("alash", "film/index.html", 0), ("cs", "film/cs/index.html", 2), ("code", "film/code/index.html", 2),
          ("math", "film/math/index.html", 0), ("en", "film/en/index.html", 1), ("ielts", "film/ielts/index.html", 0),
          ("sat", "film/sat/index.html", 0)]
+# Академия фильмдері (tools/film_kit.py): сахнасы film_kit.STILL-де.
+import film_kit  # noqa: E402
+FILMS += [(aid, f"film/{aid}/index.html", film_kit.STILL[aid]) for aid, *_ in film_kit.FILMS]
 
 RENDER = """
 const { chromium } = require("playwright");

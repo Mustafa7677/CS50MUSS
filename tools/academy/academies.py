@@ -369,6 +369,7 @@ def page_html(a, page):
           <p class="acx-out"><b>Академияның соңында:</b> {E(a['outcome'])}</p>
           <ul class="acx-stats"><li><b>{st['lessons']}</b><span>3D сабақ</span></li><li><b>{st['quiz']}</b><span>тест сұрағы</span></li><li><b>≈{st['hours']}</b><span>сағат 3D зертханада</span></li>{f"<li><b>{st['senior']}</b><span>Senior модуль</span></li>" if st['senior'] else ""}</ul>
           <p class="acx-cta"><a class="btn gold" href="{pre}academy/3d/{a['labs'][0]}/{E(first_l['id'])}.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="#route">Маршрутты көру</a></p>
+          {_film(a['id'], pre)}
           <p class="acx-prog" data-acx-prog aria-live="polite"></p>
         </div>
         {_covers(a, pre)}
@@ -395,7 +396,19 @@ def page_html(a, page):
     </article>
   </div>"""
     desc = f"{a['kk']} ({a['en']}): {st['lessons']} 3D сабақ, {st['quiz']} тест сұрағы, AO17 CS, математика және жоба. {a['outcome']}"[:300]
-    return rel, page(rel, a["kk"], desc, body, scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css", "assets/css/academies.css", "assets/css/amt.css") + (("assets/css/pro.css",) if pro else ()))
+    return rel, page(rel, a["kk"], desc, body, intro=_intro(a["id"]), scripts=("assets/js/lab3d.js",), styles=("assets/css/lab3d.css", "assets/css/academies.css", "assets/css/amt.css") + (("assets/css/pro.css",) if pro else ()))
+
+
+def _film(aid, pre):
+    """Академияның өз фильмі (film/<id>/, tools/film_kit.py): батырмалардың астындағы a.ac-film сілтемесі."""
+    import film_kit as FK
+    return FK.link_html(aid, pre) if aid in FK.BY_ID else ""
+
+
+def _intro(aid):
+    """Фильм-пролог: академияға сеанстағы алғашқы кіруде фильм ашылады (academy_build.page, intro=)."""
+    import film_kit as FK
+    return aid if aid in FK.BY_ID else ""
 
 
 def _careers(a, pre):

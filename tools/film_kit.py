@@ -44,6 +44,13 @@ BY_ID = {f[0]: f for f in FILMS}
 GROUP_KK = {"tech": "Технология академиялары", "skill": "Дағды академиялары", "pro": "Кәсіби IT академиялары", "exam": "Емтихан академиялары"}
 
 
+# Афишадағы кадр (tools/make_film_stills.py): әр фильмнің ең көрнекі сахнасы.
+STILL = {"ai": 0, "software": 1, "security": 0, "data": 1, "cloud": 2, "gamedev": 2, "engineering": 1,
+         "career": 0, "business": 1, "global": 0, "design": 1, "research": 1, "finance": 1,
+         "automation": 1, "mobile": 1, "qa": 1, "examlab": 1, "codeexam": 1}
+POSTERS_BEGIN, POSTERS_END = "<!-- academy-films:begin (tools/film_kit.py) -->", "<!-- academy-films:end -->"
+
+
 def page_of(aid):
     return f"academy/{aid}/index.html"
 
@@ -230,8 +237,8 @@ def _more(aid, lang):
             others += ["ai", "career"][:3 - len(others)]
     L_ = I18N[lang]
     names = {"code": "Programming", "cs": "CS Universe", "examlab": "Exam Lab"} if lang == "en" else {}
-    links = "".join(f'<a href="../{o}/">{esc(names.get(o, SHORT[o]))}</a>' for o in others)
-    return f'<p class="more">{L_["more"]} {links}<a href="../">{L_["home_film"]}</a></p>'
+    links = " ".join(f'<a href="../{o}/">{esc(names.get(o, SHORT[o]))}</a>' for o in others)   # бос орын: тар экранда жол сілтемелер арасында бөлінеді
+    return f'<p class="more">{L_["more"]} {links} <a href="../">{L_["home_film"]}</a></p>'
 
 
 def scene_html(i, sc, last, colors, lang):
@@ -312,9 +319,54 @@ def films(check=True):
     return out
 
 
+def _name(film, home):
+    """Финалдағы атау: басты беттің карточкасынан (build() сияқты), карточкасы жоқ академияда - сипаттамадан."""
+    aid, _, _, lang = BY_ID[film["id"]]
+    if page_of(aid) in home:
+        name, en = home[page_of(aid)][:2]
+    else:
+        name, en = film["name"], film.get("en", film["name"])
+    return film.get("name") or (en if lang == "en" else name)
+
+
+def posters_html(names):
+    """Афишаның (posters.html) академия фильмдері: топ-топ бойынша карточка, кадры assets/img/posters/films/<id>.jpg."""
+    out = [POSTERS_BEGIN, '      <p class="ps-note" id="films-academies">Фильмі бар академиялар: әр фильм 35 секунд, бес сахна - пәннің басты идеясы, академияның өз құралы, '
+                          'оқу маршруты және академияға кіру. Сандар сол академияның сабақтары мен зертханаларынан алынған, дерек көзі әр сахнада жазылған.</p>']
+    for g, gname in GROUP_KK.items():
+        items = []
+        for aid, grp, title, lang in FILMS:
+            if grp != g:
+                continue
+            b = f'<b lang="en">«{esc(title)}»</b>' if lang == "en" else f"<b>«{esc(title)}»</b>"
+            note = f"{esc(names[aid])}, ағылшынша, {seconds()} секунд" if lang == "en" else f"{esc(names[aid])}, {seconds()} секунд"
+            items.append(f'        <li><a href="film/{aid}/"><span class="ps-fimg"><img src="assets/img/posters/films/{aid}.jpg" alt="" width="640" height="360" loading="lazy"></span>{b}</a><span>{note}</span></li>')
+        out.append(f'      <h3 id="films-{g}">{esc(gname)}</h3>\n      <ul class="ps-films">\n' + "\n".join(items) + "\n      </ul>")
+    out.append(POSTERS_END)
+    return "\n".join(out)
+
+
+def update_posters(names):
+    """posters.html-дағы белгілер арасын қайта жазады (белгілер болмаса - «Фильмдер» тізімінен кейін қояды)."""
+    p = ROOT / "posters.html"
+    t = p.read_text(encoding="utf8")
+    block = posters_html(names)
+    if POSTERS_BEGIN in t:
+        t = re.sub(re.escape(POSTERS_BEGIN) + r".*?" + re.escape(POSTERS_END), lambda _: block, t, flags=re.S)
+    else:
+        anchor = "\n\n<!-- ao17cs:begin"
+        assert t.count(anchor) == 1, "posters.html: «Фильмдер» тізімінің соңы табылмады"
+        t = t.replace(anchor, "\n" + block + anchor)
+    p.write_text(t, encoding="utf8")
+    print("posters.html: академия фильмдерінің карточкалары")
+
+
 def build_all(chrome_top, chrome_ui, home_groups, only=None):
     home = {href: (name, en, a, a2) for _, cs in home_groups for href, name, en, a, a2 in cs}
-    for aid, f in films(check=not only).items():
+    fs = films(check=not only)
+    for aid, f in fs.items():
         if only and aid not in only:
             continue
         build(f, chrome_top, chrome_ui, home)
+    if not only:
+        update_posters({aid: _name(f, home) for aid, f in fs.items()})

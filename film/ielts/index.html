@@ -335,6 +335,8 @@ a { color: inherit; }
 
   window.AO17Engine = function (cfg) {
     const root = document.documentElement;
+    // Интерфейс мәтіні: әдепкіде қазақша, ағылшынша фильм (film/codeexam/) өзінікін береді
+    const L = Object.assign({ play: "Ойнату", pause: "Тоқтату", sndOn: "Дыбыс: қосулы", sndOff: "Дыбыс: өшірулі", stillHint: "Тарауларды шкаладан не ← → пернелерімен ауыстырыңыз" }, cfg.i18n || {});
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still) root.classList.add("still");
     const BEAT = 60 / (cfg.bpm || 72), BAR = BEAT * 4, T = 1.6;
@@ -351,7 +353,7 @@ a { color: inherit; }
     function seek(v, smooth = true) { target = clamp(v, 0, END); if (!smooth) t = target; lastInput = now(); interacting = true; }
     function setPlaying(v) {
       playing = v;
-      $("#play").setAttribute("aria-label", v ? "Тоқтату" : "Ойнату");
+      $("#play").setAttribute("aria-label", v ? L.pause : L.play);
       $("#playIco").setAttribute("d", v ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z");
     }
     const chapterAt = (x) => { let c = 0; CH.forEach((v, i) => { if (x >= v - .01) c = i; }); return c; };
@@ -506,7 +508,7 @@ a { color: inherit; }
     }
     $("#snd").addEventListener("click", (e) => {
       const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-      e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.setAttribute("aria-label", on ? "Дыбыс: қосулы" : "Дыбыс: өшірулі");
+      e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.setAttribute("aria-label", on ? L.sndOn : L.sndOff);
       on ? audioOn() : audioOff();
     });
 
@@ -531,7 +533,7 @@ a { color: inherit; }
     if (cfg.setup) cfg.setup(ctx);
     setPlaying(playing);
     wake();
-    if (still) $("#hint").textContent = "Тарауларды шкаладан не ← → пернелерімен ауыстырыңыз";
+    if (still) $("#hint").textContent = L.stillHint;
     Promise.all([document.fonts ? document.fonts.ready : 0, ...$$("img").map((i) => i.decode ? i.decode().catch(() => 0) : 0)]).then(() => { prev = now(); requestAnimationFrame(frame); });
     window.AO17Film = { seek: (v) => seek(v, false), get t() { return t; }, END, CH, scenes };
   };
