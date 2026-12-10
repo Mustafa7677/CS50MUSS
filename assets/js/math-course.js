@@ -105,10 +105,11 @@
   /* Ұзын display-формула өз ішінде айналады: пернетақтамен де айналдыруға болсын (WCAG: scrollable-region-focusable) */
   function markScrollable(root) {
     if (!HAS_DOM || !root || !root.querySelectorAll) return;
-    root.querySelectorAll(".katex-display").forEach(function (d) {
+    root.querySelectorAll(".katex-display, .mx-otxt").forEach(function (d) {
+      var lbl = d.classList.contains("mx-otxt") ? "Қадам мәтіні (көлденең айналады)" : "Формула (көлденең айналады)";
       if (d.scrollWidth > d.clientWidth + 1) {
-        if (!d.hasAttribute("tabindex")) { d.setAttribute("tabindex", "0"); d.setAttribute("role", "group"); d.setAttribute("aria-label", "Формула (көлденең айналады)"); }
-      } else if (d.getAttribute("aria-label") === "Формула (көлденең айналады)") { d.removeAttribute("tabindex"); d.removeAttribute("role"); d.removeAttribute("aria-label"); }
+        if (!d.hasAttribute("tabindex")) { d.setAttribute("tabindex", "0"); d.setAttribute("role", "group"); d.setAttribute("aria-label", lbl); }
+      } else if (d.getAttribute("aria-label") === lbl) { d.removeAttribute("tabindex"); d.removeAttribute("role"); d.removeAttribute("aria-label"); }
     });
   }
   if (HAS_DOM) {
@@ -1767,12 +1768,175 @@
     paint();
   }
 
+  /* =====================================================================
+   *  Тереңдік қабаты (tools/math_depth.py, docs/EXPLANATION-STANDARD.md): 10 деңгей навигаторы,
+   *  зертхана (болжа - өлше - бақыла - түсіндір), ойлау қатесін табу, «шын ба, жалған ба».
+   *  Сақтау: cs50kz:math:depth = { path: "quick|full|uni", seen: { "week-N": [қаралған деңгейлер] } }
+   * ===================================================================== */
+  var DEPTHKEY = "cs50kz:math:depth";
+  function depthState() { var s = LS.get(DEPTHKEY, {}); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; }
+  var depthNum = function (v) { return fmtNum(Math.round(v * 1e9) / 1e9).replace(".", ","); };
+
+  function depthNav(nav) {
+    var paths;
+    try { paths = JSON.parse(nav.getAttribute("data-paths")); } catch (e) { return; }
+    var key = nav.getAttribute("data-key"), st = depthState();
+    var seen = (st.seen && Array.isArray(st.seen[key]) ? st.seen[key] : []).filter(function (n) { return n >= 1 && n <= 10; });
+    var cur = paths[st.path] ? st.path : "full";
+    var items = [].slice.call(nav.querySelectorAll("li[data-lv]")), box = nav.querySelector(".mx-depth-paths"), prog = nav.querySelector(".mx-depth-prog");
+    var btns = [].slice.call(box.querySelectorAll("button[data-path]"));
+    function paint() {
+      var on = paths[cur];
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-path") === cur)); });
+      items.forEach(function (li) {
+        var n = +li.getAttribute("data-lv");
+        li.classList.toggle("is-off", on.indexOf(n) < 0);
+        li.classList.toggle("is-seen", seen.indexOf(n) >= 0);
+      });
+      var done = on.filter(function (n) { return seen.indexOf(n) >= 0; }).length;
+      var nn = function (n) { return (n < 10 ? "0" : "") + n; };
+      prog.textContent = "Таңдалған жол: " + on.length + " деңгей" + (on.length < 10 ? " (" + on.map(nn).join(", ") + ")" : "") + ". Қаралғаны: " + done + ".";
+    }
+    function save() {
+      var s = depthState();
+      s.path = cur;
+      s.seen = s.seen && typeof s.seen === "object" && !Array.isArray(s.seen) ? s.seen : {};
+      s.seen[key] = seen;
+      LS.set(DEPTHKEY, s);
+    }
+    btns.forEach(function (b) { b.addEventListener("click", function () { cur = b.getAttribute("data-path"); paint(); save(); }); });
+    box.hidden = false;
+    // Деңгейдің бөлімі экранның жоғарғы бөлігіне жетсе - «қаралды»
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var n = +e.target.getAttribute("data-depth-lv");
+          io.unobserve(e.target);
+          if (seen.indexOf(n) < 0) { seen.push(n); seen.sort(function (x, y) { return x - y; }); paint(); save(); }
+        });
+      }, { rootMargin: "0px 0px -55% 0px" });
+      items.forEach(function (li) {
+        var a = li.querySelector("a[href^='#']"), t = a && document.getElementById(a.getAttribute("href").slice(1));
+        if (t && seen.indexOf(+li.getAttribute("data-lv")) < 0) { t.setAttribute("data-depth-lv", li.getAttribute("data-lv")); io.observe(t); }
+      });
+    }
+    paint();
+  }
+
+  function depthLab(el) {
+    var cfg;
+    try { cfg = JSON.parse(el.getAttribute("data-lab")); } catch (e) { return; }
+    var fn = function (src) { var c = compile(parse(src)); return function (x) { return c({ x: x }); }; };
+    var F = fn(cfg.f), a = +cfg.a, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
+    var form = el.querySelector(".mx-lab-pred"), fb = el.querySelector(".mx-lab-fb"), tb = el.querySelector(".mx-lab-table tbody");
+    var rev = el.querySelector("[data-lab-reveal]"), res = el.querySelector(".mx-lab-res"), need = el.querySelector(".mx-lab-need");
+    var guess = null, hs = [];
+    function ready() {
+      var ok = guess !== null && hs.length >= 3 && hs.some(function (h) { return h > 0; }) && hs.some(function (h) { return h < 0; });
+      rev.disabled = !ok;
+      if (need) need.hidden = ok;
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = NaN;
+      try { v = evalNumber(normalizeInput(String(form.p.value).replace(/(\d),(\d)/g, "$1.$2"))); } catch (err) { v = NaN; }
+      if (typeof v !== "number" || !isFinite(v)) { fb.className = "mx-lab-fb bad"; fb.textContent = "Сан енгізіңіз, мысалы 4 не 2,5."; return; }
+      guess = v;
+      fb.className = "mx-lab-fb";
+      fb.textContent = "Болжамыңыз бекітілді: " + depthNum(v) + ". Енді өлшеңіз.";
+      // жаңа болжам - ескі салыстыру жарамсыз
+      res.textContent = "";
+      res.className = "mx-lab-res";
+      [].forEach.call(el.querySelectorAll("[data-wrong]"), function (p) { p.hidden = true; });
+      ready();
+    });
+    [].forEach.call(el.querySelectorAll(".mx-lab-hs [data-h]"), function (b) {
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        var h = +b.getAttribute("data-h");
+        if (hs.indexOf(h) >= 0) return;
+        hs.push(h);
+        b.setAttribute("aria-pressed", "true");
+        b.disabled = true;
+        // жолдар cfg.hs ретімен: оң h кішірейеді, сосын теріс h - жақындау екі жақтан көрінеді
+        var i = cfg.hs.map(Number).indexOf(h), tr = document.createElement("tr"), after = null;
+        tr.setAttribute("data-i", i);
+        tr.innerHTML = "<td>" + depthNum(h) + "</td><td>" + depthNum(F(a + h)) + "</td><td>" + depthNum(ratio(F, a, h)) + "</td>";
+        [].some.call(tb.children, function (r) { if (+r.getAttribute("data-i") > i) { after = r; return true; } return false; });
+        tb.insertBefore(tr, after);
+        ready();
+      });
+    });
+    rev.addEventListener("click", function () {
+      var ans = +cfg.answer, hit = Math.abs(guess - ans) < 1e-9, key = fmtNum(guess);
+      [].forEach.call(el.querySelectorAll("[data-wrong]"), function (p) { p.hidden = hit || p.getAttribute("data-wrong") !== key; });
+      res.className = "mx-lab-res " + (hit ? "ok" : "bad");
+      res.textContent = "Өлшеу: h кішірейгенде қатынас " + depthNum(ans) + " санына жақындайды. Болжамыңыз: " + depthNum(guess) + "."
+        + (hit ? " Дәл таптыңыз." : " Айырманың себебін «Түсіндір» қадамы көрсетеді.");
+    });
+    var tw = el.querySelector("[data-lab-twin]");
+    if (tw && cfg.twin) tw.addEventListener("click", function () {
+      var G = fn(cfg.twin.f), b = +cfg.twin.a, t = el.querySelector("[data-twin-table]"), body = t.querySelector("tbody");
+      body.textContent = "";
+      cfg.hs.forEach(function (s) {
+        var h = +s, tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + depthNum(h) + "</td><td>" + depthNum(ratio(G, b, h)) + "</td>";
+        body.appendChild(tr);
+      });
+      t.hidden = false;
+      tw.disabled = true;
+    });
+  }
+
+  function depthDiag(el) {
+    var btns = [].slice.call(el.querySelectorAll(".mx-diag-opts button")), fol = el.querySelector(".mx-diag-follow");
+    btns.forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        var j = b.getAttribute("data-o"), ok = b.hasAttribute("data-ok");
+        btns.forEach(function (x) {
+          x.setAttribute("aria-pressed", String(x === b));
+          x.classList.remove("is-ok", "is-bad");
+        });
+        b.classList.add(ok ? "is-ok" : "is-bad");
+        [].forEach.call(el.querySelectorAll(".mx-diag-fb"), function (d) { d.hidden = d.getAttribute("data-fb") !== j; });
+        if (ok) fol.hidden = false;
+      });
+    });
+  }
+
+  function depthClaim(el) {
+    var v = el.getAttribute("data-v"), p = el.querySelector(".mx-claim-fb p"), r = el.querySelector(".mx-claim-r");
+    var btns = [].slice.call(el.querySelectorAll(".mx-claim-btns button"));
+    btns.forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        var ok = b.getAttribute("data-v") === v;
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        el.classList.toggle("is-ok", ok);
+        el.classList.toggle("is-bad", !ok);
+        r.textContent = ok ? "Дұрыс." : "Қате.";
+        p.hidden = false;
+      });
+    });
+  }
+
+  function initDepth() {
+    var nav = document.querySelector(".mx-depth[data-paths]");
+    if (nav) depthNav(nav);
+    [].forEach.call(document.querySelectorAll(".mx-lab[data-lab]"), depthLab);
+    [].forEach.call(document.querySelectorAll(".mx-diag"), depthDiag);
+    [].forEach.call(document.querySelectorAll(".mx-claim[data-v]"), depthClaim);
+  }
+
   function init() {
     renderMath(document.querySelector("main, .content, article") || document.body);
     initDerive();
     initExercises();
     initApps();
     initExplain();
+    initDepth();
     API.ready = true;
     document.dispatchEvent(new CustomEvent("math:ready"));
   }
