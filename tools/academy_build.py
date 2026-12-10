@@ -47,6 +47,7 @@ import acadmethod as AMT  # noqa: E402  20 академияның постері
 import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank/)
 import bank_pages as BKP  # noqa: E402
 import platform_catalog as PC  # noqa: E402  жабық платформаның академия каталогы (assets/js/ao-catalog.js)
+import ldepth as DP  # noqa: E402  AO17 түсіндіру стандартының тереңдік қабаты (tools/academy/depth/, docs/EXPLANATION-STANDARD.md)
 sys.path.insert(0, str(ROOT / "assets" / "py"))
 import ao_judge as JG  # noqa: E402
 import math  # noqa: E402,F401  (number.check өрнектері үшін)
@@ -467,6 +468,7 @@ def validate(lessons, run_code=True):
     concepts = [re.sub(r"<[^>]+>", "", L.get("concept", ""))[:120] for L in lessons]
     if len(set(concepts)) != len(concepts):
         errs.append("concept мәтіні қайталанатын сабақтар бар")
+    errs += DP.validate(lessons)  # тереңдік қабаты: құрылым, әр сан, зертхана алгоритмі (tools/academy/ldepth.py)
     return errs
 
 
@@ -620,7 +622,16 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
         foot = ('<p class="cx-foot">' + (f'<a href="{hrefs(prv)}">← {E(prv["title"])}</a>' if prv else '<span></span>')
                 + (f'<a href="{hrefs(nxt)}">{E(nxt["title"])} →</a>' if nxt else '<span></span>') + '</p>')
         comic_html = f'<section class="ac-comic" id="s-comic" aria-labelledby="cx-h">{CX.strip(e, CX.uid_of(L["id"]), head, foot)}</section>'
-    toc = '<li><a href="#s-film">▶ Кино-түсіндіру</a></li>' + ('<li><a href="#s-comic">Комикс</a></li>' if comic_html else '') + "".join(f'<li><a href="#s-{k}">{E(t)}</a></li>' for k, t in SECTIONS)
+    # тереңдік қабаты (tools/academy/ldepth.py): деректі бар сабақта ғана, басқа беттер өзгермейді
+    D = DP.load(L["id"])
+    dp = DP.blocks(D, f"{L['moduleId']}.{L['slug']}") if D else {}
+    dtoc = DP.toc(D) if D else {}
+    dpx = lambda k: f"\n      {dp[k]}" if k in dp else ""  # noqa: E731
+    # мазмұн тізімінің белгісі - бөлімнің өз әрпі (data-k): фильм, комикс не тереңдік бөлімі әріптерді жылжытпайды
+    toc = ('<li><a href="#s-film" data-k="▶">Кино-түсіндіру</a></li>' + ('<li><a href="#s-comic" data-k="•">Комикс</a></li>' if comic_html else '')
+           + "".join(f'<li><a href="#s-{k}" data-k="{k.upper()}">{E(t)}</a></li>'
+                     + "".join(f'<li class="ad-toc"><a href="#{a}" data-k="{lv}">{E(tt)}</a></li>' for a, lv, tt in dtoc.get(k, ()))
+                     for k, t in SECTIONS))
     nav = (f'<nav class="ac-pager">' + (f'<a href="{prev_l["slug"]}.html">← {E(prev_l["title"])}</a>' if prev_l else '<span></span>')
            + f'<a href="../index.html#{L["moduleId"]}">Модуль картасы</a>' + (f'<a href="{next_l["slug"]}.html">{E(next_l["title"])} →</a>' if next_l else '<span></span>') + "</nav>")
     sec = lambda k, inner: f'<section class="ac-sec" id="s-{k}"><h2><span class="ac-n">{k.upper()}</span>{dict(SECTIONS)[k]}</h2>{inner}</section>'  # noqa: E731
@@ -637,20 +648,20 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
           <p class="ac-meta">нұсқа {E(L['version'])} · тексеру: {E(L['reviewStatus'])}</p>
         </div>
         {EM.svg(L['moduleId'])}
-      </header>
+      </header>{dpx('nav')}
       {film_html}
       {comic_html}
       {sec('a', '<ul class="ac-obj">' + ''.join(f'<li>{E(o)}</li>' for o in L['objectives']) + '</ul>')}
-      {sec('b', f'<ul>{pre_links}</ul>')}
-      {sec('c', L['concept'])}
+      {sec('b', f'<ul>{pre_links}</ul>')}{dpx('warmup')}
+      {sec('c', L['concept'])}{dpx('origin')}
       {sec('d', theory)}
       {sec('e', f'<div class="ac-lab" data-lab="visual"></div><p class="ac-cap">{E(L["visual"].get("caption", ""))}</p>' + "".join(f'<h3 class="ac-viz-h">Интерактивті модель: өзің басқар</h3><p class="ac-cap">{E(v["why"])}</p><div data-aov="{E(v["type"])}" data-aov-params="{E(json.dumps(v.get("params", {}), ensure_ascii=False))}"></div>' for v in L.get("viz", [])))}
       {sec('f', '<div class="ac-anim" data-anim><p class="ac-anim-h">Анимациялық түсіндіру: қадамдар кезекпен ашылады. «Ойнату» не → пернесі.</p><ol class="ac-steps">' + ''.join(f'<li>{E(s)}</li>' for s in L['derivation']) + '</ol></div>')}
-      {sec('g', examples)}
+      {sec('g', examples)}{dpx('lab')}
       {sec('h', f'<p class="ac-task">{E(L["experiment"]["task"])}</p><div class="ac-lab" data-lab="experiment"></div>')}
       {sec('i', '<div class="ac-exs" data-set="exercises"></div>')}
-      {sec('j', L['reasoning'])}
-      {sec('k', CX.trap_html(L) + f'<ul class="ac-mist">{mistakes}</ul>')}
+      {sec('j', L['reasoning'])}{dpx('apply')}
+      {sec('k', CX.trap_html(L) + f'<ul class="ac-mist">{mistakes}</ul>')}{dpx('mastery')}
       {sec('l', '<p class="ac-note">Барлық сұраққа дұрыс жауап берсеңіз, сабақ «меңгерілді» деп белгіленеді. Тексеру браузерде өтеді: бұл оқу тексерісі, емтихан емес.</p><div class="ac-exs" data-set="assessment"></div>')}
       {sec('m', '<div data-ac-reflect></div>')}
       {sec('n', '<h3>Honors</h3><ul>' + ''.join(f'<li>{E(x)}</li>' for x in L['further']['honors']) + '</ul><h3>Research</h3><ul>' + ''.join(f'<li>{E(x)}</li>' for x in L['further']['research']) + '</ul>')}
@@ -661,7 +672,8 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
     </article>
   </div>
   <script type="application/json" id="ac-data">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>"""
-    return rel, page(rel, L["title"], f"AO17 CS Universe, {lvl}: {L['title']}. {L['objectives'][0]}", body)
+    return rel, page(rel, L["title"], f"AO17 CS Universe, {lvl}: {L['title']}. {L['objectives'][0]}", body,
+                     scripts=("assets/js/ao-depth.js",) if D else (), styles=("assets/css/ao-depth.css",) if D else ())
 
 
 DONE = set()
