@@ -7,8 +7,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const { blockFonts, collectErrors } = require("../support/helpers");
-const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 const ROOT = path.resolve(__dirname, "../..");
 const BANK = JSON.parse(fs.readFileSync(path.join(ROOT, "academy/exam.html"), "utf8").match(/<script type="application\/json" id="xm-bank">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, "</"));
 const BY_ID = Object.fromEntries(BANK.items.map((x) => [x.id, x]));
@@ -163,7 +162,7 @@ test("мұғалім панелі: «Нәтижелер» - сынып кест�
   await expect(pop.locator("body")).toContainText("Класс: 7А сынып · 1-бөлім емтиханы");
   await expect(pop.locator("body")).toContainText("Орташа: 50% → 75% (айырма +25). Нормаланған өсім: 0.5.");
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
-  await page.addScriptTag({ content: fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8") });
+  await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);

@@ -10,6 +10,13 @@
   const MIGR = "Бұл мүмкіндікке дерекқорды жаңарту керек: supabase/platform.sql (docs/PLATFORM.md).";
   const migr = (e) => /does not exist|could not find|schema cache|PGRST20[02]/i.test(String((e && (e.message || e.details || e.code)) || e));
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Clickjacking-тен қорғаныс: GitHub Pages frame-ancestors / X-Frame-Options тақырыбын қоя алмайды, ал <meta> CSP-де (tools/build.py)
+  // frame-ancestors жұмыс істемейді. Бет басқа беттің iframe-інде ашылса, панель мүлде салынбайды: басатын батырма жоқ.
+  if (window.top !== window.self) {
+    page.innerHTML = '<p class="ao-msg bad" role="alert">Бұл бетті басқа сайттың ішінде ашуға болмайды. <a target="_top">Бөлек ашу</a></p>';
+    page.querySelector("a").href = location.href;
+    return;
+  }
   const ROOT = AO.CFG && document.querySelector('script[src$="assets/js/ao-ui.js"]') ? document.querySelector('script[src$="assets/js/ao-ui.js"]').src.replace(/assets\/js\/ao-ui\.js.*$/, "") : new URL(".", location.href).href;
   const qs = new URLSearchParams(location.search);
   const COURSES = { x: "CS50x · Информатикаға кіріспе", python: "CS50P · Python", sql: "CS50 SQL", ai: "CS50 AI", web: "CS50 Web", cpp: "C++", java: "Java", en: "English A0-C1", math: "Математика", tools: "Жаттығу, ойын, емтихан", projects: "Жобалар", academy: "AO17 CS Universe", teach: "Мұғалімге: сабақ жоспарлары" };

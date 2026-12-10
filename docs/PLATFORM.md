@@ -92,6 +92,7 @@ Pages-тегі файлдарды жабу жеткіліксіз, егер **б
 * Settings → General → Danger Zone → Change visibility → **Private**. Private репозиторийден Pages жариялау үшін GitHub Pro/Team жоспары керек.
 * Жоспар болмаса: бастапқы кодты private репозиторийде ұстаңыз, ал `dist/`-ті (тек қабықтар мен жария беттер) бөлек жария репозиторийге не Cloudflare Pages/Netlify-ға шығарыңыз.
 * Бұрын жария болған git тарихындағы мазмұн бұрыннан көшірілген болуы мүмкін: жабу тек бұдан былайғы нұсқаларды қорғайды.
+* Қорғаныстың толық картасы (кодта не бар, не жоқ, иесінің қадамдары, шифрлау туралы): `docs/SECURITY.md`.
 
 ## Күнделікті жұмыс (admin.html)
 1. **Класс ашу**: «Кластар» → атауы (мысалы, Python 2026) → Ашу.
@@ -134,4 +135,6 @@ node --test tests/academy/acad.test.js
 deno test --no-check supabase/functions/ao-content/handler_test.ts
 # жария нұсқада жабық мазмұн қалмағаны
 python3 tools/gate.py build
+# CSP және iframe қорғанысы (кіру, мұғалім панелі, оқушы кабинеті)
+cd tests && npx playwright test platform-csp
 ```

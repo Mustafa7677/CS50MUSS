@@ -1,9 +1,7 @@
 // Қолжетімділік (WCAG 2 A/AA): әр бет жарық және түнгі режимде axe-core-мен тексеріледі.
 // Серьёзный/критикалық бұзушылық болса - тест құлайды (контраст, ARIA, айналатын аймақтар т.б.).
 const { test, expect } = require("@playwright/test");
-const fs = require("fs");
-const { PAGES, blockFonts } = require("../support/helpers");
-const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const { PAGES, blockFonts, addAxe } = require("../support/helpers");
 
 for (const scheme of ["light", "dark"]) {
   test(`a11y: барлық беттер (${scheme})`, async ({ browser }) => {
@@ -18,7 +16,7 @@ for (const scheme of ["light", "dark"]) {
     for (const url of PAGES) {
       await p.goto(url);
       await p.waitForTimeout(500);
-      await p.addScriptTag({ content: AXE });
+      await addAxe(p);   // сайттың адресінен: платформа беттерінде CSP inline скриптті орындамайды
       const v = await p.evaluate(async () =>
         (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
           .filter((x) => x.impact === "serious" || x.impact === "critical")

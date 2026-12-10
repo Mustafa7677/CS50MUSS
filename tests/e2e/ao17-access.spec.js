@@ -4,9 +4,7 @@
 // бітті, жабылды), себебімен жабады; мұғалімде бұл бөлім жоқ; оқушы кабинетінде «Менің доступым»; дерекқор жаңартылмаса - түсінікті хабар.
 // Supabase жауаптары тестте беріледі (желіге шықпайды).
 const { test, expect } = require("@playwright/test");
-const fs = require("fs");
-const { blockFonts, collectErrors } = require("../support/helpers");
-const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 const DAY = 86400000, now = Date.now(), iso = (ms) => new Date(ms).toISOString();
 
 const LIST = [
@@ -88,7 +86,7 @@ test("Super Admin: жеке доступ ашады (сұраныс дұрыс),
   await page.locator('[data-form="access-find"] button').click();
   await expect.poll(() => calls.filter(([n, a]) => n === "ao_admin_access_list" && a.p_email === "aru").length).toBe(1);
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
-  await page.addScriptTag({ content: AXE });
+  await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);
