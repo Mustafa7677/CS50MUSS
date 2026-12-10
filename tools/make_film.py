@@ -10,6 +10,10 @@
 
 Академия фильмдері (film/code/, film/math/, film/en/) де осы жерде жиналады: film/src/academy-*.html + ортақ base.css,
 academy.css және engine.js. Олар сайттың қаріптерін (assets/fonts/fonts.css) қолданады, сондықтан жеңіл.
+Қалған академиялардың фильмдері деректі жинақпен жиналады (tools/film_kit.py, film/src/academy-kit.html):
+
+    python3 tools/make_film.py --kit             # тек солар
+    python3 tools/make_film.py --kit ai finance  # тек осылар
 """
 import base64
 import html
@@ -217,6 +221,25 @@ CHROME_UI = '''<canvas id="dust" aria-hidden="true"></canvas>
     <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Фильмнің уақыты" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="fill"></div></div>
   </div>
 </div>'''
+
+
+def kit_chrome_top(lang):
+    """Академия фильмдерінің (tools/film_kit.py) жоғарғы жолағы: қазақша не ағылшынша."""
+    if lang != "en":
+        return chrome_top("Фильмді өткізіп, академияға өту")
+    return (chrome_top("Skip the film and go to the academy").replace('aria-label="AO17 басты беті"', 'aria-label="AO17 home page"')
+            .replace(">Өткізу<", ">Skip<"))
+
+
+def kit_chrome_ui(lang):
+    if lang != "en":
+        return CHROME_UI
+    out = CHROME_UI
+    for a, b in (("Фильм өзі жүреді · скролл не сырғыту камераны алға-артқа жүргізеді", "The film plays by itself · scroll or swipe moves the camera back and forth"),
+                 ('aria-label="Тоқтату"', 'aria-label="Pause"'), ('aria-label="Дыбыс: өшірулі"', 'aria-label="Sound: off"'), ('aria-label="Фильмнің уақыты"', 'aria-label="Film timeline"')):
+        assert out.count(a) == 1, a
+        out = out.replace(a, b)
+    return out
 
 
 # ---- «Әріптен кодқа»
@@ -520,6 +543,13 @@ def academies():
                                f'<svg viewBox="0 0 1000 520" aria-hidden="true" data-order=\'{json.dumps(order)}\' data-tree=\'{json.dumps(tree)}\'>\n        <defs><radialGradient id="starGlow">'}, rng)
     build_academy("ielts", "ielts", {"<!--{{IE_WAVE}}-->": ie_wave(), "<!--{{IE_WAVE_FAINT}}-->": ie_wave(True), "<!--{{IE_SYL}}-->": ie_syl()}, rng)
     build_academy("sat", "sat", {"<!--{{SAT_SCALE}}-->": sat_scale(), "<!--{{SAT_ARC}}-->": sat_arc(), "<!--{{SAT_ARC_FAINT}}-->": sat_arc(True), "<!--{{SAT_ROAD}}-->": sat_road()}, rng)
+    kit_films()
+
+
+def kit_films(only=None):
+    """Фильмі жоқ академиялардың фильмдері (tools/film_kit.py): film/<академия>/index.html."""
+    import film_kit
+    film_kit.build_all(kit_chrome_top, kit_chrome_ui, home_academies(), only)
 
 
 def main():
@@ -562,4 +592,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--kit"]:    # тек академия фильмдері: python3 tools/make_film.py --kit [ai finance ...]
+        kit_films(sys.argv[2:] or None)
+    else:
+        main()

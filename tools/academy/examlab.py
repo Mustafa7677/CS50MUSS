@@ -112,6 +112,12 @@ def _settings():
         </div>"""
 
 
+def _film():
+    """Exam Lab-тың фильмі (film/examlab/, tools/film_kit.py)."""
+    import film_kit as FK
+    return FK.link_html("examlab", "../../")
+
+
 def hub_html():
     r = report()
     k = r["byKind"]
@@ -127,6 +133,7 @@ def hub_html():
           <p class="xl-lede">Университет емтиханына дайындайтын тренажер. Алдымен диагностикалық емтихан тапсырасың, сосын жүйе әлсіз тақырыбыңа есеп береді, ал соңында бұрын көрмеген емтиханды тапсырасың. Өлшейтініміз шығарған есеп саны емес, екі емтиханның айырмасы.</p>
           {_settings()}
           <p class="xl-cta"><a class="btn gold" href="exam.html?mode=diagnostic" data-xl-start>Диагностикадан бастау</a> <a class="btn secondary" href="train.html">Жаттығу</a></p>
+          {_film()}
         </div>
         <figure class="xl-ticket" aria-labelledby="xl-tk-h" data-xl-ticket>
           <div class="xl-tk-top"><h2 id="xl-tk-h">Емтихан билеті</h2><p class="xl-tk-no">№ <b data-tk-no>------</b></p></div>
@@ -363,5 +370,6 @@ def pages(page):
     for v, _lbl, title, desc in VIEWS:
         rel = f"{DIR}/{v}.html"
         scripts = CORE + (("assets/js/xl-samples.js",) if v in ("debugger", "dna") else ()) + ("assets/js/ao17-editor.js", "assets/js/ao17-examlab.js")
-        out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), scripts=scripts, styles=STYLES + (("assets/css/amt.css",) if v == "index" else ()))))
+        out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), intro="examlab" if v == "index" else "", scripts=scripts,
+                              styles=STYLES + (("assets/css/amt.css",) if v == "index" else ()))))
     return out

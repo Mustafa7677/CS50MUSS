@@ -1,0 +1,68 @@
+/* © 2026 AO17 командасы. Академия фильмдерінің деректі сахналары (kit): орналасу және сызбаның материалдары.
+   Әр фильм өзі береді: --ac (академияның жарық түсі), --ac2 (қою түсі), сахна фоны --bg1/--bg2, финал фоны --fin-bg.
+   Сызба бір өлшемде салынады (viewBox 0 0 1000 560), сондықтан орналасу барлық фильмде бірдей. */
+:root { --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --ink-box: #14100c; }
+.sc:not(.fin) { background: radial-gradient(78% 72% at 58% 44%, var(--bg1, #1d160f), var(--bg2, #0b0806) 80%); }
+.svgw svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* Орналасу: lay-r - сызба оңда, мәтін солда; lay-l - керісінше; lay-c - сызба ортада, мәтін астында */
+.art { left: 64%; top: 46%; width: min(57vw, 100vh); --cx: -50%; --cy: -50%; }
+.lay-l .art { left: 36%; }
+.lay-c .art { left: 50%; top: 36%; width: min(58vw, 84vh); }
+.txt { left: 5.5%; bottom: 17%; width: 30%; }
+.lay-l .txt { left: auto; right: 5.5%; }
+.lay-c .txt { left: 50%; --cx: -50%; bottom: 15%; width: min(82vw, 780px); text-align: center; max-width: none; }
+.lay-c .txt .lead { margin-left: auto; margin-right: auto; }
+.txt .kicker { margin: 0 0 10px; }
+.txt .lead { margin-top: 12px; }
+
+/* Сызбаның материалдары */
+.k-ln { fill: none; stroke: var(--gold-hi); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-ac { fill: none; stroke: var(--ac); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-thin { fill: none; stroke: rgb(232 220 194 / .26); stroke-width: 1.5; }
+.k-dash { fill: none; stroke: rgb(232 220 194 / .4); stroke-width: 2; stroke-dasharray: 6 8; }
+.k-box { fill: var(--ink-box); stroke: rgb(232 220 194 / .28); stroke-width: 2; transition: fill .5s, stroke .5s; }
+.k-box.lit { fill: color-mix(in srgb, var(--ac2) 38%, #0b0806); stroke: var(--ac); }
+.k-gbox { fill: color-mix(in srgb, var(--gold) 16%, #0b0806); stroke: var(--gold-hi); stroke-width: 2.5; }
+.k-fill { fill: var(--ac); }
+.k-fill2 { fill: var(--ac2); }
+.k-gold { fill: var(--gold-hi); }
+.k-paper { fill: var(--paper-hi); }
+.k-dim { fill: rgb(232 220 194 / .22); }
+.k-bad { fill: #f08a7e; }
+.k-badl { fill: none; stroke: #f08a7e; stroke-width: 3; stroke-linecap: round; }
+.k-ok { fill: #9fdcb4; }
+.k-okl { fill: none; stroke: #9fdcb4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-t { font: 400 28px var(--serif); fill: var(--paper-hi); }
+.k-ti { font: italic 400 23px var(--serif); fill: rgb(232 220 194 / .8); }
+.k-ts { font: italic 400 21px var(--serif); fill: rgb(232 220 194 / .7); }
+.k-tb { font: 700 31px var(--serif); fill: var(--gold-hi); }
+.k-ta { font: 700 30px var(--serif); fill: var(--ac); }
+.k-big { font: 700 68px var(--serif); fill: var(--gold-hi); }
+.k-m { font: 500 22px var(--mono); fill: #ece4d2; }
+.k-ms { font: 400 17px var(--mono); fill: rgb(236 228 210 / .7); }
+.k-mb { font: 700 26px var(--mono); fill: var(--ac); }
+.lit.k-t, .lit.k-ti { fill: var(--gold-hi); }
+/* Код ligature-сыз: <= белгісі ≤ болып көрінсе, оқушы оны C++/Java синтаксисі деп қалуы мүмкін */
+.k-m, .k-ms, .k-mb { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.k-dot { fill: var(--ac); transition: fill .4s; }
+.k-dot.lit { fill: var(--gold-hi); }
+.k-halo { fill: var(--ac); opacity: .16; }
+[data-a] { transform-box: fill-box; transform-origin: 50% 50%; }
+.k-up { transform-origin: 50% 100% !important; }
+.k-left { transform-origin: 0 50% !important; }
+
+/* Финал: академияның бейнесі (постер эмблемасы) күңгірт фонда */
+.fin .emb { left: 50%; top: 46%; width: min(86vh, 92vw); --cx: -50%; --cy: -50%; opacity: .2; }
+.fin .emb svg { width: 100%; height: auto; display: block; }
+/* Финалдың эмблемасы мәтіннің астында қалады: «Басқа фильмдер» жолы оның сызықтарынан бөлек оқылсын. */
+.fin .more { text-shadow: 0 0 6px var(--fin-bg), 0 0 14px var(--fin-bg); }
+.fin .hd .h-l.lg { font-size: clamp(28px, 4.1vw, 58px); }
+
+/* ==== Телефон ==== */
+.portrait .art, .portrait .lay-l .art, .portrait .lay-c .art { left: 50%; top: 29%; width: 96vw; }   /* камера сахна соңында 1,06 есе жақындайды: 106vw болғанда шеттегі жазулар кесілетін */
+.portrait .txt, .portrait .lay-l .txt, .portrait .lay-c .txt { left: 6%; right: 6%; bottom: 19%; width: auto; --cx: 0px; text-align: left; }
+.portrait .lay-c .txt .lead { margin-left: 0; }
+.portrait .txt .lead { font-size: 14.5px; line-height: 1.5; }
+.portrait .txt .h-m { font-size: 26px; }
+.portrait .fin .hd .h-l.lg { font-size: 27px; }
