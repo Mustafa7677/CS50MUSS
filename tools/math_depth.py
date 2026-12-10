@@ -7,14 +7,17 @@
   2) h2#origin «Шығу тегі»: ұғым қандай сұрақтан туды (уақыт сызығы).
   3) h2#lab «Зертхана»: алдымен болжа, сосын өлше, бақыла, түсіндір. Түрлері: diff (айырымдық
      қатынас), riemann (Риман қосындылары), shift (g(x) = f(x - a) мәндері: графиктің жылжуы),
-     power (2×2 матрицаның дәрежелері M^n және жоғарғы жолдың қатынасы (M^n)11/(M^n)12).
+     power (2×2 матрицаның дәрежелері M^n және жоғарғы жолдың қатынасы (M^n)11/(M^n)12), dice (сүйек ойынын
+     модельдеу: алғашқы N ойындағы ұтыс жиілігі; кездейсоқ сандар - тұрақты seed-ті mulberry32, кесте әр ашылғанда бірдей).
   4) h2#apply «Қолданыс» (кіріспесі - apply_lead) және h2#mastery «Шеберлік»: ойлау қатесін табу (әр қате жауап - нақты
      қате ой) және «шын ба, жалған ба».
 
 Дерек: tools/math_depth/<slug>/d<k>.py, ішінде DEPTH = dict(levels, origin, lab, apply_lead, apply, diagnose, claims).
 Мәтінде TeX $...$ және **қалың**; HTML-ді генератор экрандайды (< белгісін қалыпты жазыңыз).
-Есептелетін әр нәтиже sympy-мен тексеріледі: lab.answer (туынды, интеграл, төбенің орны не дәрежелер қатынасының шегі),
-lab.wrong кілттері (жауапқа тең емес және tol-дан алыс), егіз-мысал, lab/apply/diagnose/claims[].v (матрица да болады).
+Есептелетін әр нәтиже sympy-мен тексеріледі: lab.answer (туынды, интеграл, төбенің орны, дәрежелер қатынасының шегі не
+ұтыс ықтималдығы), lab.wrong кілттері (жауапқа тең емес, tol + wtol-дан алыс, бір-бірінен 2·wtol-дан алыс), егіз-мысал,
+lab/apply/diagnose/claims[].v (матрица да болады). dice түрінде бетте көрінетін модельдеу (JS-тің Python көшірмесі) ең
+үлкен N-де дәл мәннен 3σ-дан алыс болмауы керек.
 
   python3 tools/math_depth.py            # беттерге енгізу (тексерістермен)
   python3 tools/math_depth.py --check    # беттер сәйкес пе және тексерістер өте ме (өзгертпейді)
@@ -50,9 +53,13 @@ PATHS = [("quick", "Жылдам түсіну", [1, 2, 4, 9]),
 NEW_IDS = ("origin", "lab", "apply", "mastery")
 # Зертхана түрлері және әр түрдің қосымша кілттері: diff - айырымдық қатынас (h -> 0), riemann - Риман қосындылары (n -> ∞),
 # shift - g(x) = f(x - a) мәндерінің кестесі (төбе қай x-те, a - жылжу), power - 2×2 бүтін матрицаның дәрежелері
-# (name - атауы, m - элементтері, ns - дәрежелер; өлшенетіні (M^n)11/(M^n)12, n -> ∞)
-BASE = ("tex", "predict", "answer", "truth", "observe", "explain")
-KINDS = {"diff": ("f", "a", "hs"), "riemann": ("f", "a", "b", "ns"), "shift": ("f", "a", "xs"), "power": ("name", "m", "ns")}
+# (name - атауы, m - элементтері, ns - дәрежелер; өлшенетіні (M^n)11/(M^n)12, n -> ∞), dice - сүйек ойыны (game - ойынның
+# сипаттамасы, бір ойында rolls рет dice сүйек лақтырылады, ұтыс - кемінде бір лақтыруда барлық сүйек face көрсетеді;
+# seed - кездейсоқ сандар генераторының бастамасы, ns - ойын саны N; өлшенетіні ұтыс жиілігі, N -> ∞)
+BASE = ("predict", "answer", "truth", "observe", "explain")
+KINDS = {"diff": ("tex", "f", "a", "hs"), "riemann": ("tex", "f", "a", "b", "ns"), "shift": ("tex", "f", "a", "xs"),
+         "power": ("tex", "name", "m", "ns"), "dice": ("game", "rolls", "dice", "face", "seed", "ns")}
+M32 = 0xFFFFFFFF
 
 
 def md(t):
@@ -129,6 +136,31 @@ def check(D, name):
                 errs.append(f"lab.name: матрицаның атауы - бір латын бас әрпі («{nm}» емес)")
         if tw_ and not (mat2(tw_.get("m")) and tw_.get("tex") and tw_.get("note") and int(tw_.get("period") or 0) >= 2):
             errs.append("lab.twin: power түрінде m (2×2 бүтін), tex, note және period (кемінде 2) керек")
+    if kind == "dice":
+        pos = lambda v: type(v) is int and v >= 1  # noqa: E731
+        games = [lab] + ([lab["twin"]] if lab.get("twin") else [])
+        for g in games:
+            if not (pos(g.get("rolls")) and pos(g.get("dice")) and type(g.get("face")) is int and 1 <= g["face"] <= 6
+                    and type(g.get("seed")) is int and 0 <= g["seed"] <= M32):
+                errs.append("lab: dice түрінде rolls пен dice (бүтін, >= 1), face (1-6) және seed (0 <= seed < 2^32) керек")
+        ns_ = [int(n) for n in lab.get("ns") or []]
+        if len(ns_) < 4 or ns_ != sorted(set(ns_)) or ns_[0] < 10 or ns_[-1] < 10000:
+            errs.append("lab.ns: кемінде 4 өсетін N керек (10-нан бастап), ең үлкені 10000-нан кем емес")
+        elif any(pos(g.get("rolls")) and pos(g.get("dice")) and g["rolls"] * g["dice"] * ns_[-1] > 5_000_000 for g in games):
+            errs.append("lab: бір модельдеуде 5 миллионнан көп лақтыру (rolls · dice · ең үлкен N) - бетте баяу")
+        tw_ = lab.get("twin")
+        if tw_ and not (tw_.get("label") and tw_.get("note") and tw_.get("answer")):
+            errs.append("lab.twin: dice түрінде label (батырманың мәтіні), note және answer керек")
+    if "wtol" in lab and not (type(lab["wtol"]) in (int, float) and 0 <= lab["wtol"] < 0.5):
+        errs.append("lab.wtol: 0 мен 0,5 арасындағы сан (қате болжамды тану аралығы)")
+    for k in lab.get("wrong", {}):
+        try:
+            kv = Fraction(str(k))
+        except (ValueError, ZeroDivisionError):
+            errs.append(f"lab.wrong: «{k}» сан емес (бүтін, ондық не жай бөлшек: 2, 1.5, 2/3)")
+            continue
+        if kv and abs(kv) < Fraction(1, 10000):
+            errs.append(f"lab.wrong: «{k}» тым кіші (|k| < 0,0001): бетте сан басқаша жазылады")
     if not D.get("apply_lead"):
         errs.append("apply_lead: «Қолданыс» бөлімінің кіріспесі керек (осы сабақтың салаларын біріктіретін сұрақ)")
     if len(D.get("apply") or []) < 3:
@@ -193,9 +225,13 @@ def verify(D, name):
     # жауап: сан («8/3», «1.75») дәл бөлшек ретінде, өрнек («(1+sqrt(5))/2») sympy-мен
     exact = lambda v: sp.Rational(str(v)) if re.fullmatch(r"-?\d+(?:\.\d+)?(?:/\d+)?", str(v)) else sp.sympify(str(v).replace("^", "**"))  # noqa: E731
     ans = exact(lab["answer"])
-    if kind != "power":
+    if kind not in ("power", "dice"):
         f, a = fx(lab["f"]), sp.Rational(str(lab["a"]))
-    if kind == "power":
+    if kind == "dice":
+        # дәл ықтималдық санау арқылы; бетте көрінетін модельдеу (сол seed) оны адастырмайды
+        d, what = _dice_p(lab), f"P(ұтыс), {lab['rolls']} лақтыру × {lab['dice']} сүйек"
+        bad += _dice_sim(lab, d, [int(n) for n in lab["ns"]], f"{name} lab")
+    elif kind == "power":
         # бетте JS дәрежелерді бүтін сандармен есептейді: элементтер 2^53-тен кіші, (M^n)12 нөл емес (қатынас анықталған)
         M, ns_ = sp.Matrix(lab["m"]), [int(v) for v in lab["ns"]]
         for k in ns_:
@@ -231,14 +267,21 @@ def verify(D, name):
             bad.append(f"{name} lab: n={n} кезінде L={lo:.4f}, R={hi:.4f} интегралдан ({float(d):.4f}) алыс")
     if sp.simplify(d - ans) != 0:
         bad.append(f"{name} lab: {what} = {d}, ал answer = {lab['answer']}")
-    tol = float(lab.get("tol", 0))
+    tol, wt = float(lab.get("tol", 0)), float(lab.get("wtol", 0))
+    keys = []
     for k in lab.get("wrong", {}):
-        gap = abs(float(sp.N(sp.Rational(str(k)) - ans)))
+        kv = sp.Rational(str(k))
+        gap = abs(float(sp.N(kv - ans)))
         if gap == 0:
             bad.append(f"{name} lab.wrong: {k} - дұрыс жауап, қате болжам емес")
-        elif gap <= tol:
+        elif gap <= tol + wt:
             # бетте tol ішіндегі болжам «өте жақын» саналады: бұл қатенің түсіндірмесін ешкім көрмейді
-            bad.append(f"{name} lab.wrong: {k} жауаптан tol = {tol} ішінде, «қате болжам» бола алмайды")
+            bad.append(f"{name} lab.wrong: {k} жауаптан tol + wtol = {tol + wt} ішінде, «қате болжам» бола алмайды")
+        keys.append((float(kv), k))
+    keys.sort()
+    for (v1, k1), (v2, k2) in zip(keys, keys[1:]):
+        if v2 - v1 <= 2 * wt:  # бір болжамға екі түсіндірме шықпасын (wtol = 0 болса - бірдей мән: 2/3 пен 4/6)
+            bad.append(f"{name} lab.wrong: {k1} мен {k2} тану аралықтары (± wtol = {wt}) қиылысады")
     vcheck("lab", lab.get("v", []))
     tw = lab.get("twin")
     if tw and kind == "diff":  # туындысы жоқ нүкте: оң және теріс жақты қатынастың шегі әртүрлі
@@ -262,6 +305,14 @@ def verify(D, name):
                 bad.append(f"{name} lab.twin: y = {src} тармағы {tw['rel']} = 0 теңдеуін қанағаттандырмайды")
         if not any(len({v for v in (br.subs(x, sp.Rational(str(p))) for br in ys) if v.is_real}) >= 2 for p in lab["xs"]):
             bad.append(f"{name} lab.twin: өлшенетін x-тердің ешқайсысында екі y жоқ, «функция емес» мысал емес")
+    if tw and kind == "dice":  # пропорция ережесі (rolls · (1/6)^dice) екі ойынға бірдей баға береді, ал шын ықтималдықтар әртүрлі
+        pw = _dice_p(tw)
+        if sp.simplify(pw - exact(tw["answer"])) != 0:
+            bad.append(f"{name} lab.twin: ұтыс ықтималдығы ≈ {sp.N(pw, 10)}, ал answer = {tw['answer']}")
+        naive = lambda g: g["rolls"] * sp.Rational(1, 6) ** g["dice"]  # noqa: E731
+        if naive(tw) != naive(lab) or pw == ans:
+            bad.append(f"{name} lab.twin: пропорция бағасы екі ойында бірдей ({naive(lab)}), ал шын ықтималдық әртүрлі болуы керек")
+        bad += _dice_sim(tw, pw, [int(n) for n in lab["ns"]], f"{name} lab.twin")
     if tw and kind == "power":  # дәрежелер шекке жақындамайды: period қадам сайын қайталанады, одан ертерек емес
         R, per = sp.Matrix(tw["m"]), int(tw["period"])
         E = sp.eye(2)
@@ -277,6 +328,53 @@ def verify(D, name):
     for i, c in enumerate(D["claims"], 1):
         vcheck(f"claims {i}", c.get("v", []))
     return bad
+
+
+def _dice_p(g):
+    """Ұтыс ықтималдығы, дәл: бір лақтырудың 6^dice нәтижесінің біреуінде ғана барлық сүйек face көрсетеді, ұтылыс - rolls
+    лақтырудың ешқайсысында ол шықпау, яғни 6^(dice·rolls) тең мүмкіндікті тізбектің (6^dice - 1)^rolls-і (көбейту ережесі).
+    Кеңістік кіші болса (10^6 тізбекке дейін), әр тізбекті тікелей санап, формуланы салыстырамыз."""
+    import itertools
+    import sympy as sp
+    r, k, face = g["rolls"], g["dice"], g["face"]
+    p = 1 - sp.Rational((6 ** k - 1) ** r, 6 ** (k * r))
+    if 6 ** (k * r) <= 10 ** 6:
+        won = sum(1 for t in itertools.product(range(1, 7), repeat=k * r) if any(all(v == face for v in t[i * k:(i + 1) * k]) for i in range(r)))
+        if sp.Rational(won, 6 ** (k * r)) != p:
+            raise SystemExit(f"math_depth: ұтыс ықтималдығы тікелей санағанда {won}/{6 ** (k * r)}, формуламен {p}")
+    return p
+
+
+def _dice_play(g, ns):
+    """assets/js/math-course.js depthLab (dice) көшірмесі: mulberry32(seed), бір ұзақ тәжірибе; әр ойын rolls · dice сүйек
+    алады (ерте тоқтамай, JS-пен бірдей), сүйек = 1 + ⌊6u / 2^32⌋. Нәтиже: {N: алғашқы N ойындағы ұтыс саны}."""
+    s, face, rolls, dice = g["seed"] & M32, g["face"], g["rolls"], g["dice"]
+    want, hits, out = set(ns), 0, {}
+    for i in range(1, max(ns) + 1):
+        won = False
+        for _ in range(rolls):
+            allf = True
+            for _ in range(dice):
+                s = (s + 0x6D2B79F5) & M32
+                t = ((s ^ (s >> 15)) * (1 | s)) & M32
+                t = ((t + (((t ^ (t >> 7)) * (61 | t)) & M32)) & M32) ^ t
+                if 1 + ((((t ^ (t >> 14)) & M32) * 6) >> 32) != face:
+                    allf = False
+            won = won or allf
+        hits += won
+        if i in want:
+            out[i] = hits
+    return out
+
+
+def _dice_sim(g, p, ns, where):
+    """Бетте көрінетін ең үлкен N-дегі жиілік дәл мәннен 3σ-дан алыс болмасын (σ = √(p(1 - p)/N)): кесте оқушыны адастырмасын."""
+    N = max(ns)
+    h = _dice_play(g, ns)[N]
+    sig = (float(p) * (1 - float(p)) / N) ** 0.5
+    if abs(h / N - float(p)) > 3 * sig:
+        return [f"{where}: seed = {g['seed']} модельдеуінде N = {N} кезіндегі жиілік {h / N:.4f}, дәл мәннен ({float(p):.4f}) 3σ = {3 * sig:.4f}-дан алыс - басқа seed алыңыз"]
+    return []
 
 
 def nav(D, key):
@@ -322,15 +420,30 @@ def _num(v):
     return q.numerator if q.denominator == 1 else float(q)
 
 
+def _jsnum(v):
+    """Қате болжамның кілті беттегі data-wrong-та assets/js/math-course.js fmtNum пішімінде: бүтін болса бүтін, әйтпесе 10 мәнді
+    цифрға дейін (2/3 -> 0.6666666667). JS оны болжаммен сан ретінде салыстырады (wtol аралығымен)."""
+    x = float(Fraction(str(v)))
+    return str(round(x)) if abs(x - round(x)) < 1e-9 else repr(float(f"{x:.10g}"))
+
+
+def _grp(n):
+    """Үлкен бүтін сан топтап жазылады (10 000, 100 000), төрт таңбалы сан топталмайды - JS-тегі grp-пен бірдей."""
+    s = str(int(n))
+    return s if len(s) <= 4 else f"{int(n):,}".replace(",", "\u00a0")
+
+
 def lab(D):
     L = D["lab"]
     kind = L.get("kind", "diff")
     a = L.get("a")
     cfg = {"kind": kind, "answer": _num(L["answer"])}
-    if kind != "power":
+    if kind not in ("power", "dice"):
         cfg.update(f=L["f"], a=a)
     if L.get("tol"):
         cfg["tol"] = float(L["tol"])
+    if L.get("wtol"):
+        cfg["wtol"] = float(L["wtol"])
     if kind == "diff":
         cfg["hs"] = L["hs"]
         setup = f'функция ${md(L["tex"])}$, нүкте $x={a}$'
@@ -359,6 +472,15 @@ def lab(D):
         group, cap = "n мәні", f"{N} матрицасының дәрежелері"
         head = f'<th scope="col">$n$</th><th scope="col">${N}^n$</th><th scope="col">$({N}^n)_{{11}}/({N}^n)_{{12}}$</th>'
         need = "Алдымен болжаңыз және кемінде үш $n$ өлшеңіз."
+    elif kind == "dice":
+        cfg.update({k: L[k] for k in ("rolls", "dice", "face", "seed")}, ns=[int(n) for n in L["ns"]])
+        setup = md(L["game"])
+        btns = "".join(f'<button type="button" data-n="{int(n)}">N = {_grp(n)}</button>' for n in L["ns"])
+        measure = ("Ойын санын $N$ таңдаңыз. Компьютер бір ұзақ тәжірибе жасайды: ойынды қайта-қайта ойнап, ұтыстарды санайды. "
+                   "Кестеге алғашқы $N$ ойындағы ұтыс саны мен ұтыс жиілігі (ұтыс саны бөлу $N$) қосылады. Кіші $N$-нен бастап, үлкеніне дейін алыңыз.")
+        group, cap = "N мәні", "Ұтыс жиіліктерінің кестесі"
+        head = '<th scope="col">$N$</th><th scope="col">Ұтыс саны</th><th scope="col">Жиілік</th>'
+        need = "Алдымен болжаңыз және кемінде үш $N$ өлшеңіз."
     else:
         b = L["b"]
         cfg["b"], cfg["ns"] = b, [int(n) for n in L["ns"]]
@@ -368,7 +490,7 @@ def lab(D):
         group, cap = "n мәні", "Риман қосындыларының кестесі"
         head = '<th scope="col">$n$</th><th scope="col">$L_n$</th><th scope="col">$R_n$</th>'
         need = "Алдымен болжаңыз және кемінде үш $n$ өлшеңіз."
-    wrong = "".join(f'<p class="mx-lab-why" data-wrong="{html.escape(str(k))}" hidden>{md(t)}</p>' for k, t in L.get("wrong", {}).items())
+    wrong = "".join(f'<p class="mx-lab-why" data-wrong="{html.escape(_jsnum(k))}" hidden>{md(t)}</p>' for k, t in L.get("wrong", {}).items())
     twin = ""
     T = L.get("twin")
     if T:
@@ -376,6 +498,8 @@ def lab(D):
             cfg["twin"] = {"ys": T["ys"]}
         elif kind == "power":
             cfg["twin"] = {"m": T["m"]}
+        elif kind == "dice":
+            cfg["twin"] = {k: T[k] for k in ("rolls", "dice", "face", "seed")}
         else:
             cfg["twin"] = {"f": T["f"], "a": T["a"], **({"b": T["b"]} if kind == "riemann" else {})}
         if kind == "diff":
@@ -385,15 +509,22 @@ def lab(D):
         elif kind == "power":
             th, tcap, thead = ("Тексер: дәрежелері тұрақтанбайтын матрица", f"{T['name']} матрицасының дәрежелері",
                                f'<th scope="col">$n$</th><th scope="col">${T["name"]}^n$</th>')
+        elif kind == "dice":
+            th, tcap, thead = ("Тексер: пропорция ережесі алдайтын ойын", "Екінші ойынның ұтыс жиіліктері",
+                               '<th scope="col">$N$</th><th scope="col">Жиілік</th>')
         else:
             th, tcap, thead = "Тексер: интегралы жоқ жағдай", "Екінші функция үшін оң жақ қосындылар", '<th scope="col">$n$</th><th scope="col">$R_n$</th>'
-        tal = f' aria-label="{html.escape(x)}"' if (x := say(f"${T['tex']}$ үшін өлшеу")) else ""
+        # батырма: dice - деректегі мәтін (label), басқа түрлер - «<формула> үшін өлшеу» (атауы aria-label-де)
+        btxt = md(T["label"]) if kind == "dice" else f'${md(T["tex"])}$ үшін өлшеу'
+        tal = "" if kind == "dice" else (f' aria-label="{html.escape(x)}"' if (x := say(f"${T['tex']}$ үшін өлшеу")) else "")
+        # why - өлшегеннен кейін ашылатын түсіндірме (міндетті емес)
+        why = f'\n            <p class="mx-lab-twin-why" hidden>{md(T["why"])}</p>' if T.get("why") else ""
         twin = f'''
           <li class="mx-lab-step" data-step="twin"><h3>{th}</h3>
             <p>{md(T["note"])}</p>
-            <p><button type="button" class="btn secondary" data-lab-twin{tal}>${md(T["tex"])}$ үшін өлшеу</button></p>
+            <p><button type="button" class="btn secondary" data-lab-twin{tal}>{btxt}</button></p>
             <table class="math-table mx-lab-table" data-twin-table hidden><caption class="sr-only">{tcap}</caption>
-              <thead><tr>{thead}</tr></thead><tbody></tbody></table>
+              <thead><tr>{thead}</tr></thead><tbody></tbody></table>{why}
           </li>'''
     return f'''{OPEN}<h2 id="lab">Зертхана: алдымен болжа, сосын өлше</h2>
       <p>Ғалым алдымен болжайды, сосын өлшейді, соңында болжамы неге дұрыс не бұрыс болғанын түсіндіреді. Сіз де солай істейсіз: {setup}.</p>
@@ -543,11 +674,12 @@ def inject(page, D, key, name):
                 return p[:i] + block + p[i:]
         raise SystemExit(f"{name}: орын табылмады: {marks}")
 
-    # «Бір сөйлеммен» (math_easy_inject) <h2 id="goals"> алдында тұрады; навигатор одан бұрын
-    page = before(page, ['<!--easy--><div class="mx-big">', '<h2 id="goals"'], nav(D, key))
-    # Шығу тегі - стандарттағыдай интуициядан кейін (3-деңгей), ұқсастықтар мен белгілерден бұрын: белгілер кестесі
-    # Лейбниц жазуын тарихтан кейін түсіндіреді. Басқа инъекторлардың блогы мен оның зәкірінің арасына кірмейміз.
-    page = before(page, ['<!--easy--><div class="mx-analogy">', '<!--easy--><h2 id="symbols"', '<!--explain-->', '<h2 id="theory"'], origin(D))
+    # «Бір сөйлеммен» <h2 id="goals"> алдында тұрады (math_easy_inject қосқан не сабақ генераторының өзі жазған); навигатор одан бұрын
+    page = before(page, ['<!--easy--><div class="mx-big">', '<div class="mx-big">', '<h2 id="goals"'], nav(D, key))
+    # Шығу тегі - стандарттағыдай интуициядан кейін (3-деңгей), белгілерден бұрын: белгілер кестесі Лейбниц жазуын тарихтан
+    # кейін түсіндіреді. math_easy_inject-тің ұқсастықтар мен белгілер блогы тұтас (оның ішіне кірмейміз), сондықтан ол бар
+    # бетте шығу тегі блоктың алдында; ұқсастықтарды сабақ генераторы жазған бетте олар интуицияда қалады, шығу тегі белгілердің алдында.
+    page = before(page, ['<!--easy--><div class="mx-analogy">', '<!--easy--><h2 id="symbols"', '<h2 id="symbols"', '<!--explain-->', '<h2 id="theory"'], origin(D))
     page = before(page, ['<h2 id="exercises"'], lab(D))
     page = before(page, ['<h2 id="summary"'], f"{OPEN}{apply_(D)}\n{mastery(D, key)}      {CLOSE}\n      ")
     for aid, _ in D["levels"]:

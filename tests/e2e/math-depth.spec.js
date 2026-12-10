@@ -2,19 +2,21 @@
 // Тереңдік қабаты (tools/math_depth.py, docs/EXPLANATION-STANDARD.md): 10 деңгей навигаторы, оқу жолдары, «шығу тегі»,
 // зертхана (болжа - өлше - бақыла - түсіндір), «ойлау қатесін тап», «шын ба, жалған ба», тар экран мен қолжетімділік.
 // Үлгі сабақтар: «Функция ұғымы мен графигі» (week-0, графикті жылжыту), «Матрицалар» (week-10, матрицаның дәрежелері),
-// «Туынды» (week-24, айырымдық қатынас), «Анықталған интеграл» (week-30, Риман қосындылары).
+// «Туынды» (week-24, айырымдық қатынас), «Анықталған интеграл» (week-30, Риман қосындылары),
+// «Ықтималдық және оның қасиеттері» (week-80, де Мере ойынын модельдеу).
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { ROOT, blockFonts, collectErrors, addAxe } = require("../support/helpers");
 
-const LESSONS = ["week-0", "week-10", "week-24", "week-30"];
+const LESSONS = ["week-0", "week-10", "week-24", "week-30", "week-80"];
 // әр сұрақтың дұрыс жауабының экран оқитын атауы (формуладан: 8/3, Lₙ < I, f⁻¹(x), матрица (0, 1; 1, 0))
 const OK_NAMES = {
   "week-0": ["3 бірлік солға жылжыту", "[2;5) ∪ (5;+∞)", "f⁻¹(x) = (x−3)/2", "9"],
   "week-10": ["19", "3×4", "A²+AB+BA+B²", "−I"],
   "week-24": ["6", "3x²", "2x", "жоқ"],
   "week-30": ["8/3", "0", "Lₙ < I", "−1/2"],
+  "week-80": ["3/4", "25/216", "5/6", "1/2"],
 };
 const KEY = "cs50kz:math:depth";
 const url = (w) => `math/lectures/${w}.html`;
@@ -28,7 +30,7 @@ const visibleRows = (lab, sel) => lab.locator(`${sel} tbody tr`).evaluateAll((tr
 
 test("тереңдік: беттер tools/math_depth/ деректерімен сәйкес, деректер sympy-мен тексерілген (math_depth.py --check)", () => {
   const out = execFileSync("python3", [path.join(ROOT, "tools/math_depth.py"), "--check"], { encoding: "utf8" });
-  expect(out).toMatch(/4 сабақ сәйкес/);
+  expect(out).toMatch(/5 сабақ сәйкес/);
 });
 
 for (const w of LESSONS) {
@@ -310,6 +312,72 @@ test("зертхана (матрица): F^n дәрежелері n ретіме
   expect(errs).toEqual([]);
 });
 
+test("зертхана (ықтималдық): де Мере ойыны - бір ұзақ тәжірибе, кесте тұрақты (seed), қате болжам wtol аралығында танылады, екінші ойын 1/2-ден төмен", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "week-80");
+  const lab = page.locator(".mx-lab");
+  const rev = lab.locator("[data-lab-reveal]");
+  const main = ".mx-lab-table:not([data-twin-table])";
+  const guess = async (v) => { await lab.locator("input[name=p]").fill(v); await lab.locator(".mx-lab-pred button").click(); await rev.click(); };
+  await expect(rev).toBeDisabled();
+  // «төрт рет 1/6» - де Мере заманынан бергі ең жиі қате
+  await lab.locator("input[name=p]").fill("2/3");
+  await lab.locator(".mx-lab-pred button").click();
+  await expect(lab.locator(".mx-lab-fb")).toHaveText("Болжамыңыз бекітілді: 2/3. Енді өлшеңіз.");
+  // үш өлшем; жолдар N өсуімен. Сандар - mulberry32(1654) модельдеуі: tools/math_depth.py оның Python көшірмесімен
+  // бірдей мәндерді есептеп, ең үлкен N-де жиіліктің дәл мәннен (671/1296) 3σ-дан алыс еместігін тексереді
+  for (const n of ["100000", "10"]) await lab.locator(`.mx-lab-hs [data-n="${n}"]`).click();
+  await expect(rev).toBeDisabled();
+  await lab.locator('.mx-lab-hs [data-n="1000"]').click();
+  await expect(rev).toBeEnabled();
+  await expect(lab.locator(".mx-lab-hs [data-n=\"100000\"]")).toHaveText("N = 100\u00a0000");
+  expect(await visibleRows(lab, main)).toEqual([["10", "7", "0,7"], ["1000", "523", "0,523"], ["100\u00a0000", "51\u00a0644", "0,5164"]]);
+  await rev.click();
+  await expect(lab.locator(".mx-lab-truth")).toBeVisible();
+  await expect(lab.locator(".mx-lab-truth")).toContainText("тұрақтанады");
+  await expect(lab.locator(".mx-lab-res")).toHaveClass(/bad/);
+  const why = (k) => lab.locator(`[data-wrong="${k}"]`);
+  await expect(why("0.6666666667")).toBeVisible();
+  await expect(why("0.6666666667")).toContainText("ортақ бөліктерді бірнеше рет санайды");
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(1);
+  // ондық жуықтау да сол қате ой (wtol = 0,005), ал одан алысы - жай қате
+  await guess("0,67");
+  await expect(why("0.6666666667")).toBeVisible();
+  await guess("0,66");
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(0);
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: 0,66. Айырманың себебін «Түсіндір» қадамы көрсетеді.");
+  await guess("1/2");
+  await expect(why("0.5")).toBeVisible();
+  await guess("625/1296");
+  await expect(why("0.4822530864")).toBeVisible();
+  await expect(why("0.4822530864")).toContainText("қарама-қарсы оқиғаның");
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(1);
+  // tol ішінде - «өте жақын», толықтауыш арқылы жазылған дәл жауап - «дәл»
+  await guess("0,52");
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: 0,52. Өте жақын таптыңыз.");
+  await guess("1-(5/6)^4");
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: 1-(5/6)^4. Дәл таптыңыз.");
+  await expect(lab.locator(".mx-lab-res")).toHaveClass(/ok/);
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(0);
+  await expect(lab.locator(".mx-lab-explain")).toContainText("Толықтауыш ережесі");
+
+  // егіз: де Мере «пропорция ережесімен» бірдей тиімді деп санаған екінші ойын (24 лақтыру, екі сүйек)
+  const twin = lab.locator("[data-lab-twin]");
+  await expect(twin).toHaveAccessibleName("Екінші ойынды модельдеу");
+  await expect(lab.locator(".mx-lab-twin-why")).toBeHidden();
+  await twin.click();
+  await expect(twin).toBeDisabled();
+  expect(await visibleRows(lab, "table[data-twin-table]")).toEqual([["10", "0,4"], ["100", "0,53"], ["1000", "0,481"], ["10\u00a0000", "0,4889"], ["100\u00a0000", "0,4918"]]);
+  await expect(lab.locator(".mx-lab-twin-why")).toBeVisible();
+  await expect(lab.locator(".mx-lab-twin-why")).toContainText("арифметика өзіне-өзі қайшы келеді");
+  // қайта ашқанда кесте сол күйі (тұрақты seed)
+  await page.reload();
+  await page.waitForFunction(() => window.CS50KZ_MATH && window.CS50KZ_MATH.ready);
+  await lab.locator('.mx-lab-hs [data-n="10000"]').click();
+  expect(await visibleRows(lab, main)).toEqual([["10\u00a0000", "5217", "0,5217"]]);
+  expect(errs).toEqual([]);
+});
+
 test("зертхана (интеграл): Риман қосындылары n ретімен, бөлшек болжам, жақын болжам, 1/x егізі шексіз өседі", async ({ page }) => {
   const errs = collectErrors(page);
   await open(page, "week-30");
@@ -430,7 +498,8 @@ for (const w of LESSONS) {
   });
 }
 
-for (const [w, scheme, lesson] of [[360, "light", "week-24"], [390, "dark", "week-24"], [360, "dark", "week-30"], [390, "light", "week-0"], [360, "light", "week-10"], [390, "dark", "week-10"]]) {
+for (const [w, scheme, lesson] of [[360, "light", "week-24"], [390, "dark", "week-24"], [360, "dark", "week-30"], [390, "light", "week-0"], [360, "light", "week-10"], [390, "dark", "week-10"],
+  [360, "dark", "week-80"], [390, "light", "week-80"]]) {
   test(`тереңдік (${lesson}): ${w}px (${scheme}) - көлденең айналдыру жоқ, ашылған күйде axe таза`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, colorScheme: scheme, reducedMotion: "reduce" });
     const page = await ctx.newPage();
