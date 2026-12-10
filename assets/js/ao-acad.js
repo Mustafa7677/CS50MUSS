@@ -81,6 +81,22 @@
   }
   const href = (a, L) => (a.type === "lab" ? `academy/3d/${L.lab}/${L.id}.html` : `academy/${a.id}/${L.id}.html`);
 
+  // Курс кестесі (мұғалім панелі: «Бүкіл академияны курс ретінде беру»): сабақтар ретімен аптасына per-ден топталады,
+  // әр аптаның сабақтарының мерзімі - сол аптаның соңғы күні, 23:59 (жергілікті уақыт). start - басталатын күн «ЖЖЖЖ-АА-КК»,
+  // from - қай сабақтан (1-ден). Жарамсыз дерек - бос тізім. Бұрын берілгенін панель өткізеді (дерекқорда да unique).
+  const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+  function plan(a, start, per, from) {
+    const m = DAY.exec(typeof start === "string" ? start : "");
+    const n = Number(per), f = from == null || from === "" ? 1 : Number(from);
+    if (!a || !Array.isArray(a.lessons) || !m || !Number.isInteger(n) || n < 1 || n > 7 || !Number.isInteger(f) || f < 1) return [];
+    const y = +m[1], mo = +m[2] - 1, d = +m[3], d0 = new Date(y, mo, d);
+    if (d0.getFullYear() !== y || d0.getMonth() !== mo || d0.getDate() !== d) return [];   // 2026-02-30 сияқты күн жоқ
+    return a.lessons.slice(f - 1).map((L, i) => {
+      const week = Math.floor(i / n) + 1;
+      return { week, target: `${a.id}/${L.id}`, title: `${L.t} (${a.kk})`.slice(0, 160), due_at: new Date(y, mo, d + 7 * week - 1, 23, 59).toISOString() };
+    });
+  }
+
   // Сабақтың күйі: state - done | started | none; score - 0..100 не null; at - аяқталған уақыты (мс) не null; part - «3 / 5»
   function lessonState(a, L, dg) {
     dg = obj(dg);
@@ -138,7 +154,7 @@
     return merge(digest(get), cloud);
   }
 
-  const API = { SKILL, TARGET, CACHE, digest, merge, find, href, lessonState, academyStats, academies, fromRow, fromLocal };
+  const API = { SKILL, TARGET, CACHE, digest, merge, find, href, plan, lessonState, academyStats, academies, fromRow, fromLocal };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else G.AOAcad = API;
 })(typeof window !== "undefined" ? window : globalThis);
