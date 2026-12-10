@@ -1827,23 +1827,25 @@
   function depthLab(el) {
     var cfg;
     try { cfg = JSON.parse(el.getAttribute("data-lab")); } catch (e) { return; }
-    var riem = cfg.kind === "riemann";
+    var riem = cfg.kind === "riemann", shift = cfg.kind === "shift";
     var fn = function (src) { var c = compile(parse(src)); return function (x) { return c({ x: x }); }; };
     var F = fn(cfg.f), a = +cfg.a, b = +cfg.b, ratio = function (G, at, h) { return (G(at + h) - G(at)) / h; };
     // Риман қосындысы: сол жақ (k = 0..n-1) не оң жақ (k = 1..n) ұштардағы мәндер
     var rsum = function (G, lo, hi, n, right) { var dx = (hi - lo) / n, s = 0, k; for (k = right ? 1 : 0; k < (right ? n + 1 : n); k++) s += G(lo + k * dx); return s * dx; };
     var r4 = function (v) { return depthNum(Math.round(v * 1e4) / 1e4); };
-    var pars = (riem ? cfg.ns : cfg.hs).map(Number);
+    var pars = (riem ? cfg.ns : shift ? cfg.xs : cfg.hs).map(Number);
     var row = riem
       ? function (n) { return [String(n), r4(rsum(F, a, b, n, false)), r4(rsum(F, a, b, n, true))]; }
-      : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
+      : shift
+        ? function (x) { return [depthNum(x), depthNum(x - a), depthNum(F(x - a))]; }
+        : function (h) { return [depthNum(h), depthNum(F(a + h)), depthNum(ratio(F, a, h))]; };
     var tds = function (cells) { return cells.map(function (c) { return "<td>" + c + "</td>"; }).join(""); };
     var form = el.querySelector(".mx-lab-pred"), fb = el.querySelector(".mx-lab-fb"), tb = el.querySelector(".mx-lab-table tbody");
     var rev = el.querySelector("[data-lab-reveal]"), res = el.querySelector(".mx-lab-res"), need = el.querySelector(".mx-lab-need"), truth = el.querySelector(".mx-lab-truth");
     var whys = el.querySelectorAll("[data-wrong]");
     var guess = null, said = "", got = [];
     function ready() {
-      var ok = guess !== null && got.length >= 3 && (riem || (got.some(function (h) { return h > 0; }) && got.some(function (h) { return h < 0; })));
+      var ok = guess !== null && got.length >= 3 && (riem || shift || (got.some(function (h) { return h > 0; }) && got.some(function (h) { return h < 0; })));
       rev.disabled = !ok;
       if (need) need.hidden = ok;
     }
@@ -1864,15 +1866,15 @@
       [].forEach.call(whys, function (p) { p.hidden = true; });
       ready();
     });
-    [].forEach.call(el.querySelectorAll(".mx-lab-hs [data-h], .mx-lab-hs [data-n]"), function (btn) {
+    [].forEach.call(el.querySelectorAll(".mx-lab-hs [data-h], .mx-lab-hs [data-n], .mx-lab-hs [data-x]"), function (btn) {
       btn.setAttribute("aria-pressed", "false");
       btn.addEventListener("click", function () {
-        var p = +(btn.getAttribute("data-h") || btn.getAttribute("data-n"));
+        var p = +(btn.getAttribute("data-h") || btn.getAttribute("data-n") || btn.getAttribute("data-x"));
         if (got.indexOf(p) >= 0) return;
         got.push(p);
         btn.setAttribute("aria-pressed", "true");
         btn.disabled = true;
-        // жолдар деректегі ретпен: h кішірейеді (оң, сосын теріс) не n өседі - жақындау көрінеді
+        // жолдар деректегі ретпен: h кішірейеді (оң, сосын теріс), n не x өседі - заңдылық көрінеді
         var i = pars.indexOf(p), tr = document.createElement("tr"), after = null;
         tr.setAttribute("data-i", i);
         tr.innerHTML = tds(row(p));
@@ -1890,9 +1892,16 @@
     });
     var tw = el.querySelector("[data-lab-twin]"), T = cfg.twin;
     if (tw && T) tw.addEventListener("click", function () {
-      var G = fn(T.f), t = el.querySelector("[data-twin-table]"), body = t.querySelector("tbody");
+      var t = el.querySelector("[data-twin-table]"), body = t.querySelector("tbody");
+      var G = T.f ? fn(T.f) : null, Ys = (T.ys || []).map(fn);
+      // shift: сәйкестіктің әр тармағындағы нақты y мәндері (бірдей мән бір рет), нақты мән жоқ болса - «жоқ»
+      var ys = function (x) {
+        var vs = [];
+        Ys.forEach(function (g) { var v = g(x); if (isFinite(v) && !vs.some(function (u) { return Math.abs(u - v) < 1e-9; })) vs.push(v); });
+        return vs.length ? vs.map(r4).join("; ") : "жоқ";
+      };
       body.innerHTML = pars.map(function (p) {
-        return "<tr>" + tds(riem ? [String(p), r4(rsum(G, +T.a, +T.b, p, true))] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
+        return "<tr>" + tds(riem ? [String(p), r4(rsum(G, +T.a, +T.b, p, true))] : shift ? [depthNum(p), ys(p)] : [depthNum(p), depthNum(ratio(G, +T.a, p))]) + "</tr>";
       }).join("");
       t.hidden = false;
       tw.disabled = true;
