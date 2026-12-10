@@ -5,12 +5,14 @@
 Сабақ бетіне төрт нәрсе қосылады (бар бөлімдер өзгермейді):
   1) «Тереңдікті таңдаңыз» навигаторы: 10 деңгей, әрқайсысы сабақтың нақты бөліміне сілтеме; үш жол (жылдам, толық, университет).
   2) h2#origin «Шығу тегі»: ұғым қандай сұрақтан туды (уақыт сызығы).
-  3) h2#lab «Зертхана»: алдымен болжа, сосын өлше, бақыла, түсіндір (айырымдық қатынас кестесі).
+  3) h2#lab «Зертхана»: алдымен болжа, сосын өлше, бақыла, түсіндір. Түрлері: diff (айырымдық
+     қатынас), riemann (Риман қосындылары), shift (g(x) = f(x - a) мәндері: графиктің жылжуы).
   4) h2#apply «Қолданыс» және h2#mastery «Шеберлік»: ойлау қатесін табу (әр қате жауап - нақты қате ой) және «шын ба, жалған ба».
 
 Дерек: tools/math_depth/<slug>/d<k>.py, ішінде DEPTH = dict(levels, origin, lab, apply, diagnose, claims).
 Мәтінде TeX $...$ және **қалың**; HTML-ді генератор экрандайды (< белгісін қалыпты жазыңыз).
-Есептелетін әр нәтиже sympy-мен тексеріледі: lab.answer (туынды), lab.wrong кілттері (жауапқа тең емес), apply[].v.
+Есептелетін әр нәтиже sympy-мен тексеріледі: lab.answer (туынды, интеграл не төбенің орны), lab.wrong кілттері
+(жауапқа тең емес), егіз-мысал, apply/diagnose/claims[].v.
 
   python3 tools/math_depth.py            # беттерге енгізу (тексерістермен)
   python3 tools/math_depth.py --check    # беттер сәйкес пе және тексерістер өте ме (өзгертпейді)
@@ -19,6 +21,7 @@
 math_pedagogy) қақтығыспайды: навигатор «Бір сөйлеммен» алдында, «Шығу тегі» «Қысқаша еске салу» алдында, зертхана
 «Интерактивті есептер» алдында (есептер аймағынан тыс), қолданыс пен шеберлік «Қорытынды формулалар» алдында.
 """
+import hashlib
 import html
 from fractions import Fraction
 import importlib.util
@@ -43,8 +46,9 @@ PATHS = [("quick", "Жылдам түсіну", [1, 2, 4, 9]),
          ("full", "Толық жол", list(range(1, 11))),
          ("uni", "Университет деңгейі", [5, 6, 7, 8, 10])]
 NEW_IDS = ("origin", "lab", "apply", "mastery")
-# Зертхана түрлері және әр түрдің қосымша кілттері: diff - айырымдық қатынас (h -> 0), riemann - Риман қосындылары (n -> ∞)
-KINDS = {"diff": ("hs",), "riemann": ("b", "ns")}
+# Зертхана түрлері және әр түрдің қосымша кілттері: diff - айырымдық қатынас (h -> 0), riemann - Риман қосындылары (n -> ∞),
+# shift - g(x) = f(x - a) мәндерінің кестесі (төбе қай x-те, a - жылжу)
+KINDS = {"diff": ("hs",), "riemann": ("b", "ns"), "shift": ("xs",)}
 
 
 def md(t):
@@ -98,6 +102,16 @@ def check(D, name):
         ns_ = [int(n) for n in lab.get("ns") or []]
         if len(ns_) < 4 or ns_ != sorted(set(ns_)) or ns_[0] < 1 or ns_[-1] < 100:
             errs.append("lab.ns: кемінде 4 өсетін n керек, ең үлкені 100-ден кем емес")
+    if kind == "shift":
+        xs_ = [Fraction(str(v)) for v in lab.get("xs") or []]
+        ans = Fraction(str(lab.get("answer", 0)))
+        if len(xs_) < 5 or xs_ != sorted(set(xs_)) or ans not in xs_ or not xs_[0] < ans < xs_[-1]:
+            errs.append("lab.xs: кемінде 5 өсетін x керек, жауап солардың бірі болсын және оның екі жағында да мән болсын")
+        if Fraction(str(lab.get("a", 0))) == 0:
+            errs.append("lab.a: жылжу нөл болмайды")
+        tw_ = lab.get("twin")
+        if tw_ and not (tw_.get("rel") and tw_.get("ys")):
+            errs.append("lab.twin: shift түрінде rel (= 0 теңдеуінің сол жағы) және ys (y-тің тармақтары) керек")
     if len(D.get("apply") or []) < 3:
         errs.append("apply: кемінде 3 сала керек")
     dg = D.get("diagnose") or []
@@ -150,6 +164,15 @@ def verify(D, name):
     a = sp.Rational(str(lab["a"]))
     if kind == "diff":
         d, what = sp.diff(f, x).subs(x, a), f"f'({lab['a']})"
+    elif kind == "shift":
+        # g(x) = f(x - a): жалғыз ең кіші нүкте (төбе), ол өлшенетін x-тердің ішінде де ең кіші мән береді
+        g = f.subs(x, x - a)
+        mins = [r for r in sp.solve(sp.diff(g, x), x) if r.is_real and sp.diff(g, x, 2).subs(x, r) > 0]
+        d, what = (mins[0] if len(mins) == 1 else sp.nan), f"f(x-({lab['a']})) төбесі"
+        vals = {sp.Rational(str(p)): g.subs(x, sp.Rational(str(p))) for p in lab["xs"]}
+        low = min(vals.values())
+        if [p for p, v in vals.items() if v == low] != [d]:
+            bad.append(f"{name} lab: xs ішіндегі ең кіші мән жалғыз болуы және төбеде ({d}) болуы керек")
     else:
         b = sp.Rational(str(lab["b"]))
         d, what = sp.integrate(f, (x, a, b)), f"∫ {lab['a']}..{lab['b']}"
@@ -178,6 +201,15 @@ def verify(D, name):
         val = sp.integrate(g, (x, sp.Rational(str(tw["a"])), sp.Rational(str(tw["b"]))))
         if val.is_finite:
             bad.append(f"{name} lab.twin: {tw['f']} интегралы шекті ({val}), «интегралы жоқ» мысал емес")
+    if tw and kind == "shift":  # функция емес: тармақтар теңдеуді қанағаттандырады, кемінде бір x-ке екі әртүрлі y
+        y = sp.Symbol("y", real=True)
+        rel = sp.sympify(tw["rel"].replace("^", "**"), locals={"x": x, "y": y})
+        ys = [fx(src) for src in tw["ys"]]
+        for src, br in zip(tw["ys"], ys):
+            if sp.simplify(rel.subs(y, br)) != 0:
+                bad.append(f"{name} lab.twin: y = {src} тармағы {tw['rel']} = 0 теңдеуін қанағаттандырмайды")
+        if not any(len({v for v in (br.subs(x, sp.Rational(str(p))) for br in ys) if v.is_real}) >= 2 for p in lab["xs"]):
+            bad.append(f"{name} lab.twin: өлшенетін x-тердің ешқайсысында екі y жоқ, «функция емес» мысал емес")
 
     def vcheck(where, vs):
         for lhs, rhs in vs:
@@ -201,7 +233,8 @@ def nav(D, key):
     lv = D["levels"]
     paths = "".join(f'<button type="button" data-path="{p}" aria-pressed="{"true" if p == "full" else "false"}">{html.escape(t)} <small>{len(ns)} деңгей</small></button>'
                     for p, t, ns in PATHS)
-    items = "\n".join(f'          <li data-lv="{i}"><a href="#{aid}"><span class="mx-depth-n">{i:02d}</span><span class="mx-depth-name">{LEVELS[i - 1]}</span>'
+    al = lambda i, desc: (f' aria-label="{html.escape(x)}"' if (x := say(f"{i:02d} {LEVELS[i - 1]}. {desc}")) else "")  # noqa: E731
+    items = "\n".join(f'          <li data-lv="{i}"><a href="#{aid}"{al(i, desc)}><span class="mx-depth-n">{i:02d}</span><span class="mx-depth-name">{LEVELS[i - 1]}</span>'
                       f'<span class="mx-depth-d">{md(desc)}</span></a></li>' for i, (aid, desc) in enumerate(lv, 1))
     data = html.escape(json.dumps({p: ns for p, _, ns in PATHS}, separators=(",", ":")), quote=True)
     return f'''{OPEN}<nav class="mx-depth" aria-labelledby="depth-t" data-key="{key}" data-paths="{data}">
@@ -250,6 +283,16 @@ def lab(D):
         group, cap = "h мәні", "Айырымдық қатынастар кестесі"
         head = f'<th scope="col">$h$</th><th scope="col">$f({a}+h)$</th><th scope="col">Қатынас</th>'
         need = "Алдымен болжаңыз және кемінде үш $h$ өлшеңіз (оң да, теріс те)."
+    elif kind == "shift":
+        cfg["xs"] = [_num(v) for v in L["xs"]]
+        A = Fraction(str(a))
+        sh = f"x-{abs(A)}" if A > 0 else f"x+{abs(A)}"
+        setup = f'функция ${md(L["tex"])}$ және оның жылжуы $g(x)=f({sh})$'
+        btns = "".join(f'<button type="button" data-x="{_num(v)}">x = {str(_num(v)).replace(".", ",")}</button>' for v in L["xs"])
+        measure = f'$x$ мәнін таңдаңыз: кестеге $f$ автоматына баратын кіріс ${sh}$ және шығыс $g(x)=f({sh})$ қосылады.'
+        group, cap = "x мәні", "g(x) мәндерінің кестесі"
+        head = f'<th scope="col">$x$</th><th scope="col">${sh}$</th><th scope="col">$g(x)$</th>'
+        need = "Алдымен болжаңыз және кемінде үш $x$ өлшеңіз."
     else:
         b = L["b"]
         cfg["b"], cfg["ns"] = b, [int(n) for n in L["ns"]]
@@ -263,15 +306,21 @@ def lab(D):
     twin = ""
     T = L.get("twin")
     if T:
-        cfg["twin"] = {"f": T["f"], "a": T["a"], **({"b": T["b"]} if kind == "riemann" else {})}
+        if kind == "shift":
+            cfg["twin"] = {"ys": T["ys"]}
+        else:
+            cfg["twin"] = {"f": T["f"], "a": T["a"], **({"b": T["b"]} if kind == "riemann" else {})}
         if kind == "diff":
             th, tcap, thead = "Тексер: туындысы жоқ нүкте", "Екінші функция үшін айырымдық қатынастар", '<th scope="col">$h$</th><th scope="col">Қатынас</th>'
+        elif kind == "shift":
+            th, tcap, thead = "Тексер: функция емес сәйкестік", "Екінші сәйкестік үшін y мәндері", '<th scope="col">$x$</th><th scope="col">$y$ мәндері</th>'
         else:
             th, tcap, thead = "Тексер: интегралы жоқ жағдай", "Екінші функция үшін оң жақ қосындылар", '<th scope="col">$n$</th><th scope="col">$R_n$</th>'
+        tal = f' aria-label="{html.escape(x)}"' if (x := say(f"${T['tex']}$ үшін өлшеу")) else ""
         twin = f'''
           <li class="mx-lab-step" data-step="twin"><h3>{th}</h3>
             <p>{md(T["note"])}</p>
-            <p><button type="button" class="btn secondary" data-lab-twin>${md(T["tex"])}$ үшін өлшеу</button></p>
+            <p><button type="button" class="btn secondary" data-lab-twin{tal}>${md(T["tex"])}$ үшін өлшеу</button></p>
             <table class="math-table mx-lab-table" data-twin-table hidden><caption class="sr-only">{tcap}</caption>
               <thead><tr>{thead}</tr></thead><tbody></tbody></table>
           </li>'''
@@ -314,23 +363,73 @@ def apply_(D):
 '''
 
 
-SUP = str.maketrans("0123456789n", "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ")
+SUP = str.maketrans("0123456789n-", "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻")
+SUB = str.maketrans("0123456789n", "₀₁₂₃₄₅₆₇₈₉ₙ")
+STRUCT = {"frac", "dfrac", "tfrac", "sqrt"}
+SAY = {"infty": "∞", "cdot": "·", "pi": "π", "circ": "∘", "cup": " ∪ ", "cap": " ∩ ", "ne": " ≠ ", "neq": " ≠ ",
+       "le": " ≤ ", "leq": " ≤ ", "ge": " ≥ ", "geq": " ≥ ", "to": " → ", "left": "", "right": "",
+       "sum": "∑", "int": "∫", "dots": "…", "ldots": "…", "cdots": "⋯", "approx": " ≈ ", "times": "×", "pm": "±",
+       "in": " ∈ ", "quad": " ", "qquad": " ",
+       **{g: chr(c) for g, c in (("alpha", 945), ("beta", 946), ("gamma", 947), ("delta", 948), ("Delta", 916), ("varepsilon", 949),
+                                 ("epsilon", 1013), ("theta", 952), ("lambda", 955), ("mu", 956), ("sigma", 963), ("phi", 966), ("omega", 969))},
+       **{f: f + " " for f in ("sin", "cos", "tan", "ln", "log", "exp", "min", "max", "lim")}}
+
+
+def _tex_say(s):
+    """TeX формуласы -> экран оқитын мәтін (8/3, 2π, x ≠ 5, f⁻¹(x), ∫₀³ x² dx); белгісіз команда болса None."""
+    s = re.sub(r"\\[,;:!]", " ", s)
+    s = re.sub(r"\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}", r"\1", s)
+    if any(c not in SAY and c not in STRUCT for c in re.findall(r"\\([A-Za-z]+)", s)) or "\\" in re.sub(r"\\[A-Za-z]+", "", s):
+        return None
+    # белгілер (π, ∞, ≠); команданың артындағы бос орын - тек бөлгіш. Бөлшек пен түбір - келесі қадамда
+    s = re.sub(r"\\([A-Za-z]+)\s*", lambda m: m.group(0) if m.group(1) in STRUCT else SAY[m.group(1)], s)
+    # жалғыз сан не жалғыз әріп жақшасыз, қалғаны жақшада: 1/(2a), ^(2π), (x−3)/2
+    wrap = lambda e: e if re.fullmatch(r"\d+(?:[.,]\d+)?|[^\W\d_]", e) else f"({e})"  # noqa: E731
+    prev = None
+    while prev != s:  # ішкі жақшадан бастап: \dfrac{1}{\sqrt{x+1}}
+        prev = s
+        s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", lambda m: "√" + wrap(m.group(1)), s)
+        s = re.sub(r"\\[dt]?frac\s*(\{[^{}]*\}|\w)\s*(\{[^{}]*\}|\w)", lambda m: wrap(m.group(1).strip("{}")) + "/" + wrap(m.group(2).strip("{}")), s)
+    if "\\" in s:
+        return None
+    # дәреже мен индекс: Unicode белгісі бар болса ⁻¹, ₙ; әйтпесе ^(2π) түрінде
+    script = lambda c, tab, mark: c.translate(tab) if all(ch in tab for ch in map(ord, c)) else mark + wrap(c)  # noqa: E731
+    s = re.sub(r"\^\s*(?:\{([^{}]*)\}|(\S))", lambda m: script(m.group(1) if m.group(1) is not None else m.group(2), SUP, "^"), s)
+    s = re.sub(r"_\s*(?:\{([^{}]*)\}|(\S))", lambda m: script(m.group(1) if m.group(1) is not None else m.group(2), SUB, "_"), s)
+    s = s.replace("{", "").replace("}", "").replace("-", "−").replace("'", "′")
+    return re.sub(r"\s*([<>=])\s*", r" \1 ", s)
 
 
 def say(t):
-    """Тек формуладан тұратын батырманың атауы (aria-label): KaTeX-тің MathML бөлігінен батырма атауы шықпайды (axe: button-name)."""
-    if re.sub(r"\$[^$]*\$", "", t).strip():
+    """Формуласы бар интерактив элементтің атауы (aria-label). KaTeX-тің MathML бөлігі батырма мен сілтеме атауына
+    кірмейді: тек формула болса атау бос (axe: button-name), мәтінмен аралас болса сан түсіп қалады («бірлік оңға»).
+    Формуласыз мәтінге не оқуға келмейтін формулаға "" қайтарады (атау мазмұннан алынады)."""
+    if "$" not in t:
         return ""
-    s = re.sub(r"\^\{?([0-9n]+)\}?", lambda m: m.group(1).translate(SUP), t.replace("$", ""))
-    s = s.replace(r"\infty", "∞").replace(r"\cdot", "·").replace("\\", "").replace("{", "").replace("}", "")
-    return s.strip()
+    out = []
+    for i, seg in enumerate(t.split("$")):
+        if i % 2:
+            r = _tex_say(seg)
+            if r is None:
+                return ""
+            out.append(r)
+        else:
+            out.append(seg.replace("**", ""))
+    return re.sub(r"\s+", " ", "".join(out)).strip()
 
 
-def mastery(D):
+def mastery(D, key):
     o = []
     for i, q in enumerate(D["diagnose"], 1):
+        # нұсқалардың реті тұрақты (беттің --check-і үшін). Деректе дұрыс жауап бірінші жазылады, ал бетте оның орны
+        # сұрақтан сұраққа бір қадамға жылжиды (4 сұрақта 4 орынның әрқайсысы бір рет), қате нұсқалардың реті хешпен
+        sha = lambda t: hashlib.sha256(t.encode()).hexdigest()  # noqa: E731
+        ok = next(j for j, x in enumerate(q["opts"]) if x[1] is None)
+        rest = sorted((j for j in range(len(q["opts"])) if j != ok), key=lambda j: sha(f"{key}/{i}/{j}"))
+        pos = (int(sha(key), 16) + i) % len(q["opts"])
+        order = rest[:pos] + [ok] + rest[pos:]
         btn = "".join(f'<button type="button" data-o="{j}"{" data-ok" if mis is None else ""}'
-                      + (f' aria-label="{html.escape(say(t))}"' if say(t) else "") + f'>{md(t)}</button>' for j, (t, mis, _) in enumerate(q["opts"]))
+                      + (f' aria-label="{html.escape(say(t))}"' if say(t) else "") + f'>{md(t)}</button>' for j, (t, mis, _) in ((j, q["opts"][j]) for j in order))
         fb = "".join((f'<div class="mx-diag-fb ok" data-fb="{j}" hidden><p><b>Дұрыс.</b> Енді өзіңізді тексеріңіз.</p></div>' if mis is None
                       else f'<div class="mx-diag-fb bad" data-fb="{j}" hidden><p><b>Ойлау қатесі: {md(mis)}.</b> {md(ex)}</p><p class="mx-diag-again">Қайта таңдап көріңіз.</p></div>')
                      for j, (t, mis, ex) in enumerate(q["opts"]))
@@ -339,7 +438,7 @@ def mastery(D):
           <p class="mx-diag-q"><b>{i}.</b> {md(q["q"])}</p>
           <div class="mx-diag-opts" role="group" aria-label="{i}-сұрақтың жауап нұсқалары">{btn}</div>
           <div class="mx-diag-out" aria-live="polite">{fb}</div>
-          <details class="mx-diag-follow" hidden><summary>Тексеру сұрағы: {md(fq)}</summary><p>{md(fa)}</p></details>
+          <details class="mx-diag-follow" hidden><summary{(f' aria-label="{html.escape(x)}"' if (x := say("Тексеру сұрағы: " + fq)) else "")}>Тексеру сұрағы: {md(fq)}</summary><p>{md(fa)}</p></details>
         </div>''')
     cl = []
     for c in D["claims"]:
@@ -374,7 +473,7 @@ def inject(page, D, key, name):
     # Лейбниц жазуын тарихтан кейін түсіндіреді. Басқа инъекторлардың блогы мен оның зәкірінің арасына кірмейміз.
     page = before(page, ['<!--easy--><div class="mx-analogy">', '<!--easy--><h2 id="symbols"', '<!--explain-->', '<h2 id="theory"'], origin(D))
     page = before(page, ['<h2 id="exercises"'], lab(D))
-    page = before(page, ['<h2 id="summary"'], f"{OPEN}{apply_(D)}\n{mastery(D)}      {CLOSE}\n      ")
+    page = before(page, ['<h2 id="summary"'], f"{OPEN}{apply_(D)}\n{mastery(D, key)}      {CLOSE}\n      ")
     for aid, _ in D["levels"]:
         if f'id="{aid}"' not in page:
             raise SystemExit(f"{name}: деңгейдің бөлімі бетте жоқ: #{aid}")

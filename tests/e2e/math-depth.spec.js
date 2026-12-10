@@ -1,13 +1,20 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // Тереңдік қабаты (tools/math_depth.py, docs/EXPLANATION-STANDARD.md): 10 деңгей навигаторы, оқу жолдары, «шығу тегі»,
 // зертхана (болжа - өлше - бақыла - түсіндір), «ойлау қатесін тап», «шын ба, жалған ба», тар экран мен қолжетімділік.
-// Үлгі сабақтар: «Туынды» (week-24, айырымдық қатынас) және «Анықталған интеграл» (week-30, Риман қосындылары).
+// Үлгі сабақтар: «Функция ұғымы мен графигі» (week-0, графикті жылжыту), «Туынды» (week-24, айырымдық қатынас),
+// «Анықталған интеграл» (week-30, Риман қосындылары).
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { ROOT, blockFonts, collectErrors, addAxe } = require("../support/helpers");
 
-const LESSONS = ["week-24", "week-30"];
+const LESSONS = ["week-0", "week-24", "week-30"];
+// әр сұрақтың дұрыс жауабының экран оқитын атауы (формуладан: 8/3, Lₙ < I, f⁻¹(x))
+const OK_NAMES = {
+  "week-0": ["3 бірлік солға жылжыту", "[2;5) ∪ (5;+∞)", "f⁻¹(x) = (x−3)/2", "9"],
+  "week-24": ["6", "3x²", "2x", "жоқ"],
+  "week-30": ["8/3", "0", "Lₙ < I", "−1/2"],
+};
 const KEY = "cs50kz:math:depth";
 const url = (w) => `math/lectures/${w}.html`;
 async function open(page, w) {
@@ -20,7 +27,7 @@ const visibleRows = (lab, sel) => lab.locator(`${sel} tbody tr`).evaluateAll((tr
 
 test("тереңдік: беттер tools/math_depth/ деректерімен сәйкес, деректер sympy-мен тексерілген (math_depth.py --check)", () => {
   const out = execFileSync("python3", [path.join(ROOT, "tools/math_depth.py"), "--check"], { encoding: "utf8" });
-  expect(out).toMatch(/2 сабақ сәйкес/);
+  expect(out).toMatch(/3 сабақ сәйкес/);
 });
 
 for (const w of LESSONS) {
@@ -45,6 +52,11 @@ for (const w of LESSONS) {
     // шығу тегі: уақыт сызығы, қолданыс: кемінде 3 сала
     expect(await page.locator(".mx-timeline > li").count()).toBeGreaterThanOrEqual(5);
     expect(await page.locator(".mx-apply-i").count()).toBeGreaterThanOrEqual(3);
+    // формуласы бар сілтеме мен батырманың атауы aria-label-де: KaTeX-тің MathML бөлігі атауға кірмейді,
+    // әйтпесе «$3$ бірлік оңға» батырмасы «бірлік оңға» деп оқылады
+    const unnamed = await page.locator("nav.mx-depth a, .mx-lab button, .mx-diag button, .mx-diag summary")
+      .evaluateAll((els) => els.filter((e) => e.querySelector(".katex") && !e.getAttribute("aria-label")).map((e) => e.textContent.slice(0, 40)));
+    expect(unnamed).toEqual([]);
     expect(errs).toEqual([]);
   });
 }
@@ -170,6 +182,61 @@ test("зертхана (туынды): болжам міндетті, өлшеу
   expect(errs).toEqual([]);
 });
 
+test("зертхана (функция): f(x-2) төбесі, қате болжамның себебі, рет, шеңбер - функция емес", async ({ page }) => {
+  const errs = collectErrors(page);
+  await open(page, "week-0");
+  const lab = page.locator(".mx-lab");
+  const rev = lab.locator("[data-lab-reveal]");
+  await expect(rev).toBeDisabled();
+  await expect(lab.locator(".mx-lab-need")).toBeVisible();
+  // «минус болса, солға» - ең жиі қате болжам
+  await lab.locator("input[name=p]").fill("-2");
+  await lab.locator(".mx-lab-pred button").click();
+  await expect(lab.locator(".mx-lab-fb")).toHaveText("Болжамыңыз бекітілді: -2. Енді өлшеңіз.");
+  // үш өлшем жеткілікті; жолдар басу ретімен емес, x өсуімен
+  for (const x of ["4", "-2"]) await lab.locator(`[data-x="${x}"]`).click();
+  await expect(rev).toBeDisabled();
+  await lab.locator('[data-x="2"]').click();
+  await expect(rev).toBeEnabled();
+  await expect(lab.locator(".mx-lab-need")).toBeHidden();
+  expect(await visibleRows(lab, ".mx-lab-table:not([data-twin-table])")).toEqual([["-2", "-4", "16"], ["2", "0", "0"], ["4", "2", "4"]]);
+  await lab.locator('[data-x="0"]').click();
+  expect((await visibleRows(lab, ".mx-lab-table:not([data-twin-table])")).map((r) => r[0])).toEqual(["-2", "0", "2", "4"]);
+  await expect(lab.locator(".mx-lab-truth")).toBeHidden();
+  await rev.click();
+  await expect(lab.locator(".mx-lab-truth")).toBeVisible();
+  await expect(lab.locator(".mx-lab-truth")).toContainText("Өлшеу:");
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: -2. Айырманың себебін «Түсіндір» қадамы көрсетеді.");
+  await expect(lab.locator(".mx-lab-res")).toHaveClass(/bad/);
+  await expect(lab.locator('[data-wrong="-2"]')).toBeVisible();
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(1);
+  // жаңа болжам ескі салыстыруды өшіреді; f-тің өз төбесі (0) - басқа қате
+  await lab.locator("input[name=p]").fill("0");
+  await lab.locator(".mx-lab-pred button").click();
+  await expect(lab.locator(".mx-lab-truth")).toBeHidden();
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(0);
+  await rev.click();
+  await expect(lab.locator('[data-wrong="0"]')).toBeVisible();
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(1);
+  await lab.locator("input[name=p]").fill("2");
+  await lab.locator(".mx-lab-pred button").click();
+  await rev.click();
+  await expect(lab.locator(".mx-lab-res")).toHaveText("Болжамыңыз: 2. Дәл таптыңыз.");
+  await expect(lab.locator(".mx-lab-res")).toHaveClass(/ok/);
+  await expect(lab.locator("[data-wrong]:visible")).toHaveCount(0);
+
+  // егіз: x²+y²=25 - әр x-ке екі y, функция емес
+  const twin = lab.locator("[data-lab-twin]");
+  await expect(twin).toHaveAccessibleName("x²+y² = 25 үшін өлшеу");
+  await twin.click();
+  await expect(twin).toBeDisabled();
+  const tw = await visibleRows(lab, "table[data-twin-table]");
+  expect(tw.map((r) => r[0])).toEqual(["-2", "-1", "0", "1", "2", "3", "4"]);
+  expect(tw.filter((r) => ["0", "3", "4"].includes(r[0]))).toEqual([["0", "5; -5"], ["3", "4; -4"], ["4", "3; -3"]]);
+  expect(tw.every((r) => r[1].split("; ").length === 2)).toBe(true);
+  expect(errs).toEqual([]);
+});
+
 test("зертхана (интеграл): Риман қосындылары n ретімен, бөлшек болжам, жақын болжам, 1/x егізі шексіз өседі", async ({ page }) => {
   const errs = collectErrors(page);
   await open(page, "week-30");
@@ -229,13 +296,20 @@ for (const w of LESSONS) {
     await open(page, w);
     const diags = page.locator(".mx-diag");
     expect(await diags.count()).toBeGreaterThanOrEqual(3);
+    // дұрыс жауап әр сұрақта бір орында тұрмайды (деректе ол бірінші жазылады)
+    const pos = await diags.evaluateAll((ds) => ds.map((d) => [...d.querySelectorAll(".mx-diag-opts button")].findIndex((b) => b.hasAttribute("data-ok"))));
+    expect(new Set(pos).size, pos.join(",")).toBeGreaterThan(1);
     for (let i = 0; i < (await diags.count()); i++) {
       const d = diags.nth(i);
       const opts = d.locator(".mx-diag-opts button");
       await expect(d.locator(".mx-diag-opts button[data-ok]")).toHaveCount(1);
       const n = await opts.count();
       // тек формуладан тұратын батырманың да атауы бар (KaTeX MathML-і батырма атауы болмайды)
-      for (let j = 0; j < n; j++) await expect(opts.nth(j)).toHaveAccessibleName(/\S/);
+      for (let j = 0; j < n; j++) {
+        await expect(opts.nth(j)).toHaveAccessibleName(/\S/);
+        await expect(opts.nth(j)).not.toHaveAccessibleName(/\\|frac|[{}^_$]/);
+      }
+      await expect(d.locator(".mx-diag-opts button[data-ok]")).toHaveAccessibleName(OK_NAMES[w][i]);
       for (let j = 0; j < n; j++) {
         const b = opts.nth(j);
         if ((await b.getAttribute("data-ok")) !== null) continue;
@@ -283,7 +357,7 @@ for (const w of LESSONS) {
   });
 }
 
-for (const [w, scheme, lesson] of [[360, "light", "week-24"], [390, "dark", "week-24"], [360, "dark", "week-30"]]) {
+for (const [w, scheme, lesson] of [[360, "light", "week-24"], [390, "dark", "week-24"], [360, "dark", "week-30"], [390, "light", "week-0"]]) {
   test(`тереңдік (${lesson}): ${w}px (${scheme}) - көлденең айналдыру жоқ, ашылған күйде axe таза`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, colorScheme: scheme, reducedMotion: "reduce" });
     const page = await ctx.newPage();
