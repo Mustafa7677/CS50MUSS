@@ -343,6 +343,36 @@ do $$ begin
         raise exception 'FAIL: мұғалім бөтен класқа тапсырма берді';
   exception when insufficient_privilege then null; end;
 end $$;
+-- академия сабағы (2026-12, kind 'acad'): нысанасы «академия/сабақ» (assets/js/ao-catalog.js); басқа пішін қабылданбайды
+do $$
+declare bad text[] := array['../x', 'career', 'Career/c01', 'career/c01/x', 'career/', '/c01', 'a b/c01', 'career/c01;drop',
+                            'ao17-foundation.m01.l02', 'career/' || repeat('a', 49), repeat('a', 33) || '/c01'];
+        t text;
+begin
+  insert into public.ao_assignments (class_id, kind, target, title) select id, 'acad', 'career/c03', 'Жоба идеясы (Мансап академиясы)' from t2_class;
+  insert into public.ao_assignments (class_id, kind, target, title, due_at)
+    select id, 'acad', 'security/sec-1-caesar', 'Цезарь шифры (Киберқауіпсіздік академиясы)', now() + interval '3 days' from t2_class;
+  if (select count(*) from public.ao_assignments where kind = 'acad') <> 2 then raise exception 'FAIL: академия сабағы тапсырма болып берілмеді'; end if;
+  foreach t in array bad loop
+    begin insert into public.ao_assignments (class_id, kind, target, title) select id, 'acad', t, 'x' from t2_class;
+          raise exception 'FAIL: жарамсыз академия нысанасы қабылданды: %', t;
+    exception when check_violation then null; end;
+  end loop;
+  begin insert into public.ao_assignments (class_id, kind, target, title) select id, 'lesson', 'career/c03', 'x' from t2_class;
+        raise exception 'FAIL: академия нысанасы AO17 CS сабағы ретінде қабылданды';
+  exception when check_violation then null; end;
+  begin insert into public.ao_assignments (class_id, kind, target, title) select id, 'quiz', 'w1', 'x' from t2_class;
+        raise exception 'FAIL: белгісіз тапсырма түрі қабылданды';
+  exception when check_violation then null; end;
+  begin insert into public.ao_assignments (class_id, kind, target, title) select id, 'acad', 'career/c03', 'қайта' from t2_class;
+        raise exception 'FAIL: академия сабағы екі рет берілді';
+  exception when unique_violation then null; end;
+  begin insert into public.ao_assignments (class_id, kind, target, title) select id, 'acad', 'career/c04', 'бөтен класс' from t1_class;
+        raise exception 'FAIL: мұғалім бөтен класқа академия сабағын берді';
+  exception when insufficient_privilege then null; end;
+  delete from public.ao_assignments where kind = 'acad';
+  if exists (select 1 from public.ao_assignments where kind = 'acad') then raise exception 'FAIL: мұғалім академия тапсырмасын өшіре алмады'; end if;
+end $$;
 reset role;
 
 -- оқушы (класс мүшесі) тапсырмаларды көреді, бірақ өзгерте алмайды

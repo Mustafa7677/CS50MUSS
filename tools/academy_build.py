@@ -46,6 +46,7 @@ import codeexam as CE  # noqa: E402  Code Exam Academy (academy/codeexam/, ағ�
 import acadmethod as AMT  # noqa: E402  20 академияның постері және «Әдіс пен техника» бөлімі
 import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank/)
 import bank_pages as BKP  # noqa: E402
+import platform_catalog as PC  # noqa: E402  жабық платформаның академия каталогы (assets/js/ao-catalog.js)
 sys.path.insert(0, str(ROOT / "assets" / "py"))
 import ao_judge as JG  # noqa: E402
 import math  # noqa: E402,F401  (number.check өрнектері үшін)
@@ -1129,7 +1130,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + BK.validate() + IP.validate() + AMT.validate()
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate()
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)
@@ -1142,6 +1143,11 @@ def build(write=True):
     DONE.update(L["id"] for L in lessons)
     st = stats(lessons)
     if not write:
+        # жабық платформаның каталогы мазмұнмен бірге жаңарады: ескірсе - тексеруден өтпейді
+        cat_fp = ROOT / PC.REL
+        if not cat_fp.exists() or cat_fp.read_text(encoding="utf-8") != PC.js_text():
+            print(f"academy: ТЕКСЕРУДЕН ӨТПЕДІ:\n  {PC.REL} ескірген: python3 tools/academy_build.py іске қосыңыз")
+            sys.exit(1)
         print(f"academy check: OK ({st['complete_lessons']} сабақ, {st['auto_checked_tasks']} тапсырма, {st['python_examples']} мысал)")
         return
     plan_by_id = {p["id"]: p for p in C.plan()}
@@ -1175,6 +1181,8 @@ def build(write=True):
         "/* © 2026 AO17 командасы. All Rights Reserved. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */\n"
         "// Жасаған: tools/academy_build.py (tools/academy/curriculum.py) - қолмен өңдемеңіз. AO17 CS апталары мен Senior модульдерінің атаулары.\n"
         "window.AO17_MODULES = " + json.dumps(names, ensure_ascii=False, sort_keys=True) + ";\n", encoding="utf-8")
+    # Жабық платформа (admin.html, student.html): академия сабақтарын тапсырма етіп беру және журнал (assets/js/ao-acad.js)
+    (ROOT / PC.REL).write_text(PC.js_text(), encoding="utf-8")
     (ROOT / "docs" / "academy").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "academy" / "status.json").write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "docs" / "academy" / "curriculum.md").write_text(curriculum_md(st), encoding="utf-8")

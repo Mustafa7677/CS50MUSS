@@ -6121,7 +6121,7 @@ html.lite { --ink-blot: none; }
 .ao-msg:empty { display: none; }
 .ao-empty { color: var(--muted); }
 .ao-hint { color: var(--muted); font-size: .92rem; }
-.ao-admin { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 18px; align-items: start; }
+.ao-admin { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 18px; align-items: start; }   /* minmax(0, …): кең кесте бағанды кеңейтпейді, .ao-table-wrap ішінде жылжиды */
 .ao-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
 .ao-list li > b { display: block; }
 .ao-list li > span { color: var(--muted); font-size: .88rem; }
@@ -6136,6 +6136,25 @@ html.lite { --ink-blot: none; }
 .ao-list li.ao-teacher button { text-align: center; }
 /* Нәтижелер: ұяшықтағы алғашқы әрекет */
 .ao-results td small { display: block; color: var(--muted); font-size: .8rem; }
+/* Академия журналы (assets/js/ao-ui.js, assets/js/ao-acad.js): оқушы × академия не оқушы × сабақ */
+.ao-journal-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 4px 0 12px; }
+.ao-journal-ctl label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 260px; min-width: 0; }
+.ao-journal-ctl select { width: 100%; }
+.ao-journal thead th { white-space: normal; vertical-align: bottom; }
+.ao-journal thead th:first-child { position: sticky; left: 0; z-index: 2; }   /* «Оқушы» бағаны жылжығанда да орнында */
+.ao-journal th small { display: block; font-weight: 400; font-size: .78rem; }
+.ao-journal th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); color: var(--text); white-space: normal; min-width: 8rem; }
+.ao-journal td.ao-j, .ao-journal td:last-child { white-space: nowrap; }
+.ao-j-bar { display: block; width: 4.5rem; height: 4px; margin-top: 5px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.ao-j-bar > i { display: block; height: 100%; background: var(--ok); }
+.ao-j-none { color: var(--muted); }
+.ao-journal-l th.ao-jl, .ao-journal-l td.ao-jl { text-align: center; padding: 8px 4px; min-width: 2.4rem; font-variant-numeric: tabular-nums; }
+.ao-journal-l td.ao-jl.done { color: var(--ok); font-weight: 700; background: var(--ok-soft); }
+.ao-journal-l td.ao-jl.started { color: var(--warn); font-size: .82rem; white-space: nowrap; }
+.ao-journal abbr { text-decoration: none; cursor: help; }
+.ao-jlist { margin-top: 8px; }
+.ao-jlist ol { margin: 8px 0 0; padding-left: 1.6em; columns: 2 18rem; column-gap: 2rem; }
+.ao-jlist li { break-inside: avoid; margin: 2px 0; }
 .ao-list button span { color: var(--muted); font-size: .85rem; }
 .ao-list button[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .ao-class-head h2 { margin: 0 0 10px; font-size: 1.4rem; }
@@ -6194,7 +6213,7 @@ html.lite { --ink-blot: none; }
 @media (max-width: 560px) { .ao-pages li { flex-wrap: wrap; } .ao-pages li > span { flex: 1 1 100%; } }
 .ao-table-wrap { overflow-x: auto; }
 .ao-table { width: 100%; border-collapse: collapse; font-size: .93rem; }
-.ao-table th, .ao-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ao-table th, .ao-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: normal; }   /* сөз бөлінбейді: кең кесте .ao-table-wrap ішінде жылжиды (.content td-дағы anywhere-ді жабады) */
 .ao-table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
 .ao-table td small { display: block; color: var(--muted); }
 .ao-link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; text-align: left; }
@@ -6203,7 +6222,7 @@ html.lite { --ink-blot: none; }
 .ao-switches { display: grid; gap: 8px; margin: 16px 0; }
 .ao-gate-msg { max-width: 560px; margin: 12vh auto; padding: 0 16px; text-align: center; }
 @media (max-width: 760px) {
-  .ao-admin { grid-template-columns: 1fr; }
+  .ao-admin { grid-template-columns: minmax(0, 1fr); }
   .ao-inline { flex-wrap: wrap; }
   .ao-codes span { min-width: 0; width: 100%; }
 }

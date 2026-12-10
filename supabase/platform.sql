@@ -23,8 +23,8 @@
 --   * ao_access_grants - жеке доступ: курс бір оқушыға ашылады (сатып алу, сынақ, грант, жазылым, пакет, қолмен),
 --                       мерзімімен; кім, қашан, не үшін ашқаны жазылады. Тек Super Admin береді және жабады.
 --   * ao_audit        - аудит журналы: доступ ашу/жабу, рөл өзгерту (кім, қашан, не).
---   * ao_assignments  - класқа берілген тапсырма (AO17 CS сабағы не сынағы, мерзімі): мұғалім береді, мүше көреді;
---                       орындалғаны оқушы прогресінен есептеледі (assets/js/ao17-assign.js).
+--   * ao_assignments  - класқа берілген тапсырма (AO17 CS сабағы не сынағы, академия сабағы, мерзімі): мұғалім береді, мүше көреді;
+--                       орындалғаны оқушы прогресінен есептеледі (assets/js/ao17-assign.js, assets/js/ao-acad.js).
 
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
@@ -102,17 +102,27 @@ create index if not exists ao_classes_owner_idx on public.ao_classes(owner);
 create table if not exists public.ao_assignments (
   id          bigserial primary key,
   class_id    uuid not null references public.ao_classes(id) on delete cascade,
-  kind        text not null check (kind in ('lesson', 'test')),
+  kind        text not null constraint ao_assignments_kind_check check (kind in ('lesson', 'test', 'acad')),
   target      text not null,
   title       text not null check (length(btrim(title)) between 1 and 160),
   due_at      timestamptz,
   created_by  uuid references public.ao_profiles(id) on delete set null default auth.uid(),
   created_at  timestamptz not null default now(),
-  unique (class_id, kind, target),
-  check ((kind = 'lesson' and target ~ '^ao17-foundation\.m(0[1-9]|1[0-2])\.l(0[1-9]|10)$')
-      or (kind = 'test' and target ~ '^(w([1-9]|1[0-2])|p1|p2|final)$'))
+  unique (class_id, kind, target)
 );
 create index if not exists ao_assignments_class_idx on public.ao_assignments(class_id);
+-- Тапсырманың түрі мен нысанасы (2026-12: академия сабағы да). Бұрыннан бар дерекқорда ескі шектеулер (атауы автоматты:
+-- ao_assignments_kind_check, ao_assignments_check) осы жолдармен ауыстырылады - идемпотентті.
+--   lesson - AO17 CS сабағы «ao17-foundation.m01.l02»; test - сынақ режимі w1…w12, p1, p2, final;
+--   acad   - академия сабағы «академия/сабақ» (assets/js/ao-catalog.js), мысалы «career/c03», «security/sec-1-caesar».
+alter table public.ao_assignments drop constraint if exists ao_assignments_kind_check;
+alter table public.ao_assignments add constraint ao_assignments_kind_check check (kind in ('lesson', 'test', 'acad'));
+alter table public.ao_assignments drop constraint if exists ao_assignments_check;
+alter table public.ao_assignments drop constraint if exists ao_assignments_target_check;
+alter table public.ao_assignments add constraint ao_assignments_target_check check (
+     (kind = 'lesson' and target ~ '^ao17-foundation\.m(0[1-9]|1[0-2])\.l(0[1-9]|10)$')
+  or (kind = 'test' and target ~ '^(w([1-9]|1[0-2])|p1|p2|final)$')
+  or (kind = 'acad' and target ~ '^[a-z0-9-]{1,32}/[a-z0-9-]{1,48}$'));
 
 -- ---------- жеке доступ (2026-12): класс арқылы емес, бір оқушыға - мерзімімен және негізімен
 create table if not exists public.ao_access_grants (

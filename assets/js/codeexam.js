@@ -109,7 +109,12 @@
     const ids = D.kind === "exam" ? ["rule", "exam", "recall"] : ["rule", "trace", "fade", "exam", "recall"];
     ids.forEach((id, i) => { const s = $(`[data-ce-ss="${id}"]`, root); if (s) { s.textContent = st.parts[i] ? "✓" : ""; s.setAttribute("aria-label", st.parts[i] ? "done" : "not done yet"); } });
   }
-  function mark(fn) { fn(P()); save(); paintNav(); }
+  function mark(fn) {
+    fn(P());
+    const st = stDone(LID);
+    if (st.done === st.total && !P().done_at) P().done_at = Date.now();   // барлық бекет біткен уақыт (мұғалім журналы, assets/js/ao-acad.js)
+    save(); paintNav();
+  }
 
   // ------------------------------------------------------------------ тіл
   const views = [];

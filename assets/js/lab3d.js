@@ -45,6 +45,8 @@
     while (keys.length > 400) delete log.days[keys.shift()];
     S("inside-tech:activity", log);
   }
+  // Сабақтың аяқталған уақыты «ao17:lab3d-at»: жабық платформадағы мұғалім журналы тапсырманың мерзімімен салыстырады (assets/js/ao-acad.js)
+  function stamp() { var at = J("ao17:lab3d-at", {}); if (!at || typeof at !== "object" || Array.isArray(at)) at = {}; at[lesson] = Date.now(); S("ao17:lab3d-at", at); }
   var solved = J("ao17:lab3d", {});
   if (!solved || typeof solved !== "object") solved = {};
   var mine = Array.isArray(solved[lesson]) ? solved[lesson] : [];
@@ -80,7 +82,7 @@
             if (!/:(predict|contrast)$/.test(id)) {
               record("problem");
               var done = mine.filter(function (x) { return !/:(predict|contrast)$/.test(x); }).length;
-              if (total && done === total) { record("lesson"); fb.textContent += " Сабақтың барлық тесті шешілді!"; }
+              if (total && done === total) { record("lesson"); stamp(); fb.textContent += " Сабақтың барлық тесті шешілді!"; }
             }
             progress();
           }
