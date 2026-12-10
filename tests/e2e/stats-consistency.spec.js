@@ -89,7 +89,7 @@ test("ескі сандар қалмаған: «5 курс», «356», бүкі�
 
 test("мета-сипаттамалар (description, og:description, JSON-LD) жаңа сандармен", () => {
   const idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const want = `${S.courses} курс, ${S.lect} лекция, ${S.quiz} тест сұрағы`;
+  const want = `${F.academies} академия, ${S.courses} курс, ${S.lect} лекция, ${S.quiz} тест сұрағы`;
   expect(idx).toContain(`<meta name="description" content="${want}`);
   expect(idx).toContain(`<meta property="og:description" content="${want}`);
   expect(idx).toContain(`CS50x курсы қазақ тілінде: ${by.x.lect} лекция`);
