@@ -54,6 +54,13 @@ async function routeSupabase(context, mock) {
   });
 }
 
+// Платформа беттерінде CSP бар (tools/build.py: script-src 'self'): inline скрипт орындалмайды, сондықтан axe-ті
+// сайттың өз адресінен жүктейміз (тест сервері репозиторийдің түбін береді: tests/node_modules/axe-core/...).
+const AXE_URL = "/" + path.relative(ROOT, require.resolve("axe-core/axe.min.js")).split(path.sep).join("/");
+async function addAxe(page) {
+  await page.addScriptTag({ url: AXE_URL });
+}
+
 function collectErrors(page) {
   const errs = [];
   page.on("pageerror", (e) => errs.push("JS: " + e.message));
@@ -66,4 +73,4 @@ function collectErrors(page) {
 const OWN = ["cpp", "java"];
 const ownLectures = (c) => (fs.existsSync(path.join(ROOT, c, "lectures")) ? fs.readdirSync(path.join(ROOT, c, "lectures")).filter((f) => /^week-\d+\.html$/.test(f)) : []);
 
-module.exports = { OWN, ownLectures, ROOT, PAGES, routePyodide, blockFonts, routeSupabase, collectErrors };
+module.exports = { OWN, ownLectures, ROOT, PAGES, routePyodide, blockFonts, routeSupabase, collectErrors, addAxe };

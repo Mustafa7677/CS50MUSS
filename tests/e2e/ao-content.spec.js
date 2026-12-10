@@ -6,10 +6,9 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const { blockFonts, collectErrors } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 const ROOT = path.resolve(__dirname, "../..");
 const JS = ["assets/js/ao17-modules.js", "assets/js/ao-groups.js"].map((f) => fs.readFileSync(path.join(ROOT, f), "utf8"));
-const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const L = (m, n, title) => ({ path: `academy/${m}/l${String(n).padStart(2, "0")}.html`, course: "academy", kind: "lecture", title: title || `${m} сабақ ${n}` });
 const PAGES = [
@@ -106,7 +105,7 @@ test("«Ашылатын мазмұн»: курс бір бірлік, бетт�
   expect(del.query).toContain("scope=eq.page");
   expect(del.query).toContain("target=in.(academy/m02/l01.html,academy/m02/l02.html)");   // postgrest-js тек «,()» бар мәнді тырнақшаға алады
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
-  await page.addScriptTag({ content: AXE });
+  await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);

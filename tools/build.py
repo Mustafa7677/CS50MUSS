@@ -458,10 +458,28 @@ def extra_ld(rel, title, desc, url):
     return json.dumps(course, ensure_ascii=False, separators=(",", ":"))
 
 
-def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", extra=""):
+# Жабық платформаның беттері (кіру, мұғалім панелі, оқушы кабинеті): Content-Security-Policy.
+# Скрипт тек өз сайтымыздан: inline скрипт, onclick="..." және eval орындалмайды, сондықтан бетке HTML кіріп кетсе де, ол кодты
+# іске қоса алмайды. blob: - жабық дерек файлдары (assets/js/ao.js gatedScriptUrl), 'inline-speculation-rules' - main.js-тің
+# prefetch ережесі. Сұраныс тек өз сайтымызға және Supabase жобасына (адресі assets/js/ao.js-тен: бір ғана көз).
+# GitHub Pages HTTP тақырыбын қоя алмайды, сондықтан <meta>: ол frame-ancestors-ты қолдамайды, оны assets/js/ao-ui.js тексереді.
+PLATFORM_PAGES = ("login.html", "admin.html", "student.html")
+
+
+def platform_csp():
+    m = re.search(r'url: "(https://[a-z0-9]+\.supabase\.co)"', (ROOT / "assets/js/ao.js").read_text(encoding="utf-8"))
+    assert m, "assets/js/ao.js: Supabase адресі (CFG.url) табылмады"
+    api = m.group(1)
+    return ("default-src 'self'; script-src 'self' blob: 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; "
+            f"img-src 'self' data:; font-src 'self'; connect-src 'self' {api} wss://{api[len('https://'):]}; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'")
+
+
+def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", extra="", csp=""):
     copy, lic = license_meta(kind, prefix)
     more = f'\n  <script type="application/ld+json">{extra}</script>' if extra else ""
-    return f"""<!-- build:head -->
+    pol = f'\n  <meta http-equiv="Content-Security-Policy" content="{csp}">' if csp else ""   # бірінші: одан кейінгі барлық жүктеуге әсер етеді
+    return f"""<!-- build:head -->{pol}
   <meta name="theme-color" content="#120d0a">
   <meta name="color-scheme" content="light dark only">
   <link rel="icon" href="{prefix}assets/img/icon.svg" type="image/svg+xml">
@@ -622,7 +640,8 @@ def process_page(path, prefix, active):
             else:
                 HEAD_STYLE.setdefault(rel, (c["color"], m.group(1)))
     kind = license_kind(rel)
-    block = head_block(prefix, title, desc, url, og if (ROOT / og).exists() else "assets/img/og.jpg", kind, extra_ld(rel, title, desc, url))
+    block = head_block(prefix, title, desc, url, og if (ROOT / og).exists() else "assets/img/og.jpg", kind, extra_ld(rel, title, desc, url),
+                       platform_csp() if rel in PLATFORM_PAGES else "")
     if "<!-- build:head -->" in s:
         s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", block, s, flags=re.S)
     else:

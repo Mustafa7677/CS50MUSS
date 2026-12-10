@@ -10,12 +10,11 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const { blockFonts, collectErrors } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 const ROOT = path.resolve(__dirname, "../..");
 const ASSIGN_JS = fs.readFileSync(path.join(ROOT, "assets/js/ao17-assign.js"), "utf8");
 const CATALOG = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/js/ao-catalog.js"), "utf8").match(/window\.AO_CATALOG = (.*);\s*$/s)[1]);
 const lessonT = (aid, lid) => CATALOG.academies.find((a) => a.id === aid).lessons.find((L) => L.id === lid).t;
-const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
 
@@ -152,7 +151,7 @@ test("мұғалім панелі: «Тапсырмалар» - тізім ме�
   await expect(page.locator("[data-cmsg]")).toHaveText("Тапсырма өшірілді ✓");
   expect(reqs.find((r) => r.method === "DELETE").query).toContain("id=eq.12");
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
-  await page.addScriptTag({ content: AXE });
+  await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);
@@ -192,7 +191,7 @@ test("оқушы кабинеті: «Менің тапсырмаларым» - �
   await expect(rows.nth(2).locator("a")).toHaveAttribute("href", /academy\/m01\/l02\.html$/);
   await expect(page.locator("[data-my] li")).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
-  await page.addScriptTag({ content: AXE });
+  await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);
@@ -222,7 +221,7 @@ const ASSIGNMENTS_A = [
 ];
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) өтпелі мөлдірлігін axe өлшемесін
-  await page.addScriptTag({ content: AXE });
+  await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
 }
