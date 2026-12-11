@@ -22,6 +22,12 @@ levels - 10 жұп (бөлімнің id-і, сипаттама): жаңа бес
   bsearch - сұрыпталған тізімде сызықтық пен екілік іздеудің ең нашар тексеру саны, n өскенде (ns); болжам - n кезіндегі
             екілік іздеу. Егізі - сол сандар араластырылған (mulberry32(seed), Фишер-Йейтс): екілік іздеу қаншасын табады.
             Бетте JS (assets/js/ao-depth.js), мұнда сол алгоритмдердің Python көшірмесі: сандар бит-бит бірдей.
+  bits    - бір санның ондық, екілік және он алтылық жазуының ұзындығы (ns); болжам - n-нің екілік цифр саны (n.bit_length()).
+            Егізі - разряд саны тіркелген (twin.ns ⊆ {4, 8, 16, 32}): ең үлкен сан 2ᵇ − 1, оған 1 қосса 0 шығады.
+  fib     - тура рекурсивті fib(n)-нің шақырулар саны, бетте функция шын орындалып саналады (ns ≤ 30); болжам - n кезіндегі
+            шақырулар (2·F(n + 1) − 1). Егізі - мемоизация (twin.ns ≤ 70): шақырулар 2n − 1.
+  ptr     - көрсеткіш арифметикасы: base мекенжайынан p + k, char (1 байт), int (4 байт), double (8 байт); болжам - int * үшін
+            p + n. Егізі - int мәнінің 4 байты (little-endian) және оны unsigned char * арқылы оқу: бірінші байт = v mod 256.
 """
 import ast
 import hashlib
@@ -46,7 +52,9 @@ OLD_IDS = tuple(f"s-{c}" for c in "abcdefghijklmn")
 AFTER = {"warmup": "b", "origin": "c", "lab": "g", "apply": "j", "mastery": "k"}
 TITLES = {"warmup": "Алдымен қолмен", "origin": "Шығу тегі", "lab": "Зертхана: болжа, сосын өлше",
           "apply": "Қолданыс", "mastery": "Шеберлік: ойлау қатесін тап"}
-KINDS = {"bsearch": ("n", "ns")}
+KINDS = {"bsearch": ("n", "ns"), "bits": ("n", "ns"), "fib": ("n", "ns"), "ptr": ("n", "ns", "base")}
+PTR_SIZES = (("char", 1), ("int", 4), ("double", 8))   # көп компьютердегі өлшемдер (sizeof)
+BIT_WIDTHS = (4, 8, 16, 32)
 LAB_BASE = ("predict", "answer", "truth", "observe", "explain", "wrong", "twin")
 M32 = 0xFFFFFFFF
 E = html.escape
@@ -135,6 +143,60 @@ def unsorted_found(n, seed):
     return sum(1 for x in range(n) if bs_count(a, x)[0] >= 0)
 
 
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def fib_calls_run(n):
+    """Сабақтағы тура рекурсивті fib-ті шын орындап, шақыруларды санау (тек кіші n: _self_test формуламен салыстырады)."""
+    k = 0
+
+    def f(m):
+        nonlocal k
+        k += 1
+        return m if m < 2 else f(m - 1) + f(m - 2)
+    f(n)
+    return k
+
+
+def fib_calls(n):
+    """Тура рекурсияның шақырулар саны: C(n) = 2·F(n + 1) − 1 (сабақтың D бөліміндегі теорема)."""
+    return 2 * fib(n + 1) - 1
+
+
+def memo_calls(n):
+    """Мемоизациямен fib(n): сөздікке қарамас бұрын да шақыру саналады (ao-depth.js-тегі memoCalls-пен бірдей)."""
+    memo, k = {}, 0
+
+    def f(m):
+        nonlocal k
+        k += 1
+        if m in memo:
+            return memo[m]
+        v = m if m < 2 else f(m - 1) + f(m - 2)
+        memo[m] = v
+        return v
+    f(n)
+    return k
+
+
+def le_bytes(v):
+    """32 биттік int-тің жадтағы 4 байты, little-endian: 258 -> [2, 1, 0, 0]."""
+    return [(v >> (8 * i)) & 0xFF for i in range(4)]
+
+
+def digits(n, b):
+    """n-нің b негізді жазуындағы цифр саны (n ≥ 1)."""
+    k = 0
+    while n > 0:
+        n //= b
+        k += 1
+    return k
+
+
 HELPERS = {
     "log2": math.log2, "ceil": math.ceil, "floor": math.floor, "isqrt": math.isqrt, "round": round, "abs": abs,
     "min": min, "max": max, "len": len, "sum": sum,
@@ -143,6 +205,8 @@ HELPERS = {
     "probes": lambda n, x: bs_count(range(n), x)[1],      # 0..n-1 тізімінде x-ті іздегенде неше тексеру
     "lin": lambda a, x: a.index(x) if x in a else -1,     # сызықтық іздеудің нәтижесі
     "all_found": lambda n: all(bs_count(range(n), x)[0] == x for x in range(n)),
+    "digits": digits, "fib": fib, "fib_calls": fib_calls, "memo_calls": memo_calls, "le_bytes": le_bytes,
+    "bitlen": lambda n: n.bit_length(),
 }
 
 
@@ -301,6 +365,29 @@ def check(D, lid):
             w("lab.twin: label (батырма), note, why және seed (0 <= seed < 2³²) керек")
         if not (len(tns) >= 4 and all(type(n) is int for n in tns) and tns == sorted(set(tns)) and tns[0] >= 10 and tns[-1] <= 10 ** 5):
             w("lab.twin.ns: кемінде 4 өсетін n керек (10 ... 100 000: Python тексерісі әр n-де n рет іздейді)")
+    def _ints(xs, lo, hi, least):
+        return len(xs) >= least and all(type(x) is int for x in xs) and xs == sorted(set(xs)) and xs[0] >= lo and xs[-1] <= hi
+
+    if kind in ("bits", "fib", "ptr"):
+        lim = {"bits": (1, 10 ** 9), "fib": (1, 30), "ptr": (1, 100)}[kind]
+        if not _ints(lab.get("ns") or [], *lim, 4):
+            w(f"lab.ns: кемінде 4 өсетін бүтін сан керек ({lim[0]} ... {lim[1]})")
+        if lab.get("n") not in (lab.get("ns") or []):
+            w("lab.n: болжамның n-і өлшенетін ns ішінде болсын")
+        tw = lab.get("twin") or {}
+        if not (tw.get("label") and tw.get("note") and tw.get("why")):
+            w("lab.twin: label (батырма), note және why керек")
+        tns = tw.get("ns") or []
+        if kind == "bits" and not (len(tns) >= 3 and tns == sorted(set(tns)) and all(b in BIT_WIDTHS for b in tns)):
+            w(f"lab.twin.ns: кемінде 3 разряд, {BIT_WIDTHS} ішінен, өсу ретімен")
+        if kind == "fib" and not _ints(tns, 1, 70, 3):
+            w("lab.twin.ns: кемінде 3 өсетін n керек (1 ... 70: F(n + 1) JS-те дәл сан болсын)")
+        if kind == "ptr":
+            if not _ints(tns, 0, 2 ** 31 - 1, 3):
+                w("lab.twin.ns: кемінде 3 өсетін int мәні керек (0 ... 2³¹ − 1)")
+            b = lab.get("base")
+            if not (type(b) is int and 0 <= b <= 10 ** 6 and b % 8 == 0):
+                w("lab.base: 0 ... 1 000 000 аралығындағы 8-ге бөлінетін мекенжай керек")
     for k in lab.get("wrong", {}):
         try:
             _num(k)
@@ -348,6 +435,14 @@ def _self_test():
                 bad.append(f"ldepth: n = {n} - екілік іздеудің ең нашар жағдайы сәйкес емес")
             if max(lb_count(a, x)[1] for x in xs) != lower_bound_worst(n):
                 bad.append(f"ldepth: n = {n} - bisect_left-тің ең нашар жағдайы сәйкес емес")
+        for n in range(0, 21):
+            if fib_calls_run(n) != fib_calls(n):
+                bad.append(f"ldepth: n = {n} - fib шақырулары 2·F(n + 1) − 1 формуласымен сәйкес емес")
+            if n and memo_calls(n) != 2 * n - 1:
+                bad.append(f"ldepth: n = {n} - мемоизацияның шақырулары 2n − 1 емес")
+        for n in (1, 2, 7, 44, 255, 256, 2026, 10 ** 6):
+            if not (digits(n, 2) == n.bit_length() == len(format(n, "b")) and digits(n, 16) == len(format(n, "x"))):
+                bad.append(f"ldepth: n = {n} - цифр саны сәйкес емес")
         _SELF.append(bad)
     return _SELF[0]
 
@@ -356,7 +451,21 @@ def verify(D, lid):
     """Есептер: зертхананың жауабы мен кестесі, қате кілттер, егіз, барлық v. Қателер тізімін қайтарады."""
     bad = list(_self_test())
     lab = D["lab"]
-    if lab["kind"] == "bsearch":
+    kind = lab["kind"]
+    if kind in ("bits", "fib", "ptr"):
+        ans = {"bits": lambda: lab["n"].bit_length(), "fib": lambda: fib_calls(lab["n"]),
+               "ptr": lambda: lab["base"] + 4 * lab["n"]}[kind]()
+        if _num(lab["answer"]) != ans:
+            bad.append(f"{lid} lab: n = {lab['n']} кезінде дұрыс жауап {ans}, ал answer = {lab['answer']}")
+        tol = float(lab.get("tol", 0))
+        for k in lab["wrong"]:
+            if abs(_num(k) - ans) <= tol:
+                bad.append(f"{lid} lab.wrong: {k} дұрыс жауаптан tol = {tol} ішінде, «қате болжам» бола алмайды")
+        if kind == "fib":
+            for n in lab["twin"]["ns"]:
+                if memo_calls(n) != 2 * n - 1 or fib_calls(n) <= memo_calls(n):
+                    bad.append(f"{lid} lab.twin: n = {n} кезінде мемоизацияның шақырулары 2n − 1 емес")
+    if kind == "bsearch":
         ans = bsearch_worst(lab["n"])
         if _num(lab["answer"]) != ans:
             bad.append(f"{lid} lab: n = {lab['n']} кезінде екілік іздеудің ең нашар жағдайы {ans}, ал answer = {lab['answer']}")
@@ -451,8 +560,40 @@ def lab(D):
     cfg = {"kind": L["kind"], "answer": _num(L["answer"])}
     if L.get("tol"):
         cfg["tol"] = float(L["tol"])
+    T = L["twin"]
+    if L["kind"] in ("bits", "fib", "ptr"):
+        cfg.update(ns=L["ns"], twin={"ns": T["ns"]})
+        cols = lambda *cs: "".join(f'<th scope="col">{E(c)}</th>' for c in cs)  # noqa: E731
+        need = "Алдымен болжаңыз және кемінде үш n өлшеңіз."
+        if L["kind"] == "bits":
+            setup = "бір санды ондық, екілік және он алтылық жүйеде жазып, цифрларын санау"
+            btns = "".join(f'<button type="button" data-n="{n}">n = {_grp(n)}</button>' for n in L["ns"])
+            measure = ("n санын таңдаңыз. Компьютер оны үш жүйеде жазып, әр жазудың цифрларын санайды: ондық жүйеде он цифр "
+                       "(0-9), екілік жүйеде екеу (0 мен 1), он алтылық жүйеде он алты (0-9 және A-F). Кестеге үш ұзындық қосылады.")
+            group, cap, head = "n мәні", "n санының үш жүйедегі цифр саны", cols("n", "Ондық", "Екілік", "Он алтылық")
+            th, tcap = "Тексер: разряд саны тіркелген", "Тіркелген разрядқа сыятын ең үлкен сан"
+            thead = cols("Разряд", "Ең үлкен сан", "Оған 1 қосқанда")
+        elif L["kind"] == "fib":
+            setup = "сабақтағы тура рекурсивті fib(n) неше рет шақырылатынын санау"
+            btns = "".join(f'<button type="button" data-n="{n}">n = {n}</button>' for n in L["ns"])
+            measure = ("n таңдаңыз. Компьютер сабақтағы fib(n) функциясын шын орындап, ол неше рет шақырылғанын санайды: "
+                       "бірінші шақыру да, оның ішіндегі fib(n − 1) мен fib(n − 2) шақырулары да есептеледі. Кестеге fib(n) "
+                       "мәні мен шақырулар саны қосылады.")
+            group, cap, head = "n мәні", "Тура рекурсивті fib(n): мәні және шақырулар саны", cols("n", "fib(n)", "Шақырулар")
+            th, tcap = "Тексер: есте сақтаумен (мемоизация)", "Тура рекурсия мен мемоизацияның шақырулар саны"
+            thead = cols("n", "Тура рекурсия", "Мемоизациямен")
+        else:
+            cfg["base"] = L["base"]
+            setup = "көрсеткішке k қосқанда ол қай мекенжайды көрсететінін өлшеу"
+            btns = "".join(f'<button type="button" data-n="{n}">k = {n}</button>' for n in L["ns"])
+            measure = (f"k таңдаңыз. Жадтағы массив {L['base']} мекенжайынан басталады, p оның басын көрсетеді. Компьютер үш "
+                       "типтегі p көрсеткішіне k қосып, p + k мекенжайын есептейді: char (1 байт), int (4 байт), double (8 байт) - "
+                       "бұл өлшемдер көп компьютерге тән. Мекенжайлар ондық санмен жазылған.")
+            group, cap, head = "k мәні", "p + k мекенжайы үш типте", cols("k", "char *", "int *", "double *")
+            need = "Алдымен болжаңыз және кемінде үш k өлшеңіз."
+            th, tcap = "Тексер: сол байттарды басқа типпен оқу", "int санының байттары және оларды unsigned char * арқылы оқу"
+            thead = cols("int мәні", "Жадтағы байттар", "Бірінші байт")
     if L["kind"] == "bsearch":
-        T = L["twin"]
         cfg.update(ns=L["ns"], twin={"seed": T["seed"], "ns": T["ns"]})
         setup = "сұрыпталған тізімде бір санды сызықтық және екілік іздеумен іздеу"
         btns = "".join(f'<button type="button" data-n="{n}">n = {_grp(n)}</button>' for n in L["ns"])
