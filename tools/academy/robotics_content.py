@@ -464,3 +464,9 @@ LESSONS = [
         "links": [("academy/software/index.html", "Бағдарламалық инженерия академиясы: алгоритмдер"), ("academy/world/index.html", "AO17 World Simulator: зауыт")],
     },
 ]
+
+# ---------------------------------------------------------------- 2-модуль (robotics_m2.py)
+import robotics_m2 as M2  # noqa: E402
+
+STAGES += M2.STAGES
+LESSONS += M2.LESSONS

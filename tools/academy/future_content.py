@@ -415,3 +415,9 @@ LESSONS = [
         "links": [("academy/research/index.html", "Ғылыми жоба академиясы"), ("academy/world/index.html", "AO17 World Simulator: қала картасы")],
     },
 ]
+
+# ---------------------------------------------------------------- 2-модуль (future_m2.py)
+import future_m2 as M2  # noqa: E402
+
+STAGES += M2.STAGES
+LESSONS += M2.LESSONS

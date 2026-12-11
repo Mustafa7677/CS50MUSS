@@ -1,8 +1,9 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 AI Research & AGI академиясының 4 зертханасы (tools/academy/agi.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
+/* AO17 AI Research & AGI академиясының 6 зертханасы (tools/academy/agi.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
    window.AO17SkillPack). Барлық есеп браузерде: градиенттік түсу, нейрон желісін үйрету (mulberry32 seed - agi_content.py-мен бірдей),
    attention, талап тексерушісі. Деректер ойдан алынған және бетке #mk-data ішінде келеді. Пайдаланушы мәтіні тек h.esc арқылы шығады.
-   Дерек тек осы құрылғыда (localStorage «ao17:agi»): gd, mlp, attn, claims. */
+   Дерек тек осы құрылғыда (localStorage «ao17:agi»): gd, mlp, attn, claims.
+   2-модуль (agi_m2.py, ортақ көмекші assets/js/fsim.js): bigram, fit. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -275,10 +276,130 @@
     check(false);
   };
 
+  // ================================================================ 2-модуль (agi_m2.py): биграмма және артық үйрену
+  const S = window.AO17Sim;
+  T.bigram = (root, h) => {
+    const C = h.DATA.corpus || [], BOS = "<s>", EOS = "</s>";
+    const big = new Map(), uni = new Map(), inc = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+    C.forEach((s) => { const t = [BOS, ...s.split(" "), EOS]; for (let i = 1; i < t.length; i++) { inc(big, t[i - 1] + "|" + t[i]); inc(uni, t[i - 1]); } });
+    // сөздік Python-дағыдай код нүктесі бойынша сұрыпталады (тең жағдайдағы ашкөз таңдау сол ретке тәуелді)
+    const V = [...new Set(C.join(" ").split(" ")).add(EOS)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const c2 = (a, b) => big.get(a + "|" + b) || 0, c1 = (a) => uni.get(a) || 0;
+    const P = (a, b, lap) => lap ? (c2(a, b) + 1) / (c1(a) + V.length) : c1(a) ? c2(a, b) / c1(a) : 0;
+    const st0 = h.get("bigram", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    let ctx = typeof st.ctx === "string" && (st.ctx === BOS || V.includes(st.ctx)) && st.ctx !== EOS ? st.ctx : "робот", lap = st.lap === true;
+    root.innerHTML = `<div class="fs-lab"><div>
+        <label class="mk-f"><span>Контекст (алдыңғы сөз)</span><select data-ctx>${[BOS, ...V.filter((w) => w !== EOS)].map((w) => `<option value="${h.esc(w)}">${h.esc(w)}</option>`).join("")}</select></label>
+        <div class="fs-btns" role="group" aria-label="Бағалау"><button type="button" data-m="0">MLE</button><button type="button" data-m="1">Лаплас (+1)</button></div>
+        <div class="fs-scroll"><table class="fs-tab"><caption data-cap></caption><thead><tr><th scope="col">Келесі сөз</th><th scope="col">Саны</th><th scope="col">Ықтималдық</th></tr></thead><tbody data-tb></tbody></table></div>
+      </div><div class="fs-ctl">
+        <label class="mk-f"><span>Сөйлем</span><input data-s autocomplete="off" value="${h.esc(typeof st.sent === "string" ? st.sent.slice(0, 120) : h.DATA.test || "")}"></label>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul>
+        <p class="fs-btns"><button type="button" data-g="0">Ашкөз генерация</button><button type="button" data-g="1">Кездейсоқ генерация</button></p>
+        <p class="mk-note" data-gen aria-live="polite"></p></div></div>
+      <h3>Миссия: бес тапсырма</h3><div data-tasks></div>`;
+    const sel = root.querySelector("[data-ctx]"), inp = root.querySelector("[data-s]");
+    sel.value = ctx;
+    const save = () => h.put("bigram", Object.assign(h.get("bigram", {}) || {}, { ctx, lap, sent: inp.value.slice(0, 120) }));
+    const table = () => {
+      root.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.m === "1") === lap)));
+      root.querySelector("[data-cap]").textContent = `P(келесі | ${ctx}), ${lap ? "Лаплас" : "MLE"}: c(${ctx}) = ${c1(ctx)}, V = ${V.length}`;
+      root.querySelector("[data-tb]").innerHTML = V.map((w) => [w, c2(ctx, w), P(ctx, w, lap)]).sort((a, b) => b[2] - a[2])
+        .map(([w, c, p]) => `<tr><td>${h.esc(w)}</td><td>${c}</td><td>${S.dec(p, 3)}</td></tr>`).join("");
+    };
+    const sent = () => {
+      const t = [BOS, ...inp.value.trim().split(/\s+/).filter(Boolean), EOS], kv = root.querySelector("[data-kv]");
+      if (t.length < 3) { kv.innerHTML = "<li><small>Сөйлем</small><b>сөз жаз</b></li>"; return; }
+      const ps = [];
+      for (let i = 1; i < t.length; i++) ps.push(P(t[i - 1], t[i], lap));
+      const out = t.slice(1).filter((w) => !V.includes(w));
+      const prod = ps.reduce((a, b) => a * b, 1), pp = Math.min(...ps) > 0 ? Math.exp(-ps.reduce((a, p) => a + Math.log(p), 0) / ps.length) : Infinity;
+      kv.innerHTML = [["Қадамдар", ps.map((p) => S.dec(p, 3)).join(" · ")], ["Сөйлемнің ықтималдығы", prod > 0 && prod < 0.001 ? prod.toExponential(2).replace(".", ",") : S.dec(prod, 4)],
+        ["Перплексия", isFinite(pp) ? S.dec(pp, 2) : "∞ (бір қадам нөл)"]].concat(out.length ? [["Сөздікте жоқ", out.map(h.esc).join(", ")]] : [])
+        .map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+    };
+    const gen = (rnd) => {
+      const out = [];
+      let w = BOS;
+      for (let k = 0; k < 10; k++) {
+        if (rnd) { let r = Math.random(), i = 0; const ps = V.map((b) => P(w, b, false)); while (i < V.length - 1 && r >= ps[i]) { r -= ps[i]; i++; } w = V[i]; }
+        else { let bi = 0; V.forEach((b, i) => { if (c2(w, b) > c2(w, V[bi])) bi = i; }); w = V[bi]; }
+        if (w === EOS) break;
+        out.push(w);
+      }
+      const s = out.join(" ");
+      root.querySelector("[data-gen]").textContent = `${rnd ? "Кездейсоқ (MLE)" : "Ашкөз"}: «${s}»` + (C.includes(s) ? " - корпуста бар" : " - корпуста жоқ, модель өзі құрастырды");
+    };
+    sel.addEventListener("change", () => { ctx = sel.value; table(); save(); });
+    root.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { lap = b.dataset.m === "1"; table(); sent(); save(); }));
+    inp.addEventListener("input", () => { sent(); save(); });
+    root.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => gen(b.dataset.g === "1")));
+    table(); sent();
+    S.tasks(root.querySelector("[data-tasks]"), h, "bigram", h.DATA.tasks || [], { hint: "санауды, тегістеуді және </s> қадамын тексер", done: "Тілдік модель зерттелді" });
+  };
+
+  T.fit = (root, h) => {
+    const TR = h.DATA.train || [], VA = h.DATA.val || [], TE = h.DATA.test || [], MX = h.DATA.max || 9;
+    // Гаусс әдісі тірек таңдаумен және қалыпты теңдеулер: agi_m2.py-дағы solve/polyfit-пен бірдей рет
+    const solve = (M, b) => {
+      const n = M.length, A = M.map((r, i) => r.concat([b[i]]));
+      for (let c = 0; c < n; c++) {
+        let p = c;
+        for (let i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[p][c])) p = i;
+        [A[c], A[p]] = [A[p], A[c]];
+        for (let i = c + 1; i < n; i++) { const f = A[i][c] / A[c][c]; for (let j = c; j <= n; j++) A[i][j] -= f * A[c][j]; }
+      }
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) { let s = 0; for (let j = i + 1; j < n; j++) s += A[i][j] * x[j]; x[i] = (A[i][n] - s) / A[i][i]; }
+      return x;
+    };
+    const pf = (pts, d) => {
+      const M = [], b = [];
+      for (let i = 0; i <= d; i++) { M.push([]); for (let j = 0; j <= d; j++) M[i].push(pts.reduce((s, [x]) => s + Math.pow(x, i + j), 0)); b.push(pts.reduce((s, [x, y]) => s + y * Math.pow(x, i), 0)); }
+      return solve(M, b);
+    };
+    const ev = (w, x) => w.reduce((s, c, i) => s + c * Math.pow(x, i), 0);
+    const mse = (w, pts) => pts.reduce((s, [x, y]) => s + (ev(w, x) - y) ** 2, 0) / pts.length;
+    const W = Array.from({ length: MX + 1 }, (_, d) => pf(TR, d));
+    const st0 = h.get("fit", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    let d = Number.isInteger(st.d) && st.d >= 0 && st.d <= MX ? st.d : 1;
+    const seen = new Set(Array.isArray(st.seen) ? st.seen.filter((x) => Number.isInteger(x) && x >= 0 && x <= MX) : []);
+    let opened = Number.isInteger(st.opened) && st.opened >= 0 && st.opened <= MX ? st.opened : null;
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        <div class="fs-btns" role="group" aria-label="Көпмүшенің дәрежесі">${W.map((_, i) => `<button type="button" data-d="${i}">${i}</button>`).join("")}</div>
+        <div class="fs-scroll"><table class="fs-tab"><caption>Орташа квадрат қате (MSE)</caption><thead><tr><th scope="col">Дәреже</th><th scope="col">Оқу</th><th scope="col">Тексеру</th><th scope="col">Тест</th></tr></thead><tbody data-tb></tbody></table></div>
+        <p class="fs-btns"><button type="button" data-open>Тест жиынын ашу</button></p><p class="mk-note" data-note aria-live="polite"></p></div></div>
+      <h3>Миссия: төрт тапсырма</h3><div data-tasks></div>`;
+    const save = () => h.put("fit", Object.assign(h.get("fit", {}) || {}, { d, seen: [...seen].sort((a, b) => a - b), opened }));
+    const draw = () => {
+      seen.add(d);
+      root.querySelectorAll("[data-d]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.d === d)));
+      const cur = [];
+      for (let k = 0; k <= 200; k++) { const x = -1 + k / 100; cur.push([x, ev(W[d], x)]); }
+      const ser = [{ d: cur, cls: "a" }, { d: TR, cls: "a", dots: true }, { d: VA, cls: "c", dots: true }];
+      if (opened !== null) ser.push({ d: TE, cls: "b", dots: true });
+      root.querySelector("[data-chart]").innerHTML = S.chart(ser, { x0: -1, x1: 1, y0: -2, y1: 2.5, fx: (v) => S.dec(v, 1), fy: (v) => S.dec(v, 1) },
+        `${d}-дәрежелі көпмүше және нүктелер`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["a", `${d}-дәрежелі көпмүше`], ["a", "оқу нүктелері"], ["c", "тексеру нүктелері"]].concat(opened !== null ? [["b", "тест нүктелері"]] : []));
+      root.querySelector("[data-tb]").innerHTML = [...seen].sort((a, b) => a - b).map((k) => `<tr${k === d ? ' class="on"' : ""}><td>${k}</td><td>${S.dec(mse(W[k], TR), 3)}</td>` +
+        `<td>${S.dec(mse(W[k], VA), 3)}</td><td>${opened === k ? S.dec(mse(W[k], TE), 3) : "жабық"}</td></tr>`).join("");
+      root.querySelector("[data-open]").disabled = opened !== null;
+      root.querySelector("[data-note]").textContent = opened !== null ? `Тест жиыны ${opened}-дәреже үшін бір рет ашылды. Енді дәрежені өзгерту тестке қарап таңдау болар еді.`
+        : seen.size < MX + 1 ? `Кестеде ${seen.size} / ${MX + 1} дәреже. Тест жиыны жабық: дәрежені тексеру қатесі бойынша таңдап, сосын аш.` : "Барлық дәреже кестеде. Енді тексеру қатесі ең аз дәрежені таңда да, тестті аш.";
+      save();
+    };
+    root.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { d = +b.dataset.d; draw(); }));
+    root.querySelector("[data-open]").addEventListener("click", () => { if (opened === null) { opened = d; draw(); } });
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "fit", h.DATA.tasks || [], { hint: "дәрежені тексеру жиынымен таңда және кестеден оқы", done: "Адал баға дайын" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     gd: (s) => !!(s.gd && s.gd.ok),
     mlp: (s) => !!(s.mlp && s.mlp.ok),
     attn: (s) => !!(s.attn && s.attn.ok),
     claims: (s) => !!(s.claims && s.claims.ok),
+    bigram: (s) => !!(s.bigram && s.bigram.ok),
+    fit: (s) => !!(s.fit && s.fit.ok),
   });
 })();

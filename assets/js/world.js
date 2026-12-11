@@ -2,7 +2,8 @@
 /* AO17 World Simulator, «Миссия 001 - Build a Global Bank» миссиясының 4 құралы (tools/academy/world.py). Қозғалтқыш - assets/js/career.js:
    ол осы файлдан кейін жүктеліп, window.AO17SkillTools-тағы құралдарды (root, h) деп шақырады, ал window.AO17SkillPack ережелерімен
    миссия пакетін белгілейді. Барлық дерек (бағам, сұраныс, операция, шара) ойдан алынған және бетке #mk-data ішінде келеді.
-   Пайдаланушы мәтіні тек h.esc арқылы шығады. Дерек тек осы құрылғыда (localStorage «ao17:world»): fx, ledger, fraud, launch. */
+   Пайдаланушы мәтіні тек h.esc арқылы шығады. Дерек тек осы құрылғыда (localStorage «ao17:world»): fx, ledger, fraud, launch;
+   2-модуль (world_m2.py, ортақ көмекші assets/js/fsim.js): unit, abtest. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -217,8 +218,77 @@
     plan();
   };
 
+
+  // ================================================================ 2-модуль (world_m2.py): юнит-экономика және A/B тест
+  const S = window.AO17Sim;
+  T.unit = (root, h) => {
+    const B = h.DATA.base || {}, F = [["arpu", "ARPU, айына", 1000, 15000, 100, "₸"], ["margin", "Маржа", 30, 95, 1, "%"],
+      ["churn", "Кету, айына", 1, 15, 0.5, "%"], ["cac", "CAC", 2000, 80000, 200, "₸"]];
+    let st = h.get("unit", null);
+    const v = Object.assign({}, B, st && st.v && typeof st.v === "object" ? st.v : {});
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s, u]) => S.range(k, t, a, b, s, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Qadam деректері</button></p><ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: инвесторға алты жауап</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = S.dec(v[i.name], i.name === "churn" ? 1 : 0); });
+      const c = v.arpu * v.margin / 100, ch = v.churn / 100, ltv = c / ch, pay = v.cac / c;
+      let half = 1; while (Math.pow(1 - ch, half) >= 0.5) half++;
+      root.querySelector("[data-kv]").innerHTML = [["Үлес табыс, айына", S.dec(c, 0) + " ₸"], ["LTV", S.dec(ltv, 0) + " ₸"], ["LTV/CAC", S.dec(ltv / v.cac, 2)],
+        ["Өтелу", S.dec(pay, 1) + " ай"], ["Когортаның жартысы", half + "-ай"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      const ret = [], cum = [];
+      let sum = 0;
+      for (let t = 0; t <= 24; t++) { const r = Math.pow(1 - ch, t); ret.push([t, r * 100]); if (t) sum += c * Math.pow(1 - ch, t - 1); cum.push([t, sum / v.cac * 100]); }
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: ret, cls: "a" }, { d: cum.map(([t, y]) => [t, Math.min(y, 100)]), cls: "b" }],
+        { x0: 0, x1: 24, y0: 0, y1: 100, fy: (y) => y + "%" }, "Когортаның 24 айы: қалған клиенттер үлесі және CAC-тың өтелген үлесі",
+        (sx, sy) => `<line class="ref" x1="${sx(0)}" x2="${sx(24)}" y1="${sy(50)}" y2="${sy(50)}"/>`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["", "Когортада қалғандар, %"], ["b", "CAC-тың өтелген үлесі (бір клиентке), %"], ["ref", "50%"]]);
+      h.put("unit", Object.assign(h.get("unit", {}) || {}, { v: Object.assign({}, v) }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = B[i.name]; }); calc(); });
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "unit", h.DATA.tasks || [], { hint: "формуланы және бірлікті (₸, ай, %) тексер", done: "Инвесторға жауап дайын" });
+  };
+
+  T.abtest = (root, h) => {
+    const X = h.DATA.exp || [], AL = h.DATA.alpha || 0.05;
+    // erfc: Абрамовиц-Стиган 7.1.26 (қатесі < 1,5·10⁻⁷), x ≥ 0
+    const erfc = (x) => { const t = 1 / (1 + 0.3275911 * x); return t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x); };
+    root.innerHTML = `<div class="fs-ctl"><div class="fs-btns" role="group" aria-label="Тәжірибе">${X.map((e, i) => `<button type="button" data-x="${i}">${i + 1}. ${h.esc(e[0])}</button>`).join("")}</div>
+      <div class="fs-kv"><label class="mk-f"><span>A: келуші</span><input name="na" inputmode="numeric"></label><label class="mk-f"><span>A: жазылым</span><input name="xa" inputmode="numeric"></label>
+        <label class="mk-f"><span>B: келуші</span><input name="nb" inputmode="numeric"></label><label class="mk-f"><span>B: жазылым</span><input name="xb" inputmode="numeric"></label></div>
+      <ul class="fs-kv" data-kv aria-live="polite"></ul><p class="mk-note" data-g aria-live="polite"></p></div>
+      <h3>Миссия: бес тапсырма</h3><div data-tasks></div>`;
+    const f = (n) => root.querySelector(`[name="${n}"]`);
+    let g = null;
+    const calc = () => {
+      const na = S.num(f("na").value), xa = S.num(f("xa").value), nb = S.num(f("nb").value), xb = S.num(f("xb").value), kv = root.querySelector("[data-kv]");
+      if (![na, xa, nb, xb].every((x) => x !== null && x >= 0 && Number.isInteger(x)) || !na || !nb || xa > na || xb > nb) { kv.innerHTML = "<li><small>Дерек</small><b>бүтін сандар керек, жазылым ≤ келуші</b></li>"; return; }
+      const pa = xa / na, pb = xb / nb, p = (xa + xb) / (na + nb), se = Math.sqrt(p * (1 - p) * (1 / na + 1 / nb)), z = se ? (pb - pa) / se : 0;
+      const pv = se ? erfc(Math.abs(z) / Math.SQRT2) : 1, se2 = Math.sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb), d = pb - pa;
+      kv.innerHTML = [["A конверсиясы", S.dec(pa * 100, 2) + "%"], ["B конверсиясы", S.dec(pb * 100, 2) + "%"], ["z", S.dec(z, 2)], ["p мәні", S.dec(pv, 4)],
+        ["95% аралық, п.п.", S.dec((d - 1.96 * se2) * 100, 2) + " … " + S.dec((d + 1.96 * se2) * 100, 2)],
+        ["Маңызды ма (α = " + S.dec(AL, 2) + ")", pv < AL ? "иә" : "жоқ"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      root.querySelector("[data-g]").textContent = g ? `Қорғаныс метрикасы «${g[0]}»: A - ${S.dec(g[1] * 100, 1)}%, B - ${S.dec(g[2] * 100, 1)}%, рұқсат етілген нашарлау - ${S.dec(g[3], 1)} п.п.` : "Өз сандарың: қорғаныс метрикасы берілмеген.";
+    };
+    root.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", () => {
+      const e = X[+b.dataset.x];
+      [["na", 1], ["xa", 2], ["nb", 3], ["xb", 4]].forEach(([n, k]) => { f(n).value = e[k]; });
+      g = e[5];
+      root.querySelectorAll("[data-x]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      calc();
+    }));
+    ["na", "xa", "nb", "xb"].forEach((n) => f(n).addEventListener("input", () => { g = null; root.querySelectorAll("[data-x]").forEach((x) => x.setAttribute("aria-pressed", "false")); calc(); }));
+    root.querySelector("[data-x]").click();
+    S.tasks(root.querySelector("[data-tasks]"), h, "abtest", h.DATA.tasks || [], { hint: "формуланы, ережені және қорғаныс метрикасын тексер", done: "Релиз шешімдері дайын" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     fx: (s) => !!(s.fx && s.fx.ok),
+    unit: (s) => !!(s.unit && s.unit.ok),
+    abtest: (s) => !!(s.abtest && s.abtest.ok),
     ledger: (s) => !!(s.ledger && s.ledger.ok),
     fraud: (s) => !!(s.fraud && s.fraud.ok),
     launch: (s) => !!(s.launch && s.launch.ok),

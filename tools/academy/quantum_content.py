@@ -418,3 +418,9 @@ LESSONS = [
         "links": [("academy/security/index.html", "Киберқауіпсіздік академиясы: криптография"), ("academy/world/index.html", "AO17 World Simulator: Global Bank")],
     },
 ]
+
+# ---------------------------------------------------------------- 2-модуль (quantum_m2.py)
+import quantum_m2 as M2  # noqa: E402
+
+STAGES += M2.STAGES
+LESSONS += M2.LESSONS
