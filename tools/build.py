@@ -746,9 +746,14 @@ def quiz_questions(name, s, meta):
         if not q or len(opts) < 2:
             continue
         text = re.sub(r"^\s*\d+\.\s*", "", q.group(1).strip())
-        out.append({"q": text, "o": [o[1].strip() for o in opts], "a": "abcd".index(m.group(1)),
-                    "e": ex.group(1).strip() if ex else "", "l": meta["num"] + ": " + meta["title"],
-                    "u": meta["url"] + "#quiz"})
+        item = {"q": text, "o": [o[1].strip() for o in opts], "a": "abcd".index(m.group(1)),
+                "e": ex.group(1).strip() if ex else "", "l": meta["num"] + ": " + meta["title"],
+                "u": meta["url"] + "#quiz"}
+        # Сұрақ пен нұсқалардың арасындағы код үзіндісі («Мына код не шығарады?»): онсыз сұрақ шешілмейді (Сессия академиясы көрсетеді)
+        code = re.search(r"(<pre\b.*?</pre>)", block[q.end():block.find("<label>", q.end())], re.S)
+        if code:
+            item["k"] = code.group(1).strip()
+        out.append(item)
     return out
 
 

@@ -54,7 +54,7 @@ test("финал: басты беттегі әр академия бар (үш �
   // әр қақпаның атауы (aria-label), бейнесі және тобы бар; топтар басты беттегідей
   const info = await gates.evaluateAll((a) => a.map((g) => ({ name: g.getAttribute("aria-label"), svg: !!g.querySelector(".em svg *"), grp: g.closest(".grp").getAttribute("aria-label") })));
   info.forEach((x) => { expect(x.name.length, JSON.stringify(x)).toBeGreaterThan(2); expect(x.svg, x.name).toBe(true); });
-  expect([...new Set(info.map((x) => x.grp))].sort()).toEqual(["Ағылшын тіліндегі академия", "Дағды академиялары", "Информатика және емтихан", "Кәсіби IT академиялары", "Технология академиялары"]);
+  expect([...new Set(info.map((x) => x.grp))].sort()).toEqual(["Ағылшын тіліндегі академия", "Дағды академиялары", "Информатика және емтихан", "Кәсіби IT академиялары", "Технология академиялары", "Университет студентіне"]);
   const words = { 22: "жиырма екі", 23: "жиырма үш", 24: "жиырма төрт", 25: "жиырма бес" };
   await expect(page.locator("#s8 .lead")).toContainText(`Бір шаңырақ - ${words[HOME.length]} академия`);
   // финалдың басында қақпалар әлі жанбаған, соңында бәрі көрінеді

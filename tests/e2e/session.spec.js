@@ -55,16 +55,25 @@ test("бағдарламалау рубежкасы: 16 сұрақ, Exam Lab с�
   await expect(page.locator(".ss-q")).toHaveCount(16);
   await page.click("[data-ss-submit]");
   await expect(page.locator(".ss-res .ss-fail")).toContainText("16 сұраққа жауап берілмеген");
-  // Әр сұрақтың дұрыс нұсқасын банктен табамыз (сұрақ мәтіні бойынша)
-  await page.evaluate(() => {
-    const txt = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
+  // «Мына код не шығарады?» сұрақтарында код үзіндісі көрінеді
+  const withCode = await page.evaluate(() => window.CS50KZ_QUIZ.filter((x) => x.u.indexOf("java/lectures/week-") === 0 && x.k && +x.u.match(/week-(\d+)/)[1] >= 4).length);
+  expect(withCode).toBeGreaterThan(0);
+  // Әр сұрақтың дұрыс нұсқасын банктен табамыз: сұрақ, код және нұсқалар бойынша (бір мәтінді сұрақтар бар)
+  const missed = await page.evaluate(() => {
+    const txt = (html) => { const d = document.createElement("div"); d.innerHTML = html || ""; return d.textContent.trim(); };
+    const sig = (q, k, o) => [q, k, o.slice().sort().join("|")].join("#");
     const bank = window.CS50KZ_QUIZ.filter((x) => x.u.indexOf("java/lectures/") === 0);
+    let n = 0;
     document.querySelectorAll(".ss-q").forEach((card) => {
-      const t = card.querySelector(".ss-qt").textContent.trim();
-      const x = bank.find((y) => txt(y.q) === t);
+      const code = card.querySelector(".ss-code");
+      const s = sig(card.querySelector(".ss-qt").textContent.trim(), code ? code.textContent.trim() : "", [...card.querySelectorAll(".ss-opts label span")].map((e) => e.textContent.trim()));
+      const x = bank.find((y) => sig(txt(y.q), txt(y.k), y.o.map(txt)) === s);
+      if (!x) { n++; return; }
       card.querySelector(`input[value="${x.a}"]`).click();
     });
+    return n;
   });
+  expect(missed).toBe(0);
   await page.click("[data-ss-submit]");
   await expect(page.locator("[data-ss-score]")).toHaveText("100");
   await expect(page.locator("[data-ss-letter]")).toHaveText("A");

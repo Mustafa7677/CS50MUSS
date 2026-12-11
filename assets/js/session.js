@@ -326,6 +326,7 @@
         var card = h("section", { class: "ss-q", "aria-label": "Сұрақ " + (i + 1) },
           h("p", { class: "ss-qh" }, h("b", { text: (i + 1) + "." }), " ", h("span", { class: "ss-chip", text: (sub && sub.topics[y.n - 1] ? sub.topics[y.n - 1].title : y.x.l) })),
           h("div", { class: "ss-qt", html: y.x.q }),
+          y.x.k ? h("div", { class: "ss-code", html: y.x.k }) : null,
           h("div", { class: "ss-opts" }, order.map(function (j) { return h("label", null, h("input", { type: "radio", name: name, value: String(j) }), h("span", { html: y.x.o[j] })); })),
           h("div", { class: "ss-expl", hidden: true }));
         fs.append(card);
