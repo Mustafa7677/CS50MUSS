@@ -154,6 +154,8 @@ test("Future Systems: бағдаршам 60 с циклде 31 с жасылме
 
 test("360px: көлденең жылжу жоқ; академия беттері мен бір сабақ axe тексерісінен өтеді", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
+  // .reveal тақырыптары кіру анимациясында жартылай мөлдір: axe контрастты анимация ортасында өлшемесін
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await blockFonts(page.context());
   for (const u of [...Object.keys(ACAD).map((id) => `academy/${id}/index.html`), "academy/quantum/q02.html", "academy/robotics/r04.html"]) {
     await page.goto(u);
