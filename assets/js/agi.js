@@ -1,0 +1,284 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 AI Research & AGI академиясының 4 зертханасы (tools/academy/agi.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
+   window.AO17SkillPack). Барлық есеп браузерде: градиенттік түсу, нейрон желісін үйрету (mulberry32 seed - agi_content.py-мен бірдей),
+   attention, талап тексерушісі. Деректер ойдан алынған және бетке #mk-data ішінде келеді. Пайдаланушы мәтіні тек h.esc арқылы шығады.
+   Дерек тек осы құрылғыда (localStorage «ao17:agi»): gd, mlp, attn, claims. */
+(function () {
+  "use strict";
+  const T = window.AO17SkillTools = window.AO17SkillTools || {};
+  const dec = (x, d) => Number(x).toFixed(d).replace(".", ",");
+  const pct = (p) => dec(p * 100, 1) + "%";
+  const num = (s) => { const t = String(s || "").trim().replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  // Канвас: CSS өлшемі бойынша, айқын пиксельмен; түстер беттің тақырыбынан
+  function canvas(cv) {
+    const r = window.devicePixelRatio || 1, W = cv.width, H = cv.height;
+    if (!cv.dataset.dpr) { cv.width = W * r; cv.height = H * r; cv.dataset.dpr = r; cv.dataset.w = W; cv.dataset.h = H; }
+    const g = cv.getContext("2d");
+    g.setTransform(+cv.dataset.dpr, 0, 0, +cv.dataset.dpr, 0, 0);
+    const cs = getComputedStyle(cv);
+    return { g, W: +cv.dataset.w, H: +cv.dataset.h, ink: cs.color || "#222", acc: cs.getPropertyValue("--a2").trim() || "#5b21b6", soft: cs.getPropertyValue("--a").trim() || "#c4b5fd" };
+  }
+
+  // ================================================================ 1. Градиенттік түсу
+  T.gd = (root, h) => {
+    const D = h.DATA, X = D.x || [], Y = D.y || [], n = X.length;
+    let st = h.get("gd", null);
+    if (!st || typeof st.runs !== "object" || !st.runs) st = { runs: {}, ok: false };
+    root.innerHTML = `<div class="fs-lab"><div><canvas class="fs-cv" width="480" height="300" data-fit aria-label="Нүктелер және модельдің түзуі"></canvas>
+        <canvas class="fs-cv" width="480" height="220" data-loss aria-label="Әр қадамдағы қате (логарифмдік шкала)"></canvas></div>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: ${D.steps} қадамда MSE ≤ ${dec(D.target, 4)}</p>
+        <label><span>Оқу жылдамдығы η</span><select name="lr">${(D.lrs || []).map((x) => `<option value="${x}">${dec(x, 2)}</option>`).join("")}</select></label>
+        <p class="mk-cta"><button type="button" class="btn gold" data-run>Үйрету</button></p>
+        <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
+        <table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">η</th><th scope="col">Мақсатқа жетті</th><th scope="col">Соңғы MSE</th></tr></thead><tbody data-runs></tbody></table></div></div>`;
+    const cvF = root.querySelector("[data-fit]"), cvL = root.querySelector("[data-loss]");
+    const mse = (w, b) => X.reduce((a, x, i) => a + (w * x + b - Y[i]) ** 2, 0) / n;
+    const drawFit = (w, b) => {
+      const { g, W, H, ink, acc } = canvas(cvF), P = 34;
+      const sx = (x) => P + x * (W - 2 * P), sy = (y) => H - P - (y - 0.4) / 0.6 * (H - 2 * P);
+      g.clearRect(0, 0, W, H); g.strokeStyle = ink; g.globalAlpha = 0.35; g.strokeRect(P, P, W - 2 * P, H - 2 * P); g.globalAlpha = 1;
+      g.fillStyle = ink; g.font = "12px Inter, sans-serif"; g.fillText("сағат", W - P - 30, H - 10); g.fillText("балл", 4, P - 10);
+      X.forEach((x, i) => { g.beginPath(); g.arc(sx(x), sy(Y[i]), 4, 0, 7); g.fill(); });
+      g.save(); g.beginPath(); g.rect(P, P, W - 2 * P, H - 2 * P); g.clip();
+      g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); g.moveTo(sx(0), sy(b)); g.lineTo(sx(1), sy(w + b)); g.stroke(); g.restore();
+    };
+    const drawLoss = (ls) => {
+      const { g, W, H, ink, acc } = canvas(cvL), P = 30, lo = -4.5, hi = 2;
+      const sy = (m) => { const v = Math.log10(Math.max(m, 1e-9)); return H - P - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * (H - 2 * P); };
+      g.clearRect(0, 0, W, H); g.strokeStyle = ink; g.globalAlpha = 0.35; g.strokeRect(P, P, W - 2 * P, H - 2 * P);
+      g.setLineDash([5, 4]); g.beginPath(); g.moveTo(P, sy(D.target)); g.lineTo(W - P, sy(D.target)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      g.fillStyle = ink; g.font = "12px Inter, sans-serif"; g.fillText("MSE (лог)", 4, P - 10); g.fillText("мақсат", W - P - 44, sy(D.target) - 4);
+      g.strokeStyle = acc; g.lineWidth = 2; g.beginPath();
+      ls.forEach((m, i) => { const x = P + (i + 1) / D.steps * (W - 2 * P); if (i) g.lineTo(x, sy(m)); else g.moveTo(x, sy(m)); }); g.stroke();
+    };
+    const table = () => {
+      root.querySelector("[data-runs]").innerHTML = Object.keys(st.runs).sort((a, b) => a - b).map((k) => {
+        const r = st.runs[k];
+        return `<tr class="${r.hit ? "is-ok" : ""}"><td>${dec(+k, 2)}</td><td>${r.hit ? r.hit + "-қадамда" : "жоқ"}</td><td>${r.div ? "жарылды" : dec(r.last, 6)}</td></tr>`;
+      }).join("");
+    };
+    let timer = null;
+    root.querySelector("[data-run]").addEventListener("click", () => {
+      if (timer) clearInterval(timer);
+      const lr = +root.querySelector("[name=lr]").value;
+      let w = 0, b = 0, step = 0, hit = 0;
+      const ls = [];
+      const msg = root.querySelector("[data-msg]");
+      msg.textContent = "";
+      timer = setInterval(() => {
+        let gw = 0, gb = 0;
+        X.forEach((x, i) => { const e = w * x + b - Y[i]; gw += 2 * e * x; gb += 2 * e; });
+        w -= lr * gw / n; b -= lr * gb / n; step++;
+        const m = mse(w, b); ls.push(m);
+        if (!hit && m <= D.target) hit = step;
+        drawFit(w, b); drawLoss(ls);
+        root.querySelector("[data-st]").innerHTML = `${step}-қадам: MSE <b>${isFinite(m) && m < 1e6 ? dec(m, 6) : "∞"}</b><br><small>w = ${dec(w, 3)}, b = ${dec(b, 3)}</small>`;
+        const div = !isFinite(m) || m > 1e3;
+        if (step >= D.steps || div) {
+          clearInterval(timer); timer = null;
+          st.runs[lr] = { hit, last: m, div };
+          if (hit) st.ok = true;
+          msg.textContent = div ? "Қате өсіп кетті: оқу жылдамдығы тым үлкен, модель жарылды." : hit ? `Мақсатқа ${hit}-қадамда жеттің ✓` : "60 қадам жетпеді: модель дұрыс бағытта, бірақ баяу.";
+          h.put("gd", st); table();
+        }
+      }, 35);
+    });
+    drawFit(0, 0); drawLoss([]); table();
+  };
+
+  // ================================================================ 2. Нейрон желісі
+  T.mlp = (root, h) => {
+    const D = h.DATA, TR = D.train || [], TE = D.test || [], [gTr, gTe] = D.goal || [0.95, 0.9];
+    let st = h.get("mlp", null);
+    if (!st || typeof st.runs !== "object" || !st.runs) st = { runs: {}, ok: false };
+    root.innerHTML = `<div class="fs-lab"><canvas class="fs-cv" width="400" height="400" aria-label="Шешім шекарасы: толық дөңгелек - оқу нүктесі, қуыс дөңгелек - тест нүктесі"></canvas>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: оқу дәлдігі ≥ ${pct(gTr)}, тест дәлдігі ≥ ${pct(gTe)}</p>
+        <label><span>Жасырын нейрон саны</span><select name="h">${(D.h || []).map((x) => `<option value="${x}"${x === 2 ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+        <label><span>Оқу жылдамдығы</span><select name="lr">${(D.lrs || []).map((x) => `<option value="${x}"${x === 1 ? " selected" : ""}>${dec(x, 1)}</option>`).join("")}</select></label>
+        <p class="mk-cta"><button type="button" class="btn gold" data-run>Үйрету</button></p>
+        <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
+        <table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">Нейрон</th><th scope="col">η</th><th scope="col">Оқу</th><th scope="col">Тест</th></tr></thead><tbody data-runs></tbody></table></div></div>`;
+    const cv = root.querySelector("canvas");
+    let net = null, timer = null;
+    const fwd = (x, y) => {
+      const { H, W1, b1, w2 } = net;
+      let z = net.b2;
+      const hid = new Array(H);
+      for (let j = 0; j < H; j++) { hid[j] = Math.tanh(W1[j][0] * x + W1[j][1] * y + b1[j]); z += w2[j] * hid[j]; }
+      return [1 / (1 + Math.exp(-z)), hid];
+    };
+    const acc = (S) => S.reduce((a, [x, y, t]) => a + ((fwd(x, y)[0] >= 0.5) === (t === 1) ? 1 : 0), 0) / S.length;
+    const epoch = (lr) => {
+      const { H, W1, b1, w2 } = net, n = TR.length;
+      const gW = Array.from({ length: H }, () => [0, 0]), gb1 = new Array(H).fill(0), gw2 = new Array(H).fill(0);
+      let gb2 = 0;
+      for (const [x, y, t] of TR) {
+        const [o, hid] = fwd(x, y), d = o - t;
+        gb2 += d;
+        for (let j = 0; j < H; j++) { gw2[j] += d * hid[j]; const dh = d * w2[j] * (1 - hid[j] * hid[j]); gW[j][0] += dh * x; gW[j][1] += dh * y; gb1[j] += dh; }
+      }
+      for (let j = 0; j < H; j++) { w2[j] -= lr * gw2[j] / n; b1[j] -= lr * gb1[j] / n; W1[j][0] -= lr * gW[j][0] / n; W1[j][1] -= lr * gW[j][1] / n; }
+      net.b2 -= lr * gb2 / n;
+    };
+    const draw = () => {
+      const { g, W, H: Hh, ink, acc: ac } = canvas(cv), N = 50, cw = W / N, ch = Hh / N;
+      const sx = (x) => (x + 1) / 2 * W, sy = (y) => (1 - (y + 1) / 2) * Hh;
+      g.clearRect(0, 0, W, Hh);
+      if (net) {
+        for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+          const p = fwd(-1 + (i + 0.5) / N * 2, 1 - (k + 0.5) / N * 2)[0];
+          g.fillStyle = ac; g.globalAlpha = 0.08 + 0.42 * p; g.fillRect(i * cw, k * ch, cw + 0.5, ch + 0.5);
+        }
+        g.globalAlpha = 1;
+      }
+      const dot = ([x, y, t], hollow) => {
+        g.beginPath(); g.arc(sx(x), sy(y), hollow ? 5 : 4, 0, 7);
+        g.strokeStyle = t ? ac : ink; g.fillStyle = t ? ac : ink; g.lineWidth = 2;
+        if (hollow) g.stroke(); else { g.fill(); if (t) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke(); } }
+      };
+      TR.forEach((p) => dot(p, false)); TE.forEach((p) => dot(p, true));
+    };
+    const table = () => {
+      root.querySelector("[data-runs]").innerHTML = Object.keys(st.runs).map((k) => { const r = st.runs[k], [Hn, lr] = k.split("|");
+        return `<tr class="${r.tr >= gTr && r.te >= gTe ? "is-ok" : ""}"><td>${Hn}</td><td>${dec(+lr, 1)}</td><td>${pct(r.tr)}</td><td>${pct(r.te)}</td></tr>`; }).join("");
+    };
+    root.querySelector("[data-run]").addEventListener("click", () => {
+      if (timer) cancelAnimationFrame(timer);
+      const H = +root.querySelector("[name=h]").value, lr = +root.querySelector("[name=lr]").value, rnd = mulberry32(D.seed || 7), u = () => rnd() * 2 - 1;
+      const W1 = Array.from({ length: H }, () => [u(), u()]), w2 = Array.from({ length: H }, () => u());
+      net = { H, W1, b1: new Array(H).fill(0), w2, b2: 0 };
+      let ep = 0;
+      const msg = root.querySelector("[data-msg]");
+      msg.textContent = "";
+      const tick = () => {
+        for (let i = 0; i < 50 && ep < D.epochs; i++, ep++) epoch(lr);
+        draw();
+        const a1 = acc(TR), a2 = acc(TE);
+        root.querySelector("[data-st]").innerHTML = `${ep} дәуір: оқу <b>${pct(a1)}</b> · тест <b>${pct(a2)}</b>`;
+        if (ep < D.epochs) { timer = requestAnimationFrame(tick); return; }
+        timer = null;
+        st.runs[H + "|" + lr] = { tr: a1, te: a2 };
+        const ok = a1 >= gTr && a2 >= gTe;
+        if (ok) st.ok = true;
+        msg.textContent = ok ? "Мақсатқа жеттің ✓ Енді одан да аз нейронмен жетуге бола ма, тексер." : a1 < gTr ? "Модель оқу жиынын да түсіндіре алмады: сыйымдылық аз (underfitting)." : "Оқу жақсы, тест әлсіз: жалпылау жетпейді.";
+        h.put("mlp", st); table();
+      };
+      tick();
+    });
+    draw(); table();
+  };
+
+  // ================================================================ 3. Attention есептегіші
+  T.attn = (root, h) => {
+    const D = h.DATA, tok = D.tokens || [], Q = D.q || [], K = D.k || [], V = D.v || [], qi = D.query || 0;
+    const row = (i, temp) => {
+      const s = K.map((k) => (Q[i][0] * k[0] + Q[i][1] * k[1]) / Math.SQRT2 / temp), m = Math.max(...s), e = s.map((x) => Math.exp(x - m)), z = e.reduce((a, b) => a + b, 0);
+      const w = e.map((x) => x / z);
+      return { s, w, o: [0, 1].map((d) => w.reduce((a, wj, j) => a + wj * V[j][d], 0)) };
+    };
+    let st = h.get("attn", null);
+    if (!st || typeof st.v !== "object" || !st.v) st = { v: {}, ok: false };
+    const vec = (v) => `(${v.map((x) => dec(x, 1)).join("; ")})`;
+    root.innerHTML = `<table class="mk-tab fs-tab"><caption>Векторлар (d = 2)</caption><thead><tr><th scope="col">Токен</th><th scope="col">Q</th><th scope="col">K</th><th scope="col">V</th></tr></thead>
+        <tbody>${tok.map((t, i) => `<tr><th scope="row">${h.esc(t)}</th><td>${vec(Q[i])}</td><td>${vec(K[i])}</td><td>${vec(V[i])}</td></tr>`).join("")}</tbody></table>
+      <h3 class="ln-h">«${h.esc(tok[qi])}» сұранысы: қолмен есепте (0,01 дәлдікпен)</h3>
+      <div class="mk-grid2"><div>${tok.map((t, j) => `<label class="mk-f"><span>Ұпай s: ${h.esc(t)}</span><input name="s${j}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div>
+        <div>${tok.map((t, j) => `<label class="mk-f"><span>Салмақ a: ${h.esc(t)}</span><input name="a${j}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div></div>
+      <p class="mk-cta"><button type="button" class="btn gold" data-check>Тексеру</button></p>
+      <p class="mk-big" data-n aria-live="polite"></p>
+      <div data-map hidden><h3 class="ln-h">Attention картасы</h3>
+        <label class="mk-f fx-in"><span>Температура T</span><select name="temp">${(D.temps || [1]).map((x) => `<option value="${x}"${x === 1 ? " selected" : ""}>${dec(x, 2)}</option>`).join("")}</select></label>
+        <div data-heat></div></div>`;
+    const inp = (n) => root.querySelector(`[name="${n}"]`);
+    tok.forEach((_, j) => { inp("s" + j).value = st.v["s" + j] || ""; inp("a" + j).value = st.v["a" + j] || ""; });
+    const heat = () => {
+      const temp = +inp("temp").value;
+      root.querySelector("[data-heat]").innerHTML = `<table class="mk-tab fs-tab"><caption>Жол - сұраныс, баған - кімге қарайды</caption><thead><tr><th scope="col"></th>${tok.map((t) => `<th scope="col">${h.esc(t)}</th>`).join("")}<th scope="col">Нәтиже</th></tr></thead>
+        <tbody>${tok.map((t, i) => { const r = row(i, temp); return `<tr><th scope="row">${h.esc(t)}</th>${r.w.map((w) => `<td style="background:color-mix(in srgb, var(--a2) ${Math.round(w * 85)}%, transparent);${w > 0.5 ? "color:#fff" : ""}">${dec(w, 2)}</td>`).join("")}<td>${vec(r.o.map((x) => Math.round(x * 100) / 100))}</td></tr>`; }).join("")}</tbody></table>`;
+    };
+    const check = (save) => {
+      const ref = row(qi, 1);
+      let ok = 0, n = 0;
+      tok.forEach((_, j) => {
+        [["s", ref.s[j]], ["a", ref.w[j]]].forEach(([p, want]) => {
+          const el = inp(p + j), v = num(el.value);
+          st.v[p + j] = el.value;
+          el.closest(".mk-f").classList.remove("is-ok", "is-no");
+          if (el.value.trim() === "") return;
+          n++;
+          const good = v !== null && Math.abs(v - want) <= 0.0101;
+          if (good) ok++;
+          el.closest(".mk-f").classList.add(good ? "is-ok" : "is-no");
+          el.setAttribute("aria-invalid", good ? "false" : "true");
+        });
+      });
+      const all = ok === tok.length * 2;
+      if (all) st.ok = true;
+      root.querySelector("[data-n]").innerHTML = n ? `Дұрыс: <b>${ok} / ${tok.length * 2}</b>` + (all ? ". Attention-ды қолмен есептедің ✓" : ". Ұпайды √2-ге бөлуді және softmax-ты тексер.") : "";
+      root.querySelector("[data-map]").hidden = !st.ok;
+      if (st.ok) heat();
+      if (save) h.put("attn", st);
+    };
+    root.querySelector("[data-check]").addEventListener("click", () => check(true));
+    inp("temp").addEventListener("change", heat);
+    check(false);
+  };
+
+  // ================================================================ 4. Талап тексерушісі және ғылыми жазба
+  T.claims = (root, h) => {
+    const D = h.DATA, models = D.models || [], claims = D.claims || [], opts = D.opts || [], note = D.note || [], min = D.min || 12;
+    let st = h.get("claims", null);
+    if (!st || typeof st.ans !== "object" || !st.ans) st = { ans: {}, note: {} };
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    root.innerHTML = `<table class="mk-tab fs-tab"><caption>Тәжірибе: тест дәлдігі, % (ойдан алынған)</caption>
+        <thead><tr><th scope="col">Модель</th><th scope="col">Seed 1</th><th scope="col">Seed 2</th><th scope="col">Seed 3</th><th scope="col">Орташа</th><th scope="col">Аралық</th></tr></thead>
+        <tbody>${models.map(([id, name, r]) => `<tr><th scope="row">${h.esc(id)} <small>${h.esc(name)}</small></th>${r.map((x) => `<td>${dec(x, 1)}</td>`).join("")}<td><b>${dec(mean(r), 1)}</b></td><td>${dec(Math.max(...r) - Math.min(...r), 1)}</td></tr>`).join("")}</tbody></table>
+      <ol class="fx-tasks">${claims.map((c, i) => `<li data-i="${i}"><p>«${h.esc(c.t)}»</p>
+        <label class="mk-f"><span>${i + 1}-талаптың бағасы</span><select name="c${i}"><option value="">Таңда...</option>${opts.map(([v, t]) => `<option value="${v}">${h.esc(t)}</option>`).join("")}</select></label>
+        <span class="fx-r" data-r aria-live="polite"></span></li>`).join("")}</ol>
+      <h3 class="ln-h">Ғылыми жазба</h3>
+      ${note.map(([k, q]) => `<label class="mk-f"><span>${h.esc(q)}</span><textarea name="${h.esc(k)}" rows="3"></textarea><small data-w="${h.esc(k)}"></small></label>`).join("")}
+      <p class="mk-cta"><button type="button" class="btn gold" data-check>Тексеру</button> <button type="button" class="btn secondary" data-copy>Жазбаны көшіру</button></p>
+      <p class="mk-big" data-n aria-live="polite"></p>`;
+    claims.forEach((_, i) => { root.querySelector(`[name=c${i}]`).value = st.ans[i] || ""; });
+    note.forEach(([k]) => { root.querySelector(`textarea[name="${k}"]`).value = (st.note || {})[k] || ""; });
+    const check = (save) => {
+      let right = 0, n = 0, full = true;
+      claims.forEach((c, i) => {
+        const v = root.querySelector(`[name=c${i}]`).value, li = root.querySelector(`li[data-i="${i}"]`), r = li.querySelector("[data-r]");
+        st.ans[i] = v; li.classList.remove("is-ok", "is-no");
+        if (!v) { r.textContent = ""; return; }
+        n++; const ok = v === c.a; if (ok) right++;
+        li.classList.add(ok ? "is-ok" : "is-no");
+        r.textContent = (ok ? "✓ " : "✗ ") + c.why;
+      });
+      note.forEach(([k]) => {
+        const v = root.querySelector(`textarea[name="${k}"]`).value.trim(), w = h.words(v);
+        st.note[k] = v;
+        root.querySelector(`[data-w="${k}"]`).textContent = w >= min ? `✓ ${w} сөз` : `${w} сөз, кемінде ${min}`;
+        if (w < min) full = false;
+      });
+      const ok = right >= claims.length - 1 && full;
+      root.querySelector("[data-n]").innerHTML = n ? `Талап: <b>${right} / ${claims.length}</b> · жазба ${full ? "толық ✓" : "толық емес"}` + (ok ? ". Зерттеу жобасы дайын ✓" : "") : "";
+      if (save) h.put("claims", { ans: st.ans, note: st.note, right, ok: !!h.get("claims", {}).ok || ok });
+    };
+    root.querySelector("[data-check]").addEventListener("click", () => check(true));
+    h.copyBtn(root.querySelector("[data-copy]"), () => note.map(([k, q]) => `${q}\n${root.querySelector(`textarea[name="${k}"]`).value.trim()}`).join("\n\n"));
+    check(false);
+  };
+
+  window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
+    gd: (s) => !!(s.gd && s.gd.ok),
+    mlp: (s) => !!(s.mlp && s.mlp.ok),
+    attn: (s) => !!(s.attn && s.attn.ok),
+    claims: (s) => !!(s.claims && s.claims.ok),
+  });
+})();
