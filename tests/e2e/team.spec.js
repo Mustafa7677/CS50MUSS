@@ -196,6 +196,8 @@ test("басты бет: 8-сахна, бес есім, команда беті�
 });
 
 test("3D фильм «The Unmade»: постер → ENTER, өзі ойнайды, кейіпкер беті, тарту, «Өткізу» - шынайы фото", async ({ page }) => {
+  // CI-да WebGL бағдарламалық түрде жүреді: тест ~1,2 минут, әдепкі 90 с шегіне тым жақын (тексерістер өзгермейді)
+  test.slow();
   const errors = collectErrors(page);
   await page.goto("team/3d.html");
   await expect(page.locator(".um")).toHaveClass(/um-(live|static)/);
@@ -242,7 +244,8 @@ test("3D фильм «The Unmade»: постер → ENTER, өзі ойнайд�
     await expect(page.locator(".um")).toHaveAttribute("data-act", "7");
     await page.locator(".um-place").click();
     await expect(page.locator(".um")).toHaveAttribute("data-act", "8");
-    await expect(page.locator(".um-fin")).toHaveClass(/is-on/, { timeout: 20000 });
+    // фильм уақыты кадр сайын ең көбі 0,05 с алға жүреді: кадр жиілігі 20-дан төмен болса, 6 секундтық соңғы бөлік нақты уақытта ұзарады
+    await expect(page.locator(".um-fin")).toHaveClass(/is-on/, { timeout: 45000 });
     await expect(page.locator(".um-f2")).toHaveText("Біз іргетасын қаладық. Әрі қарай сен саласың.");
     await expect(page.locator(".um-site")).toHaveClass(/is-on/);   // сайт қайта тірі: сілтемелері жұмыс істейді
     // тараулар мен кідірту: тарау сілтемесі seek(t) жасайды, «Кідірту» уақытты тоқтатады
