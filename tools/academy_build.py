@@ -48,6 +48,7 @@ import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank
 import bank_pages as BKP  # noqa: E402
 import platform_catalog as PC  # noqa: E402  жабық платформаның академия каталогы (assets/js/ao-catalog.js)
 import ldepth as DP  # noqa: E402  AO17 түсіндіру стандартының тереңдік қабаты (tools/academy/depth/, docs/EXPLANATION-STANDARD.md)
+import passport as PSP  # noqa: E402  «Дағдылар паспорты» (academy/passport.html, assets/js/ao-passport.js)
 sys.path.insert(0, str(ROOT / "assets" / "py"))
 import ao_judge as JG  # noqa: E402
 import math  # noqa: E402,F401  (number.check өрнектері үшін)
@@ -919,7 +920,8 @@ def study_html(lessons):
     body = f"""  <main class="content ac-home st-home" id="main">
     <header class="lab-hero"><p class="lab-kicker">AO17 · үш академия</p><h1>Менің оқуым</h1>
       <p>CS Universe, IELTS және Digital SAT бойынша жеке оқу картаңыз: қай жерде тоқтадыңыз, не меңгерілді, қай ұғым қиын, қандай қателер қайталанады және бүгін нені қайталау керек.</p>
-      <p class="lab-honest">Деректер тек осы браузерде сақталады (тіркелгі қажет емес). Басқа құрылғыға көшіру үшін экспорт/импортты қолданыңыз. Меңгеру ережесі: соңғы үш әрекет көмексіз дұрыс және дәлдік кемінде 80%; бұл - AO17-нің ережесі, ресми емтихан бағасы емес.</p></header>
+      <p class="lab-honest">Деректер тек осы браузерде сақталады (тіркелгі қажет емес). Басқа құрылғыға көшіру үшін экспорт/импортты қолданыңыз. Меңгеру ережесі: соңғы үш әрекет көмексіз дұрыс және дәлдік кемінде 80%; бұл - AO17-нің ережесі, ресми емтихан бағасы емес.</p>
+      <p class="lab-row"><a class="btn gold" href="passport.html">Дағдылар паспорты</a> <span class="ac-note">барлық курс пен академиядағы дәлелге негізделген деңгейлер; басып шығаруға және сілтемемен бөлісуге болады</span></p></header>
     {sec("st-today", "Бүгін")}
     {sec("st-review", "Қайталау жоспары", "Аралықпен қайталау: дұрыс жауаптан кейін аралық ұзарады (1, 2, 4, 8, 16 күн), қатеден кейін қайта басынан.")}
     {sec("st-skills", "Дағдылар картасы")}
@@ -1163,7 +1165,7 @@ def build(write=True):
         print(f"academy check: OK ({st['complete_lessons']} сабақ, {st['auto_checked_tasks']} тапсырма, {st['python_examples']} мысал)")
         return
     plan_by_id = {p["id"]: p for p in C.plan()}
-    pages = [index_html(lessons, st), lab_html(), map_html(lessons), models_html(), study_html(lessons), comics_html(lessons), course_html(lessons, st),
+    pages = [index_html(lessons, st), lab_html(), map_html(lessons), models_html(), study_html(lessons), PSP.passport_html(lessons, page), comics_html(lessons), course_html(lessons, st),
              AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + XL.pages(page) + CE.pages(page) + BKP.pages(page) + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + AC.skill_pages(page) + [track_html(t) for t in TR.TRACKS]
     by_mod = {}
     for L in lessons:

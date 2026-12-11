@@ -38,6 +38,7 @@ TOOLS = {"practice.html": "task", "exam.html": "test", "flashcards.html": "task"
          "cheatsheet.html": "page", "viz.html": "page", "flask.html": "task"}
 PROJECTS = {"projects.html": "task"}
 ACADEMY_PUBLIC = {"academy/index.html", "academy/map.html", "academy/models.html", "academy/study.html",
+                  "academy/passport.html",   # дағдылар паспорты: тек сабақ атаулары мен сілтемелері, нәтижені браузерден оқиды
                   "academy/course.html", "academy/comics.html",   # AO17 CS курсының беті және комикс хабы - каталог
                   "academy/certificate.html",   # сертификат: жабық мазмұны жоқ, нәтижені браузерден оқиды
                   "academy/plan.html",   # оқу кестесі: тек сабақ атаулары мен сілтемелері (курс бетінде де ашық)
