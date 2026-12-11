@@ -1,7 +1,7 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама (LICENSE-PROPRIETARY.md, COPYRIGHT.md). */
 /* AO17 CS Universe: тереңдік қабаты (tools/academy/ldepth.py, docs/EXPLANATION-STANDARD.md, 7-бөлім).
  * 10 деңгей навигаторы мен оқу жолы, зертхана (болжа - өлше - бақыла - түсіндір - тексер), ойлау қатесін табу,
- * «шын ба, жалған ба». Зертхана түрлері: bsearch, bits, fib, ptr (ldepth.py docstring). Сақтау: cs50kz:academy:depth = { path: "quick|full|uni", seen: { "m09.l02": [қаралған деңгейлер] } }.
+ * «шын ба, жалған ба». Зертхана түрлері: bsearch, bits, fib, ptr, cpu (ldepth.py docstring). Сақтау: cs50kz:academy:depth = { path: "quick|full|uni", seen: { "m09.l02": [қаралған деңгейлер] } }.
  * Зертхананың сандары tools/academy/ldepth.py-дағы Python көшірмесімен бит-бит бірдей: build кезінде тексеріледі. */
 (() => {
   "use strict";
@@ -129,6 +129,24 @@
     return k;
   };
   const fibVal = (n) => { let a = 0, b = 1; for (let i = 0; i < n; i++) { const t = a + b; a = b; b = t; } return a; };
+  // cpu: ldepth.CPU_PROG пен cpu_run-пен бірдей - сабақтағы оқу процессоры, 8 биттік регистрлер
+  const CPU_PROG = [["LI", 0, 0], ["LI", 1, null], ["JZ", 1, 6], ["ADD", 0, 1], ["DEC", 1], ["JMP", 2], ["OUT", 0], ["HALT"]];
+  const cpuRun = (n) => {
+    const R = [0, 0, 0, 0];
+    let pc = 0, steps = 0, loops = 0, out = 0;
+    for (;;) {
+      const c = CPU_PROG[pc], op = c[0];
+      steps++;
+      pc++;
+      if (op === "LI") R[c[1]] = (c[2] === null ? n : c[2]) & 255;
+      else if (op === "ADD") { R[c[1]] = (R[c[1]] + R[c[2]]) & 255; loops++; }
+      else if (op === "DEC") R[c[1]] = (R[c[1]] - 1) & 255;
+      else if (op === "JZ") { if (R[c[1]] === 0) pc = c[2]; }
+      else if (op === "JMP") pc = c[1];
+      else if (op === "OUT") out = R[c[1]];
+      if (op === "HALT" || steps > 1e5) return [steps, loops, out];
+    }
+  };
   const hex2 = (b) => (b < 16 ? "0" : "") + b.toString(16).toUpperCase();
   // әр түрдің өлшеу жолы мен егіз кестесінің жолы (ldepth.lab-тағы бағандармен бірдей ретпен)
   const KIND = {
@@ -143,6 +161,10 @@
     ptr: {
       row: (k, cfg) => [String(k)].concat([1, 4, 8].map((sz) => String(cfg.base + k * sz))),
       twin: (v) => { const b = [0, 1, 2, 3].map((i) => Math.floor(v / Math.pow(256, i)) % 256); return [grp(v), b.map(hex2).join(" "), String(b[0])]; },
+    },
+    cpu: {
+      row: (n) => { const r = cpuRun(n); return [String(n), String(r[1]), grp(r[0])]; },
+      twin: (n) => [String(n), grp(n * (n + 1) / 2), String(cpuRun(n)[2])],
     },
   };
   // үлес екі мәнді цифрмен: 50%, 7%, 1,1%, 0,13%
