@@ -1030,6 +1030,39 @@
   }
 
   /* ---------- Блок: бір .math-ex ---------- */
+  /* Misconception Engine (ao-miscon.js): қате жауап белгілі қате түсінікке (мыс. 1/2 + 1/3 = 2/5) сәйкес келсе, жауаптың
+     астына себебін түсіндіретін, растайтын сұрақ қоятын және қайталау сабағын көрсететін карточка шығады.
+     Модуль бірінші қате жауапта ғана жүктеледі. */
+  var MC_SRC = (function () { var s = document.currentScript; return s && s.src ? s.src.replace(/math-course\.js(\?.*)?$/, "ao-miscon.js") : ""; })();
+  var mcWait = null;
+  function withMiscon(cb) {
+    if (window.AO17Miscon) return cb(window.AO17Miscon);
+    if (!MC_SRC) return;
+    if (!mcWait) {
+      mcWait = [];
+      var sc = document.createElement("script");
+      sc.src = MC_SRC; sc.async = true;
+      sc.onload = function () { var q = mcWait; mcWait = []; q.forEach(function (f) { try { f(window.AO17Miscon); } catch (e) { /* карточкасыз жалғасады */ } }); };
+      document.head.appendChild(sc);
+    }
+    mcWait.push(cb);
+  }
+  function miscon(fb, it, r, wd, bctx) {
+    if (r.ok || r.empty) { if (window.AO17Miscon) window.AO17Miscon.clear(fb); return; }
+    var t = it.type, user, correct, sel;
+    if ((t === "num" || t === "expr") && wd.inp && !it.eq) { user = wd.inp.value.trim(); correct = it.a; }
+    else if (t === "tf") { sel = wd.el.querySelector("input:checked"); if (!sel) return; user = sel.value; correct = !!it.a; }
+    else if (t === "choice" && !Array.isArray(it.a)) { sel = wd.el.querySelector("input:checked"); if (!sel) return; user = it.o[+sel.value]; correct = it.o[it.a]; }
+    else return;
+    var q = it.q ? bctx.fmt(it.q) : "";
+    var input = { M: API, type: t, q: q, user: user, correct: correct, vars: it.vars, dom: it.dom, scope: bctx.scope, mis: it.mis };
+    withMiscon(function (MC) {
+      if (!MC || (wd.inp && wd.inp.value.trim() !== user && t !== "tf" && t !== "choice")) return;
+      var d = MC.diagnoseMath(input);
+      if (d) MC.mount(fb, d, { item: plainText(q) }); else MC.clear(fb);
+    });
+  }
+
   function buildItem(item, bctx, idx) {
     var type = item.type || bctx.type;
     var ctx = { key: bctx.key + ":" + idx, scope: bctx.scope, fmt: bctx.fmt };
@@ -1054,6 +1087,7 @@
         ex.hidden = !e || (!r.ok && !it.eAlways);
         ex.innerHTML = e && (r.ok || it.eAlways) ? rich(e) : "";
         renderMath(li);
+        try { miscon(fb, it, r, wd, bctx); } catch (err) { /* диагнозсыз жалғасады */ }
         return r;
       },
       showAnswer: function () {
@@ -1062,7 +1096,7 @@
         if (it.e) { ex.hidden = false; ex.innerHTML = rich(bctx.fmt(it.e)); }
         renderMath(li);
       },
-      reset: function () { wd.reset(); fb.hidden = true; ex.hidden = true; cls(li, "ok", false); cls(li, "bad", false); if (sol) sol.reset(); }
+      reset: function () { wd.reset(); fb.hidden = true; ex.hidden = true; cls(li, "ok", false); cls(li, "bad", false); if (sol) sol.reset(); if (window.AO17Miscon) window.AO17Miscon.clear(fb); }
     };
   }
 
