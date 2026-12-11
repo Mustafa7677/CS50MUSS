@@ -1669,6 +1669,124 @@
     stage.append(h("p", { class: "mx-hint0", text: "Сынақ түрін таңдап, «Сынақты бастау» батырмасын басыңыз. Әр жолы сұрақтар өзгереді. Сұрақтар ресми ҰБТ банкінен алынбаған: олар AO17 математика курсының мектеп бағдарламасына сай тақырыптарынан құрастырылады." }));
   }
 
+  /* --- Сессия академиясы (academy/session/math.html): университет пәнінің 1-, 2-рубежкасы және сессия емтиханы ---
+   * Рубежка пәннің сабақтарын екіге бөледі: 1-рубежка - бірінші жартысы, 2-рубежка - қалғаны, сессия - барлық сабақ.
+   * Сұрақтар пәннің емтихан банкінен (assets/data/math-exam-*.js) кездейсоқ алынады; уақыт өлшенеді, шешім батырмасы тапсырғанша жасырын.
+   * Нәтиже 100 балдық шкала мен әріптік бағада; дерек assets/js/session.js-тің API-імен (window.AO17_SESSION) «ao17:session»-ға жазылады. */
+  var SESSION_MODE = { rk1: ["quiz", "easy", "medium"], rk2: ["quiz", "easy", "medium"], final: ["quiz", "medium", "hard"] };
+  function appSession(box, plan) {
+    var S = window.AO17_SESSION;
+    if (!S) { box.append(emptyState("Сессия академиясының модулі жүктелмеді.")); return; }
+    var subs = plan.subjects.filter(function (s) { return s.slug !== "arith"; });
+    var LVN = { quiz: "Тест", easy: "Жеңіл", medium: "Орташа", hard: "Күрделі" }, MIN = { quiz: 1.5, easy: 2.5, medium: 4, hard: 6 };
+    var qp = function (n) { try { return new URLSearchParams(location.search).get(n) || ""; } catch (e) { return ""; } };
+    var sel = h("select", { class: "mx-sel", "aria-label": "Пән", "data-ss-subj": "" }, subs.map(function (s) { return h("option", { value: s.slug, text: s.no + ". " + s.en }); }));
+    if (subs.some(function (s) { return s.slug === qp("s"); })) sel.value = qp("s");
+    var kind = S.KINDS[qp("k")] ? qp("k") : "rk1";
+    var kindBox = h("div", { class: "seg ss-kinds", role: "group", "aria-label": "Бақылау түрі" });
+    Object.keys(S.KINDS).forEach(function (k) { kindBox.append(h("button", { type: "button", "data-kind": k, "aria-pressed": k === kind ? "true" : "false", class: k === kind ? "on" : "", text: S.KINDS[k].name })); });
+    var start = h("button", { type: "button", class: "btn gold", "data-ss-start": "", text: "Сынақты бастау" });
+    var info = h("div", { class: "ss-info", "data-ss-info": "" }), hist = h("p", { class: "mx-count", "data-ss-hist": "" }), stage = h("div", { class: "mx-estage ss-stage" });
+    box.append(h("div", { class: "mx-filters" }, h("label", null, "Пән ", sel), kindBox, start), info, hist, stage);
+    var cur = function () { return subs.filter(function (x) { return x.slug === sel.value; })[0]; };
+    var pick = function (arr) { return arr.length ? arr[Math.floor(Math.random() * arr.length)] : null; };
+    var paint = function () {
+      var s = cur(), nums = S.range(s.count, kind), r = S.readiness(S.load(), "math", s.slug, kind);
+      box.classList.add("mx-exam");
+      if (s.color) { box.style.setProperty("--sc", s.color); box.setAttribute("data-glyph", s.glyph || ""); }
+      info.textContent = "";
+      info.append(h("p", { class: "mx-hint0", text: S.KINDS[kind].full + ": " + nums.length + " сабақ, әр сабақтан " + SESSION_MODE[kind].length + " сұрақ." }),
+        h("ol", { class: "ss-topics", start: String(nums[0]) }, nums.map(function (n) { return h("li", null, h("a", { href: lessonHref(plan, s.no, n), text: s.lessons[n - 1] })); })));
+      hist.textContent = r ? "Сынақ саны: " + r.n + " · үздігі: " + r.best + " · соңғысы: " + r.last + " · дайындық: " + r.p + "/100" : "";
+      try { history.replaceState(null, "", "?s=" + s.slug + "&k=" + kind); } catch (e) { /* */ }
+    };
+    sel.addEventListener("change", function () { stage.textContent = ""; paint(); });
+    kindBox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-kind]"); if (!b) return;
+      kind = b.getAttribute("data-kind");
+      kindBox.querySelectorAll("[data-kind]").forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      stage.textContent = ""; paint();
+    });
+    paint();
+    var fetchBank = function (slug) {
+      var rel = "assets/data/math-exam-" + slug + ".js";
+      if (K().loadScript) return K().loadScript(rel).then(function () { return true; }, function () { return false; });
+      return loadData("exam", slug);
+    };
+    var run = function () {
+      var s = cur(), k = kind, nums = S.range(s.count, k);
+      stage.textContent = "";
+      stage.append(h("p", { class: "mx-loading", text: "Сұрақтар құрастырылуда..." }));
+      fetchBank(s.slug).then(function () {
+        var bank = dataOf("exam", s.slug);
+        stage.textContent = "";
+        if (!bank.length) { stage.append(emptyState("Бұл пәннің сұрақтар банкі жүктелмеді. Интернетті тексеріп, қайталап көріңіз.")); return; }
+        var seq = [], used = {};
+        nums.forEach(function (l) {
+          var lb = bank.filter(function (x) { return x.l === l; });
+          SESSION_MODE[k].forEach(function (lv) {
+            var c = pick(lb.filter(function (x) { return x.lvl === lv && !used[x.id]; }))
+              || pick(lb.filter(function (x) { return x.lvl !== "quiz" && x.lvl !== "hard" && !used[x.id]; }))
+              || pick(lb.filter(function (x) { return !used[x.id]; }));
+            if (c) { used[c.id] = 1; seq.push(c); }
+          });
+        });
+        if (!seq.length) { stage.append(emptyState("Бұл бақылауға сұрақ табылмады.")); return; }
+        var mins = Math.max(10, Math.round(seq.reduce(function (m, x) { return m + (MIN[x.lvl] || 3); }, 0) / 5) * 5);
+        var left = mins * 60, ended = false;
+        var clock = h("span", { class: "mx-chip ss-clock", role: "timer", "aria-live": "off", text: S.fmtClock(left) });
+        var fs = h("fieldset", { class: "mx-exam ss-run" }, h("legend", { class: "sr-only", text: s.en + ", " + S.KINDS[k].name }));
+        var built = seq.map(function (it, i) {
+          var b = buildItem(Object.assign({}, it), { key: "session:" + s.slug + ":" + it.id, type: it.type, scope: {}, fmt: function (x) { return x; } }, 0);
+          var card = h("section", { class: "mx-eitem", "aria-label": "Сұрақ " + (i + 1) },
+            h("div", { class: "mx-phead" }, h("b", { text: (i + 1) + "." }), h("span", { class: "mx-chip", text: it.l + "-сабақ" }), h("span", { class: "mx-chip lv-" + it.lvl, text: LVN[it.lvl] || "" })),
+            it.ctx ? h("p", { class: "mx-ectx", html: rich(it.ctx) }) : null, b.el);
+          fs.append(card);
+          return { b: b, it: it, card: card };
+        });
+        var res = h("div", { class: "mx-eres", role: "status", "aria-live": "polite" });
+        var submit = h("button", { type: "button", class: "btn gold", "data-ss-submit": "", text: "Тапсыру және тексеру" });
+        stage.append(h("div", { class: "mx-phead ss-bar" }, h("b", { text: s.en + " · " + S.KINDS[k].name }), h("span", { class: "mx-chip", text: built.length + " сұрақ" }), clock),
+          h("p", { class: "mx-hint0", text: "Уақыт біткенде сынақ өзі тапсырылады. Кеңес пен шешім тапсырғаннан кейін ашылады; бос сұрақ қате саналады. Өту шегі - " + S.PASS + " балл." }),
+          fs, h("div", { class: "mx-ctrl" }, submit), res);
+        renderMath(stage);
+        var finish = function () {
+          if (ended) return; ended = true; clearInterval(tick);
+          var score = 0, per = {};
+          built.forEach(function (x) {
+            var r = x.b.check(), ok = !!(r && r.ok && !r.empty);
+            if (!ok) x.b.showAnswer();
+            x.card.classList.add(ok ? "ok" : "bad");
+            per[x.it.l] = per[x.it.l] || { ok: 0, n: 0 }; per[x.it.l].n++; if (ok) { per[x.it.l].ok++; score++; }
+          });
+          fs.disabled = true; submit.disabled = true; fs.classList.add("ss-done");
+          var pct = Math.round(score / built.length * 100), g = S.grade(pct), sec = mins * 60 - Math.max(0, left);
+          var topics = Object.keys(per).map(function (l) { return { key: "math:" + s.slug + ":" + l, title: s.lessons[l - 1], href: lessonHref(plan, s.no, +l), ok: per[l].ok, n: per[l].n, no: +l }; });
+          S.record("math", s.slug, k, pct, topics, sec);
+          paint();
+          S.result(res, pct, g, score, built.length, sec, topics, run);
+        };
+        var tick = setInterval(function () {
+          left--;
+          clock.textContent = S.fmtClock(left);
+          if (left === 300) { clock.classList.add("ss-late"); clock.setAttribute("aria-label", "5 минут қалды"); }
+          if (left <= 0) finish();
+        }, 1000);
+        submit.addEventListener("click", function () {
+          var empty = built.filter(function (x) { return x.b.wd.check().empty; }).length;
+          if (empty && !submit.dataset.armed) {
+            submit.dataset.armed = "1"; submit.textContent = "Бәрібір тапсыру";
+            res.textContent = ""; res.append(h("p", { class: "mx-fail", text: empty + " сұраққа жауап берілмеген: олар қате саналады. Тапсыру үшін батырманы тағы бір рет басыңыз." }));
+            return;
+          }
+          finish();
+        });
+      });
+    };
+    start.addEventListener("click", run);
+    stage.append(h("p", { class: "mx-hint0", text: "Пән мен бақылауды таңдап, «Сынақты бастау» батырмасын басыңыз. Әр жолы сұрақтар өзгереді." }));
+  }
+
   function initApps() {
     var box = document.querySelector("[data-math-app]");
     if (!box) return;
@@ -1685,6 +1803,7 @@
         else if (kind === "route") appRoute(box, plan);
         else if (kind === "exam") appExam(box, plan);
         else if (kind === "ubt") appUbt(box, plan);
+        else if (kind === "session") appSession(box, plan);
       } catch (e) { if (window.console) console.warn("math-app:", e); box.append(emptyState("Бет жүктелмеді: " + e.message)); }
     };
     go();
