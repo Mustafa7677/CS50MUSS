@@ -212,7 +212,8 @@ test("3D фильм «The Unmade»: постер → ENTER, өзі ойнайд�
     const w0 = await page.locator(".um-bar i").evaluate((e) => e.style.transform);
     await page.waitForTimeout(1500);
     expect(await page.locator(".um-bar i").evaluate((e) => e.style.transform)).not.toBe(w0);   // скроллсыз алға жүреді
-    await expect(page.locator(".um-site")).toHaveClass(/is-on/, { timeout: 15000 });
+    // .um-fin сияқты: фильм уақыты кадр сайын ең көбі 0,05 с жүреді, кадр жиілігі төмен CI-да күту нақты уақытта ұзарады
+    await expect(page.locator(".um-site")).toHaveClass(/is-on/, { timeout: 45000 });
     await expect(page.locator('.um-site a[href="../index.html#academies"]')).toHaveCount(1);
     // кейіпкер: портрет, алып есім, журнал бетіндегідей жазу және жеке бетке сілтеме
     await page.goto("team/3d.html?seek#t=27");
