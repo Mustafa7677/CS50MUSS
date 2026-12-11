@@ -181,6 +181,8 @@ test("2-модуль: он жаңа құралдың тапсырмалары б
 
 test("360px: көлденең жылжу жоқ; академия беттері мен бір сабақ axe тексерісінен өтеді", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
+  // .reveal тақырыптары кіру анимациясында жартылай мөлдір: axe контрастты анимация ортасында өлшемесін
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await blockFonts(page.context());
   for (const u of [...Object.keys(ACAD).map((id) => `academy/${id}/index.html`), "academy/quantum/q02.html", "academy/robotics/r04.html", "academy/future/f06.html", "academy/agi/a06.html"]) {
     await page.goto(u);
