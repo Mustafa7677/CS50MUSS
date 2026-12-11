@@ -140,7 +140,10 @@ test("Spell It: дұрыс жазылған сөз қабылданады; Sente
   await page.reload();
   await page.click(".ga-go");
   const kzs = await page.locator(".gen-kz").textContent();
-  const en = await page.evaluate((k) => { const p = window.CS50GamesEn.sentencePool(0).find((x) => x.kz === k); return p && p.en; }, kzs);
+  // Бір қазақша аударманың бірнеше ағылшын нұсқасы болуы мүмкін (қор ағылшын мәтіні бойынша бірегей): экрандағы сөздерге сәйкесін аламыз
+  const cands = await page.evaluate((k) => window.CS50GamesEn.sentencePool(0).filter((x) => x.kz === k).map((x) => x.en), kzs);
+  const bag = (await page.locator(".gen-pool .gen-chip").allTextContents()).map((s) => s.trim()).sort().join(" ");
+  const en = cands.find((e) => e.replace(/[.!?]+$/, "").split(/\s+/).sort().join(" ") === bag);
   expect(en).toBeTruthy();
   for (const t of en.replace(/[.!?]+$/, "").split(/\s+/)) await page.locator(".gen-pool .gen-chip:not([hidden])", { hasText: new RegExp("^" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$") }).first().click();
   await page.click(".gen-check");

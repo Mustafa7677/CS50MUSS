@@ -266,8 +266,9 @@ test("3D фильм «The Unmade»: постер → ENTER, өзі ойнайд�
     await page.mouse.move(40, 300);
     await page.locator(".um-skip").click();
     await expect(page.locator(".um")).toHaveAttribute("data-act", "8", { timeout: 15000 });
-    await expect(page.locator(".um-fin")).toHaveClass(/is-on/, { timeout: 15000 });
-    await expect(page.locator(".um-fin")).toHaveClass(/is-end/, { timeout: 15000 });
+    // соңғы кадрдан кейінгі is-on/is-end де фильм уақытымен жүреді (кадр сайын ең көбі 0,05 с): баяу CI-да 45 с
+    await expect(page.locator(".um-fin")).toHaveClass(/is-on/, { timeout: 45000 });
+    await expect(page.locator(".um-fin")).toHaveClass(/is-end/, { timeout: 45000 });
     await page.locator(".um-replay").click();
     await expect(page.locator(".um")).toHaveAttribute("data-act", "0", { timeout: 15000 });
   }
