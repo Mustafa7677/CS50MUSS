@@ -393,7 +393,14 @@ HARVARD_URL = "https://cs50.harvard.edu/"
 #   M - аралас бет (интерфейс - B, Harvard бейімдеулері мен тексерілетін материал - A/R)
 B_PAGES = {"detective.html", "projects.html", "flask.html", "alash.html", "viz.html", "playground.html", "games.html", "profile.html", "yurt.html",
            "teacher.html", "login.html", "admin.html", "student.html", "certificate.html", "404.html", "copyright.html", "partners.html", "metrics.html", "posters.html", "team.html",
-           "schools.html", "privacy.html", "terms.html", "programs.html"}
+           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html"}
+
+# Негізгі мазмұны ағылшынша беттер: schema.org inLanguage "en" (сайттың навигациясы қазақша қалады, мазмұн блогы lang="en")
+EN_PAGES = {"international.html"}
+
+
+def page_lang(rel):
+    return "en" if rel in EN_PAGES or rel.startswith("academy/codeexam/") else "kk"
 
 
 def license_kind(rel):
@@ -421,8 +428,8 @@ def license_meta(kind, prefix):
     return copy, lic
 
 
-def license_ld(kind, title, url):
-    base = {"@context": "https://schema.org", "@type": "LearningResource", "name": title, "url": url, "inLanguage": "kk",
+def license_ld(kind, title, url, lang="kk"):
+    base = {"@context": "https://schema.org", "@type": "LearningResource", "name": title, "url": url, "inLanguage": lang,
             "author": TEAM_PERSONS, "isAccessibleForFree": True}
     if kind == "A":
         base.update({"license": CC_URL, "isBasedOn": HARVARD_URL, "translator": {"@type": "Person", "name": "Sagid Mustafa"},
@@ -475,7 +482,7 @@ def platform_csp():
             "object-src 'none'; base-uri 'self'; form-action 'self'")
 
 
-def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", extra="", csp=""):
+def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", extra="", csp="", lang="kk"):
     copy, lic = license_meta(kind, prefix)
     more = f'\n  <script type="application/ld+json">{extra}</script>' if extra else ""
     pol = f'\n  <meta http-equiv="Content-Security-Policy" content="{csp}">' if csp else ""   # бірінші: одан кейінгі барлық жүктеуге әсер етеді
@@ -498,7 +505,7 @@ def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", ex
   <link rel="canonical" href="{url}">
   <meta name="copyright" content="{html.escape(copy)}">
   <link rel="license" href="{lic}">
-  <script type="application/ld+json">{license_ld(kind, title, url)}</script>{more}
+  <script type="application/ld+json">{license_ld(kind, title, url, lang)}</script>{more}
   <!-- /build:head -->"""
 
 
@@ -565,7 +572,7 @@ def footer_block(p):
         + "      " + col("Академиялар", [("academy/index.html", "CS Universe"), ("index.html#tech-academies", "Технология академиялары"), ("academy/career/index.html", "Мансап академиясы"), ("academy/business/index.html", "Бизнес мектебі"), ("academy/global/index.html", "Әлемдік нарық академиясы"), ("academy/design/index.html", "Дизайн академиясы"), ("academy/research/index.html", "Ғылыми зерттеу академиясы"), ("academy/finance/index.html", "Қаржылық сауаттылық академиясы"), ("academy/automation/index.html", "AI және бизнес автоматтандыру"), ("academy/mobile/index.html", "Мобильді қосымша инженериясы"), ("academy/qa/index.html", "QA және тестілеуді автоматтандыру"), ("academy/pro/index.html", "Кәсіби IT бағдарламалары"), ("academy/3d/index.html", "3D зертханалар"), ("programming.html", "Бағдарламалау"), ("academy/examlab/index.html", "Exam Lab: C++/Java емтихан"), ("academy/codeexam/index.html", "Code Exam Academy (English)"), ("academy/bank/index.html", "Build a Bank миссиясы"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
         + col("Оқу", [("index.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("map.html", "Курс картасы"), ("cheatsheet.html", "Шпаргалка"), ("glossary.html", "Сөздік"), ("exam.html", "Қорытынды емтихан"), ("yurt.html", "Менің шаңырағым")])
         + col("Жаттығу", [("practice.html", "Жаттығулар"), ("playground.html", "Сынақ алаңы"), ("viz.html", "Визуализациялар"), ("flashcards.html", "Флэш-карточкалар"), ("games.html", "Ойындар"), ("debug.html", "Қатені тап"), ("detective.html", "SQL детектив"), ("flask.html", "Flask зертханасы"), ("projects.html", "Жобалар шеберханасы")])
-        + col("Жоба", [("about.html", "Курс туралы"), ("team.html", "Команда"), ("alash.html", "Алаш тұлғалары"), ("posters.html", "Афиша: постер мен фильм"), ("certificate.html", "Сертификат"), ("login.html", "Кіру: оқушы мен мұғалім"), ("teacher.html", "Мұғалім беті"), ("profile.html", "Менің кабинетім"), ("programs.html", "Бағдарламалар"), ("schools.html", "Мектептерге"), ("partners.html", "Серіктестерге"), ("metrics.html", "Ашық метрикалар")])
+        + col("Жоба", [("about.html", "Курс туралы"), ("team.html", "Команда"), ("alash.html", "Алаш тұлғалары"), ("posters.html", "Афиша: постер мен фильм"), ("certificate.html", "Сертификат"), ("login.html", "Кіру: оқушы мен мұғалім"), ("teacher.html", "Мұғалім беті"), ("profile.html", "Менің кабинетім"), ("programs.html", "Бағдарламалар"), ("schools.html", "Мектептерге"), ("partners.html", "Серіктестерге"), ("international.html", "AO17 in English"), ("metrics.html", "Ашық метрикалар")])
         + '\n      <div class="ft-legal">'
         '<p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p>'
         f'<p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: {TEAM_NAMES}. <a href="{p}team.html">Команда</a></p>'
@@ -598,7 +605,7 @@ HEAD_STYLE = {
     "exam.html": ("#c99500", ""), "detective.html": ("#b5651d", ""), "viz.html": ("#e0457b", ""),
     "flashcards.html": ("#f08a24", ""), "debug.html": ("#e04545", ""), "glossary.html": ("#2b7bd6", ""),
     "cheatsheet.html": ("#2fa36b", ""), "map.html": ("#8b5cf6", ""), "teacher.html": ("#f08a24", ""), "login.html": ("#0a4c7a", ""), "admin.html": ("#0a4c7a", ""), "student.html": ("#0a4c7a", ""), "profile.html": ("#0f9fb5", ""), "yurt.html": ("#c99500", ""), "games.html": ("#7c3aed", ""), "copyright.html": ("#475569", ""), "alash.html": ("#c99500", ""),
-    "partners.html": ("#0a4c7a", ""), "metrics.html": ("#0086b3", ""), "posters.html": ("#8a6634", ""), "team.html": ("#7a2f2f", ""),
+    "partners.html": ("#0a4c7a", ""), "international.html": ("#0a4c7a", ""), "metrics.html": ("#0086b3", ""), "posters.html": ("#8a6634", ""), "team.html": ("#7a2f2f", ""),
     "schools.html": ("#2e6b4f", ""), "privacy.html": ("#475569", ""), "terms.html": ("#475569", ""), "programs.html": ("#0a4c7a", ""),
 }
 
@@ -641,7 +648,7 @@ def process_page(path, prefix, active):
                 HEAD_STYLE.setdefault(rel, (c["color"], m.group(1)))
     kind = license_kind(rel)
     block = head_block(prefix, title, desc, url, og if (ROOT / og).exists() else "assets/img/og.jpg", kind, extra_ld(rel, title, desc, url),
-                       platform_csp() if rel in PLATFORM_PAGES else "")
+                       platform_csp() if rel in PLATFORM_PAGES else "", page_lang(rel))
     if "<!-- build:head -->" in s:
         s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", block, s, flags=re.S)
     else:
@@ -1149,7 +1156,7 @@ def main():
                          ("teacher.html", ""), ("login.html", "profile"), ("admin.html", "profile"), ("student.html", "profile"), ("404.html", ""), ("cheatsheet.html", "practice"),
                          ("debug.html", "practice"), ("map.html", "practice"),
                          ("detective.html", "practice"), ("flask.html", "practice"), ("projects.html", "practice"), ("exam.html", "practice"), ("profile.html", "profile"), ("yurt.html", "profile"), ("games.html", "games"), ("copyright.html", "about"), ("team.html", "about"), ("alash.html", "about"), ("courses.html", "courses"), ("programming.html", "courses"), ("partners.html", "about"), ("metrics.html", "about"), ("posters.html", "courses"),
-                         ("schools.html", "about"), ("privacy.html", "about"), ("terms.html", "about"), ("programs.html", "about")]:
+                         ("schools.html", "about"), ("privacy.html", "about"), ("terms.html", "about"), ("programs.html", "about"), ("international.html", "about")]:
         if (ROOT / page).exists():
             process_page(ROOT / page, "", active)
     for tp in TEAM_PAGES:
@@ -1172,7 +1179,7 @@ def main():
     (ROOT / "assets/data/quiz.js").write_text(
         "window.CS50KZ_QUIZ = " + json.dumps(quiz, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     pages = ["", "practice.html", "playground.html", "viz.html", "flashcards.html", "glossary.html",
-             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
+             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in pages) + "</urlset>\n", encoding="utf-8")
