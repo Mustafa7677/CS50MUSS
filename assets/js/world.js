@@ -1,0 +1,226 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 World Simulator, «Миссия 001 - Build a Global Bank» миссиясының 4 құралы (tools/academy/world.py). Қозғалтқыш - assets/js/career.js:
+   ол осы файлдан кейін жүктеліп, window.AO17SkillTools-тағы құралдарды (root, h) деп шақырады, ал window.AO17SkillPack ережелерімен
+   миссия пакетін белгілейді. Барлық дерек (бағам, сұраныс, операция, шара) ойдан алынған және бетке #mk-data ішінде келеді.
+   Пайдаланушы мәтіні тек h.esc арқылы шығады. Дерек тек осы құрылғыда (localStorage «ao17:world»): fx, ledger, fraud, launch. */
+(function () {
+  "use strict";
+  const T = window.AO17SkillTools = window.AO17SkillTools || {};
+  const money = (tiyn) => {   // тиын -> «1 234,56»
+    const neg = tiyn < 0, v = Math.abs(tiyn);
+    return (neg ? "−" : "") + new Intl.NumberFormat("ru-RU").format(Math.floor(v / 100)) + "," + String(v % 100).padStart(2, "0");
+  };
+  const toCents = (s) => {   // «117 500,00» не «117500.00» -> 11750000; сан болмаса null
+    const t = String(s || "").replace(/[\s ₸$]/g, "").replace(",", ".");
+    if (!/^-?\d+(\.\d{1,2})?$/.test(t)) return null;
+    const [a, b = ""] = t.replace("-", "").split(".");
+    return (t.startsWith("-") ? -1 : 1) * (Number(a) * 100 + Number((b + "00").slice(0, 2)));
+  };
+  const pct = (p) => (p * 100).toFixed(1).replace(".", ",") + "%";
+
+  // ================================================================ 1. Валюта үстелі
+  T.fx = (root, h) => {
+    const rates = h.DATA.rates || [], tasks = h.DATA.tasks || [];
+    let st = h.get("fx", null);
+    if (!st || typeof st.ans !== "object" || !st.ans) st = { ans: {} };
+    const spread = (b, s) => ((Number(s) - Number(b)) / Number(b) * 100).toFixed(2).replace(".", ",") + "%";
+    root.innerHTML = `<table class="mk-tab fx-board"><caption>Global Bank бағам тақтасы, 1 бірлік үшін теңгемен (шартты)</caption>
+        <thead><tr><th scope="col">Валюта</th><th scope="col">Банк сатып алады</th><th scope="col">Банк сатады</th><th scope="col">Спред</th></tr></thead>
+        <tbody>${rates.map(([c, n, b, s]) => `<tr><th scope="row"><b>${h.esc(c)}</b> <small>${h.esc(n)}</small></th><td>${h.esc(b.replace(".", ","))}</td><td>${h.esc(s.replace(".", ","))}</td><td>${spread(b, s)}</td></tr>`).join("")}</tbody></table>
+      <ol class="fx-tasks">${tasks.map((t, i) => `<li data-i="${i}"><p>${h.esc(t.q)}</p>
+        <label class="mk-f fx-in"><span>Жауап, ${h.esc(t.u)}</span><input name="a${i}" inputmode="decimal" autocomplete="off" placeholder="мысалы 1 234,56"></label>
+        <span class="fx-r" data-r aria-live="polite"></span></li>`).join("")}</ol>
+      <p class="mk-cta"><button type="button" class="btn gold" data-check>Тексеру</button> <button type="button" class="btn secondary" data-reset>Тазалау</button></p>
+      <p class="mk-big" data-n aria-live="polite"></p>`;
+    const inputs = [...root.querySelectorAll("input[name^=a]")];
+    inputs.forEach((inp, i) => { inp.value = st.ans[i] || ""; });
+    const check = (save) => {
+      let ok = 0, n = 0;
+      tasks.forEach((t, i) => {
+        const v = inputs[i].value.trim(), li = root.querySelector(`li[data-i="${i}"]`), r = li.querySelector("[data-r]");
+        st.ans[i] = v;
+        li.classList.remove("is-ok", "is-no");
+        if (!v) { r.textContent = ""; return; }
+        n++;
+        const c = toCents(v);
+        if (c === null) { li.classList.add("is-no"); r.textContent = "Сан жаз: тек цифр, бос орын және бір үтір не нүкте."; return; }
+        const good = c === toCents(t.a);
+        if (good) ok++;
+        li.classList.add(good ? "is-ok" : "is-no");
+        r.textContent = good ? "✓ Дұрыс" : "✗ Әлі емес: бағамды (сатып алу не сату) және дөңгелектеу бағытын тексер.";
+      });
+      root.querySelector("[data-n]").innerHTML = `Дұрыс: <b>${ok} / ${tasks.length}</b>` + (ok === tasks.length ? ". Валюта үстелі дайын ✓" : n ? ". Миссия пакеті үшін алтауы да дұрыс болуы керек." : "");
+      if (save) h.put("fx", { ans: st.ans, score: ok, ok: ok === tasks.length });
+    };
+    root.querySelector("[data-check]").addEventListener("click", () => check(true));
+    root.querySelector("[data-reset]").addEventListener("click", () => { st = { ans: {} }; inputs.forEach((x) => { x.value = ""; }); check(true); });
+    check(false);
+  };
+
+  // ================================================================ 2. Кітап: сегіз сұраныс
+  T.ledger = (root, h) => {
+    const D = h.DATA, reqs = D.reqs || [], opts = D.opts || [], ans = D.ans || [];
+    const names = Object.fromEntries(D.accounts || []);
+    const [fn, fd, fmin] = D.fee || [5, 1000, 10000];
+    const fee = (a) => Math.max(fmin, Math.floor((a * fn + Math.floor(fd / 2)) / fd));
+    const why = { ok: "ереже бойынша орындалады", funds: "қалдық сома мен комиссияға жетпейді", dup: "бұл кілт бұрын өңделген",
+                  hold: "сома 1 000 000 ₸-ден асады", bad: "сома оң бүтін сан емес" };
+    let st = h.get("ledger", null);
+    if (!st || !Array.isArray(st.pick)) st = { pick: [] };
+    const desc = (r) => r.kind === "deposit" ? `Қолма-қол салым: ${h.esc(names[r.dst])} шотына ${money(r.amt)} ₸`
+      : `Аударым: ${h.esc(names[r.src])} → ${h.esc(names[r.dst])}, ${money(r.amt)} ₸`;
+    root.innerHTML = `<ol class="lg-reqs">${reqs.map((r, i) => `<li data-i="${i}"><p><code>${h.esc(r.key)}</code> ${desc(r)}</p>
+        <label class="mk-f"><span>${i + 1}-сұраныстың шешімі</span><select name="d${i}"><option value="">Таңда...</option>${opts.map(([v, t]) => `<option value="${v}">${h.esc(t)}</option>`).join("")}</select></label>
+        <span class="fx-r" data-r aria-live="polite"></span></li>`).join("")}</ol>
+      <p class="mk-cta"><button type="button" class="btn gold" data-run>Кітапқа жазу</button> <button type="button" class="btn secondary" data-reset>Тазалау</button></p>
+      <div data-out aria-live="polite"></div>`;
+    const sels = [...root.querySelectorAll("select")];
+    sels.forEach((s, i) => { s.value = st.pick[i] || ""; });
+    const run = (save) => {
+      const pick = sels.map((s) => s.value);
+      const bal = Object.fromEntries((D.accounts || []).map(([a]) => [a, 0]));
+      let cash = 0, feeInc = 0, right = 0;
+      const journal = [];
+      reqs.forEach((r, i) => {
+        const li = root.querySelector(`li[data-i="${i}"]`), out = li.querySelector("[data-r]");
+        li.classList.remove("is-ok", "is-no");
+        if (!pick[i]) { out.textContent = ""; return; }
+        const good = pick[i] === ans[i];
+        if (good) right++;
+        li.classList.add(good ? "is-ok" : "is-no");
+        out.textContent = good ? `✓ Дұрыс: ${why[ans[i]]}.` : "✗ Ережені қайта тексер: кілт, сома, лимит, қалдық пен комиссия.";
+        if (pick[i] !== "ok") return;
+        if (r.kind === "deposit") {
+          bal[r.dst] += r.amt; cash += r.amt;
+          journal.push([r.key, "Касса", names[r.dst] + " шоты", r.amt, 0]);
+        } else {
+          const f = fee(r.amt);
+          bal[r.src] -= r.amt + f; bal[r.dst] += r.amt; feeInc += f;
+          journal.push([r.key, names[r.src] + " шоты", names[r.dst] + " шоты", r.amt, f]);
+        }
+      });
+      const total = Object.values(bal).reduce((a, b) => a + b, 0);
+      const seen = new Set(), dupRun = journal.some(([k]) => (seen.has(k) ? true : (seen.add(k), false)));
+      const inv = [
+        ["Әр жазбада дебет = кредит", journal.every(([, , , a]) => a > 0)],
+        ["Клиенттер қалдығы + комиссия кірісі = касса", total + feeInc === cash && !dupRun],
+        ["Ешбір клиенттің қалдығы теріс емес", Object.values(bal).every((b) => b >= 0)],
+      ];
+      const ok = right === reqs.length && inv.every(([, v]) => v);
+      root.querySelector("[data-out]").innerHTML = `<table class="mk-tab lg-j"><caption>Журнал: орындалған операциялар</caption>
+          <thead><tr><th scope="col">Кілт</th><th scope="col">Дебет</th><th scope="col">Кредит</th><th scope="col">Сома, ₸</th><th scope="col">Комиссия кірісіне, ₸</th></tr></thead>
+          <tbody>${journal.map(([k, d, c, a, f]) => `<tr><td><code>${h.esc(k)}</code></td><td>${h.esc(d)}</td><td>${h.esc(c)}</td><td>${money(a)}</td><td>${f ? money(f) : "-"}</td></tr>`).join("") || '<tr><td colspan="5">Әзірге ештеңе орындалған жоқ.</td></tr>'}</tbody></table>
+        <p class="mk-note">Қалдықтар: ${(D.accounts || []).map(([a, n]) => `${h.esc(n)} <b>${money(bal[a])} ₸</b>`).join(", ")} · комиссия кірісі <b>${money(feeInc)} ₸</b> · касса <b>${money(cash)} ₸</b></p>
+        <ul class="lg-inv">${inv.map(([t, v]) => `<li class="${v ? "is-ok" : "is-no"}">${v ? "✓" : "✗"} ${h.esc(t)}</li>`).join("")}</ul>
+        <p class="mk-big">Дұрыс шешім: <b>${right} / ${reqs.length}</b>${ok ? ". Кітап дайын ✓" : ""}</p>`;
+      if (save) h.put("ledger", { pick, right, ok });
+    };
+    root.querySelector("[data-run]").addEventListener("click", () => run(true));
+    root.querySelector("[data-reset]").addEventListener("click", () => { sels.forEach((s) => { s.value = ""; }); run(true); });
+    if (st.pick.some(Boolean)) run(false);
+  };
+
+  // ================================================================ 3. Фрод зертханасы
+  T.fraud = (root, h) => {
+    const D = h.DATA, tx = D.tx || [], [n0, n1] = D.night || [0, 5], [gRec, gPrec] = D.goal || [0.8, 0.7];
+    let st = h.get("fraud", null);
+    if (!st || typeof st.cfg !== "object" || !st.cfg) st = { cfg: { a: false, amt: D.amounts[2], g: false, n: false, v: false, vel: D.vel[2] } };
+    const c = st.cfg;
+    const opt = (arr, cur, f) => arr.map((x) => `<option value="${x}"${x === cur ? " selected" : ""}>${f(x)}</option>`).join("");
+    root.innerHTML = `<fieldset class="fr-rules"><legend>Ережелер: біреуі іске қосылса, операция тексеруге жіберіледі</legend>
+        <label><input type="checkbox" name="a"${c.a ? " checked" : ""}> Сома &gt; <select name="amt">${opt(D.amounts, c.amt, (x) => h.fmt(x) + " ₸")}</select></label>
+        <label><input type="checkbox" name="g"${c.g ? " checked" : ""}> Жаңа құрылғы <b>және</b> Қазақстаннан тыс</label>
+        <label><input type="checkbox" name="n"${c.n ? " checked" : ""}> Түнгі уақыт: ${String(n0).padStart(2, "0")}:00-${String(n1).padStart(2, "0")}:59</label>
+        <label><input type="checkbox" name="v"${c.v ? " checked" : ""}> Соңғы сағатта ≥ <select name="vel">${opt(D.vel, c.vel, String)}</select> операция</label></fieldset>
+      <div data-out aria-live="polite"></div>
+      <div class="fr-wrap"><table class="mk-tab fr-tx"><caption>24 операция (ойдан алынған). Белгі: қауіпсіздік бөлімінің тексерісі</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Сома, ₸</th><th scope="col">Ел</th><th scope="col">Сағат</th><th scope="col">Құрылғы</th><th scope="col">1 сағатта</th><th scope="col">Шынында</th><th scope="col">Жүйе</th></tr></thead>
+        <tbody>${tx.map((t) => `<tr data-id="${h.esc(t[0])}"><td>${h.esc(t[0])}</td><td>${h.fmt(t[1])}</td><td>${h.esc(t[2])}</td><td>${String(t[3]).padStart(2, "0")}:00</td><td>${t[4] ? "жаңа" : "таныс"}</td><td>${t[5]}</td><td>${t[6] ? "алаяқтық" : "адал"}</td><td data-s></td></tr>`).join("")}</tbody></table></div>`;
+    const draw = () => {
+      const f = root.querySelector("fieldset");
+      c.a = f.querySelector("[name=a]").checked; c.g = f.querySelector("[name=g]").checked; c.n = f.querySelector("[name=n]").checked; c.v = f.querySelector("[name=v]").checked;
+      c.amt = +f.querySelector("[name=amt]").value; c.vel = +f.querySelector("[name=vel]").value;
+      let tp = 0, fp = 0, fnn = 0, tn = 0;
+      tx.forEach(([id, amt, cc, hour, nw, cnt, y]) => {
+        const hit = (c.a && amt > c.amt) || (c.g && nw && cc !== "KZ") || (c.n && hour >= n0 && hour <= n1) || (c.v && cnt >= c.vel);
+        if (hit && y) tp++; else if (hit) fp++; else if (y) fnn++; else tn++;
+        const row = root.querySelector(`tr[data-id="${id}"]`);
+        row.querySelector("[data-s]").textContent = hit ? (y ? "ұсталды (TP)" : "бекер (FP)") : (y ? "өтіп кетті (FN)" : "өтті (TN)");
+        row.className = hit ? (y ? "is-ok" : "is-no") : (y ? "is-no" : "");
+      });
+      const prec = tp + fp ? tp / (tp + fp) : 0, rec = tp + fnn ? tp / (tp + fnn) : 0, ok = rec >= gRec && prec >= gPrec;
+      root.querySelector("[data-out]").innerHTML = `<table class="mk-tab fr-cm"><caption>Шатасу матрицасы</caption>
+          <thead><tr><th scope="col"></th><th scope="col">Шынында алаяқтық</th><th scope="col">Шынында адал</th></tr></thead>
+          <tbody><tr><th scope="row">Жүйе ұстады</th><td>TP = <b>${tp}</b></td><td>FP = <b>${fp}</b></td></tr><tr><th scope="row">Жүйе өткізді</th><td>FN = <b>${fnn}</b></td><td>TN = <b>${tn}</b></td></tr></tbody></table>
+        <div class="mk-grid2"><p class="mk-big">Толықтық (recall): <b>${pct(rec)}</b><br><small>мақсат ≥ ${pct(gRec)}</small></p><p class="mk-big">Дәлдік (precision): <b>${pct(prec)}</b><br><small>мақсат ≥ ${pct(gPrec)}</small></p></div>
+        <p class="mk-note">${ok ? "Мақсатқа жеттің ✓ Енді бизнеске түсіндір: қанша адал клиент тексеруге түседі және неге." : "Әр ережені жалғыз қосып көр, сосын біріктір. Бір ереже мақсатқа жеткізбейді."}</p>`;
+      const best = h.get("fraud", {}).ok || ok;
+      h.put("fraud", { cfg: c, tp, fp, fn: fnn, prec, rec, ok: best });
+    };
+    root.querySelector("fieldset").addEventListener("change", draw);
+    draw();
+  };
+
+  // ================================================================ 4. Іске қосу кеңесі
+  T.launch = (root, h) => {
+    const D = h.DATA, ctrl = D.ctrl || [], en = D.en || [], min = D.min || 6;
+    let st = h.get("launch", null);
+    if (!st || !Array.isArray(st.sel)) st = { sel: [], note: {} };
+    const ratio = (c) => c[3] ? (c[4] / c[3]).toFixed(2).replace(".", ",") : "-";
+    root.innerHTML = `<table class="mk-tab ln-tab"><caption>Бақылау шаралары (оқуға арналған шартты модель)</caption>
+        <thead><tr><th scope="col">Енгізу</th><th scope="col">Шара</th><th scope="col">Бағыт</th><th scope="col">Құны, млн ₸</th><th scope="col">Тәуекел, ұпай</th><th scope="col">Ұпай / 1 млн ₸</th></tr></thead>
+        <tbody>${ctrl.map((c) => `<tr><td><input type="checkbox" name="${h.esc(c[0])}" aria-label="${h.esc(c[1])}"${st.sel.includes(c[0]) ? " checked" : ""}></td>
+          <td>${h.esc(c[1])}${c[5] ? ' <b class="ln-m">міндетті</b>' : ""}</td><td>${h.esc(c[2])}</td><td>${c[3]}</td><td>−${c[4]}</td><td>${ratio(c)}</td></tr>`).join("")}</tbody></table>
+      <div data-sum aria-live="polite"></div>
+      <h3 class="ln-h">Launch note: серіктестерге ағылшынша хабарлама</h3>
+      <div class="ln-en" lang="en">${en.map(([k, q]) => `<label class="mk-f"><span>${h.esc(q)}</span><textarea name="${h.esc(k)}" rows="2" spellcheck="true"></textarea><small data-w="${h.esc(k)}"></small></label>`).join("")}</div>
+      <pre class="mk-pre" data-note lang="en" hidden></pre>
+      <p class="mk-cta"><button type="button" class="btn gold" data-check>Хабарламаны тексеру</button> <button type="button" class="btn secondary" data-copy hidden>Хабарламаны көшіру</button></p>
+      <p class="mk-big" data-n aria-live="polite"></p>`;
+    en.forEach(([k]) => { root.querySelector(`textarea[name="${k}"]`).value = (st.note || {})[k] || ""; });
+    const plan = () => {
+      const sel = ctrl.filter((c) => root.querySelector(`input[name="${c[0]}"]`).checked);
+      const cost = sel.reduce((a, c) => a + c[3], 0), risk = D.base - sel.reduce((a, c) => a + c[4], 0);
+      const miss = ctrl.filter((c) => c[5] && !sel.includes(c));
+      const ok = cost <= D.budget && risk <= D.target && !miss.length;
+      root.querySelector("[data-sum]").innerHTML = `<div class="mk-grid2"><p class="mk-big ${cost <= D.budget ? "is-ok" : "is-no"}">Құны: <b>${cost} / ${D.budget} млн ₸</b></p>
+        <p class="mk-big ${risk <= D.target ? "is-ok" : "is-no"}">Қалған тәуекел: <b>${risk}</b> ұпай <small>(мақсат ≤ ${D.target})</small></p></div>
+        <p class="mk-note">${miss.length ? "Реттеушінің міндетті шарасы енгізілмеген: " + miss.map((c) => h.esc(c[1])).join("; ") + "." : ok ? "Жоспар басқарманың шартына сай ✓" : "Міндетті шаралар бар. Енді бюджет пен тәуекелді теңестір."}</p>`;
+      return { sel: sel.map((c) => c[0]), ok };
+    };
+    const cyr = /[Ѐ-ӿ]/;
+    const noteCheck = () => {
+      const vals = {}, bad = [];
+      en.forEach(([k, q]) => {
+        const v = root.querySelector(`textarea[name="${k}"]`).value.trim(), n = h.words(v);
+        vals[k] = v;
+        const why = !v ? "бос" : cyr.test(v) ? "кириллица бар: тек ағылшынша" : n < min ? `${n} сөз, кемінде ${min}` : "";
+        root.querySelector(`[data-w="${k}"]`).textContent = why ? "✗ " + why : `✓ ${n} сөз`;
+        if (why) bad.push(q);
+      });
+      return { vals, ok: !bad.length };
+    };
+    const noteText = (vals) => ["Subject: Global Bank launch", "", ...en.map(([k, q]) => `${q}\n${vals[k]}`), "", "Global Bank launch team"].join("\n");
+    const save = (p, n) => {
+      const prev = h.get("launch", {});
+      h.put("launch", { sel: p.sel, note: n.vals, planOk: p.ok, noteOk: n.ok, ok: !!prev.ok || (p.ok && n.ok) });
+    };
+    root.querySelector("tbody").addEventListener("change", () => save(plan(), noteCheck()));
+    root.querySelector("[data-check]").addEventListener("click", () => {
+      const p = plan(), n = noteCheck(), pre = root.querySelector("[data-note]"), cp = root.querySelector("[data-copy]");
+      pre.hidden = cp.hidden = !n.ok;
+      if (n.ok) pre.textContent = noteText(n.vals);
+      root.querySelector("[data-n]").textContent = p.ok && n.ok ? "Миссия 001 аяқталды: Global Bank нарыққа шығуға дайын ✓" : !p.ok ? "Алдымен жоспарды басқарманың шартына сай ет." : "Хабарламаның белгіленген бөлігін түзет.";
+      save(p, n);
+    });
+    h.copyBtn(root.querySelector("[data-copy]"), () => root.querySelector("[data-note]").textContent);
+    plan();
+  };
+
+  window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
+    fx: (s) => !!(s.fx && s.fx.ok),
+    ledger: (s) => !!(s.ledger && s.ledger.ok),
+    fraud: (s) => !!(s.fraud && s.fraud.ok),
+    launch: (s) => !!(s.launch && s.launch.ok),
+  });
+})();
