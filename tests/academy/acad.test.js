@@ -22,7 +22,7 @@ test("каталог: 22 академия, топтар, беттер бар, id
   assert.deepStrictEqual(CAT.groups.map((g) => g[0]), ["tech", "skill", "pro", "intl", "future"]);
   assert.deepStrictEqual(CAT.academies.filter((a) => a.type === "skill").map((a) => a.id), X.SKILL);
   const total = CAT.academies.reduce((n, a) => n + a.lessons.length, 0);
-  assert.strictEqual(total, 277);
+  assert.strictEqual(total, 287);
   for (const a of CAT.academies) {
     for (const L of a.lessons) {
       const t = `${a.id}/${L.id}`;

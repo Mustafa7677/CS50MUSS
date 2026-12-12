@@ -1,8 +1,9 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Robotics & Autonomous Systems академиясының 4 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
+/* AO17 Robotics & Autonomous Systems академиясының 6 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
    (window.AO17SkillTools, window.AO17SkillPack). Барлық есеп браузерде және robotics_content.py-дағы Python есебімен бірдей:
    сенсор сүзгісі, PID, кері кинематика, BFS / A* / ашкөз іздеу. Деректер ойдан алынған, бетке #mk-data ішінде келеді.
-   Дерек тек осы құрылғыда (localStorage «ao17:robotics»): sensor, pid, arm, plan. */
+   Дерек тек осы құрылғыда (localStorage «ao17:robotics»): sensor, pid, arm, plan.
+   2-модуль (robotics_m2.py, ортақ көмекші assets/js/fsim.js): odo, kalman. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -293,10 +294,85 @@
     draw();
   };
 
+  // ================================================================ 2-модуль (robotics_m2.py): одометрия және Калман сүзгісі
+  const S = window.AO17Sim;
+  T.odo = (root, h) => {
+    const L = h.DATA.L || 0.3, B = { vl: 0.4, vr: 0.6, t: 3, e: 0 };
+    const F = [["vl", "Сол дөңгелек", -0.6, 0.6, 0.05, "м/с"], ["vr", "Оң дөңгелек", -0.6, 0.6, 0.05, "м/с"], ["t", "Уақыт", 1, 30, 1, "с"], ["e", "Оң дөңгелектің қатесі", 0, 3, 0.5, "%"]];
+    const st0 = h.get("odo", null), sv = st0 && st0.v && typeof st0.v === "object" ? st0.v : {}, v = Object.assign({}, B);
+    F.forEach(([k, , a, b]) => { const x = Number(sv[k]); if (isFinite(x) && x >= a && x <= b) v[k] = x; });
+    // доғаның дәл формуласы (robotics_m2.odo-мен бірдей)
+    const pose = (vl, vr, t) => {
+      const u = (vr + vl) / 2, w = (vr - vl) / L;
+      if (Math.abs(w) < 1e-12) return [u * t, 0, 0];
+      return [u / w * Math.sin(w * t), -u / w * (Math.cos(w * t) - 1), w * t];
+    };
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s, u]) => S.range(k, t, a, b, s, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Мысалдағы қозғалыс</button></p><ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = S.dec(v[i.name], i.name === "t" ? 0 : i.name === "e" ? 1 : 2); });
+      const vr2 = v.vr * (1 + v.e / 100), A = [], Rl = [];
+      for (let k = 0; k <= 120; k++) { const t = v.t * k / 120, p = pose(v.vl, v.vr, t), q = pose(v.vl, vr2, t); A.push([p[0], p[1]]); Rl.push([q[0], q[1]]); }
+      const all = A.concat(Rl), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+      let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      // осьтердің масштабы бірдей болсын: сызбаның ені биіктігінен ≈ 2,5 есе
+      const span = Math.max((x1 - x0) / 2.5, y1 - y0, 0.4) * 1.15, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - span * 1.25; x1 = cx + span * 1.25; y0 = cy - span / 2; y1 = cy + span / 2;
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: A, cls: "a" }, { d: Rl, cls: "b" }, { d: [A[A.length - 1]], cls: "a", dots: true }, { d: [Rl[Rl.length - 1]], cls: "b", dots: true }],
+        { x0, x1, y0, y1, fx: (t) => S.dec(t, 1), fy: (t) => S.dec(t, 1) }, "Роботтың жолы: одометрия ойлаған және шын",
+        (sx, sy) => `<circle class="c" cx="${sx(0)}" cy="${sy(0)}" r="5"/>`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["a", "Одометрия ойлаған жол"], ["b", "Шын жол (дөңгелектің қатесімен)"], ["c", "Бастапқы нүкте"]]);
+      const u = (v.vr + v.vl) / 2, w = (v.vr - v.vl) / L, p = pose(v.vl, v.vr, v.t), q = pose(v.vl, vr2, v.t);
+      root.querySelector("[data-kv]").innerHTML = [["v, м/с", S.dec(u, 3)], ["ω, рад/с", S.dec(w, 3)], ["R, м", Math.abs(w) < 1e-12 ? "∞ (түзу)" : S.dec(u / w, 3)],
+        ["Одометрия: x, y, θ°", `${S.dec(p[0], 3)}; ${S.dec(p[1], 3)}; ${S.dec(p[2] * 180 / Math.PI, 1)}`], ["Шын: x, y, θ°", `${S.dec(q[0], 3)}; ${S.dec(q[1], 3)}; ${S.dec(q[2] * 180 / Math.PI, 1)}`],
+        ["Орын қатесі, м", S.dec(Math.hypot(q[0] - p[0], q[1] - p[1]), 3)]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      h.put("odo", Object.assign(h.get("odo", {}) || {}, { v: Object.assign({}, v) }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = B[i.name]; }); calc(); });
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "odo", h.DATA.tasks || [], { hint: "формуланы, радианды және бірлікті тексер", done: "Дрейф түсіндірілді" });
+  };
+
+  T.kalman = (root, h) => {
+    const Z = h.DATA.z || [], QS = h.DATA.qs || [], RS = h.DATA.rs || [], G = h.DATA.goal || 1, TR = Z.map((_, i) => i + 1);
+    const st0 = h.get("kalman", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    let q = QS.includes(st.q) ? st.q : QS[2], r = RS.includes(st.r) ? st.r : RS[3];
+    const run = () => { let x = h.DATA.x0 || 0, P = h.DATA.p0 || 10; return Z.map((z) => { x += h.DATA.u || 1; P += q; const K = P / (P + r); x += K * (z - x); P *= 1 - K; return [x, K]; }); };
+    const rmse = (e) => Math.sqrt(e.reduce((s, x, i) => s + (x - TR[i]) ** 2, 0) / e.length);
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div><div data-k></div></div><div class="fs-ctl">
+        <p><b>q</b> - қозғалыс моделінің шуы (м²)</p><div class="fs-btns" role="group" aria-label="q">${QS.map((x) => `<button type="button" data-q="${x}">${S.dec(x, x < 0.1 ? 2 : x < 1 ? 1 : 0)}</button>`).join("")}</div>
+        <p><b>r</b> - өлшемнің шуы (м²)</p><div class="fs-btns" role="group" aria-label="r">${RS.map((x) => `<button type="button" data-r="${x}">${S.dec(x, x < 1 ? 1 : 0)}</button>`).join("")}</div>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const draw = () => {
+      root.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.q) === q)));
+      root.querySelectorAll("[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
+      const out = run(), est = out.map((o) => o[0]), e = rmse(est), raw = rmse(Z), ok = e <= G;
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: TR.map((x, i) => [i + 1, x]), cls: "c" }, { d: Z.map((z, i) => [i + 1, z]), cls: "b", dots: true }, { d: est.map((x, i) => [i + 1, x]), cls: "a" }],
+        { x0: 0, x1: 30, y0: -5, y1: 35 }, "Шын орын, өлшемдер және сүзгінің бағасы");
+      root.querySelector("[data-leg]").innerHTML = S.legend([["c", "Шын орын"], ["b", "Маяктың өлшемі"], ["a", "Калман бағасы"]]);
+      root.querySelector("[data-k]").innerHTML = S.chart([{ d: out.map((o, i) => [i + 1, o[1]]), cls: "a" }], { x0: 0, x1: 30, y0: 0, y1: 1 }, "Калман коэффициенті K қадамдармен");
+      root.querySelector("[data-kv]").innerHTML = [["Өлшемнің RMSE-сі", S.dec(raw, 3) + " м"], ["Сүзгінің RMSE-сі", S.dec(e, 3) + " м"], ["K₁ және K₃₀", S.dec(out[0][1], 3) + " → " + S.dec(out[out.length - 1][1], 3)],
+        ["Мақсат (RMSE ≤ " + S.dec(G, 1) + ")", ok ? "орындалды ✓" : "әлі емес"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      const s = h.get("kalman", {}) || {};
+      h.put("kalman", Object.assign(s, { q, r, goal: !!s.goal || ok }));
+    };
+    root.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { q = Number(b.dataset.q); draw(); }));
+    root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "kalman", h.DATA.tasks || [], { hint: "болжам мен түзету қадамының ретін тексер", done: "Сүзгі бапталды" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     sensor: (s) => !!(s.sensor && s.sensor.ok),
     pid: (s) => !!(s.pid && s.pid.ok),
     arm: (s) => !!(s.arm && s.arm.ok),
     plan: (s) => !!(s.plan && s.plan.ok),
+    odo: (s) => !!(s.odo && s.odo.ok),
+    kalman: (s) => !!(s.kalman && s.kalman.ok && s.kalman.goal),
   });
 })();

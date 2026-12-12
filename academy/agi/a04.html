@@ -47,6 +47,7 @@
   <script src="../../assets/js/academy-cine.js" defer></script>
   <script src="../../assets/js/ao-viz.js" defer></script>
   <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/fsim.js" defer></script>
   <script src="../../assets/js/agi.js" defer></script>
   <script src="../../assets/js/career.js" defer></script>
 </head>
@@ -73,7 +74,7 @@
     <article class="content mk mk-lesson" id="main" data-mk-lesson="a04" data-mk-key="ao17:agi" style="--a:#c4b5fd;--a2:#5b21b6">
       <p class="ac-crumb"><a href="../../index.html#future-academies">Академиялар</a> / <a href="index.html">AI Research және AGI академиясы</a> / Зерттеушінің тәртібі</p>
       <header class="mk-hero">
-        <p class="mk-k">Зерттеу жобасы · 1-модуль · 4-сабақ, 4 сабақтың ішінде · Зерттеушінің тәртібі</p>
+        <p class="mk-k">Зерттеу жобасы · 1-модуль · 4-сабақ, 6 сабақтың ішінде · Зерттеушінің тәртібі</p>
         <h1>Зерттеушінің тәртібі: эксперимент, seed, дерек ағуы және AGI туралы адал талап</h1>
         <p class="mk-en" lang="en">Research Discipline: Experiments, Seeds, Leakage and Honest Claims about AGI</p>
         <p class="mk-goal"><b>Мақсат:</b> Тәжірибе нәтижесінен деректер қолдайтын қорытындыны ғана шығару: seed шашырауын, дерек ағуын және тым кең талапты тану, ғылыми жазбаны құрылыммен жазу.</p>
@@ -126,7 +127,7 @@ test = reviews[8000:]
         <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Seed шашырауын ескеріп, екі модельді адал салыстыра аламын</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>Дерек ағуын кодтан және нәтижеден тани аламын</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>AGI туралы талапты деректің шегінде айта аламын</span></label></li></ul>
       </section>
       <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/research/index.html">Ғылыми жоба академиясы</a></li><li><a href="../../academy/ai/index.html">Жасанды интеллект академиясы</a></li><li><a href="../../academy/world/index.html">AO17 World Simulator: ғылыми орталық</a></li></ul></section>
-      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="a03.html"><small>Алдыңғы сабақ</small><b>Attention: трансформер сөздің қайсысына қарайтынын қалай шешеді</b></a><a class="mk-next" href="index.html#pack"><small>Қорытынды</small><b>Зерттеушінің бірінші портфолиосы</b></a></nav>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="a03.html"><small>Алдыңғы сабақ</small><b>Attention: трансформер сөздің қайсысына қарайтынын қалай шешеді</b></a><a class="mk-next" href="a05.html"><small>Келесі сабақ</small><b>Ең кіші тілдік модель: биграмма және перплексия</b></a></nav>
     </article>
   </div>
   <script type="application/json" id="mk-data">{"models": [["A", "Логистикалық регрессия (бастапқы деңгей, baseline)", [81.2, 80.9, 81.5]], ["B", "Жасырын қабаты бар нейрон желісі", [86.0, 84.1, 87.9]], ["C", "B + деректерді кеңейту (аугментация)", [86.4, 85.2, 87.6]], ["D", "B, бірақ тест жиынының бір бөлігі оқу жиынына қате кіріп кеткен", [97.8, 98.1, 97.6]]], "opts": [["yes", "Дәлелденген: деректер қолдайды"], ["no", "Дәлелденбеген: деректерге қайшы не әдіс қате"], ["more", "Анықталмаған: айырма шудан аз не дерек жетпейді"]], "claims": [{"t": "B моделі A моделінен жақсы жіктейді.", "a": "yes", "why": "Үш seed-тің әрқайсысында B кемінде 2,6 пунктке жоғары: айырма seed-тер арасындағы шашыраудан үлкен."}, {"t": "Аугментация (C) B моделін жақсартады.", "a": "more", "why": "Орташа айырма 0,4 пункт, ал B-ның өз seed-тері 3,8 пунктке шашырайды: бұл айырма шудан аз."}, {"t": "D - ең жақсы модель, оны шығару керек.", "a": "no", "why": "Тест жиыны оқуға кірген: бұл - дерек ағуы (leakage), нәтиже модельдің сапасын өлшемейді."}, {"t": "B моделі кез келген тілде A-дан жақсы.", "a": "more", "why": "Тәжірибе тек қазақ тіліндегі бір жиында жасалған: басқа тілге қорытынды шығаруға дерек жоқ."}, {"t": "A моделінің нәтижесі тұрақты: seed-тер арасындағы айырма 0,6 пункттен аспайды.", "a": "yes", "why": "81,5 − 80,9 = 0,6: кестеде дәл осылай."}, {"t": "B-ның шын сапасы - 87,9%.", "a": "no", "why": "Бұл үш seed-тің ең жақсысы ғана (cherry-picking). Орташа мән 86,0% және шашырауы бірге айтылуы керек."}], "note": [["hyp", "Гипотеза: не тексердің және нені күттің?"], ["method", "Әдіс: модельдер, деректер, seed саны, өлшем"], ["result", "Нәтиже: сандармен, орташа мән және шашырау"], ["limit", "Шектеу: қорытынды неге қолданылмайды, келесі тәжірибе"]], "min": 12}</script>

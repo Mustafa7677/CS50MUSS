@@ -1,6 +1,6 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
 // Болашақ академиялары (tools/academy/world.py, agi.py, robotics.py, quantum.py, futuresys.py; assets/js/world.js, agi.js, robotics.js,
-// quantum.js, future.js). Тексереміз: әр академияның 1-модулі 4 сабақтан, әр сабақ 7 кезеңнен; басты беттегі «Болашақ академиялары» тобы
+// quantum.js, future.js). Тексереміз: әр академияның екі модулі 6 сабақтан, әр сабақ 7 кезеңнен; басты беттегі «Болашақ академиялары» тобы
 // мен мәзір; әр академиядан бір құрал нақты нәтиже береді (Python есебімен бірдей сандар): бағам үстелі, градиенттік түсу, сенсор сүзгісі,
 // Гровер итерациясы, бағдаршам мен орбита; 360px және axe.
 const { test, expect } = require("@playwright/test");
@@ -12,11 +12,11 @@ const ROOT = path.resolve(__dirname, "../..");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const ACAD = {
-  world: { p: "w", key: "ao17:world", tools: ["fraud", "fx", "launch", "ledger"] },
-  agi: { p: "a", key: "ao17:agi", tools: ["attn", "claims", "gd", "mlp"] },
-  robotics: { p: "r", key: "ao17:robotics", tools: ["arm", "pid", "plan", "sensor"] },
-  quantum: { p: "q", key: "ao17:quantum", tools: ["bb84", "circuit", "grover", "qubit"] },
-  future: { p: "f", key: "ao17:future", tools: ["lake", "orbit", "solar", "traffic"] },
+  world: { p: "w", key: "ao17:world", tools: ["abtest", "fraud", "fx", "launch", "ledger", "unit"] },
+  agi: { p: "a", key: "ao17:agi", tools: ["attn", "bigram", "claims", "fit", "gd", "mlp"] },
+  robotics: { p: "r", key: "ao17:robotics", tools: ["arm", "kalman", "odo", "pid", "plan", "sensor"] },
+  quantum: { p: "q", key: "ao17:quantum", tools: ["bb84", "circuit", "grover", "qubit", "shor", "teleport"] },
+  future: { p: "f", key: "ao17:future", tools: ["lake", "orbit", "route", "sir", "solar", "traffic"] },
 };
 const store = (page, key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "{}"), key);
 const links = (f, main) => {
@@ -27,9 +27,9 @@ const links = (f, main) => {
   }
 };
 
-test("бес академия: әрқайсында 4 сабақ 7 кезеңнен, 4 сұрақ, 3 тармақ, бір құрал; академия беті мен сілтемелер", () => {
+test("бес академия: әрқайсында 6 сабақ 7 кезеңнен, 4 сұрақ, 3 тармақ, бір құрал; академия беті мен сілтемелер", () => {
   for (const [id, a] of Object.entries(ACAD)) {
-    const ids = [1, 2, 3, 4].map((i) => `${a.p}0${i}`), tools = new Set();
+    const ids = [1, 2, 3, 4, 5, 6].map((i) => `${a.p}0${i}`), tools = new Set();
     let quiz = 0;
     for (const f of ["index", ...ids].map((x) => `academy/${id}/${x}.html`)) {
       const html = read(f), main = html.slice(html.indexOf("<article"), html.indexOf("</article>"));
@@ -46,7 +46,7 @@ test("бес академия: әрқайсында 4 сабақ 7 кезеңн�
     expect([...tools].sort(), id).toEqual(a.tools);
     const idx = read(`academy/${id}/index.html`);
     expect([...idx.matchAll(/data-mk-lid="([a-z]\d\d)"/g)].map((m) => m[1]), id).toEqual(ids);
-    expect(idx, id).toContain(`<li><b>4</b><span>сабақ</span></li><li><b>${quiz}</b><span>тест сұрағы</span></li><li><b>4</b><span>интерактив құрал</span></li>`);
+    expect(idx, id).toContain(`<li><b>6</b><span>сабақ</span></li><li><b>${quiz}</b><span>тест сұрағы</span></li><li><b>6</b><span>интерактив құрал</span></li>`);
   }
 });
 
@@ -152,12 +152,39 @@ test("Future Systems: бағдаршам 60 с циклде 31 с жасылме
   expect(errors).toEqual([]);
 });
 
+test("2-модуль: он жаңа құралдың тапсырмалары беттегі деректермен шешіледі, қате жауап белгіленеді, нәтиже сақталады", async ({ page }) => {
+  await blockFonts(page.context());
+  const errors = collectErrors(page);
+  const NEW = [["world", "w05", "unit"], ["world", "w06", "abtest"], ["agi", "a05", "bigram"], ["agi", "a06", "fit"], ["robotics", "r05", "odo"],
+    ["robotics", "r06", "kalman"], ["quantum", "q05", "teleport"], ["quantum", "q06", "shor"], ["future", "f05", "sir"], ["future", "f06", "route"]];
+  for (const [id, lid, tool] of NEW) {
+    await page.goto(`academy/${id}/${lid}.html`);
+    const html = read(`academy/${id}/${lid}.html`);
+    const tasks = JSON.parse(html.match(/id="mk-data">([\s\S]*?)<\/script>/)[1]).tasks;
+    expect(tasks.length, lid).toBeGreaterThanOrEqual(4);
+    const box = page.locator(`[data-tool="${tool}"] [data-tasks]`);
+    const first = box.locator("[name=a0]");
+    if (tasks[0].opts) await first.selectOption(tasks[0].opts.find(([v]) => v !== String(tasks[0].a))[0]);
+    else await first.fill(String(Number(tasks[0].a) + 1000));
+    await box.locator("[data-check]").click();
+    await expect(box.locator('li[data-i="0"]'), lid).toHaveClass(/is-no/);
+    for (const [i, t] of tasks.entries()) {
+      const el = box.locator(`[name=a${i}]`);
+      if (t.opts) await el.selectOption(String(t.a)); else await el.fill(String(t.a).replace(".", ","));
+    }
+    await box.locator("[data-check]").click();
+    await expect(box.locator("[data-n]"), lid).toContainText(`${tasks.length} / ${tasks.length}`);
+    expect((await store(page, ACAD[id].key))[tool].ok, lid).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("360px: көлденең жылжу жоқ; академия беттері мен бір сабақ axe тексерісінен өтеді", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   // .reveal тақырыптары кіру анимациясында жартылай мөлдір: axe контрастты анимация ортасында өлшемесін
   await page.emulateMedia({ reducedMotion: "reduce" });
   await blockFonts(page.context());
-  for (const u of [...Object.keys(ACAD).map((id) => `academy/${id}/index.html`), "academy/quantum/q02.html", "academy/robotics/r04.html"]) {
+  for (const u of [...Object.keys(ACAD).map((id) => `academy/${id}/index.html`), "academy/quantum/q02.html", "academy/robotics/r04.html", "academy/future/f06.html", "academy/agi/a06.html"]) {
     await page.goto(u);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), u).toBeLessThanOrEqual(0);
     await page.addScriptTag({ content: AXE });

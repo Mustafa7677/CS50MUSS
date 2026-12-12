@@ -446,3 +446,9 @@ LESSONS = [
                   ("academy/world/index.html", "AO17 World Simulator: ғылыми орталық")],
     },
 ]
+
+# ---------------------------------------------------------------- 2-модуль (agi_m2.py)
+import agi_m2 as M2  # noqa: E402
+
+STAGES += M2.STAGES
+LESSONS += M2.LESSONS

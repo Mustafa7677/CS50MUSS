@@ -1,8 +1,9 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Future Systems академиясының 4 моделі (tools/academy/futuresys.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
+/* AO17 Future Systems академиясының 6 моделі (tools/academy/futuresys.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
    window.AO17SkillPack). Барлық есеп браузерде және future_content.py-дағы Python есебімен бірдей: бағдаршам кезегі, күн станциясы,
    орбита, Айдын көлінің қор-ағын моделі. Деректер ойдан алынған, бетке #mk-data ішінде келеді. Пайдаланушы мәтіні тек h.esc арқылы шығады.
-   Дерек тек осы құрылғыда (localStorage «ao17:future»): traffic, solar, orbit, lake. */
+   Дерек тек осы құрылғыда (localStorage «ao17:future»): traffic, solar, orbit, lake.
+   2-модуль (future_m2.py, ортақ көмекші assets/js/fsim.js): sir, route. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -224,10 +225,105 @@
     run(false);
   };
 
+  // ================================================================ 2-модуль (future_m2.py): SIR моделі және жол желісі
+  const S = window.AO17Sim;
+  T.sir = (root, h) => {
+    const D = h.DATA, N = D.n || 1e6, I0 = D.i0 || 10, DAYS = D.days || 730, GO = D.goal || 10000, B = D.base || { beta: 0.3, gamma: 0.1, v: 0 };
+    const F = [["beta", "β, байланыс/күн", 0.1, 0.5, 0.01, ""], ["gamma", "γ, сауығу/күн", 0.05, 0.25, 0.01, ""], ["v", "Вакцинация", 0, 90, 1, "%"]];
+    const st0 = h.get("sir", null), sv = st0 && st0.v && typeof st0.v === "object" ? st0.v : {};
+    const v = { beta: B.beta, gamma: B.gamma, v: (B.v || 0) * 100 };
+    F.forEach(([k, , a, b]) => { const x = Number(sv[k]); if (isFinite(x) && x >= a && x <= b) v[k] = x; });
+    // күндік Эйлер қадамы (future_m2.sir-мен бірдей)
+    const run = (beta, gamma, vac) => {
+      let R = vac * N, Sx = N - R - I0, I = I0, peak = I, pday = 0, tot = I0;
+      const hs = [[0, Sx, I, R]];
+      for (let d = 1; d <= DAYS; d++) {
+        const nw = beta * Sx * I / N, rc = gamma * I;
+        Sx -= nw; I += nw - rc; R += rc; tot += nw;
+        if (I > peak) { peak = I; pday = d; }
+        hs.push([d, Sx, I, R]);
+      }
+      return { peak, pday, tot, hs };
+    };
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div><div data-i></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s, u]) => S.range(k, t, a, b, s, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Базалық сценарий</button></p><ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = S.dec(v[i.name], i.name === "v" ? 0 : 2); });
+      const r = run(v.beta, v.gamma, v.v / 100), R0 = v.beta / v.gamma, pc = (k) => r.hs.filter((_, i) => i % 5 === 0).map((x) => [x[0], x[k] / N * 100]);
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: pc(1), cls: "c" }, { d: pc(2), cls: "a" }, { d: pc(3), cls: "b" }],
+        { x0: 0, x1: DAYS, y0: 0, y1: 100, fy: (t) => t + "%" }, "S, I, R екі жылда, тұрғындардың пайызымен");
+      root.querySelector("[data-leg]").innerHTML = S.legend([["c", "S - жұқтыруы мүмкін"], ["a", "I - ауырып жүр"], ["b", "R - сауыққан не вакцинацияланған"]]);
+      const top = Math.max(GO * 1.5, r.peak * 1.1);
+      root.querySelector("[data-i]").innerHTML = S.chart([{ d: r.hs.filter((_, i) => i % 2 === 0).map((x) => [x[0], x[2]]), cls: "a" }],
+        { x0: 0, x1: DAYS, y0: 0, y1: top, fy: (t) => S.dec(t / 1000, 0) + " мың" }, "Бір мезгілде ауыратындар және аурухананың шегі",
+        (sx, sy) => `<line class="ref" x1="${sx(0)}" x2="${sx(DAYS)}" y1="${sy(GO)}" y2="${sy(GO)}"/>`);
+      root.querySelector("[data-kv]").innerHTML = [["R0 = β/γ", S.dec(R0, 2)], ["Ұжымдық иммунитет шегі", R0 > 1 ? S.dec((1 - 1 / R0) * 100, 1) + "%" : "эпидемия өспейді"],
+        ["Шың", `${S.dec(r.peak, 0)} адам, ${r.pday}-күн`], ["Екі жылда ауырғандар", S.dec(r.tot / N * 100, 1) + "%"],
+        ["Аурухана (≤ " + S.dec(GO, 0) + ")", r.peak < GO ? "үлгереді ✓" : "толып кетеді"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      h.put("sir", Object.assign(h.get("sir", {}) || {}, { v: Object.assign({}, v) }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = i.name === "v" ? (B.v || 0) * 100 : B[i.name]; }); calc(); });
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "sir", h.DATA.tasks || [], { hint: "базалық сценарийді (β = 0,3, γ = 0,1) және бірлікті тексер", done: "Басқармаға жауап дайын" });
+  };
+
+  T.route = (root, h) => {
+    const XY = h.DATA.nodes || {}, E = h.DATA.edges || [], NS = Object.keys(XY).sort();
+    const st0 = h.get("route", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    let src = NS.includes(st.src) ? st.src : h.DATA.from || "A", dst = NS.includes(st.dst) ? st.dst : h.DATA.to || "F";
+    const closed = new Set(Array.isArray(st.closed) ? st.closed.filter((i) => Number.isInteger(i) && i >= 0 && i < E.length) : []);
+    // Дейкстра: тең қашықтықта түйін атауы бойынша (Python heapq-тегідей), көршілер атауы бойынша сұрыпталған
+    const dij = (s) => {
+      const adj = {}; NS.forEach((n) => { adj[n] = []; });
+      E.forEach(([u, w, c], i) => { if (!closed.has(i)) { adj[u].push([w, c]); adj[w].push([u, c]); } });
+      Object.values(adj).forEach((a) => a.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1])));
+      const dist = { [s]: 0 }, prev = {}, done = new Set(), order = [];
+      for (;;) {
+        let u = null;
+        NS.forEach((n) => { if (!done.has(n) && n in dist && (u === null || dist[n] < dist[u])) u = n; });
+        if (u === null) break;
+        done.add(u); order.push(u);
+        adj[u].forEach(([w, c]) => { if (dist[u] + c < (w in dist ? dist[w] : Infinity)) { dist[w] = dist[u] + c; prev[w] = u; } });
+      }
+      return { dist, prev, order };
+    };
+    const sel = (name, val) => `<label class="mk-f"><span>${name === "src" ? "Бастау" : "Соңы"}</span><select data-${name}>${NS.map((n) => `<option${n === val ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
+    root.innerHTML = `<div class="fs-lab"><div><div data-map></div></div><div class="fs-ctl"><div class="fs-kv">${sel("src", src)}${sel("dst", dst)}</div>
+        <p><b>Көшелер</b> (батырма көшені жабады не ашады)</p><div class="fs-btns" role="group" aria-label="Көшелер">${E.map(([u, w, c], i) => `<button type="button" data-e="${i}">${u}-${w} · ${c}</button>`).join("")}</div>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const draw = () => {
+      const r = dij(src), on = new Set();
+      let p = null;
+      if (dst in r.dist) { p = [dst]; while (p[p.length - 1] !== src) p.push(r.prev[p[p.length - 1]]); p.reverse(); for (let i = 1; i < p.length; i++) on.add([p[i - 1], p[i]].sort().join()); }
+      const xy = (n) => XY[n] || [0, 0];
+      root.querySelector("[data-map]").innerHTML = `<svg class="fs-svg" viewBox="0 0 560 250" role="img" aria-label="Қаланың жол желісі: ${p ? "ең қысқа жол " + p.join("-") : "жол жоқ"}">` +
+        E.map(([u, w, c], i) => { const [x1, y1] = xy(u), [x2, y2] = xy(w), k = closed.has(i) ? "off" : on.has([u, w].sort().join()) ? "on" : "";
+          return `<line class="edge ${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 - 6}">${c}</text>`; }).join("") +
+        NS.map((n) => { const [x, y] = xy(n); return `<circle class="node" cx="${x}" cy="${y}" r="15"/><text class="nl" x="${x}" y="${y + 4.5}" text-anchor="middle">${n}</text>` +
+          (n in r.dist ? `<text x="${x}" y="${y + (y > 180 ? -22 : 30)}" text-anchor="middle">${r.dist[n]}</text>` : ""); }).join("") + `</svg>`;
+      root.querySelectorAll("[data-e]").forEach((b) => b.setAttribute("aria-pressed", String(closed.has(+b.dataset.e))));
+      root.querySelector("[data-kv]").innerHTML = [["Ең қысқа жол", p ? `${p.join("-")}: ${r.dist[dst]} мин` : "жол жоқ: желі бөлініп қалды"], ["Бекіту реті", r.order.join(", ")],
+        ["Жабық көшелер", closed.size ? [...closed].sort((a, b) => a - b).map((i) => E[i][0] + "-" + E[i][1]).join(", ") : "жоқ"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      h.put("route", Object.assign(h.get("route", {}) || {}, { src, dst, closed: [...closed].sort((a, b) => a - b) }));
+    };
+    root.querySelector("[data-src]").addEventListener("change", (e) => { src = e.target.value; draw(); });
+    root.querySelector("[data-dst]").addEventListener("change", (e) => { dst = e.target.value; draw(); });
+    root.querySelectorAll("[data-e]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.e; if (closed.has(i)) closed.delete(i); else closed.add(i); draw(); }));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "route", h.DATA.tasks || [], { hint: "A-дан F-ке, көшелердің бәрі ашық күйде тексер", done: "Әкімдікке ұсыныс дайын" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     traffic: (s) => !!(s.traffic && s.traffic.ok),
     solar: (s) => !!(s.solar && s.solar.ok),
     orbit: (s) => !!(s.orbit && s.orbit.ok),
     lake: (s) => !!(s.lake && s.lake.ok),
+    sir: (s) => !!(s.sir && s.sir.ok),
+    route: (s) => !!(s.route && s.route.ok),
   });
 })();
