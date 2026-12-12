@@ -433,6 +433,8 @@ test("зертхана (интеграл): Риман қосындылары n �
 
 for (const w of LESSONS) {
   test(`шеберлік (${w}): әр қате нұсқа өз ойлау қатесін атайды, дұрыс жауап тексеру сұрағын ашады; «шын ба, жалған ба»`, async ({ page }) => {
+    // әр сабақта ондаған батырма мен KaTeX: CI-да ~1,6 минут жүреді, әдепкі 90 с жетпейді (тест тексерісі өзгермейді)
+    test.slow();
     const errs = collectErrors(page);
     await open(page, w);
     const diags = page.locator(".mx-diag");

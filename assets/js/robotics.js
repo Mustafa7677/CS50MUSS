@@ -1,0 +1,487 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 Robotics & Autonomous Systems академиясының 6 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
+   (window.AO17SkillTools, window.AO17SkillPack). Барлық есеп браузерде және robotics_content.py-дағы Python есебімен бірдей:
+   сенсор сүзгісі, PID, кері кинематика, BFS / A* / ашкөз іздеу. Деректер ойдан алынған, бетке #mk-data ішінде келеді.
+   Дерек тек осы құрылғыда (localStorage «ao17:robotics»): sensor, pid, arm, plan.
+   2-модуль (robotics_m2.py, ортақ көмекші assets/js/fsim.js): odo, kalman; 3-модуль (robotics_m3.py): conv, detect. */
+(function () {
+  "use strict";
+  const T = window.AO17SkillTools = window.AO17SkillTools || {};
+  const dec = (x, d) => Number(x).toFixed(d).replace(".", ",");
+  function canvas(cv) {
+    const r = window.devicePixelRatio || 1, W = cv.width, H = cv.height;
+    if (!cv.dataset.dpr) { cv.width = W * r; cv.height = H * r; cv.dataset.dpr = r; cv.dataset.w = W; cv.dataset.h = H; }
+    const g = cv.getContext("2d");
+    g.setTransform(+cv.dataset.dpr, 0, 0, +cv.dataset.dpr, 0, 0);
+    const cs = getComputedStyle(cv);
+    return { g, W: +cv.dataset.w, H: +cv.dataset.h, ink: cs.color || "#222", acc: cs.getPropertyValue("--a2").trim() || "#c2410c", soft: cs.getPropertyValue("--a").trim() || "#fdba74" };
+  }
+  const frame = (g, P, W, H, ink) => { g.clearRect(0, 0, W, H); g.strokeStyle = ink; g.globalAlpha = 0.35; g.strokeRect(P, P, W - 2 * P, H - 2 * P); g.globalAlpha = 1; g.fillStyle = ink; g.font = "12px Inter, sans-serif"; };
+
+  // ================================================================ 1. Сенсор сүзгісі
+  T.sensor = (root, h) => {
+    const D = h.DATA, M = D.meas || [], TR = D.true || [], F = D.filters || [], goal = D.goal || [5, 10];
+    let st = h.get("sensor", null);
+    if (!st || typeof st !== "object") st = { k: "none", p: 0, ok: false };
+    root.innerHTML = `<div class="fs-lab"><div><canvas class="fs-cv" width="520" height="320" aria-label="Сенсор өлшемдері, шын қашықтық және сүзгі нәтижесі"></canvas></div>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: ${D.warm}-өлшемнен кейін RMSE ≤ ${dec(goal[0], 0)} см және ең үлкен қате ≤ ${dec(goal[1], 0)} см</p>
+        <label><span>Сүзгі</span><select name="k">${F.map((f) => `<option value="${f.k}">${h.esc(f.t)}</option>`).join("")}</select></label>
+        <label><span>Параметр</span><select name="p"></select></label>
+        <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
+    const cv = root.querySelector("canvas"), sk = root.querySelector("[name=k]"), sp = root.querySelector("[name=p]");
+    const filt = (k, p) => {
+      const out = [];
+      M.forEach((m, t) => {
+        if (k === "none") out.push(m);
+        else if (k === "avg" || k === "med") {
+          const w = M.slice(Math.max(0, t - p + 1), t + 1);
+          if (k === "avg") out.push(w.reduce((a, b) => a + b, 0) / w.length);
+          else { const s = w.slice().sort((a, b) => a - b), n = s.length; out.push(n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2); }
+        } else out.push(t === 0 ? m : p * m + (1 - p) * out[t - 1]);
+      });
+      return out;
+    };
+    const fillP = () => {
+      const f = F.find((x) => x.k === sk.value) || F[0];
+      sp.innerHTML = f.p.map((v) => `<option value="${v}">${f.k === "exp" ? "α = " + dec(v, 1) : f.k === "none" ? "жоқ" : "N = " + v}</option>`).join("");
+      sp.disabled = f.k === "none";
+    };
+    const run = (save) => {
+      const k = sk.value, p = Number(sp.value), f = filt(k, p);
+      const err = f.slice(D.warm).map((v, i) => v - TR[i + D.warm]);
+      const rmse = Math.sqrt(err.reduce((a, e) => a + e * e, 0) / err.length), mx = Math.max(...err.map(Math.abs));
+      const ok = rmse <= goal[0] && mx <= goal[1];
+      const { g, W, H, ink, acc } = canvas(cv), P = 34, lo = 60, hi = 270;
+      const sx = (t) => P + t / (M.length - 1) * (W - 2 * P), sy = (y) => H - P - (y - lo) / (hi - lo) * (H - 2 * P);
+      frame(g, P, W, H, ink); g.fillText("см", 6, P - 10); g.fillText("өлшем", W - P - 40, H - 10);
+      g.globalAlpha = 0.12; g.fillRect(P, P, sx(D.warm) - P, H - 2 * P); g.globalAlpha = 1;
+      g.lineWidth = 1; g.beginPath(); TR.forEach((y, t) => (t ? g.lineTo(sx(t), sy(y)) : g.moveTo(sx(t), sy(y)))); g.stroke();
+      M.forEach((y, t) => { g.beginPath(); g.arc(sx(t), sy(y), 3, 0, 7); g.fill(); });
+      g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); f.forEach((y, t) => (t ? g.lineTo(sx(t), sy(y)) : g.moveTo(sx(t), sy(y)))); g.stroke();
+      root.querySelector("[data-st]").innerHTML = `RMSE <span class="${rmse <= goal[0] ? "fs-ok" : "fs-no"}">${dec(rmse, 2)} см</span> · ең үлкен қате <span class="${mx <= goal[1] ? "fs-ok" : "fs-no"}">${dec(mx, 1)} см</span>`;
+      root.querySelector("[data-msg]").textContent = ok ? "Мақсатқа жеттің: бұл сүзгі осы сенсордың секірісін елемейді." : "Әлі емес. Қате қай өлшемдерде үлкен екенін графиктен қара.";
+      if (save) h.put("sensor", { k, p, ok: !!st.ok || ok });
+      st = h.get("sensor", st);
+    };
+    sk.value = F.some((f) => f.k === st.k) ? st.k : F[0].k; fillP();
+    if ([...sp.options].some((o) => Number(o.value) === st.p)) sp.value = String(st.p);
+    sk.addEventListener("change", () => { fillP(); run(true); });
+    sp.addEventListener("change", () => run(true));
+    run(false);
+  };
+
+  // ================================================================ 2. PID
+  T.pid = (root, h) => {
+    const D = h.DATA, P = D.p || {}, goal = D.goal || [0.1, 4, 0.02];
+    let st = h.get("pid", null);
+    if (!st || typeof st.runs !== "object" || !st.runs) st = { runs: {}, ok: false };
+    const sel = (n, arr, lab) => `<label><span>${lab}</span><select name="${n}">${arr.map((v) => `<option value="${v}">${v}</option>`).join("")}</select></label>`;
+    root.innerHTML = `<div class="fs-lab"><div><canvas class="fs-cv" width="520" height="320" aria-label="Арбаның орны уақыт бойынша"></canvas></div>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: асып кету ≤ ${dec(goal[0] * 100, 0)}%, орнығу ≤ ${dec(goal[1], 0)} с, соңғы қате ≤ ${dec(goal[2] * 100, 0)} см</p>
+        ${sel("kp", D.kp || [], "K<sub>p</sub>")}${sel("ki", D.ki || [], "K<sub>i</sub>")}${sel("kd", D.kd || [], "K<sub>d</sub>")}
+        <p class="mk-cta"><button type="button" class="btn gold" data-run>Іске қосу</button></p>
+        <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
+        <table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col">Асып кету</th><th scope="col">Орнығу</th><th scope="col">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div>`;
+    const cv = root.querySelector("canvas");
+    const sim = (kp, ki, kd) => {
+      let x = 0, v = 0, integ = 0, prev = P.target;
+      const xs = [];
+      for (let k = 0; k < P.n; k++) {
+        const e = P.target - x;
+        integ += e * P.dt;
+        const d = k ? (e - prev) / P.dt : 0;
+        prev = e;
+        const u = Math.max(-P.umax, Math.min(P.umax, kp * e + ki * integ + kd * d));
+        v += (u - P.c * v - P.fd) / P.m * P.dt;
+        x += v * P.dt;
+        xs.push(x);
+      }
+      return xs;
+    };
+    const score = (xs) => {
+      const t = P.target, over = Math.max(0, Math.max(...xs) - t) / t;
+      let settle = null;
+      for (let k = 0; k < xs.length && settle === null; k++) if (xs.slice(k).every((x) => Math.abs(t - x) <= goal[2])) settle = (k + 1) * P.dt;
+      return { over, settle, fin: Math.abs(t - xs[xs.length - 1]) };
+    };
+    const okOf = (s) => s.over <= goal[0] && s.settle !== null && s.settle <= goal[1] + 1e-9 && s.fin <= goal[2];
+    const draw = (xs) => {
+      const { g, W, H, ink, acc, soft } = canvas(cv), Pd = 34, lo = -0.1, hi = 1.6, tmax = P.n * P.dt;
+      const sx = (k) => Pd + (k + 1) * P.dt / tmax * (W - 2 * Pd), sy = (y) => H - Pd - (Math.min(Math.max(y, lo), hi) - lo) / (hi - lo) * (H - 2 * Pd);
+      frame(g, Pd, W, H, ink); g.fillText("м", 8, Pd - 10); g.fillText("с", W - Pd - 8, H - 10);
+      g.fillStyle = soft; g.globalAlpha = 0.35; g.fillRect(Pd, sy(P.target + goal[2]), W - 2 * Pd, sy(P.target - goal[2]) - sy(P.target + goal[2])); g.globalAlpha = 1;
+      g.strokeStyle = ink; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(Pd, sy(P.target)); g.lineTo(W - Pd, sy(P.target)); g.stroke();
+      g.beginPath(); g.moveTo(sx(goal[1] / P.dt - 1), Pd); g.lineTo(sx(goal[1] / P.dt - 1), H - Pd); g.stroke(); g.setLineDash([]);
+      g.fillStyle = ink; [0, 2, 4, 6].forEach((s) => g.fillText(String(s), sx(s / P.dt - 1) - 3, H - Pd + 14));
+      g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); xs.forEach((y, k) => (k ? g.lineTo(sx(k), sy(y)) : g.moveTo(sx(k), sy(y)))); g.stroke();
+    };
+    const table = () => {
+      root.querySelector("[data-runs]").innerHTML = Object.keys(st.runs).slice(-8).map((k) => {
+        const s = st.runs[k];
+        return `<tr class="${okOf(s) ? "is-ok" : ""}"><td>${h.esc(k)}</td><td>${dec(s.over * 100, 1)}%</td><td>${s.settle === null ? "жоқ" : dec(s.settle, 2) + " с"}</td><td>${dec(s.fin * 100, 1)} см</td></tr>`;
+      }).join("");
+    };
+    const run = (save) => {
+      const kp = Number(root.querySelector("[name=kp]").value), ki = Number(root.querySelector("[name=ki]").value), kd = Number(root.querySelector("[name=kd]").value);
+      const xs = sim(kp, ki, kd), s = score(xs), ok = okOf(s);
+      draw(xs);
+      root.querySelector("[data-st]").innerHTML = `асып кету <span class="${s.over <= goal[0] ? "fs-ok" : "fs-no"}">${dec(s.over * 100, 1)}%</span> · орнығу <span class="${s.settle !== null && s.settle <= goal[1] ? "fs-ok" : "fs-no"}">${s.settle === null ? "жоқ" : dec(s.settle, 2) + " с"}</span> · соңғы қате <span class="${s.fin <= goal[2] ? "fs-ok" : "fs-no"}">${dec(s.fin * 100, 1)} см</span>`;
+      root.querySelector("[data-msg]").textContent = ok ? "Мақсатқа жеттің: робот дәл және тербеліссіз тоқтайды." :
+        ki === 0 && s.fin > goal[2] ? "Соңғы қате қалды: еңістің кедергісін тек P жеңе алмайды." : "Әлі емес. Графиктен асып кету мен тербелісті қара.";
+      if (save) {
+        st.runs[`${kp} / ${ki} / ${kd}`] = s; st.ok = st.ok || ok;
+        const keys = Object.keys(st.runs); if (keys.length > 40) delete st.runs[keys[0]];
+        h.put("pid", st); table();
+      }
+    };
+    root.querySelector("[name=kp]").value = "20";
+    root.querySelector("[data-run]").addEventListener("click", () => run(true));
+    table(); run(false);
+  };
+
+  // ================================================================ 3. Манипулятор
+  T.arm = (root, h) => {
+    const D = h.DATA, L = D.l || [1, 0.7], TG = D.targets || [], tol = D.tol || 0.03;
+    let st = h.get("arm", null);
+    if (!st || typeof st.got !== "object" || !st.got) st = { got: {}, no: {}, t1: 30, t2: 60, ok: false };
+    if (typeof st.no !== "object" || !st.no) st.no = {};
+    const rng = (n, v, lab) => `<label><span>${lab} <output data-o="${n}"></output></span><input type="range" name="${n}" min="-180" max="180" step="1" value="${v}"></label>
+        <label class="mk-f"><span>${lab}, градус</span><input type="number" name="${n}n" min="-180" max="180" step="1" value="${v}" inputmode="numeric"></label>`;
+    root.innerHTML = `<div class="fs-lab"><div><canvas class="fs-cv" width="460" height="400" aria-label="Екі буынды қол, жұмыс аймағы және қораптар"></canvas></div>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: 3 қорапқа ${dec(tol * 100, 0)} см дәлдікпен жет және жетпейтін 2 қорапты белгіле</p>
+        ${rng("t1", st.t1, "θ₁ (иық)")}${rng("t2", st.t2, "θ₂ (шынтақ)")}
+        <p class="mk-big" data-st aria-live="polite"></p>
+        <table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col">Қол жетпейді</th></tr></thead>
+          <tbody>${TG.map((t, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${dec(t.x, 1)}; ${dec(t.y, 1)}</td><td><button type="button" class="btn" data-grab="${i}">Осы бұрышпен алу</button></td>
+            <td><label><input type="checkbox" data-no="${i}"> <span class="sr-only">${i + 1}-қорапқа қол жетпейді</span></label></td></tr>`).join("")}</tbody></table>
+        <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
+    const cv = root.querySelector("canvas");
+    const fk = (a, b) => { const r1 = a * Math.PI / 180, r2 = (a + b) * Math.PI / 180; return [L[0] * Math.cos(r1) + L[1] * Math.cos(r2), L[0] * Math.sin(r1) + L[1] * Math.sin(r2), L[0] * Math.cos(r1), L[0] * Math.sin(r1)]; };
+    const ang = () => [Number(root.querySelector("[name=t1]").value), Number(root.querySelector("[name=t2]").value)];
+    const draw = () => {
+      const [a, b] = ang(), [x, y, ex, ey] = fk(a, b);
+      const { g, W, H, ink, acc, soft } = canvas(cv), S = 105, ox = W / 2, oy = H / 2 + 20;
+      const px = (u) => ox + u * S, py = (v) => oy - v * S;
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = soft; g.globalAlpha = 0.25; g.beginPath(); g.arc(ox, oy, (L[0] + L[1]) * S, 0, 7); g.arc(ox, oy, Math.abs(L[0] - L[1]) * S, 0, 7, true); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = ink; g.globalAlpha = 0.3; g.beginPath(); g.moveTo(0, oy); g.lineTo(W, oy); g.moveTo(ox, 0); g.lineTo(ox, H); g.stroke(); g.globalAlpha = 1;
+      g.font = "12px Inter, sans-serif";
+      TG.forEach((t, i) => {
+        g.fillStyle = st.got[i] ? acc : ink; g.globalAlpha = st.got[i] ? 1 : 0.75;
+        g.fillRect(px(t.x) - 7, py(t.y) - 7, 14, 14); g.globalAlpha = 1; g.fillStyle = ink; g.fillText(String(i + 1), px(t.x) + 10, py(t.y) - 8);
+      });
+      g.strokeStyle = acc; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(ox, oy); g.lineTo(px(ex), py(ey)); g.lineTo(px(x), py(y)); g.stroke();
+      g.fillStyle = ink; [[ox, oy], [px(ex), py(ey)]].forEach(([u, v]) => { g.beginPath(); g.arc(u, v, 6, 0, 7); g.fill(); });
+      g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.arc(px(x), py(y), 8, 0, 7); g.stroke();
+      root.querySelector("[data-st]").textContent = `Ұшы: x = ${dec(x, 3)} м, y = ${dec(y, 3)} м`;
+      root.querySelectorAll("[data-o]").forEach((o) => { o.textContent = root.querySelector(`[name=${o.dataset.o}]`).value + "°"; });
+    };
+    const summary = (save) => {
+      const need = TG.map((t, i) => i).filter((i) => TG[i].r), bad = TG.map((t, i) => i).filter((i) => !TG[i].r);
+      const got = need.filter((i) => st.got[i]).length, noRight = bad.filter((i) => st.no[i]).length, noWrong = need.filter((i) => st.no[i]).length;
+      const ok = got === need.length && noRight === bad.length && noWrong === 0;
+      root.querySelector("[data-msg]").textContent = `Алынған қорап: ${got} / ${need.length}. Жетпейді деп белгіленген: ${noRight + noWrong}` +
+        (noWrong ? ". Бір белгі қате: оған жетуге болады." : "") + (ok ? ". Миссия орындалды." : ".");
+      root.querySelectorAll("[data-grab]").forEach((b) => b.closest("tr").classList.toggle("is-ok", !!st.got[b.dataset.grab]));
+      if (save) h.put("arm", Object.assign(st, { ok: !!h.get("arm", {}).ok || ok }));
+    };
+    const sync = (n, v, save) => {
+      v = Math.max(-180, Math.min(180, Math.round(Number(v) || 0)));
+      root.querySelector(`[name=${n}]`).value = v; root.querySelector(`[name=${n}n]`).value = v; st[n] = v; draw();
+      if (save) h.put("arm", st);
+    };
+    ["t1", "t2"].forEach((n) => {
+      root.querySelector(`[name=${n}]`).addEventListener("input", (e) => sync(n, e.target.value, false));
+      root.querySelector(`[name=${n}]`).addEventListener("change", (e) => sync(n, e.target.value, true));
+      root.querySelector(`[name=${n}n]`).addEventListener("change", (e) => sync(n, e.target.value, true));
+    });
+    root.querySelectorAll("[data-grab]").forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.grab, t = TG[i], [a, c] = ang(), [x, y] = fk(a, c), d = Math.hypot(x - t.x, y - t.y);
+      if (d <= tol + 1e-9) { st.got[i] = true; root.querySelector("[data-msg]").textContent = ""; }
+      else { root.querySelector("[data-msg]").textContent = `${i + 1}-қорапқа дейін ${dec(d * 100, 1)} см қалды.`; }
+      draw(); if (d <= tol + 1e-9) summary(true); else h.put("arm", st);
+    }));
+    root.querySelectorAll("[data-no]").forEach((c) => {
+      c.checked = !!st.no[c.dataset.no];
+      c.addEventListener("change", () => { st.no[c.dataset.no] = c.checked; summary(true); });
+    });
+    draw(); summary(false);
+  };
+
+  // ================================================================ 4. Жол табу
+  T.plan = (root, h) => {
+    const G0 = (h.DATA.grid || []).map((r) => r.split("")), HH = G0.length, WW = G0[0] ? G0[0].length : 0;
+    let S = [0, 0], GL = [0, 0];
+    G0.forEach((r, y) => r.forEach((c, x) => { if (c === "S") S = [x, y]; if (c === "G") GL = [x, y]; }));
+    const base = G0.map((r) => r.map((c) => c === "#"));
+    let st = h.get("plan", null);
+    if (!st || !Array.isArray(st.walls)) st = { walls: null, len: "", lenOk: false, counter: false, ok: false };
+    let walls = Array.isArray(st.walls) && st.walls.length === HH ? st.walls.map((r) => r.slice()) : base.map((r) => r.slice());
+    let view = "astar", res = null;
+    root.innerHTML = `<div class="fs-lab"><div><div class="fs-grid" style="grid-template-columns:repeat(${WW},1fr)" role="group" aria-label="Қойма картасы: ұяшықты басып, қорап қой не ал"></div>
+        <div class="fs-btns" role="group" aria-label="Қай алгоритмнің ізі көрінсін">${[["bfs", "BFS"], ["astar", "A*"], ["greedy", "Ашкөз"]].map(([k, t]) => `<button type="button" data-view="${k}" aria-pressed="false">${t}</button>`).join("")}</div></div>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: бастапқы картадағы ең қысқа жолдың ұзындығын тап және ашкөз іздеу ең қысқа жолдан ұзын жол табатын картаны жаса</p>
+        <p class="mk-cta"><button type="button" class="btn gold" data-run>Іздеу</button> <button type="button" class="btn" data-reset>Бастапқы карта</button></p>
+        <table class="mk-tab fs-tab"><caption>Нәтиже (осы карта)</caption><thead><tr><th scope="col">Алгоритм</th><th scope="col">Ашылған түйін</th><th scope="col">Жол</th></tr></thead><tbody data-res></tbody></table>
+        <label class="mk-f"><span>Бастапқы картадағы ең қысқа жол, қадам</span><input name="len" inputmode="numeric" autocomplete="off"></label>
+        <p class="mk-cta"><button type="button" class="btn" data-check>Тексеру</button></p>
+        <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
+    const grid = root.querySelector(".fs-grid");
+    const search = (kind, wl) => {
+      const hh = (p) => Math.abs(p[0] - GL[0]) + Math.abs(p[1] - GL[1]), id = (p) => p[1] * WW + p[0];
+      const open = [[S, 0, 0]], g = new Map([[id(S), 0]]), par = new Map([[id(S), -1]]), closed = new Set(), order = [];
+      let cnt = 1;
+      const key = (it) => kind === "bfs" ? [it[2]] : kind === "astar" ? [it[1] + hh(it[0]), hh(it[0]), it[2]] : [hh(it[0]), it[2]];
+      const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+      while (open.length) {
+        let bi = 0; for (let i = 1; i < open.length; i++) if (less(key(open[i]), key(open[bi]))) bi = i;
+        const [p, gp] = open.splice(bi, 1)[0];
+        if (closed.has(id(p))) continue;
+        closed.add(id(p)); order.push(id(p));
+        if (p[0] === GL[0] && p[1] === GL[1]) break;
+        for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+          const q = [p[0] + dx, p[1] + dy];
+          if (q[0] < 0 || q[1] < 0 || q[0] >= WW || q[1] >= HH || wl[q[1]][q[0]] || closed.has(id(q))) continue;
+          const ng = gp + 1;
+          if (kind === "greedy") { if (g.has(id(q))) continue; } else if (g.has(id(q)) && g.get(id(q)) <= ng) continue;
+          g.set(id(q), ng); par.set(id(q), id(p)); open.push([q, ng, cnt++]);
+        }
+      }
+      const path = [];
+      if (par.has(id(GL))) for (let c = id(GL); c !== -1; c = par.get(c)) path.push(c);
+      return { n: order.length, len: path.length ? path.length - 1 : null, seen: new Set(order), path: new Set(path) };
+    };
+    const draw = () => {
+      const r = res && res[view];
+      grid.innerHTML = walls.map((row, y) => row.map((w, x) => {
+        const isS = x === S[0] && y === S[1], isG = x === GL[0] && y === GL[1], c = y * WW + x;
+        const cls = isS ? "s" : isG ? "g" : w ? "w" : r && r.path.has(c) ? "p" : r && r.seen.has(c) ? "v" : "";
+        const lab = isS ? "S, бастау" : isG ? "G, мақсат" : `${x + 1}-баған, ${y + 1}-қатар: ${w ? "қорап" : "бос"}`;
+        return `<button type="button" class="${cls}" data-x="${x}" data-y="${y}" aria-label="${lab}"${isS || isG ? " disabled" : ""}>${isS ? "S" : isG ? "G" : ""}</button>`;
+      }).join("")).join("");
+      root.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    };
+    const save = () => { st.walls = walls; st.ok = st.ok || (st.lenOk && st.counter); h.put("plan", st); };
+    const run = () => {
+      res = { bfs: search("bfs", walls), astar: search("astar", walls), greedy: search("greedy", walls) };
+      root.querySelector("[data-res]").innerHTML = [["bfs", "BFS"], ["astar", "A*"], ["greedy", "Ашкөз іздеу"]].map(([k, t]) =>
+        `<tr><td>${t}</td><td>${res[k].n}</td><td>${res[k].len === null ? "жол жоқ" : res[k].len + " қадам"}</td></tr>`).join("");
+      const b = res.bfs.len, gr = res.greedy.len, msg = root.querySelector("[data-msg]");
+      if (b !== null && gr !== null && gr > b) {
+        st.counter = true;
+        msg.textContent = `Қарсы мысал табылды: ашкөз іздеу ${gr} қадам, ал ең қысқа жол ${b} қадам.` + (st.lenOk ? " Миссия орындалды." : " Енді бастапқы картадағы ең қысқа жолдың ұзындығын енгіз.");
+      } else msg.textContent = b === null ? "Бұл картада S-тен G-ге жол жоқ." : "Бұл картада ашкөз іздеу де ең қысқа жолды тапты.";
+      draw(); save();
+    };
+    grid.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-x]"); if (!b || b.disabled) return;
+      const x = +b.dataset.x, y = +b.dataset.y; walls[y][x] = !walls[y][x]; res = null;
+      root.querySelector("[data-res]").innerHTML = ""; draw(); save();
+      const nb = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`); if (nb) nb.focus();
+    });
+    root.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.view; draw(); }));
+    root.querySelector("[data-run]").addEventListener("click", run);
+    root.querySelector("[data-reset]").addEventListener("click", () => { walls = base.map((r) => r.slice()); res = null; root.querySelector("[data-res]").innerHTML = ""; draw(); save(); });
+    const inp = root.querySelector("[name=len]");
+    inp.value = st.len || "";
+    root.querySelector("[data-check]").addEventListener("click", () => {
+      const want = search("bfs", base).len, v = Number(String(inp.value).trim());
+      const ok = v === want; st.len = String(inp.value).slice(0, 6); st.lenOk = st.lenOk || ok;
+      inp.closest(".mk-f").classList.remove("is-ok", "is-no"); inp.closest(".mk-f").classList.add(ok ? "is-ok" : "is-no");
+      root.querySelector("[data-msg]").textContent = ok ? (st.counter ? "Дұрыс. Миссия орындалды." : "Дұрыс. Енді ашкөз іздеудің қарсы мысалын жаса.") : "Әлі емес: бастапқы картада BFS-тің нәтижесіне қара.";
+      save();
+    });
+    draw();
+  };
+
+  // ================================================================ 2-модуль (robotics_m2.py): одометрия және Калман сүзгісі
+  const S = window.AO17Sim;
+  T.odo = (root, h) => {
+    const L = h.DATA.L || 0.3, B = { vl: 0.4, vr: 0.6, t: 3, e: 0 };
+    const F = [["vl", "Сол дөңгелек", -0.6, 0.6, 0.05, "м/с"], ["vr", "Оң дөңгелек", -0.6, 0.6, 0.05, "м/с"], ["t", "Уақыт", 1, 30, 1, "с"], ["e", "Оң дөңгелектің қатесі", 0, 3, 0.5, "%"]];
+    const st0 = h.get("odo", null), sv = st0 && st0.v && typeof st0.v === "object" ? st0.v : {}, v = Object.assign({}, B);
+    F.forEach(([k, , a, b]) => { const x = Number(sv[k]); if (isFinite(x) && x >= a && x <= b) v[k] = x; });
+    // доғаның дәл формуласы (robotics_m2.odo-мен бірдей)
+    const pose = (vl, vr, t) => {
+      const u = (vr + vl) / 2, w = (vr - vl) / L;
+      if (Math.abs(w) < 1e-12) return [u * t, 0, 0];
+      return [u / w * Math.sin(w * t), -u / w * (Math.cos(w * t) - 1), w * t];
+    };
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s, u]) => S.range(k, t, a, b, s, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Мысалдағы қозғалыс</button></p><ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = S.dec(v[i.name], i.name === "t" ? 0 : i.name === "e" ? 1 : 2); });
+      const vr2 = v.vr * (1 + v.e / 100), A = [], Rl = [];
+      for (let k = 0; k <= 120; k++) { const t = v.t * k / 120, p = pose(v.vl, v.vr, t), q = pose(v.vl, vr2, t); A.push([p[0], p[1]]); Rl.push([q[0], q[1]]); }
+      const all = A.concat(Rl), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+      let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      // осьтердің масштабы бірдей болсын: сызбаның ені биіктігінен ≈ 2,5 есе
+      const span = Math.max((x1 - x0) / 2.5, y1 - y0, 0.4) * 1.15, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - span * 1.25; x1 = cx + span * 1.25; y0 = cy - span / 2; y1 = cy + span / 2;
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: A, cls: "a" }, { d: Rl, cls: "b" }, { d: [A[A.length - 1]], cls: "a", dots: true }, { d: [Rl[Rl.length - 1]], cls: "b", dots: true }],
+        { x0, x1, y0, y1, fx: (t) => S.dec(t, 1), fy: (t) => S.dec(t, 1) }, "Роботтың жолы: одометрия ойлаған және шын",
+        (sx, sy) => `<circle class="c" cx="${sx(0)}" cy="${sy(0)}" r="5"/>`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["a", "Одометрия ойлаған жол"], ["b", "Шын жол (дөңгелектің қатесімен)"], ["c", "Бастапқы нүкте"]]);
+      const u = (v.vr + v.vl) / 2, w = (v.vr - v.vl) / L, p = pose(v.vl, v.vr, v.t), q = pose(v.vl, vr2, v.t);
+      root.querySelector("[data-kv]").innerHTML = [["v, м/с", S.dec(u, 3)], ["ω, рад/с", S.dec(w, 3)], ["R, м", Math.abs(w) < 1e-12 ? "∞ (түзу)" : S.dec(u / w, 3)],
+        ["Одометрия: x, y, θ°", `${S.dec(p[0], 3)}; ${S.dec(p[1], 3)}; ${S.dec(p[2] * 180 / Math.PI, 1)}`], ["Шын: x, y, θ°", `${S.dec(q[0], 3)}; ${S.dec(q[1], 3)}; ${S.dec(q[2] * 180 / Math.PI, 1)}`],
+        ["Орын қатесі, м", S.dec(Math.hypot(q[0] - p[0], q[1] - p[1]), 3)]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      h.put("odo", Object.assign(h.get("odo", {}) || {}, { v: Object.assign({}, v) }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = B[i.name]; }); calc(); });
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "odo", h.DATA.tasks || [], { hint: "формуланы, радианды және бірлікті тексер", done: "Дрейф түсіндірілді" });
+  };
+
+  T.kalman = (root, h) => {
+    const Z = h.DATA.z || [], QS = h.DATA.qs || [], RS = h.DATA.rs || [], G = h.DATA.goal || 1, TR = Z.map((_, i) => i + 1);
+    const st0 = h.get("kalman", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    let q = QS.includes(st.q) ? st.q : QS[2], r = RS.includes(st.r) ? st.r : RS[3];
+    const run = () => { let x = h.DATA.x0 || 0, P = h.DATA.p0 || 10; return Z.map((z) => { x += h.DATA.u || 1; P += q; const K = P / (P + r); x += K * (z - x); P *= 1 - K; return [x, K]; }); };
+    const rmse = (e) => Math.sqrt(e.reduce((s, x, i) => s + (x - TR[i]) ** 2, 0) / e.length);
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div><div data-k></div></div><div class="fs-ctl">
+        <p><b>q</b> - қозғалыс моделінің шуы (м²)</p><div class="fs-btns" role="group" aria-label="q">${QS.map((x) => `<button type="button" data-q="${x}">${S.dec(x, x < 0.1 ? 2 : x < 1 ? 1 : 0)}</button>`).join("")}</div>
+        <p><b>r</b> - өлшемнің шуы (м²)</p><div class="fs-btns" role="group" aria-label="r">${RS.map((x) => `<button type="button" data-r="${x}">${S.dec(x, x < 1 ? 1 : 0)}</button>`).join("")}</div>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const draw = () => {
+      root.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.q) === q)));
+      root.querySelectorAll("[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
+      const out = run(), est = out.map((o) => o[0]), e = rmse(est), raw = rmse(Z), ok = e <= G;
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: TR.map((x, i) => [i + 1, x]), cls: "c" }, { d: Z.map((z, i) => [i + 1, z]), cls: "b", dots: true }, { d: est.map((x, i) => [i + 1, x]), cls: "a" }],
+        { x0: 0, x1: 30, y0: -5, y1: 35 }, "Шын орын, өлшемдер және сүзгінің бағасы");
+      root.querySelector("[data-leg]").innerHTML = S.legend([["c", "Шын орын"], ["b", "Маяктың өлшемі"], ["a", "Калман бағасы"]]);
+      root.querySelector("[data-k]").innerHTML = S.chart([{ d: out.map((o, i) => [i + 1, o[1]]), cls: "a" }], { x0: 0, x1: 30, y0: 0, y1: 1 }, "Калман коэффициенті K қадамдармен");
+      root.querySelector("[data-kv]").innerHTML = [["Өлшемнің RMSE-сі", S.dec(raw, 3) + " м"], ["Сүзгінің RMSE-сі", S.dec(e, 3) + " м"], ["K₁ және K₃₀", S.dec(out[0][1], 3) + " → " + S.dec(out[out.length - 1][1], 3)],
+        ["Мақсат (RMSE ≤ " + S.dec(G, 1) + ")", ok ? "орындалды ✓" : "әлі емес"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+      const s = h.get("kalman", {}) || {};
+      h.put("kalman", Object.assign(s, { q, r, goal: !!s.goal || ok }));
+    };
+    root.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { q = Number(b.dataset.q); draw(); }));
+    root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "kalman", h.DATA.tasks || [], { hint: "болжам мен түзету қадамының ретін тексер", done: "Сүзгі бапталды" });
+  };
+
+  // ================================================================ 3-модуль (robotics_m3.py): свертка және объектіні табу
+  const kvs = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+  // robotics_m3.conv: толтырусыз, қадамы 1 корреляция
+  const conv3 = (img, k) => {
+    const n = img.length - 2, out = [];
+    for (let i = 0; i < n; i++) { const row = []; for (let j = 0; j < n; j++) { let s = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) s += k[a][b] * img[i + a][j + b]; row.push(s); } out.push(row); }
+    return out;
+  };
+  T.conv = (root, h) => {
+    const D = h.DATA, IMG = D.img || [], KS = D.kernels || [], n = IMG.length - 2;
+    const KM = {}; KS.forEach(([k, , m]) => { KM[k] = m; });
+    const modes = KS.map(([k, t]) => [k, t]).concat([["mag", "Градиент модулі |G|"]]);
+    const st0 = h.get("conv", null), sv = st0 && st0.v && typeof st0.v === "object" ? st0.v : {};
+    let mode = modes.some((m) => m[0] === sv.mode) ? sv.mode : "sx";
+    const v = { i: 3, j: 1, th: D.th || 200 };
+    ["i", "j", "th"].forEach((k) => { if (typeof sv[k] === "number" && isFinite(sv[k])) v[k] = sv[k]; });
+    const gx = conv3(IMG, KM.sx), gy = conv3(IMG, KM.sy), mag = gx.map((r, i) => r.map((x, j) => Math.hypot(x, gy[i][j])));
+    const F = [["i", "Шығыс жолы", 1, n, 1, ""], ["j", "Шығыс бағаны", 1, n, 1, ""], ["th", "|G| шегі", 0, 400, 10, ""]];
+    root.innerHTML = `<div class="fs-lab"><div>
+        <div class="fs-btns" role="group" aria-label="Ядро">${modes.map(([k, t]) => `<button type="button" data-k="${k}">${h.esc(t)}</button>`).join("")}</div>
+        <div class="fs-scroll"><table class="fs-tab"><caption>Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)</caption><tbody data-in></tbody></table></div>
+        <div class="fs-scroll"><table class="fs-tab"><caption data-cap></caption><tbody data-out></tbody></table></div></div>
+      <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Зертхана: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const fmt = (x) => (mode === "blur" || mode === "mag" ? S.dec(x, 1) : S.dec(x, 0));
+    const draw = () => {
+      ins.forEach((el) => { v[el.name] = Number(el.value); root.querySelector(`[data-o="${el.name}"]`).textContent = String(v[el.name]); });
+      root.querySelectorAll("[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === mode)));
+      const I = v.i - 1, J = v.j - 1, out = mode === "mag" ? mag : conv3(IMG, KM[mode]);
+      root.querySelector("[data-in]").innerHTML = IMG.map((r, y) => "<tr>" + r.map((x, c) => {
+        const inW = y >= I && y < I + 3 && c >= J && c < J + 3;
+        return `<td>${inW ? "<mark>" + x + "</mark>" : x}</td>`;
+      }).join("") + "</tr>").join("");
+      const title = (modes.find((m) => m[0] === mode) || ["", ""])[1];
+      root.querySelector("[data-cap]").textContent = `Шығыс карта ${n}×${n}: ${title}` + (mode === "mag" ? ` (белгіленгені - |G| ≥ ${v.th})` : "");
+      root.querySelector("[data-out]").innerHTML = out.map((r, y) => "<tr>" + r.map((x, c) => {
+        let t = fmt(x);
+        if (mode === "mag" && x >= v.th) t = "<mark>" + t + "</mark>";
+        if (y === I && c === J) t = "<b>[" + t + "]</b>";
+        return `<td>${t}</td>`;
+      }).join("") + "</tr>").join("");
+      const rows = [["Таңдалған пиксель", `${v.i}-жол, ${v.j}-баған`]];
+      if (mode === "mag") rows.push(["Gx", S.dec(gx[I][J], 0)], ["Gy", S.dec(gy[I][J], 0)], ["|G| = √(Gx² + Gy²)", S.dec(mag[I][J], 1)],
+        ["|G| ≥ шек", mag.reduce((a, r) => a + r.filter((x) => x >= v.th).length, 0) + " / " + n * n + " пиксель"]);
+      else {
+        const k = KM[mode], terms = [];
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (k[a][b] !== 0) terms.push((mode === "blur" ? "" : S.dec(k[a][b], 0) + "·") + IMG[I + a][J + b]);
+        rows.push([mode === "blur" ? "(Қосынды) / 9" : "Σ салмақ·пиксель", terms.join(" + ").replace(/\+ −/g, "− ")], ["Нәтиже", fmt(out[I][J])]);
+      }
+      root.querySelector("[data-kv]").innerHTML = kvs(rows);
+      h.put("conv", Object.assign(h.get("conv", {}) || {}, { v: { mode, i: v.i, j: v.j, th: v.th } }));
+    };
+    ins.forEach((el) => el.addEventListener("input", draw));
+    root.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.k; draw(); }));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "conv", h.DATA.tasks || [], { hint: "терезені және ядроның таңбасын тексер", done: "Роботтың көзі түсінікті" });
+  };
+
+  // robotics_m3.iou, nms, evaluate
+  const iouB = (a, b) => {
+    const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), hh = Math.min(a[3], b[3]) - Math.max(a[1], b[1]), it = Math.max(0, w) * Math.max(0, hh);
+    return it / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - it);
+  };
+  T.detect = (root, h) => {
+    const D = h.DATA, GT = D.gt || [], P = D.pred || [], FR = D.frame || [160, 100], B = D.base || {}, Z = 3;
+    const st0 = h.get("detect", null), sv = st0 && st0.v && typeof st0.v === "object" ? st0.v : {};
+    const v = { score: B.score, nms: B.nms, match: B.match };
+    ["score", "nms", "match"].forEach((k) => { if (typeof sv[k] === "number" && isFinite(sv[k])) v[k] = sv[k]; });
+    const F = [["score", "Сенімділік шегі", 0, 1, 0.05, ""], ["nms", "NMS шегі (IoU)", 0.1, 1, 0.05, ""], ["match", "Сәйкестік шегі (IoU)", 0.1, 0.9, 0.05, ""]];
+    root.innerHTML = `<div class="fs-lab"><div><div data-svg></div><p class="fs-leg"><span><i class="b"></i>шын рамка (белгілеуші)</span><span><i class="a"></i>детекция: өтті</span><span><i class="c"></i>өшті не шектен төмен</span></p>
+        <div class="fs-scroll"><table class="fs-tab"><caption>Детектордың алты рамкасы</caption><thead><tr><th scope="col">Рамка</th><th scope="col">Сенімділік</th>
+        <th scope="col">Ең жақсы IoU</th><th scope="col">Күйі</th></tr></thead><tbody data-tb></tbody></table></div></div>
+      <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Жоба: алты есеп</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const box = (b, cls) => `<path class="${cls}" d="M${b[0] * Z} ${b[1] * Z}H${b[2] * Z}V${b[3] * Z}H${b[0] * Z}Z"/>`;
+    const draw = () => {
+      ins.forEach((el) => { v[el.name] = Number(el.value); root.querySelector(`[data-o="${el.name}"]`).textContent = S.dec(v[el.name], 2); });
+      const order = P.map((_, i) => i).sort((a, b) => P[b][1] - P[a][1]), keep = [];
+      order.forEach((i) => { if (keep.every((k) => iouB(P[i][0], P[k][0]) <= v.nms)) keep.push(i); });
+      const used = new Set(), state = {};
+      let tp = 0, nd = 0;
+      keep.forEach((i) => {
+        if (P[i][1] < v.score) { state[i] = "шектен төмен"; return; }
+        nd++;
+        const free = GT.map((_, g) => g).filter((g) => !used.has(g));
+        let g = -1, bi = -1;
+        free.forEach((x) => { const u = iouB(P[i][0], GT[x]); if (u > bi) { bi = u; g = x; } });
+        if (g >= 0 && bi >= v.match) { used.add(g); tp++; state[i] = `TP (${g + 1}-қорап)`; } else state[i] = "FP";
+      });
+      P.forEach((_, i) => { if (!(i in state)) state[i] = "NMS өшірді"; });
+      const shown = (i) => state[i] === "FP" || state[i].startsWith("TP");
+      root.querySelector("[data-svg]").innerHTML = `<svg class="fs-svg" viewBox="0 0 ${FR[0] * Z} ${FR[1] * Z}" role="img" aria-label="Камераның кадры: шын рамкалар және детектордың рамкалары">` +
+        GT.map((b, g) => box(b, "b") + `<text x="${b[0] * Z + 4}" y="${b[3] * Z - 6}">${g + 1}-қорап</text>`).join("") +
+        P.map((p, i) => box(p[0], shown(i) ? "a" : "c") + `<text x="${p[0][0] * Z + 4}" y="${p[0][1] * Z + 14}">${i + 1}: ${S.dec(p[1], 2)}</text>`).join("") + "</svg>";
+      root.querySelector("[data-tb]").innerHTML = P.map((p, i) => `<tr><td>${i + 1}</td><td>${S.dec(p[1], 2)}</td><td>${S.dec(Math.max(...GT.map((g) => iouB(p[0], g))), 2)}</td><td>${state[i]}</td></tr>`).join("");
+      const prec = nd ? 100 * tp / nd : 0, rec = 100 * tp / GT.length, f1 = prec + rec ? 2 * prec * rec / (prec + rec) : 0;
+      root.querySelector("[data-kv]").innerHTML = kvs([["NMS-тен кейін", keep.length + " рамка"], ["Детекция (шектен өткен)", String(nd)], ["TP / FP / FN", `${tp} / ${nd - tp} / ${GT.length - tp}`],
+        ["Дәлдік", S.dec(prec, 2) + "%"], ["Толықтық", S.dec(rec, 2) + "%"], ["F1", S.dec(f1, 2) + "%"]]);
+      h.put("detect", Object.assign(h.get("detect", {}) || {}, { v: { score: v.score, nms: v.nms, match: v.match } }));
+    };
+    ins.forEach((el) => el.addEventListener("input", draw));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "detect", h.DATA.tasks || [], { hint: "қиылысу мен бірігудің ауданын тексер", done: "Детектордың есебі дайын" });
+  };
+
+  window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
+    sensor: (s) => !!(s.sensor && s.sensor.ok),
+    pid: (s) => !!(s.pid && s.pid.ok),
+    arm: (s) => !!(s.arm && s.arm.ok),
+    plan: (s) => !!(s.plan && s.plan.ok),
+    odo: (s) => !!(s.odo && s.odo.ok),
+    kalman: (s) => !!(s.kalman && s.kalman.ok && s.kalman.goal),
+    conv: (s) => !!(s.conv && s.conv.ok),
+    detect: (s) => !!(s.detect && s.detect.ok),
+  });
+})();

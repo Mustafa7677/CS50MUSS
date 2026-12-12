@@ -432,10 +432,69 @@ def em_ielts():
     return g + txt(40, 450, "Band", 24, G, italic=True, anchor="start")
 
 
+def em_world():
+    """Глобус, екі валюта және теңгерілген кітап: әлемдік банк симуляторы."""
+    g = f'<circle cx="300" cy="250" r="170" fill="{DK}" stroke="{G}" stroke-width="5"/>'
+    g += stroke('<ellipse cx="300" cy="250" rx="70" ry="170"/><ellipse cx="300" cy="250" rx="130" ry="170"/><path d="M130 250H470M150 165H450M150 335H450"/>', 2, GL)
+    g += f'<circle cx="140" cy="430" r="58" fill="{DK}" stroke="{LT}" stroke-width="4"/>' + txt(140, 448, "₸", 50, LT, weight=700)
+    g += f'<circle cx="460" cy="430" r="58" fill="{DK}" stroke="{LT}" stroke-width="4"/>' + txt(460, 448, "$", 50, LT, weight=700)
+    g += arrow(205, 418, 392, 418, LT) + arrow(395, 448, 208, 448, G)
+    g += f'<rect x="200" y="490" width="200" height="56" rx="6" fill="{DK}" stroke="{G}" stroke-width="3"/>' + stroke('<path d="M300 494V542"/>', 2, GL)
+    return g + txt(250, 525, "Дт", 22, G, font=MONO) + txt(350, 525, "Кт", 22, G, font=MONO) + txt(300, 585, "Дт = Кт", 24, G, font=MONO)
+
+
+def em_agi():
+    """Нейрон желісінің үш қабаты және бір нейронға шоғырланған attention доғалары."""
+    lay = [(120, [160, 260, 360, 460]), (300, [130, 230, 330, 430, 530]), (480, [210, 310, 410])]
+    lines = "".join(f'<path d="M{x1} {y1}L{x2} {y2}"/>' for (x1, ys1), (x2, ys2) in zip(lay, lay[1:]) for y1 in ys1 for y2 in ys2)
+    g = stroke(lines, 1.4, GL)
+    g += stroke('<path d="M120 160 Q300 40 480 310"/><path d="M120 460 Q300 600 480 310"/>', 3.5, LT)
+    for k, (x, ys) in enumerate(lay):
+        g += "".join(f'<circle cx="{x}" cy="{y}" r="{26 if k == 1 else 30}" fill="{DK}" stroke="{LT if (x, y) == (480, 310) else G}" stroke-width="4"/>' for y in ys)
+    return g + txt(480, 318, "∑", 26, LT, weight=700) + txt(300, 585, "softmax(QKᵀ/√d)·V", 26, G, font=MONO)
+
+
+def em_robotics():
+    """Екі буынды манипулятор, жұмыс аймағының доғасы және тордағы жол."""
+    g = stroke('<path d="M60 520 A300 300 0 0 1 400 180"/>', 2, GL) + stroke('<path d="M140 520 A200 200 0 0 1 330 330"/>', 1.6, GL)
+    g += f'<rect x="80" y="500" width="160" height="40" rx="6" fill="{DK}" stroke="{G}" stroke-width="4"/>'
+    g += stroke('<path d="M160 500 L250 330 L420 300"/>', 16) + stroke('<path d="M160 500 L250 330 L420 300"/>', 8, DK)
+    g += "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{DK}" stroke="{LT}" stroke-width="4"/>' for x, y, r in ((160, 500, 22), (250, 330, 18)))
+    g += stroke('<path d="M420 300 l26 -22 M420 300 l28 20"/>', 6, LT)
+    cells = "".join(f'<rect x="{380 + i * 40}" y="{400 + j * 40}" width="40" height="40"/>' for i in range(5) for j in range(4))
+    g += stroke(cells, 1.4, GL) + stroke('<path d="M400 420 H480 V500 H560 V540"/>', 4, LT)
+    return g + f'<rect x="460" y="440" width="40" height="40" fill="{G}"/>' + txt(300, 590, "θ₁, θ₂ → (x, y)", 24, G, font=MONO)
+
+
+def em_quantum():
+    """Блох сферасы: осьтер, күй векторы және кет-жазу."""
+    g = f'<circle cx="300" cy="280" r="190" fill="{DK}" stroke="{G}" stroke-width="5"/>'
+    g += stroke('<ellipse cx="300" cy="280" rx="190" ry="56"/>', 2, GL) + stroke('<path d="M300 80V480M100 280H500"/>', 1.8, GL)
+    g += arrow(300, 280, 420, 150, LT, 5) + f'<circle cx="300" cy="280" r="9" fill="{LT}"/>'
+    g += stroke('<path d="M420 150 L420 300" stroke-dasharray="8 8"/>', 2, GL)
+    g += txt(300, 66, "|0⟩", 30, LT, font=MONO, weight=700) + txt(300, 520, "|1⟩", 30, G, font=MONO, weight=700) + txt(440, 140, "|ψ⟩", 28, LT, font=MONO, anchor="start")
+    return g + txt(300, 580, "α|0⟩ + β|1⟩", 28, G, font=MONO)
+
+
+def em_future():
+    """Күн, жел диірмені, қала сұлбасы және орбитадағы спутник."""
+    g = stroke('<ellipse cx="300" cy="200" rx="230" ry="70" transform="rotate(-14 300 200)"/>', 2, GL)
+    g += f'<circle cx="300" cy="200" r="64" fill="{DK}" stroke="{LT}" stroke-width="5"/>'
+    g += stroke("".join(f'<path d="M{300 + 80 * math.cos(k * 0.785):.1f} {200 + 80 * math.sin(k * 0.785):.1f}L{300 + 100 * math.cos(k * 0.785):.1f} {200 + 100 * math.sin(k * 0.785):.1f}"/>' for k in range(8)), 4, LT)
+    g += f'<rect x="512" y="118" width="26" height="16" fill="{G}"/>' + stroke('<path d="M500 126H550"/>', 3)
+    city = [(70, 400, 50, 140), (130, 360, 60, 180), (200, 420, 44, 120), (250, 330, 56, 210), (320, 390, 50, 150), (380, 350, 64, 190)]
+    g += "".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{DK}" stroke="{G}" stroke-width="3"/>' for x, y, w, h in city)
+    g += stroke("".join(f'<path d="M{x + 12} {y + 24 + k * 34}H{x + w - 12}"/>' for x, y, w, _h in city for k in range(3)), 1.6, GL)
+    g += stroke('<path d="M490 540V360"/>', 5) + f'<circle cx="490" cy="360" r="8" fill="{LT}"/>'
+    g += stroke('<path d="M490 360 L490 280 M490 360 L560 400 M490 360 L420 400"/>', 5, LT)
+    return g + stroke('<path d="M40 540H560"/>', 4) + txt(300, 590, "жүйе: кіріс → кері байланыс", 22, G, italic=True)
+
+
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
           "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
-          "codeexam": em_codeexam, "session": em_session, "trading": em_trading, "stocks": em_stocks, "sat": em_sat, "ielts": em_ielts}
+          "codeexam": em_codeexam, "session": em_session, "trading": em_trading, "stocks": em_stocks, "sat": em_sat, "ielts": em_ielts,
+          "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future}
 
 # ---------------------------------------------------------------- бет
 EXTRA = """

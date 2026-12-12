@@ -1,0 +1,49 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама (LICENSE-PROPRIETARY.md, COPYRIGHT.md). */
+/* «Бір ұғым, бес түсіндіру»: түсіндіру тәсілін ауыстырғыш (assets/js/ao-lens.js, tools/math_lens.py).
+ * Түстер беттің өз айнымалыларынан: математикада --mc (пәннің түсі), басқа беттерде --accent. JS жоқ болса, барлық
+ * панель қатар көрінеді (қойындылар жасырын), сондықтан мазмұн ешқашан жоғалмайды. */
+.ao-lens { --lz: var(--mc, var(--accent, #00718a)); --lz-soft: var(--mc-soft, var(--accent-soft, #e1f3f6)); --lz-line: var(--mc-line, var(--border, #e4dfd0));
+  margin: 26px 0 18px; padding: 18px 18px 14px; border: 1px solid var(--lz-line); border-radius: 14px; background: var(--surface, #fff); }
+.ao-lens > h2 { margin-top: 0; }
+.ao-lens-q { margin: 6px 0 14px; color: var(--text); }
+.ao-lens-q b { display: block; margin-bottom: 4px; font-size: 1.12em; color: var(--lz); }
+
+.ao-lens-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; margin: 0 0 14px; }
+.ao-lens-tabs[hidden] { display: none; }
+.ao-lens-tabs [role="tab"] { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 48px; padding: 8px 12px; text-align: left;
+  border: 1px solid var(--lz-line); border-radius: 10px; background: var(--surface, #fff); color: var(--text); font: inherit; cursor: pointer; }
+.ao-lens-tabs [role="tab"]:hover { background: var(--lz-soft); }
+.ao-lens-tabs [role="tab"]:focus-visible { outline: 3px solid var(--lz); outline-offset: 2px; }
+.ao-lens-tabs [role="tab"][aria-selected="true"] { background: var(--lz-soft); border-color: var(--lz); box-shadow: inset 0 -3px 0 var(--lz); }
+.ao-lens-name { font-weight: 800; font-size: 15px; }
+.ao-lens-sub { font-size: 13px; line-height: 1.3; color: var(--muted); }
+
+.ao-lens-panel { padding: 2px 2px 0; }
+.ao-lens-panel[hidden] { display: none; }
+.ao-lens-panel:focus-visible { outline: 2px solid var(--lz); outline-offset: 4px; border-radius: 6px; }
+/* JS жоқ кезде әр панельдің өз тақырыбы көрінеді; қойындылар болғанда тақырып тек экран оқитын құралға қалады */
+.ao-lens-h { margin: 16px 0 6px; font-size: 1.05em; color: var(--lz); }
+.ao-lens.is-on .ao-lens-h { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ao-lens-panel > p { line-height: 1.6; }
+
+.ao-lens-code, .ao-lens-out { margin: 8px 0; padding: 10px 12px; overflow-x: auto; border-radius: 8px; border: 1px solid var(--lz-line);
+  background: var(--lz-soft); font: 14px/1.5 var(--mono, ui-monospace, monospace); color: var(--text); white-space: pre; }
+.ao-lens-out-k { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+
+.ao-lens-try { margin: 10px 0 4px; padding: 8px 12px; border-left: 3px solid var(--lz); border-radius: 0 8px 8px 0; background: var(--lz-soft); }
+.ao-lens-try summary { cursor: pointer; font-weight: 600; }
+.ao-lens-try p { margin: 8px 0 2px; }
+.ao-lens-next { margin: 10px 0 0; }
+.ao-lens-next[hidden] { display: none; }
+.ao-lens-same { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--lz-line); }
+
+@media (max-width: 560px) {
+  .ao-lens { padding: 14px 12px 10px; }
+  .ao-lens-tabs { grid-template-columns: 1fr 1fr; }
+  .ao-lens-sub { display: none; }
+}
+@media print {
+  .ao-lens-tabs, .ao-lens-next { display: none; }
+  .ao-lens-panel[hidden] { display: block; }
+  .ao-lens.is-on .ao-lens-h { position: static; width: auto; height: auto; margin: 16px 0 6px; clip: auto; overflow: visible; }
+}

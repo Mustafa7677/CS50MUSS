@@ -118,20 +118,23 @@ WORLDS = ("programming.html", "math/", "en/")
 REST = "Информатика және емтихан"   # басты беттегі алғашқы алты картаның (тақырыбы жоқ) үш үлкен есіктен қалғаны
 SHORT = {   # қақпадағы қысқа атау: ұзын сөзде &shy; - тар экранда сөз әдемі бөлінеді
     "academy/index.html": "CS Universe", "academy/ielts/index.html": "IELTS", "academy/sat/index.html": "Digital SAT",
-    "academy/ai/index.html": "Жасанды интеллект", "academy/software/index.html": "Бағдарлама&shy;лық инженерия",
+    "academy/ai/index.html": "Жасанды интеллект", "academy/software/index.html": "Бағдар&shy;ламалық инженерия",
     "academy/security/index.html": "Кибер&shy;қауіп&shy;сіздік", "academy/data/index.html": "Деректер",
     "academy/cloud/index.html": "Бұлт және DevOps", "academy/gamedev/index.html": "Ойын әзірлеу",
     "academy/engineering/index.html": "Инженерия", "academy/career/index.html": "Мансап",
     "academy/business/index.html": "Бизнес мектебі", "academy/global/index.html": "Әлемдік нарық",
     "academy/design/index.html": "Дизайн", "academy/research/index.html": "Ғылыми зерттеу",
     "academy/finance/index.html": "Қаржылық сауаттылық",
-    "academy/automation/index.html": "AI және автоматтан&shy;дыру", "academy/mobile/index.html": "Мобильді қосымша",
+    "academy/automation/index.html": "AI және автомат&shy;тандыру", "academy/mobile/index.html": "Мобильді қосымша",
     "academy/qa/index.html": "QA және тест", "academy/codeexam/index.html": "Code Exam",
+    "academy/world/index.html": "World Simulator", "academy/agi/index.html": "AI Research", "academy/robotics/index.html": "Robotics",
+    "academy/quantum/index.html": "Quantum", "academy/future/index.html": "Future Systems",
     "academy/session/index.html": "Сессия",
     "academy/trading/index.html": "Трейдинг", "academy/stocks/index.html": "Акциялар",
 }
-# Қақпалар екі қатар: 1) технология + кәсіби IT + университет студентіне (Сессия академиясы); 2) информатика мен емтихан + дағды + ағылшын тіліндегі академия + нарық (Трейдинг, Акциялар)
-ROWS = (("Технология академиялары", "Кәсіби IT академиялары", "Университет студентіне"), (REST, "Дағды академиялары", "Ағылшын тіліндегі академия", "Нарық: трейдинг және акциялар"))
+# Қақпалар екі қатар (1280×720-да финал жылжымай сыюы керек, үшінші қатарға биіктік жетпейді):
+# 1) технология + болашақ + университет студентіне (Сессия академиясы) + нарық (трейдинг, акциялар); 2) информатика мен емтихан + дағды + кәсіби IT + ағылшын тіліндегі академия
+ROWS = (("Технология академиялары", "Болашақ академиялары", "Университет студентіне", "Нарық: трейдинг және акциялар"), (REST, "Дағды академиялары", "Кәсіби IT академиялары", "Ағылшын тіліндегі академия"))
 # Топтың экрандағы қысқа атауы: бір қақпалы топтың ұзын тақырыбы қатарды кеңейтіп, финалды 1280×720-ға сыйғызбайды. Толық атауы - aria-label-да.
 GRP_SHORT = {"Ағылшын тіліндегі академия": "Ағылшынша", "Университет студентіне": "Студентке", "Нарық: трейдинг және акциялар": "Нарық"}
 

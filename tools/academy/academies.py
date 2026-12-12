@@ -292,6 +292,7 @@ def cards_html(prefix=""):
 {pro_cards_html(prefix)}
 {intl_cards_html(prefix)}
 {session_cards_html(prefix)}
+{future_cards_html(prefix)}
 {market_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
@@ -457,6 +458,36 @@ def pro_cards_html(prefix=""):
     </div>'''
 
 
+def future_academies():
+    """Болашақ академиялары: пәндерді бір миссияда біріктіретін World Simulator және болашақ технологиялары (skillacad қозғалтқышы, 7 кезеңді сабақ)."""
+    import agi
+    import futuresys
+    import quantum
+    import robotics
+    import world
+    return [world, agi, robotics, quantum, futuresys]
+
+
+FUTURE_TOPICS = {"world": "кәсіби әлем симуляторы", "agi": "жасанды интеллектті зерттеу", "robotics": "робототехника",
+                 "quantum": "кванттық есептеу", "future": "болашақ жүйелері"}
+
+
+def future_cards_html(prefix=""):
+    """Басты беттің #future-academies блогы: Болашақ академиялары."""
+    import skillacad as SA
+    fa = future_academies()
+    topics = [FUTURE_TOPICS[S.ID] for S in fa]
+    lst = topics[0] if len(topics) == 1 else f'{", ".join(topics[:-1])} және {topics[-1]}'
+    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(fa))
+    return f'''    <div class="ac-skills ac-future" id="future-academies">
+      <h3 class="ac-tech-h">Болашақ академиялары</h3>
+      <p class="ac-tech-p">Ертеңгі мамандықтарға бүгін дайындайтын {kk_num(len(fa))} академия: {lst}. Әр сабақ - 7 кезеңді миссия және браузерде жұмыс істейтін зертхана.</p>
+      <div class="ac-skill-grid">
+{cards}
+      </div>
+    </div>'''
+
+
 def intl_cards_html(prefix=""):
     """Ағылшын тіліндегі жеке академия (Code Exam Academy): басты беттің #intl-academies блогы."""
     import codeexam as CE
@@ -524,7 +555,7 @@ def skill_cards_html(prefix=""):
 
 def skill_pages(page):
     import skillacad as SA
-    sk = skill_academies() + pro_academies()
+    sk = skill_academies() + pro_academies() + future_academies()
     mk = market_academies()
     import trading
     return [x for S in sk for x in SA.pages(S, page, sk)] + [x for S in mk for x in SA.pages(S, page, mk)] + [trading.game_html(page)]
@@ -533,7 +564,7 @@ def skill_pages(page):
 def skill_validate():
     import programs as PR
     import reels as RL
-    return [e for S in skill_academies() + pro_academies() + market_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
+    return [e for S in skill_academies() + pro_academies() + future_academies() + market_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
 
 
 def pages(page):

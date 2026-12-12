@@ -19,7 +19,7 @@ test("оқиға: 1-сахна бірден ойналады, келесі са�
   await expect(page.locator(".ax17")).toHaveCount(0);  // тесттерде кіріспе «көрілген» (helpers.js)
   await expect(page.locator("#scene-2")).not.toHaveClass(/is-on/);
   await expect(page.locator("#academies")).not.toHaveClass(/is-on/);
-  await expect(page.locator(".st-s1 h1")).toHaveText("Бір шаңырақ жиырма алты академия");
+  await expect(page.locator(".st-s1 h1")).toHaveText("Бір шаңырақ отыз бір академия");
   // скролл сахнаны тек бастайды: экранға кіргенде is-on, анимация өздігінен соңына дейін ойналады
   await page.locator("#scene-2").scrollIntoViewIfNeeded();
   await expect(page.locator("#scene-2")).toHaveClass(/is-on/);
@@ -29,7 +29,7 @@ test("оқиға: 1-сахна бірден ойналады, келесі са�
   await page.locator("#academies .ac-grid:not(.ac-grid-t)").scrollIntoViewIfNeeded();
   // алты қақпа: үш негізгі академия + CS Universe, IELTS, Digital SAT; астында жеті технология академиясы (tools/academy/academies.py)
   const main6 = page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card"), tech = page.locator("#tech-academies .ac-card");
-  await expect(page.locator(".ac-card")).toHaveCount(26);   // 6 негізгі + 7 технология + 6 дағды академиясы (Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық) + 3 кәсіби (AI және бизнес автоматтандыру, Мобильді қосымша инженериясы, QA және тестілеуді автоматтандыру) + 1 ағылшын тіліндегі (Code Exam Academy) + 1 университет студентіне (Сессия академиясы) + 2 нарық академиясы (Трейдинг, Акциялар)
+  await expect(page.locator(".ac-card")).toHaveCount(31);   // 6 негізгі + 7 технология + 6 дағды академиясы (Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық) + 3 кәсіби (AI және бизнес автоматтандыру, Мобильді қосымша инженериясы, QA және тестілеуді автоматтандыру) + 5 болашақ (World Simulator, AI Research, Robotics, Quantum, Future Systems) + 1 ағылшын тіліндегі (Code Exam Academy)
   await expect(main6).toHaveCount(6);
   await expect(page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card.is-open")).toHaveCount(6, { timeout: 10000 });
   await expect(main6.nth(5)).toHaveCSS("opacity", "1", { timeout: 8000 });
@@ -168,6 +168,6 @@ test("мәзір мен витрина: курстар үш академия б�
   // мәзірдің басында біздің курс: AO17 CS, 3D зертханалар, 3D қолданба, комикстер
   expect(await page.locator(".course-menu .cm-ao .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/course.html", "academy/3d/index.html", "academy/3d/app/index.html", "academy/comics.html", "academy/methods.html", "academy/oyu.html", "academy/bota.html", "academy/xray.html", "academy/morph.html"]);
   await expect(page.locator(".course-menu .cm-head").first()).toHaveText("Біздің курс");
-  expect(await page.locator(".course-menu .cm-acad:not(.cm-ao):not(.cm-tech):not(.cm-career) .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/index.html", "academy/labs/index.html", "academy/ielts/index.html", "academy/sat/index.html", "academy/study.html"]);
+  expect(await page.locator(".course-menu .cm-acad:not(.cm-ao):not(.cm-tech):not(.cm-career):not(.cm-future) .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/index.html", "academy/labs/index.html", "academy/ielts/index.html", "academy/sat/index.html", "academy/study.html"]);
   await expect(page.locator('.footer .ft-col h4:text-is("Академиялар")')).toHaveCount(1);
 });
