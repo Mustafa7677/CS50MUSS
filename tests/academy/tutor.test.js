@@ -78,3 +78,20 @@ test("экспорт → импорт деректі сақтайды; бөте�
   b.T.clear();
   assert.strictEqual(b.T.skills().length, 0);
 });
+
+test("note(): қате тек дәптерге жазылады, меңгеруге әсер етпейді, 10 минут ішінде қайталанбайды", () => {
+  const { T, ctx } = fresh();
+  assert.strictEqual(T.note("miscon.frac-add-across", { item: "1/2 + 1/3", error: "frac-add-across", note: "түсіндірме", title: "Бөлшектер", url: "https://example.org/math/lectures/week-158.html#mistakes" }), true);
+  assert.strictEqual(T.note("miscon.frac-add-across", { item: "1/2 + 1/3", error: "frac-add-across" }), false);
+  const nb = T.notebook();
+  assert.strictEqual(nb.length, 1);
+  assert.strictEqual(nb[0].title, "Бөлшектер");
+  assert.strictEqual(nb[0].error, "frac-add-across");
+  assert.strictEqual(T.mastery("miscon.frac-add-across").level, "жаңа");
+  assert.strictEqual(T.skills().length, 0);
+  ctx._now += 11 * 60000;
+  assert.strictEqual(T.note("miscon.frac-add-across", { item: "1/2 + 1/3", error: "frac-add-across" }), true);
+  assert.strictEqual(T.notebook().length, 2);
+  assert.strictEqual(T.note("", { error: "x" }), false);
+  assert.strictEqual(T.note("s", {}), false);
+});

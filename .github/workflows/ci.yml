@@ -43,14 +43,16 @@ jobs:
           node tests/academy/bits.test.js
           python3 tests/academy/judge_test.py
           node tests/academy/keys.test.js
-          node --test tests/academy/tutor.test.js tests/academy/banks.test.js tests/academy/mathexpr.test.js tests/academy/xlbrain.test.js  # Smart Tutor ережелері, SAT банктерінің құрылымы, Exam Lab дағдылар картасы
+          node --test tests/academy/tutor.test.js tests/academy/miscon.test.js tests/academy/banks.test.js tests/academy/mathexpr.test.js tests/academy/xlbrain.test.js  # Smart Tutor ережелері, Misconception Engine, SAT банктерінің құрылымы, Exam Lab дағдылар картасы
+          node --test tests/academy/trading.test.js  # Трейдинг пен Акциялар академиясы: жасанды нарық, ойын ережелері, тәуекел модельдері
           node --test tests/academy/acad.test.js  # жабық платформа: академия жиынтығы (мәтінсіз), біріктіру, сабақ күйі, каталог
+          node --test tests/academy/passport.test.js  # дағдылар паспорты: деңгей тек тексерілген дәлелден, бөлісу сілтемесі
       - name: "Жабық платформа: жария нұсқада жабық мазмұн жоқ (gate)"
         run: python3 tools/gate.py build
       - name: Лицензиялық реестр толық, COPYRIGHT.md жаңа
         run: |
           python3 tools/licence_audit.py --check
-      - name: "Математика курсы: есеп кілттері (sympy), сабақ құрылымы, оқу жолы, жеңіл қабат, сызбамен түсіндіру, тереңдік қабаты"
+      - name: "Математика курсы: есеп кілттері (sympy), сабақ құрылымы, оқу жолы, жеңіл қабат, сызбамен түсіндіру, тереңдік қабаты, түсіндіру тәсілдері"
         run: |
           pip install sympy
           python3 tools/math_verify.py --lint
@@ -59,6 +61,7 @@ jobs:
           python3 tools/math_easy_inject.py --check
           python3 tools/math_explain.py --check
           python3 tools/math_depth.py --check
+          python3 tools/math_lens.py --check
       - name: Flask бумасы бүтін
         run: python3 -c "import zipfile; z = zipfile.ZipFile('assets/vendor/flask/flask-bundle.zip'); assert z.testzip() is None; assert 'flask/__init__.py' in z.namelist()"
 

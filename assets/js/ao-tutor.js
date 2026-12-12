@@ -47,6 +47,21 @@
     save();
     return mastery(skill);
   }
+  /** Қатені тек дәптерге жазу (меңгеру мен қайталау кестесіне әсер етпейді). Misconception Engine (ao-miscon.js) расталған
+      қате түсінікті осылай сақтайды. title/url - дәптерде көрсетілетін атау мен қайталау сабағының сілтемесі.
+      Бір есептегі бір қате 10 минут ішінде қайталанса, жаңа жазба қосылмайды. Жазылса true қайтарады. */
+  function note(skill, { item = "", error = "", note = "", title = "", url = "" } = {}) {
+    if (!skill || !error) return false;
+    const S = load(), now = Date.now();
+    if (S.mistakes.some((m) => m.skill === skill && m.item === item && m.error === error && now - m.t < 600000)) return false;
+    const m = { skill, item, error, note, t: now };
+    if (title) m.title = title;
+    if (url) m.url = url;
+    S.mistakes.unshift(m);
+    if (S.mistakes.length > 200) S.mistakes.length = 200;
+    save();
+    return true;
+  }
   function mastery(skill) {
     const sk = load().skills[skill];
     if (!sk) return { level: "жаңа", acc: 0, n: 0, streak: 0 };
@@ -108,5 +123,5 @@
   }
   function clear() { mem = empty(); save(); }
 
-  window.AO17Tutor = { record, mastery, due, notebook, skills, hints, feedback, badge, exportJSON, importJSON, clear, onChange: (f) => subs.add(f), _key: KEY };
+  window.AO17Tutor = { record, note, mastery, due, notebook, skills, hints, feedback, badge, exportJSON, importJSON, clear, onChange: (f) => subs.add(f), _key: KEY };
 })();

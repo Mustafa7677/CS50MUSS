@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Банктің кітабы: екі жақты жазба, idempotency және инварианттар · AO17 World Simulator: кәсіби әлем симуляторы - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Банктің кітабы: екі жақты жазба, idempotency және инварианттар · AO17 World Simulator: кәсіби әлем симуляторы - AO17">
+  <meta property="og:description" content="AO17 World Simulator: кәсіби әлем симуляторы, 2-сабақ: Банктің кітабы: екі жақты жазба, idempotency және инварианттар. Операцияны екі жақты жазбамен тіркеу, қайталанған сұранысты idempotency кілтімен ұстау және кітаптың инварианттарын тексеретін ереже жазу.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/world/w02.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/world/w02.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Банктің кітабы: екі жақты жазба, idempotency және инварианттар · AO17 World Simulator: кәсіби әлем симуляторы - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/world/w02.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="AO17 World Simulator: кәсіби әлем симуляторы, 2-сабақ: Банктің кітабы: екі жақты жазба, idempotency және инварианттар. Операцияны екі жақты жазбамен тіркеу, қайталанған сұранысты idempotency кілтімен ұстау және кітаптың инварианттарын тексеретін ереже жазу.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/academies.css">
+  <link rel="stylesheet" href="../../assets/css/career.css">
+  <link rel="stylesheet" href="../../assets/css/pro.css">
+  <link rel="stylesheet" href="../../assets/css/future.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/fsim.js" defer></script>
+  <script src="../../assets/js/world.js" defer></script>
+  <script src="../../assets/js/career.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single">
+    <article class="content mk mk-lesson" id="main" data-mk-lesson="w02" data-mk-key="ao17:world" style="--a:#5eead4;--a2:#0f766e">
+      <p class="ac-crumb"><a href="../../index.html#future-academies">Академиялар</a> / <a href="index.html">AO17 World Simulator: кәсіби әлем симуляторы</a> / Миссияның үш пәні</p>
+      <header class="mk-hero">
+        <p class="mk-k">Миссия кезеңі · 1-модуль · 2-сабақ, 8 сабақтың ішінде · Миссияның үш пәні</p>
+        <h1>Банктің кітабы: екі жақты жазба, idempotency және инварианттар</h1>
+        <p class="mk-en" lang="en">The Bank Ledger: Double Entry, Idempotency and Invariants</p>
+        <p class="mk-goal"><b>Мақсат:</b> Операцияны екі жақты жазбамен тіркеу, қайталанған сұранысты idempotency кілтімен ұстау және кітаптың инварианттарын тексеретін ереже жазу.</p>
+        <ul class="mk-meta"><li>≈150 мин</li><li>4 тест сұрағы</li><li>Құрал: Кітап: сегіз сұраныс</li></ul>
+        <p class="mk-state" data-mk-state aria-live="polite"></p><ol class="pro-lflow" aria-label="Сабақтың 7 кезеңі"><li><a href="#mission"><b>1</b><span lang="en">Mission</span><small>5 мин</small></a></li><li><a href="#theory"><b>2</b><span lang="en">Deep Theory</span><small>20 мин</small></a></li><li><a href="#tool"><b>3</b><span lang="en">Visual Lab</span><small>15 мин</small></a></li><li><a href="#practice"><b>4</b><span lang="en">Guided Practice</span><small>35 мин</small></a></li><li><a href="#challenge"><b>5</b><span lang="en">Independent Challenge</span><small>60 мин</small></a></li><li><a href="#debug"><b>6</b><span lang="en">Debugging</span><small>30 мин</small></a></li><li><a href="#quiz"><b>7</b><span lang="en">Assessment</span><small>15 мин</small></a></li></ol>
+      </header>
+      <nav class="mk-toc" aria-label="Сабақтың бөлімдері"><a href="#mission">Миссия</a><a href="#theory">Терең теория</a><a href="#tool">Визуал зертхана</a><a href="#practice">Қадамдық практика</a><a href="#challenge">Дербес тапсырма</a><a href="#debug">Debugging</a><a href="#quiz">Бағалау</a></nav>
+      <section class="mk-sec pro-mission" id="mission" aria-labelledby="h-mission"><h2 id="h-mission">1. Миссия <small>5 мин</small></h2>
+<p>Валюта үстелі дайын. Енді Global Bank-тің жүрегі - <b>кітап</b> (ledger). Түнде мобильді қосымша желі үзілгенде аударым сұранысын қайта жіберіпті, кей клиенттен ақша екі рет шешіліп кеткен. Бас инженер саған сегіз сұраныстың журналын берді: әрқайсысын банктің ережесімен шешіп, кітаптың теңгерімі неге бұзылмауы керегін көрсету керек.</p>
+      </section>
+      <section class="mk-sec pro-theory" id="theory" aria-labelledby="h-theory"><h2 id="h-theory">2. Терең теория <small>20 мин</small></h2>
+        <h3 id="h-s1">Екі жақты жазба</h3>
+<p>Банктің әр операциясы кемінде екі шотқа жазылады: бір жақта <b>дебет</b>, екінші жақта <b>кредит</b>, ал олардың сомасы <b>тең</b>. Айгерім 200 000 ₸ қолма-қол салса: «Касса» шотына дебет 200 000, «Айгерімнің шоты» шотына кредит 200 000. Клиенттің ақшасы - банктің клиент алдындағы <b>міндеттемесі</b>.</p><p>Аударымда ақша бір клиенттен екіншісіне өтеді, ал комиссия банктің кіріс шотына түседі: Айгерімнен 50 250 ₸ дебеттеледі, Даниярға 50 000 ₸ және «Комиссия кірісі» шотына 250 ₸ кредиттеледі. Жазба тепе-тең болмаса, оны кітапқа жазуға болмайды: бұл - бағдарламаның ақауы.</p>
+        <h3 id="h-s2">Idempotency: бір сұраныс - бір операция</h3>
+<p>Желі үзілгенде клиент «аударым өтті ме?» дегенді білмейді, ал қосымша сұранысты қайта жібереді. Сервер мұны жаңа аударым деп қабылдаса, ақша екі рет шешіледі. Шешімі - әр сұраныстың бірегей <b>idempotency кілті</b>: клиент оны бір рет жасап, қайта жібергенде де өзгертпейді.</p><p>Сервер кілтті алғаш көргенде операцияны орындап, нәтижесін сақтайды. Сол кілт қайта келсе, жаңа операция жасалмайды: бұрынғы нәтиже қайтарылады. Idempotent операцияны бір рет орындау мен он рет орындаудың нәтижесі бірдей.</p>
+        <h3 id="h-s3">Инварианттар және шекаралық жағдайлар</h3>
+<p><b>Инвариант</b> - жүйе кез келген операциядан кейін сақтайтын шарт. Global Bank-тің инварианттары: (1) әр жазбада дебет = кредит; (2) клиенттердің қалдықтары мен комиссия кірісінің қосындысы кассадағы ақшаға тең; (3) клиент қалдығы ешқашан теріс емес.</p><p>Ақаулар көбіне шекарада жасырынады: комиссияны ұмытқан тексеріс (қалдық = сома, бірақ комиссияға жетпейді), теріс сома, лимиттің дәл өзі. Сондықтан ережені код етіп жазғанда әр шекараға тест қосылады: қалдық сома мен комиссияға дәл жетеді, бір тиын кем, бір тиын артық.</p>
+      </section>
+      <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">Мысал: шекарадағы аударым</h2>
+<p>Айгерімнің қалдығы 149 750 ₸, ол 149 000 ₸ аударғысы келеді. Комиссия 0,5% = 745 ₸ (100 ₸-ден көп). Қажет: 149 000 + 745 = 149 745 ₸ ≤ 149 750 ₸ - аударым өтеді, қалдық 5 ₸. Егер тексеріс тек <code>balance &gt;= amount</code> болса, Данияр 199 000 ₸ аударғанда ол да өтіп, қалдық −995 ₸ болар еді: үшінші инвариант бұзылады.</p>
+      </aside>
+      <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">3. Визуал зертхана: Кітап: сегіз сұраныс <small>15 мин</small></h2>
+        <p class="mk-ti">Global Bank серверіне түнде келген сегіз сұраныс, ретімен. Ережелер: сома тиынмен оң бүтін сан; аударым комиссиясы 0,5%, кемінде 100 ₸; 1 000 000 ₸-ден асатын операция тоқтатылып, қосымша тексеруге жіберіледі; бір кілт қайта келсе - қайталанған сұраныс. Әр сұранысқа шешім таңдап, «Кітапқа жазу» батырмасын бас: құрал журналды, қалдықтарды және үш инвариантты көрсетеді.</p>
+        <div class="mk-app" data-tool="ledger"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
+      </section>
+      <section class="mk-sec pro-practice" id="practice" aria-labelledby="h-practice"><h2 id="h-practice">4. Қадамдық практика <small>35 мин</small></h2>
+        <ol class="pro-steps"><li>Әр сұраныс үшін алдымен кілтті тексер: бұл кілт бұрын келді ме?</li><li>Сосын соманы тексер: оң ба, лимиттен аспай ма?</li><li>Аударымда комиссияны есептеп, клиент қалдығы сома + комиссияға жете ме, соны тексер.</li><li>Шешімдерді жазып, журналдағы әр жазбаның дебеті мен кредиті тең екенін өзің санап шық.</li><li>Қате шешім қабылдасаң, қай инвариант бұзылғанын құралдан оқып, себебін бір сөйлеммен жаз.</li></ol>
+      </section>
+      <section class="mk-sec pro-challenge" id="challenge" aria-labelledby="h-challenge"><h2 id="h-challenge">5. Дербес тапсырма <small>60 мин</small></h2>
+<p>Ережелерді өзің таңдаған тілде (C++, Java не Python) функция етіп жаз: <code>process(request, state)</code> шешім мен жаңа күйді қайтарсын. Ақша тек бүтін тиынмен. Кемінде 8 тест жаз: әр шешім түріне бір тест және комиссияның үш шекарасы (қалдық дәл жетеді, бір тиын кем, ең аз комиссия 100 ₸ қолданылатын шағын аударым).</p>
+        <h3>Қабылдау критерийлері</h3><ul class="pro-crit"><li>Ақша бүтін санмен, float жоқ</li><li>Қайталанған кілт жаңа операция жасамайды, бұрынғы нәтижені қайтарады</li><li>Әр операциядан кейін үш инвариант тексеріледі</li><li>Кемінде 8 тест, комиссияның үш шекарасы бар</li></ul>
+        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>
+      </section>
+      <section class="mk-sec pro-debug" id="debug" aria-labelledby="h-debug"><h2 id="h-debug">6. Debugging <small>30 мин</small></h2>
+        <p>Java-дағы аударым әдісі тестіленді, бірақ түнгі инцидентте екі ақау шықты. Екеуін де тап.</p>
+        <pre class="pro-code"><code>boolean transfer(String key, Account from, Account to, long amount) {
+    long fee = Math.max(10_000, amount * 5 / 1000);
+    if (from.balance &gt;= amount) {          // қалдықты тексеру
+        from.balance -= amount + fee;
+        to.balance += amount;
+        feeIncome += fee;
+        return true;
+    }
+    return false;
+}</code></pre>
+        <details class="pro-ans"><summary>Алдымен өзің тап, сосын жауабын аш</summary><ul><li><b>1-ақау:</b> тексеріс комиссияны ескермейді. Шарт <code>from.balance &gt;= amount + fee</code> болуы керек, әйтпесе қалдық теріс болады (үшінші инвариант).</li><li><b>2-ақау:</b> <code>key</code> параметрі қолданылмайды. Өңделген кілттер сақталып, қайталанған кілтке бұрынғы нәтиже қайтарылуы керек, әйтпесе желі үзілгенде ақша екі рет шешіледі.</li><li><b>Қосымша:</b> сома оң екені де, лимит те тексерілмейді. Ереже тізімі кодтағы <code>if</code> тізімімен бірдей болуы тиіс.</li></ul></details>
+      </section>
+      <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">7. Бағалау: өзіңді тексер <small>15 мин</small></h2>
+        <form class="mk-qf" data-mk-quiz novalidate><fieldset class="mk-q" data-a="0"><legend><span class="mk-qn">1</span> Клиент 10 000 ₸ қолма-қол салды. Екі жақты жазба қандай?</legend><label class="mk-opt"><input type="radio" name="q0" value="0"> <span>Касса: дебет 10 000; клиент шоты: кредит 10 000</span></label><label class="mk-opt"><input type="radio" name="q0" value="1"> <span>Тек клиент шоты: +10 000</span></label><label class="mk-opt"><input type="radio" name="q0" value="2"> <span>Касса: кредит 10 000; клиент шоты: кредит 10 000</span></label><p class="mk-why" hidden>Әр жазбада дебет пен кредит тең: касса көбейеді, банктің клиент алдындағы міндеттемесі де көбейеді.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">2</span> Мобильді қосымша аударымды сол idempotency кілтімен қайта жіберді. Сервер не істейді?</legend><label class="mk-opt"><input type="radio" name="q1" value="0"> <span>Екінші аударымды орындайды</span></label><label class="mk-opt"><input type="radio" name="q1" value="1"> <span>Бұрынғы нәтижені қайтарады, жаңа операция жасамайды</span></label><label class="mk-opt"><input type="radio" name="q1" value="2"> <span>Клиенттің шотын бұғаттайды</span></label><p class="mk-why" hidden>Idempotency: бір кілт - бір операция. Қайталанған сұраныс бұрынғы нәтижені алады.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">3</span> Қалдық 50 000 ₸, аударым 50 000 ₸, комиссия 250 ₸. Шешім:</legend><label class="mk-opt"><input type="radio" name="q2" value="0"> <span>Орындау</span></label><label class="mk-opt"><input type="radio" name="q2" value="1"> <span>Қабылдамау: қаражат жеткіліксіз</span></label><label class="mk-opt"><input type="radio" name="q2" value="2"> <span>Тоқтату: лимит</span></label><p class="mk-why" hidden>Керегі 50 250 ₸, қалдық одан аз. Комиссияны ұмыту - жиі кездесетін ақау.</p></fieldset><fieldset class="mk-q" data-a="0"><legend><span class="mk-qn">4</span> Қайсысы - инвариант?</legend><label class="mk-opt"><input type="radio" name="q3" value="0"> <span>Клиенттер қалдығы мен комиссия кірісінің қосындысы кассаға тең</span></label><label class="mk-opt"><input type="radio" name="q3" value="1"> <span>Түнде операция аз болады</span></label><label class="mk-opt"><input type="radio" name="q3" value="2"> <span>Комиссия 0,5%</span></label><p class="mk-why" hidden>Инвариант - кез келген операциядан кейін ақиқат болып қалатын шарт; комиссия мөлшері - ереже, түнгі белсенділік - бақылау.</p></fieldset>
+          <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
+        </form>
+      </section>
+      <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
+        <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
+        <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Операцияны дебет пен кредитке бөліп жаза аламын</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>Idempotency кілтінің не үшін керегін және қалай жұмыс істейтінін түсіндіре аламын</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>Кітаптың инварианттарын атап, оларды бұзатын шекаралық жағдайды таба аламын</span></label></li></ul>
+      </section>
+      <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/bank/s1.html">Build a Bank, 1-кезең: банк ядросының алғашқы класы</a></li><li><a href="../../academy/software/index.html">Бағдарламалық инженерия академиясы</a></li></ul></section>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="w01.html"><small>Алдыңғы сабақ</small><b>Global Bank-тің ақшасы: валюта, тиын және күрделі пайыз</b></a><a class="mk-next" href="w03.html"><small>Келесі сабақ</small><b>Фрод-талдау: ереже, дәлдік, толықтық және клиенттің тыныштығы</b></a></nav>
+    </article>
+  </div>
+  <script type="application/json" id="mk-data">{"accounts": [["aig", "Айгерім"], ["dan", "Данияр"]], "fee": [5, 1000, 10000], "limit": 100000000, "opts": [["ok", "Орындау"], ["funds", "Қабылдамау: қаражат жеткіліксіз"], ["dup", "Қабылдамау: қайталанған кілт"], ["hold", "Тоқтату: лимиттен асады, қосымша тексеру"], ["bad", "Қабылдамау: жарамсыз сома"]], "reqs": [{"key": "k1", "kind": "deposit", "src": null, "dst": "aig", "amt": 20000000}, {"key": "k2", "kind": "transfer", "src": "aig", "dst": "dan", "amt": 5000000}, {"key": "k2", "kind": "transfer", "src": "aig", "dst": "dan", "amt": 5000000}, {"key": "k3", "kind": "transfer", "src": "dan", "dst": "aig", "amt": 8000000}, {"key": "k4", "kind": "deposit", "src": null, "dst": "dan", "amt": 150000000}, {"key": "k5", "kind": "transfer", "src": "aig", "dst": "dan", "amt": -500000}, {"key": "k6", "kind": "transfer", "src": "aig", "dst": "dan", "amt": 14900000}, {"key": "k7", "kind": "transfer", "src": "dan", "dst": "aig", "amt": 19900000}], "ans": ["ok", "ok", "dup", "funds", "hold", "bad", "ok", "funds"]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/finance/index.html">Қаржылық сауаттылық академиясы</a></li><li><a href="../../academy/trading/index.html">Трейдинг академиясы</a></li><li><a href="../../academy/stocks/index.html">Акциялар академиясы (бонус)</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/session/index.html">Сессия академиясы: рубежка</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../international.html">AO17 in English</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

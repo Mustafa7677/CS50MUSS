@@ -10,6 +10,14 @@
   var root = document.querySelector(".bnk");
   var dataEl = document.getElementById("bnk-data");
   if (!root || !dataEl) return;
+  (function () { // ao-miscon.js фонда жүктеледі (қате тесттің себебін түсіндіру үшін)
+    if (window.AO17Miscon) return;
+    var me = [].slice.call(document.scripts).filter(function (x) { return /\/assets\/js\/bank\.js/.test(x.src); })[0];
+    if (!me) return;
+    var sc = document.createElement("script");
+    sc.src = me.src.replace(/bank\.js(\?.*)?$/, "ao-miscon.js"); sc.async = true;
+    document.head.appendChild(sc);
+  })();
   var D = JSON.parse(dataEl.textContent);
   var LN = { cpp: "C++", java: "Java" };
 
@@ -206,6 +214,12 @@
       h += '<p class="bnk-act"><button type="button" class="btn secondary" data-bk-use="' + first.i + '">Осы кірісті «Іске қосу» өрісіне қою</button></p></div>';
     }
     resEl.innerHTML = h;
+    // Misconception Engine: жиі қатені таныса (шексіз цикл, шекарадан шығу, бүтін бөлу...), себебін түсіндіретін карточка
+    if (first && window.AO17Miscon) {
+      var mc = window.AO17Miscon.diagnoseCode({ verdict: first.v, msg: first.r.ok ? "" : first.r.error.msg, expected: tests[first.i].output, got: first.r.ok ? first.r.out : null, lang: S.lang });
+      var fh = $(".bnk-fail h3", resEl);
+      if (mc && fh) window.AO17Miscon.mount(fh, mc, { item: (D.title || id) + ": " + tests[first.i].tag, lang: S.lang });
+    }
     var use = $("[data-bk-use]", resEl);
     if (use) use.addEventListener("click", function () {
       inp.value = tests[+use.getAttribute("data-bk-use")].input;

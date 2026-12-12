@@ -1,7 +1,8 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // AO17 CS Universe: тереңдік қабаты (tools/academy/ldepth.py, docs/EXPLANATION-STANDARD.md, 7-бөлім) - 10 деңгей
 // навигаторы, оқу жолдары, жаңа бөлімдердің орны мен мазмұн тізімі, зертхана (болжа - өлше - бақыла - түсіндір - тексер),
-// «ойлау қатесін тап», «шын ба, жалған ба», тар экран мен қолжетімділік. Үлгі сабақ: «Екілік іздеу» (m09.l02).
+// «ойлау қатесін тап», «шын ба, жалған ба», тар экран мен қолжетімділік. Үлгі сабақ: «Екілік іздеу» (m09.l02); жаңа зертхана
+// түрлері: «Позициялық санау жүйелері» (m05.l02, bits), «Рекурсия» (m07.l05, fib), «Көрсеткіштер» (m11.l02, ptr).
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -101,7 +102,10 @@ test("оқу жолы мен «қаралды» белгісі сақталад�
   await page.reload();
   await expect(nav.locator('li[data-lv="3"]')).toHaveClass(/is-seen/);
   // бүлінген сақтау: әдепкі жол, «қаралды» жоқ, қате жоқ (беттің басына ораламыз - әйтпесе бөлім қайта «қаралады»)
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // html { scroll-behavior: smooth }: жай scrollTo анимациямен жүреді, ал reload жолдағы аралық орынды сақтап қалпына келтіреді
+  // (сонда бөлімдер қайта «қаралады»). Сондықтан бірден ораламыз және басына жеткенін күтеміз.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ path: "x", seen: { "m09.l02": "бұзық" } })), KEY);
   await page.reload();
   await expect(btn("full")).toHaveAttribute("aria-pressed", "true");
@@ -234,6 +238,63 @@ test("шеберлік: әр қате нұсқа өз ойлау қатесін 
   }
   expect(errs).toEqual([]);
 });
+
+// жаңа зертхана түрлері (ldepth.KINDS): bits, fib, ptr - сандар Python көшірмесімен бірдей (ldepth.py тексереді)
+const NEWLABS = [
+  { url: "academy/m05/l02.html", key: "m05.l02", wrong: ["19", "Разрядтар 2⁰-ден басталады"], right: "20",
+    rows: [["10", "2", "4", "1"], ["100", "3", "7", "2"], ["1000", "4", "10", "3"], [g("10 000"), "5", "14", "4"], [g("100 000"), "6", "17", "5"], [g("1 000 000"), "7", "20", "5"]],
+    twin: [["4", "15", "0"], ["8", "255", "0"], ["16", g("65 535"), "0"], ["32", g("4 294 967 295"), "0"]] },
+  { url: "academy/m07/l05.html", key: "m07.l05", wrong: ["49", "мемоизациямен"], right: "240000", near: true,
+    rows: [["5", "5", "15"], ["10", "55", "177"], ["15", "610", "1973"], ["20", "6765", g("21 891")], ["25", g("75 025"), g("242 785")], ["30", g("832 040"), g("2 692 537")]],
+    twin: [["10", "177", "19"], ["20", g("21 891"), "39"], ["30", g("2 692 537"), "59"], ["40", g("331 160 281"), "79"], ["50", g("40 730 022 147"), "99"]] },
+  { url: "academy/m11/l02.html", key: "m11.l02", wrong: ["1005", "5 байт қостыңыз"], right: "1020",
+    rows: [["1", "1001", "1004", "1008"], ["2", "1002", "1008", "1016"], ["3", "1003", "1012", "1024"], ["5", "1005", "1020", "1040"], ["10", "1010", "1040", "1080"]],
+    twin: [["1", "01 00 00 00", "1"], ["258", "02 01 00 00", "2"], [g("65 536"), "00 00 01 00", "0"], [g("1 000 000"), "40 42 0F 00", "64"]] },
+  { url: "academy/c08/l01.html", key: "c08.l01", wrong: ["250", "10-ға көбейттіңіз"], right: "205",
+    rows: [["1", "1", "9"], ["2", "2", "13"], ["5", "5", "25"], ["10", "10", "45"], ["20", "20", "85"], ["50", "50", "205"]],
+    twin: [["10", "55", "55"], ["20", "210", "210"], ["22", "253", "253"], ["23", "276", "20"], ["30", "465", "209"]] },
+];
+for (const L of NEWLABS) {
+  test(`жаңа зертхана (${L.key}): өлшеу кестесі, қате болжамның себебі, дұрыс болжам, егіз кесте; 360px`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 760 } });
+    const page = await ctx.newPage();
+    const errs = collectErrors(page);
+    await open(page, L.url);
+    await expect(page.locator("nav.ad-depth")).toHaveAttribute("data-key", L.key);
+    await expect(page.locator("nav.ad-depth li[data-lv]")).toHaveCount(10);
+    for (const id of ["warmup", "origin", "lab", "apply", "mastery"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+    const lab = page.locator(".ad-lab");
+    const guess = async (v) => { await lab.locator("input[name=p]").fill(v); await lab.locator(".ad-lab-pred button").click(); };
+    const ns = lab.locator(".ad-lab-ns button");
+    await expect(ns).toHaveCount(L.rows.length);
+    await guess(L.wrong[0]);
+    for (let i = L.rows.length - 1; i >= 0; i--) await ns.nth(i).click();
+    expect(await rows(lab.locator(".ad-lab-table").first())).toEqual(L.rows);
+    await lab.locator("[data-lab-reveal]").click();
+    await expect(lab.locator(".ad-lab-res")).toHaveClass(/bad/);
+    await expect(lab.locator(`[data-wrong="${L.wrong[0]}"]`)).toBeVisible();
+    await expect(lab.locator(`[data-wrong="${L.wrong[0]}"]`)).toContainText(L.wrong[1]);
+    await guess(L.right);
+    await lab.locator("[data-lab-reveal]").click();
+    await expect(lab.locator(".ad-lab-res")).toHaveClass(/ok/);
+    await expect(lab.locator(".ad-lab-res")).toContainText(L.near ? "Өте жақын таптыңыз." : "Дәл таптыңыз.");
+    await lab.locator("[data-lab-twin]").click();
+    expect(await rows(lab.locator("[data-twin-table]"))).toEqual(L.twin);
+    await expect(lab.locator(".ad-lab-twin-why")).toBeVisible();
+    // ойлау қатесі: әр сұрақта бір дұрыс жауап, тексеру сұрағы тек содан кейін
+    const qs = page.locator(".ad-diag");
+    expect(await qs.count()).toBeGreaterThanOrEqual(3);
+    await qs.first().locator("button:not([data-ok])").first().click();
+    await expect(qs.first().locator(".ad-diag-fb.bad:visible")).toContainText("Ойлау қатесі:");
+    await qs.first().locator("button[data-ok]").click();
+    await expect(qs.first().locator(".ad-diag-follow")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const tables = await lab.locator(".ad-lab-table").evaluateAll((ts) => ts.map((t) => t.scrollWidth - t.clientWidth));
+    expect(tables.every((d) => d <= 0), tables.join(",")).toBe(true);
+    expect(errs).toEqual([]);
+    await ctx.close();
+  });
+}
 
 for (const [w, scheme] of [[360, "dark"], [390, "light"]]) {
   test(`тар экран (${w}px, ${scheme}): көлденең жылжу жоқ, қабаттың блоктары экранда, қолжетімділік (axe)`, async ({ browser }) => {

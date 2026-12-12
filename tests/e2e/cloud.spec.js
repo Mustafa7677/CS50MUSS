@@ -119,7 +119,8 @@ test("код-ревью регрессиялары: құпия синхронд�
   expect(keys).not.toContain("cs50kz:tclasses");
 
   // 2) Өзгеріс жоқ болса, қайта push болмайды
-  await S.evaluate(() => window.CS50KZ_CLOUD.push(false)); // жетістік белгісі сияқты соңғы өзгерістер жіберілсін
+  // Соңғы өзгерістер жіберілсін. cycle (push емес) фонда жүріп жатқан айналымды күтеді: әйтпесе баяу CI-да ол санау кезінде push жасайды
+  await S.evaluate(() => window.CS50KZ_CLOUD.cycle({ quiet: true, force: true }));
   let pushes = 0;
   S.on("request", (r) => { if (/cs50kz_push/.test(r.url())) pushes++; });
   await S.evaluate(() => window.CS50KZ_CLOUD.push(false));

@@ -38,6 +38,7 @@ TOOLS = {"practice.html": "task", "exam.html": "test", "flashcards.html": "task"
          "cheatsheet.html": "page", "viz.html": "page", "flask.html": "task"}
 PROJECTS = {"projects.html": "task"}
 ACADEMY_PUBLIC = {"academy/index.html", "academy/map.html", "academy/models.html", "academy/study.html",
+                  "academy/passport.html",   # дағдылар паспорты: тек сабақ атаулары мен сілтемелері, нәтижені браузерден оқиды
                   "academy/course.html", "academy/comics.html",   # AO17 CS курсының беті және комикс хабы - каталог
                   "academy/certificate.html",   # сертификат: жабық мазмұны жоқ, нәтижені браузерден оқиды
                   "academy/plan.html",   # оқу кестесі: тек сабақ атаулары мен сілтемелері (курс бетінде де ашық)
@@ -62,7 +63,11 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
                        "academy/automation/",   # AI және бизнес автоматтандыру академиясы (tools/academy/automation.py): дәл солай
                        "academy/mobile/",   # Мобильді қосымша инженериясы академиясы (tools/academy/mobile.py): дәл солай
                        "academy/qa/",   # QA және тестілеуді автоматтандыру академиясы (tools/academy/qa.py): дәл солай
+                       "academy/world/", "academy/agi/", "academy/robotics/", "academy/quantum/", "academy/future/",   # болашақ академиялары (tools/academy/world.py, agi.py, robotics.py, quantum.py, futuresys.py): мәтін, тест және құралдар - бәрі ашық
                        "academy/pro/",   # кәсіби IT бағдарламаларының картасы (tools/academy/programs.py): жоспар, ашық
+                       "academy/session/",   # Сессия академиясы (tools/academy/session.py): рубежка мен сессияға дайындық, барлық бет ашық
+                       "academy/trading/",   # Трейдинг академиясы (tools/academy/trading.py): сабақтар мен Нарық ойыны, барлық бет ашық
+                       "academy/stocks/",    # Акциялар академиясы (бонус, tools/academy/stocks.py): дәл солай
                        "academy/examlab/",   # University Exam Lab (tools/academy/examlab.py): оқу тегін, барлық бет ашық
                        "academy/codeexam/",   # Code Exam Academy (tools/academy/codeexam.py): ағылшынша жеке академия, барлық бет ашық
                        "academy/bank/")   # «Build a Bank» миссиясы (tools/academy/bank.py): Exam Lab-тың жалғасы, барлық бет ашық

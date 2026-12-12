@@ -1,0 +1,117 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 болашақ академиялары (academies.future_academies): World Simulator, AI Research, Robotics, Quantum, Future Systems.
+   Құралдардың ортақ стилі. Негізгі кластар (.mk-f, .mk-tab, .mk-big, .mk-note) - assets/css/career.css, 7 кезеңді сабақ - assets/css/pro.css. */
+
+/* ================================================================ ортақ: тапсырмалар тізімі, нәтиже белгісі */
+.mk .fx-tasks, .mk .lg-reqs { margin: 14px 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: fx; }
+.mk .fx-tasks > li, .mk .lg-reqs > li { counter-increment: fx; position: relative; padding: 12px 14px 4px 46px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mk .fx-tasks > li::before, .mk .lg-reqs > li::before { content: counter(fx); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 .8rem/1 Inter, sans-serif; color: #fff; background: var(--a2, #0f766e); }
+.mk .fx-tasks > li p, .mk .lg-reqs > li p { margin: 0 0 8px; line-height: 1.5; }
+.mk .fx-tasks > li.is-ok, .mk .lg-reqs > li.is-ok { border-color: var(--ok); }
+.mk .fx-tasks > li.is-no, .mk .lg-reqs > li.is-no { border-color: var(--bad); }
+.mk .fx-in { max-width: 280px; }
+.mk .fx-r { display: block; margin: 0 0 8px; font-size: .9rem; }
+.mk .is-ok > .fx-r { color: var(--ok); }
+.mk .is-no > .fx-r { color: var(--bad); }
+.mk .fx-board caption, .mk .lg-j caption, .mk .fr-tx caption, .mk .fr-cm caption, .mk .ln-tab caption, .mk .fs-tab caption { caption-side: top; text-align: left; padding: 0 0 6px; font-weight: 700; }
+.mk .lg-inv { margin: 10px 0; padding: 0; list-style: none; }
+.mk .lg-inv li { margin: 2px 0; }
+.mk .lg-inv .is-ok, .mk .fs-ok { color: var(--ok); }
+.mk .lg-inv .is-no, .mk .fs-no { color: var(--bad); }
+.mk .mk-big.is-ok b { color: var(--ok); }
+.mk .mk-big.is-no b { color: var(--bad); }
+.mk .lg-j { margin: 12px 0; }
+
+/* фрод зертханасы */
+.mk .fr-rules { display: grid; gap: 8px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.mk .fr-rules legend { padding: 0 6px; font-weight: 700; }
+.mk .fr-rules select { padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.mk .fr-wrap { overflow-x: auto; margin: 14px 0 0; }
+.mk .fr-tx tr.is-ok, .mk .fr-tx tr.is-no { font-weight: 400; color: inherit; }
+.mk .fr-tx tr.is-ok { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.mk .fr-tx tr.is-no { background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.mk .fr-cm { max-width: 520px; margin: 0 0 12px; }
+
+/* іске қосу кеңесі */
+.mk .ln-tab td:first-child { width: 3rem; text-align: center; }
+.mk .ln-m { margin-left: 4px; padding: 1px 7px; border-radius: 99px; font-size: .76rem; color: #fff; background: var(--a2, #0f766e); }
+.mk .ln-h { margin: 18px 0 8px; }
+
+/* ================================================================ лаборатория: канвас, жүгірткі, батырмалар қатары */
+.mk .fs-lab { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.mk .fs-cv { display: block; width: 100%; height: auto; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); touch-action: none; }
+.mk .fs-ctl { display: grid; gap: 10px; }
+.mk .fs-ctl label { display: grid; gap: 4px; font-size: .9rem; }
+.mk .fs-ctl label > span { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.mk .fs-ctl input[type=range] { width: 100%; accent-color: var(--a2, #0f766e); }
+.mk .fs-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.mk .fs-btns button { min-width: 2.8rem; padding: 7px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font: 700 .92rem/1 Inter, sans-serif; cursor: pointer; }
+.mk .fs-btns button:hover, .mk .fs-btns button:focus-visible { border-color: var(--a2, #0f766e); outline: none; }
+.mk .fs-btns button[aria-pressed=true] { background: var(--a2, #0f766e); color: #fff; border-color: var(--a2, #0f766e); }
+.mk .fs-goal { margin: 0 0 10px; padding: 10px 14px; border-left: 4px solid var(--a2, #0f766e); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--a) 14%, var(--surface)); }
+.mk .fs-bars { display: grid; gap: 4px; margin: 8px 0; }
+.mk .fs-bar { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 4.2rem; gap: 8px; align-items: center; font: .86rem/1.2 ui-monospace, Menlo, monospace; }
+.mk .fs-bar i { display: block; height: 12px; border-radius: 6px; background: var(--a2, #0f766e); min-width: 1px; }
+.mk .fs-grid { display: grid; gap: 2px; width: 100%; max-width: 440px; }
+.mk .fs-grid button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; background: var(--surface); cursor: pointer; font-size: .7rem; color: var(--text); }
+.mk .fs-grid button.w { background: #334155; }
+.mk .fs-grid button.p { background: color-mix(in srgb, var(--a) 70%, transparent); }
+.mk .fs-grid button.v { background: color-mix(in srgb, var(--a) 22%, var(--surface)); }
+.mk .fs-grid button.s, .mk .fs-grid button.g { background: var(--a2, #0f766e); color: #fff; font-weight: 700; }
+.mk .fs-circ { display: grid; gap: 6px; margin: 8px 0; }
+.mk .fs-wire { display: grid; grid-template-columns: 2.6rem repeat(6, minmax(2.4rem, 1fr)); gap: 4px; align-items: center; }
+.mk .fs-wire > b { font: 700 .9rem/1 ui-monospace, Menlo, monospace; }
+.mk .fs-wire button { height: 2.4rem; padding: 0; border: 1px dashed var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: 700 .86rem/1 ui-monospace, Menlo, monospace; cursor: pointer; }
+.mk .fs-wire button.on { border-style: solid; background: color-mix(in srgb, var(--a) 30%, var(--surface)); }
+
+/* ================================================================ виртуалды қала (World Simulator беті) */
+.wc-city { margin: 28px 0; }
+.wc-map { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.wc-b > a, .wc-b > div { display: grid; gap: 4px; height: 100%; box-sizing: border-box; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; }
+.wc-b > a:hover, .wc-b > a:focus-visible { border-color: var(--a2, #0f766e); }
+.wc-b b { font-size: 1rem; }
+.wc-b span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.wc-b small { font-weight: 700; color: var(--a2, #0f766e); }
+.wc-plan > div { border-style: dashed; }   /* opacity жоқ: мөлдірлік мәтін контрастын WCAG AA-дан төмендетеді */
+.wc-plan small { color: var(--muted); }
+.wc-open > a { border-color: var(--a2, #0f766e); box-shadow: 0 0 0 2px color-mix(in srgb, var(--a) 40%, transparent); }
+.wc-b .fx-pin { width: 2.2rem; height: 2.2rem; border-radius: 10px; display: grid; place-items: center; color: #fff; font: 800 .8rem/1 Inter, sans-serif; background: var(--a2, #0f766e); }
+.wc-plan .fx-pin { background: transparent; color: var(--muted); border: 2px dashed var(--border); box-sizing: border-box; }
+
+@media (max-width: 760px) {
+  .mk .fs-lab { grid-template-columns: minmax(0, 1fr); }
+  .mk .fs-wire { grid-template-columns: 2.2rem repeat(6, minmax(2rem, 1fr)); }
+}
+.mk .mk-f.is-ok input, .mk .mk-f.is-ok select { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.mk .mk-f.is-no input, .mk .mk-f.is-no select { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.mk .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* 2-модуль: ортақ сызба (assets/js/fsim.js), кестелер және граф */
+.mk .fs-svg { display: block; width: 100%; height: auto; margin: 6px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); }
+.mk .fs-svg text { fill: currentColor; font: 11px Inter, sans-serif; }
+.mk .fs-svg .g { stroke: currentColor; stroke-opacity: .14; }
+.mk .fs-svg path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.mk .fs-svg .a { stroke: var(--a2, #0f766e); }
+.mk .fs-svg .b { stroke: #b45309; stroke-dasharray: 6 4; }
+.mk .fs-svg .c { stroke: currentColor; stroke-opacity: .55; }
+.mk .fs-svg circle.a { fill: var(--a2, #0f766e); stroke: none; }
+.mk .fs-svg circle.b { fill: #b45309; stroke: none; }
+.mk .fs-svg circle.c { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.mk .fs-svg .ref { stroke: #b91c1c; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.mk .fs-svg .edge { stroke: currentColor; stroke-opacity: .45; stroke-width: 3; cursor: pointer; }
+.mk .fs-svg .edge.on { stroke: var(--a2, #0f766e); stroke-opacity: 1; stroke-width: 5; }
+.mk .fs-svg .edge.off { stroke: #b91c1c; stroke-dasharray: 6 5; stroke-opacity: .8; }
+.mk .fs-svg .node { fill: var(--surface); stroke: var(--a2, #0f766e); stroke-width: 2; }
+.mk .fs-svg .nl { font: 700 13px Inter, sans-serif; }
+.mk .fs-leg { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 8px; font-size: .86rem; }
+.mk .fs-leg i { display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--a2, #0f766e); }
+.mk .fs-leg i.b { border-top: 3px dashed #b45309; }
+.mk .fs-leg i.c { border-top-color: currentColor; opacity: .55; }
+.mk .fs-leg i.ref { border-top: 2px dashed #b91c1c; }
+.mk .fs-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.mk .fs-kv li { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.mk .fs-kv small { display: block; color: var(--muted); font-size: .8rem; }
+.mk .fs-kv b { font: 700 1.05rem/1.3 ui-monospace, Menlo, monospace; }
+.mk .fs-scroll { overflow-x: auto; }
+.mk .fs-tab td, .mk .fs-tab th { white-space: nowrap; }

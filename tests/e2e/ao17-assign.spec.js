@@ -246,7 +246,7 @@ test("мұғалім панелі: академия сабағын беру (б�
   await expect(items.nth(0)).not.toContainText("ҚМЖ");
   // бағыт: академияны таңдағанда - оның сабақтары, кеңес те өзгереді
   const f = page.locator('[data-form="assign"]');
-  await expect(f.locator("[name=src] optgroup")).toHaveCount(4);
+  await expect(f.locator("[name=src] optgroup")).toHaveCount(5);   // технология, дағды, кәсіби, ағылшынша, болашақ
   await f.locator("[name=src]").selectOption("security");
   await expect(f.locator("[name=what] optgroup")).toHaveCount(2);
   await expect(f.locator("[name=what] optgroup").first()).toHaveAttribute("label", "Киберқауіпсіздік");
@@ -278,7 +278,7 @@ test("мұғалім панелі: бүкіл академияны курс ре
   const box = page.locator("[data-cplan]");
   await box.locator("summary").click();
   const cf = box.locator('[data-form="course"]');
-  await expect(cf.locator("[name=acad] optgroup")).toHaveCount(4);
+  await expect(cf.locator("[name=acad] optgroup")).toHaveCount(5);
   const car = CATALOG.academies.find((a) => a.id === "career"), n = car.lessons.length, weeks = Math.ceil(n / 3);
   await cf.locator("[name=acad]").selectOption("career");
   await expect(cf.locator("[name=from] option")).toHaveCount(n);
