@@ -1,0 +1,76 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* Трейдинг академиясы мен Акциялар академиясының құралдарына қосымша стиль (assets/js/trading.js, assets/js/stocks.js). Негізгі стиль - career.css (.mk-*).
+   Түстер сайттың токендерінен (--ok, --bad, --border, --muted) және академияның --a, --a2 түсінен: жарық және қараңғы тақырыпта бірдей оқылады. */
+
+/* Шам графигі */
+.mk .tr-svg { display: block; width: 100%; height: auto; margin: 6px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mk .tr-sub { margin-top: 0; }
+.mk .tr-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+.mk .tr-tk { fill: var(--muted); font: 600 10px/1 Inter, system-ui, sans-serif; }
+.mk line.tr-up { stroke: var(--ok); stroke-width: 1.4; }
+.mk rect.tr-up { fill: var(--ok); }
+.mk line.tr-dn { stroke: var(--bad); stroke-width: 1.4; }
+.mk rect.tr-dn { fill: var(--bad); }
+.mk .tr-ma { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.mk .tr-m1 { stroke: var(--a2); }
+.mk .tr-m2 { stroke: var(--gold-text, #b7791f); }
+.mk .tr-m3 { stroke: var(--link); }
+.mk .tr-ln { stroke-width: 1.6; stroke-dasharray: 6 4; }
+.mk .tr-lt { font: 700 10px/1 Inter, system-ui, sans-serif; }
+.mk line.tr-sup { stroke: var(--bad); } .mk text.tr-sup { fill: var(--bad); }
+.mk line.tr-res { stroke: var(--ok); } .mk text.tr-res { fill: var(--ok); }
+.mk line.tr-ent { stroke: var(--muted); } .mk text.tr-ent { fill: var(--muted); }
+.mk line.tr-ans { stroke: var(--a2); stroke-dasharray: 2 3; } .mk text.tr-ans { fill: var(--a2); }
+.mk .tr-mk.tr-buy { fill: var(--ok); }
+.mk .tr-mk.tr-sell { fill: var(--bad); }
+.mk .tr-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0 0 8px; font-size: .86rem; color: var(--muted); }
+.mk .tr-k { display: inline-block; width: 16px; height: 0; border-top: 3px solid; margin-right: -6px; vertical-align: middle; }
+.mk .tr-k.tr-m1 { border-color: var(--a2); } .mk .tr-k.tr-m2 { border-color: var(--gold-text, #b7791f); }
+.mk .tr-candle .tr-svg { max-width: 220px; margin: 0 auto 10px; }
+.mk .tr-pos { color: var(--ok); font-weight: 700; }
+.mk .tr-neg { color: var(--bad); font-weight: 700; }
+
+/* Стакан */
+.mk .tr-book th, .mk .tr-book td { text-align: center; }
+.mk .tr-book .tr-ask td:first-child { color: var(--bad); font-weight: 600; }
+.mk .tr-book .tr-bid td:last-child { color: var(--ok); font-weight: 600; }
+.mk .tr-book tr.is-hit { background: color-mix(in srgb, var(--a2) 22%, transparent); }
+
+/* Жаттығулар: тренд, психология, нарық түрі, брокер */
+.mk .tr-rounds, .mk .tr-cases { display: grid; gap: 12px; margin: 0 0 12px; }
+.mk .tr-rounds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.mk .tr-rounds .mk-qa { grid-column: 1 / -1; }
+.mk .tr-round, .mk .tr-case { margin: 0; min-width: 0; }
+.mk .tr-round .tr-svg { margin: 4px 0 8px; }
+.mk .tr-opts { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.mk .tr-case legend { line-height: 1.5; }
+
+/* Жоспар */
+.mk .tr-plan h3 { margin: 0 0 8px; }
+.mk .tr-plan dl { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); gap: 6px 12px; margin: 0 0 10px; }
+.mk .tr-plan dt { font-weight: 700; color: var(--mk-ink); }
+.mk .tr-plan dd { margin: 0; line-height: 1.5; }
+
+/* Нарық ойыны */
+.mk .tr-ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 0 0 12px; }
+.mk .tr-mb { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; }
+.mk .tr-mb small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.mk .tr-mb.is-on { border: 2px solid var(--a2); background: var(--mk-tint); }
+.mk .tr-mb.is-done .tr-pass { color: var(--ok); font-weight: 700; font-size: .82rem; }
+.mk .tr-mb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mk .tr-hud { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 6px; padding: 10px 12px; border-radius: 12px; background: var(--mk-tint); font-size: .92rem; }
+.mk .tr-ctl .mk-row > .mk-f { flex: 1 1 140px; }
+.mk .tr-btns { margin: 0 0 8px; gap: 8px; }
+.mk .tr-btns button[disabled] { opacity: .45; cursor: not-allowed; }
+.mk .tr-msg { min-height: 1.4em; margin: 0 0 10px; font-weight: 600; }
+.mk .tr-log { margin: 10px 0; }
+.mk .tr-log summary { cursor: pointer; font-weight: 700; }
+.mk .tr-honest { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgb(255 255 255 / .08); font-size: .92rem; line-height: 1.5; }
+.mk .tr-safe { padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--gold-text, #b7791f) 45%, var(--border)); border-radius: 14px; }
+
+@media (max-width: 560px) {
+  .mk .tr-plan dl { grid-template-columns: minmax(0, 1fr); }
+  .mk .tr-hud { font-size: .86rem; }
+  .mk .tr-btns .btn { flex: 1 1 45%; }
+}
