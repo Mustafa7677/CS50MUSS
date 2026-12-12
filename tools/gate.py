@@ -64,6 +64,8 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
                        "academy/qa/",   # QA және тестілеуді автоматтандыру академиясы (tools/academy/qa.py): дәл солай
                        "academy/pro/",   # кәсіби IT бағдарламаларының картасы (tools/academy/programs.py): жоспар, ашық
                        "academy/session/",   # Сессия академиясы (tools/academy/session.py): рубежка мен сессияға дайындық, барлық бет ашық
+                       "academy/trading/",   # Трейдинг академиясы (tools/academy/trading.py): сабақтар мен Нарық ойыны, барлық бет ашық
+                       "academy/stocks/",    # Акциялар академиясы (бонус, tools/academy/stocks.py): дәл солай
                        "academy/examlab/",   # University Exam Lab (tools/academy/examlab.py): оқу тегін, барлық бет ашық
                        "academy/codeexam/",   # Code Exam Academy (tools/academy/codeexam.py): ағылшынша жеке академия, барлық бет ашық
                        "academy/bank/")   # «Build a Bank» миссиясы (tools/academy/bank.py): Exam Lab-тың жалғасы, барлық бет ашық

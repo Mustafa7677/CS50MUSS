@@ -292,6 +292,7 @@ def cards_html(prefix=""):
 {pro_cards_html(prefix)}
 {intl_cards_html(prefix)}
 {session_cards_html(prefix)}
+{market_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
 
@@ -336,7 +337,7 @@ def _covers(a, pre):
 def _method(aid, pre):
     """«Әдіс пен техника»: постер, әдіс, техника (tools/academy/acadmethod.py - барлық академияға ортақ бөлім)."""
     import acadmethod
-    return acadmethod.section_html(aid, pre)
+    return acadmethod.section_html(aid, pre) if aid in acadmethod.BY_ID else ""   # постері әлі жоқ академия (Трейдинг, Акциялар): бөлімсіз
 
 
 def page_html(a, page):
@@ -480,6 +481,26 @@ def session_cards_html(prefix=""):
     </div>'''
 
 
+def market_academies():
+    """Нарық академиялары: Трейдинг академиясы және бонус Акциялар академиясы (skillacad қозғалтқышы, басты беттің #market-academies блогы)."""
+    import stocks
+    import trading
+    return [trading, stocks]
+
+
+def market_cards_html(prefix=""):
+    import skillacad as SA
+    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(market_academies()))
+    return f'''    <div class="ac-skills ac-market" id="market-academies">
+      <h3 class="ac-tech-h">Нарық: трейдинг және акциялар</h3>
+      <p class="ac-tech-p">Трейдингті нөлден үйрену және ойын ақшасымен жасанды нарықта практика, бонус ретінде акция мен ұзақ мерзімді инвестицияның әліппесі. Бұл - білім беру, қаржылық кеңес емес: нақты сауда, брокерге сілтеме және тіркелу жоқ.</p>
+      <div class="ac-skill-grid">
+{cards}
+      </div>
+      <p class="ac-soon-f"><a href="{prefix}academy/trading/game.html">Нарық ойынын ашу</a></p>
+    </div>'''
+
+
 # Басты беттегі «Дағды академиялары» абзацы: skill_academies() ретімен әр академияның тақырыбы
 SKILL_TOPICS = {"career": "жұмысқа орналасу", "business": "өз ісің", "global": "әлемдік нарық", "design": "дизайн",
                 "research": "ғылыми жоба", "finance": "қаржылық сауаттылық"}
@@ -504,13 +525,15 @@ def skill_cards_html(prefix=""):
 def skill_pages(page):
     import skillacad as SA
     sk = skill_academies() + pro_academies()
-    return [x for S in sk for x in SA.pages(S, page, sk)]
+    mk = market_academies()
+    import trading
+    return [x for S in sk for x in SA.pages(S, page, sk)] + [x for S in mk for x in SA.pages(S, page, mk)] + [trading.game_html(page)]
 
 
 def skill_validate():
     import programs as PR
     import reels as RL
-    return [e for S in skill_academies() + pro_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
+    return [e for S in skill_academies() + pro_academies() + market_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
 
 
 def pages(page):

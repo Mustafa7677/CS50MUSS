@@ -370,6 +370,37 @@ def em_session():
     return g + txt(190, 520, "92 · A-", 40, LT, font=MONO, weight=700)
 
 
+def em_trading():
+    """Трейдинг академиясы: шамдар графигі, кіру сызығы, стоп (-1R) мен мақсат (+2R) - тәуекелді алдын ала өлшеу."""
+    g = stroke("".join(f'<path d="M60 {90 + k * 80}H540"/>' for k in range(6)), 1, "#3a2c18")
+    bars = ((90, 300, 360, 280, 380), (150, 350, 320, 300, 370), (210, 320, 380, 310, 400), (270, 375, 330, 315, 390),
+            (330, 330, 270, 255, 345), (390, 275, 240, 220, 290), (450, 245, 190, 175, 260), (510, 195, 150, 130, 210))
+    for x, o, c, hi, lo in bars:
+        up = c < o
+        g += stroke(f'<path d="M{x} {hi}V{lo}"/>', 3, LT if up else G)
+        g += f'<rect x="{x - 18}" y="{min(o, c)}" width="36" height="{max(abs(o - c), 4)}" rx="2" fill="{LT if up else DK}" stroke="{LT if up else G}" stroke-width="3"/>'
+    g += stroke('<path d="M300 330H560"/>', 3, G) + stroke('<path d="M300 410H560" stroke-dasharray="12 9"/>', 3, "#c8663f")
+    g += stroke('<path d="M300 170H560" stroke-dasharray="12 9"/>', 3, LT)
+    g += txt(565, 175, "+2R", 24, LT, font=MONO, weight=700, anchor="end") + txt(565, 440, "−1R", 24, "#e08a62", font=MONO, weight=700, anchor="end")
+    return g + txt(60, 520, "1% тәуекел", 30, G, italic=True, anchor="start")
+
+
+def em_stocks():
+    """Акциялар академиясы: акция куәлігі, 20 компанияның себеті (дөңгелек) және ұзақ мерзімді өсу сызығы."""
+    g = f'<rect x="50" y="70" width="320" height="220" rx="10" fill="{DK}" stroke="{G}" stroke-width="5"/><rect x="64" y="84" width="292" height="192" rx="6" fill="none" stroke="{GL}" stroke-width="1.6"/>'
+    g += txt(210, 140, "АКЦИЯ", 34, LT, weight=700) + txt(210, 185, "1 / 1 000 000", 26, G, font=MONO) + stroke('<path d="M110 225H310"/>', 2, GL) + txt(210, 258, "иесінің үлесі", 20, G, italic=True)
+    cx, cy, r = 440, 250, 110
+    for k in range(20):
+        a0, a1 = math.radians(k * 18 - 90), math.radians((k + 1) * 18 - 90)
+        x0, y0, x1, y1 = cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1)
+        g += f'<path d="M{cx} {cy}L{x0:.1f} {y0:.1f}A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}Z" fill="{LT if k == 0 else DK}" stroke="{G}" stroke-width="2"/>'
+    g += f'<circle cx="{cx}" cy="{cy}" r="40" fill="{DK}" stroke="{G}" stroke-width="3"/>' + txt(cx, cy + 9, "20", 28, LT, font=MONO, weight=700)
+    pts = [(60, 520), (120, 500), (170, 515), (230, 470), (290, 485), (350, 430), (410, 445), (470, 390), (540, 360)]
+    g += stroke(f'<path d="M50 560H560"/>', 2.5, GL)
+    g += f'<polyline points="{" ".join(f"{x},{y}" for x, y in pts)}" fill="none" stroke="{LT}" stroke-width="5" stroke-linejoin="round"/>'
+    return g + txt(540, 340, "10+ жыл", 26, G, italic=True, anchor="end")
+
+
 def em_sat():
     """Координаталық тор, түзу мен парабола және жауап дөңгелектері."""
     g = stroke("".join(f'<path d="M{60 + k * 48} 60V420"/>' for k in range(11)) + "".join(f'<path d="M60 {60 + k * 45}H540"/>' for k in range(9)), 1, "#3a2c18")
@@ -404,7 +435,7 @@ def em_ielts():
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
           "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
-          "codeexam": em_codeexam, "session": em_session, "sat": em_sat, "ielts": em_ielts}
+          "codeexam": em_codeexam, "session": em_session, "trading": em_trading, "stocks": em_stocks, "sat": em_sat, "ielts": em_ielts}
 
 # ---------------------------------------------------------------- бет
 EXTRA = """
