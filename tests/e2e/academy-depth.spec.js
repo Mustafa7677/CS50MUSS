@@ -102,7 +102,10 @@ test("оқу жолы мен «қаралды» белгісі сақталад�
   await page.reload();
   await expect(nav.locator('li[data-lv="3"]')).toHaveClass(/is-seen/);
   // бүлінген сақтау: әдепкі жол, «қаралды» жоқ, қате жоқ (беттің басына ораламыз - әйтпесе бөлім қайта «қаралады»)
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // html { scroll-behavior: smooth }: жай scrollTo анимациямен жүреді, ал reload жолдағы аралық орынды сақтап қалпына келтіреді
+  // (сонда бөлімдер қайта «қаралады»). Сондықтан бірден ораламыз және басына жеткенін күтеміз.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ path: "x", seen: { "m09.l02": "бұзық" } })), KEY);
   await page.reload();
   await expect(btn("full")).toHaveAttribute("aria-pressed", "true");
