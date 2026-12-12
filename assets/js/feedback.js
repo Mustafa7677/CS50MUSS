@@ -90,6 +90,11 @@
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const out = f.querySelector(".inv-result"), btn = f.querySelector('button[type="submit"]');
+      // Ағылшынша бет (international.html): форма lang="en" блоктың ішінде - оқушыға көрінетін жауаптар ағылшынша
+      const en = /^en/.test((f.closest("[lang]") || document.documentElement).lang);
+      const T = en
+        ? { miss: "Please fill in your name and contact.", sending: "Sending…", ok: "Thank you. We will write to you when it opens.", fail: "Could not send. Send it through GitHub instead:", issue: "open a request", retry: "Send again" }
+        : { miss: "Ұйым атауы мен байланысты толтырыңыз.", sending: "Жіберілуде…", ok: "Өтінім жіберілді. Жақын арада хабарласамыз.", fail: "Жіберу мүмкін болмады. GitHub арқылы жіберіңіз:", issue: "өтінім ашу", retry: "Қайта жіберу" };
       const v = (n) => (f.elements[n] ? String(f.elements[n].value).trim() : "");
       const kind = f.dataset.kind === "waitlist" ? "waitlist" : "pilot";
       const txt = (s) => (s && s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : "");
@@ -97,7 +102,7 @@
       f.querySelectorAll("input").forEach((i) => i.setAttribute("aria-invalid", miss.includes(i.name) ? "true" : "false"));
       if (miss.length) {
         out.className = "inv-result bad";
-        out.textContent = f.dataset.miss || "Ұйым атауы мен байланысты толтырыңыз.";
+        out.textContent = f.dataset.miss || T.miss;
         f.elements[miss[0]].focus();
         return;
       }
@@ -105,20 +110,20 @@
       const extra = [...f.querySelectorAll("select[data-label]")].map((s) => `${s.dataset.label}: ${txt(s)}`);
       const d = { kind, page: location.pathname.split("/").pop() || "index.html", section: kind === "waitlist" ? txt(f.elements.program) : ROLES[v("role")] || "", quote: v("org"),
         message: [`Байланыс: ${v("contact")}`, ...extra, v("note")].filter(Boolean).join("\n") };
-      btn.disabled = true; btn.textContent = "Жіберілуде…";
+      btn.disabled = true; btn.textContent = T.sending;
       try {
         const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_kind: d.kind, p_page: d.page, p_section: d.section, p_quote: d.quote, p_message: d.message, p_student: null }) });
         if (!r.ok) throw new Error("HTTP " + r.status);
         K.track && K.track(kind, "");
         out.className = "inv-result ok";
-        out.textContent = "Өтінім жіберілді. Жақын арада хабарласамыз.";
+        out.textContent = T.ok;
         f.querySelectorAll("input, select, textarea").forEach((x) => { x.disabled = true; });
         btn.hidden = true;
       } catch (err) {
         out.className = "inv-result bad";
-        out.innerHTML = `Жіберу мүмкін болмады. GitHub арқылы жіберіңіз: <a href="${githubUrl(d)}" target="_blank" rel="noopener">өтінім ашу</a>`;
-        btn.disabled = false; btn.textContent = "Қайта жіберу";
+        out.innerHTML = `${T.fail} <a href="${githubUrl(d)}" target="_blank" rel="noopener">${T.issue}</a>`;
+        btn.disabled = false; btn.textContent = T.retry;
       }
     });
   });
