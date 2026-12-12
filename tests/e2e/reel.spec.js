@@ -142,6 +142,9 @@ test("телефон: көлденең жылжу жоқ, сахна жабыс�
       expect(g.stTop, `${scheme} ${id}`).toBeLessThan(80);
       expect(g.h3Top, `${scheme} ${id}`).toBeGreaterThanOrEqual(g.stBottom - 1);
       expect(g.h3Bottom, `${scheme} ${id}`).toBeLessThan(g.H);
+      // .reveal.in мөлдірліктен 0,6 с ішінде шығады: axe жарты мөлдір тақырыптың түсін өлшесе, контраст қатесі жалған болады.
+      // Сондықтан көрінуге кірген бөліктердің ауысуы біткенін күтеміз (тексерістің өзі өзгермейді).
+      await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("#reel .reveal.in")].every((e) => getComputedStyle(e).opacity === "1")), `${scheme} ${id}`).toBe(true);
       await page.addScriptTag({ content: AXE });
       const v = await page.evaluate(async () => (await axe.run(document.querySelector("#reel"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
         .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));

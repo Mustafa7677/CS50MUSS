@@ -2,12 +2,12 @@
 
 _Бұл файлды `tools/academy_build.py` жасайды: қолмен өңдемеңіз, `tools/academy/curriculum.py`-ны өзгертіңіз._
 
-Нақты күй: **210** толық сабақ дайын, Foundation жоспары 120 сабақ. Автоматты тексерілетін тапсырма: 1171, тексерілген Python мысалы: 213.
+Нақты күй: **211** толық сабақ дайын, Foundation жоспары 120 сабақ. Автоматты тексерілетін тапсырма: 1179, тексерілген Python мысалы: 215.
 
 ## Бес деңгей
 
 - **I. Foundation Academy** (Іргетас академиясы): жоспар 120 сабақ, дайын 120. Математикалық логика мен дәлелдеуден бастап, Python, C және компьютер жадына дейінгі берік негіз.
-- **II. Computer Science Core** (Информатика өзегі): жоспар 160 сабақ, дайын 0. Алгоритмдердің дұрыстығы мен күрделілігін дәлелдеу, деректер құрылымдары, компьютер архитектурасы, есептеу теориясы.
+- **II. Computer Science Core** (Информатика өзегі): жоспар 160 сабақ, дайын 1. Алгоритмдердің дұрыстығы мен күрделілігін дәлелдеу, деректер құрылымдары, компьютер архитектурасы, есептеу теориясы.
   - Пәндер: Advanced Discrete Mathematics, Data Structures, Algorithm Design, Algorithm Analysis, Computer Organization, Digital Logic, Object-Oriented Design, Linear Algebra for Computing, Probability for Computer Science, Databases, Software Verification, Formal Languages, Theory of Computation, Numerical Computing, Programming Language Concepts, Scientific Problem Solving
 - **III. Systems Engineering** (Жүйелік инженерия): жоспар 140 сабақ, дайын 40. Операциялық жүйе, компилятор, дерекқор қозғалтқышы және желілік жүйелерді жобалау.
   - Пәндер: Operating Systems, Computer Networks, Compiler Construction, Concurrent Programming, Memory Management, Distributed Systems, Database Internals, Systems Programming, Computer Security Fundamentals, Performance Engineering, Networking Protocols, Software Architecture, Reliability Engineering, Virtualization

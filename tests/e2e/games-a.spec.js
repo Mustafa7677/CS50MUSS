@@ -198,6 +198,9 @@ test("Algorithm Race: ↑↓, 5 раунд, қате орындар белгіл
     if (!(await page.locator(".ga-nx").count())) { await expect(page.locator(".ga-step.bad").first()).toBeVisible(); await page.click(".ga-check-btn"); }
     await expect(page.locator(".ga-nx")).toBeVisible();
     await page.click(".ga-nx");
+    // Келесі раундтың «Тексеру» батырмасы дәл осы орында пайда болады. Тышқан оның шетінде қалса, :hover батырманы 1px көтереді,
+    // тышқан шетінен шығып кетеді, батырма түседі - солай тоқтаусыз тербеледі де, Playwright оны «тұрақсыз» деп баспайды.
+    await page.mouse.move(0, 0);
   }
   await expect(page.locator(".game-result")).toBeVisible();
   expect((await stored(page, "algo")).plays).toBe(1);
