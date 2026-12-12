@@ -57,7 +57,7 @@ test("ерте тіркелу: бос өріс тексеріледі; түрі 
 });
 
 test("академия саны бір дерек көзінен: басты беттегі карталар саны серіктестер, метрика және бағдарламалар беттерінде бірдей; басты беттен кіру", async ({ page }) => {
-  expect(ACADEMIES).toBe(24);   // 6 негізгі + 7 технология академиясы (tools/academy/academies.py) + 6 дағды академиясы: Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық (skill_academies) + 3 кәсіби: AI және бизнес автоматтандыру, Мобильді қосымша инженериясы, QA және тестілеуді автоматтандыру (pro_academies) + 1 ағылшын тіліндегі: Code Exam Academy (intl_cards_html) + 1 университет студентіне: Сессия академиясы (session_cards_html)
+  expect(ACADEMIES).toBe(26);   // 6 негізгі + 7 технология академиясы (tools/academy/academies.py) + 6 дағды академиясы: Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық (skill_academies) + 3 кәсіби: AI және бизнес автоматтандыру, Мобильді қосымша инженериясы, QA және тестілеуді автоматтандыру (pro_academies) + 1 ағылшын тіліндегі: Code Exam Academy (intl_cards_html) + 1 университет студентіне: Сессия академиясы (session_cards_html) + 2 нарық академиясы: Трейдинг, Акциялар (market_cards_html)
   for (const [u, sel] of [["partners.html", ".inv-stats div"], ["metrics.html", ".inv-stats div"], ["programs.html", ".inv-stats div"]]) {
     await page.goto(u);
     await expect(page.locator(sel, { hasText: "академия" }).locator("b"), u).toHaveText(String(ACADEMIES));
