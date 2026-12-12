@@ -22,7 +22,7 @@ ACAD_JS = "assets/js/ao-acad.js"
 AID = re.compile(r"^[a-z0-9-]{1,32}$")    # supabase/platform.sql: ao_assignments (kind 'acad') target = академия/сабақ
 LID = re.compile(r"^[a-z0-9-]{1,48}$")
 GROUPS = [("tech", "Технология академиялары"), ("skill", "Дағды академиялары"), ("pro", "Кәсіби IT академиялары"),
-          ("intl", "Ағылшын тіліндегі академия")]
+          ("intl", "Ағылшын тіліндегі академия"), ("future", "Болашақ академиялары")]
 
 
 def catalog():
@@ -38,6 +38,9 @@ def catalog():
                         "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
     out.append({"id": "codeexam", "kk": CE.NAME, "g": "intl", "type": "ce",
                 "lessons": [dict({"id": L["id"], "t": L["title"]}, **({"x": 1} if L.get("kind") == "exam" else {})) for L in CE.LESSONS]})
+    for S in AC.future_academies():
+        out.append({"id": S.ID, "kk": S.KK, "g": "future", "type": "skill", "key": S.KEY,
+                    "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
     return {"v": 1, "pass": CE.PASS, "groups": [list(g) for g in GROUPS], "academies": out}
 
 

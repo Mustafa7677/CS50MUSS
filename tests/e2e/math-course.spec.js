@@ -351,6 +351,8 @@ async function block(page, slug) { return page.locator(`.math-ex[data-id="m1-1-$
 async function checkBlock(page, slug) { const b = await block(page, slug); await b.locator(".mx-check").click(); return b; }
 
 test("есеп түрлері: дұрыс жауап «Орындалды» береді, қате жауап бермейді (num, expr, eq, interval, matrix, choice, tf, match, order)", async ({ page }) => {
+  // тоғыз есеп түрі бір тестте: CI-да 1,1-1,6 минут, әдепкі 90 с шегіне тым жақын (тексерістер өзгермейді)
+  test.slow();
   const errs = collectErrors(page);
   await open(page, LESSON0);
   // num: қате, сосын дұрыс (санмен, бөлшекпен)

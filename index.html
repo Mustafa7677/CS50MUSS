@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>/* Сайтқа кірер алдында - «Шақыру» фильмі: әр жаңа сеанста бір рет. Сайт ішінен, сілтемеден (#…), ?nofilm болса не іздеу роботына көрсетілмейді. */
+  <script>/* Сайтқа кірер алдында - «Шақыру» фильмі: әр келушіге бір рет (localStorage). Сайт ішінен, сілтемеден (#…), ?nofilm болса не іздеу роботына көрсетілмейді. Фильмнен келгенде «АЛАШ 1917» ашылу сәті қайталанбайды. */
   (function () { try {
     var ref = document.referrer && document.referrer.indexOf(location.origin) === 0;
-    if (sessionStorage.getItem("ao17-intro") || ref || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (ref && /\/film\//.test(document.referrer)) sessionStorage.setItem("ao17:intro", "1");
+    if (localStorage.getItem("ao17-intro") || sessionStorage.getItem("ao17-intro") || ref || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     sessionStorage.setItem("ao17-intro", "1");
+    localStorage.setItem("ao17-intro", "1");
     location.replace("film/?intro=1");
   } catch (e) {} })();
   </script>
@@ -21,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AO17">
   <meta property="og:title" content="AO17: бағдарламалау, математика, ағылшын тілі қазақ тілінде">
-  <meta property="og:description" content="24 академия, 9 курс, 247 лекция, 1972 тест сұрағы: бағдарламалау, математика, ағылшын тілі, IELTS, SAT, технология, мансап, бизнес, дизайн, ғылым және қаржы қазақ тілінде. Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге жабық платформа. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.">
+  <meta property="og:description" content="29 академия, 9 курс, 247 лекция, 1972 тест сұрағы: бағдарламалау, математика, ағылшын тілі, IELTS, SAT, технология, мансап, бизнес, дизайн, ғылым және қаржы қазақ тілінде. Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге жабық платформа. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.">
   <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/">
   <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -34,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"AO17: бағдарламалау, математика, ағылшын тілі қазақ тілінде","url":"https://mustafa7677.github.io/CS50MUSS/","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","isBasedOn":"https://cs50.harvard.edu/","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved. (бағдарлама, дизайн, авторлық материалдар). Harvard CS50 бейімдеулері: CC BY-NC-SA 4.0."}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AO17","alternateName":"AO17","url":"https://mustafa7677.github.io/CS50MUSS/","inLanguage":"kk","publisher":{"@type":"Organization","name":"AO17","url":"https://mustafa7677.github.io/CS50MUSS/","logo":"https://mustafa7677.github.io/CS50MUSS/assets/img/icon-192.png","founder":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"sameAs":["https://github.com/Mustafa7677/CS50MUSS"]}}</script>
   <!-- /build:head -->
-  <meta name="description" content="24 академия, 9 курс, 247 лекция, 1972 тест сұрағы: бағдарламалау, математика, ағылшын тілі, IELTS, SAT, технология, мансап, бизнес, дизайн, ғылым және қаржы қазақ тілінде. Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге жабық платформа. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.">
+  <meta name="description" content="29 академия, 9 курс, 247 лекция, 1972 тест сұрағы: бағдарламалау, математика, ағылшын тілі, IELTS, SAT, технология, мансап, бизнес, дизайн, ғылым және қаржы қазақ тілінде. Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге жабық платформа. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.">
   <meta name="author" content="AO17 командасы">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="preload" href="assets/fonts/pt-serif-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -134,7 +136,7 @@
     </svg>
     <button type="button" class="st-skipbtn">Кіріспені өткізу</button>
     <div class="st-copy">
-      <h1 id="st-title"><span class="st-l1">Бір шаңырақ</span> <span class="st-l2"><!--n:academies_word-->жиырма төрт<!--/n--> академия</span></h1>
+      <h1 id="st-title"><span class="st-l1">Бір шаңырақ</span> <span class="st-l2"><!--n:academies_word-->жиырма тоғыз<!--/n--> академия</span></h1>
       <p class="st-lead">Бағдарламалау, ағылшын тілі және математика бір платформада: түсіндірме, браузердегі код, автотексеру және жеке прогресс. Қазақ тілінде, тегін.</p>
       <div class="st-acts">
         <a class="btn gold" href="#academies">Академияны таңдау</a>
@@ -142,6 +144,7 @@
         <a class="btn ghost" href="academy/course.html">AO17 CS курсы</a>
         <a class="st-film" href="film/">Фильм: «Шақыру», Алаш 1917</a>
         <a class="st-film st-aff" href="posters.html">Афиша: курс постерлері мен фильмдер</a>
+        <a class="st-film st-sch" href="#teachers">Мектептер мен мұғалімдерге: тегін пилот</a>
       </div>
       <div class="st-proof" data-site-stats>
         <div><b><!--n:courses-->9<!--/n--></b> <span>курс</span></div>
@@ -188,7 +191,7 @@
       </div>
       <div class="st-s2-copy">
         <h2 id="s2-title">Таң шаңыраққа айналды</h2>
-        <p class="st-s2-lead">Киіз үй керегеден басталады, білім де — берік негізден. <!--n:Academies_word-->Жиырма төрт<!--/n--> академияның әрқайсысы осындай бір құрылыммен тұрғызылған:</p>
+        <p class="st-s2-lead">Киіз үй керегеден басталады, білім де — берік негізден. <!--n:Academies_word-->Жиырма тоғыз<!--/n--> академияның әрқайсысы осындай бір құрылыммен тұрғызылған:</p>
         <ul class="st-pillars">
           <li style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-4a3 3 0 0 0-2 1"/></svg><b>Лекциялар</b><span>Қысқа әрі түсінікті, әр тақырып мысалмен және қазақ тілінде.</span></li>
           <li style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><b>Тесттер</b><span>Әр сабақтан кейін өзіңді тексер: барлығы <!--n:quiz-->1972<!--/n--> сұрақ.</span></li>
@@ -213,7 +216,7 @@
       </svg>
       <div class="st-s3-copy">
         <p class="st-intertitle">Қай қақпаны ашасыз?</p>
-        <h2 id="s3-title">Шаңырақтан өтсең - <!--n:academies_word-->жиырма төрт<!--/n--> қақпа</h2>
+        <h2 id="s3-title">Шаңырақтан өтсең - <!--n:academies_word-->жиырма тоғыз<!--/n--> қақпа</h2>
         <p>Әр қақпаның арғы жағында өз әлемі бар: өз маршруты, өз тесттері және өз прогресі.</p>
       </div>
     <div class="ac-grid">
@@ -471,6 +474,57 @@
       </a>
       </div>
     </div>
+    <div class="ac-skills ac-future" id="future-academies">
+      <h3 class="ac-tech-h">Болашақ академиялары</h3>
+      <p class="ac-tech-p">Ертеңгі мамандықтарға бүгін дайындайтын бес академия: кәсіби әлем симуляторы, жасанды интеллектті зерттеу, робототехника, кванттық есептеу және болашақ жүйелері. Әр сабақ - 7 кезеңді миссия және браузерде жұмыс істейтін зертхана.</p>
+      <div class="ac-skill-grid">
+      <a class="ac-card ac-card-x" id="world-academy" href="academy/world/index.html" style="--a:#5eead4;--a2:#0f766e;--i:0" data-skill="world">
+        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
+        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 5-6 29 0 34M24 7c6 5 6 29 0 34"/><path d="M14 36v-6h4v6M30 36v-9h4v9M21 36v-4h6v4"/></svg>
+        <span class="ac-name">AO17 World Simulator: кәсіби әлем симуляторы</span>
+        <span class="ac-en">AO17 World Simulator</span>
+        <span class="ac-desc">Пәндер бір миссияда: валюта мен пайыз, банк кітабы, фрод ережелері, іске қосу кеңесі және ағылшынша хабарлама. Миссия 001: Build a Global Bank, Миссия 002: IT компания, Миссия 003: аурухана.</span>
+        <span class="ac-facts"><b>8</b> сабақ <b>8</b> интерактив құрал</span>
+        <span class="ac-go">Академияға кіру</span>
+      </a>
+      <a class="ac-card ac-card-x" id="agi-academy" href="academy/agi/index.html" style="--a:#c4b5fd;--a2:#5b21b6;--i:1" data-skill="agi">
+        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
+        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="14" r="3"/><circle cx="12" cy="34" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="38" r="3"/><circle cx="36" cy="24" r="4"/><path d="M15 14l6-3M15 14l6 9M15 34l6-9M15 34l6 3M27 10l6 12M27 24h5M27 38l6-12"/></svg>
+        <span class="ac-name">AI Research және AGI академиясы</span>
+        <span class="ac-en">AI Research &amp; AGI Academy</span>
+        <span class="ac-desc">Модель қалай үйренеді: градиенттік түсу, браузерде үйренетін нейрон желісі, attention механизмі және зерттеушінің тәртібі. AGI туралы адал.</span>
+        <span class="ac-facts"><b>8</b> сабақ <b>8</b> интерактив құрал</span>
+        <span class="ac-go">Академияға кіру</span>
+      </a>
+      <a class="ac-card ac-card-x" id="robotics-academy" href="academy/robotics/index.html" style="--a:#fdba74;--a2:#c2410c;--i:2" data-skill="robotics">
+        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
+        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="30" width="24" height="10" rx="2"/><circle cx="17" cy="42" r="3"/><circle cx="31" cy="42" r="3"/><path d="M24 30V20l8-8M32 12l5 1M32 12l1 5"/><circle cx="24" cy="20" r="2"/></svg>
+        <span class="ac-name">Robotics және автономды жүйелер академиясы</span>
+        <span class="ac-en">Robotics &amp; Autonomous Systems Academy</span>
+        <span class="ac-desc">Сенсор сүзгісі, PID реттегіш, манипулятордың кинематикасы және қоймадағы жол табу: бәрі браузердегі симулятормен.</span>
+        <span class="ac-facts"><b>8</b> сабақ <b>8</b> интерактив құрал</span>
+        <span class="ac-go">Академияға кіру</span>
+      </a>
+      <a class="ac-card ac-card-x" id="quantum-academy" href="academy/quantum/index.html" style="--a:#93c5fd;--a2:#1d4ed8;--i:3" data-skill="quantum">
+        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
+        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14"/><ellipse cx="24" cy="24" rx="14" ry="5"/><path d="M24 24l7-10"/><circle cx="31" cy="14" r="2.5"/><path d="M24 8v4M24 36v4"/></svg>
+        <span class="ac-name">Quantum Computing академиясы</span>
+        <span class="ac-en">Quantum Computing Academy</span>
+        <span class="ac-desc">Кубит, шатасу, Гровер алгоритмі және BB84 кванттық кілті: браузердегі күй векторы симуляторымен. Кванттық компьютердің шегі туралы адал.</span>
+        <span class="ac-facts"><b>8</b> сабақ <b>8</b> интерактив құрал</span>
+        <span class="ac-go">Академияға кіру</span>
+      </a>
+      <a class="ac-card ac-card-x" id="future-academy" href="academy/future/index.html" style="--a:#86efac;--a2:#15803d;--i:4" data-skill="future">
+        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
+        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40h32M12 40V26h6v14M21 40V18h6v22M30 40V28h6v12"/><circle cx="36" cy="11" r="4"/><path d="M36 3v2M36 17v2M28 11h2M42 11h2"/></svg>
+        <span class="ac-name">Future Systems академиясы: қала, энергия, ғарыш, экология</span>
+        <span class="ac-en">Future Systems Academy</span>
+        <span class="ac-desc">Бағдаршам мен кезек, күн станциясы мен батарея, орбита мен спутник, көлдің 20 жылдық моделі: болашақ қаланың жүйелері.</span>
+        <span class="ac-facts"><b>8</b> сабақ <b>8</b> интерактив құрал</span>
+        <span class="ac-go">Академияға кіру</span>
+      </a>
+      </div>
+    </div>
     <!-- /build:tech-academies -->
     <p class="ac-more-f"><a href="academy/study.html">Менің оқуым</a>: CS Universe, IELTS және SAT академияларының ортақ меңгеру картасы, қателер дәптері және қайталау жоспары. 3D зертханалардағы прогресс - <a href="yurt.html">«Менің шаңырағым»</a> бетінде.</p>
     </div>
@@ -623,7 +677,7 @@
           <a class="btn gold" href="partners.html#contact">Мектепке тегін пилот</a>
           <a class="btn ghost" href="teacher.html">Мұғалім бетін ашу</a>
         </div>
-        <p class="tb-note"><a href="metrics.html">Ашық метрикалар</a> · <a href="partners.html">Серіктестер мен инвесторларға</a></p>
+        <p class="tb-note"><a href="schools.html">Мектепке арналған бет: пилот, баға, жиі сұрақтар</a> · <a href="metrics.html">Ашық метрикалар</a> · <a href="partners.html">Серіктестер мен инвесторларға</a></p>
       </div>
       <figure class="tb-board">
         <div class="tb-win">

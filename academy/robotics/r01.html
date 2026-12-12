@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Робот әлемді қалай көреді: сенсор, шу және сүзгі · Robotics және автономды жүйелер академиясы - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Робот әлемді қалай көреді: сенсор, шу және сүзгі · Robotics және автономды жүйелер академиясы - AO17">
+  <meta property="og:description" content="Robotics және автономды жүйелер академиясы, 1-сабақ: Робот әлемді қалай көреді: сенсор, шу және сүзгі. Сенсор өлшеміндегі шу мен секірісті тану, жылжымалы орташа, медиана және экспоненциалды сүзгіні салыстыру, сүзгінің кешігуін түсіну.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/robotics/r01.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/robotics/r01.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Робот әлемді қалай көреді: сенсор, шу және сүзгі · Robotics және автономды жүйелер академиясы - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/robotics/r01.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Robotics және автономды жүйелер академиясы, 1-сабақ: Робот әлемді қалай көреді: сенсор, шу және сүзгі. Сенсор өлшеміндегі шу мен секірісті тану, жылжымалы орташа, медиана және экспоненциалды сүзгіні салыстыру, сүзгінің кешігуін түсіну.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/academies.css">
+  <link rel="stylesheet" href="../../assets/css/career.css">
+  <link rel="stylesheet" href="../../assets/css/pro.css">
+  <link rel="stylesheet" href="../../assets/css/future.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/fsim.js" defer></script>
+  <script src="../../assets/js/robotics.js" defer></script>
+  <script src="../../assets/js/career.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single">
+    <article class="content mk mk-lesson" id="main" data-mk-lesson="r01" data-mk-key="ao17:robotics" style="--a:#fdba74;--a2:#c2410c">
+      <p class="ac-crumb"><a href="../../index.html#future-academies">Академиялар</a> / <a href="index.html">Robotics және автономды жүйелер академиясы</a> / Сезу, басқару, қозғалу</p>
+      <header class="mk-hero">
+        <p class="mk-k">Симулятор сабағы · 1-модуль · 1-сабақ, 8 сабақтың ішінде · Сезу, басқару, қозғалу</p>
+        <h1>Робот әлемді қалай көреді: сенсор, шу және сүзгі</h1>
+        <p class="mk-en" lang="en">How a Robot Senses the World: Sensors, Noise and Filters</p>
+        <p class="mk-goal"><b>Мақсат:</b> Сенсор өлшеміндегі шу мен секірісті тану, жылжымалы орташа, медиана және экспоненциалды сүзгіні салыстыру, сүзгінің кешігуін түсіну.</p>
+        <ul class="mk-meta"><li>≈150 мин</li><li>4 тест сұрағы</li><li>Құрал: Сенсор сүзгісі</li></ul>
+        <p class="mk-state" data-mk-state aria-live="polite"></p><ol class="pro-lflow" aria-label="Сабақтың 7 кезеңі"><li><a href="#mission"><b>1</b><span lang="en">Mission</span><small>5 мин</small></a></li><li><a href="#theory"><b>2</b><span lang="en">Deep Theory</span><small>20 мин</small></a></li><li><a href="#tool"><b>3</b><span lang="en">Visual Lab</span><small>15 мин</small></a></li><li><a href="#practice"><b>4</b><span lang="en">Guided Practice</span><small>35 мин</small></a></li><li><a href="#challenge"><b>5</b><span lang="en">Independent Challenge</span><small>60 мин</small></a></li><li><a href="#debug"><b>6</b><span lang="en">Debugging</span><small>30 мин</small></a></li><li><a href="#quiz"><b>7</b><span lang="en">Assessment</span><small>15 мин</small></a></li></ol>
+      </header>
+      <nav class="mk-toc" aria-label="Сабақтың бөлімдері"><a href="#mission">Миссия</a><a href="#theory">Терең теория</a><a href="#tool">Визуал зертхана</a><a href="#practice">Қадамдық практика</a><a href="#challenge">Дербес тапсырма</a><a href="#debug">Debugging</a><a href="#quiz">Бағалау</a></nav>
+      <section class="mk-sec pro-mission" id="mission" aria-labelledby="h-mission"><h2 id="h-mission">1. Миссия <small>5 мин</small></h2>
+<p>«Шаңырақ Логистика» қоймасының тасымал роботы қабырғаға жақындап келеді. Оның ультрадыбыс сенсоры қашықтықты өлшейді, бірақ өлшем шулы, ал кейде дыбыс сөреден шағылысып, мүлде қате сан береді. Робот сол қате санға сеніп кенет тежесе не тоқтамай кетсе - апат. Сенің міндетің: 40 өлшемге сүзгі таңдап, қатені 5 см-ден төмен түсіру.</p>
+      </section>
+      <section class="mk-sec pro-theory" id="theory" aria-labelledby="h-theory"><h2 id="h-theory">2. Терең теория <small>20 мин</small></h2>
+        <h3 id="h-s1">Сенсор және оның қатесі</h3>
+<p>Робот әлемді <b>сенсорлар</b> арқылы көреді: қашықтық сенсоры (ультрадыбыс, лидар), камера, дөңгелектің айналым есептегіші (энкодер), үдеу мен айналуды өлшейтін инерциялық блок (IMU). Әр өлшемде қате бар.</p><p>Қатенің екі түрі бар. <b>Шу</b> - әр өлшемде аздап ауытқу, орташа мәні нөлге жуық. <b>Секіріс</b> (outlier) - сирек, бірақ үлкен қате: шағылыс, басқа роботтың сигналы, сенсордың алдынан адам өтіп кетуі. Сүзгі осы екеуіне әртүрлі әсер етеді.</p>
+        <h3 id="h-s2">Үш сүзгі</h3>
+<p><b>Жылжымалы орташа:</b> соңғы N өлшемнің орташасы. Шуды жақсы азайтады, бірақ бір үлкен секірісті N өлшемге «жайып» жібереді. <b>Жылжымалы медиана:</b> соңғы N өлшемнің ортаңғысы. Секіріс сұрыпталған тізімнің шетіне түседі де, нәтижеге әсер етпейді.</p><p><b>Экспоненциалды тегістеу:</b> f<sub>t</sub> = α · m<sub>t</sub> + (1 − α) · f<sub>t−1</sub>. Жадыда бір ғана сан сақталады, сондықтан шағын микроконтроллерге ыңғайлы. α кіші болса, тегіс, бірақ баяу; үлкен болса, жылдам, бірақ шулы. Күрделірек жүйелерде Калман сүзгісі бірнеше сенсорды олардың қатесін ескеріп біріктіреді.</p>
+        <h3 id="h-s3">Кешігу: сүзгінің бағасы</h3>
+<p>Робот тек өткен өлшемдерді біледі, сондықтан сүзгі <b>себептік</b> (causal): келешекке қарай алмайды. Нәтижесінде сүзгіленген мән шынайыдан кешігеді. Робот 3 см/қадам жақындаса, 5 өлшемнің орташасы шамамен 2 қадам, яғни 6 см кешігеді: робот қабырғаны нақты орнынан алысырақ «көреді».</p><p>Сондықтан терезені үлкейту әрқашан жақсы емес: шу азаяды, бірақ кешігу өседі. Инженер екеуінің арасында тепе-теңдік табады және кешігуді тежеу қашықтығына қосып есептейді.</p>
+      </section>
+      <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">Мысал: бір секіріс</h2>
+<p>4, 5, 6-өлшемдер: 184,7; 185,7; 238,8 см (соңғысы - шағылыс, шын қашықтық 182 см). Орташа: (184,7 + 185,7 + 238,8) / 3 ≈ 203,1 см: қате 21 см. Медиана: сұрыптасақ 184,7; 185,7; 238,8, ортасы 185,7 см: қате 3,7 см, секіріс еленбеді. Бірақ терезенің жартысынан көп секіріс қатар келсе, медиана да алданады.</p>
+      </aside>
+      <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">3. Визуал зертхана: Сенсор сүзгісі <small>15 мин</small></h2>
+        <p class="mk-ti">Робот қабырғаға жақындағандағы 40 өлшем (ойдан алынған): нүктелер - сенсор, жіңішке сызық - шын қашықтық, қалың сызық - сенің сүзгің. Сүзгі мен параметрді таңда: құрал алғашқы 8 өлшемнен кейінгі қатені есептейді. Мақсат: RMSE ≤ 5 см және ең үлкен қате ≤ 10 см.</p>
+        <div class="mk-app" data-tool="sensor"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
+      </section>
+      <section class="mk-sec pro-practice" id="practice" aria-labelledby="h-practice"><h2 id="h-practice">4. Қадамдық практика <small>35 мин</small></h2>
+        <ol class="pro-steps"><li>Сүзгісіз нәтижеге қара: қате қай өлшемдерде ең үлкен және неге?</li><li>Жылжымалы орташаны 3, 5, 7, 9 тереземен байқа. RMSE неге белгілі бір шектен төмен түспейді?</li><li>Медиананы байқап, секіріс тұсындағы графикті орташамен салыстыр.</li><li>Экспоненциалды тегістеудің α мәнін өзгертіп, кешігу мен шуды бақыла.</li><li>Мақсатқа жеткен сүзгіні тауып, оны бір сөйлеммен негізде: неге бұл сүзгі осы сенсорға сай?</li></ol>
+      </section>
+      <section class="mk-sec pro-challenge" id="challenge" aria-labelledby="h-challenge"><h2 id="h-challenge">5. Дербес тапсырма <small>60 мин</small></h2>
+<p>Python-да үш сүзгіні жаз (тек өткен өлшемдер қолданылсын) және осы 40 өлшемге қолдан. Екі өлшемді салыстыр: RMSE және кешігу (шын қашықтық 150 см болған сәт пен сүзгі 150 см көрсеткен сәттің айырмасы). Секіріс жоқ, тек шуы бар жағдай үшін қай сүзгі жақсы болатынын да тексер.</p>
+        <h3>Қабылдау критерийлері</h3><ul class="pro-crit"><li>Үш сүзгі де себептік: келешектегі өлшем қолданылмайды</li><li>RMSE мен кешігу әр сүзгі үшін кестеде</li><li>Секіріспен және секіріссіз екі жағдай салыстырылған</li><li>Қорытынды сенсордың қате түріне қарай сүзгі таңдауды түсіндіреді</li></ul>
+        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>
+      </section>
+      <section class="mk-sec pro-debug" id="debug" aria-labelledby="h-debug"><h2 id="h-debug">6. Debugging <small>30 мин</small></h2>
+        <p>Роботтың сүзгісі тестте мінсіз жұмыс істеді, бірақ нақты роботта қолданылмайды. Неге?</p>
+        <pre class="pro-code"><code>def smooth(meas, n=5):
+    out = []
+    for t in range(len(meas)):
+        w = meas[max(0, t - n // 2): t + n // 2 + 1]   # ортасы t болатын терезе
+        out.append(sorted(w)[len(w) // 2])
+    return out</code></pre>
+        <details class="pro-ans"><summary>Алдымен өзің тап, сосын жауабын аш</summary><ul><li><b>Мәселе:</b> терезе t-дан кейінгі өлшемдерді де алады (<code>t + n // 2 + 1</code>). Жазылған лог файлында бұл жұмыс істейді, бірақ нақты уақытта робот келешектегі өлшемді білмейді.</li><li><b>Түзету:</b> себептік терезе: <code>meas[max(0, t - n + 1): t + 1]</code>. Нәтиже кешігеді, бұл кешігуді тежеу қашықтығына қосу керек.</li><li><b>Сабақ:</b> офлайн тест пен нақты уақыттағы жүйенің айырмасын тексер: тек өткенге сүйенетін сүзгіні бағала.</li></ul></details>
+      </section>
+      <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">7. Бағалау: өзіңді тексер <small>15 мин</small></h2>
+        <form class="mk-qf" data-mk-quiz novalidate><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">1</span> Сенсор кейде бір мүлде қате сан береді. Қай сүзгі оған ең төзімді?</legend><label class="mk-opt"><input type="radio" name="q0" value="0"> <span>Жылжымалы орташа</span></label><label class="mk-opt"><input type="radio" name="q0" value="1"> <span>Жылжымалы медиана</span></label><label class="mk-opt"><input type="radio" name="q0" value="2"> <span>Сүзгісіз</span></label><p class="mk-why" hidden>Секіріс сұрыпталған терезенің шетіне түседі, медиана оны елемейді.</p></fieldset><fieldset class="mk-q" data-a="0"><legend><span class="mk-qn">2</span> Терезені үлкейткенде не болады?</legend><label class="mk-opt"><input type="radio" name="q1" value="0"> <span>Шу азаяды, кешігу өседі</span></label><label class="mk-opt"><input type="radio" name="q1" value="1"> <span>Шу да, кешігу де азаяды</span></label><label class="mk-opt"><input type="radio" name="q1" value="2"> <span>Ештеңе өзгермейді</span></label><p class="mk-why" hidden>Көбірек өткен өлшем орташаланады: тегіс, бірақ баяу.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">3</span> Экспоненциалды тегістеуде α = 0,9. Нәтиже қандай?</legend><label class="mk-opt"><input type="radio" name="q2" value="0"> <span>Өте тегіс, бірақ баяу</span></label><label class="mk-opt"><input type="radio" name="q2" value="1"> <span>Жылдам, бірақ шулы</span></label><label class="mk-opt"><input type="radio" name="q2" value="2"> <span>Әрқашан нөл</span></label><p class="mk-why" hidden>Жаңа өлшемнің салмағы үлкен: сүзгі сенсорға жақын, шуды аз басады.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">4</span> Неге робот сүзгісі себептік болуы керек?</legend><label class="mk-opt"><input type="radio" name="q3" value="0"> <span>Тезірек есептеледі</span></label><label class="mk-opt"><input type="radio" name="q3" value="1"> <span>Робот келешектегі өлшемді білмейді</span></label><label class="mk-opt"><input type="radio" name="q3" value="2"> <span>Заң талап етеді</span></label><p class="mk-why" hidden>Нақты уақытта тек өткен және қазіргі өлшем бар.</p></fieldset>
+          <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
+        </form>
+      </section>
+      <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
+        <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
+        <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Шу мен секірісті айыра аламын</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>Орташа, медиана және экспоненциалды сүзгіні салыстыра аламын</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>Сүзгінің кешігуін есептеп, оны роботтың әрекетіне қоса аламын</span></label></li></ul>
+      </section>
+      <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/engineering/index.html">Инженерия академиясы</a></li><li><a href="../../academy/data/index.html">Деректер академиясы</a></li></ul></section>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="index.html"><small>Академияға</small><b>Robotics және автономды жүйелер академиясы</b></a><a class="mk-next" href="r02.html"><small>Келесі сабақ</small><b>Басқару: PID реттегіш роботты қалай нақты тоқтатады</b></a></nav>
+    </article>
+  </div>
+  <script type="application/json" id="mk-data">{"true": [200, 197, 194, 191, 188, 185, 182, 179, 176, 173, 170, 167, 164, 161, 158, 155, 152, 149, 146, 143, 140, 137, 134, 131, 128, 125, 122, 119, 116, 113, 110, 107, 104, 101, 98, 95, 92, 89, 86, 83], "meas": [201.5, 199.2, 191.8, 192.0, 184.7, 185.7, 238.8, 178.7, 179.2, 170.8, 172.2, 168.9, 165.3, 109.1, 157.7, 153.4, 155.2, 147.3, 148.0, 144.8, 138.0, 195.2, 136.3, 128.7, 126.2, 122.0, 121.8, 180.9, 114.0, 109.6, 112.8, 105.5, 103.3, 59.9, 96.2, 94.1, 89.7, 92.0, 87.8, 86.0], "filters": [{"k": "none", "t": "Сүзгісіз", "p": [0]}, {"k": "avg", "t": "Жылжымалы орташа, терезе N", "p": [3, 5, 7, 9]}, {"k": "med", "t": "Жылжымалы медиана, терезе N", "p": [3, 5, 7]}, {"k": "exp", "t": "Экспоненциалды тегістеу, α", "p": [0.2, 0.4, 0.6, 0.8]}], "warm": 8, "goal": [5.0, 10.0]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/finance/index.html">Қаржылық сауаттылық академиясы</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/session/index.html">Сессия академиясы: рубежка</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>
