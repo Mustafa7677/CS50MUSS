@@ -50,7 +50,7 @@
     $("#st-hard").innerHTML = hard.length ? `<ul class="st-list">${hard.map((s) => `<li>${skLink(s)} <small>дәлдік ${Math.round(s.acc * 100)}% (${s.n} әрекет)</small></li>`).join("")}</ul>` : "<p>Қиындық тудыратын ұғым әзірге жоқ (кемінде 3 әрекет және дәлдік 60%-дан төмен болса, осында шығады).</p>";
 
     const nb = T.notebook().slice(0, 40);
-    $("#st-notebook").innerHTML = nb.length ? `<ol class="st-nb">${nb.map((m) => { const s = sk.find((x) => x.id === m.skill) || { id: m.skill }; return `<li><p>${skLink(s)} <small>${ago(m.t)}${m.item ? " · " + esc(m.item) : ""}</small></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}<p class="st-err">қате түрі: <code>${esc(m.error)}</code></p></li>`; }).join("")}</ol>` : "<p>Қателер дәптері бос. Зертханаларда қате жауап берсеңіз, оның себебі осында сақталады - кейін қайта қарауға.</p>";
+    $("#st-notebook").innerHTML = nb.length ? `<ol class="st-nb">${nb.map((m) => { const s = sk.find((x) => x.id === m.skill) || { id: m.skill, title: m.title, url: /^https?:\/\//.test(m.url || "") ? m.url : "" }; return `<li><p>${skLink(s)} <small>${ago(m.t)}${m.item ? " · " + esc(m.item) : ""}</small></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}<p class="st-err">қате түрі: <code>${esc(m.error)}</code></p></li>`; }).join("")}</ol>` : "<p>Қателер дәптері бос. Зертханаларда қате жауап берсеңіз, оның себебі осында сақталады - кейін қайта қарауға.</p>";
 
     const hist = JSON.parse(T.exportJSON()).log.slice(0, 15);
     $("#st-history").innerHTML = hist.length ? `<ol class="st-list">${hist.map((h) => `<li>${esc(title(h.skill))} <small>${h.ok ? (h.hints ? "дұрыс, көмекпен" : "дұрыс") : "қате"} · ${ago(h.t)}</small></li>`).join("")}</ol>` : "<p>Тарих бос.</p>";

@@ -114,6 +114,24 @@
     return null;
   }
   const whyShort = (w) => w.why.split(/\.\s|:\s/)[0].replace(/\.$/, "");
+  // Misconception Engine (ao-miscon.js): белгілі қате шешім табылмаса, қате хабары мен шығыс бойынша жиі қатені таниды.
+  // Модуль фонда алдын ала жүктеледі; жүктелмей қалса, кері байланыс бұрынғыдай шығады.
+  (function () {
+    if (window.AO17Miscon) return;
+    const me = Array.from(document.scripts).find((x) => /\/assets\/js\/ao17-examlab\.js/.test(x.src));
+    if (!me) return;
+    const sc = document.createElement("script");
+    sc.src = me.src.replace(/ao17-examlab\.js(\?.*)?$/, "ao-miscon.js"); sc.async = true;
+    document.head.appendChild(sc);
+  })();
+  function codeMiscon(item, res) {
+    const MC = window.AO17Miscon;
+    if (!MC || !res || !res.results) return null;
+    const r = res.results.find((x) => x.v !== "AC");
+    if (!r || r.v === "CE" || r.v === "UNSUP") return null;
+    const t = item.tests[r.i] || {};
+    return MC.diagnoseCode({ verdict: r.v, msg: r.msg, expected: t.output, got: r.got, lang: item.lang });
+  }
 
   // ================================================================ Тапсырма карточкасы
   // mode: train (кеңес, кері байланыс), boss (кеңессіз, жауап бірден бағаланады), exam (жауап сақталады, бағаланбайды), review (дұрыс жауап көрінеді)
@@ -252,7 +270,10 @@
         const ok = res.verdict === "AC";
         let html = "";
         if (!ok && dg) html += `<div class="xl-why"><p><b>${dg.sure ? "Қатенің ықтимал себебі." : "Ықтимал себеп."}</b> ${esc(dg.w.why)}</p>${dg.sure ? "<p>Қате тесттердегі шығысың дәл осы қате шешімнің шығысымен бірдей.</p>" : ""}</div>`;
-        verdict(ok, { misc: dg ? whyShort(dg.w) : `${item.title}: ${XLG.VERDICT[res.verdict]}`, html, score: res.passed / res.total, res });
+        const mc = !ok && !dg && mode === "train" ? codeMiscon(item, res) : null;
+        verdict(ok, { misc: dg ? whyShort(dg.w) : mc ? mc.entry.title : `${item.title}: ${XLG.VERDICT[res.verdict]}`, html, score: res.passed / res.total, res });
+        const vline = mc && $(".xl-v", fb);
+        if (vline) window.AO17Miscon.mount(vline, mc, { item: item.title, lang: item.lang });
       };
       if (hb) act.appendChild(hb);
     }

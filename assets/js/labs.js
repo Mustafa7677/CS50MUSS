@@ -1074,7 +1074,7 @@
         btn.disabled = false; return;
       }
       const runOne = py.globals.get("__cs50kz_run");
-      let pass = 0;
+      let pass = 0, mcDone = false;
       el.querySelector(".ag-score").textContent = "Тексерілуде...";
       const items = [...list.children];
       for (let i = 0; i < c.tests.length; i++) {
@@ -1092,6 +1092,16 @@
         li.className = ok ? "ok" : "bad";
         li.innerHTML = `<span class="ag-ico">${ok ? "✓" : "✗"}</span>${esc(t.n)}` + (ok ? "" :
           `<div class="ag-diff"><div><small>${t.argv ? "Команда" : "Кіріс"}</small><pre>${esc(t.argv ? "python " + t.argv.join(" ") + ((t.in || []).length ? "\n" + t.in.join("\n") : "") : (t.in || []).join("\n"))}</pre></div><div><small>Күтілген</small><pre>${esc(t.out)}</pre></div><div><small>Сіздің шығысыңыз</small><pre>${esc(err ? (out ? out + "\n" : "") + err : out || "(бос)")}</pre></div></div>`);
+        // Misconception Engine: бірінші құлаған тест жиі қатеге ұқсаса (шексіз цикл, IndexError, / мен // ...), себебін түсіндіру
+        if (!ok && !mcDone && !t.raises && !t.contains) {
+          mcDone = true;
+          try {
+            await K.loadScript("assets/js/ao-miscon.js");
+            const mc = window.AO17Miscon.diagnoseCode({ verdict: err ? (/TimeoutError/.test(err) ? "TLE" : "RE") : "WA", msg: err || "", expected: t.out, got: err ? null : out, lang: "python" });
+            const dv = li.querySelector(".ag-diff");
+            if (mc && dv) window.AO17Miscon.mount(dv, mc, { item: c.title + ": " + t.n, lang: "python" });
+          } catch (e) { /* диагнозсыз жалғасады */ }
+        }
       }
       el.querySelector(".ag-score").textContent = `${pass} / ${c.tests.length} тест өтті`;
       if (pass === c.tests.length) {

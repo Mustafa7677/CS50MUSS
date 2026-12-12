@@ -1195,7 +1195,7 @@ def main():
         own_files += ["assets/js/games-en.js", "assets/css/en-games.css", "assets/js/en-trainer.js", "assets/js/en-home.js", "assets/js/en-skills.js"]  # ағылшын ойындары, сөздік жаттықтырғышы, курс беті
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("en-*.js"))
         # Математика: қозғалтқыш, визуализация, стиль, жергілікті KaTeX (MIT), жоспар және дерек файлдары
-        own_files += ["assets/js/math-course.js", "assets/js/math-viz.js", "assets/css/math-course.css", "math/data/plan.js",
+        own_files += ["assets/js/math-course.js", "assets/js/ao-miscon.js", "assets/js/math-viz.js", "assets/css/math-course.css", "math/data/plan.js",
                       "assets/vendor/katex/katex.min.js", "assets/vendor/katex/auto-render.min.js", "assets/vendor/katex/katex.min.css"]
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/vendor/katex/fonts").glob("*.woff2"))
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("math-*.js"))
