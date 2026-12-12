@@ -1,7 +1,7 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама (LICENSE-PROPRIETARY.md, COPYRIGHT.md). */
 /* AO17 CS Universe: тереңдік қабаты (tools/academy/ldepth.py, docs/EXPLANATION-STANDARD.md, 7-бөлім).
  * 10 деңгей навигаторы мен оқу жолы, зертхана (болжа - өлше - бақыла - түсіндір - тексер), ойлау қатесін табу,
- * «шын ба, жалған ба». Сақтау: cs50kz:academy:depth = { path: "quick|full|uni", seen: { "m09.l02": [қаралған деңгейлер] } }.
+ * «шын ба, жалған ба». Зертхана түрлері: bsearch, bits, fib, ptr (ldepth.py docstring). Сақтау: cs50kz:academy:depth = { path: "quick|full|uni", seen: { "m09.l02": [қаралған деңгейлер] } }.
  * Зертхананың сандары tools/academy/ldepth.py-дағы Python көшірмесімен бит-бит бірдей: build кезінде тексеріледі. */
 (() => {
   "use strict";
@@ -108,6 +108,43 @@
     for (let x = 0; x < n; x++) if (bsCount(a, x)[0] >= 0) f++;
     return f;
   };
+  // fib: ldepth.fib_calls (сабақтағы функция шын орындалып саналады) және memo_calls-пен бірдей
+  const fibRun = (n) => {
+    let k = 0;
+    const f = (m) => { k++; return m < 2 ? m : f(m - 1) + f(m - 2); };
+    const v = f(n);
+    return [v, k];
+  };
+  const memoCalls = (n) => {
+    const memo = new Map();
+    let k = 0;
+    const f = (m) => {
+      k++;
+      if (memo.has(m)) return memo.get(m);
+      const v = m < 2 ? m : f(m - 1) + f(m - 2);
+      memo.set(m, v);
+      return v;
+    };
+    f(n);
+    return k;
+  };
+  const fibVal = (n) => { let a = 0, b = 1; for (let i = 0; i < n; i++) { const t = a + b; a = b; b = t; } return a; };
+  const hex2 = (b) => (b < 16 ? "0" : "") + b.toString(16).toUpperCase();
+  // әр түрдің өлшеу жолы мен егіз кестесінің жолы (ldepth.lab-тағы бағандармен бірдей ретпен)
+  const KIND = {
+    bits: {
+      row: (n) => [grp(n), String(n).length, n.toString(2).length, n.toString(16).length].map(String),
+      twin: (b) => [String(b), grp(String((1n << BigInt(b)) - 1n)), "0"],
+    },
+    fib: {
+      row: (n) => { const r = fibRun(n); return [String(n), grp(r[0]), grp(r[1])]; },
+      twin: (n) => [String(n), grp(2 * fibVal(n + 1) - 1), grp(memoCalls(n))],
+    },
+    ptr: {
+      row: (k, cfg) => [String(k)].concat([1, 4, 8].map((sz) => String(cfg.base + k * sz))),
+      twin: (v) => { const b = [0, 1, 2, 3].map((i) => Math.floor(v / Math.pow(256, i)) % 256); return [grp(v), b.map(hex2).join(" "), String(b[0])]; },
+    },
+  };
   // үлес екі мәнді цифрмен: 50%, 7%, 1,1%, 0,13%
   const pct = (p) => String(+p.toPrecision(2)).replace(".", ",") + "%";
 
@@ -115,10 +152,10 @@
   function lab(el) {
     let cfg;
     try { cfg = JSON.parse(el.getAttribute("data-adlab")); } catch (e) { return; }
-    if (cfg.kind !== "bsearch") return;
+    if (cfg.kind !== "bsearch" && !KIND[cfg.kind]) return;
     const ns = cfg.ns.map(Number);
     // ең нашар жағдай: 0, 2, 4, ... тізімінде бәрінен үлкен 2n - сызықтық іздеу бәрін қарайды, екілік іздеу әрқашан оңға кетеді
-    const row = (n) => {
+    const row = KIND[cfg.kind] ? (n) => KIND[cfg.kind].row(n, cfg) : (n) => {
       const a = new Int32Array(n);
       for (let i = 0; i < n; i++) a[i] = 2 * i;
       return [grp(n), grp(linCount(a, 2 * n)[1]), grp(bsCount(a, 2 * n)[1])];
@@ -178,6 +215,7 @@
       const t = el.querySelector("[data-twin-table]"), body = t.querySelector("tbody");
       // қайта басса - сол нәтиже (seed тұрақты): кесте қайта салынады, батырма фокуста қалады
       body.innerHTML = T.ns.map((n) => {
+        if (KIND[cfg.kind]) return "<tr>" + KIND[cfg.kind].twin(n).map((c) => "<td>" + c + "</td>").join("") + "</tr>";
         const f = unsortedFound(n, T.seed);
         return "<tr><td>" + grp(n) + "</td><td>" + grp(f) + "</td><td>" + pct(100 * f / n) + "</td></tr>";
       }).join("");
