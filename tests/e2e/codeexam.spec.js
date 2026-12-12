@@ -361,6 +361,8 @@ test("2-модуль: массив жадта нөмірлі қораптар, �
 });
 
 test("360px: академия мен сабақтар көлденең жылжымайды; axe таза (жарық және қараңғы тақырып)", async ({ browser }) => {
+  // екі тақырып × барлық сабақ + axe: CI-да 1,1-1,5 минут, әдепкі 90 с жетпейді (тексерістер өзгермейді)
+  test.slow();
   for (const scheme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce", colorScheme: scheme });
     await blockFonts(ctx);

@@ -529,11 +529,11 @@ SECTIONS = [("a", "Оқу мақсаттары"), ("b", "Алғышарттар"
 
 def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", styles=()):
     pre = "../" * rel.count("/")
-    intro_js = ("\n  <script>/* Академияға кірер алдында - оның фильм-прологы: әр сеанста бір рет. Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */\n"
+    intro_js = ("\n  <script>/* Академияға кірер алдында - оның фильм-прологы: әр келушіге бір рет (localStorage). Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */\n"
                 "  (function () { try {\n"
                 f'    var k = "ao17-intro-{intro}";\n'
-                "    if (sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n"
-                "    sessionStorage.setItem(k, \"1\");\n"
+                "    if (localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n"
+                "    sessionStorage.setItem(k, \"1\"); localStorage.setItem(k, \"1\");\n"
                 f'    location.replace("{pre}film/{intro}/?intro=1");\n'
                 "  } catch (e) {} })();\n  </script>") if intro else ""
     sc = "".join(f'\n  <script src="{pre}{s}" defer></script>' for s in scripts)
