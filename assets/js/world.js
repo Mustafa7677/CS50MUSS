@@ -3,7 +3,7 @@
    ол осы файлдан кейін жүктеліп, window.AO17SkillTools-тағы құралдарды (root, h) деп шақырады, ал window.AO17SkillPack ережелерімен
    миссия пакетін белгілейді. Барлық дерек (бағам, сұраныс, операция, шара) ойдан алынған және бетке #mk-data ішінде келеді.
    Пайдаланушы мәтіні тек h.esc арқылы шығады. Дерек тек осы құрылғыда (localStorage «ao17:world»): fx, ledger, fraud, launch;
-   2-модуль (world_m2.py, ортақ көмекші assets/js/fsim.js): unit, abtest. */
+   2-модуль (world_m2.py, ортақ көмекші assets/js/fsim.js): unit, abtest; 3-модуль (world_m3.py): bayes, queue. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -285,10 +285,85 @@
     S.tasks(root.querySelector("[data-tasks]"), h, "abtest", h.DATA.tasks || [], { hint: "формуланы, ережені және қорғаныс метрикасын тексер", done: "Релиз шешімдері дайын" });
   };
 
+  // ================================================================ 3-модуль (world_m3.py): скрининг тесті және қабылдау бөлімінің кезегі
+  const kvs = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+  // world_m3.bayes: 10 000 адамның табиғи жиілігі
+  const bayesRun = (prev, sens, spec, pop) => {
+    const sick = pop * prev / 100, tp = sick * sens / 100, fp = (pop - sick) * (1 - spec / 100), fn = sick - tp, tn = pop - sick - fp;
+    return { tp, fn, fp, tn, ppv: 100 * tp / (tp + fp), npv: 100 * tn / (tn + fn) };
+  };
+  T.bayes = (root, h) => {
+    const B = h.DATA.base || {}, F = [["prev", "Таралу", 0.1, 50, 0.1, "%"], ["sens", "Сезімталдық", 50, 99.9, 0.1, "%"], ["spec", "Ерекшелік", 50, 99.9, 0.1, "%"]];
+    const st = h.get("bayes", null), pop = B.pop || 10000;
+    const v = Object.assign({}, B, st && st.v && typeof st.v === "object" ? st.v : {});
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Жарық деректері</button></p><ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: бас дәрігерге алты жауап</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = S.dec(v[i.name], 1); });
+      const r = bayesRun(v.prev, v.sens, v.spec, pop), lr = v.spec < 100 ? v.sens / (100 - v.spec) : Infinity;
+      root.querySelector("[data-kv]").innerHTML = kvs([["Шын оң", S.dec(r.tp, 0)], ["Жалған теріс", S.dec(r.fn, 0)], ["Жалған оң", S.dec(r.fp, 0)], ["Шын теріс", S.dec(r.tn, 0)],
+        ["Тест оң шыққан", S.dec(r.tp + r.fp, 0) + " адам"], ["PPV", S.dec(r.ppv, 2) + "%"], ["NPV", S.dec(r.npv, 2) + "%"], ["LR+", S.dec(lr, 2)]]);
+      const d = [];
+      for (let x = 0.1; x <= 50.001; x += 0.5) d.push([x, bayesRun(x, v.sens, v.spec, pop).ppv]);
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d, cls: "a" }, { d: [[v.prev, r.ppv]], cls: "b", dots: true }],
+        { x0: 0, x1: 50, y0: 0, y1: 100, fy: (y) => y + "%", fx: (x) => x + "%" }, "Оң нәтиженің болжамдық мәні (PPV) таралуға қарай",
+        (sx, sy) => `<line class="ref" x1="${sx(0)}" x2="${sx(50)}" y1="${sy(50)}" y2="${sy(50)}"/>`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["", "PPV, таралу 0-50%"], ["b", "Қазіргі таралу"], ["ref", "50%"]]);
+      h.put("bayes", Object.assign(h.get("bayes", {}) || {}, { v: { prev: v.prev, sens: v.sens, spec: v.spec } }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = B[i.name]; }); calc(); });
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "bayes", h.DATA.tasks || [], { hint: "төрт ұяшықты 10 000 адамға қолмен есептеп көр", done: "Бас дәрігерге жауап дайын" });
+  };
+
+  // world_m3.erlang: M/M/c, Эрланг C; ρ ≥ 1 болса null
+  const erlang = (lam, mu, c) => {
+    const a = lam / mu, r = a / c;
+    if (r >= 1) return null;
+    let s = 0, f = 1;
+    for (let k = 0; k < c; k++) { if (k) f *= a / k; s += f; }
+    const t = f * a / c / (1 - r), pw = t / (s + t), wq = pw / (c * mu - lam);   // f·a/c = aᶜ/c!
+    return { r, pw, wq: 60 * wq, w: 60 * (wq + 1 / mu), lq: lam * wq };
+  };
+  T.queue = (root, h) => {
+    const B = h.DATA.base || {}, F = [["lam", "Келу жиілігі λ, сағатына", 1, 30, 0.5, "науқас"], ["mu", "Бір дәрігер μ, сағатына", 0.5, 6, 0.1, "науқас"], ["c", "Дәрігер саны c", 1, 20, 1, ""]];
+    const st = h.get("queue", null), tgt = B.target || 10;
+    const v = Object.assign({ c: 6 }, { lam: B.lam, mu: B.mu }, st && st.v && typeof st.v === "object" ? st.v : {});
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Жарық деректері</button></p><ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: кезекшілік ұсынысы</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = S.dec(v[i.name], i.name === "c" ? 0 : 1); });
+      const a = v.lam / v.mu, q = erlang(v.lam, v.mu, v.c);
+      root.querySelector("[data-kv]").innerHTML = kvs([["Жүктеме a = λ/μ", S.dec(a, 2)], ["Ең аз c", String(Math.floor(a) + 1)]].concat(q
+        ? [["ρ", S.dec(q.r * 100, 2) + "%"], ["P(күту)", S.dec(q.pw * 100, 2) + "%"], ["Wq", S.dec(q.wq, 1) + " мин"], ["Бөлімдегі уақыт W", S.dec(q.w, 1) + " мин"], ["Кезекте орта есеппен", S.dec(q.lq, 2) + " науқас"]]
+        : [["Кезек", "шексіз өседі: ρ ≥ 1"]]));
+      const c0 = Math.floor(a) + 1, d = [];
+      for (let c = c0; c <= c0 + 6; c++) d.push([c, erlang(v.lam, v.mu, c).wq]);
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d, cls: "a" }, { d, cls: "b", dots: true }],
+        { x0: c0, x1: c0 + 6, y0: 0, y1: 120, fy: (y) => y + " мин" }, "Орташа күту уақыты дәрігер санына қарай",
+        (sx, sy) => `<line class="ref" x1="${sx(c0)}" x2="${sx(c0 + 6)}" y1="${sy(tgt)}" y2="${sy(tgt)}"/>`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["", "Wq, минут (120-дан жоғары кесілген)"], ["ref", "Күту шегі " + S.dec(tgt, 0) + " мин"]]);
+      h.put("queue", Object.assign(h.get("queue", {}) || {}, { v: { lam: v.lam, mu: v.mu, c: v.c } }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = i.name === "c" ? 6 : B[i.name]; }); calc(); });
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "queue", h.DATA.tasks || [], { hint: "жүктемені және Эрланг C формуласын тексер", done: "Кезекшілік ұсынысы дайын" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     fx: (s) => !!(s.fx && s.fx.ok),
     unit: (s) => !!(s.unit && s.unit.ok),
     abtest: (s) => !!(s.abtest && s.abtest.ok),
+    bayes: (s) => !!(s.bayes && s.bayes.ok),
+    queue: (s) => !!(s.queue && s.queue.ok),
     ledger: (s) => !!(s.ledger && s.ledger.ok),
     fraud: (s) => !!(s.fraud && s.fraud.ok),
     launch: (s) => !!(s.launch && s.launch.ok),

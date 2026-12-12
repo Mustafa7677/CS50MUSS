@@ -1,9 +1,9 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Quantum Computing академиясының 6 симуляторы (tools/academy/quantum.py). Қозғалтқыш - assets/js/career.js
+/* AO17 Quantum Computing академиясының 8 симуляторы (tools/academy/quantum.py). Қозғалтқыш - assets/js/career.js
    (window.AO17SkillTools, window.AO17SkillPack). Күй векторы браузерде есептеледі және quantum_content.py-дағы Python есебімен
    бірдей: бір кубит, тізбек (H, X, Z, CNOT), Гровер, BB84 (mulberry32 seed). Күрделі сан - [нақты, жорамал] жұбы.
    Дерек тек осы құрылғыда (localStorage «ao17:quantum»): qubit, circuit, grover, bb84.
-   2-модуль (quantum_m2.py, ортақ көмекші assets/js/fsim.js): teleport, shor. */
+   2-модуль (quantum_m2.py, ортақ көмекші assets/js/fsim.js): teleport, shor. 3-модуль (quantum_m3.py): lwe, repeater. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -402,6 +402,82 @@
     S.tasks(root.querySelector("[data-tasks]"), h, "shor", h.DATA.tasks || [], { hint: "рет пен тізбекті бөлшекті симулятормен тексер", done: "Банкке жауап дайын" });
   };
 
+  // ================================================================ 3-модуль (quantum_m3.py): LWE торлы шифрлау және кванттық қайталағыш
+  const kvl = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+  T.lwe = (root, h) => {
+    const D = h.DATA, Q = D.q || 97, A = D.A || [], SK = D.s || [], E = D.e0 || [], B0 = D.base || {};
+    const st0 = h.get("lwe", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const okRows = (r) => Array.isArray(r) && r.length > 0 && r.every((i) => Number.isInteger(i) && i >= 0 && i < A.length);
+    let rows = okRows(st.rows) ? [...new Set(st.rows)] : (B0.rows || [0]).slice(), bit = st.bit === 0 || st.bit === 1 ? st.bit : (B0.bit === 0 ? 0 : 1);
+    const v = { k: Number.isInteger(st.k) && st.k >= 0 && st.k <= 12 ? st.k : (B0.k || 1) };
+    const md = (x) => ((x % Q) + Q) % Q, dot = (u, w) => u.reduce((t, x, i) => t + x * w[i], 0);
+    root.innerHTML = `<div class="fs-lab"><div class="fs-ctl">${S.range("k", "Шу көбейткіші k", 0, 12, 1, v.k, "")}
+        <p><b>Шифрланатын бит</b></p><div class="fs-btns" role="group" aria-label="Бит"><button type="button" data-b="0">0</button><button type="button" data-b="1">1</button></div>
+        <p><b>Ашық кілттің жолдары</b> (кемінде біреуін таңда)</p><div class="fs-btns" role="group" aria-label="Жолдар">${A.map((_, i) => `<button type="button" data-r="${i}">${i + 1}</button>`).join("")}</div>
+        <p class="mk-note">Құпия кілт s = (${SK.join(", ")}), q = ${Q}. Шынайы жүйеде s жасырын, ал ашық кілт тек (A, b).</p></div>
+      <div><div class="fs-scroll"><table class="fs-tab"><caption>Ашық кілт: A жолдары және b = ⟨A, s⟩ + k·e mod ${Q}</caption>
+        <thead><tr><th scope="col">Жол</th><th scope="col">A</th><th scope="col">e</th><th scope="col">b</th></tr></thead><tbody data-tb></tbody></table></div>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const draw = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = v[i.name]; });
+      const b = A.map((r, i) => md(dot(r, SK) + v.k * (E[i] || 0)));
+      root.querySelector("[data-tb]").innerHTML = A.map((r, i) => `<tr${rows.includes(i) ? ' class="on"' : ""}><td>${i + 1}</td><td>(${r.join(", ")})</td><td>${v.k * (E[i] || 0)}</td><td>${b[i]}</td></tr>`).join("");
+      root.querySelectorAll("[data-r]").forEach((x) => x.setAttribute("aria-pressed", String(rows.includes(+x.dataset.r))));
+      root.querySelectorAll("[data-b]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.b === bit)));
+      const u = SK.map((_, j) => md(rows.reduce((t, i) => t + A[i][j], 0))), vv = md(rows.reduce((t, i) => t + b[i], 0) + bit * Math.floor(Q / 2));
+      const d = md(vv - dot(u, SK)), got = d > Q / 4 && d < 3 * Q / 4 ? 1 : 0, noise = v.k * rows.reduce((t, i) => t + (E[i] || 0), 0);
+      root.querySelector("[data-kv]").innerHTML = kvl([["Шифрмәтін u", `(${u.join(", ")})`], ["Шифрмәтін v", String(vv)],
+        ["Ашу: d = v − ⟨u, s⟩ mod " + Q, `${d} (жиналған шу ${noise})`],
+        ["Шешім", `${S.dec(Q / 4, 2)} &lt; d &lt; ${S.dec(3 * Q / 4, 2)} болса 1, әйтпесе 0: алынған бит ${got}${got === bit ? " ✓ дұрыс ашылды" : " ✗ шу тым үлкен, бит бұзылды"}`]]);
+      h.put("lwe", Object.assign(h.get("lwe", {}) || {}, { rows: rows.slice(), bit, k: v.k }));
+    };
+    ins.forEach((i) => i.addEventListener("input", draw));
+    root.querySelectorAll("[data-r]").forEach((x) => x.addEventListener("click", () => {
+      const i = +x.dataset.r;
+      if (rows.includes(i)) { if (rows.length > 1) rows = rows.filter((j) => j !== i); } else rows = [...rows, i].sort((a, c) => a - c);
+      draw();
+    }));
+    root.querySelectorAll("[data-b]").forEach((x) => x.addEventListener("click", () => { bit = +x.dataset.b; draw(); }));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "lwe", D.tasks || [], { hint: "бәрін mod 97 бойынша есепте, теріс қалдықты 97 қосып түзет", done: "Банкке постквантық шифрдың негізі түсіндірілді" });
+  };
+
+  T.repeater = (root, h) => {
+    const B0 = h.DATA.base || {}, SRC = B0.src || 1e9, TH = B0.qber || 11;
+    const st0 = h.get("repeater", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const v = { L: B0.L || 1000, a: Math.round((B0.alpha || 0.2) * 100), lv: B0.levels || 3, F: Math.round((B0.F || 0.95) * 100) };
+    [["L", 50, 2000], ["a", 15, 30], ["lv", 0, 5], ["F", 80, 100]].forEach(([k, a, b]) => { const x = Number(st[k]); if (Number.isInteger(x) && x >= a && x <= b) v[k] = x; });
+    const eta = (L) => Math.pow(10, -v.a / 100 * L / 10), swap = (a, b) => a * b + (1 - a) * (1 - b) / 3, qb = (F) => 100 * 2 * (1 - F) / 3;
+    const big = (x) => x >= 1e4 ? x.toExponential(2).replace(".", ",").replace("e+", " · 10^") : x >= 1 ? S.dec(x, 1) : x.toExponential(2).replace(".", ",").replace("e-", " · 10^-");
+    root.innerHTML = `<div class="fs-lab"><div class="fs-ctl">${S.range("L", "Қашықтық L", 50, 2000, 50, v.L, "км")}${S.range("a", "Талшықтың шығыны α, ×0,01", 15, 30, 1, v.a, "дБ/км")}${S.range("lv", "Алмастыру деңгейі", 0, 5, 1, v.lv, "")}
+        ${S.range("F", "Сегмент жұбының адалдығы F", 80, 100, 1, v.F, "%")}
+        <p class="mk-note">Көз секундына ${big(SRC)} фотон шығарады. Желі 2^деңгей сегментке бөлінеді.</p></div>
+      <div><ul class="fs-kv" data-kv aria-live="polite"></ul><div data-chart></div></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const draw = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = v[i.name]; });
+      const seg = 2 ** v.lv, Ls = v.L / seg, direct = SRC * eta(v.L), f0 = v.F / 100, fs = [f0];
+      for (let i = 0; i < v.lv; i++) fs.push(swap(fs[i], fs[i]));
+      const F = fs[fs.length - 1], Qb = qb(F), yr = 1 / direct / (365.25 * 86400);
+      root.querySelector("[data-kv]").innerHTML = kvl([
+        ["Шығын", `${S.dec(v.a / 100, 2)} дБ/км, тікелей арна ${S.dec(v.a / 100 * v.L, 0)} дБ`],
+        ["Тікелей талшық: өткізу", `${big(100 * eta(v.L))}%`],
+        ["Тікелей: фотон/с", direct >= 1 ? big(direct) : `${big(direct)} (бір фотонды ${yr >= 1 ? S.dec(yr, 0) + " жыл" : 1 / direct >= 86400 ? S.dec(1 / direct / 86400, 0) + " тәулік" : S.dec(1 / direct, 1) + " с"} күту)`],
+        [`${seg} сегмент, әрқайсысы`, `${S.dec(Ls, 1)} км, өткізу ${S.dec(100 * eta(Ls), 2)}%`],
+        ["Ұштардағы жұптың адалдығы", S.dec(F, 4)],
+        ["QBER = 2(1 − F)/3", `${S.dec(Qb, 1)}% ${Qb <= TH ? "✓ шектен (" + TH + "%) төмен: кілт таратуға болады" : "✗ шектен (" + TH + "%) жоғары: тазарту (purification) керек"}`]]);
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: fs.map((x, i) => [i, x]), cls: "a" }], { x0: 0, x1: Math.max(1, v.lv), y0: 0.25, y1: 1, fy: (t) => S.dec(t, 2) },
+        "Әр алмастыру деңгейінен кейінгі адалдық");
+      h.put("repeater", Object.assign(h.get("repeater", {}) || {}, { L: v.L, a: v.a, lv: v.lv, F: v.F }));
+    };
+    ins.forEach((i) => i.addEventListener("input", draw));
+    draw();
+    S.tasks(root.querySelector("[data-tasks]"), h, "repeater", h.DATA.tasks || [], { hint: "өткізу 10^(−αL/10), алмастыру F₁F₂ + (1 − F₁)(1 − F₂)/3", done: "Желі жобасы бағаланды" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     qubit: (s) => !!(s.qubit && s.qubit.ok),
     circuit: (s) => !!(s.circuit && s.circuit.ok),
@@ -409,5 +485,7 @@
     bb84: (s) => !!(s.bb84 && s.bb84.ok),
     teleport: (s) => !!(s.teleport && s.teleport.ok),
     shor: (s) => !!(s.shor && s.shor.ok),
+    lwe: (s) => !!(s.lwe && s.lwe.ok),
+    repeater: (s) => !!(s.repeater && s.repeater.ok),
   });
 })();

@@ -1,9 +1,9 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Future Systems академиясының 6 моделі (tools/academy/futuresys.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
+/* AO17 Future Systems академиясының 8 моделі (tools/academy/futuresys.py). Қозғалтқыш - assets/js/career.js (window.AO17SkillTools,
    window.AO17SkillPack). Барлық есеп браузерде және future_content.py-дағы Python есебімен бірдей: бағдаршам кезегі, күн станциясы,
    орбита, Айдын көлінің қор-ағын моделі. Деректер ойдан алынған, бетке #mk-data ішінде келеді. Пайдаланушы мәтіні тек h.esc арқылы шығады.
    Дерек тек осы құрылғыда (localStorage «ao17:future»): traffic, solar, orbit, lake.
-   2-модуль (future_m2.py, ортақ көмекші assets/js/fsim.js): sir, route. */
+   2-модуль (future_m2.py, ортақ көмекші assets/js/fsim.js): sir, route. 3-модуль (future_m3.py): grid, ev. */
 (function () {
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
@@ -318,6 +318,90 @@
     S.tasks(root.querySelector("[data-tasks]"), h, "route", h.DATA.tasks || [], { hint: "A-дан F-ке, көшелердің бәрі ашық күйде тексер", done: "Әкімдікке ұсыныс дайын" });
   };
 
+  // ================================================================ 3-модуль (future_m3.py): энергия желісі және электр көлігін зарядтау
+  const kvl = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
+  T.grid = (root, h) => {
+    const D = h.DATA, LD = D.load || [], SN = D.sun || [], WD = D.wind || [], EF = D.eff || 0.9, B0 = D.base || { pv: 150, wind: 60, cap: 200, pw: 50 };
+    const F = [["pv", "Күн станциясы", 0, 300, 10, "МВт"], ["wind", "Жел станциясы", 0, 150, 10, "МВт"], ["cap", "Батареяның сыйымдылығы", 0, 400, 20, "МВт·сағ"],
+      ["pw", "Батареяның қуаты", 0, 100, 10, "МВт"]];
+    const st0 = h.get("grid", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const v = Object.assign({}, B0);
+    F.forEach(([k, , a, b]) => { const x = Number(st[k]); if (isFinite(x) && x >= a && x <= b) v[k] = x; });
+    // future_m3.grid_run-мен бірдей сағаттық баланс
+    const run = (pv, wind, cap, pw) => {
+      let soc = 0, imp = 0, cur = 0;
+      const rows = [];
+      for (let t = 0; t < 24; t++) {
+        const g = pv * SN[t] + wind * WD[t], d = g - LD[t];
+        if (d >= 0) { const c = Math.min(d, pw, (cap - soc) / EF); soc += c * EF; cur += d - c; } else { const x = Math.min(-d, pw, soc); soc -= x; imp += -d - x; }
+        rows.push([t, g, soc]);
+      }
+      return { imp, cur, soc, rows };
+    };
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, st, u]) => S.range(k, t, a, b, st, v[k], u)).join("")}
+        <p class="fs-btns"><button type="button" data-base>Базалық жоба</button><button type="button" data-nobat>Батареясыз</button></p>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")], tot = LD.reduce((a, b) => a + b, 0);
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = v[i.name]; });
+      const r = run(v.pv, v.wind, v.cap, v.pw), top = Math.max(140, ...r.rows.map((x) => x[1]), v.cap) * 1.05;
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: LD.map((x, t) => [t, x]), cls: "c" }, { d: r.rows.map((x) => [x[0], x[1]]), cls: "a" },
+        { d: r.rows.map((x) => [x[0], x[2]]), cls: "b" }], { x0: 0, x1: 23, y0: 0, y1: Math.ceil(top / 20) * 20, fx: (t) => S.dec(t, 0) + ":00" },
+        "Тәуліктің 24 сағаты: жүктеме, жаңартылатын өндіріс және батареяның заряды");
+      root.querySelector("[data-leg]").innerHTML = S.legend([["c", "Жүктеме, МВт"], ["a", "Күн мен жел, МВт"], ["b", "Батареяның заряды, МВт·сағ"]]);
+      const gen = r.rows.reduce((a, x) => a + x[1], 0);
+      root.querySelector("[data-kv]").innerHTML = kvl([["Тәуліктік тұтыну", `${S.dec(tot, 0)} МВт·сағ`], ["Күн мен жел өндірді", `${S.dec(gen, 1)} МВт·сағ`],
+        ["Желіден алынды", `${S.dec(r.imp, 1)} МВт·сағ`], ["Тасталды (curtailment)", `${S.dec(r.cur, 1)} МВт·сағ`],
+        ["Жаңартылатын үлес", `${S.dec(100 * (1 - r.imp / tot), 2)}%`], ["Тәулік соңындағы заряд", `${S.dec(r.soc, 1)} МВт·сағ`]]);
+      h.put("grid", Object.assign(h.get("grid", {}) || {}, { pv: v.pv, wind: v.wind, cap: v.cap, pw: v.pw }));
+    };
+    const setv = (o) => { ins.forEach((i) => { if (o[i.name] !== undefined) i.value = o[i.name]; }); calc(); };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    root.querySelector("[data-base]").addEventListener("click", () => setv(B0));
+    root.querySelector("[data-nobat]").addEventListener("click", () => setv({ cap: 0, pw: 0 }));
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "grid", D.tasks || [], { hint: "базалық жобаны (150, 60, 200, 50) және «Батареясыз» батырмасын қолдан", done: "Әкімдікке энергия жоспары дайын" });
+  };
+
+  T.ev = (root, h) => {
+    const D = h.DATA, BL = D.base_load || [], E = D.ev || {}, ARR = E.arr || [], NEED = E.need || 15, P = E.p || 7, LIM = E.lim || 2500;
+    const CARS = ARR.reduce((a, x) => a + x[1], 0), tariff = (t) => (t >= 7 && t <= 22 ? E.day || 30 : E.night || 15);
+    const F = [["share", "Ақылды көліктер", 0, 100, 10, "%"], ["start", "Түнгі терезе басталады, сағат", 0, 23, 1, ""], ["len", "Терезенің ұзақтығы", 1, 10, 1, "сағ"]];
+    const st0 = h.get("ev", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const v = { share: E.share || 0, start: E.start === undefined ? 22 : E.start, len: E.len || 8 };
+    F.forEach(([k, , a, b]) => { const x = Number(st[k]); if (Number.isInteger(x) && x >= a && x <= b) v[k] = x; });
+    // future_m3.ev_load-пен бірдей
+    const evl = (share, start, len) => {
+      const ld = new Array(24).fill(0);
+      ARR.forEach(([h0, n]) => { const n2 = n * (1 - share / 100); let rem = NEED, t = h0; while (rem > 1e-9) { const e = Math.min(P, rem); ld[t % 24] += n2 * e; rem -= e; t++; } });
+      for (let k = 0; k < len; k++) ld[(start + k) % 24] += CARS * share / 100 * NEED / len;
+      return ld;
+    };
+    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+        ${F.map(([k, t, a, b, s, u]) => S.range(k, t, a, b, s, v[k], u)).join("")}
+        <p class="mk-note">${CARS} көлік, әрқайсысына ${NEED} кВт·сағ, зарядтағыш ${P} кВт. Трансформатор ${S.dec(LIM, 0)} кВт. Тариф: 07:00-23:00 ${E.day || 30} ₸, түнде ${E.night || 15} ₸.</p>
+        <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
+      <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
+    const ins = [...root.querySelectorAll("input[type=range]")];
+    const calc = () => {
+      ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = v[i.name]; });
+      const ld = evl(v.share, v.start, v.len), totl = BL.map((b, t) => b + ld[t]), pk = Math.max(...totl), ph = totl.indexOf(pk);
+      const cost = ld.reduce((a, e, t) => a + e * tariff(t), 0), energy = ld.reduce((a, b) => a + b, 0), top = Math.max(LIM, pk) * 1.1;
+      root.querySelector("[data-chart]").innerHTML = S.chart([{ d: BL.map((b, t) => [t, b]), cls: "c" }, { d: totl.map((x, t) => [t, x]), cls: "a" }],
+        { x0: 0, x1: 23, y0: 0, y1: Math.ceil(top / 500) * 500, fx: (t) => S.dec(t, 0) + ":00" }, "Ауданның сағаттық жүктемесі және трансформатордың шегі",
+        (sx, sy) => `<line class="ref" x1="${sx(0)}" x2="${sx(23)}" y1="${sy(LIM)}" y2="${sy(LIM)}"/>`);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["c", "Үйлер, кВт"], ["a", "Үйлер мен көліктер, кВт"]]);
+      root.querySelector("[data-kv]").innerHTML = kvl([["Көліктердің энергиясы", `${S.dec(energy, 0)} кВт·сағ`], ["Шың", `${S.dec(pk, 0)} кВт, ${ph}:00`],
+        ["Трансформатор", `${S.dec(100 * pk / LIM, 1)}% ${pk <= LIM ? "✓ шектен төмен" : "✗ артық жүктеме"}`], ["Бір түнгі энергия құны", `${S.dec(cost, 0)} ₸`]]);
+      h.put("ev", Object.assign(h.get("ev", {}) || {}, { share: v.share, start: v.start, len: v.len }));
+    };
+    ins.forEach((i) => i.addEventListener("input", calc));
+    calc();
+    S.tasks(root.querySelector("[data-tasks]"), h, "ev", D.tasks || [], { hint: "алдымен ақылды үлесті 0-ге, сосын 100-ге (22:00, 8 сағат) қой", done: "Энергия компаниясына ұсыныс дайын" });
+  };
+
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {
     traffic: (s) => !!(s.traffic && s.traffic.ok),
     solar: (s) => !!(s.solar && s.solar.ok),
@@ -325,5 +409,7 @@
     lake: (s) => !!(s.lake && s.lake.ok),
     sir: (s) => !!(s.sir && s.sir.ok),
     route: (s) => !!(s.route && s.route.ok),
+    grid: (s) => !!(s.grid && s.grid.ok),
+    ev: (s) => !!(s.ev && s.ev.ok),
   });
 })();
