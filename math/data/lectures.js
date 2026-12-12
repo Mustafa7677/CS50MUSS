@@ -11,6 +11,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "goals"
    },
    {
+    "t": "Бір ұғым, бес түсіндіру",
+    "id": "lens"
+   },
+   {
     "t": "Алғышарттар",
     "id": "prereq"
    },
@@ -83,7 +87,7 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "review"
    }
   ],
-  "minutes": 44,
+  "minutes": 49,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -747,6 +751,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "goals"
    },
    {
+    "t": "Бір ұғым, бес түсіндіру",
+    "id": "lens"
+   },
+   {
     "t": "Қысқаша еске салу",
     "id": "prereq"
    },
@@ -819,7 +827,7 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "review"
    }
   ],
-  "minutes": 44,
+  "minutes": 48,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -1771,6 +1779,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "goals"
    },
    {
+    "t": "Бір ұғым, бес түсіндіру",
+    "id": "lens"
+   },
+   {
     "t": "Қысқаша еске салу",
     "id": "prereq"
    },
@@ -1843,7 +1855,7 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "review"
    }
   ],
-  "minutes": 38,
+  "minutes": 42,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2219,6 +2231,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "goals"
    },
    {
+    "t": "Бір ұғым, бес түсіндіру",
+    "id": "lens"
+   },
+   {
     "t": "Қысқаша еске салу",
     "id": "prereq"
    },
@@ -2291,7 +2307,7 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "review"
    }
   ],
-  "minutes": 42,
+  "minutes": 46,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -5711,6 +5727,10 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "goals"
    },
    {
+    "t": "Бір ұғым, бес түсіндіру",
+    "id": "lens"
+   },
+   {
     "t": "Қысқаша еске салу",
     "id": "prereq"
    },
@@ -5783,7 +5803,7 @@ window.CS50KZ_COURSE_LECTURES["math"] = [
     "id": "review"
    }
   ],
-  "minutes": 39,
+  "minutes": 43,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"

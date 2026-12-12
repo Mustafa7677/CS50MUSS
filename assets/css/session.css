@@ -1,0 +1,142 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 Сессия академиясы (academy/session/*.html). Сайттың түстері мен қаріптері сақталады; академияның белгісі - сынақ
+   кітапшасы: күн санағы бар карта, дайындық жолағы және 100 балдық баға. 360px-ке дейін бір бағанға түседі. */
+.ss { --ss-a: #0f766e; --ss-a2: #134e4a; --ss-soft: color-mix(in srgb, var(--ss-a) 9%, var(--surface)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ss { --ss-a: #5eead4; --ss-a2: #99f6e4; } }
+:root[data-theme="dark"] .ss { --ss-a: #5eead4; --ss-a2: #99f6e4; }
+
+.ss h1 { font-family: var(--display); letter-spacing: -.01em; margin: 0; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.06; }
+.ss .ss-sub { margin: 8px 0 14px; font: 600 17px/1.4 var(--font); color: var(--ss-a); }
+.ss .ss-lede { font-size: 17px; line-height: 1.6; max-width: 62ch; }
+.ss .ss-gi, .ss .ss-note { color: var(--muted); max-width: 70ch; }
+.ss-empty { color: var(--muted); font-style: italic; }
+.ss-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 22px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.ss-nav a { padding: 7px 12px; border-radius: 8px; color: var(--text); font-weight: 600; font-size: 14px; text-decoration: none; }
+.ss-nav a:hover { background: var(--surface-2); text-decoration: none; }
+.ss-nav a[aria-current="page"] { background: var(--ss-soft); color: var(--ss-a); }
+.ss-sec { margin: 0 0 34px; }
+.ss-sec > h2 { font-family: var(--display); margin: 0 0 6px; }
+.ss-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px; align-items: start; margin-bottom: 30px; }
+.ss-book { border: 1px solid var(--border); border-radius: 14px; background: var(--ss-soft); padding: 18px 20px; }
+.ss-book h2 { margin: 0 0 8px; font-size: 18px; font-family: var(--display); }
+.ss-book ol { margin: 0; padding-left: 20px; }
+.ss-book li { margin: 6px 0; }
+.ss-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
+
+/* Жоспарлаушы: форма */
+.ss-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px; align-items: end; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.ss-form label, .ss-cin label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ss-form select, .ss-form input, .ss-cin input { min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: 500 15px/1.3 var(--font); }
+.ss-msg { min-height: 1.4em; margin: 6px 0 10px; color: var(--muted); }
+
+/* Жоспарлаушы: бақылау карталары */
+.ss-exams { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.ss-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-left: 5px solid var(--sc, var(--ss-a)); border-radius: 12px; background: var(--surface); }
+.ss-card header { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; }
+.ss-card .ss-kind { grid-column: 1; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ss-card h3 { grid-column: 1; margin: 2px 0 0; font-size: 17px; line-height: 1.25; }
+.ss-x { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.ss-x:hover { color: var(--bad); border-color: var(--bad); }
+.ss-when { margin: 4px 0 0; }
+.ss-when b { color: var(--ss-a); }
+.ss-past { opacity: .62; }
+.ss-meter { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 6px 0 2px; }
+.ss-meter i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--muted); }
+.ss-good .ss-meter i { background: var(--ok); }
+.ss-mid .ss-meter i { background: var(--warn); }
+.ss-low .ss-meter i { background: var(--bad); }
+.ss-ready { margin: 0; font-size: 14px; color: var(--muted); }
+.ss-card .ss-act { margin-top: auto; padding-top: 8px; }
+.ss-today { margin-top: 16px; }
+.ss-today:not(:empty) { padding: 16px 18px; border: 1px dashed var(--ss-a); border-radius: 12px; }
+.ss-today h3 { margin: 0 0 6px; }
+.ss-plan li { margin: 4px 0; }
+.ss-wk { color: var(--bad); font-size: 14px; }
+
+/* Әлсіз тақырыптар */
+.ss-weak { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ss-weak li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.ss-wr { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--bad) var(--w), var(--surface-2) var(--w)); }
+.ss-wt { display: grid; min-width: 0; }
+.ss-wt small { color: var(--muted); }
+.btn.ss-sm { padding: 6px 10px; font-size: 13px; }
+
+/* Калькулятор */
+.ss-cin { display: grid; grid-template-columns: repeat(3, minmax(0, 160px)); gap: 10px; margin-bottom: 10px; }
+.ss-ord b { font-size: 20px; }
+.ss-tw { overflow-x: auto; }
+.ss-table { border-collapse: collapse; min-width: 280px; }
+.ss-table caption { text-align: left; color: var(--muted); font-size: 14px; padding-bottom: 6px; }
+.ss-table th, .ss-table td { padding: 6px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.ss-table tr.weak td { color: var(--bad); }
+
+/* Сынақ беттері */
+.ss-set { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; margin: 8px 0 10px; }
+.ss-seg { display: inline-flex; flex-wrap: wrap; margin: 0; padding: 0; border: 0; }
+.ss-seg legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ss-seg label { position: relative; display: inline-block; padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; }
+.ss-seg label + label { margin-left: -1px; }
+.ss-seg label:first-of-type { border-radius: 10px 0 0 10px; }
+.ss-seg label:last-of-type { border-radius: 0 10px 10px 0; }
+.ss-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.ss-seg label:has(input:checked) { background: var(--ss-soft); border-color: var(--ss-a); color: var(--ss-a); z-index: 1; }
+.ss-seg label:has(input:focus-visible) { outline: 2px solid var(--ss-a); outline-offset: 2px; }
+.ss-kinds { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ss-kinds button { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: 600 14px/1.2 var(--font); cursor: pointer; }
+.ss-kinds button.on { background: var(--ss-soft, var(--surface-2)); border-color: currentColor; }
+.ss-topics { margin: 6px 0 10px; }
+.ss-topics li { margin: 2px 0; }
+.ss-xl { padding: 10px 14px; border-radius: 10px; background: var(--surface-2); }
+.ss-count { color: var(--muted); }
+.ss-bar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.ss-chip { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--muted); }
+.ss-clock { margin-left: auto; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); font: 700 15px/1.3 var(--mono); }
+.ss-clock.ss-late { background: var(--bad-soft); color: var(--bad); }
+.ss-run { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.ss-q { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.ss-q.ok { border-color: var(--ok); }
+.ss-q.bad { border-color: var(--bad); }
+.ss-qh { margin: 0 0 6px; }
+.ss-qt { margin-bottom: 8px; }
+.ss-opts { display: grid; gap: 6px; }
+.ss-opts label { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.ss-opts label:has(input:checked) { border-color: var(--ss-a); background: var(--ss-soft); }
+.ss-opts label.ss-right { border-color: var(--ok); background: var(--ok-soft); }
+.ss-expl { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 15px; }
+/* Математика сынағы: кеңес пен шешім тапсырғанша жасырын */
+.ss-run:not(.ss-done) .mx-tools, .ss-run:not(.ss-done) .mx-sol { display: none !important; }
+.ss-res, .mx-eres { margin-top: 14px; }
+.ss-score { display: grid; gap: 2px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+.ss-score p { margin: 0; }
+.ss-score.ss-pass { border-color: var(--ok); background: var(--ok-soft); }
+.ss-score.ss-failc { border-color: var(--bad); background: var(--bad-soft); }
+.ss-big b { font: 800 44px/1 var(--display); }
+.ss-big span { font-size: 18px; color: var(--muted); }
+.ss-letter b { font-size: 20px; }
+.ss-ok { color: var(--ok); font-weight: 600; }
+.ss-fail { color: var(--bad); font-weight: 600; }
+
+/* Тармақтар (басты беттегі бөлімдер) */
+.ss-branches { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.ss-branches a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; }
+.ss-branches a:hover { border-color: var(--ss-a); text-decoration: none; }
+.ss-branches b { font-size: 16px; }
+.ss-branches span { color: var(--muted); font-size: 14px; }
+.ss-steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 8px; }
+.ss-steps li { counter-increment: s; position: relative; padding: 10px 14px 10px 50px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.ss-steps li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--ss-a); color: var(--bg); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+
+@media (max-width: 860px) {
+  .ss-hero { grid-template-columns: 1fr; }
+  .ss-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-form .btn { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .ss-form, .ss-cin { grid-template-columns: 1fr; }
+  .ss-weak li { grid-template-columns: 1fr; }
+  .ss-bar { top: 56px; }
+}
+@media print { .ss-nav, .ss-form, .ss-x, .ss-act { display: none !important; } }
+
+/* Сұрақтың код үзіндісі (тест банкіндегі «Мына код не шығарады?») */
+.ss .ss-code pre { margin: .5rem 0 .7rem; overflow-x: auto; max-width: 100%; }
