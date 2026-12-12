@@ -452,3 +452,9 @@ import agi_m2 as M2  # noqa: E402
 
 STAGES += M2.STAGES
 LESSONS += M2.LESSONS
+
+# ---------------------------------------------------------------- 3-модуль (agi_m3.py)
+import agi_m3 as M3  # noqa: E402
+
+STAGES += M3.STAGES
+LESSONS += M3.LESSONS
