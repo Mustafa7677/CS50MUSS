@@ -43,6 +43,7 @@ import xray as XR  # noqa: E402
 import morph as MO  # noqa: E402
 import examlab as XL  # noqa: E402  University Exam Lab (academy/examlab/)
 import codeexam as CE  # noqa: E402  Code Exam Academy (academy/codeexam/, ағылшынша)
+import session as SS  # noqa: E402  Сессия академиясы: рубежка мен сессияға дайындық (academy/session/)
 import acadmethod as AMT  # noqa: E402  20 академияның постері және «Әдіс пен техника» бөлімі
 import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank/)
 import bank_pages as BKP  # noqa: E402
@@ -1144,7 +1145,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate()
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate()
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)
@@ -1166,7 +1167,7 @@ def build(write=True):
         return
     plan_by_id = {p["id"]: p for p in C.plan()}
     pages = [index_html(lessons, st), lab_html(), map_html(lessons), models_html(), study_html(lessons), PSP.passport_html(lessons, page), comics_html(lessons), course_html(lessons, st),
-             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + XL.pages(page) + CE.pages(page) + BKP.pages(page) + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + AC.skill_pages(page) + [track_html(t) for t in TR.TRACKS]
+             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + XL.pages(page) + CE.pages(page) + SS.pages(page) + BKP.pages(page) + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + AC.skill_pages(page) + [track_html(t) for t in TR.TRACKS]
     by_mod = {}
     for L in lessons:
         by_mod.setdefault(L["moduleId"], []).append(L)

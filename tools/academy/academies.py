@@ -291,6 +291,7 @@ def cards_html(prefix=""):
 {skill_cards_html(prefix)}
 {pro_cards_html(prefix)}
 {intl_cards_html(prefix)}
+{session_cards_html(prefix)}
 {future_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
@@ -494,6 +495,18 @@ def intl_cards_html(prefix=""):
       <p class="ac-tech-p">Халықаралық бағыт: шетелдегі не ағылшын тілінде оқытатын университеттің бағдарламалау емтиханына C++ және Java тілдерінде нөлден дайындайтын жеке академия. Мазмұны мен оқыту әдісі өзінікі, сабақтар ағылшынша.</p>
       <div class="ac-skill-grid">
 {CE.card_html(prefix)}
+      </div>
+    </div>'''
+
+
+def session_cards_html(prefix=""):
+    """Университет студентіне арналған академия (Сессия академиясы): басты беттің #session-academies блогы."""
+    import session as SS
+    return f'''    <div class="ac-skills ac-intl" id="session-academies">
+      <h3 class="ac-tech-h">Университет студентіне</h3>
+      <p class="ac-tech-p">Аралық бақылау (1- және 2-рубежка) мен сессияға жоспармен дайындық: бағдарламалау мен математикадан уақытпен өтетін сынақ, 100 балдық баға, әлсіз тақырыптар және қорытынды баға калькуляторы.</p>
+      <div class="ac-skill-grid">
+{SS.card_html(prefix)}
       </div>
     </div>'''
 

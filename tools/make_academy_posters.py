@@ -350,6 +350,26 @@ def em_codeexam():
     return g + f'<rect x="60" y="530" width="480" height="40" rx="4" fill="none" stroke="{G}" stroke-width="2.5"/>' + txt(80, 557, "output ▸ 3", 22, LT, font=MONO, anchor="start")
 
 
+def em_session():
+    """Сессия академиясы: бақылаулардың күнтізбесі (РК1, РК2, сессия), кері санақ және 100 балдық баға."""
+    g = f'<rect x="70" y="80" width="300" height="300" rx="14" fill="{DK}" stroke="{G}" stroke-width="5"/><path d="M70 150H370" stroke="{G}" stroke-width="3"/>'
+    g += stroke('<path d="M140 55V110M300 55V110"/>', 8)
+    g += txt(220, 130, "Желтоқсан", 26, LT)
+    marks = {(1, 1): "РК1", (3, 2): "РК2", (4, 4): "★"}
+    for r in range(4):
+        for c in range(5):
+            x, y = 95 + c * 54, 170 + r * 50
+            m = marks.get((r, c))
+            g += f'<rect x="{x}" y="{y}" width="44" height="38" rx="4" fill="{"#2a2012" if m else DK}" stroke="{LT if m else GL}" stroke-width="{3 if m else 1.4}"/>'
+            if m:
+                g += txt(x + 22, y + 26, m, 15 if m != "★" else 24, LT, font=MONO, weight=700)
+    g += f'<circle cx="440" cy="400" r="110" fill="{DK}" stroke="{G}" stroke-width="6"/><circle cx="440" cy="400" r="96" fill="none" stroke="{GL}" stroke-width="1.6"/>'
+    g += stroke('<path d="M440 400V330M440 400L490 430"/>', 7, LT)
+    g += txt(440, 470, "5 күн", 22, G, italic=True)
+    g += f'<rect x="70" y="460" width="240" height="90" rx="10" fill="{DK}" stroke="{LT}" stroke-width="4"/>'
+    return g + txt(190, 520, "92 · A-", 40, LT, font=MONO, weight=700)
+
+
 def em_sat():
     """Координаталық тор, түзу мен парабола және жауап дөңгелектері."""
     g = stroke("".join(f'<path d="M{60 + k * 48} 60V420"/>' for k in range(11)) + "".join(f'<path d="M60 {60 + k * 45}H540"/>' for k in range(9)), 1, "#3a2c18")
@@ -442,7 +462,7 @@ def em_future():
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
           "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
-          "codeexam": em_codeexam, "sat": em_sat, "ielts": em_ielts,
+          "codeexam": em_codeexam, "session": em_session, "sat": em_sat, "ielts": em_ielts,
           "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future}
 
 # ---------------------------------------------------------------- бет
