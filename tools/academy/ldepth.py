@@ -28,6 +28,8 @@ levels - 10 жұп (бөлімнің id-і, сипаттама): жаңа бес
             шақырулар (2·F(n + 1) − 1). Егізі - мемоизация (twin.ns ≤ 70): шақырулар 2n − 1.
   ptr     - көрсеткіш арифметикасы: base мекенжайынан p + k, char (1 байт), int (4 байт), double (8 байт); болжам - int * үшін
             p + n. Егізі - int мәнінің 4 байты (little-endian) және оны unsigned char * арқылы оқу: бірінші байт = v mod 256.
+  cpu     - сабақтағы оқу процессорының бағдарламасы (CPU_PROG, 1 + 2 + ... + n) шын орындалады (ns ≤ 255); болжам - n кезінде
+            орындалған команда саны (4n + 5, жолдар әрқашан 8). Егізі - 8 биттік R0: шын қосынды мен n(n + 1)/2 mod 256.
 """
 import ast
 import hashlib
@@ -52,7 +54,7 @@ OLD_IDS = tuple(f"s-{c}" for c in "abcdefghijklmn")
 AFTER = {"warmup": "b", "origin": "c", "lab": "g", "apply": "j", "mastery": "k"}
 TITLES = {"warmup": "Алдымен қолмен", "origin": "Шығу тегі", "lab": "Зертхана: болжа, сосын өлше",
           "apply": "Қолданыс", "mastery": "Шеберлік: ойлау қатесін тап"}
-KINDS = {"bsearch": ("n", "ns"), "bits": ("n", "ns"), "fib": ("n", "ns"), "ptr": ("n", "ns", "base")}
+KINDS = {"bsearch": ("n", "ns"), "bits": ("n", "ns"), "fib": ("n", "ns"), "ptr": ("n", "ns", "base"), "cpu": ("n", "ns")}
 PTR_SIZES = (("char", 1), ("int", 4), ("double", 8))   # көп компьютердегі өлшемдер (sizeof)
 BIT_WIDTHS = (4, 8, 16, 32)
 LAB_BASE = ("predict", "answer", "truth", "observe", "explain", "wrong", "twin")
@@ -188,6 +190,37 @@ def le_bytes(v):
     return [(v >> (8 * i)) & 0xFF for i in range(4)]
 
 
+# Сабақтағы оқу процессорының бағдарламасы (c08.l01, SUM_PROG): R0 = 0, R1 = n; R1 нөл болмаса R0 += R1, R1 -= 1;
+# соңында OUT R0. ao-depth.js-тегі CPU_PROG-пен бірдей.
+CPU_PROG = (("LI", 0, 0), ("LI", 1, None), ("JZ", 1, 6), ("ADD", 0, 1), ("DEC", 1), ("JMP", 2), ("OUT", 0), ("HALT",))
+
+
+def cpu_run(n):
+    """Сабақтағы бағдарламаны 8 биттік регистрлермен шын орындау: (орындалған команда саны, шығыс)."""
+    R, pc, steps, out = [0, 0, 0, 0], 0, 0, []
+    while True:
+        op, *a = CPU_PROG[pc]
+        steps += 1
+        pc += 1
+        if op == "LI":
+            R[a[0]] = (n if a[1] is None else a[1]) & 255
+        elif op == "ADD":
+            R[a[0]] = (R[a[0]] + R[a[1]]) & 255
+        elif op == "DEC":
+            R[a[0]] = (R[a[0]] - 1) & 255
+        elif op == "JZ":
+            if R[a[0]] == 0:
+                pc = a[1]
+        elif op == "JMP":
+            pc = a[0]
+        elif op == "OUT":
+            out.append(R[a[0]])
+        elif op == "HALT":
+            return steps, out[0]
+        if steps > 10 ** 5:
+            raise RuntimeError("cpu_run: бағдарлама тоқтамады")
+
+
 def digits(n, b):
     """n-нің b негізді жазуындағы цифр саны (n ≥ 1)."""
     k = 0
@@ -207,6 +240,7 @@ HELPERS = {
     "all_found": lambda n: all(bs_count(range(n), x)[0] == x for x in range(n)),
     "digits": digits, "fib": fib, "fib_calls": fib_calls, "memo_calls": memo_calls, "le_bytes": le_bytes,
     "bitlen": lambda n: n.bit_length(),
+    "cpu_steps": lambda n: cpu_run(n)[0], "cpu_out": lambda n: cpu_run(n)[1],
 }
 
 
@@ -368,8 +402,8 @@ def check(D, lid):
     def _ints(xs, lo, hi, least):
         return len(xs) >= least and all(type(x) is int for x in xs) and xs == sorted(set(xs)) and xs[0] >= lo and xs[-1] <= hi
 
-    if kind in ("bits", "fib", "ptr"):
-        lim = {"bits": (1, 10 ** 9), "fib": (1, 30), "ptr": (1, 100)}[kind]
+    if kind in ("bits", "fib", "ptr", "cpu"):
+        lim = {"bits": (1, 10 ** 9), "fib": (1, 30), "ptr": (1, 100), "cpu": (1, 255)}[kind]
         if not _ints(lab.get("ns") or [], *lim, 4):
             w(f"lab.ns: кемінде 4 өсетін бүтін сан керек ({lim[0]} ... {lim[1]})")
         if lab.get("n") not in (lab.get("ns") or []):
@@ -388,6 +422,8 @@ def check(D, lid):
             b = lab.get("base")
             if not (type(b) is int and 0 <= b <= 10 ** 6 and b % 8 == 0):
                 w("lab.base: 0 ... 1 000 000 аралығындағы 8-ге бөлінетін мекенжай керек")
+        if kind == "cpu" and not _ints(tns, 1, 255, 3):
+            w("lab.twin.ns: кемінде 3 өсетін n керек (1 ... 255: n 8 биттік регистрге сыйсын)")
     for k in lab.get("wrong", {}):
         try:
             _num(k)
@@ -440,6 +476,9 @@ def _self_test():
                 bad.append(f"ldepth: n = {n} - fib шақырулары 2·F(n + 1) − 1 формуласымен сәйкес емес")
             if n and memo_calls(n) != 2 * n - 1:
                 bad.append(f"ldepth: n = {n} - мемоизацияның шақырулары 2n − 1 емес")
+        for n in range(0, 256):
+            if cpu_run(n) != (4 * n + 5, n * (n + 1) // 2 % 256):
+                bad.append(f"ldepth: n = {n} - оқу процессоры 4n + 5 команда және n(n + 1)/2 mod 256 бермеді")
         for n in (1, 2, 7, 44, 255, 256, 2026, 10 ** 6):
             if not (digits(n, 2) == n.bit_length() == len(format(n, "b")) and digits(n, 16) == len(format(n, "x"))):
                 bad.append(f"ldepth: n = {n} - цифр саны сәйкес емес")
@@ -452,9 +491,9 @@ def verify(D, lid):
     bad = list(_self_test())
     lab = D["lab"]
     kind = lab["kind"]
-    if kind in ("bits", "fib", "ptr"):
+    if kind in ("bits", "fib", "ptr", "cpu"):
         ans = {"bits": lambda: lab["n"].bit_length(), "fib": lambda: fib_calls(lab["n"]),
-               "ptr": lambda: lab["base"] + 4 * lab["n"]}[kind]()
+               "ptr": lambda: lab["base"] + 4 * lab["n"], "cpu": lambda: cpu_run(lab["n"])[0]}[kind]()
         if _num(lab["answer"]) != ans:
             bad.append(f"{lid} lab: n = {lab['n']} кезінде дұрыс жауап {ans}, ал answer = {lab['answer']}")
         tol = float(lab.get("tol", 0))
@@ -465,6 +504,11 @@ def verify(D, lid):
             for n in lab["twin"]["ns"]:
                 if memo_calls(n) != 2 * n - 1 or fib_calls(n) <= memo_calls(n):
                     bad.append(f"{lid} lab.twin: n = {n} кезінде мемоизацияның шақырулары 2n − 1 емес")
+        if kind == "cpu":
+            over = [n * (n + 1) // 2 > 255 for n in lab["twin"]["ns"]]
+            # why мәтіні: «шын қосынды 255-тен асқанда регистрде қалдық қалады» - кестеде екеуі де болсын
+            if not (any(over) and not all(over)):
+                bad.append(f"{lid} lab.twin: ns ішінде қосындысы 255-тен аспайтын да, асатын да n болсын")
     if kind == "bsearch":
         ans = bsearch_worst(lab["n"])
         if _num(lab["answer"]) != ans:
@@ -561,7 +605,7 @@ def lab(D):
     if L.get("tol"):
         cfg["tol"] = float(L["tol"])
     T = L["twin"]
-    if L["kind"] in ("bits", "fib", "ptr"):
+    if L["kind"] in ("bits", "fib", "ptr", "cpu"):
         cfg.update(ns=L["ns"], twin={"ns": T["ns"]})
         cols = lambda *cs: "".join(f'<th scope="col">{E(c)}</th>' for c in cs)  # noqa: E731
         need = "Алдымен болжаңыз және кемінде үш n өлшеңіз."
@@ -582,6 +626,15 @@ def lab(D):
             group, cap, head = "n мәні", "Тура рекурсивті fib(n): мәні және шақырулар саны", cols("n", "fib(n)", "Шақырулар")
             th, tcap = "Тексер: есте сақтаумен (мемоизация)", "Тура рекурсия мен мемоизацияның шақырулар саны"
             thead = cols("n", "Тура рекурсия", "Мемоизациямен")
+        elif L["kind"] == "cpu":
+            setup = "сабақтағы оқу процессорының бағдарламасы неше команда орындайтынын санау"
+            btns = "".join(f'<button type="button" data-n="{n}">n = {n}</button>' for n in L["ns"])
+            measure = ("n таңдаңыз. Компьютер сабақтағы бағдарламаны екінші командасы LI R1, n болатындай етіп оқу процессорында шын "
+                       "орындайды: әр команда алынады, танылады, орындалады және саналады. Кестеге цикл денесі неше рет "
+                       "орындалғаны және барлығы неше команда орындалғаны қосылады. Бағдарламаның жолдары әрқашан 8.")
+            group, cap, head = "n мәні", "Оқу процессоры: цикл айналымы және орындалған командалар", cols("n", "Цикл айналымы", "Орындалған команда")
+            th, tcap = "Тексер: 8 биттік регистр", "Шын қосынды және R0 регистрінде қалған сан"
+            thead = cols("n", "Шын қосынды", "R0 (8 бит)")
         else:
             cfg["base"] = L["base"]
             setup = "көрсеткішке k қосқанда ол қай мекенжайды көрсететінін өлшеу"
