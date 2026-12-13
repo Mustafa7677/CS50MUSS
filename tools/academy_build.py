@@ -475,7 +475,7 @@ def validate(lessons, run_code=True):
 
 
 def validate_comics(lessons, run_code=True):
-    """«Нұрай, Мустафа және Бота» эпизодтары: сабақ бар ма, кадрлар дұрыс па, код кадрларының шығысы нағыз Python/gcc шығысымен сәйкес пе."""
+    """«Төлеген, Қызжібек және Бота» эпизодтары: сабақ бар ма, кадрлар дұрыс па, код кадрларының шығысы нағыз Python/gcc шығысымен сәйкес пе."""
     errs, ids = [], {L["id"] for L in lessons}
     for n, ep in enumerate(CXE.EPISODES, 1):
         where = f"комикс {n}-эпизод ({ep['lesson']})"
@@ -619,7 +619,7 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
         n_ep, e = ep
         prv, nxt = (CXE.EPISODES[n_ep - 1] if n_ep else None), (CXE.EPISODES[n_ep + 1] if n_ep + 1 < len(CXE.EPISODES) else None)
         hrefs = lambda x: "../" + x["lesson"].split(".")[1] + "/" + x["lesson"].split(".")[2] + ".html#s-comic"  # noqa: E731
-        head = (f'<div class="cx-head"><div><p class="cx-k">Комикс · «Нұрай, Мустафа және Бота», {n_ep + 1}-эпизод</p>'
+        head = (f'<div class="cx-head"><div><p class="cx-k">Комикс · «Төлеген, Қызжібек және Бота», {n_ep + 1}-эпизод</p>'
                 f'<h2 class="cx-t" id="cx-h">{E(e["title"])}</h2></div><a href="../comics.html">Барлық эпизодтар</a></div>')
         foot = ('<p class="cx-foot">' + (f'<a href="{hrefs(prv)}">← {E(prv["title"])}</a>' if prv else '<span></span>')
                 + (f'<a href="{hrefs(nxt)}">{E(nxt["title"])} →</a>' if nxt else '<span></span>') + '</p>')
@@ -682,7 +682,7 @@ DONE = set()
 
 
 def comics_html(lessons):
-    """«Нұрай, Мустафа және Бота» хабы: Level I эпизодтары (мұқаба - бірінші кадр), «Тұзақ» комикстері және 2-бөлімнің (3D зертхана)
+    """«Төлеген, Қызжібек және Бота» хабы: Level I эпизодтары (мұқаба - бірінші кадр), «Тұзақ» комикстері және 2-бөлімнің (3D зертхана)
     44 комиксі (tools/academy/inside_comics.py)."""
     by_id = {L["id"]: L for L in lessons}
     cards = []
@@ -697,12 +697,12 @@ def comics_html(lessons):
     n3 = len(L3.IX.entries())
     body = f"""  <div class="layout single">
     <article class="content" id="main">
-      <header class="lecture-head" style="--lc:#b3262e"><div class="num">CS Universe</div><h1>Комикс: Нұрай, Мустафа және Бота</h1>
-        <p>Нұрай - мұқият, сұрақ қоятын оқушы. Мустафа - батыл, асығыс кодтайтын, сондықтан тұзаққа жиі түсетін оқушы. Бота - AO17-нің ботақаны, ол түсіндіреді. Нұрай мен Мустафа AO17 3D зертханаларында да кездеседі. Level I-дің әр модулі бір эпизодпен ашылады: күнделікті өмірден алынған мысал, қате және оның себебі. Комикстегі әр код кадрының шығысы сайтты құрастыру кезінде нағыз Python не gcc арқылы тексерілген. Курстың <a href="#part2">2-бөлімінде, 3D зертханаларда, тағы {n3} комикс</a>, техника-кейіпкерлердің <a href="#stories">«Тірі заттар» әңгімелері</a> және оқу туралы <a href="#learn">«Қалай оқу керек?» эпизодтары</a> бар.</p></header>
+      <header class="lecture-head" style="--lc:#b3262e"><div class="num">CS Universe</div><h1>Комикс: Төлеген, Қызжібек және Бота</h1>
+        <p>Төлеген мен Қызжібек - ауылда қой бағатын жас қойшылар, бос уақытында бағдарламалауды үйренеді. Қызжібек - мұқият, сұрақ қояды. Төлеген - батыл, асығыс кодтайды, сондықтан тұзаққа жиі түседі. Бота - AO17-нің ботақаны, ол түсіндіреді. Төлеген мен Қызжібек AO17 3D зертханаларында да кездеседі. Level I-дің әр модулі бір эпизодпен ашылады: күнделікті өмірден алынған мысал, қате және оның себебі. Комикстегі әр код кадрының шығысы сайтты құрастыру кезінде нағыз Python не gcc арқылы тексерілген. Курстың <a href="#part2">2-бөлімінде, 3D зертханаларда, тағы {n3} комикс</a>, техника-кейіпкерлердің <a href="#stories">«Тірі заттар» әңгімелері</a> және оқу туралы <a href="#learn">«Қалай оқу керек?» эпизодтары</a> бар.</p></header>
       <h2>Level I: {len(cards)} эпизод</h2>
       <ul class="cxh-grid">{"".join(cards)}</ul>
       <h2>«Тұзақ» комикстері: әр сабақта</h2>
-      <p>Әр сабақтың «Жиі қателер» бөлімінде төрт кадрлық комикс бар: Нұрай не Мустафа жиі кездесетін қатені жасайды, Бота тоқтатады, себебін түсіндіреді және ережені айтады. Мәтін сабақтың тексерілген деректерінен алынады, сондықтан {len(lessons)} сабақтың әрқайсысында өз тұзағы бар. Мысал - «{E(sample["title"])}» сабағы:</p>
+      <p>Әр сабақтың «Жиі қателер» бөлімінде төрт кадрлық комикс бар: Төлеген не Қызжібек жиі кездесетін қатені жасайды, Бота тоқтатады, себебін түсіндіреді және ережені айтады. Мәтін сабақтың тексерілген деректерінен алынады, сондықтан {len(lessons)} сабақтың әрқайсысында өз тұзағы бар. Мысал - «{E(sample["title"])}» сабағы:</p>
       {CX.trap_html(sample)}
       <h2 id="part2">2-бөлім: 3D зертхана, {n3} комикс</h2>
       <p>3D зертханалардың комикстері. Әр зертхананың алғашқы екі сабағы күнделікті өмірдегі бір жағдайдан басталады, ал үшінші сабағы - кино-комикс: тыңшылық триллер, ғылыми фантастика, детектив және тағы жеті жанр. Математика сабақтарының өз комикстері бар. Комикс сабақтың өз қадамында, дәрістің алдында тұрады. Мұнда да түсіндіретін - Бота.</p>
@@ -716,7 +716,7 @@ def comics_html(lessons):
       <p><a href="index.html">CS Universe картасына оралу</a> · <a href="3d/index.html">2-бөлім: 3D зертхана</a> · <a href="learn.html">Қалай оқу керек?</a></p>
     </article>
   </div>"""
-    return "academy/comics.html", page("academy/comics.html", "Комикс: Нұрай, Мустафа және Бота", "AO17 комиксі: Нұрай, Мустафа және Бота бағдарламалау, логика және компьютер негіздерін күнделікті өмір мысалдарымен түсіндіреді. Әр сабақта жиі қате туралы комикс, 3D зертханаларда тағы 44 комикс.", body)
+    return "academy/comics.html", page("academy/comics.html", "Комикс: Төлеген, Қызжібек және Бота", "AO17 комиксі: Төлеген, Қызжібек және Бота бағдарламалау, логика және компьютер негіздерін күнделікті өмір мысалдарымен түсіндіреді. Әр сабақта жиі қате туралы комикс, 3D зертханаларда тағы 44 комикс.", body)
 
 
 OYU_WEEK = {6: "Ою студиясы: циклмен шаршы, жұлдыз, шаңырақ", 7: "Ою студиясы: функциямен қошқар мүйіз, айна, төрт құлақ",
@@ -828,7 +828,7 @@ def course_html(lessons, st):
           "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": f"PT{hours}H"}}
     poster = (ROOT / "assets/img/posters/ao17cs.jpg").exists()
     hv = ('<div class="crs-hv"><a class="crs-hcov" href="../posters.html#cs-main" aria-label="AO17 CS курсының комикс-мұқабасы (афиша)">'
-          '<img src="../assets/img/posters/ao17cs.jpg" alt="AO17 CS курсының мұқабасы: шаңырақ-схема астында Нұрай, Мустафа және Бота" width="1000" height="1500"></a>'
+          '<img src="../assets/img/posters/ao17cs.jpg" alt="AO17 CS курсының мұқабасы: шаңырақ-схема астында Төлеген, Қызжібек және Бота" width="1000" height="1500"></a>'
           '<a class="crs-hfilm" href="../film/cs/"><span class="crs-hplay" aria-hidden="true"></span><span><b>Фильм: «Даладан жұлдызға»</b><small>36 секунд</small></span></a></div>') if poster else ""
     film_m = ' <a class="btn secondary crs-film-m" href="../film/cs/">Фильм: 36 секунд</a>' if hv else ""   # телефонда: мұқабаның астындағы жолдың орнына
     body = f"""  <div class="layout single">
@@ -967,7 +967,7 @@ def index_html(lessons, st):
       <h1>Негізден Senior деңгейіне дейін, қазақ тілінде</h1>
       <p>Курс таңдамайсыз - бағыт таңдайсыз. Әр бағыт төрт сатыдан тұрады: Негіз, Junior, Middle, Senior. Әр сатыда не үйренетініңіз, қай модульді оқитыныңыз және портфолиоға қандай жоба жасайтыныңыз алдын ала жазылған. Мазмұн AO17 үшін жаңадан жазылады, әр тапсырма автоматты тексеріледі.</p>
       <p class="ac-honest">Қазір дайын: <b>{st["complete_lessons"]}</b> толық сабақ, <b>{st["auto_checked_tasks"]}</b> автоматты тексерілетін тапсырма, <b>{st["python_examples"]}</b> тексерілген Python мысалы. Қалғаны - жоспар, ол бөлек белгіленген.</p>
-      <p class="ac-cta"><a class="btn gold" href="course.html">AO17 CS курсы: 12 апта</a> <a class="btn secondary" href="#tracks">Бағыт таңдау</a> <a class="btn secondary" href="m01/l01.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="3d/index.html">3D зертхана</a> <a class="btn secondary" href="comics.html">Комикс: Нұрай, Мустафа және Бота</a> <a class="btn secondary" href="bota.html">Бота әлемі</a> <a class="btn secondary" href="oyu.html">Ою студиясы</a> <a class="btn secondary" href="xray.html">AO17 X-RAY</a> <a class="btn secondary" href="morph.html">AO17 MORPH</a> <a class="btn secondary" href="lab.html">Логика зертханасы</a> <a class="btn secondary" href="labs/index.html">CS зертханалары</a> <a class="btn secondary" href="ielts/index.html">IELTS</a> <a class="btn secondary" href="sat/index.html">Digital SAT</a> <a class="btn secondary" href="models.html">Интерактивті модельдер</a> <a class="btn secondary" href="study.html">Менің оқуым</a> <a class="btn secondary" href="map.html">Білім картасы</a></p>
+      <p class="ac-cta"><a class="btn gold" href="course.html">AO17 CS курсы: 12 апта</a> <a class="btn secondary" href="#tracks">Бағыт таңдау</a> <a class="btn secondary" href="m01/l01.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="3d/index.html">3D зертхана</a> <a class="btn secondary" href="comics.html">Комикс: Төлеген, Қызжібек және Бота</a> <a class="btn secondary" href="bota.html">Бота әлемі</a> <a class="btn secondary" href="oyu.html">Ою студиясы</a> <a class="btn secondary" href="xray.html">AO17 X-RAY</a> <a class="btn secondary" href="morph.html">AO17 MORPH</a> <a class="btn secondary" href="lab.html">Логика зертханасы</a> <a class="btn secondary" href="labs/index.html">CS зертханалары</a> <a class="btn secondary" href="ielts/index.html">IELTS</a> <a class="btn secondary" href="sat/index.html">Digital SAT</a> <a class="btn secondary" href="models.html">Интерактивті модельдер</a> <a class="btn secondary" href="study.html">Менің оқуым</a> <a class="btn secondary" href="map.html">Білім картасы</a></p>
       <p><a class="ac-film" href="../film/cs/">Фильм: «Даладан жұлдызға», 36 секунд</a></p>
     </header>
     <section class="ac-sec tl-sec" id="tracks"><h2>Бес бағыт, төрт саты</h2>

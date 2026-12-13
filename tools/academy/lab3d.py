@@ -313,7 +313,7 @@ def shot(name):
 
 
 NATIVE = {"comics": ("../comics.html#part2", "Барлық 44 комикс AO17 бетінде: зертханалардың алғашқы сабақтары, он жанрдағы кино-комикс, математика сабақтары."),
-          "learn": ("../learn.html", "Нұрай, Мустафа және Бота оқу туралы жеті танымал сенімді тексереді. Алдымен өзің болжа: миф пе, шындық па?"),
+          "learn": ("../learn.html", "Төлеген, Қызжібек және Бота оқу туралы жеті танымал сенімді тексереді. Алдымен өзің болжа: миф пе, шындық па?"),
           "journey": ("../journey.html", "Мекенжай жолында Enter басылғаннан бет шыққанға дейінгі 185 мс: он аялдама, әрқайсысында бір сұрақ."),
           "career": ("../careers.html", "Жеті сұраққа жауап бер де, қай IT мамандығы саған жақын екенін, оның бір күнін және 2-бөлімнен оған апаратын жолды көр."),
           "problems": ("../problems.html", "Жеті қиын есеп: маманның шешімін фильммен талда, стратегия таңда, егіз есепті өзің шығар. Күннің есебі мен күндер қатары."),
@@ -391,7 +391,7 @@ def hub_page(page):
           <ul class="l3-stats"><li><b>{len(labs)}</b><span>зертхана</span></li><li><b>{n_l}</b><span>сабақ</span></li><li><b>{n_q}</b><span>тест сұрағы</span></li><li><b>{len(IC.FEATURES)}</b><span>ойын мен құрал</span></li></ul>
           <p class="l3-cta"><a class="btn gold" href="{first}">Бірінші сабақтан бастау</a> <a class="btn secondary" href="../../index.html#tech-academies">Академиялар</a> <a class="btn secondary" href="app/index.html">3D қолданбаны ашу</a></p>
         </div>
-        {(f'<a class="l3-hshot l3-hpos" href="../../posters.html#cs-3d" aria-label="2-бөлімнің комикс-мұқабасы (афиша)"><img src="{poster}" alt="AO17 CS, 2-бөлімнің мұқабасы «AO17 3D зертханалары»: изометриялық чип ішінде ALU, кэш, жад және желі, қасында Нұрай мен Мустафа" width="1000" height="1500"></a>' if poster
+        {(f'<a class="l3-hshot l3-hpos" href="../../posters.html#cs-3d" aria-label="2-бөлімнің комикс-мұқабасы (афиша)"><img src="{poster}" alt="AO17 CS, 2-бөлімнің мұқабасы «AO17 3D зертханалары»: изометриялық чип ішінде ALU, кэш, жад және желі, қасында Төлеген мен Қызжібек" width="1000" height="1500"></a>' if poster
           else f'<a class="l3-hshot" href="app/index.html" aria-label="3D қолданбаның басты бетін ашу"><img src="{home}" alt="AO17 3D қолданбасының басты беті: 3D чип" width="560" height="350"></a>' if home else "")}
       </header>
       <nav class="l3-secnav" aria-label="Хабтың бөлімдері">{secnav}</nav>
