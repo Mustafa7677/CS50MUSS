@@ -12,6 +12,8 @@ INSIDE TECH (github.com/Mustafa7677/3d-learning-) - AO17 командасыны�
      (tools/academy/inside_comics.py комикстерді AO17 комикс қозғалтқышымен салады).
 AO17 нұсқасында Ұстаз кейіпкері жоқ: құрастырудың алдында оның комикс жолдары баяндаушы (narrator) мәтініне айналады,
 «Нұрай, Мустафа және Ұстаз» - «Нұрай мен Мустафа», Feynman чатындағы кеңесті Нұрай береді (strip_ustaz). Құрастырған соң
+AO17-де кейіпкерлердің аты басқа: Нұрай - Қызжібек, Мустафа - Төлеген (қойшылар, tools/academy/cast.py). Бума, сабақтар мен
+медиа шыққан соң аттар ауыстырылады (rename_cast), ескі ат қалмағаны тексеріледі.
 INSIDE TECH клоны бастапқы күйіне қайтарылады (git checkout), ал бумада «ұстаз» сөзі (кез келген регистрде, \\uXXXX түрінде де)
 қалмағаны тексеріледі (has_ustaz). Сондай-ақ AO17 нұсқасында 3D қолданбадағы 11 зертхана мен 150 сабақтың атауы қазақша (kazakh_titles),
 ал тақырып мәзірі 721-1440px енде бір қатарда қалады (ao17_patches).
@@ -31,6 +33,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools/academy"))
+import cast as CAST   # noqa: E402
 APP = ROOT / "academy/3d/app"
 DATA = ROOT / "tools/academy/data/inside_lessons.json"
 MEDIA = ROOT / "tools/academy/data/inside_media.json"
@@ -89,8 +93,19 @@ def rebrand_bundle(js):
     return js
 
 
+def rename_cast():
+    """Кейіпкерлердің AO17-дегі аттары (Қызжібек, Төлеген): бумада, сабақтарда және медиада (қайта қолдануға болады)."""
+    for p in (APP / "app.js", APP / "ai-lab-worker.js", DATA, MEDIA):
+        t = p.read_text(encoding="utf-8")
+        t2 = CAST.rename_bundle(t) if p.suffix == ".js" else CAST.rename(t)
+        assert not CAST.has_old(t2), f"rename_cast: ескі ат қалды: {p.relative_to(ROOT)}"
+        if t2 != t:
+            p.write_text(t2, encoding="utf-8")
+
+
 def rebrand_app():
-    """academy/3d/app/ ішіндегі бумаға AO17 брендін және батырманы қолдану (қайта қолдануға болады)."""
+    """academy/3d/app/ ішіндегі бумаға AO17 брендін, кейіпкер аттарын және батырманы қолдану (қайта қолдануға болады)."""
+    rename_cast()
     for f in ("app.js", "ai-lab-worker.js"):
         p = APP / f
         t = p.read_text(encoding="utf-8")
@@ -280,7 +295,7 @@ def main():
     (APP / "THIRD-PARTY-NOTICES.txt").write_text(notices(src), encoding="utf-8")
     (APP / "SOURCE.json").write_text(json.dumps({"repo": "https://github.com/Mustafa7677/3d-learning-", "commit": commit,
                                                  "build": "FULL_HTML=1 pnpm --filter @inside-tech/web build:artifact",
-                                                 "ao17": "Ұстаз кейіпкері алынған (strip_ustaz); тақырып 721-1440px-те бір қатарда (ao17_patches); зертхана мен сабақ атаулары қазақша (kazakh_titles); бренд AO17 (rebrand_bundle)"}, indent=1) + "\n", encoding="utf-8")
+                                                 "ao17": "Ұстаз кейіпкері алынған (strip_ustaz); тақырып 721-1440px-те бір қатарда (ao17_patches); зертхана мен сабақ атаулары қазақша (kazakh_titles); бренд AO17 (rebrand_bundle); кейіпкерлер Төлеген мен Қызжібек (rename_cast)"}, indent=1) + "\n", encoding="utf-8")
     print("sync_inside: дайын ->", APP.relative_to(ROOT), ",", DATA.relative_to(ROOT), "және", MEDIA.relative_to(ROOT))
 
 

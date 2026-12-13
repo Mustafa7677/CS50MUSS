@@ -59,7 +59,7 @@ test("кино-комикс: жанры, ұраны, сахна тақталар
   await expect(cx.locator(".cx-tag")).toHaveText("Ең берік шифрды бір ғана қате бұзды.");
   await expect(cx.locator(".cx-slate")).toHaveText(["САХНА 1 · ЕСКІ КІТАПХАНА · ТҮН", "САХНА 2 · КЕЛЕСІ КҮНІ"]);
   await expect(cx.locator(".cx.cx-film")).toHaveCount(1);
-  await expect(cx.locator(".cx-cap").first()).toContainText("Нұрай мен Мустафа «тыңшы» ойынын ойнап жүр");
+  await expect(cx.locator(".cx-cap").first()).toContainText("Төлеген мен Қызжібек «тыңшы» ойынын ойнап жүр");
   await expect(cx.locator(".cx-b", { hasText: "Бота:" })).toHaveCount(2);
   const labels = await cx.locator("svg.cx-art:not(.cx-art-n)").evaluateAll((s) => s.map((x) => x.getAttribute("aria-label")));
   expect(labels).toHaveLength(7);
@@ -74,15 +74,15 @@ test("кино-комикс: жанры, ұраны, сахна тақталар
   expect(errors).toEqual([]);
 });
 
-test("зертхана мен сабақ комикстері: «Нұрай, Мустафа және Бота»; Ұстазға айтылған сөз Ботаға айтылады", async ({ page }) => {
+test("зертхана мен сабақ комикстері: «Төлеген, Қызжібек және Бота»; Ұстазға айтылған сөз Ботаға айтылады", async ({ page }) => {
   await page.goto("academy/3d/ai/ai-1-data.html");
   const cx = page.locator("#s-comic");
-  await expect(cx.locator(".cx-k")).toHaveText("Комикс · Нұрай, Мустафа және Бота");
+  await expect(cx.locator(".cx-k")).toHaveText("Комикс · Төлеген, Қызжібек және Бота");
   await expect(cx.locator(".cx-p")).toHaveCount(5);
-  await expect(cx.locator(".cx-b").first()).toContainText("Мустафа: Мен компьютерге мысық пен итті ажыратуды үйретемін!");
+  await expect(cx.locator(".cx-b").first()).toContainText("Төлеген: Мен компьютерге мысық пен итті ажыратуды үйретемін!");
   await expect(cx.locator(".cx-tag")).toHaveCount(0);
   await page.goto("academy/3d/math/la-1-vectors.html");
-  await expect(page.locator("#s-comic .cx-b").first()).toContainText("Нұрай: Бота, кітапта вектор көрсеткі дейді");
+  await expect(page.locator("#s-comic .cx-b").first()).toContainText("Қызжібек: Бота, кітапта вектор көрсеткі дейді");
   const dec = (s) => s.toLowerCase();
   expect(dec(fs.readFileSync(path.join(ROOT, "tools/academy/data/inside_media.json"), "utf8"))).not.toContain("ұстаз");
 });
