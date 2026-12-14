@@ -69,6 +69,7 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
                        "academy/trading/",   # Трейдинг академиясы (tools/academy/trading.py): сабақтар мен Нарық ойыны, барлық бет ашық
                        "academy/stocks/",    # Акциялар академиясы (бонус, tools/academy/stocks.py): дәл солай
                        "academy/waves/",    # 8D академиясы: толқын мен дыбыс (tools/academy/waves.py): сабақтар мен 8D студиясы, барлық бет ашық
+                       "academy/se/", "academy/is/",   # 8D университеті: SE және IS курстары (tools/academy/uni_se.py, uni_is.py): барлық бет ашық
                        "academy/examlab/",   # University Exam Lab (tools/academy/examlab.py): оқу тегін, барлық бет ашық
                        "academy/codeexam/",   # Code Exam Academy (tools/academy/codeexam.py): ағылшынша жеке академия, барлық бет ашық
                        "academy/bank/")   # «Build a Bank» миссиясы (tools/academy/bank.py): Exam Lab-тың жалғасы, барлық бет ашық
