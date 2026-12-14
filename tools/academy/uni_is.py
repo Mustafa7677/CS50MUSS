@@ -25,7 +25,7 @@ OUTCOME = ("SQL JOIN, индекс пен B-ағаш, нормализация, 
            "«IS 8D куәлігі» және шешілген есептер жинағы.")
 KEY = "ao17:is"
 SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-is.js")
-EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css")
+EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css", "assets/css/showroom.css")
 HOME_ANCHOR = "d8-academies"
 TOOLS = ("sql", "btree", "norm", "subnet", "entropy", "queue")
 PACK = [

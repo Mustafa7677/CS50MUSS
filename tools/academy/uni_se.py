@@ -26,7 +26,7 @@ OUTCOME = ("Алгоритмнің күрделілігі, хэш-кесте, ц
            "сегіз өлшемде меңгерілген «SE 8D куәлігі» және шешілген есептер жинағы.")
 KEY = "ao17:se"
 SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-se.js")
-EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css")
+EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css", "assets/css/showroom.css")
 HOME_ANCHOR = "d8-academies"
 TOOLS = ("bigo", "hash", "mccabe", "scrum", "cocomo", "team")
 PACK = [

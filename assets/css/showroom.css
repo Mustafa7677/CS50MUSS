@@ -1,0 +1,206 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 8D академияларының «шоурум» безендіруі: толқын мен дыбыс (tools/academy/waves.py), SE және IS (uni_se.py, uni_is.py).
+   Файл тек осы үш академияның беттерінде жүктеледі (EXTRA_STYLES-тің соңында), сондықтан басқа академияларға әсер етпейді.
+   Тіл: қара сахна мен ақ/сұр жолақтар кезектеседі, экранда бір ғана сары акцент (#ffc000), тақырыптар - тар Oswald, БАС ӘРІППЕН,
+   бұрыштар 0, көлеңке мен градиент жоқ, бөліктерді беттің түсі мен 1px сызық бөледі. Түстер мен өлшемдер - төмендегі айнымалылар. */
+
+/* ---------- 1. Палитра: беттің өз айнымалыларын (style.css) осы беттерде қайта анықтаймыз ---------- */
+body.ao-acad {
+  --sr-y: #ffc000;          /* жалғыз акцент: негізгі батырма, белгі, 8D-ның жанған бұрышы */
+  --sr-yh: #917300;         /* сары батырманың hover-і */
+  --sr-stage: #202020;      /* қараңғы сахна */
+  --sr-deep: #181818;       /* сахнаның ішіндегі тақта */
+  --sr-line: #494949;       /* қараңғыдағы 1px сызық */
+  --sr-ash: #7d7d7d;        /* контурлы батырма */
+  --sr-disp: Oswald, "Arial Narrow", Inter, system-ui, sans-serif;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f5f5f5;
+  --sr-band: #f5f5f5;       /* кезектесетін ашық жолақ */
+  --text: #202020; --muted: #595959; --border: #d4d4d4; --sr-rule: #969696;
+  --accent: #202020; --on-accent: #ffffff;
+  background: var(--bg);
+}
+:root[data-theme="dark"] body.ao-acad {
+  --bg: #000000; --surface: #181818; --surface-2: #202020; --sr-band: #181818;
+  --text: #f5f5f5; --muted: #b3b3b3; --border: #494949; --sr-rule: #7d7d7d;
+  --accent: #ffc000; --on-accent: #202020;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.ao-acad {
+    --bg: #000000; --surface: #181818; --surface-2: #202020; --sr-band: #181818;
+    --text: #f5f5f5; --muted: #b3b3b3; --border: #494949; --sr-rule: #7d7d7d;
+    --accent: #ffc000; --on-accent: #202020;
+  }
+}
+/* академияның өз түстері (--a, --a2) article-дің style атрибутында: !important оларды осы беттерде ғана басады */
+#main.mk { --a: #ffc000 !important; --a2: var(--text) !important; --mk-ink: var(--text); --mk-tint: var(--sr-band); }
+
+/* ---------- 2. Қаріп: тақырыптар мен батырмалар тар, БАС ӘРІППЕН, 400 салмақ ---------- */
+#main h1, #main h2, #main h3, #main .btn, #main .mk-toc a, #main .acx-stats b, #main .mk-k, #main .acx-en, #main .mk-en,
+#main .mk-pn small, #main .mk-meta li, #main .acx-stats span, #main .w8-dn, #main .mk-qn {
+  font-family: var(--sr-disp); font-weight: 400; text-transform: uppercase; letter-spacing: .023em;
+}
+#main h1, #main h2, #main h3 { text-wrap: balance; overflow-wrap: break-word; }
+#main h2 { margin: 0 0 18px; font-size: clamp(1.9rem, 4.4vw, 3.375rem); line-height: 1; }
+#main h3 { font-size: clamp(1.2rem, 2.2vw, 1.5rem); line-height: 1.1; }
+#main .mk-sec h2, #main .mk-quiz h2, #main .mk-check h2, #main .mk-rel h2, #main .mk-tool h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.02; }
+#main a { text-underline-offset: 3px; }
+
+/* ---------- 3. Батырмалар: 0 радиус, сары - тек негізгі әрекет ---------- */
+#main .btn { border-radius: 0; padding: 12px 20px; min-height: 44px; font-size: 1rem; line-height: 1.1; box-shadow: none; filter: none; transform: none;
+  background: var(--text); color: var(--bg); border: 1px solid var(--text); }
+#main .btn:hover { background: transparent; color: var(--text); }
+#main .btn.secondary, #main .btn.ghost, #main .btn.ghost-dark { background: transparent; color: var(--text); border: 1px solid var(--sr-ash); }
+#main .btn.secondary:hover, #main .btn.ghost:hover, #main .btn.ghost-dark:hover { border-color: var(--text); }
+#main .btn.gold { background: var(--sr-y); color: #202020; border-color: var(--sr-y); padding: 16px 24px; }
+#main .btn.gold::after { content: "\2192"; font-family: Inter, system-ui, sans-serif; margin-left: 4px; }
+#main .btn.gold:hover { background: var(--sr-yh); border-color: var(--sr-yh); color: #ffffff; }
+#main .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#main .btn:disabled { opacity: .45; }
+
+/* ---------- 4. Қараңғы сахна: академия мен сабақтың кіріспесі (шетке дейін созылады) ---------- */
+#main .acx-hero, #main .mk-hero {
+  --text: #f5f5f5; --muted: #b3b3b3; --border: #494949; --accent: #ffc000; --on-accent: #202020;
+  border-radius: 0; box-shadow: 0 0 0 100vmax var(--sr-stage); clip-path: inset(0 -100vmax); background: var(--sr-stage);
+  color: #f5f5f5; margin: 0 0 0; padding: clamp(40px, 7vw, 80px) 0 clamp(40px, 6vw, 72px);
+}
+#main .acx-hero h1, #main .mk-hero h1 { margin: 0 0 18px; color: #ffffff; font-family: var(--sr-disp); font-weight: 400;
+  font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: .95; letter-spacing: .023em; }
+#main .mk-hero h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); }
+#main .acx-ico { width: 40px; height: 40px; margin: 0 0 22px; stroke: #ffffff; stroke-width: 2; }
+#main .acx-en, #main .mk-en, #main .mk-hero .mk-k { margin: 0 0 18px; color: #969696; font-size: .95rem; letter-spacing: .08em; }
+#main .acx-lede { color: #d6d6d6; font-size: 1.06rem; line-height: 1.65; max-width: 60ch; }
+#main .acx-out, #main .mk-hero .mk-goal { border: 0; border-left: 2px solid #494949; border-radius: 0; background: transparent; color: #d6d6d6; padding: 2px 0 2px 16px; }
+#main .acx-out b, #main .mk-hero .mk-goal b { color: #ffffff; }
+#main .acx-stats { gap: 0; margin: 28px 0 32px; max-width: 640px; border-top: 1px solid #494949; }
+#main .acx-stats li { padding: 14px 16px 0 0; border: 0; border-radius: 0; background: transparent; }
+#main .acx-stats li + li { padding-left: 16px; border-left: 1px solid #494949; }
+#main .acx-stats b { color: #ffffff; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; }
+#main .acx-stats span { color: #969696; font-size: .82rem; letter-spacing: .06em; }
+#main .acx-cta { gap: 12px; }
+#main .acx-hero .btn.secondary, #main .mk-hero .btn.secondary { color: #f5f5f5; border-color: #7d7d7d; }
+#main .acx-hero .btn.secondary:hover, #main .mk-hero .btn.secondary:hover { border-color: #f5f5f5; color: #ffffff; }
+#main .acx-prog, #main .mk-state { color: #ffc000; font-weight: 500; }
+#main .mk-meta li { border-radius: 0; border-color: #494949; color: #d6d6d6; font-size: .82rem; padding: 6px 12px; letter-spacing: .06em; }
+
+/* куәлік: сахнаның ішіндегі тақта */
+#main .mk-pack { border-radius: 0; background: var(--sr-deep); border: 1px solid #494949; padding: 24px; }
+#main .mk-pack h2 { margin: 0 0 10px; font-size: 1.6rem; color: #ffffff; }
+#main .mk-pack-l a { border-radius: 0; }
+#main .mk-pack-l a:focus-visible { outline-color: #ffc000; }
+#main .mk-pk { border-radius: 0; }
+#main .mk-pack-l .is-done .mk-pk { border-color: #ffc000; background-color: #ffc000; }
+#main .mk-pack-n { color: #ffc000; font-weight: 500; }
+
+/* ---------- 5. Ашық бөліктер: ақ пен сұр жолақ кезектеседі ---------- */
+#main .ac-crumb { margin: 14px 0; color: var(--muted); font-size: .85rem; letter-spacing: .04em; }
+#main .acx-route, #main .acx-more, #main .acx-plan, #main .acx-others { margin: 0; padding: clamp(48px, 7vw, 80px) 0 clamp(40px, 6vw, 64px); border-radius: 0; border: 0; }
+#main .acx-route { box-shadow: 0 0 0 100vmax var(--sr-band); clip-path: inset(0 -100vmax); background: var(--sr-band); }
+#main .acx-more:nth-of-type(odd) { box-shadow: 0 0 0 100vmax var(--sr-band); clip-path: inset(0 -100vmax); background: var(--sr-band); }
+#main .acx-plan ul { color: var(--muted); }
+#main .acx-gi { color: var(--muted); line-height: 1.65; }
+
+/* маршрут: кезеңнің нөмірі - сызық үстіндегі шаршы */
+#main .acx-stage { padding-left: 64px; }
+#main .acx-stage::before { border-radius: 0; width: 40px; height: 40px; background: #202020; color: #ffc000; font: 400 1.25rem/1 var(--sr-disp); }
+#main .acx-stage::after { left: 19px; top: 48px; width: 1px; background: var(--sr-rule); }
+#main .acx-stage > h3 { margin: 6px 0 8px; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+#main .acx-list { gap: 0; border-top: 1px solid var(--sr-rule); }
+#main .acx-list a { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 16px 12px 16px 0; transform: none; }
+#main .acx-list li:nth-child(odd) a { padding-right: 24px; }
+#main .acx-list a:hover { background: var(--surface); transform: none; }
+#main .acx-list a:hover b { text-decoration: underline; text-decoration-color: #ffc000; text-decoration-thickness: 2px; }
+#main .acx-list b { font-size: 1.02rem; }
+#main.mk-home .acx-list a.is-done { border-left: 0; background: transparent; }
+#main.mk-home .acx-list a.is-done b::before { content: "\2713  "; color: var(--ok); }
+
+/* басқа академиялар, байланыстар: тізім-сілтеме, бұрышсыз */
+#main .acx-others li a, #main .mk-rel a { border: 1px solid var(--border); border-radius: 0; background: var(--surface); font-weight: 500; }
+#main .acx-others li a:hover, #main .mk-rel a:hover { border-color: var(--text); }
+#main .acx-refs a, #main .acx-lock { border-radius: 0; }
+
+/* кестелер */
+#main .mk-tab thead th { font: 400 .8rem/1.2 var(--sr-disp); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--sr-rule); }
+#main .w8-dims th[scope=row] { font: 400 1.25rem/1 var(--sr-disp); color: var(--text); }
+
+/* 8D картасы мен қайталау */
+#main .w8-map { gap: 0; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+#main .w8-map a { border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; background: var(--surface); padding: 20px 10px; }
+#main .w8-map a:hover, #main .w8-map a:focus-visible { background: var(--sr-band); }
+#main .w8-rv { border-radius: 0; }
+
+/* ---------- 6. Сабақ беті ---------- */
+#main .mk-toc { top: 62px; margin: 0 0 40px; padding: 0; gap: 0; border: 0; border-bottom: 1px solid var(--sr-rule); border-radius: 0; backdrop-filter: none;
+  background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+#main .mk-toc a { padding: 14px 14px 12px; border-radius: 0; font-size: .9rem; letter-spacing: .06em; border-bottom: 2px solid transparent; }
+#main .mk-toc a:hover { background: transparent; color: var(--text); border-bottom-color: #ffc000; }
+#main .mk-toc a:focus-visible { outline-offset: -3px; }
+#main .mk-sec { margin: 0 0 56px; }
+#main .mk-sec p, #main .mk-sec li { line-height: 1.72; }
+#main .mk-ex { border: 0; border-left: 2px solid var(--text); border-radius: 0; background: var(--sr-band); padding: 24px; margin: 0 0 56px; }
+#main .mk-ex h2 { font-size: 1.5rem; color: var(--text); }
+#main .mk-sec pre, #main .mk-ex pre, #main pre:has(> .u8-src) { border-radius: 0; background: #181818; }
+#main .u8-src { color: #f0f0f0; }
+#main .u8-ps { border-radius: 0; border: 1px solid var(--border); border-left: 2px solid var(--text); background: var(--surface); padding: 16px 18px; }
+#main .u8-ps summary { color: var(--text); font: 400 .95rem/1.2 var(--sr-disp); text-transform: uppercase; letter-spacing: .06em; }
+#main .u8-ps summary:focus-visible { border-radius: 0; }
+
+/* тест пен тексеру тізімі */
+#main .mk-quiz, #main .mk-check { margin: 0 0 56px; }
+#main .mk-q { border-radius: 0; background: var(--surface); padding: 18px 20px; }
+#main .mk-q.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+#main .mk-q.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+#main .mk-qn { border-radius: 0; width: 28px; height: 28px; background: #202020; color: #ffc000; font-size: 1rem; }
+#main .mk-opt { border-radius: 0; }
+#main .mk-opt:hover { background: var(--sr-band); }
+#main .mk-cl label { border-radius: 0; }
+#main .mk-cl label:has(input:checked) { border-color: var(--ok); background: var(--ok-soft); }
+#main .mk-f input, #main .mk-f select, #main .mk-f textarea, #main .mk-tab select { border-radius: 0; }
+
+/* алдыңғы/келесі сабақ: екі жартылай тақта */
+#main .mk-pn { gap: 0; border-top: 1px solid var(--sr-rule); margin: 40px 0 24px; }
+#main .mk-pn a { border: 0; border-radius: 0; padding: 24px 16px; }
+#main .mk-pn a:hover { background: var(--sr-band); }
+#main .mk-pn .mk-next { border: 0 !important; border-left: 1px solid var(--border) !important; }
+#main .mk-pn small { font-size: .8rem; letter-spacing: .08em; color: var(--muted); }
+#main .mk-pn b { font-size: 1.05rem; }
+
+/* ---------- 7. 8D студиясы: сахнадағы көрме, сары - жанған өлшем ---------- */
+#main .mk-tool {
+  --surface: #181818; --bg: #202020; --text: #f5f5f5; --muted: #b3b3b3; --border: #494949; --accent: #ffc000; --on-accent: #202020;
+  --a2: #ffc000; --mk-ink: #ffc000; --mk-tint: #262626; --sr-band: #262626; --sr-rule: #7d7d7d;
+  margin: 0 0 56px; padding: clamp(40px, 6vw, 72px) 0; border: 0; border-radius: 0; color: var(--text);
+  background: var(--sr-stage); box-shadow: 0 0 0 100vmax var(--sr-stage); clip-path: inset(0 -100vmax);
+}
+#main .w8-head { border-radius: 0; background: #181818; border-color: #494949; padding: 18px; }
+#main .w8-n { font: 400 1.25rem/1.2 var(--sr-disp); text-transform: uppercase; letter-spacing: .023em; color: #ffffff; }
+#main .w8-seg { fill: #333333; stroke: #202020; }
+#main .w8-seg.is-on { fill: #ffc000; }
+#main .w8-map .w8-seg { fill: color-mix(in srgb, var(--muted) 25%, transparent); stroke: var(--surface); }
+#main .w8-map .w8-seg.is-on { fill: #ffc000; }
+#main .w8-oct-n { font-family: var(--sr-disp); font-weight: 400; }
+#main .w8-d { border-radius: 0; background: #181818; padding: 20px 20px 10px; }
+#main .w8-d.is-on { border-color: #ffc000; }
+#main .w8-d h3 { font-size: 1.35rem; }
+#main .w8-dn { border-radius: 0; background: #ffc000; color: #202020; font-size: .95rem; height: 28px; }
+#main .w8-why, #main .w8-how, #main .w8-eye, #main .w8-f, #main .w8-cv, #main .w8-code, #main .w8-code select { border-radius: 0; }
+#main .w8-why { background: #262626; border-left: 2px solid #ffc000; }
+#main .w8-lock { border-left-color: #7d7d7d; }
+#main .w8-code { background: #000000; color: #f0f0f0; }
+#main .w8-code select { background: #202020; border-color: #7d7d7d; }
+#main .w8-sl input[type=range] { accent-color: #ffc000; }
+#main .w8-eyebar { border-radius: 0; background-image: linear-gradient(90deg, #ffc000 0 50%, transparent 50% 100%); }
+#main .u8-chat { border-radius: 0; background: #262626; border: 0; border-left: 2px solid #ffc000; }
+#main .u8-who { font: 400 .95rem/1.2 var(--sr-disp); text-transform: uppercase; letter-spacing: .06em; color: #ffc000; }
+#main .u8-rot .btn { min-width: 44px; padding: 8px 12px; }
+#main .mk-nojs { border-radius: 0; }
+
+@media (max-width: 720px) {
+  #main .acx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #main .acx-stats li:nth-child(3) { padding-left: 0; border-left: 0; }
+  #main .acx-stage { padding-left: 52px; }
+  #main .acx-stage::before { width: 34px; height: 34px; font-size: 1.05rem; }
+  #main .acx-stage::after { left: 16px; top: 42px; }
+  #main .mk-pn { grid-template-columns: minmax(0, 1fr); }
+  #main .mk-pn .mk-next { border-left: 0 !important; border-top: 1px solid var(--border) !important; }
+}
+@media (prefers-reduced-motion: reduce) { #main .acx-list a, #main .btn { transition: none; } }

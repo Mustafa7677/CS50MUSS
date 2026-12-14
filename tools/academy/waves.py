@@ -28,7 +28,7 @@ OUTCOME = ("Тербеліс, толқын, ішек, соғу, тембр, ре
            "меңгерген «8D куәлігі»: болжам, симуляция, дыбыс, формула, код, бейімделетін есептер және өз сөзіңмен жазылған түсіндірмелер.")
 KEY = "ao17:waves"
 SCRIPTS = ("assets/js/waves.js",)
-EXTRA_STYLES = ("assets/css/waves.css",)
+EXTRA_STYLES = ("assets/css/waves.css", "assets/css/showroom.css")
 HOME_ANCHOR = "d8-academies"
 TOOLS = ("tone", "wave", "string", "beats", "timbre", "resonance", "doppler", "sample")
 PACK = [
