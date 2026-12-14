@@ -1,0 +1,83 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 8D академиясы: толқын мен дыбыс (tools/academy/waves.py). «8D студиясы» (assets/js/waves.js), 8D картасы және қайталау.
+   Негізгі кластар (.mk-f, .mk-tab, .mk-big, .btn) - assets/css/career.css. */
+
+.mk .w8 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* 360px: торлың элементтері ішіндегі код жолдарына қарай кеңеймейді, ұзын код өз ішінде жылжиды */
+.mk .w8 > *, .mk .w8-d > *, .mk .w8-head > * { min-width: 0; }
+.mk .w8-head { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--a, #c4b5fd) 22%, transparent), transparent 70%); }
+.mk .w8-n { margin: 0 0 4px; font: 700 1.05rem/1.3 Inter, system-ui, sans-serif; color: var(--text); }
+.mk .w8-tip { margin: 0; font-size: .9rem; color: var(--muted); line-height: 1.5; }
+
+/* сегіз бұрыш */
+.mk .w8-oct { width: 100%; height: auto; max-width: 112px; display: block; }
+.mk .w8-seg { fill: color-mix(in srgb, var(--muted) 18%, transparent); stroke: var(--bg, #fff); stroke-width: 1.5; transition: fill .3s; }
+.mk .w8-seg.is-on { fill: var(--a2, #6d28d9); }
+.mk .w8-oct a:focus-visible .w8-seg { stroke: var(--accent); stroke-width: 3; }
+.mk .w8-oct-n { font: 800 15px/1 Inter, system-ui, sans-serif; fill: var(--text); }
+
+/* өлшемнің карточкасы */
+.mk .w8-d { position: relative; padding: 14px 16px 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); scroll-margin-top: 80px; }
+.mk .w8-d.is-on { border-color: color-mix(in srgb, var(--a2, #6d28d9) 55%, var(--border)); }
+.mk .w8-d h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.05rem; }
+.mk .w8-dn { display: inline-grid; place-items: center; min-width: 38px; height: 26px; padding: 0 6px; border-radius: 8px; font: 800 .82rem/1 Inter, sans-serif;
+  color: #fff; background: var(--a2, #6d28d9); }
+.mk .w8-ok { margin-left: auto; color: var(--ok); font-weight: 800; }
+.mk .w8-d p { line-height: 1.55; }
+.mk .w8-story p { margin: 0 0 8px; }
+.mk .w8-pred { margin: 0 0 8px; padding: 0; border: 0; }
+.mk .w8-pred legend { margin: 0 0 8px; font-weight: 700; }
+.mk .w8-why { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--a, #c4b5fd) 18%, transparent); }
+.mk .w8-goal { margin: 0 0 8px; }
+.mk .w8-goal [data-goal] { color: var(--ok); font-weight: 700; }
+.mk .w8-lock { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--a2, #6d28d9); color: var(--muted); font-size: .9rem; }
+.mk .w8-cv { display: block; width: 100%; color: var(--text); border: 1px solid var(--border); border-radius: 12px; background: var(--bg); touch-action: pan-y; }
+.mk .w8-read { min-height: 1.5em; margin: 8px 0; font-size: .92rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.mk .w8-sls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 6px 18px; }
+.mk .w8-sl { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-size: .88rem; }
+.mk .w8-sl b { font-variant-numeric: tabular-nums; }
+.mk .w8-sl input[type=range] { width: 100%; accent-color: var(--a2, #6d28d9); min-height: 28px; }
+.mk .w8-sl input:disabled { opacity: .45; }
+.mk .w8-pre { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk .w8-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk .w8-note { font-size: .84rem; color: var(--muted); }
+.mk .w8-msg { font-weight: 600; }
+.mk .w8-f { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--border); font: 600 .95rem/1.5 "JetBrains Mono", ui-monospace, monospace; overflow-x: auto; }
+.mk .w8-in { max-width: 320px; }
+.mk .w8-code { max-width: 100%; margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: #1e1b2e; color: #ede9fe; overflow-x: auto; font: .9rem/1.55 "JetBrains Mono", ui-monospace, monospace; }
+.mk .w8-code select { max-width: 100%; margin: 0 2px; padding: 2px 6px; border-radius: 6px; border: 1px solid #a78bfa; background: #2e2a45; color: #fff; font: inherit; }
+.mk .w8-out { max-width: 100%; overflow-x: auto; }
+.mk .w8-out .mk-tab { margin: 0 0 8px; }
+.mk .w8-good { color: var(--ok); font-weight: 600; }
+.mk .w8-bad { color: var(--bad); font-weight: 600; }
+.mk .w8-lvl { margin: 0 0 6px; font-size: .86rem; color: var(--muted); letter-spacing: .02em; }
+.mk .w8-q { font-weight: 600; }
+.mk .w8-how { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ok) 10%, transparent); font-size: .92rem; }
+
+/* көзбен тыңдау: дыбыссыз оқушыға тербелістің жиілігі анимациямен */
+.mk .w8-eye { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.mk .w8-eyebar { --w8-hz: 1; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--a2, #6d28d9) 0 50%, transparent 50% 100%);
+  background-size: 28px 14px; animation: w8-run calc(1s / var(--w8-hz)) linear infinite; }
+.mk .w8-eye p { margin: 8px 0 0; font-size: .9rem; }
+@keyframes w8-run { to { background-position: 28px 0; } }
+
+/* академия беті: 8D картасы, өлшемдер кестесі, қайталау */
+.mk .w8-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.mk .w8-map a { display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+  text-align: center; text-decoration: none; color: var(--text); font-size: .86rem; line-height: 1.35; }
+.mk .w8-map a:hover, .mk .w8-map a:focus-visible { border-color: var(--a2, #6d28d9); }
+.mk .w8-map .w8-oct { max-width: 84px; }
+.mk .w8-tw { overflow-x: auto; }
+.mk .w8-dims th[scope=row] { white-space: nowrap; color: var(--a2, #6d28d9); }
+.mk .w8-rv { padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.mk .w8-boxes { margin: 8px 0 0; padding-left: 1.2em; font-size: .9rem; }
+
+@media (max-width: 560px) {
+  .mk .w8-head { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+  .mk .w8-d { padding: 12px 12px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk .w8-eyebar { animation: none; }
+  .mk .w8-seg { transition: none; }
+}

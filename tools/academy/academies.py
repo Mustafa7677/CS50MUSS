@@ -294,6 +294,7 @@ def cards_html(prefix=""):
 {session_cards_html(prefix)}
 {future_cards_html(prefix)}
 {market_cards_html(prefix)}
+{d8_cards_html(prefix)}
     <!-- /build:tech-academies -->'''
 
 
@@ -532,6 +533,24 @@ def market_cards_html(prefix=""):
     </div>'''
 
 
+def d8_academies():
+    """8D академиясы: толқын мен дыбыс (skillacad қозғалтқышы, басты беттің #d8-academies блогы). 3D зертханадан кейінгі оқыту форматы."""
+    import waves
+    return [waves]
+
+
+def d8_cards_html(prefix=""):
+    import skillacad as SA
+    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(d8_academies()))
+    return f'''    <div class="ac-skills ac-d8" id="d8-academies">
+      <h3 class="ac-tech-h">8D академиясы</h3>
+      <p class="ac-tech-p">3D зертханадан кейінгі қадам: әр ұғымды сегіз өлшеммен үйренесің - оқиға, болжам, қолмен басқарылатын симуляция, дыбыс, тірі формула, код, деңгейі өзіңе бейімделетін есептер және аралықты қайталау. Алғашқы тақырып - толқын мен дыбыс.</p>
+      <div class="ac-skill-grid">
+{cards}
+      </div>
+    </div>'''
+
+
 # Басты беттегі «Дағды академиялары» абзацы: skill_academies() ретімен әр академияның тақырыбы
 SKILL_TOPICS = {"career": "жұмысқа орналасу", "business": "өз ісің", "global": "әлемдік нарық", "design": "дизайн",
                 "research": "ғылыми жоба", "finance": "қаржылық сауаттылық"}
@@ -558,13 +577,15 @@ def skill_pages(page):
     sk = skill_academies() + pro_academies() + future_academies()
     mk = market_academies()
     import trading
-    return [x for S in sk for x in SA.pages(S, page, sk)] + [x for S in mk for x in SA.pages(S, page, mk)] + [trading.game_html(page)]
+    d8 = d8_academies()
+    return ([x for S in sk for x in SA.pages(S, page, sk)] + [x for S in mk for x in SA.pages(S, page, mk)] + [trading.game_html(page)]
+            + [x for S in d8 for x in SA.pages(S, page, d8)])
 
 
 def skill_validate():
     import programs as PR
     import reels as RL
-    return [e for S in skill_academies() + pro_academies() + future_academies() + market_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
+    return [e for S in skill_academies() + pro_academies() + future_academies() + market_academies() + d8_academies() for e in S.validate()] + PR.validate() + [e for S in skill_academies() for e in RL.validate(S)]
 
 
 def pages(page):
