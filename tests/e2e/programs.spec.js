@@ -63,7 +63,7 @@ test("академия саны бір дерек көзінен: басты б�
     await expect(page.locator(sel, { hasText: "академия" }).locator("b"), u).toHaveText(String(ACADEMIES));
   }
   await page.goto("partners.html");
-  await expect(page.locator("#main")).not.toContainText(/(?<!(?:он|жиырма) )(үш|төрт|бес|алты) академия/);   // «жиырма сегіз академия» - дұрыс сан
+  await expect(page.locator("#main")).not.toContainText(/(?<!(?:он|жиырма|отыз) )(үш|төрт|бес|алты) академия/);   // «отыз төрт академия» - дұрыс сан, ал жалғыз «төрт академия» ескі сан
   await page.goto("index.html");
   await expect(page.locator('.st-acts a[href="programs.html"]')).toHaveText("Бағдарламалар");
   await expect(page.locator('footer a[href="programs.html"]')).toHaveText("Бағдарламалар");
