@@ -509,11 +509,41 @@ def em_waves():
     return g + txt(300, 560, "f = n / 2L · √(F / μ)", 26, G, font=MONO)
 
 
+def em_se():
+    """8D университеті, SE: изометриялық куб (3D), ішінде үш алгоритмнің мұнарасы - log n, n, n²."""
+    cx, cy = 300, 300
+    g = (f'<polygon points="{cx},{cy - 210} {cx + 200},{cy - 95} {cx + 200},{cy + 135} {cx},{cy + 250} {cx - 200},{cy + 135} {cx - 200},{cy - 95}" fill="{DK}" stroke="{G}" stroke-width="4"/>'
+         f'<path d="M{cx - 200} {cy - 95}L{cx} {cy + 20}L{cx + 200} {cy - 95}M{cx} {cy + 20}V{cy + 250}" fill="none" stroke="{GL}" stroke-width="2"/>')
+    for k, (h, col) in enumerate(((40, GL), (95, G), (170, LT))):
+        x = cx - 110 + k * 110
+        g += f'<rect x="{x - 30}" y="{cy + 150 - h}" width="60" height="{h}" fill="{col}" stroke="{G}" stroke-width="2"/>'
+        g += txt(x, cy + 185, ("log n", "n", "n²")[k], 22, G, font=MONO, weight=700)
+    return g + txt(300, 590, "O(log n) < O(n) < O(n²)", 24, G, font=MONO)
+
+
+def em_is():
+    """8D университеті, IS: дерекқордың үш дискісі және B-ағаштың үш деңгейі."""
+    g = ""
+    for k in range(3):
+        y = 120 + k * 70
+        g += f'<ellipse cx="190" cy="{y + 60}" rx="110" ry="30" fill="{DK}" stroke="{G}" stroke-width="3"/>'
+    g += f'<ellipse cx="190" cy="180" rx="110" ry="30" fill="{LT}" stroke="{G}" stroke-width="3"/>'
+    g += f'<path d="M80 180v140M300 180v140" stroke="{G}" stroke-width="3" fill="none"/>'
+    nodes = [(450, 150)] + [(370 + 80 * i, 280) for i in range(3)] + [(340 + 40 * i, 410) for i in range(6)]
+    for i in range(1, 4):
+        g += f'<path d="M450 150L{nodes[i][0]} {nodes[i][1]}" stroke="{GL}" stroke-width="2.5"/>'
+    for j in range(4, 10):
+        p = nodes[1 + (j - 4) // 2]
+        g += f'<path d="M{p[0]} {p[1]}L{nodes[j][0]} {nodes[j][1]}" stroke="{GL}" stroke-width="2"/>'
+    g += "".join(f'<rect x="{x - 18}" y="{y - 12}" width="36" height="24" rx="4" fill="{LT if i == 0 else DK}" stroke="{G}" stroke-width="2.5"/>' for i, (x, y) in enumerate(nodes))
+    return g + txt(300, 560, "h = ⌈log_m n⌉", 26, G, font=MONO)
+
+
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
           "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
           "codeexam": em_codeexam, "session": em_session, "trading": em_trading, "stocks": em_stocks, "sat": em_sat, "ielts": em_ielts,
-          "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future, "waves": em_waves}
+          "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future, "waves": em_waves, "se": em_se, "is": em_is}
 
 # ---------------------------------------------------------------- бет
 EXTRA = """

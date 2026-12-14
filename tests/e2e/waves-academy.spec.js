@@ -157,7 +157,7 @@ test("барлық сабақтың 8D студиясы қатесіз ашыл�
 test("басты бет, мәзір мен футер 8D академиясына апарады", async ({ page }) => {
   await page.goto("index.html");
   const block = page.locator("#d8-academies");
-  await expect(block.locator("a.ac-card")).toHaveCount(1);
+  await expect(block.locator("a.ac-card")).toHaveCount(3);   // толқын мен дыбыс + 8D университеті: SE, IS
   await expect(page.locator('a#waves-academy[data-skill="waves"]')).toHaveAttribute("href", "academy/waves/index.html");
   await expect(page.locator("a#waves-academy .ac-name")).toHaveText("8D академиясы: толқын мен дыбыс");
   await expect(page.locator('.footer a[href="academy/waves/index.html"]')).toHaveText("8D академиясы: толқын мен дыбыс");

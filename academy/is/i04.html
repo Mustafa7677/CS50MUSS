@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IP адрестеу және ішкі желілер · 8D университеті: ақпараттық жүйелер (IS) - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="IP адрестеу және ішкі желілер · 8D университеті: ақпараттық жүйелер (IS) - AO17">
+  <meta property="og:description" content="8D университеті: ақпараттық жүйелер (IS), 4-сабақ: IP адрестеу және ішкі желілер. IPv4 адресі мен маскасын оқу, /n префиксінде неше хост барын (2^(32 − n) − 2) есептеп, бөлімге ең кіші ішкі желіні таңдау.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/academy/is/i04.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/academy/is/i04.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"IP адрестеу және ішкі желілер · 8D университеті: ақпараттық жүйелер (IS) - AO17","url":"https://mustafa7677.github.io/CS50MUSS/academy/is/i04.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="8D университеті: ақпараттық жүйелер (IS), 4-сабақ: IP адрестеу және ішкі желілер. IPv4 адресі мен маскасын оқу, /n префиксінде неше хост барын (2^(32 − n) − 2) есептеп, бөлімге ең кіші ішкі желіні таңдау.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/academy.css">
+  <link rel="stylesheet" href="../../assets/css/ao-viz.css">
+  <link rel="stylesheet" href="../../assets/css/ao-labs.css">
+  <link rel="stylesheet" href="../../assets/css/comic.css">
+  <link rel="stylesheet" href="../../assets/css/academies.css">
+  <link rel="stylesheet" href="../../assets/css/career.css">
+  <link rel="stylesheet" href="../../assets/css/waves.css">
+  <link rel="stylesheet" href="../../assets/css/uni8d.css">
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/academy-logic.js" defer></script>
+  <script src="../../assets/js/academy-arith.js" defer></script>
+  <script src="../../assets/js/academy-disc.js" defer></script>
+  <script src="../../assets/js/academy-pseudo.js" defer></script>
+  <script src="../../assets/js/academy-bits.js" defer></script>
+  <script src="../../assets/js/academy.js" defer></script>
+  <script src="../../assets/js/academy-cine.js" defer></script>
+  <script src="../../assets/js/ao-viz.js" defer></script>
+  <script src="../../assets/js/ao-viz2.js" defer></script>
+  <script src="../../assets/js/uni8d.js" defer></script>
+  <script src="../../assets/js/uni8d-is.js" defer></script>
+  <script src="../../assets/js/career.js" defer></script>
+</head>
+<body data-license="B" class="ao-acad">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="../../index.html#main">Лекциялар</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../games.html">Ойындар</a>
+        <a href="../../playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="../../glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout single">
+    <article class="content mk mk-lesson" id="main" data-mk-lesson="i04" data-mk-key="ao17:is" style="--a:#5eead4;--a2:#0f766e">
+      <p class="ac-crumb"><a href="../../index.html#d8-academies">Академиялар</a> / <a href="index.html">8D университеті: ақпараттық жүйелер (IS)</a> / Желі және қауіпсіздік</p>
+      <header class="mk-hero">
+        <p class="mk-k">4-сабақ, 6 сабақтың ішінде · Желі және қауіпсіздік</p>
+        <h1>IP адрестеу және ішкі желілер</h1>
+        <p class="mk-en" lang="en">IP Addressing and Subnetting</p>
+        <p class="mk-goal"><b>Мақсат:</b> IPv4 адресі мен маскасын оқу, /n префиксінде неше хост барын (2^(32 − n) − 2) есептеп, бөлімге ең кіші ішкі желіні таңдау.</p>
+        <ul class="mk-meta"><li>≈55 мин</li><li>4 тест сұрағы</li><li>Құрал: 8D студиясы: ішкі желілер</li></ul>
+        <p class="mk-state" data-mk-state aria-live="polite"></p>
+      </header>
+      <nav class="mk-toc" aria-label="Сабақтың бөлімдері"><a href="#s1">IPv4 адресі</a><a href="#s2">Неше хост</a><a href="#s3">Бөлімге ішкі желі таңдау</a><a href="#s4">Жеке адрестер және NAT</a><a href="#s5">Жиі қателер</a><a href="#s6">Есептер жинағы</a><a href="#tool">Құрал</a><a href="#quiz">Тест</a></nav>
+      <section class="mk-sec" id="s1" aria-labelledby="h-s1"><h2 id="h-s1">IPv4 адресі</h2>
+<p>IPv4 адресі - 32 бит, төрт октет: 192.168.10.37. Әр октет 0-255. Адрестің бір бөлігі <b>желіні</b>, қалғаны <b>хостты</b> (құрылғыны) білдіреді. Шекараны <b>маска</b> немесе <b>префикс</b> көрсетеді: /24 - алғашқы 24 бит желі, 8 бит хост, маскасы 255.255.255.0.</p>
+      </section>
+      <section class="mk-sec" id="s2" aria-labelledby="h-s2"><h2 id="h-s2">Неше хост</h2>
+<p>Хост бөлігі h = 32 − n бит болса, 2<sup>h</sup> адрес бар. Бірінші адрес - <b>желінің өзі</b>, соңғысы - <b>broadcast</b>, олар құрылғыға берілмейді:</p><p><b>хост = 2<sup>32 − n</sup> − 2</b>. /24 → 254, /26 → 62, /27 → 30, /30 → 2 (екі маршрутизатордың арасы).</p><pre><code class="u8-src">import ipaddress
+
+net = ipaddress.ip_network("10.20.0.0/26")
+print(net.netmask)              # 255.255.255.192
+print(net.num_addresses - 2)    # 62 хост
+print(net.network_address, net.broadcast_address)   # 10.20.0.0 10.20.0.63
+
+for sub in ipaddress.ip_network("10.20.0.0/24").subnets(new_prefix=26):
+    print(sub)                  # 4 ішкі желі: .0/26 .64/26 .128/26 .192/26</code></pre>
+      </section>
+      <section class="mk-sec" id="s3" aria-labelledby="h-s3"><h2 id="h-s3">Бөлімге ішкі желі таңдау</h2>
+<p>Бөлімде 50 құрылғы болса: /27 тек 30 хост береді - жетпейді, /26 - 62 хост - жетеді. Ең кіші жететінін таңдаймыз, адрестер үнемделеді. Бөлімдерді бөлек ішкі желіге бөлу қауіпсіздікті де арттырады: бухгалтерия мен қонақтардың Wi-Fi-ы бір желіде болмауы керек.</p>
+      </section>
+      <section class="mk-sec" id="s4" aria-labelledby="h-s4"><h2 id="h-s4">Жеке адрестер және NAT</h2>
+<p>10.0.0.0/8, 172.16.0.0/12 және 192.168.0.0/16 - <b>жеке</b> адрестер, интернетте маршрутталмайды. Мекеменің ішінде солар, ал шығарда маршрутизатор NAT арқылы бір жалпы адреске айналдырады. IPv4-тің 4,3 млрд адресі әлемге жетпейді, сондықтан IPv6 (128 бит) енгізілуде.</p>
+      </section>
+      <section class="mk-sec" id="s5" aria-labelledby="h-s5"><h2 id="h-s5">Жиі қателер</h2>
+<ul><li>−2-ні ұмытып, /26-да 64 хост деп санау.</li><li>Ішкі желіні адрестің ортасынан бастау: 10.20.0.70/26 - желі адресі емес (дұрысы 10.20.0.64).</li><li>Префикс 1-ге кемісе, хост екі есе өсетінін ұмыту.</li><li>Бөлімге «қор» деп /22 беру: 1022 адрестің көбі бос.</li></ul>
+      </section>
+      <section class="mk-sec" id="s6" aria-labelledby="h-s6"><h2 id="h-s6">Есептер жинағы</h2>
+<p>Алдымен қағазға өзің шығар, сосын ғана шешімін аш. Бұл - CS50-дегі problem set сияқты: дәріс түсінгеніңді емес, қолдана алатыныңды тексереді.</p><div class="u8-ps"><p><b>1-есеп.</b> /23 ішкі желісінде неше хост бар?</p><details><summary>Шешімін көру</summary><div class="u8-sol"><p>2<sup>9</sup> − 2 = <b>510</b>.</p></div></details></div><div class="u8-ps"><p><b>2-есеп.</b> Бөлімде 100 құрылғы. Ең кіші ішкі желі қандай?</p><details><summary>Шешімін көру</summary><div class="u8-sol"><p>/26 → 62, жетпейді. /25 → 126, жетеді: <b>/25</b>.</p></div></details></div><div class="u8-ps"><p><b>3-есеп.</b> 192.168.4.0/24 желісін 4 тең бөлікке бөл. Әр бөліктің префиксі мен хост саны?</p><details><summary>Шешімін көру</summary><div class="u8-sol"><p>4 = 2², префикс /26, әрқайсысында 62 хост: 192.168.4.0, .64, .128, .192.</p></div></details></div>
+      </section>
+      <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">Мысал: ХҚКО-ның жаңа ғимараты</h2>
+<p>Орталықта төрт аймақ: операторлар (50 компьютер), кезек терминалдары (12), бейнекамералар (25), қонақтарға Wi-Fi. Әлия 10.20.0.0/24 желісін бөлді: операторларға /26 (62), камераларға /27 (30), терминалдарға /28 (14), ал қонақтарды мүлде бөлек желіге шығарды.</p>
+      </aside>
+      <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">Құрал: 8D студиясы: ішкі желілер</h2>
+        <p class="mk-ti">Желінің адрестерін 3D торда көр, ең кіші жететін ішкі желіні тап.</p>
+        <div class="mk-app" data-tool="subnet"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
+      </section>
+      <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">Өзіңді тексер</h2>
+        <form class="mk-qf" data-mk-quiz novalidate><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">1</span> /27 желісінде неше хост?</legend><label class="mk-opt"><input type="radio" name="q0" value="0"> <span>32</span></label><label class="mk-opt"><input type="radio" name="q0" value="1"> <span>30</span></label><label class="mk-opt"><input type="radio" name="q0" value="2"> <span>27</span></label><label class="mk-opt"><input type="radio" name="q0" value="3"> <span>62</span></label><p class="mk-why" hidden>2⁵ − 2 = 30.</p></fieldset><fieldset class="mk-q" data-a="0"><legend><span class="mk-qn">2</span> Неге 2 адрес хостқа берілмейді?</legend><label class="mk-opt"><input type="radio" name="q1" value="0"> <span>Біреуі желінің адресі, біреуі broadcast</span></label><label class="mk-opt"><input type="radio" name="q1" value="1"> <span>Маршрутизатор мен коммутаторға</span></label><label class="mk-opt"><input type="radio" name="q1" value="2"> <span>Резервке</span></label><label class="mk-opt"><input type="radio" name="q1" value="3"> <span>DNS пен DHCP-ға</span></label><p class="mk-why" hidden>Бірінші мен соңғы адрестің арнайы рөлі бар.</p></fieldset><fieldset class="mk-q" data-a="0"><legend><span class="mk-qn">3</span> Префикс /25-тен /24-ке ауысса, хост саны?</legend><label class="mk-opt"><input type="radio" name="q2" value="0"> <span>Екі есеге жуық өседі</span></label><label class="mk-opt"><input type="radio" name="q2" value="1"> <span>Екі есе кемиді</span></label><label class="mk-opt"><input type="radio" name="q2" value="2"> <span>Өзгермейді</span></label><label class="mk-opt"><input type="radio" name="q2" value="3"> <span>Бірге өседі</span></label><p class="mk-why" hidden>126-дан 254-ке.</p></fieldset><fieldset class="mk-q" data-a="1"><legend><span class="mk-qn">4</span> Қай адрес жеке (private)?</legend><label class="mk-opt"><input type="radio" name="q3" value="0"> <span>8.8.8.8</span></label><label class="mk-opt"><input type="radio" name="q3" value="1"> <span>10.15.3.7</span></label><label class="mk-opt"><input type="radio" name="q3" value="2"> <span>93.184.216.34</span></label><label class="mk-opt"><input type="radio" name="q3" value="3"> <span>1.1.1.1</span></label><p class="mk-why" hidden>10.0.0.0/8 - жеке аралық.</p></fieldset>
+          <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
+        </form>
+      </section>
+      <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
+        <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
+        <ul class="mk-cl"><li><label><input type="checkbox" data-ck="0"> <span>Ішкі желілер: болжамымды 3D модельмен салыстырдым</span></label></li><li><label><input type="checkbox" data-ck="1"> <span>Есептер жинағын шешімге қарамай шығардым</span></label></li><li><label><input type="checkbox" data-ck="2"> <span>Ұғымды досыма түсіндіргендей жазып, 8D жадына қостым</span></label></li></ul>
+      </section>
+      <section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul><li><a href="../../academy/security/index.html">Киберқауіпсіздік академиясы</a></li><li><a href="../../academy/cloud/index.html">Бұлт академиясы</a></li></ul></section>
+      <nav class="mk-pn" aria-label="Сабақтар"><a class="mk-prev" href="i03.html"><small>Алдыңғы сабақ</small><b>Нормализация: қайталануды жою</b></a><a class="mk-next" href="i05.html"><small>Келесі сабақ</small><b>Құпиясөздің беріктігі: энтропия</b></a></nav>
+    </article>
+  </div>
+  <script type="application/json" id="mk-data">{"story": "<p>ХҚКО жаңа ғимаратқа көшеді. Операторларда 50 компьютер, камераларда 25, кезек терминалдарында 12. Бауыржан Әлияға 10.20.0.0/24 желісін бөлуді тапсырды.<\/p>", "predict": {"q": "Префикс /26-дан /27-ге өзгерсе (бір бит артты), хост саны қалай өзгереді?", "opts": ["Шамамен екі есе кемиді", "Бірге кемиді", "Екі есе артады"], "ok": 0, "why": "Хост бөлігі бір битке қысқарады: 62-ден 30-ға."}, "goal": "кемінде 20 құрылғысы бар бөлімге дәл жететін ең кіші ішкі желіні таңда.", "see": "Ішкі желінің адрестері 3D торда: бос, бос емес, желі мен broadcast", "role": {"who": "Нұрлан, жүйелік әкімші", "say": "Бөлудің не керегі бар? Бәрін бір /24-ке қоса салайық, камералар да, қонақтардың Wi-Fi-ы да.", "opts": ["Жарайды, бір желі", "Камералар мен қонақтар бөлек желіде болуы керек: бір құрылғы бұзылса, операторлардың компьютерлеріне жете алмайды. Әр бөлімге ең кіші жететін ішкі желі", "Әр құрылғыға жеке /24 береміз"], "ok": 1, "fb": ["Қонақтың телефонынан операторлардың базасына жол ашық қалады.", "Дұрыс: сегменттеу - қауіпсіздіктің негізі.", "/24 сайын 254 адрес: адрес таусылады."]}, "real": "Бейімделетін есептер: екі дұрыс жауаптан кейін деңгей көтеріледі, қате төмендетеді; 7D 3-деңгейдегі дұрыс жауаппен орындалады.", "teach": "IP адрес, маска және префикстің не екенін, ішкі желіде неше хост болатынын және неге желіні бөлетінімізді түсіндіріп жаз.", "terms": [["префикс", "префикс"], ["маска", "маска"], ["хост", "хост"], ["ішкі желі", "ішкі желі", "subnet"], ["broadcast", "broadcast"]]}</script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="../../academy/index.html">CS Universe</a></li><li><a href="../../index.html#tech-academies">Технология академиялары</a></li><li><a href="../../academy/career/index.html">Мансап академиясы</a></li><li><a href="../../academy/business/index.html">Бизнес мектебі</a></li><li><a href="../../academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="../../academy/design/index.html">Дизайн академиясы</a></li><li><a href="../../academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="../../academy/finance/index.html">Қаржылық сауаттылық академиясы</a></li><li><a href="../../academy/trading/index.html">Трейдинг академиясы</a></li><li><a href="../../academy/stocks/index.html">Акциялар академиясы (бонус)</a></li><li><a href="../../academy/waves/index.html">8D академиясы: толқын мен дыбыс</a></li><li><a href="../../academy/se/index.html">8D университеті: SE</a></li><li><a href="../../academy/is/index.html">8D университеті: IS</a></li><li><a href="../../academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="../../academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="../../academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="../../academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="../../academy/3d/index.html">3D зертханалар</a></li><li><a href="../../programming.html">Бағдарламалау</a></li><li><a href="../../academy/session/index.html">Сессия академиясы: рубежка</a></li><li><a href="../../academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="../../academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="../../academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="../../en/">English Academy</a></li><li><a href="../../en/skills.html">Ағылшын: дағдылар</a></li><li><a href="../../math/">Математика</a></li><li><a href="../../academy/ielts/index.html">IELTS</a></li><li><a href="../../academy/sat/index.html">Digital SAT</a></li><li><a href="../../academy/labs/index.html">CS зертханалары</a></li><li><a href="../../academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="../../index.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../map.html">Курс картасы</a></li><li><a href="../../cheatsheet.html">Шпаргалка</a></li><li><a href="../../glossary.html">Сөздік</a></li><li><a href="../../exam.html">Қорытынды емтихан</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="../../practice.html">Жаттығулар</a></li><li><a href="../../playground.html">Сынақ алаңы</a></li><li><a href="../../viz.html">Визуализациялар</a></li><li><a href="../../flashcards.html">Флэш-карточкалар</a></li><li><a href="../../games.html">Ойындар</a></li><li><a href="../../debug.html">Қатені тап</a></li><li><a href="../../detective.html">SQL детектив</a></li><li><a href="../../flask.html">Flask зертханасы</a></li><li><a href="../../projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="../../about.html">Курс туралы</a></li><li><a href="../../team.html">Команда</a></li><li><a href="../../alash.html">Алаш тұлғалары</a></li><li><a href="../../posters.html">Афиша: постер мен фильм</a></li><li><a href="../../certificate.html">Сертификат</a></li><li><a href="../../login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="../../teacher.html">Мұғалім беті</a></li><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../international.html">AO17 in English</a></li><li><a href="../../metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> · <a href="../../privacy.html">Құпиялылық</a> · <a href="../../terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>
