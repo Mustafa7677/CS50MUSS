@@ -490,11 +490,30 @@ def em_future():
     return g + stroke('<path d="M40 540H560"/>', 4) + txt(300, 590, "жүйе: кіріс → кері байланыс", 22, G, italic=True)
 
 
+def em_waves():
+    """8D академиясы (толқын мен дыбыс): сегіз бөлікті сегіз бұрыш, ортасында домбыраның ішегіндегі тұрғын толқын."""
+    cx, cy, R, r = 300, 270, 230, 150
+    g = ""
+    for k in range(8):
+        a0, a1 = math.radians(-112.5 + k * 45), math.radians(-67.5 + k * 45)
+        p = [(cx + R * math.cos(a0), cy + R * math.sin(a0)), (cx + R * math.cos(a1), cy + R * math.sin(a1)),
+             (cx + r * math.cos(a1), cy + r * math.sin(a1)), (cx + r * math.cos(a0), cy + r * math.sin(a0))]
+        g += f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in p)}" fill="{LT if k < 5 else DK}" stroke="{G}" stroke-width="3"/>'
+        mx, my = cx + (R + r) / 2 * math.cos(math.radians(-90 + k * 45)), cy + (R + r) / 2 * math.sin(math.radians(-90 + k * 45))
+        g += txt(mx, my + 9, f"{k + 1}D", 26, DK if k < 5 else G, font=MONO, weight=700)
+    g += f'<circle cx="{cx}" cy="{cy}" r="{r - 12}" fill="{DK}" stroke="{GL}" stroke-width="2"/>'
+    up = " ".join(f"{cx - 110 + x:.1f},{cy - 46 * math.sin(3 * math.pi * x / 220):.1f}" for x in range(0, 221, 4))
+    dn = " ".join(f"{cx - 110 + x:.1f},{cy + 46 * math.sin(3 * math.pi * x / 220):.1f}" for x in range(0, 221, 4))
+    g += f'<polyline points="{up}" fill="none" stroke="{LT}" stroke-width="5"/><polyline points="{dn}" fill="none" stroke="{GL}" stroke-width="2.5"/>'
+    g += "".join(f'<circle cx="{cx - 110 + k * 220 / 3:.1f}" cy="{cy}" r="7" fill="{G}"/>' for k in range(4))
+    return g + txt(300, 560, "f = n / 2L · √(F / μ)", 26, G, font=MONO)
+
+
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
           "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
           "codeexam": em_codeexam, "session": em_session, "trading": em_trading, "stocks": em_stocks, "sat": em_sat, "ielts": em_ielts,
-          "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future}
+          "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future, "waves": em_waves}
 
 # ---------------------------------------------------------------- бет
 EXTRA = """
