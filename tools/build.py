@@ -392,7 +392,7 @@ HARVARD_URL = "https://cs50.harvard.edu/"
 #   B - AO17 командасының дербес әзірлемесі (All Rights Reserved)
 #   M - аралас бет (интерфейс - B, Harvard бейімдеулері мен тексерілетін материал - A/R)
 B_PAGES = {"detective.html", "projects.html", "flask.html", "alash.html", "viz.html", "playground.html", "games.html", "profile.html", "yurt.html",
-           "teacher.html", "login.html", "admin.html", "student.html", "certificate.html", "404.html", "copyright.html", "partners.html", "metrics.html", "posters.html", "team.html",
+           "teacher.html", "login.html", "admin.html", "control.html", "student.html", "certificate.html", "404.html", "copyright.html", "partners.html", "metrics.html", "posters.html", "team.html",
            "schools.html", "privacy.html", "terms.html", "programs.html", "international.html"}
 
 # Негізгі мазмұны ағылшынша беттер: schema.org inLanguage "en" (сайттың навигациясы қазақша қалады, мазмұн блогы lang="en")
@@ -470,7 +470,7 @@ def extra_ld(rel, title, desc, url):
 # іске қоса алмайды. blob: - жабық дерек файлдары (assets/js/ao.js gatedScriptUrl), 'inline-speculation-rules' - main.js-тің
 # prefetch ережесі. Сұраныс тек өз сайтымызға және Supabase жобасына (адресі assets/js/ao.js-тен: бір ғана көз).
 # GitHub Pages HTTP тақырыбын қоя алмайды, сондықтан <meta>: ол frame-ancestors-ты қолдамайды, оны assets/js/ao-ui.js тексереді.
-PLATFORM_PAGES = ("login.html", "admin.html", "student.html")
+PLATFORM_PAGES = ("login.html", "admin.html", "control.html", "student.html")
 
 
 def platform_csp():
@@ -605,7 +605,7 @@ HEAD_STYLE = {
     "practice.html": ("#2fa36b", ""), "playground.html": ("#2b7bd6", ""), "flask.html": ("#8b5cf6", ""), "projects.html": ("#0e7490", ""),
     "exam.html": ("#c99500", ""), "detective.html": ("#b5651d", ""), "viz.html": ("#e0457b", ""),
     "flashcards.html": ("#f08a24", ""), "debug.html": ("#e04545", ""), "glossary.html": ("#2b7bd6", ""),
-    "cheatsheet.html": ("#2fa36b", ""), "map.html": ("#8b5cf6", ""), "teacher.html": ("#f08a24", ""), "login.html": ("#0a4c7a", ""), "admin.html": ("#0a4c7a", ""), "student.html": ("#0a4c7a", ""), "profile.html": ("#0f9fb5", ""), "yurt.html": ("#c99500", ""), "games.html": ("#7c3aed", ""), "copyright.html": ("#475569", ""), "alash.html": ("#c99500", ""),
+    "cheatsheet.html": ("#2fa36b", ""), "map.html": ("#8b5cf6", ""), "teacher.html": ("#f08a24", ""), "login.html": ("#0a4c7a", ""), "admin.html": ("#0a4c7a", ""), "control.html": ("#0a4c7a", ""), "student.html": ("#0a4c7a", ""), "profile.html": ("#0f9fb5", ""), "yurt.html": ("#c99500", ""), "games.html": ("#7c3aed", ""), "copyright.html": ("#475569", ""), "alash.html": ("#c99500", ""),
     "partners.html": ("#0a4c7a", ""), "international.html": ("#0a4c7a", ""), "metrics.html": ("#0086b3", ""), "posters.html": ("#8a6634", ""), "team.html": ("#7a2f2f", ""),
     "schools.html": ("#2e6b4f", ""), "privacy.html": ("#475569", ""), "terms.html": ("#475569", ""), "programs.html": ("#0a4c7a", ""),
 }
@@ -1164,7 +1164,7 @@ def main():
                          ("glossary.html", "glossary"), ("certificate.html", ""),
                          ("playground.html", "playground"), ("practice.html", "practice"),
                          ("flashcards.html", "practice"), ("viz.html", "practice"),
-                         ("teacher.html", ""), ("login.html", "profile"), ("admin.html", "profile"), ("student.html", "profile"), ("404.html", ""), ("cheatsheet.html", "practice"),
+                         ("teacher.html", ""), ("login.html", "profile"), ("admin.html", "profile"), ("control.html", "profile"), ("student.html", "profile"), ("404.html", ""), ("cheatsheet.html", "practice"),
                          ("debug.html", "practice"), ("map.html", "practice"),
                          ("detective.html", "practice"), ("flask.html", "practice"), ("projects.html", "practice"), ("exam.html", "practice"), ("profile.html", "profile"), ("yurt.html", "profile"), ("games.html", "games"), ("copyright.html", "about"), ("team.html", "about"), ("alash.html", "about"), ("courses.html", "courses"), ("programming.html", "courses"), ("partners.html", "about"), ("metrics.html", "about"), ("posters.html", "courses"),
                          ("schools.html", "about"), ("privacy.html", "about"), ("terms.html", "about"), ("programs.html", "about"), ("international.html", "about"),
