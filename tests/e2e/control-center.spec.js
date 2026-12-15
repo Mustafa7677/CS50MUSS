@@ -23,9 +23,11 @@ const AUDIT = [
 async function mock(context, role, over = {}) {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const exp = Math.floor(Date.now() / 1000) + 3600;
-  const user = { id: "u-" + role, aud: "authenticated", role: "authenticated", email: role + "@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
-  const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, exp, role: "authenticated", aud: "authenticated" })}.sig`,
-    token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "r", user };
+  const user = { id: "u-" + role, aud: "authenticated", role: "authenticated", email: role + "@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z",
+    factors: (over.factors || []).map((f) => ({ factor_type: "totp", friendly_name: "AO17", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z", ...f })) };
+  const make = (aal) => ({ access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, exp, role: "authenticated", aud: "authenticated", aal })}.sig`,
+    token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "r", user });
+  let session = make(over.aal || "aal1");
   const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
   const users = USERS();
   const calls = [];
@@ -36,7 +38,7 @@ async function mock(context, role, over = {}) {
     const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: CORS, body: JSON.stringify(body) });
     if (p.endsWith("/rest/v1/ao_profiles")) return json([{ id: user.id, email: user.email, display_name: "Тест", role, must_change_password: false }]);
     const rpc = (p.match(/\/rest\/v1\/rpc\/([a-z_]+)$/) || [])[1];
-    const body = req.postData() ? JSON.parse(req.postData()) : {};
+    let body = {}; try { body = req.postData() ? JSON.parse(req.postData()) : {}; } catch (e) { /* бос */ }
     if (rpc) calls.push([rpc, body]);
     if (over.missing && rpc && rpc.startsWith("ao_admin_") && rpc !== "ao_admin_overview")
       return json({ code: "PGRST202", message: `Could not find the function public.${rpc} in the schema cache` }, 404);
@@ -55,6 +57,21 @@ async function mock(context, role, over = {}) {
     if (rpc === "ao_admin_set_role") { const u = users.find((x) => x.email === body.p_email); u.role = body.p_role; return json({ id: u.id, email: u.email, role: u.role }); }
     if (rpc === "ao_admin_audit") return json(body.p_action ? AUDIT.filter((a) => a.action === body.p_action) : AUDIT);
     if (p.includes("/rest/v1/")) return json([]);
+    // Supabase Auth MFA (TOTP): тіркеу, сұрау, тексеру (дұрыс код - 123456)
+    const fm = p.match(/\/auth\/v1\/factors(?:\/([^/]+)(?:\/(challenge|verify))?)?$/);
+    if (fm) {
+      calls.push(["mfa:" + (fm[2] || req.method()), body]);
+      if (!fm[1] && req.method() === "POST") return json({ id: "f-new", type: "totp", friendly_name: body.friendly_name,
+        totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"><rect width="21" height="21" fill="#000"/></svg>', secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/AO17" } });
+      if (fm[2] === "challenge") return json({ id: "ch-1", type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
+      if (fm[2] === "verify") {
+        if (body.code !== "123456") return json({ code: "mfa_verification_failed", error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" }, 422);
+        user.factors = [{ id: fm[1], factor_type: "totp", status: "verified" }];
+        session = make("aal2");
+        return json(session);
+      }
+      return json({ id: fm[1] });
+    }
     if (p.includes("/auth/v1/token")) return json(session);
     if (p.includes("/auth/v1/")) return json(user);
     return json({ message: "тестте күтілмеген сұраныс: " + p }, 404);
@@ -192,5 +209,50 @@ test("басқару орталығы: телефонда бет көлдене�
   await page.goto("control.html#users");
   await expect(page.locator(".ct-users tbody tr")).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test("MFA: аутентификатор қосылған Super Admin кодсыз басқара алмайды, қате код - түсінікті хабар, дұрыс код - орталық ашылады", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page);
+  const calls = await mock(context, "admin", { factors: [{ id: "f-1", status: "verified" }] });
+  await page.goto("control.html");
+  await expect(page.locator(".ao-top h1")).toHaveText("Екі факторлы кіру");
+  await expect(page.locator(".ct-tabs")).toHaveCount(0);
+  expect(calls.filter(([n]) => n.startsWith("ao_admin_")), "кодсыз әкімші функциясы шақырылмайды").toEqual([]);
+  expect(await axeClean(page)).toEqual([]);
+  const code = page.locator('[data-form="mfa"] input[name=code]');
+  await expect(code).toBeFocused();
+  await code.fill("000000");
+  await page.locator('[data-form="mfa"] button').click();
+  await expect(page.locator("[data-mmsg]")).toHaveText("Код қате не мерзімі өтті: қосымшадағы жаңа кодты енгізіңіз");
+  await code.fill("123 456");
+  await page.locator('[data-form="mfa"] button').click();
+  await expect(page.locator(".ao-top h1")).toHaveText("Басқару орталығы");
+  await expect(page.locator(".ct-stat")).toHaveCount(8);
+  await expect(page.locator("[data-mfa]"), "қосылған қорғанысты қайта ұсынбайды").toBeHidden();
+  expect(calls.find(([n]) => n === "mfa:verify")[1]).toMatchObject({ code: "123456", challenge_id: "ch-1" });
+  expect(errs).toEqual([]);
+});
+
+test("MFA: аутентификатор әлі жоқ болса - орталық ашық, жоғарыда қосу ұсынысы: QR, кілт, бір код", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page);
+  const calls = await mock(context, "admin");
+  await page.goto("control.html");
+  await expect(page.locator(".ct-stat")).toHaveCount(8);
+  const box = page.locator("[data-mfa]");
+  await expect(box).toBeVisible();
+  await expect(box.locator("h2")).toHaveText("Екі факторлы қорғаныс қосылмаған");
+  await box.locator("[data-mfa-start]").click();
+  await expect(box.locator(".ct-qr")).toBeVisible();
+  expect(await box.locator(".ct-qr").evaluate((i) => i.complete && i.naturalWidth > 0), "QR сурет ретінде ашылды (# кодталған)").toBe(true);
+  await expect(box.locator(".ct-secret code")).toHaveText("JBSWY3DPEHPK3PXP");
+  expect(await axeClean(page)).toEqual([]);
+  await box.locator('[data-form="mfa-enroll"] input[name=code]').fill("123456");
+  await box.locator('[data-form="mfa-enroll"] button').click();
+  await expect(box).toContainText("Екі факторлы қорғаныс қосылды ✓");
+  expect(calls.find(([n]) => n === "mfa:POST")[1]).toMatchObject({ factor_type: "totp" });
+  expect(calls.find(([n]) => n === "mfa:verify")[1]).toMatchObject({ code: "123456" });
   expect(errs).toEqual([]);
 });

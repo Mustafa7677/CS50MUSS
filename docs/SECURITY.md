@@ -23,6 +23,7 @@
 | Кілттер | `service_role` кілті репозиторийде жоқ. Ол тек GitHub Actions Secrets-те (жабық файлдарды жүктеу үшін) және Super Admin жасағанда терминалда болады. `anon` кілті жария болуы қалыпты, себебі одан RLS қорғайды | `.github/workflows/platform-deploy.yml`, `tools/create_admin.py` | [REVIEW ONLY] |
 | CSP | Кіру беті, мұғалім панелі, басқару орталығы және оқушы кабинетінде скрипт тек сайттың өзінен жүктеледі. Inline скрипт, `onclick="..."` және `eval` орындалмайды, сондықтан бетке HTML кіріп кетсе де, ол код іске қосыла алмайды. Сұраныс тек сайтқа және Supabase жобасына жіберіледі. `object-src 'none'`, `base-uri` мен `form-action` тек сайттың өзі | `tools/build.py` (`platform_csp`) | `tests/e2e/platform-csp.spec.js` [EXECUTED: CI, Playwright] |
 | Clickjacking | Платформа беті басқа беттің iframe-інде ашылса, панель мүлде салынбайды | `assets/js/ao-ui.js` | `tests/e2e/platform-csp.spec.js` [EXECUTED: CI, Playwright] |
+| Super Admin MFA | Super Admin аутентификатор (TOTP) қосқаннан кейін әкімші құқығы тек кодпен расталған сессияда (aal2) ашылады. Құпиясөз ұрланса да, кодсыз әкімші функциялары мен басқалардың деректері жабық. Тексеруді дерекқор жасайды, бет тек кодты сұрайды | `supabase/platform.sql` (`ao_mfa_ok`, `ao_is_admin`), `assets/js/ao-ui.js` (`mfaGate`) | `supabase/platform_test.sql` [EXECUTED: жергілікті Postgres 16 және CI], `tests/e2e/control-center.spec.js` [CI, Playwright] |
 | Бұғаттау және сессиялар | Super Admin аккаунтты бұғаттайды: кіру тоқтайды, барлық сессия өшеді, платформаның әр рұқсат функциясы бұғатталған адамға бірден «жоқ» дейді, қолдағы токен әлі жарамды болса да. Super Admin-ді бұғаттауға болмайды. Сессияларды бұғаттаусыз да өшіруге болады. Бәрі аудит журналына жазылады | `supabase/platform.sql` (`ao_admin_block`, `ao_admin_end_sessions`), `control.html` | `supabase/platform_test.sql` [EXECUTED: жергілікті Postgres 16 және CI], `tests/e2e/control-center.spec.js` [CI, Playwright] |
 | Шығару және мерзім | Кластан шығарылған оқушыға мазмұн бірден жабылады. Жеке доступ мерзімі біткенде өзі жабылады | `supabase/platform.sql` | `supabase/platform_test.sql` [EXECUTED: CI] |
 
@@ -34,6 +35,8 @@
 4. **CSP әзірге тек төрт платформа бетінде.** Лекциялар мен құралдар CDN-нен жүктейді (Pyodide, highlight.js) және оқушының кодын iframe ішінде орындайды. Оларға қатаң саясат - кейінгі қадам.
 5. **Ашылған мазмұнды оқушы көшіре алады.** Бұл кез келген веб-платформаға ортақ. Қорғаныс: кімге және қашан ашылатынын басқару, аудит.
 6. **Прогресс оқушының құрылғысында есептеледі.** Ол оқу құралы, емтиханның дәлелі емес (`docs/PLATFORM.md`, «Шектеулер»).
+7. **Super Admin MFA-сы әкімші аутентификаторды өзі қосқаннан кейін ғана міндетті.** Аутентификатор әлі қосылмаған Super Admin құпиясөзбен ғана кіреді. Мұны әдейі қалдырдық: бірден міндеттесек, жоба иесі өз панелінен құлыпталып қалар еді. Басқару орталығы оны қосуды әр кіргенде ұсынады.
+8. **Мұғалімдерге MFA әзірге міндетті емес.** Олардың құқығы өз кластарымен шектеулі.
 
 ## Иесінің қадамдары
 
@@ -45,7 +48,7 @@
    - Бұрын жария болған тарих көшіріліп қойған болуы мүмкін: жабу тек бұдан былайғы нұсқаларды қорғайды.
 2. **Бөлек домен** (мысалы, өз доменіңіз). Сессия басқа github.io жобаларымен ортақ болмайды. Cloudflare Pages не Netlify-да нағыз HTTP тақырыптарын қоюға болады: `Content-Security-Policy: frame-ancestors 'none'`, `Strict-Transport-Security`.
    - Домен ауысқанда мыналарды жаңартыңыз: Supabase Auth-тағы Site URL мен Redirect URLs, функцияның `AO_ALLOWED_ORIGINS` мәні, `tools/build.py`-дағы `SITE_URL`.
-3. **Екі факторлы кіру (2FA)** GitHub пен Supabase аккаунттарында.
+3. **Екі факторлы кіру (2FA)** GitHub пен Supabase аккаунттарында, және сайттың басқару орталығындағы Super Admin аутентификаторы (`docs/PLATFORM.md`, «Басқару орталығы»).
 4. **`service_role` кілті біреуге көрінсе,** оны Supabase-те жаңартыңыз (Project Settings → API Keys). Сосын GitHub Secrets-тегі мәнді ауыстырыңыз.
 5. **Supabase Auth баптауы** `docs/PLATFORM.md`, 4-бөлім бойынша: Confirm email, құпиясөздің ең аз ұзындығы, Leaked password protection.
 

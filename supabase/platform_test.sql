@@ -659,4 +659,50 @@ do $$ begin
 end $$;
 reset role;
 
+
+-- ---------- Super Admin екі факторлы кіру (MFA) ----------
+-- фактор әлі расталмаған: әкімші бұрынғыдай жұмыс істейді
+insert into auth.mfa_factors (user_id, status) values ('00000000-0000-0000-0000-00000000000a', 'unverified');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ begin
+  if not public.ao_is_admin() then raise exception 'FAIL: расталмаған фактор әкімшіні құлыптады'; end if;
+  perform public.ao_admin_stats();
+end $$;
+reset role;
+-- фактор расталды: aal1 сессиясында әкімші құқығы жоқ, оқушының функциясы да әкімшілікті ашпайды
+update auth.mfa_factors set status = 'verified' where user_id = '00000000-0000-0000-0000-00000000000a';
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal1')::text, false);
+set role authenticated;
+do $$ begin
+  if public.ao_is_admin() then raise exception 'FAIL: aal1 сессиясы әкімші болды'; end if;
+  if public.ao_mfa_ok() then raise exception 'FAIL: ao_mfa_ok aal1'; end if;
+  begin perform public.ao_admin_stats(); raise exception 'FAIL: aal1 статистика алды';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_block('00000000-0000-0000-0000-000000000001', 'x'); raise exception 'FAIL: aal1 бұғаттады';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_class_create('MFA-сыз'); raise exception 'FAIL: aal1 класс ашты';
+  exception when sqlstate '42501' then null; end;
+  if exists (select 1 from public.ao_profiles where id <> auth.uid()) then raise exception 'FAIL: aal1 басқалардың профилін көрді'; end if;
+end $$;
+reset role;
+-- aal2 (код енгізілген сессия): бәрі ашық
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal2')::text, false);
+set role authenticated;
+do $$ begin
+  if not public.ao_is_admin() then raise exception 'FAIL: aal2 әкімші емес'; end if;
+  perform public.ao_admin_stats();
+  if not exists (select 1 from public.ao_profiles where id <> auth.uid()) then raise exception 'FAIL: aal2 профильдерді көрмеді'; end if;
+end $$;
+reset role;
+-- басқа пайдаланушылардың (фактор жоқ) кіруіне әсер жоқ
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin
+  if not public.ao_mfa_ok() then raise exception 'FAIL: факторсыз оқушы'; end if;
+  if not public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: MFA оқушының доступын жапты'; end if;
+end $$;
+reset role;
+delete from auth.mfa_factors;
+
 select 'platform_test: БАРЛЫҒЫ ӨТТІ' as result;

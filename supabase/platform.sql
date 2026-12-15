@@ -186,9 +186,19 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.ao_profiles where id = auth.uid() and blocked_at is not null);
 $$;
 
+-- Екі факторлы кіру (MFA, TOTP): Super Admin аутентификатор қосқаннан кейін оның әкімші құқығы тек екінші фактормен
+-- расталған сессияда (JWT aal = aal2) жұмыс істейді. Құпиясөз ұрланса да, кодсыз әкімші функциясы ашылмайды.
+-- Фактор жоқ әкімші бұрынғыдай жұмыс істейді (бірден құлыпталып қалмас үшін), басқару орталығы оны қосуды ұсынады.
+create or replace function public.ao_mfa_ok()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'aal', '') = 'aal2'
+      or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status::text = 'verified');
+$$;
+
 create or replace function public.ao_is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'admin' and blocked_at is null);
+  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'admin' and blocked_at is null)
+     and public.ao_mfa_ok();
 $$;
 
 create or replace function public.ao_is_teacher()
@@ -703,7 +713,7 @@ grant execute on function public.ao_is_admin(), public.ao_is_teacher(), public.a
   public.ao_admin_access_list(text),
   public.ao_admin_class_create(text), public.ao_admin_regen_codes(uuid), public.ao_admin_overview(),
   public.ao_admin_members(uuid), public.ao_admin_set_role(text, text), public.ao_admin_teachers(),
-  public.ao_blocked(), public.ao_admin_users(text, text, boolean, integer, integer), public.ao_admin_block(uuid, text), public.ao_admin_unblock(uuid),
+  public.ao_blocked(), public.ao_mfa_ok(), public.ao_admin_users(text, text, boolean, integer, integer), public.ao_admin_block(uuid, text), public.ao_admin_unblock(uuid),
   public.ao_admin_end_sessions(uuid), public.ao_admin_audit(text, text, bigint, integer), public.ao_admin_stats() to authenticated;
 -- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_end_sessions, ao_rand_*, ao_require_*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
 grant execute on function public.ao_bootstrap_admin(text) to service_role;
