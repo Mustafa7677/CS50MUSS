@@ -35,7 +35,9 @@ async function mockStudent(context, over = {}) {
 
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // #сілтеме тегіс айналдырады: axe айналу тоқтағанша күтеді, әйтпесе жабысқақ мәзір астындағы түсті өлшейді
+  // #сілтемеден кейін жоғарғы блоктар жабысқақ мәзір астында қалады: axe оларды мәзір түсімен өлшеп қате береді.
+  // Сондықтан бетті басына бірден қайтарып, айналу тоқтағанша күтеміз.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.evaluate(() => new Promise((done) => {
     let last = -1, same = 0; const t0 = performance.now();
     const tick = () => { same = scrollY === last ? same + 1 : 0; last = scrollY; if (same >= 5 || performance.now() - t0 > 3000) done(); else requestAnimationFrame(tick); };
