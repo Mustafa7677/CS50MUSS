@@ -16,13 +16,13 @@ globalThis.AO_CATALOG = CAT;   // find(), lessonState() каталогты globa
 const storage = (o) => (k) => (k in o ? (typeof o[k] === "string" ? o[k] : JSON.stringify(o[k])) : null);
 const ac = (id) => CAT.academies.find((a) => a.id === id);
 
-test("каталог: 22 академия, топтар, беттер бар, id-лер дерекқордың шектеуіне сай", () => {
+test("каталог: 27 академия, топтар, беттер бар, id-лер дерекқордың шектеуіне сай", () => {
   assert.strictEqual(CAT.v, 1);
-  assert.strictEqual(CAT.academies.length, 22);   // 17 + бес болашақ академиясы (tools/academy/academies.py future_academies)
-  assert.deepStrictEqual(CAT.groups.map((g) => g[0]), ["tech", "skill", "pro", "intl", "future"]);
+  assert.strictEqual(CAT.academies.length, 27);   // 17 + 5 болашақ + 2 нарық + 3 8D (tools/academy/academies.py)
+  assert.deepStrictEqual(CAT.groups.map((g) => g[0]), ["tech", "skill", "pro", "intl", "future", "market", "d8"]);
   assert.deepStrictEqual(CAT.academies.filter((a) => a.type === "skill").map((a) => a.id), X.SKILL);
   const total = CAT.academies.reduce((n, a) => n + a.lessons.length, 0);
-  assert.strictEqual(total, 297);
+  assert.strictEqual(total, 343);
   for (const a of CAT.academies) {
     for (const L of a.lessons) {
       const t = `${a.id}/${L.id}`;
@@ -36,6 +36,9 @@ test("каталог: 22 академия, топтар, беттер бар, id
   assert.strictEqual(X.href(ac("career"), ac("career").lessons[2]), "academy/career/c03.html");
   assert.strictEqual(X.href(ac("codeexam"), ac("codeexam").lessons[9]), "academy/codeexam/c10.html");
   assert.strictEqual(X.href(ac("quantum"), ac("quantum").lessons[3]), "academy/quantum/q04.html");
+  assert.strictEqual(X.href(ac("trading"), ac("trading").lessons[0]), "academy/trading/t01.html");
+  assert.strictEqual(X.href(ac("se"), ac("se").lessons[1]), "academy/se/s02.html");
+  assert.strictEqual(X.href(ac("is"), ac("is").lessons[2]), "academy/is/i03.html");
 });
 
 test("digest: тек сабақ id-лері мен сандар; құралдың мәтіні, жарамсыз кілттер мен жауаптар кірмейді", () => {

@@ -348,6 +348,7 @@
     });
     initGoldenThread();
     initCompass();
+    initBottomNav();
     initConstellation();
     initFilm();
     initCinema();
@@ -1961,6 +1962,33 @@
   // ---------- Smart Compass: бұрыштағы шағын шаңырақ ----------
   // Қай академияда, қай курста, қай сабақта жүргеніңді көрсетеді; басқанда үш академияның прогресі мен
   // жылдам жолдар ашылады. Басты бетте жоқ (онда алтын жіп бар).
+  // ---------- Мобильді төменгі мәзір: Басты, Академиялар, Іздеу, Кабинет (CSS тек 800px-ден тар экранда көрсетеді) ----------
+  function initBottomNav() {
+    const bar = document.querySelector(".topbar");
+    if (!bar || document.querySelector(".bnav") || document.body.dataset.bnav === "off") return;
+    const ico = {
+      home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
+      acad: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+      search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+      list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    };
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    const rel = (u) => new URL(u, ROOT_URL).pathname.replace(/\/index\.html$/, "/");
+    const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+    const link = (href, label, k) => `<a href="${ROOT_URL}${href}"${rel(href) === here ? ' aria-current="page"' : ""}>${svg(k)}<span>${label}</span></a>`;
+    const search = bar.querySelector(".search-open");
+    const nav = document.createElement("nav");
+    nav.className = "bnav";
+    nav.setAttribute("aria-label", "Негізгі бөлімдер");
+    nav.innerHTML = link("index.html", "Басты", "home") + link("academies.html", "Академиялар", "acad") +
+      (search ? `<button type="button" class="bnav-search">${svg("search")}<span>Іздеу</span></button>` : link("courses.html", "Курстар", "list")) +
+      link("profile.html", "Кабинет", "user");
+    if (search) nav.querySelector(".bnav-search").addEventListener("click", () => search.click());
+    document.body.appendChild(nav);
+    document.body.classList.add("has-bnav");
+  }
+
   function initCompass() {
     if (document.querySelector(".st-scene") || !document.querySelector(".topbar")) return;
     const path = location.pathname;

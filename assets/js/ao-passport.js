@@ -33,12 +33,14 @@
   };
   // Академиялар (assets/js/ao-catalog.js): қай дағдыға дәлел береді. Тізімде жоқ жаңа академия - тобы бойынша (GROUP).
   const ACADEMY = {
-    ai: "ai", data: "ai", automation: "ai", agi: "ai",
-    software: "prog", gamedev: "prog", mobile: "prog", qa: "prog", codeexam: "prog",
+    ai: "ai", data: "ai", automation: "ai", agi: "ai", is: "ai",
+    software: "prog", gamedev: "prog", mobile: "prog", qa: "prog", codeexam: "prog", se: "prog",
+    waves: "math",
     security: "tech", cloud: "tech", engineering: "tech", robotics: "tech", quantum: "tech", future: "tech",
     career: "pro", business: "pro", global: "pro", design: "pro", research: "pro", finance: "pro", world: "pro",
+    trading: "pro", stocks: "pro",
   };
-  const GROUP = { tech: "tech", skill: "pro", pro: "tech", intl: "en", future: "tech" };
+  const GROUP = { tech: "tech", skill: "pro", pro: "tech", intl: "en", future: "tech", market: "pro", d8: "tech" };
   const tutorSkill = (id) => (/^ielts\./.test(id) || /^sat\.rw\./.test(id) ? "en" : /^sat\.math\./.test(id) ? "math" : /^sat\./.test(id) ? "en" : "algo");
 
   // ---------- Ережелер (бетте де көрсетіледі) ----------
