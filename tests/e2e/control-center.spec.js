@@ -82,7 +82,7 @@ async function mock(context, role, over = {}) {
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // кешіккен блоктар (MFA ұсынысы) мен анимациялар орнына келгенше күтеміз: әйтпесе axe аралық түсті өлшейді
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))));
+  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
   await page.waitForTimeout(50);
   await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
