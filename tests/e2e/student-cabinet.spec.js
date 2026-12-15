@@ -45,7 +45,14 @@ async function axeClean(page) {
   }));
   await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
-    .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
+    .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => {
+      // түс қатесінде өлшенген түстер мен үстіндегі элемент жазылады: кездейсоқ құлауды талдау үшін
+      const n = x.nodes[0], d = (n.any[0] || {}).data || {};
+      const el = document.querySelector(n.target[0]), r = el && el.getBoundingClientRect();
+      const top = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const info = x.id === "color-contrast" ? ` [fg ${d.fgColor} bg ${d.bgColor} ${d.contrastRatio}; ${n.any[0] && n.any[0].message}; y=${r && Math.round(r.top)} top=${top && (top.tagName + "." + top.className)}]` : "";
+      return `${x.id}: ${x.nodes.length} (${n.html.slice(0, 140)})${info}`;
+    }));
 }
 
 const CLASS = [{ class_id: "c1", title: "7А сынып", joined_at: "2026-09-01T08:00:00Z" }];
