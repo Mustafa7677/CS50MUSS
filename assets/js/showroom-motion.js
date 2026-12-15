@@ -2,7 +2,7 @@
    8D академияларының (толқын, SE, IS) скролмен қозғалысы, showroom стилінің жалғасы (assets/css/showroom.css, 9-бөлім).
    Бетті жылжытқанда: жоғарыда сары прогресс сызығы толады; кіріспе (hero) төмен батып, сөнеді, белгішесі айналады;
    кіріспеден кейін академияның ағылшынша атауы үлкен контур әріппен көлденең жылжиды; әр бөлім экранға кіргенде мазмұны
-   астынан көтеріліп, жоғарғы жиегінде сары сызық созылады; маршрут кезеңдері кезекпен шығады; 8D студиясы сәл үлкейіп ашылады.
+   астынан көтеріліп, жоғарғы жиегінде сары сызық созылады; маршрут кезеңдері кезекпен шығады; бөлім тақырыбы саңылаудан көтеріледі, оң жақта бөлімнің контур нөмірі жылжиды; 8D студиясы сәл үлкейіп ашылады.
    Мәндер тек CSS айнымалылары (--sr-p, --sr-h, --sr-x, --sr-in): JS жоқ болса не қозғалыс азайтылса (prefers-reduced-motion,
    html.reduce-motion, html.lite) бет бұрынғыдай, бәрі орнында тұрады. */
 (() => {
@@ -34,6 +34,15 @@
     hero.insertAdjacentElement("afterend", strip);
   }
   const items = [...main.querySelectorAll(":scope > section, :scope > aside, :scope > nav.acx-others, :scope > section .acx-stages > li")];
+  // әр бөлімнің оң жағында контур нөмір (01, 02...): бөлім экранға кіргенде қарсы жылжиды
+  const nums = [...main.querySelectorAll(":scope > section, :scope > aside, :scope > nav.acx-others")].filter((el) => el.querySelector(":scope > h2")).map((el, i) => {
+    const n = document.createElement("span");
+    n.className = "sr-num";
+    n.setAttribute("aria-hidden", "true");
+    n.textContent = String(i + 1).padStart(2, "0");
+    el.appendChild(n);
+    return n;
+  });
 
   let ticking = false, on = true;
   function frame() {
@@ -63,6 +72,7 @@
     main.classList.remove("sr-motion");
     bar.remove();
     if (strip) strip.remove();
+    nums.forEach((n) => n.remove());
     window.removeEventListener("scroll", ask);
     window.removeEventListener("resize", ask);
   }
