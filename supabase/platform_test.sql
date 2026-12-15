@@ -537,4 +537,126 @@ do $$ begin
 end $$;
 reset role;
 
+-- ---------- Super Admin басқару орталығы: бұғаттау, сессиялар, пайдаланушылар, аудит, аналитика ----------
+insert into auth.sessions (user_id) values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002');
+insert into auth.refresh_tokens (user_id, token) values ('00000000-0000-0000-0000-000000000001', 'r1'), ('00000000-0000-0000-0000-000000000002', 'r2');
+-- оқушы мен мұғалім басқару функцияларын шақыра алмайды
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_admin_block('00000000-0000-0000-0000-000000000001', 'x'); raise exception 'FAIL: оқушы бұғаттады';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_users(null, null, null, 10, 0); raise exception 'FAIL: оқушы пайдаланушылар тізімін көрді';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_stats(); raise exception 'FAIL: оқушы аналитиканы көрді';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_audit(null, null, null, 10); raise exception 'FAIL: оқушы аудитті көрді';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_end_sessions('00000000-0000-0000-0000-000000000001'); raise exception 'FAIL: оқушы сессия өшірді';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_end_sessions('00000000-0000-0000-0000-000000000001'); raise exception 'FAIL: ішкі функция ашық';
+  exception when insufficient_privilege then null; end;
+  begin update public.ao_profiles set blocked_at = null where id = auth.uid(); raise exception 'FAIL: оқушы бұғатын өзі алды';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- бұғаттауға дейін Ару класс беттерін көреді
+update public.ao_classes set archived = false, join_open = true where id = (select id from t_class);
+insert into public.ao_members (class_id, user_id) select id, '00000000-0000-0000-0000-000000000001' from t_class on conflict do nothing;
+insert into public.ao_grants (class_id, scope, target) select id, 'course', 'python' from t_class
+  where not exists (select 1 from public.ao_grants g where g.class_id = t_class.id and g.scope = 'course' and g.target = 'python' and public.ao_grant_active(g));
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin
+  if not public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: бұғатқа дейін бет көрінбеді'; end if;
+  if public.ao_blocked() then raise exception 'FAIL: бұғатталмаған бұғатталған болып тұр'; end if;
+end $$;
+reset role;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ declare st jsonb; n integer; begin
+  begin perform public.ao_admin_block('00000000-0000-0000-0000-00000000000a', 'x'); raise exception 'FAIL: admin өзін бұғаттады';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_block('00000000-0000-0000-0000-0000000000ff', 'x'); raise exception 'FAIL: жоқ пайдаланушы бұғатталды';
+  exception when sqlstate 'P0002' then null; end;
+  perform public.ao_admin_block('00000000-0000-0000-0000-000000000001', 'спам');
+  if (select count(*) from public.ao_admin_users(null, null, true, 50, 0)) <> 1 then raise exception 'FAIL: бұғатталғандар сүзгісі'; end if;
+  if (select blocked_reason from public.ao_admin_users('aru@', null, null, 50, 0)) <> 'спам' then raise exception 'FAIL: іздеу не себебі'; end if;
+  if (select count(*) from public.ao_admin_users(null, 'admin', null, 50, 0)) <> 1 then raise exception 'FAIL: рөл сүзгісі'; end if;
+  if (select total from public.ao_admin_users(null, null, null, 1, 0) limit 1) <> (select count(*) from public.ao_profiles) then raise exception 'FAIL: барлығы саны'; end if;
+  if (select count(*) from public.ao_admin_users(null, null, null, 1, 0)) <> 1 then raise exception 'FAIL: шектеу'; end if;
+  begin perform public.ao_admin_users(null, 'root', null, 10, 0); raise exception 'FAIL: жарамсыз рөл';
+  exception when sqlstate '22023' then null; end;
+  st := public.ao_admin_stats();
+  if (st->>'blocked')::int <> 1 or (st->>'admins')::int <> 1 or (st->>'users')::int <> (select count(*) from public.ao_profiles) then raise exception 'FAIL: аналитика %', st; end if;
+  if not exists (select 1 from public.ao_admin_audit('user.', null, null, 50) where action = 'user.block' and target = 'aru@example.com' and actor = 'mustafa_admin@admin.ao17.local') then
+    raise exception 'FAIL: бұғаттау аудитте жоқ'; end if;
+  if exists (select 1 from public.ao_admin_audit('access.', null, null, 50) where action not like 'access.%') then raise exception 'FAIL: аудит сүзгісі'; end if;
+  n := public.ao_admin_end_sessions('00000000-0000-0000-0000-000000000002');
+  if n <> 1 then raise exception 'FAIL: сессия саны %', n; end if;
+end $$;
+reset role;
+do $$ begin
+  if (select banned_until from auth.users where id = '00000000-0000-0000-0000-000000000001') < now() + interval '50 years' then raise exception 'FAIL: auth бұғаты қойылмады'; end if;
+  if exists (select 1 from auth.sessions where user_id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002')) then raise exception 'FAIL: сессиялар өшпеді'; end if;
+  if exists (select 1 from auth.refresh_tokens where user_id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002')) then raise exception 'FAIL: refresh токендер өшпеді'; end if;
+end $$;
+
+-- бұғатталған Ару әлі жарамды токенмен келсе де: бет, класс, тапсырма, прогресс жазу жабық
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin
+  if not public.ao_blocked() then raise exception 'FAIL: ao_blocked'; end if;
+  if public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: бұғатталған бетті көрді'; end if;
+  if public.ao_can_view('assets/data/quiz.js') then raise exception 'FAIL: бұғатталған деректі көрді'; end if;
+  if public.ao_is_member((select id from t_class)) then raise exception 'FAIL: бұғатталған мүше болып тұр'; end if;
+  if exists (select 1 from public.ao_my_access()) then raise exception 'FAIL: бұғатталғанға мазмұн ашық'; end if;
+  begin perform public.ao_join((select join_code from t_class)); raise exception 'FAIL: бұғатталған класқа қосылды';
+  exception when sqlstate '42501' then null; end;
+  begin insert into public.ao_progress (user_id, snapshot) values (auth.uid(), '{}') on conflict (user_id) do update set snapshot = excluded.snapshot;
+        raise exception 'FAIL: бұғатталған прогресс жазды';
+  exception when insufficient_privilege then null; end;
+  if (select blocked_reason from public.ao_profiles where id = auth.uid()) <> 'спам' then raise exception 'FAIL: өз бұғатының себебін көрмеді'; end if;
+end $$;
+reset role;
+
+-- бұғатталған мұғалім рөлінің құқығын жоғалтады
+update public.ao_profiles set role = 'teacher' where id = '00000000-0000-0000-0000-000000000002';
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select public.ao_admin_block('00000000-0000-0000-0000-000000000002', '');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002');
+set role authenticated;
+do $$ begin
+  if public.ao_is_teacher() then raise exception 'FAIL: бұғатталған мұғалім мұғалім болып қалды'; end if;
+  begin perform public.ao_admin_class_create('Бұғатталған'); raise exception 'FAIL: бұғатталған мұғалім класс ашты';
+  exception when sqlstate '42501' then null; end;
+end $$;
+reset role;
+
+-- бұғатты алу: бәрі қалпына келеді, журналға жазылады
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ begin
+  perform public.ao_admin_unblock('00000000-0000-0000-0000-000000000001');
+  perform public.ao_admin_unblock('00000000-0000-0000-0000-000000000002');
+  begin perform public.ao_admin_unblock('00000000-0000-0000-0000-000000000001'); raise exception 'FAIL: екі рет бұғат алынды';
+  exception when sqlstate 'P0002' then null; end;
+  if (select count(*) from public.ao_admin_audit('user.unblock', null, null, 50)) <> 2 then raise exception 'FAIL: бұғат алу аудитте жоқ'; end if;
+end $$;
+reset role;
+update public.ao_profiles set role = 'student' where id = '00000000-0000-0000-0000-000000000002';
+do $$ begin
+  if (select banned_until from auth.users where id = '00000000-0000-0000-0000-000000000001') is not null then raise exception 'FAIL: auth бұғаты алынбады'; end if;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin
+  if not public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: бұғат алынған соң бет ашылмады'; end if;
+end $$;
+reset role;
+
 select 'platform_test: БАРЛЫҒЫ ӨТТІ' as result;

@@ -11,7 +11,7 @@ const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
 const { blockFonts, collectErrors, ROOT } = require("../support/helpers");
-const PLATFORM = ["login.html", "admin.html", "student.html"];
+const PLATFORM = ["login.html", "admin.html", "control.html", "student.html"];
 const API = fs.readFileSync(path.join(ROOT, "assets/js/ao.js"), "utf8").match(/url: "(https:\/\/[a-z0-9]+\.supabase\.co)"/)[1];
 const policyOf = (html) => (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || [])[1];
 const directives = (p) => Object.fromEntries(p.split(";").map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
@@ -61,13 +61,13 @@ async function mockSession(context, role) {
   });
 }
 
-const READY = { "login.html": '[data-tab="in"]', "admin.html": ".ao-admin", "student.html": '[data-form="join"]' };
+const READY = { "login.html": '[data-tab="in"]', "admin.html": ".ao-admin", "control.html": ".ct-tabs", "student.html": '[data-form="join"]' };
 
 for (const f of PLATFORM) {
   test(`${f}: браузер CSP-ді қолданады - беттің өз жұмысында бұзушылық жоқ, кіріп кеткен скрипт орындалмайды`, async ({ page, context }) => {
     await blockFonts(context);
     const errs = collectErrors(page);
-    if (f !== "login.html") await mockSession(context, f === "admin.html" ? "admin" : "student");
+    if (f !== "login.html") await mockSession(context, f === "admin.html" || f === "control.html" ? "admin" : "student");
     await page.addInitScript(() => {
       window.__csp = [];
       document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(e.effectiveDirective));

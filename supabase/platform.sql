@@ -98,6 +98,13 @@ alter table public.ao_profiles add constraint ao_profiles_role_check check (role
 alter table public.ao_classes add column if not exists owner uuid references public.ao_profiles(id) on delete set null;   -- класты ашқан мұғалім
 create index if not exists ao_classes_owner_idx on public.ao_classes(owner);
 
+-- ---------- Super Admin басқару орталығы (AO17 2.0, control.html): аккаунтты бұғаттау. Бұғатталған аккаунт кіре алмайды
+-- (auth.users.banned_until), сессиялары өшеді, ал әлі жарамды токенмен келсе де дерекқор ештеңе ашпайды (ao_blocked()).
+alter table public.ao_profiles add column if not exists blocked_at timestamptz;
+alter table public.ao_profiles add column if not exists blocked_reason text not null default '';
+alter table public.ao_profiles drop constraint if exists ao_profiles_blocked_reason_check;
+alter table public.ao_profiles add constraint ao_profiles_blocked_reason_check check (length(blocked_reason) <= 300);
+
 -- ---------- тапсырмалар (2026-11): AO17 CS сабағы (сабақ id) не сынағы (режимі), мерзімімен
 create table if not exists public.ao_assignments (
   id          bigserial primary key,
@@ -173,14 +180,20 @@ select u.id, u.email, coalesce(left(u.raw_user_meta_data->>'display_name', 80), 
 on conflict (id) do nothing;
 
 -- ======================================================================== көмекшілер
+-- Ағымдағы пайдаланушы бұғатталған ба (Super Admin бұғаттаған): бұғатталғанға рөл де, класс та, доступ та жұмыс істемейді
+create or replace function public.ao_blocked()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.ao_profiles where id = auth.uid() and blocked_at is not null);
+$$;
+
 create or replace function public.ao_is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'admin');
+  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'admin' and blocked_at is null);
 $$;
 
 create or replace function public.ao_is_teacher()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'teacher');
+  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'teacher' and blocked_at is null);
 $$;
 
 -- Класты басқара ала ма: Super Admin - кез келгенін, мұғалім - тек өзі ашқанын (рөлі teacher болып тұрғанда)
@@ -194,7 +207,7 @@ $$;
 create or replace function public.ao_is_member(p_class uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.ao_members m join public.ao_classes c on c.id = m.class_id
-                 where m.class_id = p_class and m.user_id = auth.uid() and not c.archived);
+                 where m.class_id = p_class and m.user_id = auth.uid() and not c.archived) and not public.ao_blocked();
 $$;
 
 -- Жеке доступ қазір жарамды ма: белсенді, басталған, мерзімі бітпеген
@@ -206,7 +219,8 @@ $$;
 -- Ағымдағы пайдаланушының осы курсқа жарамды жеке доступы бар ма
 create or replace function public.ao_has_access(p_course text)
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.ao_access_grants a where a.user_id = auth.uid() and a.course = p_course and public.ao_access_valid(a));
+  select exists (select 1 from public.ao_access_grants a where a.user_id = auth.uid() and a.course = p_course and public.ao_access_valid(a))
+     and not public.ao_blocked();
 $$;
 
 create or replace function public.ao_log(p_action text, p_target text, p_detail jsonb)
@@ -247,7 +261,7 @@ create or replace function public.ao_can_view(p_path text)
 returns boolean language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := auth.uid(); pg public.ao_pages;
 begin
-  if uid is null or p_path is null then return false; end if;
+  if uid is null or p_path is null or public.ao_blocked() then return false; end if;
   if public.ao_is_admin() or public.ao_is_teacher() then return true; end if;
   select * into pg from public.ao_pages where path = p_path;
   if found then
@@ -320,9 +334,9 @@ drop policy if exists ao_progress_read on public.ao_progress;
 create policy ao_progress_read on public.ao_progress for select using (user_id = auth.uid() or public.ao_is_admin()
   or exists (select 1 from public.ao_members m where m.user_id = ao_progress.user_id and public.ao_can_manage(m.class_id)));
 drop policy if exists ao_progress_ins on public.ao_progress;
-create policy ao_progress_ins on public.ao_progress for insert with check (user_id = auth.uid());
+create policy ao_progress_ins on public.ao_progress for insert with check (user_id = auth.uid() and not public.ao_blocked());
 drop policy if exists ao_progress_upd on public.ao_progress;
-create policy ao_progress_upd on public.ao_progress for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy ao_progress_upd on public.ao_progress for update using (user_id = auth.uid()) with check (user_id = auth.uid() and not public.ao_blocked());
 
 -- Тапсырма: класты басқаратын адам (Super Admin не класс иесі - мұғалім) береді, өзгертеді, өшіреді; класс мүшесі оқиды
 drop policy if exists ao_assignments_manage on public.ao_assignments;
@@ -342,6 +356,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); c public.ao_classes;
 begin
   if uid is null then raise exception 'кіру қажет' using errcode = '28000'; end if;
+  if public.ao_blocked() then raise exception 'аккаунт бұғатталған' using errcode = '42501'; end if;
   if p_code is null or length(p_code) not in (8, 32) then raise exception 'код қате' using errcode = '22023'; end if;
   select * into c from public.ao_classes
    where (join_code = upper(p_code) or invite_token = lower(p_code)) and not archived;
@@ -540,6 +555,123 @@ begin
     order by a.created_at desc limit 200;
 end $$;
 
+-- ======================================================================== Super Admin басқару орталығы (control.html)
+-- Бәрі тек Super Admin-ге (ao_require_admin), әр өзгеріс аудит журналына жазылады.
+
+-- Пайдаланушылар: email не аты бойынша іздеу, рөл және бұғат бойынша сүзу, беттеп (ең көбі 200)
+create or replace function public.ao_admin_users(p_q text, p_role text, p_blocked boolean, p_limit integer, p_offset integer)
+returns table (id uuid, email text, display_name text, role text, created_at timestamptz, blocked_at timestamptz, blocked_reason text,
+               classes bigint, owned bigint, last_active timestamptz, total bigint)
+language plpgsql stable security definer set search_path = public as $$
+declare q text := coalesce(btrim(p_q), ''); lim integer := least(greatest(coalesce(p_limit, 50), 1), 200); off integer := greatest(coalesce(p_offset, 0), 0);
+begin
+  perform public.ao_require_admin();
+  if p_role is not null and p_role not in ('admin', 'teacher', 'student') then raise exception 'рөл қате' using errcode = '22023'; end if;
+  if length(q) > 120 then raise exception 'іздеу тым ұзын' using errcode = '22023'; end if;
+  return query
+    with f as (
+      select p.* from public.ao_profiles p
+      where (q = '' or strpos(lower(coalesce(p.email, '')), lower(q)) > 0 or strpos(lower(p.display_name), lower(q)) > 0)
+        and (p_role is null or p.role = p_role)
+        and (p_blocked is null or (p.blocked_at is not null) = p_blocked))
+    select f.id, f.email, f.display_name, f.role, f.created_at, f.blocked_at, f.blocked_reason,
+           (select count(*) from public.ao_members m where m.user_id = f.id),
+           (select count(*) from public.ao_classes c where c.owner = f.id),
+           (select g.updated_at from public.ao_progress g where g.user_id = f.id),
+           count(*) over ()
+    from f order by f.created_at desc, f.id limit lim offset off;
+end $$;
+
+-- Пайдаланушының барлық сессиясын өшіру (ішкі): жаңа токен алу мүмкін болмайды, бар токен ең көбі 1 сағатта бітеді
+create or replace function public.ao_end_sessions(p_id uuid)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  delete from auth.refresh_tokens where user_id = p_id::text;
+  delete from auth.sessions where user_id = p_id;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+create or replace function public.ao_admin_end_sessions(p_id uuid)
+returns integer language plpgsql security definer set search_path = public as $$
+declare r public.ao_profiles; n integer;
+begin
+  perform public.ao_require_admin();
+  select * into r from public.ao_profiles where id = p_id;
+  if not found then raise exception 'пайдаланушы жоқ' using errcode = 'P0002'; end if;
+  n := public.ao_end_sessions(p_id);
+  perform public.ao_log('user.sessions_end', r.email, jsonb_build_object('sessions', n));
+  return n;
+end $$;
+
+-- Бұғаттау: Super Admin өзін де, басқа Super Admin-ді де бұғаттай алмайды
+create or replace function public.ao_admin_block(p_id uuid, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare r public.ao_profiles; why text := left(coalesce(btrim(p_reason), ''), 300); n integer;
+begin
+  perform public.ao_require_admin();
+  if p_id = auth.uid() then raise exception 'өзіңізді бұғаттай алмайсыз' using errcode = '42501'; end if;
+  select * into r from public.ao_profiles where id = p_id;
+  if not found then raise exception 'пайдаланушы жоқ' using errcode = 'P0002'; end if;
+  if r.role = 'admin' then raise exception 'Super Admin бұғатталмайды' using errcode = '42501'; end if;
+  update public.ao_profiles set blocked_at = coalesce(blocked_at, now()), blocked_reason = why where id = p_id;
+  update auth.users set banned_until = now() + interval '100 years' where id = p_id;
+  n := public.ao_end_sessions(p_id);
+  perform public.ao_log('user.block', r.email, jsonb_build_object('reason', why, 'sessions', n));
+end $$;
+
+create or replace function public.ao_admin_unblock(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r public.ao_profiles;
+begin
+  perform public.ao_require_admin();
+  update public.ao_profiles set blocked_at = null, blocked_reason = '' where id = p_id and blocked_at is not null returning * into r;
+  if not found then raise exception 'пайдаланушы жоқ не бұғатталмаған' using errcode = 'P0002'; end if;
+  update auth.users set banned_until = null where id = p_id;
+  perform public.ao_log('user.unblock', r.email, '{}'::jsonb);
+end $$;
+
+-- Аудит журналы: әрекет түрі (басы бойынша) және email/нысана бойынша сүзу, p_before - бұрынғы бетке (id-ден кіші)
+create or replace function public.ao_admin_audit(p_action text, p_q text, p_before bigint, p_limit integer)
+returns table (id bigint, at timestamptz, actor text, action text, target text, detail jsonb)
+language plpgsql stable security definer set search_path = public as $$
+declare q text := lower(coalesce(btrim(p_q), '')); act text := coalesce(btrim(p_action), '');
+begin
+  perform public.ao_require_admin();
+  return query
+    select a.id, a.at, (select p.email from public.ao_profiles p where p.id = a.actor), a.action, a.target, a.detail
+    from public.ao_audit a
+    where (act = '' or left(a.action, length(act)) = act)
+      and (q = '' or strpos(lower(a.target), q) > 0 or exists (select 1 from public.ao_profiles p where p.id = a.actor and strpos(lower(coalesce(p.email, '')), q) > 0))
+      and (p_before is null or a.id < p_before)
+    order by a.id desc limit least(greatest(coalesce(p_limit, 100), 1), 200);
+end $$;
+
+-- Нақты аналитика: дерекқордағы сандар (жеке дерек жоқ)
+create or replace function public.ao_admin_stats()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.ao_require_admin();
+  return jsonb_build_object(
+    'users', (select count(*) from public.ao_profiles),
+    'admins', (select count(*) from public.ao_profiles where role = 'admin'),
+    'teachers', (select count(*) from public.ao_profiles where role = 'teacher'),
+    'students', (select count(*) from public.ao_profiles where role = 'student'),
+    'blocked', (select count(*) from public.ao_profiles where blocked_at is not null),
+    'new7', (select count(*) from public.ao_profiles where created_at > now() - interval '7 days'),
+    'new30', (select count(*) from public.ao_profiles where created_at > now() - interval '30 days'),
+    'active7', (select count(*) from public.ao_progress where updated_at > now() - interval '7 days'),
+    'active30', (select count(*) from public.ao_progress where updated_at > now() - interval '30 days'),
+    'classes', (select count(*) from public.ao_classes where not archived),
+    'archived', (select count(*) from public.ao_classes where archived),
+    'members', (select count(*) from public.ao_members m join public.ao_classes c on c.id = m.class_id where not c.archived),
+    'assignments', (select count(*) from public.ao_assignments),
+    'access_valid', (select count(*) from public.ao_access_grants a where public.ao_access_valid(a)),
+    'pages', (select count(*) from public.ao_pages),
+    'at', now());
+end $$;
+
 -- Бірінші Super Admin: тек service_role, тек admin әлі жоқ кезде.
 create or replace function public.ao_bootstrap_admin(p_email text)
 returns void language plpgsql security definer set search_path = public as $$
@@ -570,6 +702,8 @@ grant execute on function public.ao_is_admin(), public.ao_is_teacher(), public.a
   public.ao_has_access(text), public.ao_admin_grant_access(text, text, text, integer, text), public.ao_admin_revoke_access(bigint, text),
   public.ao_admin_access_list(text),
   public.ao_admin_class_create(text), public.ao_admin_regen_codes(uuid), public.ao_admin_overview(),
-  public.ao_admin_members(uuid), public.ao_admin_set_role(text, text), public.ao_admin_teachers() to authenticated;
--- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_rand_*, ao_require_*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
+  public.ao_admin_members(uuid), public.ao_admin_set_role(text, text), public.ao_admin_teachers(),
+  public.ao_blocked(), public.ao_admin_users(text, text, boolean, integer, integer), public.ao_admin_block(uuid, text), public.ao_admin_unblock(uuid),
+  public.ao_admin_end_sessions(uuid), public.ao_admin_audit(text, text, bigint, integer), public.ao_admin_stats() to authenticated;
+-- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_end_sessions, ao_rand_*, ao_require_*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
 grant execute on function public.ao_bootstrap_admin(text) to service_role;

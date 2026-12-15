@@ -76,7 +76,7 @@ const ownLectures = (c) => (fs.existsSync(path.join(ROOT, c, "lectures")) ? fs.r
 // Кіруді талап ететін беттер (ao-ui.js requireUser): сессиясыз AO.me() жауабынан кейін login.html-ге өтеді.
 // Жауап уақыты әр жүгірісте әртүрлі, сондықтан бетті оқу не келесі бетке өту осы өтуді күтеді
 // (әйтпесе evaluate «Execution context was destroyed», ал goto «interrupted by another navigation» береді).
-const NEEDS_LOGIN = /(^|\/)(student|admin)\.html$/;
+const NEEDS_LOGIN = /(^|\/)(student|admin|control)\.html$/;
 async function settleLogin(page, url) {
   if (!NEEDS_LOGIN.test(String(url).split(/[?#]/)[0])) return;
   await page.waitForURL(/login\.html/, { timeout: 15_000 }).catch(() => {});

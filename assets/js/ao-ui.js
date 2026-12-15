@@ -1,5 +1,5 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-// AO17 жабық платформаның беттері: кіру/тіркелу (login.html), Super Admin панелі (admin.html), оқушы кабинеті (student.html).
+// AO17 жабық платформаның беттері: кіру/тіркелу (login.html), мұғалім панелі (admin.html), Super Admin басқару орталығы (control.html), оқушы кабинеті (student.html).
 // Барлық шектеу серверде (RLS, ao_* функциялары). Мұндағы тексерулер тек интерфейс үшін.
 (function () {
   const AO = window.AO;
@@ -193,6 +193,7 @@
     if (p.role !== "admin" && p.role !== "teacher") { page.innerHTML = header(p, "Рұқсат жоқ") + '<div class="ao-card"><p>Бұл бет мұғалім мен Super Admin үшін. Мұғалім аккаунтын Super Admin береді. <a href="student.html">Кабинетіңізге өтіңіз</a>.</p></div>'; bindLogout(); return; }
     if (p.must_change_password) return renderPasswordChange(p, renderAdmin);
     page.innerHTML = header(p, "Мұғалім панелі") + `
+      ${p.role === "admin" ? '<p class="ct-link"><a class="btn gold" href="control.html">Басқару орталығы</a> <span class="ao-hint">пайдаланушылар, бұғаттау, сессиялар, аудит журналы, аналитика</span></p>' : ""}
       <div class="ao-admin">
         <aside class="ao-card ao-classes">
           <h2>Кластар</h2>
@@ -939,5 +940,152 @@
     box.innerHTML = tiles.map(([k, v, h, c]) => `<a class="stu-tile${c}" href="${h}"><b>${esc(v)}</b><span>${esc(k)}</span></a>`).join("");
   }
 
-  ({ login: renderLogin, admin: renderAdmin, student: renderStudent })[kind]?.();
+  // ======================================================================== Super Admin басқару орталығы (control.html)
+  // Мұғалім панелінен бөлек: шолу (нақты сандар), пайдаланушылар (рөл, бұғаттау, сессияларды өшіру), аудит журналы.
+  // Құқықты дерекқор тексереді (ao_require_admin, supabase/platform.sql), бет тек көрсетеді.
+  const ROLES = { admin: "Super Admin", teacher: "Мұғалім", student: "Оқушы" };
+  const ACTIONS = { "role.set": "Рөл өзгерді", "access.grant": "Доступ ашылды", "access.revoke": "Доступ жабылды",
+    "user.block": "Бұғатталды", "user.unblock": "Бұғат алынды", "user.sessions_end": "Сессиялар өшірілді" };
+  const PER = 50;
+  async function renderControl() {
+    const p = await requireUser(); if (!p) return;
+    if (p.role !== "admin") {
+      page.innerHTML = header(p, "Рұқсат жоқ") + `<div class="ao-card"><p>Басқару орталығы тек Super Admin үшін. <a href="${p.role === "teacher" ? "admin.html" : "student.html"}">${p.role === "teacher" ? "Мұғалім панеліне" : "Кабинетіңізге"} өтіңіз</a>.</p></div>`;
+      bindLogout(); return;
+    }
+    if (p.must_change_password) return renderPasswordChange(p, renderControl);
+    const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"]];
+    page.innerHTML = header(p, "Басқару орталығы") + `
+      <p class="ao-hint">Кластар, мұғалімдер және жеке доступ: <a href="admin.html">Мұғалім панелі</a>. Мұндағы әр өзгеріс аудит журналына жазылады.</p>
+      <div class="ao-tabs ct-tabs" role="tablist" aria-label="Басқару бөлімдері">${TABS.map(([k, t], i) =>
+        `<button type="button" role="tab" id="ct-t-${k}" aria-controls="ct-${k}" aria-selected="${i === 0}" data-ct="${k}">${t}</button>`).join("")}</div>
+      <section class="ao-card" id="ct-stats" role="tabpanel" aria-labelledby="ct-t-stats" data-pane="stats"><div data-stats><p class="ao-empty">Жүктелуде…</p></div></section>
+      <section class="ao-card" id="ct-users" role="tabpanel" aria-labelledby="ct-t-users" data-pane="users" hidden>
+        <form class="ct-filter" data-form="users">
+          <label>Іздеу<input name="q" type="search" maxlength="120" placeholder="email не аты" autocomplete="off"></label>
+          <label>Рөл<select name="role"><option value="">Барлығы</option>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+          <label>Күйі<select name="blocked"><option value="">Барлығы</option><option value="0">Белсенді</option><option value="1">Бұғатталған</option></select></label>
+          <button class="btn" type="submit">Көрсету</button></form>
+        <p class="ao-msg" role="status" aria-live="polite" data-umsg></p>
+        <div data-users><p class="ao-empty">Жүктелуде…</p></div>
+        <div class="ct-pager" data-pager></div></section>
+      <section class="ao-card" id="ct-audit" role="tabpanel" aria-labelledby="ct-t-audit" data-pane="audit" hidden>
+        <form class="ct-filter" data-form="audit">
+          <label>Әрекет<select name="action"><option value="">Барлығы</option>${Object.entries(ACTIONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+          <label>Іздеу<input name="q" type="search" maxlength="120" placeholder="email не нысана" autocomplete="off"></label>
+          <button class="btn" type="submit">Көрсету</button></form>
+        <div data-audit><p class="ao-empty">Жүктелуде…</p></div>
+        <p><button class="btn ghost" type="button" data-more hidden>Тағы көрсету</button></p></section>`;
+    bindLogout();
+    const loaded = {};
+    const show = (k, focus) => {
+      if (!TABS.some((t) => t[0] === k)) k = "stats";
+      page.querySelectorAll("[data-ct]").forEach((b) => { b.setAttribute("aria-selected", String(b.dataset.ct === k)); b.tabIndex = b.dataset.ct === k ? 0 : -1; });
+      page.querySelectorAll("[data-pane]").forEach((x) => (x.hidden = x.dataset.pane !== k));
+      if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
+      if (focus) $(`[data-ct="${k}"]`, page).focus();
+      if (!loaded[k]) { loaded[k] = true; ({ stats: loadStats, users: () => loadUsers(0), audit: () => loadAudit(false) })[k](); }
+    };
+    page.querySelectorAll("[data-ct]").forEach((b) => {
+      b.addEventListener("click", () => show(b.dataset.ct));
+      b.addEventListener("keydown", (e) => {
+        const i = TABS.findIndex((t) => t[0] === b.dataset.ct), d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { e.preventDefault(); show(TABS[(i + d + TABS.length) % TABS.length][0], true); }
+      });
+    });
+    window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    async function loadStats() {
+      const box = $("[data-stats]", page);
+      let st;
+      try { st = await AO.rpc("ao_admin_stats"); } catch (e) { box.innerHTML = `<p class="ao-empty">${esc(migr(e) ? MIGR : AO.human(e))}</p>`; return; }
+      const n = (k) => Number(st && st[k]) || 0;
+      const T = [["Пайдаланушы", n("users"), `${n("students")} оқушы · ${n("teachers")} мұғалім · ${n("admins")} Super Admin`],
+        ["Белсенді, 7 күн", n("active7"), `30 күнде: ${n("active30")}`], ["Жаңа тіркелген, 7 күн", n("new7"), `30 күнде: ${n("new30")}`],
+        ["Белсенді класс", n("classes"), `${n("members")} мүше · мұрағатта ${n("archived")}`], ["Тапсырма", n("assignments"), "барлық кластарда"],
+        ["Жарамды жеке доступ", n("access_valid"), "сатып алу, сынақ, грант"], ["Жабық бет", n("pages"), "каталогта"], ["Бұғатталған", n("blocked"), "аккаунт"]];
+      box.innerHTML = `<div class="ct-stats">${T.map(([k, v, sub], i) => `<div class="ct-stat${i === 7 && v ? " bad" : ""}"><b>${esc(v)}</b><span>${esc(k)}</span><small>${esc(sub)}</small></div>`).join("")}</div>
+        <p class="ao-hint">Дерекқордағы нақты сандар, ${esc(fmt(st && st.at))}. «Белсенді» - сол мерзімде прогресі бұлтқа жазылған оқушы.</p>`;
+    }
+
+    const U = { off: 0, q: {} };
+    const um = $("[data-umsg]", page);
+    $('[data-form="users"]', page).addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.target;
+      U.q = { p_q: f.q.value.trim() || null, p_role: f.role.value || null, p_blocked: f.blocked.value === "" ? null : f.blocked.value === "1" };
+      loadUsers(0);
+    });
+    async function loadUsers(off) {
+      const box = $("[data-users]", page), pager = $("[data-pager]", page);
+      U.off = Math.max(0, off);
+      let rows;
+      try { rows = await AO.rpc("ao_admin_users", { p_q: null, p_role: null, p_blocked: null, ...U.q, p_limit: PER, p_offset: U.off }); }
+      catch (e) { box.innerHTML = `<p class="ao-empty">${esc(migr(e) ? MIGR : AO.human(e))}</p>`; pager.innerHTML = ""; return; }
+      rows = rows || [];
+      const total = rows.length ? Number(rows[0].total) || rows.length : 0;
+      if (!rows.length) { box.innerHTML = '<p class="ao-empty">Ешкім табылмады.</p>'; pager.innerHTML = ""; return; }
+      box.innerHTML = `<div class="ao-table-wrap"><table class="ao-table ct-users"><thead><tr><th scope="col">Пайдаланушы</th><th scope="col">Рөл</th><th scope="col">Күйі</th><th scope="col">Белсенділік</th><th scope="col">Әрекет</th></tr></thead><tbody>
+        ${rows.map((u) => { const self = u.id === p.id, adm = u.role === "admin"; return `<tr data-id="${esc(u.id)}">
+          <td><b>${esc(u.display_name || "-")}</b><small>${esc(u.email || "")}</small><small>тіркелген: ${esc(day(u.created_at))}</small></td>
+          <td>${adm ? `<span class="ao-badge open">${ROLES.admin}</span>` : `<select data-role aria-label="${esc((u.email || "") + " рөлі")}">${["student", "teacher"].map((r) => `<option value="${r}"${u.role === r ? " selected" : ""}>${ROLES[r]}</option>`).join("")}</select>`}</td>
+          <td>${u.blocked_at ? `<span class="ao-badge overdue">Бұғатталған</span><small>${esc(day(u.blocked_at))}${u.blocked_reason ? ": " + esc(u.blocked_reason) : ""}</small>` : '<span class="ao-badge done">Белсенді</span>'}</td>
+          <td><small>${u.last_active ? "прогресі: " + esc(fmt(u.last_active)) : "прогресі жоқ"}</small><small>${Number(u.classes) || 0} класс${Number(u.owned) ? ` · ${Number(u.owned)} класс иесі` : ""}</small></td>
+          <td class="ct-acts">${adm || self ? "" : u.blocked_at ? '<button class="btn ghost" type="button" data-act="unblock">Бұғатты алу</button>' : '<button class="btn danger" type="button" data-act="block">Бұғаттау</button>'}
+            <button class="btn ghost" type="button" data-act="sessions">Сессияларды өшіру</button></td></tr>`; }).join("")}</tbody></table></div>`;
+      const last = Math.min(U.off + rows.length, total);
+      pager.innerHTML = `<span>${U.off + 1}-${last} / ${total}</span>
+        <button class="btn ghost" type="button" data-pg="-1"${U.off ? "" : " disabled"}>Алдыңғы</button>
+        <button class="btn ghost" type="button" data-pg="1"${last < total ? "" : " disabled"}>Келесі</button>`;
+      pager.querySelectorAll("[data-pg]").forEach((b) => b.addEventListener("click", () => loadUsers(U.off + Number(b.dataset.pg) * PER)));
+      box.querySelectorAll("tr[data-id]").forEach((tr) => {
+        const u = rows.find((x) => x.id === tr.dataset.id);
+        const run = async (fn, ok) => { try { await fn(); msg(um, ok); loadUsers(U.off); loaded.audit = false; loaded.stats = false; } catch (e) { msg(um, AO.human(e), true); } };
+        const sel = $("[data-role]", tr);
+        if (sel) sel.addEventListener("change", () => {
+          if (!confirm(`${u.email}: рөлі «${ROLES[sel.value]}» болады. Растайсыз ба?`)) { sel.value = u.role; return; }
+          run(() => AO.rpc("ao_admin_set_role", { p_email: u.email, p_role: sel.value }), `${u.email}: рөлі «${ROLES[sel.value]}» ✓`);
+        });
+        tr.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+          const a = b.dataset.act;
+          if (a === "block") {
+            const why = prompt(`${u.email} бұғатталады: кіре алмайды, барлық сессиясы өшеді, мазмұн мен класс жабылады. Деректері сақталады, бұғатты кейін алуға болады.\nСебебі (міндетті емес):`, "");
+            if (why === null) return;
+            run(() => AO.rpc("ao_admin_block", { p_id: u.id, p_reason: why.slice(0, 300) }), `${u.email} бұғатталды ✓`);
+          } else if (a === "unblock") {
+            if (!confirm(`${u.email}: бұғатты алып, кіруге рұқсат бересіз бе?`)) return;
+            run(() => AO.rpc("ao_admin_unblock", { p_id: u.id }), `${u.email}: бұғат алынды ✓`);
+          } else if (a === "sessions") {
+            if (!confirm(`${u.email}: барлық құрылғыдағы сессиясы өшеді, қайта кіруі керек болады. Растайсыз ба?`)) return;
+            run(() => AO.rpc("ao_admin_end_sessions", { p_id: u.id }), `${u.email}: сессиялар өшірілді ✓`);
+          }
+        }));
+      });
+    }
+
+    const AU = { q: {}, before: null };
+    $('[data-form="audit"]', page).addEventListener("submit", (e) => {
+      e.preventDefault();
+      AU.q = { p_action: e.target.action.value || null, p_q: e.target.q.value.trim() || null };
+      loadAudit(false);
+    });
+    $("[data-more]", page).addEventListener("click", () => loadAudit(true));
+    async function loadAudit(more) {
+      const box = $("[data-audit]", page), btn = $("[data-more]", page);
+      if (!more) AU.before = null;
+      let rows;
+      try { rows = await AO.rpc("ao_admin_audit", { p_action: null, p_q: null, ...AU.q, p_before: AU.before, p_limit: 100 }); }
+      catch (e) { box.innerHTML = `<p class="ao-empty">${esc(migr(e) ? MIGR : AO.human(e))}</p>`; btn.hidden = true; return; }
+      rows = rows || [];
+      const html = rows.map((r) => `<tr><td>${esc(fmt(r.at))}</td><td>${esc(r.actor || "жүйе")}</td><td>${esc(ACTIONS[r.action] || r.action)}</td><td>${esc(r.target)}</td>
+        <td><small>${esc(Object.entries(r.detail || {}).filter(([, v]) => v !== null && v !== "").map(([k, v]) => k + ": " + (typeof v === "object" ? JSON.stringify(v) : v)).join(", ").slice(0, 200))}</small></td></tr>`).join("");
+      if (!more) box.innerHTML = rows.length ? `<div class="ao-table-wrap"><table class="ao-table ct-audit"><thead><tr><th scope="col">Уақыты</th><th scope="col">Кім</th><th scope="col">Әрекет</th><th scope="col">Кімге / неге</th><th scope="col">Толығы</th></tr></thead><tbody>${html}</tbody></table></div>` : '<p class="ao-empty">Журналда жазба жоқ.</p>';
+      else $("tbody", box).insertAdjacentHTML("beforeend", html);
+      if (rows.length) AU.before = rows[rows.length - 1].id;
+      btn.hidden = rows.length < 100;
+    }
+    show(location.hash.slice(1));
+  }
+
+  ({ login: renderLogin, admin: renderAdmin, student: renderStudent, control: renderControl })[kind]?.();
 })();
