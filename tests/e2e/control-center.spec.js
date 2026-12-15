@@ -84,6 +84,12 @@ async function axeClean(page) {
   // кешіккен блоктар (MFA ұсынысы) мен анимациялар орнына келгенше күтеміз: әйтпесе axe аралық түсті өлшейді
   await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
   await page.waitForTimeout(50);
+  // тегіс айналу тоқтағанша күтеміз: әйтпесе axe жабысқақ мәзір астындағы түсті өлшейді
+  await page.evaluate(() => new Promise((done) => {
+    let last = -1, same = 0; const t0 = performance.now();
+    const tick = () => { same = scrollY === last ? same + 1 : 0; last = scrollY; if (same >= 5 || performance.now() - t0 > 3000) done(); else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }));
   await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
