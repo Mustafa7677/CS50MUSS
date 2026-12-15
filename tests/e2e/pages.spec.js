@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const { ROOT, PAGES, blockFonts, collectErrors } = require("../support/helpers");
+const { ROOT, PAGES, blockFonts, collectErrors, settleLogin } = require("../support/helpers");
 
 const idsCache = {};
 const idsOf = (file) => (idsCache[file] ||= new Set([...fs.readFileSync(file, "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
@@ -17,6 +17,7 @@ for (const [label, viewport, colorScheme] of [["desktop-light", { width: 1280, h
         await blockFonts(context);
         const errs = collectErrors(page);
         await page.goto(f);
+        await settleLogin(page, f);
         await page.waitForTimeout(500);
         const r = await page.evaluate(() => {
           const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
