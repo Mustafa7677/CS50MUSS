@@ -188,10 +188,40 @@
 
   // ======================================================================== Super Admin панелі
   const A = { classes: [], pages: [], cur: null, tab: "content", open: new Set() };   // open: ашық тұрған курс/топ (қайта сызғанда сақталады)
+  // ======================================================================== Super Admin: екі факторлы кіру (MFA)
+  // Әкімші аутентификатор қосқан болса, дерекқор (ao_mfa_ok) кодсыз сессияға әкімші құқығын бермейді.
+  // Бет осы күйді алдын ала көріп, кодты сұрайды. true - жалғастыра беру, false - код формасы көрсетілді.
+  async function mfaGate(p, again) {
+    if (p.role !== "admin" || !AO.mfaState) return true;
+    let st;
+    try { st = await AO.mfaState(); } catch (e) { return true; }   // тексеру сәтсіз болса да, құқықты бәрібір дерекқор шешеді
+    if (st.nextLevel !== "aal2" || st.currentLevel === "aal2") return true;
+    page.innerHTML = header(p, "Екі факторлы кіру") + `<div class="ao-card ct-mfa">
+      <p>Super Admin аккаунтына кіру үшін аутентификатор қосымшасындағы (Google Authenticator, Microsoft Authenticator, 1Password т.б.) 6 таңбалы кодты енгізіңіз.</p>
+      <form data-form="mfa"><label>Код<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
+      <button class="btn gold" type="submit">Растау</button></form><p class="ao-msg" role="status" aria-live="polite" data-mmsg></p>
+      <p class="ao-hint">Телефон жоғалса: Supabase → Authentication → Users → сіздің аккаунт → факторды өшіру (тек жоба иесі).</p></div>`;
+    bindLogout();
+    const f = $('[data-form="mfa"]', page), m = $("[data-mmsg]", page);
+    f.code.focus();
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = $("button", f); b.disabled = true; msg(m, "Тексерілуде…");
+      try {
+        const fac = (await AO.mfaFactors()).find((x) => x.status === "verified" && x.factor_type === "totp");
+        if (!fac) throw new Error("Аутентификатор табылмады");
+        await AO.mfaVerify(fac.id, f.code.value);
+        again();
+      } catch (err) { msg(m, AO.human(err), true); b.disabled = false; f.code.select(); }
+    });
+    return false;
+  }
+
   async function renderAdmin() {
     const p = await requireUser(); if (!p) return;
     if (p.role !== "admin" && p.role !== "teacher") { page.innerHTML = header(p, "Рұқсат жоқ") + '<div class="ao-card"><p>Бұл бет мұғалім мен Super Admin үшін. Мұғалім аккаунтын Super Admin береді. <a href="student.html">Кабинетіңізге өтіңіз</a>.</p></div>'; bindLogout(); return; }
     if (p.must_change_password) return renderPasswordChange(p, renderAdmin);
+    if (!(await mfaGate(p, renderAdmin))) return;
     page.innerHTML = header(p, "Мұғалім панелі") + `
       ${p.role === "admin" ? '<p class="ct-link"><a class="btn gold" href="control.html">Басқару орталығы</a> <span class="ao-hint">пайдаланушылар, бұғаттау, сессиялар, аудит журналы, аналитика</span></p>' : ""}
       <div class="ao-admin">
@@ -954,8 +984,10 @@
       bindLogout(); return;
     }
     if (p.must_change_password) return renderPasswordChange(p, renderControl);
+    if (!(await mfaGate(p, renderControl))) return;
     const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"]];
     page.innerHTML = header(p, "Басқару орталығы") + `
+<section class="ao-card ct-mfa" data-mfa hidden></section>
       <p class="ao-hint">Кластар, мұғалімдер және жеке доступ: <a href="admin.html">Мұғалім панелі</a>. Мұндағы әр өзгеріс аудит журналына жазылады.</p>
       <div class="ao-tabs ct-tabs" role="tablist" aria-label="Басқару бөлімдері">${TABS.map(([k, t], i) =>
         `<button type="button" role="tab" id="ct-t-${k}" aria-controls="ct-${k}" aria-selected="${i === 0}" data-ct="${k}">${t}</button>`).join("")}</div>
@@ -1085,6 +1117,42 @@
       btn.hidden = rows.length < 100;
     }
     show(location.hash.slice(1));
+    mfaOffer();
+
+    // Аутентификатор әлі қосылмаса - ұсыныс және қосу (QR не кілт, сосын бір код)
+    async function mfaOffer() {
+      const box = $("[data-mfa]", page);
+      let st; try { st = await AO.mfaState(); } catch (e) { return; }
+      if (st.nextLevel === "aal2") return;
+      box.hidden = false;
+      box.innerHTML = `<h2>Екі факторлы қорғаныс қосылмаған</h2>
+        <p>Құпиясөз біреуге белгілі болса, ол бүкіл платформаны басқара алады. Аутентификатор қосылғаннан кейін Super Admin құқығы тек телефондағы кодпен ашылады.</p>
+        <p><button class="btn gold" type="button" data-mfa-start>Қосу</button></p><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
+      const mm = $("[data-mfa-msg]", box);
+      $("[data-mfa-start]", box).addEventListener("click", async (e) => {
+        e.target.disabled = true; msg(mm, "Дайындалуда…");
+        let en;
+        try { en = await AO.mfaEnroll(); } catch (err) { msg(mm, AO.human(err), true); e.target.disabled = false; return; }
+        // SVG-дегі «#» сияқты таңбалар data-сілтемені үзбес үшін кодталады
+        const qr = String((en.totp && en.totp.qr_code) || "").replace(/^(data:image\/svg\+xml;utf-8,)(<[\s\S]*)$/, (_, a, b) => a + encodeURIComponent(b));
+        box.innerHTML = `<h2>Аутентификаторды қосу</h2>
+          <ol class="ct-steps"><li>Қосымшада «+» басып, QR кодты сканерлеңіз. Сканерлей алмасаңыз, кілтті қолмен енгізіңіз.</li><li>Қосымша көрсеткен 6 таңбалы кодты жазып, «Растау» басыңыз.</li></ol>
+          ${/^data:image\//.test(qr) ? `<img class="ct-qr" src="${esc(qr)}" alt="Аутентификаторға арналған QR код" width="180" height="180">` : ""}
+          <p class="ct-secret">Кілт: <code>${esc((en.totp && en.totp.secret) || "")}</code></p>
+          <form data-form="mfa-enroll"><label>Код<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
+          <button class="btn gold" type="submit">Растау</button></form><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
+        const f = $('[data-form="mfa-enroll"]', box), m2 = $("[data-mfa-msg]", box);
+        f.code.focus();
+        f.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const b = $("button", f); b.disabled = true;
+          try {
+            await AO.mfaVerify(en.id, f.code.value);
+            box.innerHTML = '<p class="ao-msg">Екі факторлы қорғаныс қосылды ✓ Келесі кіргенде телефондағы код сұралады.</p>';
+          } catch (err) { msg(m2, AO.human(err), true); b.disabled = false; f.code.select(); }
+        });
+      });
+    }
   }
 
   ({ login: renderLogin, admin: renderAdmin, student: renderStudent, control: renderControl })[kind]?.();

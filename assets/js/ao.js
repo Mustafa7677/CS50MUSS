@@ -54,6 +54,7 @@
     if (/тек әкімші/.test(m)) return "Бұл әрекет тек әкімшіге рұқсат";
     if (code === "user_banned" || /banned|бұғатталған/i.test(m)) return "Аккаунт бұғатталған. Сұрақ болса, мұғаліміңізге не AO17 командасына хабарласыңыз";
     if (/өзіңізді бұғаттай алмайсыз/.test(m)) return "Өзіңізді бұғаттай алмайсыз";
+    if (code === "mfa_verification_failed" || /Invalid TOTP|invalid.*code|mfa.*failed/i.test(m)) return "Код қате не мерзімі өтті: қосымшадағы жаңа кодты енгізіңіз";
     return m;
   }
 
@@ -79,6 +80,18 @@
     return data;   // data.session null болса - email растау керек
   }
   async function signOut() { const c = await client(); await c.auth.signOut(); try { localStorage.removeItem("ao17:auth"); } catch (e) {} forgetAcad(); }
+  // Екі факторлы кіру (TOTP): Supabase Auth MFA. Әкімшінің екінші факторын дерекқор талап етеді (ao_mfa_ok), бет тек сұрайды.
+  async function mfaState() { const c = await client(); const { data, error } = await c.auth.mfa.getAuthenticatorAssuranceLevel(); if (error) throw error; return data; }
+  async function mfaFactors() { const c = await client(); const { data, error } = await c.auth.mfa.listFactors(); if (error) throw error; return data.all || []; }
+  async function mfaEnroll() {
+    const c = await client();
+    // бұрын басталып, аяқталмаған тіркеулер (расталмаған фактор) жаңасына кедергі болмасын
+    for (const f of await mfaFactors()) if (f.status !== "verified") await c.auth.mfa.unenroll({ factorId: f.id }).catch(() => {});
+    const { data, error } = await c.auth.mfa.enroll({ factorType: "totp", friendlyName: "AO17 " + new Date().toISOString().slice(0, 16) });
+    if (error) throw error;
+    return data;
+  }
+  async function mfaVerify(factorId, code) { const c = await client(); const { data, error } = await c.auth.mfa.challengeAndVerify({ factorId, code: String(code).replace(/\s/g, "") }); if (error) throw error; return data; }
   async function rpc(fn, args) { const c = await client(); const { data, error } = await c.rpc(fn, args || {}); if (error) throw error; return data; }
 
   // Жабық файлды алу: 200 - мәтін; 401 - кіру керек; 403 - ашылмаған
@@ -144,5 +157,5 @@
     later();
   }
 
-  window.AO = { CFG, client, session, me, hasSession, signIn, signUp, signOut, rpc, fetchGated, gatedScriptUrl, pushProgress, pullProgress, startSync, human, loginToEmail };
+  window.AO = { CFG, client, session, me, hasSession, signIn, signUp, signOut, rpc, fetchGated, gatedScriptUrl, pushProgress, pullProgress, startSync, human, loginToEmail, mfaState, mfaFactors, mfaEnroll, mfaVerify };
 })();
