@@ -231,7 +231,9 @@ test("MFA: аутентификатор қосылған Super Admin кодсы�
   await expect(page.locator(".ao-top h1")).toHaveText("Басқару орталығы");
   await expect(page.locator(".ct-stat")).toHaveCount(8);
   await expect(page.locator("[data-mfa]"), "қосылған қорғанысты қайта ұсынбайды").toBeHidden();
-  expect(calls.find(([n]) => n === "mfa:verify")[1]).toMatchObject({ code: "123456", challenge_id: "ch-1" });
+  const ver = calls.filter(([n]) => n === "mfa:verify").map(([, b]) => b.code);
+  expect(ver, "алдымен қате код, сосын дұрыс код (бос орынсыз) жіберілді").toEqual(["000000", "123456"]);
+  expect(calls.filter(([n]) => n === "mfa:verify").pop()[1]).toMatchObject({ challenge_id: "ch-1" });
   expect(errs).toEqual([]);
 });
 
