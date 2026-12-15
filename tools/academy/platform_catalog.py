@@ -4,9 +4,9 @@
 Мұғалім панелі (admin.html) мен оқушы кабинеті (student.html) академия сабағын тапсырма етіп береді және журналда
 оқушылардың прогресін көрсетеді. Каталог - сабақтардың тізімі мен атаулары, басқа дерек жоқ:
   * технология академиялары (7): 3D зертхана сабақтары; «q» - сабақтың тест сұрақтарының саны (бәрі шешілсе - аяқталды);
-  * дағды академиялары (6) мен кәсіби IT академиялары (3): сабақ тесті толық тапсырылса - аяқталды;
+  * дағды (6), кәсіби IT (3), болашақ (5), нарық (2) және 8D (3) академиялары: сабақ тесті толық тапсырылса - аяқталды;
   * Code Exam Academy: бекеттер (rule, trace, fade, exam, recall); «x» - модуль емтиханы (rule, exam, recall), «pass» - емтиханның өту үлесі.
-Exam Lab каталогқа кірмейді: оның прогресі сабақпен емес, дағды мен емтихан режимімен өлшенеді (docs/PLATFORM.md).
+Exam Lab пен Сессия академиясы каталогқа кірмейді: олардың прогресі сабақпен емес, дағды мен емтихан режимімен өлшенеді (docs/PLATFORM.md).
 
 Оқушы жағындағы жиынтық (assets/js/ao-acad.js) тек сабақ id-лері мен сандарды жібереді. Осы модуль ao-acad.js-тегі
 дағды академияларының тізімі каталогпен бірдей екенін де тексереді. Файлды tools/academy_build.py жасайды, --check салыстырады.
@@ -22,7 +22,8 @@ ACAD_JS = "assets/js/ao-acad.js"
 AID = re.compile(r"^[a-z0-9-]{1,32}$")    # supabase/platform.sql: ao_assignments (kind 'acad') target = академия/сабақ
 LID = re.compile(r"^[a-z0-9-]{1,48}$")
 GROUPS = [("tech", "Технология академиялары"), ("skill", "Дағды академиялары"), ("pro", "Кәсіби IT академиялары"),
-          ("intl", "Ағылшын тіліндегі академия"), ("future", "Болашақ академиялары")]
+          ("intl", "Ағылшын тіліндегі академия"), ("future", "Болашақ академиялары"), ("market", "Нарық академиялары"),
+          ("d8", "8D академиясы")]
 
 
 def catalog():
@@ -38,9 +39,10 @@ def catalog():
                         "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
     out.append({"id": "codeexam", "kk": CE.NAME, "g": "intl", "type": "ce",
                 "lessons": [dict({"id": L["id"], "t": L["title"]}, **({"x": 1} if L.get("kind") == "exam" else {})) for L in CE.LESSONS]})
-    for S in AC.future_academies():
-        out.append({"id": S.ID, "kk": S.KK, "g": "future", "type": "skill", "key": S.KEY,
-                    "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
+    for g, specs in (("future", AC.future_academies()), ("market", AC.market_academies()), ("d8", AC.d8_academies())):
+        for S in specs:
+            out.append({"id": S.ID, "kk": S.KK, "g": g, "type": "skill", "key": S.KEY,
+                        "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
     return {"v": 1, "pass": CE.PASS, "groups": [list(g) for g in GROUPS], "academies": out}
 
 

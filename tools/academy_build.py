@@ -48,6 +48,7 @@ import acadmethod as AMT  # noqa: E402  20 академияның постері
 import bank as BK  # noqa: E402  «Build a Bank» миссиясы (academy/bank/)
 import bank_pages as BKP  # noqa: E402
 import platform_catalog as PC  # noqa: E402  жабық платформаның академия каталогы (assets/js/ao-catalog.js)
+import registry as RG  # noqa: E402  барлық академияның бірыңғай тізімі (academies.html, басты беттің саны)
 import ldepth as DP  # noqa: E402  AO17 түсіндіру стандартының тереңдік қабаты (tools/academy/depth/, docs/EXPLANATION-STANDARD.md)
 import passport as PSP  # noqa: E402  «Дағдылар паспорты» (academy/passport.html, assets/js/ao-passport.js)
 sys.path.insert(0, str(ROOT / "assets" / "py"))
@@ -1145,7 +1146,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate()
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate((ROOT / "index.html").read_text(encoding="utf-8"), [a["id"] for a in PC.catalog()["academies"]])
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)

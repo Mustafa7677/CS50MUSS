@@ -68,7 +68,13 @@ jobs:
         run: python3 -c "import zipfile; z = zipfile.ZipFile('assets/vendor/flask/flask-bundle.zip'); assert z.testzip() is None; assert 'flask/__init__.py' in z.namelist()"
 
   e2e:
-    name: Браузерлік тесттер (Playwright)
+    name: Браузерлік тесттер (Playwright ${{ matrix.shard }}/8)
+    # Тесттер 8 параллель бөлікке бөлінген: бір жүйеде ~2 сағат 20 минут, бөліктермен ~25-30 минут.
+    # Әр бөліктің өз Postgres-і бар, тесттер бір-біріне тәуелсіз (fullyParallel).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     # ubuntu-latest енді 26.04: Playwright 1.56.1 оған chromium тәуелділіктерін орната алмайды - бекітілген образ
     runs-on: ubuntu-24.04
     services:
@@ -111,10 +117,10 @@ jobs:
           pip install sympy
       - name: Тесттер
         working-directory: tests
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/8
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: tests/playwright-report
           retention-days: 7
