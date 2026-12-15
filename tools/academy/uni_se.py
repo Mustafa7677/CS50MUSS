@@ -25,7 +25,7 @@ LEDE = ("Университеттегі бағдарламалық инжене�
 OUTCOME = ("Алгоритмнің күрделілігі, хэш-кесте, цикломатикалық күрделілік пен тестілеу, Scrum жоспары, COCOMO бағалауы және команданың өлшемі бойынша "
            "сегіз өлшемде меңгерілген «SE 8D куәлігі» және шешілген есептер жинағы.")
 KEY = "ao17:se"
-SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-se.js")
+SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-se.js", "assets/js/showroom-motion.js")
 EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css", "assets/css/showroom.css")
 HOME_ANCHOR = "d8-academies"
 TOOLS = ("bigo", "hash", "mccabe", "scrum", "cocomo", "team")

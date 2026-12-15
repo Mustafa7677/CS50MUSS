@@ -24,7 +24,7 @@ LEDE = ("Университеттегі ақпараттық жүйелерді�
 OUTCOME = ("SQL JOIN, индекс пен B-ағаш, нормализация, ішкі желілер, құпиясөздің энтропиясы және кезек пен жүктеме бойынша сегіз өлшемде меңгерілген "
            "«IS 8D куәлігі» және шешілген есептер жинағы.")
 KEY = "ao17:is"
-SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-is.js")
+SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-is.js", "assets/js/showroom-motion.js")
 EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css", "assets/css/showroom.css")
 HOME_ANCHOR = "d8-academies"
 TOOLS = ("sql", "btree", "norm", "subnet", "entropy", "queue")

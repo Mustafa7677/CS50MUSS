@@ -27,7 +27,7 @@ LEDE = ("3D зертханада ұғымды көресің. 8D академи�
 OUTCOME = ("Тербеліс, толқын, ішек, соғу, тембр, резонанс, Доплер эффектісі және цифрлық дыбыс бойынша сегіз ұғымның әрқайсысын сегіз өлшемде "
            "меңгерген «8D куәлігі»: болжам, симуляция, дыбыс, формула, код, бейімделетін есептер және өз сөзіңмен жазылған түсіндірмелер.")
 KEY = "ao17:waves"
-SCRIPTS = ("assets/js/waves.js",)
+SCRIPTS = ("assets/js/waves.js", "assets/js/showroom-motion.js")
 EXTRA_STYLES = ("assets/css/waves.css", "assets/css/showroom.css")
 HOME_ANCHOR = "d8-academies"
 TOOLS = ("tone", "wave", "string", "beats", "timbre", "resonance", "doppler", "sample")

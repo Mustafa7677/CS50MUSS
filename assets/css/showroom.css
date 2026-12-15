@@ -208,3 +208,31 @@ body.ao-acad {
   #main .mk-pn .mk-next { border-left: 0 !important; border-top: 1px solid var(--border) !important; }
 }
 @media (prefers-reduced-motion: reduce) { #main .acx-list a, #main .btn { transition: none; } }
+
+/* ---------- 9. Скролмен қозғалыс (assets/js/showroom-motion.js): мәндер --sr-* айнымалыларында, әдепкі күй - қозғалыссыз ---------- */
+.sr-progress { position: fixed; left: 0; top: 0; z-index: 200; width: 100%; height: 3px; background: #ffc000;
+  transform-origin: 0 50%; transform: scaleX(var(--sr-p, 0)); pointer-events: none; }
+/* кіріспе: мәтін төмен батып сөнеді, куәлік қарсы бағытта, белгіше айналады */
+#main.sr-motion .acx-hx, #main.sr-motion .mk-hero > * { transform: translate3d(0, calc(var(--sr-h, 0) * 72px), 0); opacity: calc(1 - var(--sr-h, 0) * .7); }
+#main.sr-motion .acx-hero .mk-pack { transform: translate3d(0, calc(var(--sr-h, 0) * -36px), 0); }
+#main.sr-motion .acx-ico { transform: rotate(calc(var(--sr-h, 0) * 135deg)); transform-origin: 50% 50%; }
+/* кіріспеден кейінгі жолақ: академияның атауы контур әріппен көлденең жылжиды */
+#main .sr-strip { overflow: hidden; white-space: nowrap; pointer-events: none; user-select: none; padding: clamp(16px, 3vw, 30px) 0;
+  background: var(--sr-deep); box-shadow: 0 0 0 100vmax var(--sr-deep); clip-path: inset(0 -100vmax); border-top: 1px solid #494949; }
+#main .sr-strip span { display: inline-block; font-family: var(--sr-disp); font-weight: 400; text-transform: uppercase; letter-spacing: .02em;
+  font-size: clamp(2.8rem, 8.5vw, 7.5rem); line-height: 1; color: transparent; -webkit-text-stroke: 1px #7d7d7d;
+  transform: translate3d(calc(var(--sr-x, 0) * -1px), 0, 0); will-change: transform; }
+/* бөлімдер: экранға кіргенде мазмұны астынан көтеріледі, жоғарғы жиегінде сары сызық созылады */
+#main.sr-motion > :is(section, aside, nav.acx-others) { --sr-in: 1; position: relative; }
+#main.sr-motion > :is(section, aside, nav.acx-others) > :not(h2) { transform: translate3d(0, calc((1 - var(--sr-in)) * 56px), 0); opacity: calc(.2 + .8 * var(--sr-in)); }
+#main.sr-motion > :is(section, aside, nav.acx-others)::before { content: ""; position: absolute; left: 0; top: 0; height: 2px;
+  width: calc(var(--sr-in) * 100%); background: var(--sr-y); pointer-events: none; }
+/* маршрут кезеңдері кезекпен: әрқайсысы өз --sr-in мәнімен солдан кіреді, нөмірі үлкейеді */
+#main.sr-motion .acx-stages > li { --sr-in: 1; transform: translate3d(calc((1 - var(--sr-in)) * -48px), 0, 0); opacity: calc(.15 + .85 * var(--sr-in)); }
+#main.sr-motion .acx-stages > li::before { transform: scale(calc(.55 + .45 * var(--sr-in))); }
+/* 8D студиясы: көрме сахнасы сәл үлкейіп ашылады */
+#main.sr-motion > .mk-tool { transform: scale(calc(.95 + .05 * var(--sr-in))); transform-origin: 50% 0; }
+@media print {
+  .sr-progress, #main .sr-strip { display: none !important; }
+  #main.sr-motion *, #main.sr-motion > * { transform: none !important; opacity: 1 !important; }
+}
