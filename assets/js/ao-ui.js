@@ -759,19 +759,30 @@
   }
 
   // ======================================================================== оқушы кабинеті
+  // Бір бет, бөлімге бір әрекетпен жетеді (жоғарыдағы мәзір): келесі қадам, тапсырмалар мен күнтізбе, академиялар,
+  // нәтижелер мен сертификат, кластар мен доступ. Есептері - assets/js/ao-student.js (таза функциялар, тесті бар).
+  const SEEN = "ao17:stu-seen";   // кабинетті соңғы ашқан уақыты (тек осы құрылғыда, «жаңа тапсырма» хабарламасы үшін)
+  const MONTH = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
+  const store = () => { try { return window.localStorage; } catch (e) { return null; } };
   async function renderStudent() {
     const p = await requireUser(); if (!p) return;
     if (p.must_change_password) return renderPasswordChange(p, renderStudent);
     page.innerHTML = header(p, "Менің кабинетім") + `
       ${p.role === "admin" || p.role === "teacher" ? '<p><a class="btn" href="admin.html">Мұғалім панеліне өту</a></p>' : ""}
-      <div class="ao-card"><h2>Класқа қосылу</h2>
+      <nav class="stu-nav" aria-label="Кабинет бөлімдері">
+        <a href="#stu-next">Келесі қадам</a><a href="#stu-tasks">Тапсырмалар</a><a href="#stu-acad">Академиялар</a><a href="#stu-res">Нәтижелер</a><a href="#stu-class">Кластар</a></nav>
+      <div class="stu-sum" data-sum aria-live="polite"></div>
+      <section class="ao-card stu-next" id="stu-next" tabindex="-1"><h2>Келесі қадам</h2><div data-next><p class="ao-empty">Жүктелуде…</p></div></section>
+      <section class="ao-card stu-notes" data-notes-card hidden><h2>Хабарламалар</h2><ul class="ao-list stu-notelist" data-notes></ul></section>
+      <section class="ao-card" id="stu-tasks" tabindex="-1"><h2>Менің тапсырмаларым</h2><div data-cal></div><div data-assign><p class="ao-empty">Жүктелуде…</p></div></section>
+      <section class="ao-card" id="stu-acad" tabindex="-1" data-myacad-card><h2>Академиялардағы прогресім</h2><div data-myacad><p class="ao-empty">Жүктелуде…</p></div>
+        <p class="ao-hint">Класс мұғаліміне тек осы жиынтық көрінеді: сабақтың аяқталғаны, шешілген сұрақ саны және ұпайы. Құралдарға жазғаның осы құрылғыдан шықпайды.</p></section>
+      <section class="ao-card" id="stu-res" tabindex="-1"><h2>Нәтижелер мен сертификаттар</h2><div data-results><p class="ao-empty">Жүктелуде…</p></div></section>
+      <section class="ao-card" id="stu-class" tabindex="-1"><h2>Класқа қосылу</h2>
         <form class="ao-inline" data-form="join"><input name="code" placeholder="8 таңбалы код" maxlength="32" autocomplete="off" required aria-label="Қосылу коды"><button class="btn gold" type="submit">Қосылу</button></form>
-        <p class="ao-msg" role="status" aria-live="polite" data-jmsg></p></div>
-      <div class="ao-card"><h2>Менің тапсырмаларым</h2><div data-assign><p class="ao-empty">Жүктелуде…</p></div></div>
-      <div class="ao-card" data-myacad-card hidden><h2>Академиялардағы прогресім</h2><div data-myacad></div>
-        <p class="ao-hint">Класс мұғаліміне тек осы жиынтық көрінеді: сабақтың аяқталғаны, шешілген сұрақ саны және ұпайы. Құралдарға жазғаның осы құрылғыдан шықпайды.</p></div>
+        <p class="ao-msg" role="status" aria-live="polite" data-jmsg></p>
+        <h2 class="stu-sub">Менің кластарым</h2><ul class="ao-list" data-my></ul></section>
       <div class="ao-card" data-mygrants-card hidden><h2>Менің доступым</h2><ul class="ao-list ao-mygrants" data-mygrants></ul></div>
-      <div class="ao-card"><h2>Менің кластарым</h2><ul class="ao-list" data-my></ul></div>
       <div class="ao-card"><h2>Маған ашық мазмұн</h2><div data-access><p class="ao-empty">Жүктелуде…</p></div></div>`;
     bindLogout();
     const jm = $("[data-jmsg]", page);
@@ -785,6 +796,9 @@
     $('[data-form="join"]', page).addEventListener("submit", (e) => { e.preventDefault(); join(e.target.code.value.trim()); e.target.reset(); });
     const inv = qs.get("invite");
     if (inv) { history.replaceState(null, "", location.pathname); await join(inv); }
+    const ls = store();
+    let seen = 0;
+    try { seen = Number(ls && ls.getItem(SEEN)) || 0; } catch (e) { seen = 0; }
     AO.startSync();
     load();
     async function load() {
@@ -792,9 +806,15 @@
       const asgP = AO.rpc("ao_my_assignments").catch(() => null);
       const grP = AO.rpc("ao_my_access_grants").catch(() => null);
       const [cls, acc] = await Promise.all([AO.rpc("ao_my_classes"), AO.rpc("ao_my_access")]).catch((e) => { msg(jm, AO.human(e), true); return [[], []]; });
-      myAssignments(await asgP);
-      myAcademies();
+      const asg = await asgP, now = Date.now();
+      const ag = myAssignments(asg, now);
+      const ac = myAcademies();
       myGrants(await grP);
+      myResults(ac);
+      myNext(ag, ac, cls || []);
+      myNotes(ag, seen, now);
+      mySummary(ag, ac);
+      if (asg) try { ls && ls.setItem(SEEN, String(now)); } catch (e) { /* жеке режим: хабарлама әр жолы көрсетіледі */ }
       $("[data-my]", page).innerHTML = (cls || []).length ? cls.map((k) => `<li><b>${esc(k.title)}</b><span>қосылған: ${esc(fmt(k.joined_at))}</span></li>`).join("") : '<li class="ao-empty">Әзірге ешбір класта емессіз. Мұғалім берген кодты жоғарыға енгізіңіз.</li>';
       const by = {};
       (acc || []).forEach((x) => (by[x.course] = by[x.course] || []).push(x));
@@ -815,31 +835,108 @@
   }
 
   // Оқушының академиялардағы прогресі: осы құрылғы + бұлттағы жиынтық (басқа құрылғыда оқығаны) - assets/js/ao-acad.js
+  // Нәтиже: {X, dg, list} - келесі қадам мен нәтижелер де осыны пайдаланады; каталог жоқ болса null
   function myAcademies() {
-    const X = window.AOAcad, card = $("[data-myacad-card]", page);
-    if (!card || !X || !X.academies().length) return;
-    let ls = null;
-    try { ls = window.localStorage; } catch (e) { ls = null; }
-    const dg = X.fromLocal(ls);
+    const X = window.AOAcad, box = $("[data-myacad]", page);
+    if (!box) return null;
+    if (!X || !X.academies().length) { box.innerHTML = '<p class="ao-empty">Академия тізімі жүктелмеді. Бетті жаңартып көріңіз.</p>'; return null; }
+    const dg = X.fromLocal(store());
     const list = X.academies().map((a) => ({ a, t: X.academyStats(a, dg) })).filter((x) => x.t.done || x.t.started);
-    $("[data-myacad]", page).innerHTML = list.length ? `<ul class="ao-list ao-myacad">${list.map(({ a, t }) => `<li><b>${esc(a.kk)}</b><span>аяқталды: ${t.done} / ${t.total}${t.started ? `, басталды: ${t.started}` : ""}</span></li>`).join("")}</ul>`
-      : '<p class="ao-empty">Әзірге академия сабағы басталмаған.</p>';
-    card.hidden = false;
+    box.innerHTML = list.length ? `<ul class="ao-list ao-myacad">${list.map(({ a, t }) => `<li><a href="${esc(ROOT + "academy/" + a.id + "/index.html")}"><b>${esc(a.kk)}</b></a><span>аяқталды: ${t.done} / ${t.total}${t.started ? `, басталды: ${t.started}` : ""}</span>
+        <progress max="${t.total}" value="${t.done}" aria-label="${esc(a.kk)}: ${t.done} / ${t.total}"></progress></li>`).join("")}</ul>`
+      : `<p class="ao-empty">Әзірге академия сабағы басталмаған.</p><p><a class="btn" href="${esc(ROOT)}academies.html">Академия таңдау</a></p>`;
+    return { X, dg, list };
   }
 
   // Оқушының тапсырмалары: күйі осы құрылғыдағы прогрестен (бұлттан тартылған) - assets/js/ao17-assign.js
-  function myAssignments(asg) {
-    const T = window.AO17Assign, box = $("[data-assign]", page);
-    if (!box) return;
-    if (!T || asg == null) { box.innerHTML = '<p class="ao-empty">Тапсырмалар әзірге қолжетімсіз.</p>'; return; }
-    if (!asg.length) { box.innerHTML = '<p class="ao-empty">Әзірге тапсырма жоқ.</p>'; return; }
-    let ls = null;
-    try { ls = window.localStorage; } catch (e) { ls = null; }
-    const data = T.fromLocal(ls), now = Date.now();
-    box.innerHTML = `<ul class="ao-assign-my">${asg.filter(T.valid).map((a) => { const s = T.status(a, data, now); return `<li class="ao-assign-row ${s.state}">
+  // Тізім сервердің ретімен (мерзімі бойынша), үстінде - алдағы 14 күннің күнтізбесі. Нәтиже: AOStudent.agenda() не null.
+  function myAssignments(asg, now) {
+    const T = window.AO17Assign, S = window.AOStudent, box = $("[data-assign]", page);
+    if (!box) return null;
+    if (!T || asg == null) { box.innerHTML = '<p class="ao-empty">Тапсырмалар әзірге қолжетімсіз.</p>'; return null; }
+    const data = T.fromLocal(store());
+    const rows = asg.filter(T.valid), st = new Map(rows.map((a) => [a, T.status(a, data, now)]));
+    const ag = S ? S.agenda(rows, (a) => st.get(a), now) : null;
+    if (!asg.length) { box.innerHTML = '<p class="ao-empty">Әзірге тапсырма жоқ.</p>'; return ag; }
+    box.innerHTML = `<ul class="ao-assign-my">${rows.map((a) => { const s = st.get(a); return `<li class="ao-assign-row ${s.state}">
         <a href="${esc(ROOT + T.href(a))}"><b>${esc(a.title)}</b></a>
         <span>${esc(a.class_title || "")} · ${a.due_at ? "мерзімі " + esc(fmt(a.due_at)) : "мерзімсіз"}</span>
         <span class="ao-badge ${s.state}">${esc(s.label)}${s.score != null ? " · " + s.score + "%" : ""}</span></li>`; }).join("")}</ul>`;
+    const cal = $("[data-cal]", page);
+    if (ag && cal && ag.open.some((x) => x.due != null)) {
+      const days = S.calendar(ag.open, now, 14);
+      cal.innerHTML = `<p class="stu-cal-h">Алдағы 14 күн</p><ol class="stu-cal">${days.map((c) => {
+        const d = new Date(c.key + "T12:00:00"), lbl = `${c.day} ${MONTH[d.getMonth()]}${c.today ? ", бүгін" : ""}: ${c.items.length ? c.items.length + " тапсырманың мерзімі" : "мерзім жоқ"}`;
+        return `<li class="stu-day${c.today ? " today" : ""}${c.items.length ? " has" : ""}" title="${esc(c.items.map((x) => x.a.title).join("; ") || lbl)}"><span class="sr-only">${esc(lbl)}</span>
+          <span aria-hidden="true">${c.wd}</span><b aria-hidden="true">${c.day}</b>${c.items.length ? `<i aria-hidden="true">${c.items.length}</i>` : ""}</li>`; }).join("")}</ol>`;
+    }
+    return ag;
+  }
+
+  // Келесі қадам: ең шұғыл тапсырма және академиядағы «Жалғастыру»; ештеңе жоқ болса - қайдан бастау керегі
+  function myNext(ag, ac, cls) {
+    const box = $("[data-next]", page), T = window.AO17Assign, S = window.AOStudent;
+    if (!box) return;
+    const out = [];
+    if (ag && ag.next && T) {
+      const x = ag.next, late = x.s.state === "overdue";
+      out.push(`<div class="stu-step${late ? " late" : ""}"><span class="stu-k">${late ? "Мерзімі өткен тапсырма" : "Келесі тапсырма"}</span>
+        <b>${esc(x.a.title)}</b><span>${esc(x.a.class_title || "")}${x.due != null ? " · мерзімі " + esc(fmt(x.due)) : " · мерзімсіз"}</span>
+        <a class="btn gold" href="${esc(ROOT + T.href(x.a))}">Орындау</a></div>`);
+    }
+    const r = ac && S ? S.resume(ac.X, ac.dg) : null;
+    if (r) out.push(`<div class="stu-step"><span class="stu-k">${esc(r.a.kk)} · ${r.done} / ${r.total}</span>
+        <b>${esc(r.L.t || r.L.id)}</b><span>${r.kind === "started" ? "Басталған сабақ" : "Келесі сабақ"}</span>
+        <a class="btn${out.length ? "" : " gold"}" href="${esc(ROOT + ac.X.href(r.a, r.L))}">Жалғастыру</a></div>`);
+    if (!out.length) out.push(`<div class="stu-step"><span class="stu-k">Бастау</span><b>${cls.length ? "Ашық тапсырма жоқ. Академиядан өз бетіңізше оқи аласыз." : "Академия таңдаңыз немесе мұғалім берген кодпен класқа қосылыңыз."}</b>
+        <span>Тегін, қазақ тілінде, кез келген құрылғыдан.</span><a class="btn gold" href="${esc(ROOT)}academies.html">Академия таңдау</a></div>`);
+    box.innerHTML = `<div class="stu-steps">${out.join("")}</div>`;
+  }
+
+  // Хабарламалар: мерзімі өтті, 48 сағатта бітеді, соңғы кіргеннен кейін берілген жаңа тапсырма (кабинеттің өзі есептейді)
+  function myNotes(ag, seen, now) {
+    const card = $("[data-notes-card]", page), S = window.AOStudent, T = window.AO17Assign;
+    if (!card || !ag || !S || !T) return;
+    const list = S.notices(ag, seen, now);
+    if (!list.length) { card.hidden = true; return; }
+    const TXT = { overdue: "Мерзімі өтті", soon: "Мерзімі жақында бітеді", new: "Жаңа тапсырма" };
+    const CLS = { overdue: "overdue", soon: "late", new: "open" };
+    $("[data-notes]", page).innerHTML = list.slice(0, 8).map((n) => `<li><a href="${esc(ROOT + T.href(n.x.a))}"><b>${esc(n.x.a.title)}</b></a>
+      <span><span class="ao-badge ${CLS[n.kind]}">${TXT[n.kind]}</span>${n.x.due != null ? " мерзімі " + esc(fmt(n.x.due)) : ""}</span></li>`).join("");
+    card.hidden = false;
+  }
+
+  // Нәтижелер: AO17 CS сынақтарының ең жоғары ұпайы, сертификат (қорытынды ≥ 70%), толық аяқталған академиялар
+  function myResults(ac) {
+    const box = $("[data-results]", page), S = window.AOStudent, T = window.AO17Assign;
+    if (!box || !S) return;
+    let exam = null;
+    try { exam = JSON.parse(store() && store().getItem("ao17cs:exam")); } catch (e) { exam = null; }
+    const ex = S.exams(exam, T ? T.PASS : 70);
+    const full = ac ? ac.list.filter(({ t }) => t.total && t.done === t.total) : [];
+    const avg = ac ? ac.list.filter(({ t }) => t.score != null) : [];
+    const parts = [];
+    if (ex.certificate) parts.push(`<p class="stu-cert">AO17 CS қорытынды емтиханы тапсырылды. <a class="btn gold" href="${esc(ROOT)}academy/certificate.html">Сертификатты ашу</a></p>`);
+    if (ex.rows.length) parts.push(`<h3 class="stu-sub">AO17 CS сынақтары</h3><ul class="ao-list stu-exams">${ex.rows.map((r) => `<li><b>${esc(T ? T.testLabel(r.mode) : r.mode)}</b>
+      <span><span class="ao-badge ${r.pass ? "done" : "pending"}">${r.best}%${r.pass ? " · өтті" : ""}</span></span></li>`).join("")}</ul>`);
+    if (avg.length) parts.push(`<h3 class="stu-sub">Академиялардағы орташа ұпай</h3><ul class="ao-list stu-exams">${avg.map(({ a, t }) => `<li><b>${esc(a.kk)}</b><span>${t.score}%</span></li>`).join("")}</ul>`);
+    if (full.length) parts.push(`<h3 class="stu-sub">Толық аяқталған академиялар</h3><ul class="ao-list">${full.map(({ a, t }) => `<li><b>${esc(a.kk)}</b><span>${t.total} сабақтың бәрі ✓</span></li>`).join("")}</ul>`);
+    box.innerHTML = parts.length ? parts.join("") : `<p class="ao-empty">Әзірге нәтиже жоқ. AO17 CS сынағын тапсырсаңыз немесе академия сабағын аяқтасаңыз, осында көрінеді.</p>
+      <p><a class="btn" href="${esc(ROOT)}academy/exam.html">Сынақ тапсыру</a></p>`;
+  }
+
+  // Жоғарыдағы қысқа жиынтық: ашық және мерзімі өткен тапсырма, аяқталған сабақ, басталған академия
+  function mySummary(ag, ac) {
+    const box = $("[data-sum]", page);
+    if (!box) return;
+    const lessons = ac ? ac.list.reduce((n, { t }) => n + t.done, 0) : 0;
+    const tiles = [
+      ["Ашық тапсырма", ag ? ag.open.length : "-", "#stu-tasks", ""],
+      ["Мерзімі өткен", ag ? ag.overdue : "-", "#stu-tasks", ag && ag.overdue ? " bad" : ""],
+      ["Аяқталған сабақ", lessons, "#stu-acad", ""],
+      ["Академия", ac ? ac.list.length : 0, "#stu-acad", ""],
+    ];
+    box.innerHTML = tiles.map(([k, v, h, c]) => `<a class="stu-tile${c}" href="${h}"><b>${esc(v)}</b><span>${esc(k)}</span></a>`).join("");
   }
 
   ({ login: renderLogin, admin: renderAdmin, student: renderStudent })[kind]?.();

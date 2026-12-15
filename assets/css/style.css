@@ -6420,3 +6420,41 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
   body.has-bnav .compass-panel { bottom: calc(188px + env(safe-area-inset-bottom)); }
 }
 @media print { .bnav { display: none !important; } }
+
+/* ===== AO17 2.0: оқушы кабинеті (assets/js/ao-ui.js renderStudent, assets/js/ao-student.js) ===== */
+.stu-nav { position: sticky; top: calc(var(--topbar-h, 60px) + 4px); z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 6px; margin: 0 0 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; scrollbar-width: none; }
+.stu-nav::-webkit-scrollbar { display: none; }
+.stu-nav a { flex: none; padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.stu-nav a:hover, .stu-nav a:focus-visible { background: var(--surface-2); }
+.stu-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.stu-sum:empty { display: none; }
+.stu-tile { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; }
+.stu-tile b { font-size: 1.6rem; line-height: 1.1; }
+.stu-tile span { color: var(--muted); font-size: .88rem; }
+.stu-tile.bad b { color: var(--ao-bad); }
+.stu-tile:hover { border-color: var(--accent); }
+.ao-page section.ao-card { scroll-margin-top: calc(var(--topbar-h, 60px) + 70px); }
+.ao-page section.ao-card:focus { outline: none; }
+.stu-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.stu-step { display: grid; gap: 4px; align-content: start; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.stu-step.late { border-color: color-mix(in srgb, var(--ao-bad) 45%, var(--border)); }
+.stu-step .stu-k { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
+.stu-step > span:not(.stu-k) { color: var(--muted); font-size: .9rem; }
+.stu-step .btn { justify-self: start; margin-top: 8px; }
+.stu-sub { font-size: 1rem; margin: 18px 0 8px; }
+.stu-cal-h { margin: 0 0 6px; color: var(--muted); font-size: .88rem; }
+.stu-cal { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(14, minmax(34px, 1fr)); gap: 4px; overflow-x: auto; }
+.stu-day { position: relative; display: grid; justify-items: center; gap: 0; padding: 6px 2px; border: 1px solid var(--border); border-radius: 8px; font-size: .78rem; color: var(--muted); }
+.stu-day b { font-size: .98rem; color: var(--text); }
+.stu-day.today { border-color: var(--accent); }
+.stu-day.has { background: var(--warn-soft); }
+.stu-day i { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--warn); color: var(--bg); font-style: normal; font-size: .75rem; line-height: 18px; text-align: center; }
+.ao-myacad progress { grid-column: 1 / -1; width: 100%; height: 6px; accent-color: var(--accent); }
+.stu-cert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--ok-soft); }
+@media (max-width: 640px) {
+  .stu-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stu-cal { grid-template-columns: repeat(14, 38px); }
+  .stu-nav { border-radius: 12px; }
+}
+.ao-myacad li > a, .stu-notelist li > a, .stu-exams li > a { display: block; }
+.ao-myacad progress { display: block; margin-top: 4px; }
