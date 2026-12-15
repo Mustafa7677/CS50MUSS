@@ -81,6 +81,9 @@ async function mock(context, role, over = {}) {
 
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // кешіккен блоктар (MFA ұсынысы) мен анимациялар орнына келгенше күтеміз: әйтпесе axe аралық түсті өлшейді
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))));
+  await page.waitForTimeout(50);
   await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
@@ -99,6 +102,7 @@ test("басқару орталығы: шолу, пайдаланушылар (�
   await expect(stats.nth(0).locator("b")).toHaveText("4");
   await expect(stats.nth(0)).toContainText("2 оқушы · 1 мұғалім · 1 Super Admin");
   await expect(page.locator(".ct-stat.bad b")).toHaveText("1");
+  await expect(page.locator("[data-mfa] h2"), "аутентификатор жоқ - қосу ұсынысы шығады").toHaveText("Екі факторлы қорғаныс қосылмаған");
   expect(await axeClean(page)).toEqual([]);
   // пайдаланушылар: бөлім URL-де сақталады, пернетақтамен ауысады
   await page.locator('[data-ct="stats"]').focus();
