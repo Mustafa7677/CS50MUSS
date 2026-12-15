@@ -113,6 +113,8 @@ jobs:
       - name: Тәуелділіктер
         working-directory: tests
         run: |
+          # Раннердегі Microsoft apt репозиторийі кейде 403 береді де, браузер орнатуды құлатады; Chromium-ға ол керек емес
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           npm ci
           npx playwright install --with-deps chromium
           pip install sympy
