@@ -14,6 +14,7 @@ const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 const ROOT = path.resolve(__dirname, "../..");
 const ASSIGN_JS = fs.readFileSync(path.join(ROOT, "assets/js/ao17-assign.js"), "utf8");
 const CATALOG = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/js/ao-catalog.js"), "utf8").match(/window\.AO_CATALOG = (.*);\s*$/s)[1]);
+const GROUPS = CATALOG.groups.filter(([g]) => CATALOG.academies.some((a) => a.g === g)).length;
 const lessonT = (aid, lid) => CATALOG.academies.find((a) => a.id === aid).lessons.find((L) => L.id === lid).t;
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
@@ -246,7 +247,8 @@ test("мұғалім панелі: академия сабағын беру (б�
   await expect(items.nth(0)).not.toContainText("ҚМЖ");
   // бағыт: академияны таңдағанда - оның сабақтары, кеңес те өзгереді
   const f = page.locator('[data-form="assign"]');
-  await expect(f.locator("[name=src] optgroup")).toHaveCount(5);   // технология, дағды, кәсіби, ағылшынша, болашақ
+  // каталогтың әр тобы (технология, дағды, кәсіби, ағылшынша, болашақ, нарық, 8D), академиясы бар болса
+  await expect(f.locator("[name=src] optgroup")).toHaveCount(GROUPS);
   await f.locator("[name=src]").selectOption("security");
   await expect(f.locator("[name=what] optgroup")).toHaveCount(2);
   await expect(f.locator("[name=what] optgroup").first()).toHaveAttribute("label", "Киберқауіпсіздік");
@@ -278,7 +280,7 @@ test("мұғалім панелі: бүкіл академияны курс ре
   const box = page.locator("[data-cplan]");
   await box.locator("summary").click();
   const cf = box.locator('[data-form="course"]');
-  await expect(cf.locator("[name=acad] optgroup")).toHaveCount(5);
+  await expect(cf.locator("[name=acad] optgroup")).toHaveCount(GROUPS);
   const car = CATALOG.academies.find((a) => a.id === "career"), n = car.lessons.length, weeks = Math.ceil(n / 3);
   await cf.locator("[name=acad]").selectOption("career");
   await expect(cf.locator("[name=from] option")).toHaveCount(n);
