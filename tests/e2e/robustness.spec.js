@@ -1,6 +1,6 @@
 // Төзімділік: жадтағы бүлінген деректер (бұзылған JSON, null, басқа түрдегі мән) ешбір бетті құлатпауы керек.
 const { test, expect } = require("@playwright/test");
-const { PAGES, blockFonts, collectErrors } = require("../support/helpers");
+const { PAGES, blockFonts, collectErrors, settleLogin } = require("../support/helpers");
 
 const KEYS = ["cs50kz:progress", "cs50kz:days", "cs50kz:goal", "cs50kz:cloud", "cs50kz:profile", "cs50kz:exam", "cs50kz:daily",
   "cs50kz:cards", "cs50kz:week", "cs50kz:used", "cs50kz:prefs", "cs50kz:tclasses", "cs50kz:graded", "cs50kz:flask", "cs50kz:bugs",
@@ -20,6 +20,7 @@ for (const [kind, val] of Object.entries(VALUES)) {
     for (const url of PAGES) {
       errs.length = 0;
       await p.goto(url);
+      await settleLogin(p, url);
       await p.waitForTimeout(300);
       if (errs.length) bad.push(`${url}: ${[...new Set(errs)].join(" | ")}`);
     }

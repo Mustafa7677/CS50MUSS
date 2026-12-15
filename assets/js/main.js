@@ -113,6 +113,7 @@
   //   home - шаңыраққа қайту; iris - шаңырақтан түскен жарық (басты беттен); archive - мұрағат суреті шығады (Алаш);
   //   dive - тереңге: таңдалған карточка жаңа беттің тақырыбына айналады; rise - кері: тақырып карточкаға оралады;
   //   page-f / page-b - сабақтан сабаққа кітап парағы; cross-f / cross-b - академия ауысуы; side-f / side-b - бір деңгейдегі құралдар.
+  //   sr-f / sr-b - 8D академиялары: сары жиекті қара шымылдық сабақ нөмірімен экранды кесіп өтеді.
   // Академия өтуі (tx) өзінің «АЛАШ 1917» сахнасымен жүреді, ол кезде браузердің өтуі өшеді.
   const SITE_BASE = (() => {
     const s = document.currentScript && document.currentScript.src;
@@ -121,6 +122,7 @@
   const TOOLS = ["map.html", "practice.html", "playground.html", "cheatsheet.html", "glossary.html", "flashcards.html", "viz.html", "debug.html", "games.html", "detective.html", "flask.html", "projects.html", "exam.html"];
   const INFO = ["about.html", "alash.html", "certificate.html", "teacher.html", "profile.html", "partners.html", "metrics.html", "copyright.html", "404.html"];
   const AC_ORDER = { code: 0, en: 1, math: 2, core: 3 };
+  const SR_ORDER = ["waves", "se", "is"];
   function routeOf(u) {
     let p;
     try { const x = new URL(u, location.href); if (x.origin !== location.origin) return null; p = x.pathname; } catch (e) { return null; }
@@ -139,6 +141,8 @@
     if ((m = p.match(/^(en|math)\/(\w+)\.html$/))) return { p, lv: 2, grp: "tool:" + m[1], ac: m[1], ord: m[2].charCodeAt(0) };
     if (TOOLS.indexOf(p) >= 0) return { p, lv: 1.5, grp: "tools", ac: "code", ord: TOOLS.indexOf(p) };
     if (p === "alash.html") return { p, lv: 1.5, grp: "archive", ac: "core", ord: 1 };
+    // 8D академиялары (толқын, SE, IS): өз «көрме» өтуі бар (showroom.css, 10-бөлім); деңгейі мен жолы бұрынғыдай
+    if ((m = p.match(/^academy\/(waves|se|is)\/(?:index|s(\d+))\.html$/))) return { p, lv: 1.5, grp: "sr", ac: "core", ord: SR_ORDER.indexOf(m[1]) * 100 + (+m[2] || 0), sr: m[1], n: +m[2] || 0 };
     return { p, lv: 1.5, grp: "info", ac: "core", ord: INFO.indexOf(p) };
   }
   function routeKind(fromUrl, toUrl) {
@@ -146,6 +150,8 @@
     if (!a || !b || a.p === b.p) return null;
     if (b.lv === 0) return "home";
     if (a.lv === 0) return "iris";
+    // 8D көрмесіне кіру не оның ішінде жүру: шымылдық алға (sr-f) не кері (sr-b) жабылып ашылады
+    if (b.grp === "sr") return a.grp === "sr" && b.ord < a.ord ? "sr-b" : "sr-f";
     if (b.grp === "archive") return "archive";
     if (a.grp === b.grp && a.lv === 3) return b.ord > a.ord ? "page-f" : "page-b";
     if (b.lv > a.lv) return "dive";
@@ -188,6 +194,20 @@
       else if (kind === "rise") { const [h, t] = heroOf(document); vtName(h, "ao-hero"); vtName(t, "ao-title"); }
     } catch (er) { /* ескі браузер */ }
   });
+  // 8D шымылдығы: жаңа беттің академиясы мен сабақ нөмірі жазылған тақта; тек өту кезінде көрінеді (showroom.css, 10-бөлім)
+  function srCurtain(url) {
+    const r = routeOf(url);
+    if (!r || r.grp !== "sr" || root.classList.contains("lite")) return null;
+    const c = document.createElement("div");
+    c.className = "sr-curtain";
+    c.setAttribute("aria-hidden", "true");
+    const tag = document.createElement("span"), big = document.createElement("b");
+    tag.textContent = "8D · " + (r.sr === "waves" ? "WAVES" : r.sr.toUpperCase());
+    big.textContent = r.n ? String(r.n).padStart(2, "0") : r.sr === "waves" ? "8D" : r.sr.toUpperCase();
+    c.append(tag, big);
+    (document.body || root).appendChild(c);
+    return c;
+  }
   // тоқтатылған ауысудың (терезе өлшемі өзгерді, бет ерте ашылды) уәделері қатемен аяқталады - оларды «ұстамасақ», консольге қате шығады
   const quiet = (vt) => [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => { if (p && p.catch) p.catch(() => {}); });
   window.addEventListener("pagereveal", (e) => {
@@ -209,7 +229,8 @@
       } catch (er) { /* жеке режим */ }
       if (kind === "dive") { const [h, t] = heroOf(document); vtName(h, "ao-hero"); vtName(t, "ao-title"); }
       else if (kind === "rise") { const [c, t] = cardFor(from); vtName(c, "ao-hero"); if (t) vtName(t, "ao-title"); }
-      e.viewTransition.finished.finally(() => { vtClear(); delete root.dataset.vt; }).catch(() => {});
+      const curtain = /^sr-/.test(kind) ? srCurtain(location.href) : null;
+      e.viewTransition.finished.finally(() => { vtClear(); delete root.dataset.vt; if (curtain) curtain.remove(); }).catch(() => {});
     } catch (er) { /* ескі браузер */ }
   });
   // View Transitions жоқ браузерде (Firefox): ақ жарқылсыз, мазмұн қағаздан жұмсақ шығады

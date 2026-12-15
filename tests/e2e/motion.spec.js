@@ -44,12 +44,19 @@ test("маршрут грамматикасы: әр өтудің мағынас�
       toHome: k("cpp/lectures/week-3.html", "index.html"),
       sameAnchor: k("glossary.html", "glossary.html#a"),
       outside: k("glossary.html", "https://cs50.harvard.edu/x/"),
+      srNext: k("academy/se/s01.html", "academy/se/s02.html"),
+      srPrev: k("academy/se/s03.html", "academy/se/s02.html"),
+      srToIndex: k("academy/is/s02.html", "academy/is/index.html"),
+      srCross: k("academy/waves/index.html", "academy/se/index.html"),
+      srEnter: k("games.html", "academy/is/s03.html"),
+      srFromHome: k("index.html", "academy/waves/index.html"),
     };
   });
   expect(kinds).toEqual({
     homeToHub: "iris", hubToCourse: "dive", courseToLesson: "dive", lessonNext: "page-f", lessonPrev: "page-b",
     lessonToCourse: "rise", lessonOtherCourse: "side-f", enToMath: "cross-f", mathToEn: "cross-b",
     tools: "side-b", toolsBack: "side-f", archive: "archive", toHome: "home", sameAnchor: null, outside: null,
+    srNext: "sr-f", srPrev: "sr-b", srToIndex: "sr-b", srCross: "sr-f", srEnter: "sr-f", srFromHome: "iris",
   });
 });
 

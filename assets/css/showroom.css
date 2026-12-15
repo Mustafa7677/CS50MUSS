@@ -232,7 +232,39 @@ body.ao-acad {
 #main.sr-motion .acx-stages > li::before { transform: scale(calc(.55 + .45 * var(--sr-in))); }
 /* 8D студиясы: көрме сахнасы сәл үлкейіп ашылады */
 #main.sr-motion > .mk-tool { transform: scale(calc(.95 + .05 * var(--sr-in))); transform-origin: 50% 0; }
+/* бөлім тақырыбы саңылаудан көтеріледі; оң жақта бөлімнің контур нөмірі (01, 02...) қарсы жылжиды */
+#main.sr-motion > :is(section, aside, nav.acx-others) > h2 { clip-path: inset(calc((1 - var(--sr-in)) * 100%) -8px -14px -8px);
+  translate: 0 calc((1 - var(--sr-in)) * .55em); }
+#main.sr-motion > :is(section, aside, nav.acx-others) > .sr-num { position: absolute; right: 0; top: 0; margin: 0; z-index: 0;
+  font: 400 clamp(3rem, 7vw, 6rem)/.8 var(--sr-disp); letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1px var(--sr-rule);
+  pointer-events: none; user-select: none; opacity: calc(var(--sr-in) * .85); transform: translate3d(calc((1 - var(--sr-in)) * 96px), 0, 0); }
+@media (max-width: 720px) { #main .sr-num { display: none; } }
+
+/* ---------- 10. Беттер арасындағы өту (main.js: sr-f / sr-b): 8D академиялары ішінде және оларға кіргенде ----------
+   ескі бет қараңғыланып артқа кетеді; сары жиекті қара шымылдық сабақ нөмірімен экранды кесіп өтеді; жаңа бет шымылдықтың
+   артынан ашылады. Шымылдық - нақты элемент (.sr-curtain), тек html[data-vt^="sr-"] кезінде көрінеді және бөлек кадр болады. */
+.sr-curtain { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite):not(.reduce-motion)[data-vt^="sr-"] .sr-curtain { display: flex; position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+    flex-direction: column; justify-content: flex-end; gap: 10px; padding: clamp(24px, 6vw, 80px); box-sizing: border-box;
+    background: #181818; border-left: 12px solid #ffc000; border-right: 4px solid #ffc000; view-transition-name: sr-curtain; }
+  .sr-curtain span { font: 400 clamp(.95rem, 1.6vw, 1.25rem)/1 var(--sr-disp); letter-spacing: .14em; text-transform: uppercase; color: #ffc000; }
+  .sr-curtain b { font: 400 clamp(7rem, 26vw, 22rem)/.8 var(--sr-disp); letter-spacing: .01em; color: transparent; -webkit-text-stroke: 2px #f5f5f5; }
+  ::view-transition-group(sr-curtain) { z-index: 50; animation: none; }
+  html:active-view-transition-type(sr-f)::view-transition-old(root) { animation: sr-old-f .72s cubic-bezier(.7, 0, .3, 1) both; transform-origin: 50% 40%; }
+  html:active-view-transition-type(sr-f)::view-transition-new(root) { animation: sr-new-f 1.08s cubic-bezier(.77, 0, .18, 1) both; }
+  html:active-view-transition-type(sr-f)::view-transition-new(sr-curtain) { animation: sr-cur-f 1.08s cubic-bezier(.77, 0, .18, 1) both; }
+  html:active-view-transition-type(sr-b)::view-transition-old(root) { animation: sr-old-b .72s cubic-bezier(.7, 0, .3, 1) both; transform-origin: 50% 40%; }
+  html:active-view-transition-type(sr-b)::view-transition-new(root) { animation: sr-new-b 1.08s cubic-bezier(.77, 0, .18, 1) both; }
+  html:active-view-transition-type(sr-b)::view-transition-new(sr-curtain) { animation: sr-cur-b 1.08s cubic-bezier(.77, 0, .18, 1) both; }
+}
+@keyframes sr-old-f { to { transform: translate3d(-10vw, 0, 0) scale(.9); filter: brightness(.25) grayscale(1) blur(2px); } }
+@keyframes sr-old-b { to { transform: translate3d(10vw, 0, 0) scale(.9); filter: brightness(.25) grayscale(1) blur(2px); } }
+@keyframes sr-new-f { 0%, 46% { clip-path: inset(0 0 0 100%); transform: translate3d(8vw, 0, 0); } 100% { clip-path: inset(0); transform: none; } }
+@keyframes sr-new-b { 0%, 46% { clip-path: inset(0 100% 0 0); transform: translate3d(-8vw, 0, 0); } 100% { clip-path: inset(0); transform: none; } }
+@keyframes sr-cur-f { 0% { transform: translate3d(100%, 0, 0) skewX(-10deg); } 42%, 52% { transform: none; } 100% { transform: translate3d(-112%, 0, 0) skewX(8deg); } }
+@keyframes sr-cur-b { 0% { transform: translate3d(-100%, 0, 0) skewX(10deg); } 42%, 52% { transform: none; } 100% { transform: translate3d(112%, 0, 0) skewX(-8deg); } }
 @media print {
-  .sr-progress, #main .sr-strip { display: none !important; }
+  .sr-progress, #main .sr-strip, #main .sr-num, .sr-curtain { display: none !important; }
   #main.sr-motion *, #main.sr-motion > * { transform: none !important; opacity: 1 !important; }
 }
