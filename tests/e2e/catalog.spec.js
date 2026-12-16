@@ -1,7 +1,8 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // «Барлық академиялар» каталогы (academies.html, tools/academy/registry.py, assets/js/academies.js) және мобильді төменгі мәзір.
 // Тексереміз: каталогтағы академия саны басты беттегі санмен бірдей, әр карта бар бетке апарады, іздеу мен сүзгілер
-// жұмыс істейді және мекенжайда сақталады, басты беттің «Қайдан бастаймын?» сілтемелері сүзгіні ашады, тар экранда төменгі мәзір бар.
+// жұмыс істейді және мекенжайда сақталады, басты беттің «Қайдан бастаймын?» сілтемелері сүзгіні ашады; бес бөлімді негізгі
+// навигация (телефонда төменде, компьютерде сол жақта) және «Зертхана» беті (lab.html, tools/lab_hub.py).
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -77,31 +78,131 @@ test("басты бет: «Академияны таңдау» мен «Қайд
   for (const f of await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.for))) expect(f).toContain("u");
 });
 
-test.describe("мобильді төменгі мәзір", () => {
+test("каталог: сегіз бағыт, Code Exam мен Сессия «Университет» бағытында", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("academies.html");
+  const names = await page.locator(".acat-chip[data-g]").evaluateAll((bs) => bs.map((b) => b.firstChild.textContent.trim()));
+  expect(names).toEqual(["Барлығы", "Негізгі білім", "Технология", "Кәсіби дағдылар", "Кәсіби IT", "Университет", "Болашақ технологиялары", "Қаржы және нарық", "8D білім беру"]);
+  await page.click('.acat-chip[data-g="uni"]');
+  expect(await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(["codeexam", "session"]);
+  // ескі сілтеме (?g=intl) бос тізім көрсетпейді
+  await page.goto("academies.html?g=intl");
+  await expect(page.locator(".acat-card:visible")).toHaveCount(await page.locator(".acat-card").count());
+});
+
+test("каталог: оқу прогресі тек басталған академияда, нақты сандармен", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("ao17:career", JSON.stringify({ lessons: { c01: { quiz: true, t: Date.now() }, c02: { ck: [1] } } }));
+  });
+  await page.goto("academies.html");
+  const card = page.locator('.acat-card[data-id="career"]');
+  await expect(card.locator(".acat-prog")).toBeVisible();
+  await expect(card.locator(".acat-pt")).toHaveText("1 / 12 сабақ аяқталды, 1 басталды");
+  await expect(page.locator(".acat-card.has-prog")).toHaveCount(1);
+  await expect(page.locator('.acat-card[data-id="business"] .acat-prog')).toBeHidden();
+  expect(errs).toEqual([]);
+});
+
+test.describe("негізгі навигация: телефон", () => {
   test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
-  test("тар экранда: төрт бөлім, белсендісі белгіленген, іздеуді ашады, мазмұнды жаппайды", async ({ page }) => {
+  test("бес бөлім төменде, белсендісі белгіленген, мазмұнды жаппайды", async ({ page }) => {
     await blockFonts(page.context());
     const errs = collectErrors(page);
     await page.goto("academies.html");
     const bn = page.locator(".bnav");
     await expect(bn).toBeVisible();
-    await expect(bn.locator("a, button")).toHaveCount(4);
+    await expect(bn.locator("a")).toHaveText(["Басты бет", "Академиялар", "Зертхана", "Менің оқуым", "Профиль"]);
     await expect(bn.locator('a[aria-current="page"]')).toHaveText("Академиялар");
+    const box = await bn.boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(781);
+    expect(box.y).toBeGreaterThan(600);
     const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom));
-    const h = await bn.evaluate((e) => e.getBoundingClientRect().height);
-    expect(pad).toBeGreaterThanOrEqual(h - 1);
-    await bn.locator(".bnav-search").click();
-    await expect(page.locator(".search-modal")).toHaveClass(/open/);
-    await expect(page.locator(".search-modal input")).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".search-modal")).not.toHaveClass(/open/);
-    await bn.locator("a", { hasText: "Басты" }).click();
+    expect(pad).toBeGreaterThanOrEqual(box.height - 1);
+    for (const a of await bn.locator("a").all()) {
+      const r = await a.boundingBox();
+      expect(r.height).toBeGreaterThanOrEqual(44);
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width).toBeLessThanOrEqual(391);
+    }
+    await bn.locator("a", { hasText: "Зертхана" }).click();
+    await expect(page).toHaveURL(/lab\.html$/);
+    await expect(page.locator('.bnav a[aria-current="page"]')).toHaveText("Зертхана");
+    await page.locator(".bnav a", { hasText: "Басты бет" }).click();
     await expect(page).toHaveURL(/(\/|index\.html)$/);
     expect(errs).toEqual([]);
   });
-  test("кең экранда жоқ", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("academies.html");
-    await expect(page.locator(".bnav")).toBeHidden();
+  test("ішкі беттерде бөлімі белгіленеді", async ({ page }) => {
+    await blockFonts(page.context());
+    const cases = [["academy/career/index.html", "Академиялар"], ["academy/3d/index.html", "Зертхана"], ["detective.html", "Зертхана"],
+      ["flashcards.html", "Менің оқуым"], ["academy/study.html", "Менің оқуым"], ["yurt.html", "Профиль"], ["lectures/week-0.html", "Академиялар"]];
+    for (const [url, sec] of cases) {
+      await page.goto(url);
+      await expect(page.locator(".bnav a.on"), url).toHaveText(sec);
+      await expect(page.locator(".bnav a.on"), url).toHaveAttribute("aria-current", /^(page|true)$/);
+    }
   });
+  test("320px-те қысқа атаулар сыяды", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("lab.html");
+    await expect(page.locator(".bnav a")).toHaveText(["Басты", "Академия", "Зертхана", "Оқуым", "Профиль"]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    for (const a of await page.locator(".bnav a span:visible").all()) {
+      const ok = await a.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
+      expect(ok).toBe(true);
+    }
+  });
+});
+
+test.describe("негізгі навигация: компьютер", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test("сол жақтағы ықшам панель: бес бөлім, мазмұнды жаппайды", async ({ page }) => {
+    await blockFonts(page.context());
+    const errs = collectErrors(page);
+    await page.goto("lab.html");
+    const bn = page.locator(".bnav");
+    await expect(bn).toBeVisible();
+    const box = await bn.boundingBox();
+    expect(box.x).toBe(0);
+    expect(box.height).toBeGreaterThanOrEqual(700);
+    expect(box.width).toBeLessThanOrEqual(96);
+    await expect(bn.locator("a")).toHaveCount(5);
+    await expect(bn.locator('a[aria-current="page"]')).toHaveText("Зертхана");
+    const top = await page.locator(".topbar").boundingBox();
+    expect(top.x).toBeGreaterThanOrEqual(box.width - 1);
+    const main = await page.locator("#main").boundingBox();
+    expect(main.x).toBeGreaterThanOrEqual(box.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await expect(page.locator(".topbar .nav > a[href$='academies.html']")).toBeHidden();
+    expect(errs).toEqual([]);
+  });
+});
+
+test("Зертхана: барлық құрал бар бетке апарады, сипаттамасы беттің өзінен", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  await page.goto("lab.html");
+  await expect(page.locator("h1")).toHaveText("Қолмен істеп үйрен");
+  const cards = page.locator(".lh-card");
+  const n = await cards.count();
+  expect(n).toBeGreaterThanOrEqual(20);
+  await expect(page.locator(".lh-count b").first()).toHaveText(String(n));
+  const items = await cards.evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href"), d: a.querySelector(".lh-desc").textContent })));
+  expect(new Set(items.map((x) => x.href)).size).toBe(n);
+  for (const { href, d } of items) {
+    expect(fs.existsSync(path.join(ROOT, href)), href).toBe(true);
+    expect(d.length, href).toBeGreaterThan(20);
+  }
+  for (const h of ["academy/3d/index.html", "playground.html", "viz.html", "games.html", "detective.html", "flask.html", "debug.html", "projects.html", "academy/waves/index.html"])
+    await expect(page.locator(`.lh-card[href="${h}"]`), h).toHaveCount(1);
+  const chips = page.locator(".lh-chip");
+  await expect(chips).toHaveCount(await page.locator(".lh-sec").count());
+  await chips.nth(1).click();
+  await expect(page).toHaveURL(/#lh-code$/);
+  await addAxe(page);
+  const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
+    .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
+  expect(v).toEqual([]);
+  expect(errs).toEqual([]);
 });
