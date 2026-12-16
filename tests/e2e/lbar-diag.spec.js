@@ -3,9 +3,10 @@ const { test, expect } = require("@playwright/test");
 const { blockFonts } = require("../support/helpers");
 const URL = "academy/m09/l02.html";
 
-async function run(page, label, prep) {
+async function run(page, label, prep, css) {
   await blockFonts(page.context());
   await page.context().route(/cdn\.jsdelivr\.net|unpkg\.com|supabase\.co/, (r) => r.abort());
+  if (css) await page.addInitScript((c) => { const st = document.createElement("style"); st.textContent = c; (document.head || document.documentElement).appendChild(st); }, css);
   await page.addInitScript(() => {
     const log = (window.__log = []);
     const t0 = performance.now();
@@ -36,5 +37,8 @@ async function run(page, label, prep) {
 }
 
 test("diag A: as-is", async ({ page }) => { await run(page, "A"); });
-test("diag B: html overflow-anchor none", async ({ page }) => { await run(page, "B", () => { document.documentElement.style.overflowAnchor = "none"; document.body.style.overflowAnchor = "none"; }); });
-test("diag C: bar removed before scrollTo", async ({ page }) => { await run(page, "C", () => { const b = document.querySelector("nav.lbar"); if (b) b.remove(); }); });
+test("diag D: bar hidden (control)", async ({ page }) => { await run(page, "D", null, ".lbar{display:none!important}"); });
+test("diag E: bar not sticky", async ({ page }) => { await run(page, "E", null, ".lbar{position:relative!important}"); });
+test("diag F: no smooth scroll", async ({ page }) => { await run(page, "F", null, "html{scroll-behavior:auto!important}"); });
+test("diag G: bar out of flow", async ({ page }) => { await run(page, "G", null, ".lbar{position:absolute!important}"); });
+test("diag H: crumbs hidden", async ({ page }) => { await run(page, "H", null, "nav.crumbs{display:none!important}"); });
