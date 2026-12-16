@@ -5068,18 +5068,7 @@ a.cx-card:hover { transform: none; box-shadow: none; }
 }
 .axm-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 
-/* ================= Басты бет: шапка сахнамен бірігеді (мөлдір), сахнадан өткенде қалыпты күйге оралады ================= */
-body.is-home { --tbh: 63px; }
-body.is-home .topbar { transition: background-color .35s ease, border-color .35s ease, backdrop-filter .35s ease; }
-body.is-home .st-s1 { margin-top: calc(-1 * var(--tbh)); padding-top: var(--tbh); }
-:root:not(.tb-solid) body.is-home .topbar {
-  background: transparent; border-bottom-color: transparent; backdrop-filter: none;
-  --text: #fff; --muted: rgb(235 232 255 / .82); --surface: rgb(255 255 255 / .08); --surface-2: rgb(255 255 255 / .14);
-  --border: rgb(255 255 255 / .22); --accent: #f5c542;
-}
-:root:not(.tb-solid) body.is-home .topbar::after { opacity: 0; }
-body.is-home .topbar::after { transition: opacity .35s ease; }
-@media (max-width: 759px) { body.is-home { --tbh: 57px; } }
+/* Басты бет: шапка әрқашан қалыпты (тұтас) - беттің басында күнделікті оқу орталығы тұрады (.hh), оқиға оның астында */
 /* Телефонда мәтін аймағы суреттің үстінде тегіс түспен тұрады: таң атқанша (st-dawn) оны да сахнамен бірге қараңғылаймыз, шекара көрінбесін */
 @media (max-width: 759px) {
   .st-js .st-s1::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: var(--stage); z-index: -1; background: #0a0f2e; opacity: 0; pointer-events: none;
@@ -6537,3 +6526,83 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .acat-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
 .acat-bar i { display: block; height: 100%; border-radius: 3px; background: #ffd36b; }
 .acat-pt { color: #e5e8ff; font-size: .82rem; font-weight: 600; }
+
+/* ---------- Басты бет: күнделікті оқу орталығы (index.html #today, tools/home_hub.py, assets/js/home-hub.js) ----------
+   Беттің басында: сәлем, шағын брендтік баннер, «Жалғастыру», қайдан бастау, бағыттар, ұсынылатын академиялар,
+   комикс курсы, жаңалықтар. Толық «Алаш 1917» оқиғасы (#story) осының астында. Түстер сайттың айнымалыларынан. */
+.hh { padding: 18px 16px 28px; }
+.hh-in { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; min-width: 0; }
+.hh-in > * { min-width: 0; }
+.hh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hh-head h2 { margin: 0; font-family: var(--display); font-size: clamp(1.15rem, 3.4vw, 1.7rem); line-height: 1.25; }
+.hh-hi { color: var(--gold-text); }
+.hh-bell { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); }
+.hh-bell svg { width: 22px; height: 22px; }
+.hh-bell:hover { border-color: var(--accent); color: var(--accent); }
+.hh-brand { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; color: #fff; text-decoration: none;
+  background: var(--orn-white) right 12px center / 40px repeat-y, linear-gradient(115deg, #121a45, #241338 70%, #3a1824); border: 1px solid #2b2f5e; }
+.hh-brand:hover { text-decoration: none; border-color: #f2b705; }
+.hh-shan { flex: 0 0 auto; width: 54px; height: 54px; fill: none; stroke: #f2b705; stroke-width: 3; stroke-linecap: round; }
+.hh-btext { display: grid; gap: 2px; min-width: 0; }
+.hh-bk { color: #ffd75e; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.hh-btext b { font-family: var(--display); font-size: clamp(1rem, 2.6vw, 1.2rem); line-height: 1.25; }
+.hh-bs { color: rgb(235 232 255 / .86); font-size: .85rem; }
+.hh-bgo { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgb(242 183 5 / .7); color: #ffd75e; font-weight: 700; font-size: .88rem; background: rgb(10 15 46 / .4); }
+@media (max-width: 560px) { .hh-bgo { display: none; } }
+.hh-resume { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 16px 18px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gold); box-shadow: var(--shadow); }
+.hh-resume[hidden] { display: none; }
+.hh-resume > * { grid-column: 1; margin: 0; min-width: 0; }
+.hh-rk { color: var(--gold-text); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.hh-rt { font-family: var(--display); font-size: 1.1rem; line-height: 1.3; }
+.hh-ra { color: var(--muted); font-size: .9rem; }
+.hh-rbar { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.hh-rbar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+.hh-resume .hh-rgo { grid-column: 2; grid-row: 1 / span 4; min-height: 44px; }
+@media (max-width: 560px) { .hh-resume { grid-template-columns: minmax(0, 1fr); } .hh-resume .hh-rgo { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; } }
+.hh .my-courses { max-width: none; margin: 0; padding: 0; }
+.hh .mc-head h2 { font-size: 1.1rem; }
+.hh .st-start { margin: 0; }
+.hh .st-start-h { margin: 0 0 8px; color: var(--text); font-family: var(--display); font-size: 1.05rem; font-weight: 700; }
+.hh .st-quick a { min-height: 44px; color: var(--text); background: var(--surface); border: 1px solid var(--border); backdrop-filter: none; }
+.hh .st-quick a:hover { background: var(--surface-2); border-color: var(--a); }
+.hh-sec { display: grid; gap: 10px; }
+.hh-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hh-sh h3 { margin: 0; font-family: var(--display); font-size: 1.05rem; }
+.hh-sh a { flex: 0 0 auto; font-weight: 700; font-size: .9rem; }
+.hh-dirs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 760px) { .hh-dirs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hh-dir { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2px 10px; align-items: start; height: 100%;
+  min-height: 64px; padding: 12px; border-radius: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); text-decoration: none; }
+.hh-dir:hover { text-decoration: none; border-color: var(--accent); }
+.hh-dico { grid-row: 1 / span 3; width: 40px; height: 40px; padding: 6px; border-radius: 10px; background: #121a45;
+  fill: none; stroke: var(--a); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.hh-dname { font-weight: 700; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.hh-dn { color: var(--muted); font-size: .82rem; }
+.hh-dlist { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+@media (max-width: 759px) { .hh-dlist { display: none; } }
+.hh-row { list-style: none; margin: 0; padding: 2px 2px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 72%); gap: 12px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+@media (min-width: 760px) { .hh-row { grid-auto-columns: 260px; } }
+.hh-row > li { scroll-snap-align: start; min-width: 0; }
+.hh-card, .hh-news { display: flex; flex-direction: column; gap: 4px; height: 100%; border-radius: 14px; overflow: hidden; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); text-decoration: none; }
+.hh-card:hover, .hh-news:hover { text-decoration: none; border-color: var(--accent); }
+.hh-card img, .hh-show img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #121a45; }
+.hh-card img { border-bottom: 3px solid var(--a); }
+.hh-cname, .hh-ntitle { padding: 8px 12px 0; font-weight: 700; font-size: .98rem; line-height: 1.3; }
+.hh-cdesc, .hh-ntext { padding: 0 12px 12px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.hh-news time { align-self: flex-start; margin: 12px 12px 0; padding: 2px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-text);
+  font-size: .8rem; font-weight: 700; }
+.hh-comic { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; color: var(--text); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); }
+.hh-comic:hover { text-decoration: none; border-color: var(--accent); }
+.hh-comic img { flex: 0 0 auto; width: 68px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; box-shadow: var(--shadow); }
+.hh-ctext { display: grid; gap: 3px; min-width: 0; }
+.hh-ctext .hh-bk { color: var(--gold-text); }
+.hh-ctext b { font-family: var(--display); font-size: 1.05rem; }
+.hh-ctext > span:not(.hh-bk):not(.hh-cgo) { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.hh-cgo { color: var(--link); font-weight: 700; font-size: .9rem; }
+.hh :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

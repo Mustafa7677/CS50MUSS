@@ -124,7 +124,7 @@ test("курс карточкалары: әр курстың тапсырма с
   }
 });
 
-test("«АЛАШ 1917» кіріспесі: қағаз, сия, 1917, АЛАШ, шаңырақ; жарықпен ашылады, сессияда бір рет, өткізуге болады; шапка мөлдір", async ({ page }) => {
+test("«АЛАШ 1917» кіріспесі: қағаз, сия, 1917, АЛАШ, шаңырақ; жарықпен ашылады, сессияда бір рет, өткізуге болады; шапка тұтас", async ({ page }) => {
   test.setTimeout(60_000);
   await page.context().addInitScript(() => sessionStorage.setItem("ao17:test-intro", "1"));
   await blockFonts(page.context());
@@ -139,9 +139,9 @@ test("«АЛАШ 1917» кіріспесі: қағаз, сия, 1917, АЛАШ, 
   // өзі аяқталады: жарық ашылып, қабат алынады, тақырып көрінеді
   await expect(ax).toHaveCount(0, { timeout: 8000 });
   await expect(page.locator(".st-s1 h1")).toBeVisible();
-  expect(await page.locator(".topbar").evaluate((n) => getComputedStyle(n).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
-  await page.mouse.wheel(0, 1400);
-  await expect(page.locator("html.tb-solid")).toHaveCount(1);
+  // шапка тұтас: беттің басында күнделікті оқу орталығы (#today), оқиға оның астында
+  expect(await page.locator(".topbar").evaluate((n) => getComputedStyle(n).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(page.locator("#today")).toBeInViewport();
   // сессияда екінші рет - кіріспе жоқ
   await page.reload();
   await expect(page.locator("html.st-seen")).toHaveCount(1);
