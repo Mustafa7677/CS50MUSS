@@ -348,6 +348,7 @@
     initGoldenThread();
     initCompass();
     initBottomNav();
+    initLessonBar();
     initConstellation();
     initFilm();
     initCinema();
@@ -1986,6 +1987,54 @@
     if (any(["academies.html", "academy/", "courses.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "cpp/", "java/", "qazaqcode/"])) return "acad";
     return "";
   }
+  // ---------- Академия сабағының жолағы: артқа, орны мен прогресі, келесі (шапканың астында үнемі көрінеді) ----------
+  // Сабақ беттерінің өз сілтемелерінен құрылады (.ac-crumb, .ac-pager / .ce-pager / .mk-next); жаңа бет ойдан қосылмайды.
+  // Прогресс тек каталогтағы академияларда (ao-catalog.js, ao-acad.js): N / M сабақ және осы құрылғыда аяқталғаны.
+  function initLessonBar() {
+    const main = document.getElementById("main");
+    const crumb = document.querySelector(".ac-crumb");
+    if (!main || !crumb || !/\/academy\//.test(location.pathname)) return;
+    const pager = document.querySelector(".ac-pager, .ce-pager") || (document.querySelector(".mk-next, .mk-prev") || {}).parentElement;
+    if (!pager) return;
+    const links = [...pager.querySelectorAll("a[href]")];
+    const next = pager.querySelector(".mk-next, .ce-next") || links.find((a) => /→\s*$/.test(a.textContent));
+    const prev = pager.querySelector(".mk-prev, .ce-prev") || links.find((a) => /^\s*←/.test(a.textContent));
+    if (!next && !prev) return;
+    // артқа: пейджердің ортасындағы мазмұн/карта сілтемесі, болмаса жол картасының соңғы сілтемесі (академия не модуль)
+    const mid = links.find((a) => a !== next && a !== prev && !a.matches(".mk-next, .mk-prev, .ce-next, .ce-prev"));
+    const crumbs = [...crumb.querySelectorAll("a[href]")];
+    const back = mid || crumbs[crumbs.length - 1];
+    if (!back) return;
+    const tail = (crumb.lastChild && crumb.lastChild.nodeType === 3 ? crumb.lastChild.textContent : "").replace(/^[\s/]+|\s+$/g, "");
+    const bar = document.createElement("nav");
+    bar.className = "lbar";
+    bar.setAttribute("aria-label", "Сабақ навигациясы");
+    bar.lang = "kk";
+    const name = (back.textContent || "").replace(/[←→]/g, "").trim();
+    bar.innerHTML = `<a class="lb-back" href="${escapeHtml(back.href)}" aria-label="Артқа: ${escapeHtml(name)}"><span aria-hidden="true">←</span><span class="lb-name">${escapeHtml(name)}</span></a>
+      <span class="lb-pos">${tail && tail.length <= 24 ? escapeHtml(tail) : ""}</span>
+      ${next ? `<a class="lb-next" href="${escapeHtml(next.href)}">Келесі <span aria-hidden="true">→</span></a>` : `<span class="lb-end">Соңғы сабақ</span>`}`;
+    main.insertBefore(bar, main.firstChild);
+    const fit = () => { const tb = document.querySelector(".topbar"); bar.style.top = (tb ? Math.round(tb.getBoundingClientRect().height) : 0) + "px"; };
+    fit();
+    window.addEventListener("resize", fit, { passive: true });
+    // прогресс: каталогтағы академия болса
+    const m = location.pathname.match(/\/academy\/(?:3d\/([^/]+)|([^/]+))\/([^/]+)\.html$/);
+    if (!m) return;
+    const [, lab, aid, lid] = m;
+    (window.AOAcad ? Promise.resolve() : loadScript("assets/js/ao-catalog.js").then(() => loadScript("assets/js/ao-acad.js"))).then(() => {
+      const X = window.AOAcad;
+      if (!X) return;
+      const a = X.academies().find((x) => (lab ? x.type === "lab" && (x.lessons || []).some((L) => L.lab === lab && L.id === lid) : x.id === aid));
+      const i = a ? (a.lessons || []).findIndex((L) => L.id === lid && (!lab || L.lab === lab)) : -1;
+      if (i < 0) return;
+      const st = X.academyStats(a, X.fromLocal(window.localStorage));
+      const pct = st.total ? Math.round((100 * st.done) / st.total) : 0;
+      const pos = bar.querySelector(".lb-pos");
+      pos.innerHTML = `<b>${i + 1} / ${st.total}</b><span class="lb-done">${st.done} аяқталды</span><span class="lb-bar" role="progressbar" aria-label="Академиядағы прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
+    }).catch(() => { /* каталог жүктелмеді - жолақ прогрессіз қалады */ });
+  }
+
   function initBottomNav() {
     const bar = document.querySelector(".topbar");
     if (!bar || document.querySelector(".bnav") || document.body.dataset.bnav === "off") return;
