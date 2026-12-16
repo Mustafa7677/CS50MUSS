@@ -62,7 +62,8 @@ def describe(page):
     first = re.split(r"(?<=[.!?])\s", d, maxsplit=1)[0]
     if len(first) > 150:
         first = first[:150].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    return first
+    # «N тест сұрағы» - сол академияның ішкі саны; сайттың жалпы сандарымен (site_stats) шатаспасын, хабта көрсетпейміз
+    return re.sub(r",?\s*\d+ тест сұрағы", "", first)
 
 
 def validate():
