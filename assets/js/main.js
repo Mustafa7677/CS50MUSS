@@ -3280,8 +3280,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
 
   // ---------- Оқу баптаулары панелі ----------
   function initPrefs() {
-    const btn = document.querySelector(".prefs-open");
-    if (!btn) return;
+    // шапкадағы «Аа» және профильдегі «Түс пен қаріп» (tools/profile_hub.py) бір панельді ашады
+    const btns = document.querySelectorAll(".prefs-open, .ph-prefs");
+    if (!btns.length) return;
     let panel;
     const render = () => {
       const pr = loadPrefs();
@@ -3294,7 +3295,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
         <button type="button" class="pp-reset">Әдепкі баптаулар</button>`;
     };
     const save = (pr) => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pr)); } catch (e) {} applyPrefs(pr); render(); };
-    btn.addEventListener("click", (e) => {
+    btns.forEach((btn) => btn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (!panel) {
         panel = document.createElement("div");
@@ -3328,7 +3329,16 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       }
       render();
       panel.classList.toggle("open");
-    });
+    }));
+    // профильдегі офлайн режим жолы: service worker осы браузерде тіркелген бе (main.js оны https-те тіркейді)
+    const off = document.getElementById("ph-off");
+    if (off && "serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration().then((r) => {
+        off.textContent = r ? "Офлайн режим қосулы: негізгі беттер мен курстар желісіз де ашылады."
+          : "Офлайн режим бұл браузерде әлі қосылмаған: сайт интернетпен ашылғанда өзі қосылады.";
+        off.hidden = false;
+      }).catch(() => {});
+    }
   }
 
   // ---------- Прогресті мұғалімге жіберу ----------

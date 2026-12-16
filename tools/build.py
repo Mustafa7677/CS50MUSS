@@ -671,6 +671,9 @@ def process_page(path, prefix, active):
     if "<!-- build:lab-hub -->" in s:   # «Зертхана» беті: интерактив құралдар бір орталықта (tools/lab_hub.py)
         import lab_hub
         s = re.sub(r"<!-- build:lab-hub -->.*?<!-- /build:lab-hub -->", lambda _: lab_hub.hub_html(prefix), s, flags=re.S)
+    if "<!-- build:profile-hub -->" in s:   # «Профиль»: жеке және жоба беттеріне бір жерден кіру (tools/profile_hub.py)
+        import profile_hub
+        s = re.sub(r"<!-- build:profile-hub -->.*?<!-- /build:profile-hub -->", lambda _: profile_hub.hub_html(prefix), s, flags=re.S)
     if "<!-- build:home-hub -->" in s:   # басты беттің жоғарғы бөлігі: күнделікті оқу орталығы (tools/home_hub.py)
         import home_hub
         s = re.sub(r"<!-- build:home-hub -->.*?<!-- /build:home-hub -->", lambda _: home_hub.hub_html(prefix), s, flags=re.S)
