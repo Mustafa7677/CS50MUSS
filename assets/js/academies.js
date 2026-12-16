@@ -36,7 +36,7 @@
     }
 
     const p = new URLSearchParams(location.search);
-    st.g = /^[a-z0-9]{1,12}$/.test(p.get("g") || "") ? p.get("g") : "";
+    st.g = $$(".acat-chip[data-g]").some((b) => b.dataset.g && b.dataset.g === p.get("g")) ? p.get("g") : "";   // тек бар бағыт (ескі ?g=intl - барлығы)
     st.f = /^[suc]$/.test(p.get("for") || "") ? p.get("for") : "";
     st.q = (p.get("q") || "").slice(0, 60);
     input.value = st.q;
@@ -51,6 +51,28 @@
     input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value.slice(0, 60); apply(); }, 120); });
     input.addEventListener("keydown", (e) => { if (e.key === "Escape" && input.value) { input.value = ""; st.q = ""; apply(); } });
     apply(false);
+    progress(cards);
+  }
+
+  // Оқу прогресі: тек осы құрылғыда басталған академияларда (assets/js/ao-acad.js, ao-catalog.js). Басталмаса - ештеңе көрсетілмейді.
+  function progress(cards) {
+    const X = window.AOAcad;
+    if (!X || typeof X.fromLocal !== "function") return;
+    let dg;
+    try { dg = X.fromLocal(window.localStorage); } catch (e) { return; }
+    const by = {};
+    X.academies().forEach((a) => { by[a.id] = a; });
+    cards.forEach((c) => {
+      const a = by[c.dataset.id], slot = $(".acat-prog", c);
+      if (!a || !slot) return;
+      const st = X.academyStats(a, dg);
+      if (!st.total || !(st.done || st.started)) return;
+      const pct = Math.round((100 * st.done) / st.total);
+      slot.innerHTML = `<span class="acat-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` +
+        `<span class="acat-pt">${st.done} / ${st.total} сабақ аяқталды${st.started ? `, ${st.started} басталды` : ""}</span>`;
+      slot.hidden = false;
+      c.classList.add("has-prog");
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

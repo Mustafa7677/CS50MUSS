@@ -6402,22 +6402,46 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .acat-card .ac-go { margin-top: 6px; }
 @media (max-width: 640px) { .acat { padding-top: 24px; } .acat-tools { top: 56px; padding: 10px; } }
 
-/* ---------- Мобильді төменгі мәзір (main.js initBottomNav): тек тар экранда, топбардағы мәтін сілтемелер жасырылғанда ---------- */
+/* ---------- Негізгі навигация (main.js initBottomNav): бес бөлім. 1023px-ге дейін - төменгі мәзір, 1024px-тен - сол жақ панель ---------- */
 .bnav { display: none; }
-@media (max-width: 800px) {
-  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(4, 1fr);
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent);
+.bnav .bn-short { display: none; }
+@media (max-width: 1023px) {
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent);
     border-top: 1px solid var(--border); backdrop-filter: blur(10px); }
-  .bnav a, .bnav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px;
-    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .75rem; font-weight: 600; text-decoration: none; border-radius: 10px; cursor: pointer; }
+  .bnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; min-width: 0;
+    color: var(--muted); font-size: .75rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; border-radius: 12px; }
+  .bnav a span { max-width: 100%; overflow-wrap: anywhere; }
   .bnav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .bnav a[aria-current="page"] { color: var(--accent); }
-  .bnav a:focus-visible, .bnav button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .bnav a:hover { color: var(--text); text-decoration: none; }
+  .bnav a.on { color: var(--accent); }
+  .bnav a.on svg { stroke-width: 2.4; }
+  .bnav a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
   body.has-bnav { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   body.has-bnav .to-top, body.has-bnav .math-help-btn { bottom: calc(80px + env(safe-area-inset-bottom)); }
   body.has-bnav .compass, body.has-bnav .bota-pop { bottom: calc(136px + env(safe-area-inset-bottom)); }
   body.has-bnav .toast-stack { bottom: calc(84px + env(safe-area-inset-bottom)); }
   body.has-bnav .compass-panel { bottom: calc(188px + env(safe-area-inset-bottom)); }
+}
+/* тар телефонда (400px-ге дейін) толық атау сыймайды: қысқасы (ол толық атаудың бөлігі - экран оқу құралы да сол сөзді айтады) */
+@media (max-width: 400px) { .bnav .bn-full { display: none; } .bnav .bn-short { display: inline; } }
+@media (min-width: 1024px) {
+  .bnav { position: fixed; top: 0; bottom: 0; left: 0; z-index: 24; width: 84px; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 76px 8px 16px; background: var(--surface); border-right: 1px solid var(--border); }
+  .bnav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--orn-gold) center / 34px no-repeat; opacity: .9; }
+  .bnav a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; color: var(--muted);
+    font-size: .75rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; }
+  .bnav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bnav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+  .bnav a.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+  .bnav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  body.has-bnav { padding-left: 84px; }
+  body.has-bnav .gt { left: 98px; }
+  body.has-bnav .math-help-btn { left: 100px; }
+  /* панельде «Академиялар» бар: топбардағы көшірмесі артық */
+  body.has-bnav .topbar .nav > a[href$="academies.html"] { display: none; }
+  /* сол жақ панель енді 84px алады: мұқаба сөресі экран енімен емес, қалған енмен есептеледі, әйтпесе соңғы мұқаба экраннан шығып кетеді */
+  body.has-bnav .csh-shelf { --w: clamp(84px, calc((100vw - 84px) * .122), 150px); }
 }
 @media print { .bnav { display: none !important; } }
 
@@ -6482,3 +6506,36 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .ct-qr { display: block; margin: 8px 0; padding: 10px; background: #fff; border-radius: 12px; }
 .ct-secret code { overflow-wrap: anywhere; user-select: all; }
 .ct-steps { margin: 0 0 8px; padding-left: 1.3em; }
+
+/* ---------- «Зертхана» беті (lab.html, tools/lab_hub.py): интерактив құралдар бір орталықта ---------- */
+.lhub { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+.lh-hero { margin-bottom: 20px; }
+.lh-eyebrow { margin: 0 0 6px; color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+.lh-hero h1 { margin: 0 0 10px; font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.15; }
+.lh-hero p { margin: 0; max-width: 46rem; color: var(--muted); line-height: 1.6; }
+.lh-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: thin; }
+.lh-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .9rem; font-weight: 600; }
+.lh-chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--a); }
+.lh-chip:hover { border-color: var(--accent); text-decoration: none; }
+.lh-count { margin: 4px 0 18px; color: var(--muted); font-size: .9rem; }
+.lh-count b { color: var(--text); }
+.lh-sec { margin: 0 0 28px; scroll-margin-top: 84px; }
+.lh-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--display); font-size: 1.2rem; }
+.lh-sec h2::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--a); }
+.lh-n { color: var(--muted); font-size: .95rem; font-weight: 600; }
+.lh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.lh-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 16px 20px; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: border-color .2s, transform .2s; }
+.lh-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--a); }
+.lh-card:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
+.lh-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lh-name { font-weight: 700; font-size: 1.02rem; }
+.lh-desc { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .lh-card { transition: none; } .lh-card:hover { transform: none; } }
+/* каталог картасындағы оқу прогресі (assets/js/academies.js progress): тек басталған академияда */
+.acat-prog { display: grid; gap: 6px; margin-top: 4px; }
+.acat-prog[hidden] { display: none; }
+.acat-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
+.acat-bar i { display: block; height: 100%; border-radius: 3px; background: #ffd36b; }
+.acat-pt { color: #e5e8ff; font-size: .82rem; font-weight: 600; }

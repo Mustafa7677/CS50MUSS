@@ -31,6 +31,20 @@ GROUPS = [
 ]
 GROUP_NAME = {k: n for k, n, _ in GROUPS}
 
+# Каталогтағы бағыттар (academies.html): сегіз бағыт. Басты беттегі блоктар осы бағыттарға түседі; «intl» (Code Exam
+# Academy, ағылшын тілінде) «Университет» бағытына қосылады. Кілттер мекенжайда сақталады (?g=tech), сондықтан ескі кілттер қалады.
+DIRECTIONS = [
+    ("core", "Негізгі білім"),
+    ("tech", "Технология"),
+    ("skill", "Кәсіби дағдылар"),
+    ("pro", "Кәсіби IT"),
+    ("uni", "Университет"),
+    ("future", "Болашақ технологиялары"),
+    ("market", "Қаржы және нарық"),
+    ("d8", "8D білім беру"),
+]
+DIRECTION_OF = {"intl": "uni"}
+
 # Кімге арналған: s - мектеп оқушысы, u - студент, c - маман және мансап. Редакциялық белгі, сүзгі үшін ғана.
 AUDIENCE = [("s", "Мектеп оқушысына"), ("u", "Студентке"), ("c", "Мансап пен маманға")]
 FOR = {
@@ -132,15 +146,15 @@ def validate(index_text, catalog_ids=()):
 
 def catalog_html(index_text, prefix=""):
     """<!-- build:academy-catalog --> блогы: іздеу, сүзгілер және барлық академияның картасы (JS-сіз де толық тізім көрінеді)."""
-    ents = entries(index_text)
-    counts = {k: sum(1 for e in ents if e["g"] == k) for k, _, _ in GROUPS}
+    ents = [dict(e, g=DIRECTION_OF.get(e["g"], e["g"])) for e in entries(index_text)]
+    counts = {k: sum(1 for e in ents if e["g"] == k) for k, _ in DIRECTIONS}
     chips = [f'<button type="button" class="acat-chip on" data-g="" aria-pressed="true">Барлығы <span>{len(ents)}</span></button>']
     chips += [f'<button type="button" class="acat-chip" data-g="{k}" aria-pressed="false">{E(n)} <span>{counts[k]}</span></button>'
-              for k, n, _ in GROUPS if counts[k]]
+              for k, n in DIRECTIONS if counts[k]]
     aud = ['<button type="button" class="acat-chip on" data-for="" aria-pressed="true">Кез келген оқырман</button>']
     aud += [f'<button type="button" class="acat-chip" data-for="{k}" aria-pressed="false">{E(n)}</button>' for k, n in AUDIENCE]
     sections = []
-    for k, name, _ in GROUPS:
+    for k, name in DIRECTIONS:
         items = [e for e in ents if e["g"] == k]
         if not items:
             continue
@@ -154,6 +168,7 @@ def catalog_html(index_text, prefix=""):
           <span class="ac-en">{E(e["en"])}</span>
           <span class="ac-desc">{E(e["desc"])}</span>
           <span class="ac-facts">{e["facts"]}</span>
+          <span class="acat-prog" hidden></span>
           <span class="ac-go">Академияға кіру</span>
         </a>''')
         sections.append(f'''      <section class="acat-sec" data-g="{k}" aria-labelledby="acat-{k}">

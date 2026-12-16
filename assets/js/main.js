@@ -1962,29 +1962,54 @@
   // ---------- Smart Compass: бұрыштағы шағын шаңырақ ----------
   // Қай академияда, қай курста, қай сабақта жүргеніңді көрсетеді; басқанда үш академияның прогресі мен
   // жылдам жолдар ашылады. Басты бетте жоқ (онда алтын жіп бар).
-  // ---------- Мобильді төменгі мәзір: Басты, Академиялар, Іздеу, Кабинет (CSS тек 800px-ден тар экранда көрсетеді) ----------
+  // ---------- Негізгі навигация: бес бөлім (Басты бет, Академиялар, Зертхана, Менің оқуым, Профиль) ----------
+  // Телефон мен планшетте (1023px-ге дейін) экранның төменгі жағында, компьютерде (1024px-тен) сол жақтағы ықшам панель.
+  // Қай бетте тұрсаң да, сол беттің бөлімі фирмалық түспен белгіленеді (aria-current). Бөлімдер: navSection().
+  const NAV = [
+    ["home", "index.html", "Басты бет", "Басты"],
+    ["acad", "academies.html", "Академиялар", "Академия"],
+    ["lab", "lab.html", "Зертхана", "Зертхана"],
+    ["learn", "academy/study.html", "Менің оқуым", "Оқуым"],
+    ["me", "profile.html", "Профиль", "Профиль"],
+  ];
+  // Түбірге қатысты жол (мысалы, «academy/3d/ai/ai-1.html») -> бөлім. Белгісіз бет - бөлімсіз (ешқайсысы белгіленбейді).
+  function navSection(rel) {
+    rel = String(rel || "").replace(/^\/+/, "").replace(/(^|\/)index\.html$/, "$1");
+    if (rel === "") return "home";
+    const any = (list) => list.some((x) => (x.endsWith("/") ? rel.startsWith(x) : rel === x));
+    if (any(["lab.html", "playground.html", "viz.html", "games.html", "detective.html", "flask.html", "debug.html", "projects.html",
+      "academy/3d/", "academy/labs/", "academy/lab.html", "academy/bota.html", "academy/oyu.html", "academy/xray.html", "academy/models.html",
+      "academy/morph.html", "academy/journey.html", "academy/problems.html", "academy/bank/", "academy/examlab/"])) return "lab";
+    if (any(["academy/study.html", "student.html", "practice.html", "flashcards.html", "map.html", "exam.html", "cheatsheet.html", "glossary.html",
+      "academy/cards.html", "academy/plan.html", "academy/map.html", "academy/passport.html", "academy/exam.html", "academy/methods.html", "academy/learn.html"])) return "learn";
+    if (any(["profile.html", "yurt.html", "certificate.html", "login.html", "team.html", "team/", "alash.html", "about.html", "teacher.html", "admin.html", "control.html",
+      "academy/certificate.html", "copyright.html", "privacy.html", "terms.html"])) return "me";
+    if (any(["academies.html", "academy/", "courses.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "cpp/", "java/", "qazaqcode/"])) return "acad";
+    return "";
+  }
   function initBottomNav() {
     const bar = document.querySelector(".topbar");
     if (!bar || document.querySelector(".bnav") || document.body.dataset.bnav === "off") return;
     const ico = {
-      home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
+      home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
       acad: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-      search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
-      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-      list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+      lab: '<path d="M9 3h6"/><path d="M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
+      learn: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/><path d="M9 8h6"/>',
+      me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     };
+    const rel = location.href.startsWith(ROOT_URL) ? decodeURIComponent(location.pathname.slice(new URL(ROOT_URL).pathname.length)) : "";
+    const cur = navSection(rel);
     const here = location.pathname.replace(/\/index\.html$/, "/");
-    const rel = (u) => new URL(u, ROOT_URL).pathname.replace(/\/index\.html$/, "/");
-    const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
-    const link = (href, label, k) => `<a href="${ROOT_URL}${href}"${rel(href) === here ? ' aria-current="page"' : ""}>${svg(k)}<span>${label}</span></a>`;
-    const search = bar.querySelector(".search-open");
     const nav = document.createElement("nav");
     nav.className = "bnav";
     nav.setAttribute("aria-label", "Негізгі бөлімдер");
-    nav.innerHTML = link("index.html", "Басты", "home") + link("academies.html", "Академиялар", "acad") +
-      (search ? `<button type="button" class="bnav-search">${svg("search")}<span>Іздеу</span></button>` : link("courses.html", "Курстар", "list")) +
-      link("profile.html", "Кабинет", "user");
-    if (search) nav.querySelector(".bnav-search").addEventListener("click", () => search.click());
+    nav.innerHTML = NAV.map(([k, href, full, short]) => {
+      const url = new URL(href, ROOT_URL);
+      const exact = url.pathname.replace(/\/index\.html$/, "/") === here;
+      const on = k === cur;
+      return `<a href="${url.href}" data-sec="${k}"${on ? ` class="on" aria-current="${exact ? "page" : "true"}"` : ""}>` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg><span class="bn-full">${full}</span><span class="bn-short">${short}</span></a>`;
+    }).join("");
     document.body.appendChild(nav);
     document.body.classList.add("has-bnav");
   }
