@@ -113,8 +113,8 @@ test.describe("негізгі навигация: телефон", () => {
     await page.goto("academies.html");
     const bn = page.locator(".bnav");
     await expect(bn).toBeVisible();
-    await expect(bn.locator("a")).toHaveText(["Басты бет", "Академиялар", "Зертхана", "Менің оқуым", "Профиль"]);
-    await expect(bn.locator('a[aria-current="page"]')).toHaveText("Академиялар");
+    await expect(bn.locator("a")).toHaveText(["Басты бет", "Академиялар", "Зертхана", "Менің оқуым", "Профиль"], { useInnerText: true });
+    await expect(bn.locator('a[aria-current="page"]')).toHaveText("Академиялар", { useInnerText: true });
     const box = await bn.boundingBox();
     expect(box.y + box.height).toBeLessThanOrEqual(781);
     expect(box.y).toBeGreaterThan(600);
@@ -128,7 +128,7 @@ test.describe("негізгі навигация: телефон", () => {
     }
     await bn.locator("a", { hasText: "Зертхана" }).click();
     await expect(page).toHaveURL(/lab\.html$/);
-    await expect(page.locator('.bnav a[aria-current="page"]')).toHaveText("Зертхана");
+    await expect(page.locator('.bnav a[aria-current="page"]')).toHaveText("Зертхана", { useInnerText: true });
     await page.locator(".bnav a", { hasText: "Басты бет" }).click();
     await expect(page).toHaveURL(/(\/|index\.html)$/);
     expect(errs).toEqual([]);
@@ -139,14 +139,14 @@ test.describe("негізгі навигация: телефон", () => {
       ["flashcards.html", "Менің оқуым"], ["academy/study.html", "Менің оқуым"], ["yurt.html", "Профиль"], ["lectures/week-0.html", "Академиялар"]];
     for (const [url, sec] of cases) {
       await page.goto(url);
-      await expect(page.locator(".bnav a.on"), url).toHaveText(sec);
+      await expect(page.locator(".bnav a.on"), url).toHaveText(sec, { useInnerText: true });
       await expect(page.locator(".bnav a.on"), url).toHaveAttribute("aria-current", /^(page|true)$/);
     }
   });
   test("320px-те қысқа атаулар сыяды", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("lab.html");
-    await expect(page.locator(".bnav a")).toHaveText(["Басты", "Академия", "Зертхана", "Оқуым", "Профиль"]);
+    await expect(page.locator(".bnav a")).toHaveText(["Басты", "Академия", "Зертхана", "Оқуым", "Профиль"], { useInnerText: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     for (const a of await page.locator(".bnav a span:visible").all()) {
       const ok = await a.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
@@ -168,7 +168,7 @@ test.describe("негізгі навигация: компьютер", () => {
     expect(box.height).toBeGreaterThanOrEqual(700);
     expect(box.width).toBeLessThanOrEqual(96);
     await expect(bn.locator("a")).toHaveCount(5);
-    await expect(bn.locator('a[aria-current="page"]')).toHaveText("Зертхана");
+    await expect(bn.locator('a[aria-current="page"]')).toHaveText("Зертхана", { useInnerText: true });
     const top = await page.locator(".topbar").boundingBox();
     expect(top.x).toBeGreaterThanOrEqual(box.width - 1);
     const main = await page.locator("#main").boundingBox();
