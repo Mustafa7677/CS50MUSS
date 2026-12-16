@@ -915,6 +915,40 @@ def course_html(lessons, st):
                                        body, scripts=("assets/js/ao17-motion.js", "assets/js/course.js"), styles=("assets/css/course.css", "assets/css/ao17-motion.css"))
 
 
+# «Менің оқуым» бетінің жоғарғы шолуы: тоқтаған жер, серия, курстар, басталған академиялар, оқу құралдары.
+# Сандарды assets/js/my-learning.js пен main.js myCourses() оқушының өз құрылғысындағы деректен толтырады.
+ML_TOOLS = (
+    ("cards.html", "Есте сақтау карточкалары", "Білгенің аралықпен қайта шығады"),
+    ("problems.html", "Есептер залы", "Қиын есептер: стратегия және егіз есеп"),
+    ("exam.html", "Сынақтар мен емтихан", "Апта сынағы, бөлім емтиханы, қорытынды емтихан"),
+    ("plan.html", "Оқу кестесі", "Апталық уақытқа қарай кесте, күнтізбеге қосу"),
+    ("map.html", "Білім картасы", "Модульдер мен алғышарттар"),
+    ("../student.html", "Мұғалім тапсырмалары", "Мерзімдер мен күнтізбе (кіру керек)"),
+)
+ML_JUMP = (("st-today", "Бүгін"), ("st-review", "Қайталау жоспары"), ("st-skills", "Дағдылар картасы"),
+           ("st-notebook", "Қателер дәптері"), ("st-history", "Оқу тарихы"))
+
+
+def my_learning_html():
+    for href, _, _ in ML_TOOLS:
+        assert os.path.exists(os.path.normpath(os.path.join(ROOT, "academy", href))), f"«Менің оқуым»: {href} жоқ"
+    tools = "".join(f'<li><a href="{h}"><b>{t}</b><span>{d}</span></a></li>' for h, t, d in ML_TOOLS)
+    jump = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in ML_JUMP)
+    return f"""<section class="ml" id="ml" aria-labelledby="ml-h">
+      <h2 id="ml-h">Қай жерде тоқтадыңыз</h2>
+      <div class="ml-top">
+        <div class="ml-resume" id="ml-resume"><p class="ml-empty">Академияларда әлі бірде-бір сабақ басталмаған. Бағыт таңдап, бірінші сабақты ашыңыз: прогресс осы жерде көрінеді.</p>
+          <p class="lab-row"><a class="btn gold" href="../academies.html">Академия таңдау</a> <a class="btn secondary" href="course.html">AO17 CS курсы</a></p></div>
+        <a class="ml-streak" id="ml-streak" href="../yurt.html" hidden><b class="ml-sn">0</b><span class="ml-sl"></span><small class="ml-sb"></small><em>Менің шаңырағым</em></a>
+      </div>
+      <section class="my-courses" aria-label="Менің курстарым" hidden></section>
+      <div class="ml-acads" id="ml-acads" hidden><h3>Басталған академиялар</h3><ul></ul></div>
+      <h3 class="ml-th">Оқу құралдары</h3>
+      <ul class="ml-tools">{tools}</ul>
+      <nav class="ml-jump" aria-label="Осы беттің бөлімдері"><ul>{jump}</ul></nav>
+    </section>"""
+
+
 def study_html(lessons):
     """«Менің оқуым»: үш академияның ортақ оқушы кабинеті (assets/js/ao-study.js, деректер браузерде)."""
     cat = {L["id"]: [f'{L["moduleId"].upper() if L["moduleId"][0] in "sc" else L["moduleId"][1:]}.{L["slug"][1:]} · {L["title"]}', f'{L["moduleId"]}/{L["slug"]}.html'] for L in lessons}
@@ -924,6 +958,7 @@ def study_html(lessons):
       <p>CS Universe, IELTS және Digital SAT бойынша жеке оқу картаңыз: қай жерде тоқтадыңыз, не меңгерілді, қай ұғым қиын, қандай қателер қайталанады және бүгін нені қайталау керек.</p>
       <p class="lab-honest">Деректер тек осы браузерде сақталады (тіркелгі қажет емес). Басқа құрылғыға көшіру үшін экспорт/импортты қолданыңыз. Меңгеру ережесі: соңғы үш әрекет көмексіз дұрыс және дәлдік кемінде 80%; бұл - AO17-нің ережесі, ресми емтихан бағасы емес.</p>
       <p class="lab-row"><a class="btn gold" href="passport.html">Дағдылар паспорты</a> <span class="ac-note">барлық курс пен академиядағы дәлелге негізделген деңгейлер; басып шығаруға және сілтемемен бөлісуге болады</span></p></header>
+    {my_learning_html()}
     {sec("st-today", "Бүгін")}
     {sec("st-review", "Қайталау жоспары", "Аралықпен қайталау: дұрыс жауаптан кейін аралық ұзарады (1, 2, 4, 8, 16 күн), қатеден кейін қайта басынан.")}
     {sec("st-skills", "Дағдылар картасы")}
@@ -937,7 +972,8 @@ def study_html(lessons):
   </main>
   <script type="application/json" id="study-data">{json.dumps(cat, ensure_ascii=False).replace("</", "<\\/")}</script>"""
     return "academy/study.html", page("academy/study.html", "Менің оқуым", "AO17 оқушы кабинеті: CS Universe, IELTS және Digital SAT бойынша меңгеру картасы, қателер дәптері, қайталау жоспары және прогресс экспорты.", body,
-                                      scripts=("assets/js/ao-tutor.js", "assets/js/ao-study.js"))
+                                      scripts=("assets/js/ao-tutor.js", "assets/js/ao-study.js", "assets/js/ao-catalog.js", "assets/js/ao-acad.js",
+                                               "assets/js/ao-student.js", "assets/js/yurt.js", "assets/js/my-learning.js"))
 
 
 def index_html(lessons, st):
