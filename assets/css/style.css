@@ -6679,3 +6679,24 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .ph-more ul { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
 .ph-more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--surface-2);
   border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: .9rem; }
+
+/* ---------- Академия сабағының жолағы (main.js initLessonBar): артқа · орны мен прогресі · келесі ---------- */
+/* overflow-anchor: none - жабысқақ жолақ айналдыру «зәкірі» болмауы керек, әйтпесе беттің басына оралғанда бет бірнеше пиксельге жылжып қалады */
+.lbar { overflow-anchor: none; position: sticky; top: 64px; z-index: 9; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  margin: 0 0 14px; padding: 4px 8px; border-radius: 14px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+.lbar a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 10px;
+  color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.lbar a:hover { background: var(--surface-2); }
+.lbar a:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.lb-back { min-width: 0; }
+.lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lb-pos { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.lb-pos:empty { display: none; }
+.lb-pos b { color: var(--text); }
+.lb-bar { grid-column: 1 / -1; display: block; width: 100%; min-width: 80px; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.lb-bar i { display: block; height: 100%; background: var(--gold); }
+.lbar .lb-next { background: var(--gold); color: #1a1405; }
+.lbar .lb-next:hover { background: var(--gold); filter: brightness(1.06); }
+.lb-end { color: var(--muted); font-size: .85rem; padding: 0 10px; }
+@media (max-width: 480px) { .lb-done { display: none; } .lb-pos { grid-template-columns: auto; } .lbar { gap: 6px; padding: 4px; } }
