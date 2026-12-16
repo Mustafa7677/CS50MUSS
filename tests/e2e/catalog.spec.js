@@ -106,7 +106,8 @@ test("каталог: оқу прогресі тек басталған акад
 });
 
 test.describe("негізгі навигация: телефон", () => {
-  test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+  // 412px: толық атаулар (400px-ке дейін қысқа атаулар көрсетіледі, оны төмендегі 320px тесті тексереді)
+  test.use({ viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true });
   test("бес бөлім төменде, белсендісі белгіленген, мазмұнды жаппайды", async ({ page }) => {
     await blockFonts(page.context());
     const errs = collectErrors(page);
@@ -124,7 +125,7 @@ test.describe("негізгі навигация: телефон", () => {
       const r = await a.boundingBox();
       expect(r.height).toBeGreaterThanOrEqual(44);
       expect(r.x).toBeGreaterThanOrEqual(0);
-      expect(r.x + r.width).toBeLessThanOrEqual(391);
+      expect(r.x + r.width).toBeLessThanOrEqual(413);
     }
     await bn.locator("a", { hasText: "Зертхана" }).click();
     await expect(page).toHaveURL(/lab\.html$/);
