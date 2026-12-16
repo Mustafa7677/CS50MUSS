@@ -68,6 +68,9 @@ test("каталог: іздеу, санат және «кімге арналғ�
   await page.click(".acat-all");
   await expect(visible).toHaveCount(await page.locator(".acat-card").count());
   await expect(page.locator(".acat-all")).toHaveAttribute("aria-pressed", "true");
+  // бағыт таңдалғанда бағыт карталары қысқарады, карталар жабысқақ іздеу жолағының астына түседі: axe беттің басынан тексереді
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));

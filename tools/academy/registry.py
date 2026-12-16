@@ -180,7 +180,7 @@ def catalog_html(index_text, prefix=""):
         </a>''')
         cards = []
         for i, e in enumerate(items):
-            q = " ".join([e["kk"], e["en"], e["desc"], name, ex]).lower()
+            q = " ".join([e["kk"], e["en"], e["desc"], name]).lower()
             portal = f' data-portal="{E(e["portal"])}"' if e["portal"] else ""
             cards.append(f'''        <a class="ac-card acat-card" href="{prefix}{E(e["href"])}"{portal} style="--a:{e["a"]};--a2:{e["a2"]};--i:{i}" data-id="{E(e["id"])}" data-g="{k}" data-for="{FOR.get(e["id"], "")}" data-q="{E(q)}">
           <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true">{e["icon"]}</svg>
