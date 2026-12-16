@@ -1779,10 +1779,10 @@ pre[data-lang="sql"]::before { right: 168px; }
 .feature .ico svg { width: 24px; height: 24px; }
 
 /* ================= Профиль ================= */
-.nav a.profile-open { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 50%; }
-.nav a.profile-open svg { width: 19px; height: 19px; }
-.nav a.profile-open.active, .nav a.profile-open:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-@media (max-width: 480px) { .nav a.profile-open, .theme-toggle { width: 32px; height: 32px; } .nav { gap: 3px; } }
+.nav a.profile-open, .topbar a.profile-open { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 50%; }
+.nav a.profile-open svg, .topbar a.profile-open svg { width: 19px; height: 19px; }
+.nav a.profile-open.active, .nav a.profile-open:hover, .topbar a.profile-open.active, .topbar a.profile-open:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 480px) { .nav a.profile-open, .topbar a.profile-open, .theme-toggle { width: 32px; height: 32px; } .nav { gap: 3px; } }
 
 .pf-card { display: flex; gap: 22px; align-items: center; padding: 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden; }
 .pf-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--sky), var(--gold)); }
@@ -3444,8 +3444,8 @@ html { scroll-padding-top: 84px; }
 /* Сенсорлық экран (pointer: coarse): 44px нысана, iOS-та фокуста масштабтамау үшін енгізу 16px */
 @media (pointer: coarse) {
   .brand { min-height: 44px; display: inline-flex; align-items: center; }
-  .topbar .course-pill, .topbar .search-open, .topbar .prefs-open, .topbar .theme-toggle, .nav a.profile-open { min-height: 44px; height: 44px; min-width: 44px; }
-  .nav a.profile-open, .topbar .theme-toggle { width: 44px; }
+  .topbar .course-pill, .topbar .search-open, .topbar .prefs-open, .topbar .theme-toggle, .topbar a.profile-open { min-height: 44px; height: 44px; min-width: 44px; }
+  .topbar a.profile-open, .topbar .theme-toggle { width: 44px; }
   .topbar-inner { padding-top: 6px; padding-bottom: 6px; }
   button, summary, select, .btn, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]) { min-height: 44px; }
   textarea, textarea.pg-editor, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) { font-size: 16px; }
@@ -6395,7 +6395,7 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .bnav { display: none; }
 .bnav .bn-short { display: none; }
 @media (max-width: 1023px) {
-  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(5, 1fr);
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(4, 1fr);
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent);
     border-top: 1px solid var(--border); backdrop-filter: blur(10px); }
   .bnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; min-width: 0;
@@ -6432,6 +6432,8 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
   /* сол жақ панель енді 84px алады: мұқаба сөресі экран енімен емес, қалған енмен есептеледі, әйтпесе соңғы мұқаба экраннан шығып кетеді */
   body.has-bnav .csh-shelf { --w: clamp(84px, calc((100vw - 84px) * .122), 150px); }
 }
+/* шапкадағы профиль сол жақ бұрышта (main.js initBottomNav брендтің алдына көшіреді) */
+.topbar-inner > a.profile-open.is-lead { flex: none; margin-right: -4px; text-decoration: none; }
 @media print { .bnav { display: none !important; } }
 
 /* ===== AO17 2.0: оқушы кабинеті (assets/js/ao-ui.js renderStudent, assets/js/ao-student.js) ===== */
