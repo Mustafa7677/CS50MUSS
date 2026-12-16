@@ -340,7 +340,6 @@
     initArrival();
     initTryCode();
     initAlash();
-    initHomeBar();
     document.querySelectorAll(".tb").forEach((el) => { // мұғалім сахнасы: көрінгенде бір рет ашылады
       if (!("IntersectionObserver" in window)) return el.classList.add("is-on");
       const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add("is-on"); io.disconnect(); } }, { threshold: 0.25 });
@@ -2161,15 +2160,6 @@
     ["keydown", "wheel", "touchstart"].forEach((ev) => window.addEventListener(ev, cut, { once: true, passive: true }));
     ax.addEventListener("click", cut);
     setTimeout(done, 5200);
-  }
-
-  // Басты бет: шапка сахнамен бірігіп (мөлдір) тұрады, сахнадан өткенде қалыпты күйге оралады
-  function initHomeBar() {
-    const s1 = document.querySelector(".is-home .st-s1");
-    if (!s1) return;
-    const set = () => root.classList.toggle("tb-solid", window.scrollY > s1.offsetHeight - 90);
-    set();
-    window.addEventListener("scroll", set, { passive: true });
   }
 
   function initStory() {

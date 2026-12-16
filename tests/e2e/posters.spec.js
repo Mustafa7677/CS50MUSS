@@ -108,5 +108,7 @@ test("курс беттерін бөліскенде - сол курстың б�
 test("басты бетте афишаға сілтеме бар", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("index.html");
-  await expect(page.locator('a.st-aff[href="posters.html"]')).toHaveCount(1);
+  // күнделікті оқу орталығының «Жаңалықтар мен афиша» қатарында: афиша мен «Шақыру» фильмі
+  await expect(page.locator('#today .hh-newsrow a.hh-show[href="posters.html"]')).toHaveCount(1);
+  await expect(page.locator('#today .hh-newsrow a.hh-show[href="film/"]')).toHaveCount(1);
 });
