@@ -17,6 +17,9 @@ test("каталог: барлық академия басты беттегід�
   const cards = page.locator(".acat-card");
   await expect(cards).toHaveCount(homeCards);
   await expect(page.locator("#acat-shown")).toHaveText(String(homeCards));
+  // алғашқы көрініс: тек алты бағыт, академиялар бағытты басқанда ашылады
+  await expect(page.locator(".acat-card:visible")).toHaveCount(0);
+  await expect(page.locator(".acat-dir")).toHaveCount(6);
   const hrefs = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(new Set(hrefs).size).toBe(hrefs.length);
   for (const h of hrefs) expect(fs.existsSync(path.join(ROOT, h.endsWith("/") ? h + "index.html" : h)), h).toBe(true);
@@ -40,11 +43,14 @@ test("каталог: іздеу, санат және «кімге арналғ�
   await expect(page.locator(".acat-empty")).toBeVisible();
   await page.locator("#acat-q").press("Escape");
   await expect(page.locator(".acat-empty")).toBeHidden();
-  await page.click('.acat-chip[data-g="d8"]');
+  await expect(visible).toHaveCount(0);   // іздеу бос - қайтадан тек бағыттар
+  await page.click('.acat-dir[data-g="money"]');
   await expect(visible).toHaveCount(3);
-  await expect(page.locator('.acat-chip[data-g="d8"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.acat-dir[data-g="money"]')).toHaveAttribute("aria-current", "true");
   await expect(page.locator(".acat-sec:visible")).toHaveCount(1);
-  await page.click('.acat-chip[data-g=""]');
+  await expect(page).toHaveURL(/g=money/);
+  await page.click('.acat-dir[data-g="money"]');   // қайта басса - жабылады
+  await expect(visible).toHaveCount(0);
   await page.click('.acat-chip[data-for="s"]');
   const n = await visible.count();
   expect(n).toBeGreaterThan(3);
@@ -52,13 +58,16 @@ test("каталог: іздеу, санат және «кімге арналғ�
   for (const f of await visible.evaluateAll((as) => as.map((a) => a.dataset.for))) expect(f).toContain("s");
   // сүзгі мекенжайда: қайта ашқанда сол күй
   await page.goto("academies.html?g=tech&for=c");
-  await expect(page.locator('.acat-chip[data-g="tech"]')).toHaveClass(/on/);
+  await expect(page.locator('.acat-dir[data-g="tech"]')).toHaveClass(/on/);
   await expect(page.locator('.acat-chip[data-for="c"]')).toHaveClass(/on/);
   for (const g of await visible.evaluateAll((as) => as.map((a) => a.dataset.g))) expect(g).toBe("tech");
   // жарамсыз параметр елемейді
   await page.goto("academies.html?g=%3Cx%3E&for=zz");
-  await expect(page.locator('.acat-chip[data-g=""]')).toHaveClass(/on/);
+  await expect(page.locator(".acat-dir.on")).toHaveCount(0);
+  await expect(visible).toHaveCount(0);
+  await page.click(".acat-all");
   await expect(visible).toHaveCount(await page.locator(".acat-card").count());
+  await expect(page.locator(".acat-all")).toHaveAttribute("aria-pressed", "true");
   await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
@@ -78,16 +87,46 @@ test("басты бет: «Академияны таңдау» мен «Қайд
   for (const f of await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.for))) expect(f).toContain("u");
 });
 
-test("каталог: сегіз бағыт, Code Exam мен Сессия «Университет» бағытында", async ({ page }) => {
+test("каталог: алты бағыт, 34 академия бәрі бір бағытта, ескі сілтемелер жаңа бағытқа", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("academies.html");
-  const names = await page.locator(".acat-chip[data-g]").evaluateAll((bs) => bs.map((b) => b.firstChild.textContent.trim()));
-  expect(names).toEqual(["Барлығы", "Негізгі білім", "Технология", "Кәсіби дағдылар", "Кәсіби IT", "Университет", "Болашақ технологиялары", "Қаржы және нарық", "8D білім беру"]);
-  await page.click('.acat-chip[data-g="uni"]');
-  expect(await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(["codeexam", "session"]);
-  // ескі сілтеме (?g=intl) бос тізім көрсетпейді
-  await page.goto("academies.html?g=intl");
-  await expect(page.locator(".acat-card:visible")).toHaveCount(await page.locator(".acat-card").count());
+  const names = await page.locator(".acat-dir .acat-dname").allInnerTexts();
+  expect(names).toEqual(["Білім", "Технология", "Кәсіп", "Университет", "Болашақ", "Қаржы"]);
+  const ids = async () => page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id));
+  const want = {
+    edu: ["programming", "en", "math", "cs", "ielts", "sat", "research", "waves"],
+    tech: ["ai", "software", "security", "data", "cloud", "gamedev", "engineering"],
+    prof: ["career", "business", "global", "design"],
+    uni: ["automation", "mobile", "qa", "codeexam", "session", "se", "is"],
+    future: ["world", "agi", "robotics", "quantum", "future"],
+    money: ["finance", "trading", "stocks"],
+  };
+  let sum = 0;
+  for (const [g, list] of Object.entries(want)) {
+    await page.click(`.acat-dir[data-g="${g}"]`);
+    expect((await ids()).sort(), g).toEqual([...list].sort());
+    await expect(page.locator(`.acat-dir[data-g="${g}"] .acat-dn`)).toHaveText(`${list.length} академия`);
+    sum += list.length;
+  }
+  expect(sum).toBe(await page.locator(".acat-card").count());
+  // ескі сегіз бағыттың сілтемелері (?g=core, ?g=intl, ?g=d8) жаңа бағытты ашады
+  for (const [old, g] of [["core", "edu"], ["intl", "uni"], ["d8", "uni"], ["market", "money"], ["skill", "prof"], ["pro", "uni"]]) {
+    await page.goto(`academies.html?g=${old}`);
+    await expect(page.locator(`.acat-dir[data-g="${g}"]`), old).toHaveClass(/on/);
+    expect((await ids()).sort(), old).toEqual([...want[g]].sort());
+  }
+});
+
+test("каталог: іздеу кез келген академияға тікелей апарады", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("academies.html?g=edu");
+  await page.fill("#acat-q", "кванттық");   // «Білім» бағыты ашық тұрса да, іздеу бәрінен табады
+  await expect(page.locator(".acat-card:visible")).toHaveCount(1);
+  await expect(page.locator(".acat-card:visible")).toHaveAttribute("data-id", "quantum");
+  await expect(page.locator(".acat-dir.on")).toHaveCount(0);
+  const href = await page.locator(".acat-card:visible").getAttribute("href");
+  await page.locator("#acat-q").press("Enter");
+  await page.waitForURL("**/" + href);
 });
 
 test("каталог: оқу прогресі тек басталған академияда, нақты сандармен", async ({ page }) => {
@@ -96,7 +135,7 @@ test("каталог: оқу прогресі тек басталған акад
   await page.addInitScript(() => {
     localStorage.setItem("ao17:career", JSON.stringify({ lessons: { c01: { quiz: true, t: Date.now() }, c02: { ck: [1] } } }));
   });
-  await page.goto("academies.html");
+  await page.goto("academies.html?g=prof");
   const card = page.locator('.acat-card[data-id="career"]');
   await expect(card.locator(".acat-prog")).toBeVisible();
   await expect(card.locator(".acat-pt")).toHaveText("1 / 12 сабақ аяқталды, 1 басталды");

@@ -31,10 +31,10 @@ test("басты бет оқу орталығынан басталады: сәл
   await expect(hub.locator(".hh-resume")).toBeHidden();
   await expect(hub.locator(".my-courses")).toBeHidden();
   await expect(hub.locator(".st-start .st-quick a")).toHaveCount(4);
-  // сегіз бағыт - каталогтың сүзгісі
+  // алты бағыт - каталогтың бағыттары
   const dirs = hub.locator(".hh-dir");
   expect(await dirs.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(
-    ["core", "tech", "skill", "pro", "uni", "future", "market", "d8"].map((g) => `academies.html?g=${g}`));
+    ["edu", "tech", "prof", "uni", "future", "money"].map((g) => `academies.html?g=${g}`));
   // ұсынылатын академиялар мен жаңалықтар: бар бетке апарады, суреттері бар
   const recs = await hub.locator(".hh-card").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.querySelector("img").getAttribute("src")]));
   expect(recs.length).toBe(6);
@@ -60,8 +60,8 @@ test("бағыт карточкасы каталогты сол бағытпен
   await page.goto("index.html");
   await page.locator('#today .hh-dir[href="academies.html?g=uni"]').click();
   await expect(page).toHaveURL(/academies\.html\?g=uni$/);
-  await expect(page.locator('.acat-chip[data-g="uni"]')).toHaveAttribute("aria-pressed", "true");
-  expect(await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(["codeexam", "session"]);
+  await expect(page.locator('.acat-dir[data-g="uni"]')).toHaveAttribute("aria-current", "true");
+  expect(await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(["automation", "mobile", "qa", "codeexam", "session", "se", "is"]);
 });
 
 test("«Жалғастыру»: академиядағы нақты прогресс, курстар және атымен сәлемдесу", async ({ page }) => {
