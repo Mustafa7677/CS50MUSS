@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 # © 2026 AO17 командасы. All Rights Reserved.
-"""AO17 промо-ролигі: 30 секундтық қысқа бейне (MP4), сайтқа да, әлеуметтік желіге де.
+"""AO17 промо-ролигі «Шақыру жалғасады»: 39 секундтық қысқа бейне (MP4), сайтқа да, әлеуметтік желіге де.
 
-«Шақыру» фильмі (film/) - Алаш 1917 туралы баяу кіріспе. Промо-ролик одан бөлек: жылдам, ырғақты, әлеуметтік желіге арналған.
-Құрылымы «ілмек + 5 себеп + шарықтау» (музыка 120 BPM, әр кесу соқпаға түседі):
-  0-2.5   ілмек: «34 АКАДЕМИЯ» / «ҚАЗАҚ ТІЛІНДЕ» / «ТЕГІН» / «Сенбейсің бе?» / «5 себеп. Соңына дейін қара.»
-  2.5-7   01 Бір сайтта бәрі: 34 академия атауы үдей ағады (тізім - tools/academy/registry.py)
-  7-11.5  02 Код браузерде: Python жазылып, іске қосылады, «✓ ДҰРЫС» мөрі
-  11.5-16 03 Бәрі дайын: дайын сабақ, автотексерілетін тапсырма, тест сұрағы (index.html ішіндегі <!--n:...--> белгілері)
-  16-20.5 04 Мұғалімге де: сынып, тапсырма, нәтиже, мектептерге тегін пилот (README.md-дегі жабық платформа)
-  20.5-25 05 Ең бастысы: оқушыға 0 ₸, тіркелусіз; шарықтау, қараңғы сәт
-  25-30   түсу: шаңырақ ашылады, AO17 логотипі, «Бүгін баста», сайт мекенжайы
-Ойдан шығарылған сан жоқ: бәрі сайттың өз дерегінен алынады.
+«Шақыру» фильмі (film/) - Алаш туралы баяу кіріспе. Промо-ролик - соның қысқа, қарқынды хикаясы: Алаш зиялыларының халықты
+оқуға шақыруынан бүгінгі AO17-ге дейін. Құрылымы (әр кесу соқпаға түседі):
+  0-4      ілмек: архив суреті, «1917» / «Олар халықты оқуға шақырды.» / «Бұл шақыру саған да арналған.»
+  4-16.5   тарих: 1905 Қарқаралы, 1909 Уфа, 1913 Орынбор, 1917 Алаш, 1925 оқулықтар (архив суреттері, сепия, Ken Burns)
+  16.5-21.5 көпір: фильмдегі сөз, жыл санағышы 1917 -> 2026, «Бүгін біз сол шақыруды жалғастырамыз.»
+  21.5-33.85 бүгін: 34 академия, браузердегі код, дайын сабақтар, мұғалімге сынып, оқушыға 0 ₸; шарықтау, қараңғы сәт
+  34-39    түсу: шаңырақ, AO17 логотипі, «Шақыруға жауап бер», сайт мекенжайы
+Тарихи деректердің бәрі «Шақыру» фильміндегі мәтіннен (film/src/film.html), суреттер - assets/img/film/ (дерегі
+assets/data/film-media.json). Сайт туралы сан ойдан шығарылмайды: бәрі сайттың өз дерегінен алынады.
 
 Кадрлар Pillow-мен 2 есе үлкен салынып, кішірейтіледі (жиектер тегіс); соққыларда камера секіреді, сілкінеді, түс
 ажырайды, ауысуда жылдам бұлыңғырлану. Дыбыс numpy-мен синтезделеді: домбыраға ұқсас шертпе (Karplus-Strong), барабан,
@@ -34,7 +33,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -43,7 +42,7 @@ sys.path.insert(0, str(ROOT / "tools" / "academy"))
 OUT = ROOT / "assets/video/ao17-promo.mp4"
 POSTER = ROOT / "assets/video/ao17-promo-poster.jpg"
 FPS = 30
-DUR = 30.0
+DUR = 39.0
 SS = 2  # суперсэмплинг
 
 GOLD = (255, 192, 0)
@@ -166,7 +165,52 @@ class Frame:
     def text(self, x, y, s, kind, size, color, a=1.0, anchor="mm", **kw):
         if a <= 0.003:
             return
+        if size >= 56:
+            self.shadow(x, y, s, kind, size, a, anchor)
+        if color == GOLD and size >= 70:
+            return self.goldtext(x, y, s, kind, size, a, anchor)
         self.d.text((x, y), s, font=F(kind, size * self.u), fill=rgba(color, a), anchor=anchor, **kw)
+
+    def shadow(self, x, y, s, kind, size, a, anchor):
+        """Жазудың астындағы жұмсақ көлеңке: жазу фоннан көтеріліп тұрады."""
+        f4 = F(kind, size * self.u / 4)
+        x4, y4 = (x + 6 * self.u) / 4, (y + 16 * self.u) / 4
+        l, tp, r, b = self.d.textbbox((x4, y4), s, font=f4, anchor=anchor)
+        l, tp = int(l) - 10, int(tp) - 10
+        m = Image.new("L", (int(r) - l + 20, int(b) - tp + 20), 0)
+        ImageDraw.Draw(m).text((x4 - l, y4 - tp), s, font=f4, fill=int(170 * a), anchor=anchor)
+        m = m.filter(ImageFilter.GaussianBlur(3.5)).resize((m.width * 4, m.height * 4), Image.BILINEAR)
+        self.img.paste((0, 0, 0), (l * 4, tp * 4), m)
+
+    def goldtext(self, x, y, s, kind, size, a, anchor="mm"):
+        """Алтын жазу: жоғарыдан төмен градиент, ірі болса көлемді (экструзия), үстінен жылтыр жарық өтеді."""
+        f, u = F(kind, size * self.u), self.u
+        n = 9 if size >= 150 else 0
+        ex, ey = 1.3 * u, 2.0 * u
+        l, tp, r, b = self.d.textbbox((x, y), s, font=f, anchor=anchor)
+        l, tp = int(l) - 4, int(tp) - 4
+        w, h = int(r) - l + 8 + int(n * ex) + 2, int(b) - tp + 8 + int(n * ey) + 2
+        if w <= 2 or h <= 2:
+            return
+        m = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(m).text((x - l, y - tp), s, font=f, fill=255, anchor=anchor)
+        al = (lambda v: int(v * a)) if a < 1 else None
+        for k in range(n, 0, -1):
+            c = mix((70, 38, 0), (160, 98, 4), 1 - k / n)
+            mk = ImageChops.offset(m, int(k * ex), int(k * ey))
+            self.img.paste(Image.new("RGB", (w, h), c), (l, tp), mk.point(al) if al else mk)
+        th = int(b) - int(tp)
+        yy = (np.arange(h, dtype=np.float32)[:, None] - 4) / max(1, th)
+        xx = np.arange(w, dtype=np.float32)[None, :] / max(1, w)
+        top, mid, bot = np.array([255, 238, 168], np.float32), np.array([255, 196, 24], np.float32), np.array([212, 128, 0], np.float32)
+        k1 = np.clip(yy / .45, 0, 1)[..., None]
+        k2 = np.clip((yy - .45) / .55, 0, 1)[..., None]
+        g = top + (mid - top) * k1 + (bot - mid) * k2
+        ph = (self.t * .5 + x / self.W * .25) % 1.7 - .35
+        band = np.exp(-(((xx + .35 * yy) - ph) / .07) ** 2)[..., None]
+        g = g + (np.array([255, 252, 232], np.float32) - g) * band * .85
+        gi = Image.fromarray(np.clip(np.broadcast_to(g, (h, w, 3)), 0, 255).astype(np.uint8), "RGB")
+        self.img.paste(gi, (l, tp), m.point(al) if al else m)
 
     def tw(self, s, kind, size):
         return self.d.textlength(s, font=F(kind, size * self.u))
@@ -293,19 +337,46 @@ def partial(pts, k):
     return out
 
 
-# ---------- ырғақ: 120 BPM, бір соқпа 0.5 с; әр соққы (HIT) кадрды сілкіп, жарқ еткізеді ----------
+# ---------- уақыт сызығы (нақты уақыт, секунд); музыка 120 BPM, әр кесу соқпаға түседі ----------
+# Әңгіме: 1917 жылғы шақыру (архив, сепия) -> «Бүгін біз сол шақыруды жалғастырамыз» -> бүгінгі AO17 -> түсу, логотип.
+# Тарихи деректердің бәрі «Шақыру» фильміндегі мәтіннен (film/src/film.html), суреттер - assets/img/film/ (film-media.json).
 
-HITS = [(0.0, 1.0), (0.5, .65), (1.0, .95), (1.5, .55), (2.0, .7),
-        (2.5, .6), (6.0, .9),
-        (7.0, .6), (8.9, .45), (9.5, .9),
-        (11.5, .6), (12.0, .75), (13.3, .75), (14.6, .75), (15.5, .55),
-        (16.0, .6), (16.5, .45), (17.3, .45), (18.1, .45), (19.1, .75),
-        (20.5, .6), (21.0, 1.0), (25.0, 1.3)]
-WHIPS = [2.5, 7.0, 11.5, 13.3, 14.6, 16.0, 20.5]
-REASONS = [(2.5, 7.0, "Бір сайтта бәрі"), (7.0, 11.5, "Код браузерде"), (11.5, 16.0, "Бәрі дайын"),
-           (16.0, 20.5, "Мұғалімге де"), (20.5, 25.0, "Ең бастысы")]
-DROP = 25.0
+HIST_END = 21.5                 # тарих бөлімі осы жерде бітеді
+RISER = (32.5, 33.85)           # шарықтау
+NDROP = 34.0                    # түсу: финал
+DROP = 25.0                     # бүгінгі сахналардың ішкі уақытындағы финал басы (old_time() аударады)
 BLUE = (124, 196, 255)
+
+SHOTS = [(0.0, "trio-1913", "full"), (4.0, "map-semipalatinsk", "side"), (6.5, "oyan-qazaq", "side"), (9.0, "qazaq-1913", "side"),
+         (11.5, "bokeikhan", "side"), (14.0, "til-qural", "side"), (16.5, "alash-1918", "full")]
+CARDS = [(4.0, "1905", "Қарқаралы", None, ["14 500-ден астам адам петицияға қол қойды.", "Талап: ана тілінде оқыту."]),
+         (6.5, "1909", "Уфа", "«Оян, қазақ!»", ["Міржақып Дулатұлы"]),
+         (9.0, "1913", "Орынбор", "«Қазақ» газеті", ["Редакторы: Ахмет Байтұрсынұлы"]),
+         (11.5, "1917", "Орынбор", "Алаш", ["Жер, ана тілі, оқу: бір бағдарлама.", "Желтоқсанда: Алашорда үкіметі."]),
+         (14.0, "1925", "Ана тілінде оқулық", None, ["Байтұрсынұлы, «Тіл-құрал»", "Дулатұлы, «Есеп құралы»"])]
+PRESENT = [(21.5, "acad"), (24.0, "code"), (26.5, "stats"), (29.0, "teach"), (31.0, "free"), (NDROP, "final")]
+
+HITS = [(0.0, 1.0), (1.0, .5), (2.5, .6), (4.0, .9), (6.5, .8), (9.0, .8), (11.5, 1.0), (14.0, .8), (16.5, .6), (18.5, .5),
+        (19.5, .7), (21.5, 1.1), (23.4, .9), (25.08, .45), (25.54, .9), (26.5, .75), (27.31, .75), (28.13, .75), (28.69, .5),
+        (29.0, .45), (29.5, .45), (30.0, .45), (30.625, .75), (31.0, 1.0), (NDROP, 1.3)]
+WHIPS = [27.31, 28.13]
+WIPES = [21.5, 24.0, 26.5, 29.0, 31.0]
+CUTS = [0, 4.0, 6.5, 9.0, 11.5, 14.0, 16.5, 18.5, 19.5, 21.5, 24.0, 26.5, 29.0, 31.0, NDROP]
+
+
+def old_time(kind, t):
+    """Бүгінгі бөлімнің нақты уақытын сахна функцияларының ішкі уақытына аударады (сахналар қысқарып, жылдамдайды)."""
+    if kind == "acad":
+        return 3.0 + (t - 21.5) * 3.0 / 1.9 if t < 23.4 else 6.0 + (t - 23.4)
+    if kind == "code":
+        return 7.5 + (t - 24.0) * 1.3
+    if kind == "stats":
+        return 12.0 + (t - 26.5) * 1.6
+    if kind == "teach":
+        return 16.5 + (t - 29.0) * 1.6
+    if kind == "free":
+        return 21.0 + (t - 31.0) * 1.6 if t < 32.5 else 23.3 + (t - 32.5) * 1.55 / 1.35
+    return DROP + (t - NDROP)
 
 
 def hit(t, decay=9.0, only=0.0):
@@ -319,7 +390,7 @@ def slam(fr, x, y, s, kind, size, color, t0, a=1.0, maxw=None, glow=0.0, anchor=
     if maxw:
         size = fr.fit(s, kind, size, maxw)
     sc = 1 + over * (1 - ease(k))
-    al = a * ease(pr(fr.t, t0, t0 + .05))
+    al = a * (.55 + .45 * ease(pr(fr.t, t0, t0 + .04)))
     fr.text(x, y, s, kind, size * sc, color, al, anchor)
     if glow:
         fr.gtext(x, y, s, kind, size * sc, color, al * glow, anchor)
@@ -341,6 +412,82 @@ def particles(fr, a=1.0, speed=1.0, col=GOLD):
         al = a * (.18 + .45 * sz) * (.6 + .4 * math.sin(t * 3 + ph * 9))
         fr.d.ellipse([X - r, Y - r, X + r, Y + r], fill=rgba(col, al))
         fr.gd.ellipse([(X - 3 * r) / 4, (Y - 3 * r) / 4, (X + 3 * r) / 4, (Y + 3 * r) / 4], fill=rgba(col, al * .7))
+
+
+def beams(fr, a=1.0, col=GOLD):
+    """Жоғарыдан түскен жұмсақ жарық сәулелері (баяу тербеледі)."""
+    t, W, H = fr.t, fr.W, fr.H
+    ox, oy = W * (.5 + .12 * math.sin(t * .35)), -H * .35
+    for i in range(7):
+        ang = math.pi / 2 + (i - 3) * .19 + .05 * math.sin(t * .6 + i * 1.7)
+        L = H * 1.9
+        al = a * (.05 + .035 * math.sin(t * 1.1 + i * 2.3))
+        for wd, k in ((.055, .45), (.03, .75), (.012, 1.0)):
+            p1 = (ox + L * math.cos(ang - wd), oy + L * math.sin(ang - wd))
+            p2 = (ox + L * math.cos(ang + wd), oy + L * math.sin(ang + wd))
+            fr.gd.polygon([(ox / 4, oy / 4), (p1[0] / 4, p1[1] / 4), (p2[0] / 4, p2[1] / 4)], fill=rgba(col, al * k))
+
+
+@lru_cache(maxsize=1)
+def bokeh_set():
+    return np.random.default_rng(91).uniform(0, 1, (14, 5))
+
+
+def bokeh(fr, a=1.0, speed=1.0):
+    """Алдыңғы қатардағы бұлыңғыр жарық дөңгелектері: тереңдік береді (параллакс, тозаңнан жылдам)."""
+    t = fr.t
+    for x, y, sp, sz, ph in bokeh_set():
+        X = ((x + t * (.02 + .03 * sp) * speed) % 1.3 - .15) * fr.W
+        Y = (y * 1.1 - .05 + .02 * math.sin(t * .8 + ph * 6)) * fr.H
+        r = (40 + 90 * sz) * fr.u
+        al = a * (.05 + .07 * sp) * (.7 + .3 * math.sin(t * 2 + ph * 5))
+        c = mix(GOLD, (255, 236, 190), ph)
+        for k, rr in ((1.0, r), (.6, r * .8)):
+            fr.gd.ellipse([(X - rr) / 4, (Y - rr) / 4, (X + rr) / 4, (Y + rr) / 4], fill=rgba(c, al * k))
+
+
+def ornament_layer(fr, a=1.0):
+    """Ою-өрнектің екінші қабаты: камерадан баяу жылжиды (параллакс)."""
+    t, u = fr.t, fr.u
+    step = 300 * u
+    ox, oy = (t * 26 * u) % step, (-t * 14 * u) % step
+    for j in range(-1, int(fr.H / step) + 2):
+        for i in range(-1, int(fr.W / step) + 2):
+            cx = i * step + ox + (step / 2 if j % 2 else 0)
+            cy = j * step + oy
+            horn(fr.d, cx, cy, 46 * u, rgba(GOLD2, a * .05), max(1, int(2.4 * u)))
+
+
+def wipe(fr, t0):
+    """Себептер арасындағы ауысу: ою-өрнекті алтын жолақ экранды қиғаш кесіп өтеді."""
+    k = pr(fr.t, t0 - .24, t0 + .2)
+    if k <= 0 or k >= 1:
+        return
+    W, H, u = fr.W, fr.H, fr.u
+    bw, sk = W * .62, H * .3
+    cx = -bw / 2 - sk + (W + bw + 2 * sk) * inout(k)
+    poly = [(cx - bw / 2 + sk, 0), (cx + bw / 2 + sk, 0), (cx + bw / 2 - sk, H), (cx - bw / 2 - sk, H)]
+    fr.d.polygon(poly, fill=GOLD + (255,))
+    step = 150 * u
+    for j in range(int(H / step) + 2):
+        yy = j * step + (fr.t * 300 * u) % step
+        x0 = cx + sk * (1 - 2 * yy / H)
+        for o in (-1, 0, 1):
+            horn(fr.d, x0 + o * 190 * u + (95 * u if j % 2 else 0), yy, 40 * u, (90, 60, 0, 150), max(1, int(3 * u)))
+    for e, al in ((bw / 2 + 18 * u, 1), (-(bw / 2 + 18 * u), 1)):
+        fr.line([(cx + e + sk, 0), (cx + e - sk, H)], (255, 236, 170), al, 5, glow=1)
+
+
+def shine_logo(fr, im, px, py, ph):
+    """Логотиптің үстінен жылтыр өтеді (логотиптің мөлдірлігі - маска)."""
+    w, h = im.size
+    if not (-.3 < ph < 1.3):
+        return
+    xx = np.arange(w, dtype=np.float32)[None, :] / w
+    yy = np.arange(h, dtype=np.float32)[:, None] / h
+    band = np.exp(-(((xx + .3 * yy) - ph) / .06) ** 2)
+    m = np.asarray(im.getchannel("A"), dtype=np.float32) * band * .8
+    fr.img.paste((255, 250, 225), (px, py), Image.fromarray(m.astype(np.uint8), "L"))
 
 
 def burst(fr, cx, cy, t0, n=90, R=1000, seed=1, col=GOLD, life=1.4):
@@ -400,78 +547,141 @@ def shanyrak(fr, cx, cy, R, k, a, spin=0.0, rays=0.0, w=5):
                     GOLD2, a * .8, w * .55, glow=.4)
 
 
-# ---------- «5 себеп» жолағы мен белгісі ----------
+# ---------- тарих: архив суреттері ----------
 
-def progress(fr):
-    t, u = fr.t, fr.u
-    a = ease(pr(t, 2.0, 2.3)) * (1 - pr(t, 26.0, 26.6))
-    if a <= 0 or 24.85 <= t < DROP:
-        return
-    y = fr.H * (.045 if not fr.V else .06)
-    x0, x1 = fr.W * .06, fr.W * .94
-    gap = 12 * u
-    sw = (x1 - x0 - 4 * gap) / 5
-    drop = t >= DROP
-    for i, (a0, a1, _) in enumerate(REASONS):
-        xs = x0 + i * (sw + gap)
-        k = 1.0 if drop else pr(t, a0, a1)
-        fr.rrect([xs, y, xs + sw, y + 7 * u], 4, fill=(255, 255, 255, 60), a=a)
-        if k > 0:
-            col = GOLD if not drop else mix(GOLD, (255, 240, 190), .5 + .5 * math.sin(t * 12))
-            fr.rrect([xs, y, xs + sw * k, y + 7 * u], 4, fill=col + (255,), a=a)
-            if 0 < k < 1:
-                fr.gd.ellipse([(xs + sw * k - 10 * u) / 4, (y - 6 * u) / 4, (xs + sw * k + 10 * u) / 4, (y + 13 * u) / 4], fill=rgba(GOLD, a))
-
-
-def reason_frame(fr, i):
-    """Себептің артқы фоны: үлкен контур сан; басында ортада сан мен атау, кейін жоғарғы бұрышта белгі."""
-    t, u = fr.t, fr.u
-    t0, t1, title = REASONS[i]
-    num = f"0{i + 1}"
-    bx, by = (fr.W * .83, fr.H * .62) if not fr.V else (fr.W * .5, fr.H * .83)
-    fr.outline(bx + 40 * u * math.sin(t * .7), by, num, "black", 640 if not fr.V else 520, GOLD2, .13 * ease(pr(t, t0 + .4, t0 + .9)), 3)
-    if t < t0 + .5:
-        cy = fr.H * (.42 if not fr.V else .42)
-        slam(fr, fr.W / 2, cy, num, "black", 260, GOLD, t0, glow=.6, over=.6)
-        slam(fr, fr.W / 2, cy + 190 * u, title, "black", 86, INK, t0 + .1, maxw=fr.W * .88)
-        return False
-    ty = fr.H * (.045 if not fr.V else .06) + 56 * u
-    a = ease(pr(t, t0 + .5, t0 + .7))
-    x = fr.W * .06
-    fr.text(x, ty, num, "black", 34, GOLD, a, anchor="lm")
-    fr.text(x + fr.tw(num, "black", 34) + 16 * u, ty, title, "semi", 30, INK, a * .9, anchor="lm")
-    return True
+@lru_cache(maxsize=12)
+def archive(key, W, H, layout):
+    """Архив суреті сепия-алтын тонға боялады: алдыңғы сурет (Ken Burns үшін 14% үлкен) және бұлыңғыр қараңғы фон."""
+    src = ImageOps.autocontrast(Image.open(ROOT / f"assets/img/film/{key}.jpg").convert("L"), cutoff=1)
+    col = ImageOps.colorize(src, black=(12, 9, 6), white=(248, 224, 176), mid=(150, 104, 48))
+    W2, H2 = W * SS, H * SS
+    V = H > W
+    r = col.width / col.height
+    if layout == "full":
+        bw, bh = (W2 * .9, H2 * .8) if not V else (W2 * .94, H2 * .4)
+    else:
+        bw, bh = (W2 * .46, H2 * .76) if not V else (W2 * .84, H2 * .44)
+    if bw / bh > r:
+        bw = bh * r
+    else:
+        bh = bw / r
+    big = col.resize((int(bw * 1.14), int(bh * 1.14)), Image.LANCZOS)
+    sw, sh = W2 // 8, H2 // 8
+    k = max(sw / col.width, sh / col.height)
+    bg = col.resize((int(col.width * k) + 1, int(col.height * k) + 1), Image.BILINEAR)
+    bg = bg.crop(((bg.width - sw) // 2, (bg.height - sh) // 2, (bg.width - sw) // 2 + sw, (bg.height - sh) // 2 + sh))
+    bg = bg.filter(ImageFilter.GaussianBlur(5))
+    y = np.linspace(-1, 1, sh, dtype=np.float32)[:, None]
+    x = np.linspace(-1, 1, sw, dtype=np.float32)[None, :]
+    vig = np.clip(1 - .75 * (x ** 2 * .8 + y ** 2), .1, 1)[..., None]
+    bg = Image.fromarray((np.asarray(bg, dtype=np.float32) * .32 * vig).astype(np.uint8), "RGB")
+    return big, (int(bw), int(bh)), bg
 
 
-# ---------- сахналар ----------
+def shot_at(t):
+    return max((s for s in SHOTS if s[0] <= t), key=lambda s: s[0])
 
-def s_hook(fr):
+
+def photo(fr, t0, key, layout, dim=1.0):
     t, u, W, H = fr.t, fr.u, fr.W, fr.H
-    V = fr.V
-    cy = H * (.42 if not V else .4)
-    if t < .5:
-        slam(fr, W / 2, cy - 30 * u, "34", "black", 470 if not V else 430, GOLD, 0, glow=.7, over=.7)
-        slam(fr, W / 2, cy + 250 * u, "АКАДЕМИЯ", "black", 120, INK, .06, maxw=W * .86)
-        return GOLD, .16
-    if t < 1.0:
-        slam(fr, W / 2, cy - 110 * u, "ҚАЗАҚ", "black", 230, INK, .5, maxw=W * .88)
-        slam(fr, W / 2, cy + 120 * u, "ТІЛІНДЕ", "black", 230, GOLD, .56, maxw=W * .88, glow=.5)
-        return GOLD, .12
-    if t < 1.5:
-        fr.d.rectangle([0, 0, W, H], fill=GOLD + (255,))
-        for i in range(-3, 4):  # алтын беттегі әлсіз жарық жолақтар
-            x = W / 2 + i * 260 * u + (t - 1) * 500 * u
-            fr.d.polygon([(x, 0), (x + 90 * u, 0), (x - 300 * u, H), (x - 390 * u, H)], fill=(255, 214, 80, 90))
-        slam(fr, W / 2, cy - 20 * u, "ТЕГІН", "black", 330, (22, 17, 6), 1.0, maxw=W * .84, over=.6)
-        fr.text(W / 2, cy + 200 * u, "оқушыға · тіркелусіз", "bold", 52, (40, 30, 8), ease(pr(t, 1.12, 1.25)))
-        return GOLD, 0.0
-    if t < 2.0:
-        slam(fr, W / 2, cy, "Сенбейсің бе?", "black", 150, INK, 1.5, maxw=W * .88)
-        return GOLD, .1
-    slam(fr, W / 2, cy - 40 * u, "5 себеп.", "black", 190, GOLD, 2.0, glow=.6, maxw=W * .88)
-    slam(fr, W / 2, cy + 130 * u, "Соңына дейін қара.", "bold", 66, INK, 2.12, maxw=W * .88)
-    return GOLD, .12
+    big, (bw, bh), bg = archive(key, W // SS, H // SS, layout)
+    fr.img.paste(bg.resize((W, H), Image.BILINEAR), (0, 0))
+    nxt = min([s[0] for s in SHOTS if s[0] > t0] + [HIST_END if t0 >= 16.5 else 18.5])
+    k = pr(t, t0, nxt)
+    zf = 1 + .14 * k
+    cw, ch = big.width / zf, big.height / zf
+    i = [s[0] for s in SHOTS].index(t0)
+    dx = (1 if i % 2 else -1) * (big.width - cw) / 2 * (k - .5) * 1.6
+    cx, cy = big.width / 2 + dx, big.height / 2
+    win = big.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2)))
+    e = ease(pr(t, t0, t0 + .35))
+    s = 1.06 - .06 * e
+    pw, ph = int(bw * s), int(bh * s)
+    win = win.resize((pw, ph), Image.BILINEAR)
+    if layout == "full":
+        px, py = W / 2, H * (.5 if not fr.V else .36)
+    else:
+        px, py = (W * .71, H * .5) if not fr.V else (W / 2, H * .3)
+    x0, y0 = int(px - pw / 2), int(py - ph / 2)
+    a = e * dim
+    fr.rrect([x0 + 14 * u, y0 + 22 * u, x0 + pw + 14 * u, y0 + ph + 22 * u], 6, fill=(0, 0, 0, 150), a=a)
+    fr.img.paste(win, (x0, y0), Image.new("L", win.size, int(255 * a)))
+    fr.rrect([x0 - 10 * u, y0 - 10 * u, x0 + pw + 10 * u, y0 + ph + 10 * u], 8, outline=GOLD2, a=a * .75, w=2)
+    for cxx, cyy in ((x0 - 10 * u, y0 - 10 * u), (x0 + pw + 10 * u, y0 - 10 * u), (x0 - 10 * u, y0 + ph + 10 * u), (x0 + pw + 10 * u, y0 + ph + 10 * u)):
+        horn(fr.d, cxx, cyy, 22 * u, rgba(GOLD, a), max(1, int(2.5 * u)))
+    if layout == "full":
+        fr.d.rectangle([x0, y0, x0 + pw, y0 + ph], fill=(0, 0, 0, int(255 * .45 * a)))
+    rng = np.random.default_rng(int(t * FPS))  # кинопленка сызаттары
+    for _ in range(2):
+        sx = x0 + rng.uniform(0, pw)
+        fr.d.line([(sx, y0), (sx + rng.uniform(-8, 8) * u, y0 + ph)], fill=(255, 240, 210, int(rng.uniform(10, 40) * a)), width=max(1, int(1.5 * u)))
+    lk = pr(t, t0, t0 + .7)  # жарық ағыны (light leak), ілмекте жоқ: жазуды жасырмасын
+    if 0 < lk < 1 and t0 > 0:
+        lx = -.2 * W + 1.4 * W * lk
+        fr.gd.ellipse([(lx - 500 * u) / 4, (H * .5 - 700 * u) / 4, (lx + 500 * u) / 4, (H * .5 + 700 * u) / 4],
+                      fill=(255, 150, 50, int(110 * math.sin(lk * math.pi))))
 
+
+def s_hist_hook(fr):
+    t, u, W, H = fr.t, fr.u, fr.W, fr.H
+    cy = H * (.46 if not fr.V else .4)
+    if t < 1.0:
+        slam(fr, W / 2, cy, "1917", "black", 380 if not fr.V else 330, GOLD, 0, maxw=W * .86, glow=.5, over=.5)
+    elif t < 2.5:
+        fr.text(W / 2, cy - 150 * u, "1917", "black", 120, GOLD, 1)
+        slam(fr, W / 2, cy + 30 * u, "Олар халықты", "black", 110, INK, 1.0, maxw=W * .86)
+        slam(fr, W / 2, cy + 160 * u, "оқуға шақырды.", "black", 110, INK, 1.25, maxw=W * .86)
+    else:
+        slam(fr, W / 2, cy - 40 * u, "Бұл шақыру", "black", 120, INK, 2.5, maxw=W * .86)
+        slam(fr, W / 2, cy + 100 * u, "саған да арналған.", "black", 120, GOLD, 2.75, maxw=W * .86, glow=.4)
+    return (210, 140, 60), .1
+
+
+def s_card(fr, card):
+    t0, year, place, big, lines = card
+    t, u, W, H = fr.t, fr.u, fr.W, fr.H
+    if not fr.V:
+        x, y, anc = W * .07, H * .52, "ls"
+        maxw = W * .4
+    else:
+        x, y, anc = W / 2, H * .66, "ms"
+        maxw = W * .88
+    slam(fr, x, y, year, "black", 210, GOLD, t0, maxw=maxw, anchor=anc, glow=.4, over=.4)
+    fr.text(x, y + 66 * u, place, "semi", 46, GOLD2, ease(pr(t, t0 + .15, t0 + .35)), anchor=anc)
+    yy = y + 66 * u
+    if big:
+        yy += 112 * u
+        slam(fr, x, yy, big, "black", 96, INK, t0 + .3, maxw=maxw, anchor=anc, over=.25)
+    for i, line in enumerate(lines):
+        yy += 64 * u
+        fs = fr.fit(line, "med", 48, maxw)
+        fr.text(x, yy, line, "med", fs, INK, ease(pr(t, t0 + .45 + .25 * i, t0 + .7 + .25 * i)), anchor=anc)
+    return (210, 140, 60), .1
+
+
+def s_bridge(fr):
+    t, u, W, H = fr.t, fr.u, fr.W, fr.H
+    cy = H * (.46 if not fr.V else .4)
+    if t < 18.5:
+        for i, (ln, ti) in enumerate((("Олар халықты оқуға, ғылымға,", 16.5), ("ана тілінде білім алуға", 16.8), ("шақырды.", 17.1))):
+            slam(fr, W / 2, cy - 110 * u + i * 110 * u, ln, "black", 86, INK if i < 2 else GOLD, ti, maxw=W * .9, over=.25)
+        return (210, 140, 60), .1
+    if t < 19.5:
+        y = int(round(1917 + (2026 - 1917) * inout(pr(t, 18.5, 19.25))))
+        warm = pr(t, 18.5, 19.5)
+        fr.text(W / 2, cy - 20 * u, str(y), "black", 300 if not fr.V else 260, GOLD, 1)
+        fr.gtext(W / 2, cy - 20 * u, str(y), "black", 300, GOLD, .4 + .4 * warm)
+        fr.text(W / 2, cy + 170 * u, "Бір ғасырдан астам уақыт өтті.", "semi", 52, INK, ease(pr(t, 18.6, 18.85)))
+        return GOLD, .1 + .1 * warm
+    k = pr(t, 19.9, 21.4)
+    shanyrak(fr, W / 2, cy, 360 * u, ease(k), .4 * ease(k), spin=t * .2, rays=.4 * ease(pr(t, 20.6, 21.4)), w=4)
+    slam(fr, W / 2, cy - 70 * u, "Бүгін біз", "black", 120, INK, 19.5, maxw=W * .88)
+    slam(fr, W / 2, cy + 80 * u, "сол шақыруды", "black", 120, GOLD, 19.8, maxw=W * .88, glow=.4)
+    slam(fr, W / 2, cy + 210 * u, "жалғастырамыз.", "black", 120, GOLD, 20.1, maxw=W * .88, glow=.4)
+    return GOLD, .14 + .1 * k
+
+
+# ---------- бүгін: AO17 (сахналардың ішкі уақыты, old_time() арқылы) ----------
 
 def acad_times(n):
     return [3.0 + 3.0 * (i / n) ** .62 for i in range(n)]
@@ -717,9 +927,10 @@ def s_final(fr):
     lh = lw * lg.height / lg.width
     im = lg.resize((int(lw), int(lh)), Image.LANCZOS)
     fr.img.paste(im, (int(W / 2 - lw / 2), int(cy - lh / 2)), im)
+    shine_logo(fr, im, int(W / 2 - lw / 2), int(cy - lh / 2), pr(t, 25.35, 26.1) * 1.6 - .3 if t < 27.5 else pr(t, 27.8, 28.5) * 1.6 - .3)
     y = cy + lh / 2 + (80 if not fr.V else 150) * u
     fr.text(W / 2, y, "Қазақ тіліндегі тегін оқу платформасы", "semi", 44 if not fr.V else 40, INK, ease(pr(t, 25.5, 25.75)))
-    slam(fr, W / 2, y + 140 * u, "Бүгін баста", "black", 120, GOLD, 26.2, maxw=W * .88, glow=.6)
+    slam(fr, W / 2, y + 140 * u, "Шақыруға жауап бер", "black", 120, GOLD, 26.2, maxw=W * .88, glow=.6)
     pa = ease(pr(t, 26.8, 27.0))
     url = "mustafa7677.github.io/CS50MUSS"
     fs = fr.fit(url, "bold", 42, W * .74)
@@ -757,7 +968,7 @@ def post(img, t, tint):
     col, strength = tint
     if strength > 0:
         arr = arr + radial(W, H) * np.array(col, np.float32) * strength * (1 - arr / 255.0) ** 2
-    f = sum(s * .6 * math.exp(-(t - h) * 13) for h, s in HITS if 0 <= t - h < .6 and s >= .75)
+    f = sum(s * .6 * math.exp(-(t - h) * 13) for h, s in HITS if 0 <= t - h < .6 and s >= .75 and h > 0)
     if f > 0:
         arr = arr + (np.array([255, 236, 190], np.float32) - arr) * min(.8, f)
     w = max([1 - abs(t - x) / .1 for x in WHIPS] + [0])
@@ -770,10 +981,10 @@ def post(img, t, tint):
         arr[..., 2] = np.roll(arr[..., 2], -ca, axis=1)
     img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
     # камера: баяу жақындау, соққыда секіріп, сілкінеді
-    seg = max([a for a in [0, 2.5, 7.0, 11.5, 16.0, 20.5, DROP] if a <= t])
-    z = 1 + .025 * pr(t, seg, seg + 4.5) + .05 * hit(t, 10)
-    if 23.0 <= t < DROP:
-        z += .1 * ease(pr(t, 23.0, 24.85)) ** 2
+    seg = max([a for a in CUTS if a <= t])
+    z = 1 + .03 * pr(t, seg, seg + 4.5) + .05 * hit(t, 10)
+    if RISER[0] <= t < NDROP:
+        z += .1 * ease(pr(t, RISER[0], RISER[1])) ** 2
     amp = 16 * hit(t, 12) * W / 1920
     dx, dy = amp * math.sin(t * 97), amp * math.cos(t * 83)
     z += 2.2 * (abs(dx) + abs(dy)) / min(W, H)
@@ -783,25 +994,56 @@ def post(img, t, tint):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
 
 
+def present(fr, facts):
+    """Бүгінгі сахналар: нақты уақыт сахнаның ішкі уақытына аударылады."""
+    t = fr.t
+    kind = max((p for p in PRESENT if p[0] <= t), key=lambda p: p[0])[1]
+    fr.t = old_time(kind, t)
+    try:
+        if kind == "acad":
+            return s_r1(fr, facts)
+        if kind == "code":
+            return s_r2(fr)
+        if kind == "stats":
+            return s_r3(fr, facts)
+        if kind == "teach":
+            return s_r4(fr)
+        if kind == "free":
+            return s_r5(fr)
+        return s_final(fr)
+    finally:
+        fr.t = t
+
+
 def render(args):
     t, W, H, facts = args
-    if 24.85 <= t < DROP:  # түсер алдындағы қараңғы сәт
+    if RISER[1] <= t < NDROP:  # түсер алдындағы қараңғы сәт
         return Image.new("RGB", (W, H), (0, 0, 0))
     fr = Frame(W, H, t)
-    gold_card = 1.0 <= t < 1.5
-    if not gold_card:
-        particles(fr, .9, 1 + 4 * pr(t, 23, 24.8))
-    if t < 2.5:
-        tint = s_hook(fr)
-    elif t < DROP:
-        i = max(j for j, r in enumerate(REASONS) if r[0] <= t)
-        if not reason_frame(fr, i):
-            tint = (GOLD, .14)
+    if t < HIST_END:
+        if t < 19.5:
+            t0, key, layout = shot_at(t)
+            photo(fr, t0, key, layout, 1 - pr(t, 18.5, 19.4))
         else:
-            tint = (s_r1(fr, facts) if i == 0 else s_r2(fr) if i == 1 else s_r3(fr, facts) if i == 2 else s_r4(fr) if i == 3 else s_r5(fr))
+            ornament_layer(fr, .7 * ease(pr(t, 19.5, 20.5)))
+            beams(fr, ease(pr(t, 19.5, 20.8)))
+        particles(fr, .6, .6, (255, 200, 120))
+        if t < 4.0:
+            tint = s_hist_hook(fr)
+        elif t < 16.5:
+            tint = s_card(fr, max((c for c in CARDS if c[0] <= t), key=lambda c: c[0]))
+        else:
+            tint = s_bridge(fr)
+        bokeh(fr, .5, .5)
     else:
-        tint = s_final(fr)
-    progress(fr)
+        fin = t >= NDROP
+        ornament_layer(fr, 1 - .6 * float(fin))
+        beams(fr, 1.6 if fin else 1.0)
+        particles(fr, .9, 1 + 4 * pr(t, RISER[0], RISER[1]))
+        tint = present(fr, facts)
+        bokeh(fr, 1.0, 1 + 3 * pr(t, RISER[0], RISER[1]))
+    for w in WIPES:
+        wipe(fr, w)
     img = post(fr.finish(), t, tint)
     if t > DUR - .45:
         img = Image.eval(img, lambda v, f=1 - pr(t, DUR - .45, DUR): int(v * f))
@@ -862,73 +1104,109 @@ def audio(path, sr=44100):
         f = 42 + 40 * np.exp(-tt * 6)
         return np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-tt * 1.3)
 
-    K, C, Hh = kick(), clap(), noise(.06, 70, 2)
-    gap = (T >= 24.85) & (T < DROP)
-    # ырғақ
+    def taiko(g=1.0):
+        m = int(1.6 * sr)
+        tt = np.arange(m) / sr
+        f = 62 + 70 * np.exp(-tt * 18)
+        body = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-tt * 3.2)
+        skin = np.convolve(rng.normal(0, 1, m), np.ones(12) / 12, mode="same") * np.exp(-tt * 28) * .6
+        return (body + skin) * g
+
+    K, C, Hh, TK = kick(), clap(), noise(.06, 70, 2), taiko()
+    beat = (T >= HIST_END) & (T < RISER[0]) | (T >= NDROP) & (T < NDROP + 4.0)
+    # I-II бөлім (0-16.5): тарих - ауыр барабан әр карточкада, баяу пульс, жел
+    for h, s in HITS:
+        if h < 16.5:
+            add(TK, h, .8 * s)
+    for i in range(int(16.5)):
+        if i >= 4:
+            add(K, float(i), .3 + .1 * pr(i, 4, 16))
+        if i >= 9:
+            add(Hh, i + .5, .08)
+    wind = np.convolve(rng.normal(0, 1, n), np.ones(60) / 60, mode="same").astype(np.float32)
+    out += .5 * wind * (.5 + .5 * np.sin(T * .9)) * np.clip(T / 1.5, 0, 1) * (T < HIST_END) * np.clip((HIST_END - T) / 1.5, 0, 1)
+    # тұрақты үн (ре) мен пад: Dm - B♭ - F - C, тарихта күңгірт, бүгін жарқын
+    chords = [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [174.61, 220.0, 261.63], [130.81, 164.81, 196.0]]
+    padg = .55 * np.clip(T / 2, 0, 1) * (T < HIST_END) + .25 * ((T >= HIST_END) & (T < RISER[1])) + .7 * (T >= NDROP)
+    padg *= np.clip((DUR - T) / 2.5, 0, 1)
+    ci = ((T // 2).astype(int)) % 4
+    pad = np.zeros(n, np.float32)
+    for v in range(3):
+        fq = np.array([c[v] for c in chords], np.float32)[ci]
+        for dt in (-.003, .003):
+            pad += np.sin(np.cumsum(2 * np.pi * fq * (1 + dt) / sr)).astype(np.float32)
+    out += .045 * pad * padg
+    drone = (np.sin(2 * np.pi * 73.42 * T) + .5 * np.sin(2 * np.pi * 110.0 * T)) * np.clip(T / 3, 0, 1) * (T < HIST_END) * (1 - .6 * np.clip((T - 16.5) / 5, 0, 1))
+    out += .07 * drone
+    # бүгін (21.5-32.5) және финал: толық ырғақ
     for i in range(int(DUR * 2) + 1):
         t0 = i * .5
-        if t0 < 23.0 or DROP <= t0 < 29.0:
-            add(K, t0, .42)
-        if (2.5 <= t0 < 23.0 or DROP <= t0 < 29.0) and i % 2 == 1:
+        if not ((HIST_END <= t0 < RISER[0]) or (NDROP <= t0 < NDROP + 4.0)):
+            continue
+        add(K, t0, .42)
+        if i % 2 == 1:
             add(C, t0, .32)
-        if 2.5 <= t0 < 23.0 or DROP <= t0 < 29.0:
-            add(Hh, t0 + .25, .16)
-            add(Hh, t0 + .375, .06)
-    # барабан шиыршығы: шарықтау 23-24.85
-    tt, step = 23.0, .25
-    while tt < 24.8:
-        add(C, tt, .14 + .3 * pr(tt, 23, 24.8))
+        add(Hh, t0 + .25, .16)
+        add(Hh, t0 + .375, .06)
+    # барабан шиыршығы: шарықтау
+    tt, step = RISER[0], .25
+    while tt < RISER[1] - .05:
+        add(C, tt, .14 + .3 * pr(tt, RISER[0], RISER[1]))
         tt += step
-        step = .25 if tt < 23.75 else .125 if tt < 24.3 else .0625
+        step = .25 if tt < RISER[0] + .5 else .125 if tt < RISER[0] + 1.0 else .0625
     # суб-бас: D - B♭ - F - C, әр соққыда «тыныс алады» (сайдчейн)
     prog = np.array([73.42, 58.27, 87.31, 65.41], np.float32)
     f = prog[((T // 2).astype(int)) % 4]
     ph = np.cumsum(2 * np.pi * f / sr)
     pump = 1 - .8 * np.exp(-(T % .5) * 11)
     sub = (np.sin(ph) + .25 * np.sin(2 * ph)) * pump
-    sub *= np.clip(T / .05, 0, 1) * ((T < 23.0) | (T >= DROP)) * np.clip((DUR - .2 - T) / 1.2, 0, 1)
+    sub *= np.clip((T - HIST_END) / .05, 0, 1) * beat * np.clip((DUR - .2 - T) / 1.2, 0, 1)
     out += .13 * sub
-    # домбыра: ре минор пентатоникасы, он алтыдан бір ноталар
+    # домбыра: ре минор пентатоникасы; тарихта сирек әуен, бүгін он алтыдан бір ноталар
     D, F_, G, A_, C5, D2 = 146.83, 174.61, 196.0, 220.0, 261.63, 293.66
     riffs = [[D, D2, A_, D2, G, D2, F_, A_], [D, D2, C5, D2, A_, G, F_, G]]
+    slow = [D, A_, G, F_, D, C5, A_, G]
     cache = {}
+
+    def pl(fq, dur=1.0, br=.5):
+        if (fq, dur, br) not in cache:
+            cache[(fq, dur, br)] = pluck(fq, dur, br)
+        return cache[(fq, dur, br)]
     for b in range(int(DUR / .25)):
         t0 = b * .25
-        if not (2.0 <= t0 < 23.0 or DROP <= t0 < 29.0):
-            continue
-        fq = riffs[int(t0 // 2) % 2][b % 8]
-        if fq not in cache:
-            cache[fq] = pluck(fq)
-        g = .5 if t0 < 2.5 else .7 if t0 < DROP else .8
-        add(cache[fq], t0, g)
-        if b % 2 == 0:
-            key = ("lo", b % 4)
-            if key not in cache:
-                cache[key] = pluck(D / 2 if b % 4 == 0 else G / 2, .9, .6)
-            add(cache[key], t0 + .004, g * .6)
-    # пад: финалда кең аккорд
-    padf = [146.83, 174.61, 220.0, 293.66]
-    pad = sum(np.sin(2 * np.pi * fq * T * (1 + d)) for fq in padf for d in (-.003, .003)) / 8
-    out += .16 * pad * np.clip((T - DROP) / .05, 0, 1) * (T >= DROP) * np.clip((DUR - T) / 2.5, 0, 1)
+        if 2.5 <= t0 < 19.5 and b % 4 == 0:
+            add(pl(slow[(b // 4) % 8], 1.6, .55), t0, .55)
+        elif (HIST_END <= t0 < RISER[0]) or (NDROP <= t0 < NDROP + 4.0):
+            add(pl(riffs[int(t0 // 2) % 2][b % 8]), t0, .7 if t0 < NDROP else .8)
+            if b % 2 == 0:
+                add(pl(D / 2 if b % 4 == 0 else G / 2, .9, .6), t0 + .004, .42)
+    # жыл санағышы (18.5-19.25): шертпелер
+    for i in range(24):
+        add(Hh, 18.5 + .75 * (i / 24) ** 1.6, .12)
     # соққылар, ысқырықтар
     for h, s in HITS:
-        add(kick(1.0, .5), h, .32 * s)
+        if h >= 16.5:
+            add(kick(1.0, .5), h, .32 * s)
         add(noise(.4, 9, 1), h, .2 * s)
-    for x in WHIPS:
+    for x in WHIPS + WIPES:
         add(whoosh(.45), x - .45, .1)
-    # шарықтау: шу мен жоғарылайтын үн
-    m = int(1.85 * sr)
-    r = rng.normal(0, 1, m).astype(np.float32)
-    lo = np.convolve(r, np.ones(30) / 30, mode="same")
-    kk = np.linspace(0, 1, m)
-    riser = (lo * (1 - kk) + r * kk * .5) * kk ** 2
-    fsw = 180 + 1300 * kk ** 2
-    riser += .35 * np.sin(2 * np.pi * np.cumsum(fsw) / sr) * kk ** 1.5
-    add(riser, 23.0, .5)
-    # түсу: бум мен шиыл
-    add(boom(), DROP, .45)
-    add(noise(3.0, 1.6, 1), DROP, .22)
-    add(kick(1.2, .6), DROP, .55)
+
+    def riser(L):
+        m = int(L * sr)
+        r = rng.normal(0, 1, m).astype(np.float32)
+        lo = np.convolve(r, np.ones(30) / 30, mode="same")
+        kk = np.linspace(0, 1, m)
+        y = (lo * (1 - kk) + r * kk * .5) * kk ** 2
+        return y + .35 * np.sin(2 * np.pi * np.cumsum(180 + 1300 * kk ** 2) / sr) * kk ** 1.5
+    add(riser(2.0), 19.5, .32)
+    add(riser(RISER[1] - RISER[0]), RISER[0], .5)
+    # «бүгін» басталғанда және финалда: бум мен шиыл
+    add(boom(2.0), HIST_END, .3)
+    add(noise(2.0, 2.2, 1), HIST_END, .14)
+    add(boom(), NDROP, .45)
+    add(noise(3.0, 1.6, 1), NDROP, .22)
+    add(kick(1.2, .6), NDROP, .55)
+    gap = (T >= RISER[1]) & (T < NDROP)
     rev = np.zeros_like(out)
     for dly, g in ((.083, .22), (.137, .16), (.211, .1), (.29, .07)):
         k = int(dly * sr)
@@ -970,7 +1248,7 @@ def make(out, W, H, crf=25):
     print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {out.stat().st_size / 1e6:.1f} MB")
 
 
-POSTER_T = 6.45
+POSTER_T = 12.4
 
 
 def main(argv):

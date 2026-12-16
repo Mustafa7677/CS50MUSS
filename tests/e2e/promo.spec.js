@@ -9,7 +9,7 @@ test.beforeEach(async ({ context }) => { await blockFonts(context); });
 
 test("промо беті: бейне, постер, MP4 файл, жүктеу сілтемесі", async ({ page, request }) => {
   await page.goto("film/promo/");
-  await expect(page.locator("h1")).toHaveText("AO17: 5 себеп");
+  await expect(page.locator("h1")).toHaveText("AO17: Шақыру жалғасады");
   const v = page.locator("video#promo");
   await expect(v).toBeVisible();
   await expect(v).toHaveAttribute("poster", "../../assets/video/ao17-promo-poster.jpg");
@@ -45,7 +45,7 @@ test("«Қосу» батырмасы: басқанда жасырылады, о
 
 test("сілтемелер: басты беттен және Афишадан промо бетке", async ({ page }) => {
   await page.goto("index.html");
-  await expect(page.locator('a.st-film[href="film/promo/"]')).toHaveText("Ролик: AO17, 5 себеп");
+  await expect(page.locator('a.st-film[href="film/promo/"]')).toHaveText("Ролик: Шақыру жалғасады");
   await page.goto("posters.html");
   const a = page.locator('#promo + .ps-promo a[href="film/promo/"]');
   await expect(a).toBeVisible();
