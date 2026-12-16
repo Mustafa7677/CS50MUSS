@@ -12,7 +12,7 @@ test("оқиға: 1-сахна бірден ойналады, келесі са�
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await expect(page.locator("html")).toHaveClass(/st-js/);
   await expect(page.locator(".st-scene")).toHaveCount(8);
   await expect(page.locator(".st-s1")).toHaveClass(/is-on/);
@@ -63,7 +63,7 @@ test("оқиға: қозғалыс азайтылса (жүйе не «Аа» б
     await blockFonts(ctx);
     if (!ctxOpts.reducedMotion) await ctx.addInitScript(() => localStorage.setItem("cs50kz:prefs", JSON.stringify({ rm: true })));
     const page = await ctx.newPage();
-    await page.goto("index.html");
+    await page.goto("platform.html");
     await expect(page.locator("html")).not.toHaveClass(/st-js/);
     // скроллсыз да 2 мен 3-сахна мәтіні мен карточкалары көрінеді
     for (const sel of [".st-pillars li >> nth=3", ".ac-card >> nth=2", ".st-s1 .st-acts", ".axc-langs li >> nth=6", ".axe-levels li >> nth=5", ".axm-map li >> nth=24", ".axc-page .w >> nth=5"]) await expect(page.locator(sel)).toHaveCSS("opacity", "1");

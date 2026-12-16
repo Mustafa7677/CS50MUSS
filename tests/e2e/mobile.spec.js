@@ -304,7 +304,7 @@ test("паспорт пен пакет құралдардың дерегінен
 });
 
 test("басты бет, мәзір, футер Mobile академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#pro-academies a#mobile-academy[data-skill="mobile"]');
   await expect(card).toHaveAttribute("href", "academy/mobile/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Мобильді қосымша инженериясы академиясы");

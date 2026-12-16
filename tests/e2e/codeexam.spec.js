@@ -292,7 +292,7 @@ test("қайталау карталары: жаңа карта, «білдім»
 });
 
 test("басты бет: #intl-academies картасы, мәзір, футер; академия беттерінде «Көшіру» батырмасы жоқ", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#intl-academies a#codeexam-academy[data-skill="codeexam"]');
   await expect(card).toHaveAttribute("href", "academy/codeexam/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Code Exam Academy");

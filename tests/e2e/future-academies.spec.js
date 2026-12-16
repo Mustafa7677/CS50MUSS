@@ -53,7 +53,7 @@ test("бес академия: әрқайсында 8 сабақ 7 кезеңн�
 test("басты бет пен мәзір: «Болашақ академиялары» тобында бес академия, әрқайсы өз бетіне апарады", async ({ page }) => {
   await blockFonts(page.context());
   const errors = collectErrors(page);
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const cards = page.locator("#future-academies .ac-card");
   await expect(cards).toHaveCount(5);
   expect(await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(Object.keys(ACAD).map((id) => `academy/${id}/index.html`));

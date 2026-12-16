@@ -95,7 +95,7 @@ test("нав pill: курсты ауыстырады, авторлық курс�
 
 test("витрина: басты бет пен courses.html-де C++ және Java карточкалары, авторлық белгі", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("platform.html");
   // басты бет: бағдарламалау академиясының жеті тілі тақтайша болып көрінеді, авторлық C++ мен Java белгіленген;
   // ағылшын мен математика - өз академиясының карточкасында (бағдарламалаудың бөлімі емес)
   await expect(page.locator(".kh-tile")).toHaveCount(7);

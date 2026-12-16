@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS50x лекциялары: Информатикаға кіріспе - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CS50x лекциялары: Информатикаға кіріспе - AO17">
+  <meta property="og:description" content="Гарвардтың CS50x курсы қазақ тілінде: апта сайынғы лекциялар, тесттер, тапсырмалар, күнделікті прогресс пен жетістіктер.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/lectures.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/lectures.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved. (бағдарлама, дизайн, авторлық материалдар). Harvard CS50 материалдарының қазақша бейімдеулері: CC BY-NC-SA 4.0. Қараңыз: Авторлық құқық және лицензиялар.">
+  <link rel="license" href="copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CS50x лекциялары: Информатикаға кіріспе - AO17","url":"https://mustafa7677.github.io/CS50MUSS/lectures.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","isBasedOn":"https://cs50.harvard.edu/","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved. (бағдарлама, дизайн, авторлық материалдар). Harvard CS50 бейімдеулері: CC BY-NC-SA 4.0."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Гарвардтың CS50x курсы қазақ тілінде: апта сайынғы лекциялар, тесттер, тапсырмалар, күнделікті прогресс пен жетістіктер.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="preload" href="assets/fonts/pt-serif-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/pt-serif-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/main.js"></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Course", "name": "AO17: Информатикаға кіріспе",
+   "description": "Гарвард университетінің CS50x курсы қазақ тілінде: 12 лекция, тесттер, тапсырмалар, интерактив визуализациялар.",
+   "inLanguage": "kk", "isAccessibleForFree": true, "url": "https://mustafa7677.github.io/CS50MUSS/lectures.html",
+   "provider": {"@type": "Organization", "name": "AO17 командасы", "url": "https://mustafa7677.github.io/CS50MUSS/team.html"},
+   "license": "https://mustafa7677.github.io/CS50MUSS/copyright.html",
+   "isBasedOn": "https://cs50.harvard.edu/",
+   "copyrightNotice": "© 2026 AO17 командасы (бағдарлама, дизайн, авторлық материалдар). Harvard CS50 аудармалары: CC BY-NC-SA 4.0."}
+  </script>
+</head>
+<body data-license="M" class="is-lectures">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="x" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">CS50x</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="academies.html">Академиялар</a>
+        <a href="lectures.html#main" class="active">Лекциялар</a>
+        <a href="practice.html">Жаттығу</a>
+        <a href="games.html" class="hide-sm">Ойындар</a>
+        <a href="playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <header class="lx-hero">
+    <p class="lx-kick">Гарвард CS50x · қазақ тілінде</p>
+    <h1>Информатикаға кіріспе: CS50x лекциялары</h1>
+    <p>Апта сайынғы лекциялар, тесттер мен тапсырмалар. Прогресің мен жетістіктерің осы бетте.</p>
+  </header>
+  <section class="start-path" aria-labelledby="start-title">
+    <div class="section-head sp-head"><h2 id="start-title">Қайдан бастау</h2></div>
+    <!-- build:route -->
+    <section class="route" data-route="x" aria-labelledby="route-title-x">
+      <div class="route-head"><h2 id="route-title-x">Бір негізгі маршрут</h2><p>CS50x: бес қадам, артық ештеңе жоқ. Қалғанын кейін қарайсың.</p></div>
+      <ol class="route-line">
+      <li class="route-step" data-step="1"><a href="lectures.html#main"><span class="route-dot" aria-hidden="true">1</span><span class="route-txt"><b>CS50x</b><small>Курсты таңда</small></span></a></li>
+      <li class="route-step" data-step="2"><a href="lectures/week-0.html"><span class="route-dot" aria-hidden="true">2</span><span class="route-txt"><b>0-апта лекциясы</b><small>Оқы, 15-20 минут</small></span></a></li>
+      <li class="route-step" data-step="3"><a href="lectures/week-0.html#practice"><span class="route-dot" aria-hidden="true">3</span><span class="route-txt"><b>Бірінші тапсырма</b><small>Өзің орында</small></span></a></li>
+      <li class="route-step" data-step="4"><a href="lectures/week-0.html#quiz"><span class="route-dot" aria-hidden="true">4</span><span class="route-txt"><b>Нәтиже</b><small>Тест және тексеру</small></span></a></li>
+      <li class="route-step" data-step="5"><a href="lectures/week-1.html"><span class="route-dot" aria-hidden="true">5</span><span class="route-txt"><b>Келесі лекция</b><small>1-апта</small></span></a></li>
+      </ol>
+      <div class="route-cta"><a class="btn gold route-go" href="lectures/week-0.html">Бастау: 0-апта <span aria-hidden="true">→</span></a><p class="route-note" aria-live="polite">Жаңа келдіңіз бе? 0-аптадан бастаңыз: ол ең қысқа жол.</p></div>
+    </section>
+    <!-- /build:route -->
+  </section>
+
+  <div class="section-head">
+    <h2>Лекциялар</h2>
+    <div class="progress-wrap">
+      <div class="label"><span>Аударылды</span><span class="ready-count"></span></div>
+      <div class="progress-bar"><span></span></div>
+    </div>
+  </div>
+
+  <main class="weeks" id="main">
+    <a class="week-card" href="lectures/week-0.html" style="--c:#f2b705">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4a2 2 0 1 1 4 0h4v4a2 2 0 1 0 0 4v3H4z"/><path d="M8 9V5h8v4"/></svg></span>
+      <div class="num">0-апта</div>
+      <h3>Scratch</h3>
+      <p>Информатика деген не, ақпаратты екілік жүйемен беру, алгоритмдер, Scratch-та алғашқы бағдарлама.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-1.html" style="--c:#2b7bd6">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v2c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v2c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v2c0 2-1 3-3 3"/></svg></span>
+      <div class="num">1-апта</div>
+      <h3>C тілі</h3>
+      <p>Бастапқы код және машиналық код, айнымалылар, шарттар, циклдер, компиляция.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-2.html" style="--c:#2b7bd6">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/><path d="M5 19v2M12 19v2M19 19v2"/></svg></span>
+      <div class="num">2-апта</div>
+      <h3>Массивтер</h3>
+      <p>Компиляция қалай жұмыс істейді, жөндеу (debugging), массивтер, жолдар, командалық жол аргументтері.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-3.html" style="--c:#2b7bd6">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14M9 20V9M14 20V12M19 20V4"/><path d="M3 21h18"/></svg></span>
+      <div class="num">3-апта</div>
+      <h3>Алгоритмдер</h3>
+      <p>Іздеу және сұрыптау алгоритмдері, жұмыс уақыты (Big O), рекурсия.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-4.html" style="--c:#2b7bd6">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 12h4"/></svg></span>
+      <div class="num">4-апта</div>
+      <h3>Жад</h3>
+      <p>Көрсеткіштер (pointers), он алтылық жүйе, жадты бөлу, файлдармен жұмыс.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-5.html" style="--c:#2b7bd6">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M10.6 7.2 7.3 15.8M13.4 7.2l3.3 8.6"/></svg></span>
+      <div class="num">5-апта</div>
+      <h3>Деректер құрылымдары</h3>
+      <p>Тізімдер, ағаштар, хэш-кестелер, префикстік ағаштар (trie), стек және кезек.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-6.html" style="--c:#2fa36b">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4 0-4 2-4 3v2h5v1H6c-2 0-3 2-3 4s1 4 3 4h2v-3c0-2 1-3 3-3h4c1.5 0 2-1 2-2V6c0-2-2-3-5-3z"/><path d="M12 21c4 0 4-2 4-3v-2h-5v-1h7c2 0 3-2 3-4"/><circle cx="10" cy="5.5" r=".8"/></svg></span>
+      <div class="num">6-апта</div>
+      <h3>Python</h3>
+      <p>C тілінен Python тіліне көшу, кітапханалар, сөздіктер, ерекше жағдайларды өңдеу.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-7.html" style="--c:#8b5cf6">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+      <div class="num">7-апта</div>
+      <h3>SQL</h3>
+      <p>Деректер базасы, кестелер, сұраныстар, реляциялық модель, SQL инъекциясы.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card special" href="lectures/ai.html" style="--c:#e0457b">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/><path d="M12 9h3M12 14h2"/></svg></span>
+      <div class="num">Арнайы лекция</div>
+      <h3>Жасанды интеллект</h3>
+      <p>Генеративті AI, промпттар, минимакс, машиналық оқыту, нейрондық желілер, үлкен тілдік модельдер.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-8.html" style="--c:#f08a24">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
+      <div class="num">8-апта</div>
+      <h3>HTML, CSS, JavaScript</h3>
+      <p>Интернет қалай жұмыс істейді, веб-беттің құрылымы, стильдер және интерактивтілік.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-9.html" style="--c:#f08a24">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 14h9"/></svg></span>
+      <div class="num">9-апта</div>
+      <h3>Flask</h3>
+      <p>Python-мен веб-қосымша жасау, маршруттар, шаблондар, сессиялар.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+    <a class="week-card" href="lectures/week-10.html" style="--c:#c99500">
+      <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/></svg></span>
+      <div class="num">10-апта</div>
+      <h3>Соңы</h3>
+      <p>Курсқа шолу, дәлдік пен абстракция, соңғы жоба, CS50-ден кейінгі құралдар, қорытынды викторина.</p>
+      <div class="status ready">Дайын ✓</div>
+    </a>
+  </main>
+
+  <section class="dashboard-wrap">
+    <div class="dash-grid">
+      <div class="dashboard" aria-live="polite"></div>
+      <div class="daily-card"></div>
+    </div>
+  </section>
+  <section class="qt-wrap" aria-label="Күн сөзі">
+    <figure class="qt-card"></figure>
+  </section>
+
+
+
+  <section class="dashboard-wrap after-weeks">
+    <div class="weekly"></div>
+    <div class="achievements compact"></div>
+  </section>
+
+
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="index.html"><img src="assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="academies.html">Барлық академиялар</a></li><li><a href="academy/index.html">CS Universe</a></li><li><a href="academies.html?g=tech">Технология академиялары</a></li><li><a href="academy/career/index.html">Мансап академиясы</a></li><li><a href="academy/business/index.html">Бизнес мектебі</a></li><li><a href="academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="academy/design/index.html">Дизайн академиясы</a></li><li><a href="academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="academy/finance/index.html">Қаржылық сауаттылық академиясы</a></li><li><a href="academy/trading/index.html">Трейдинг академиясы</a></li><li><a href="academy/stocks/index.html">Акциялар академиясы (бонус)</a></li><li><a href="academy/waves/index.html">8D академиясы: толқын мен дыбыс</a></li><li><a href="academy/se/index.html">8D университеті: SE</a></li><li><a href="academy/is/index.html">8D университеті: IS</a></li><li><a href="academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="academy/3d/index.html">3D зертханалар</a></li><li><a href="programming.html">Бағдарламалау</a></li><li><a href="academy/session/index.html">Сессия академиясы: рубежка</a></li><li><a href="academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="en/">English Academy</a></li><li><a href="en/skills.html">Ағылшын: дағдылар</a></li><li><a href="math/">Математика</a></li><li><a href="academy/ielts/index.html">IELTS</a></li><li><a href="academy/sat/index.html">Digital SAT</a></li><li><a href="academy/labs/index.html">CS зертханалары</a></li><li><a href="academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="lectures.html#main">Лекциялар</a></li><li><a href="courses.html">Барлық курстар</a></li><li><a href="map.html">Курс картасы</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="exam.html">Қорытынды емтихан</a></li><li><a href="yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="lab.html">Зертхана</a></li><li><a href="practice.html">Жаттығулар</a></li><li><a href="playground.html">Сынақ алаңы</a></li><li><a href="viz.html">Визуализациялар</a></li><li><a href="flashcards.html">Флэш-карточкалар</a></li><li><a href="games.html">Ойындар</a></li><li><a href="debug.html">Қатені тап</a></li><li><a href="detective.html">SQL детектив</a></li><li><a href="flask.html">Flask зертханасы</a></li><li><a href="projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="about.html">Курс туралы</a></li><li><a href="team.html">Команда</a></li><li><a href="alash.html">Алаш тұлғалары</a></li><li><a href="posters.html">Афиша: постер мен фильм</a></li><li><a href="certificate.html">Сертификат</a></li><li><a href="login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="teacher.html">Мұғалім беті</a></li><li><a href="profile.html">Менің кабинетім</a></li><li><a href="programs.html">Бағдарламалар</a></li><li><a href="schools.html">Мектептерге</a></li><li><a href="partners.html">Серіктестерге</a></li><li><a href="international.html">AO17 in English</a></li><li><a href="metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="cpp/">C++</a> · <a href="java/">Java</a> · <a href="en/">Ағылшын тілі</a> · <a href="math/">Математика</a></p><p class="ft-links"><a href="copyright.html">Авторлық құқық және лицензиялар</a> · <a href="privacy.html">Құпиялылық</a> · <a href="terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>

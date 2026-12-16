@@ -119,17 +119,23 @@ test("қабат сайттың өз қозғалыс API-ін (window.AO17Motio
   }
 });
 
-test.describe("басты бет: мұқабалар сөресі", () => {
+test.describe("«AO17 әлемі»: мұқабалар сөресі", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   test("экранға кіргенде 12 мұқаба бумадан жайылады, кейін hover жұмыс істейді", async ({ page }) => {
     await blockFonts(page.context());
     const errs = collectErrors(page);
     await page.addInitScript(() => { try { sessionStorage.setItem("ao17:intro", "1"); } catch (e) { /* */ } });
-    await page.goto("index.html");
+    // әр мұқабаның анимациясы басталғанын бет жүктелмей тұрып тіркейміз: «AO17 әлемі» бетінде сөре бірінші экранда болуы мүмкін
+    // (кешігуі әртүрлі, сондықтан бір сәттегі санға сенбейміз)
+    await page.addInitScript(() => {
+      window.__deal = new Set();
+      document.addEventListener("animationstart", (ev) => {
+        const l = ev.target.closest && ev.target.closest(".csh-shelf > li");
+        if (l && ev.target === l && /^csh-(deal|rise)$/.test(ev.animationName)) window.__deal.add([...l.parentNode.children].indexOf(l));
+      }, true);
+    });
+    await page.goto("world.html");
     const shelf = page.locator(".csh-shelf");
-    await expect(shelf).not.toHaveClass(/ao-in/);
-    // әр мұқабаның анимациясы басталғанын тіркейміз (кешігуі әртүрлі, сондықтан бір сәттегі санға сенбейміз)
-    await shelf.evaluate((e) => { window.__deal = new Set(); e.querySelectorAll("li").forEach((l, i) => l.addEventListener("animationstart", (ev) => { if (/^csh-(deal|rise)$/.test(ev.animationName)) window.__deal.add(i); })); });
     await shelf.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(shelf).toHaveClass(/ao-in/);
     await expect.poll(() => page.evaluate(() => window.__deal.size), { timeout: 5000 }).toBe(12);

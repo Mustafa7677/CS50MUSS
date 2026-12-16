@@ -256,7 +256,7 @@ test("«Өтінімге дайын пакет»: алты тармақ құра
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Мансап академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('a#career-academy[data-skill="career"]');
   await expect(card).toHaveAttribute("href", "academy/career/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Мансап академиясы");

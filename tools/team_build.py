@@ -513,7 +513,7 @@ def build():
     for i, m in enumerate(M):
         (ROOT / "team" / f"{m['slug']}.html").write_text(person_page(m, i), encoding="utf-8")
     (ROOT / "team" / "3d.html").write_text(film3d_page(), encoding="utf-8")
-    idx = ROOT / "index.html"
+    idx = ROOT / "platform.html"   # команданың сахнасы басты беттен «Платформа туралы» бетіне көшті
     s = idx.read_text(encoding="utf-8")
     if "<!-- team:landing -->" in s:
         s = re.sub(r"(<!-- team:landing -->).*?(<!-- /team:landing -->)", lambda x: x.group(1) + "\n  " + landing() + "\n  " + x.group(2), s, flags=re.S)

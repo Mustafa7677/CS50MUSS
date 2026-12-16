@@ -11,7 +11,7 @@ const { ROOT, blockFonts, collectErrors, addAxe } = require("../support/helpers"
 test("каталог: барлық академия басты беттегідей, әр карта бар бетке апарады", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const homeCards = await page.locator(".ac-card .ac-name").count();   // басты беттің саны да осыдан (academies.home_marker)
   await page.goto("academies.html");
   const cards = page.locator(".acat-card");
@@ -75,10 +75,12 @@ test("каталог: іздеу, санат және «кімге арналғ�
   expect(errs).toEqual([]);
 });
 
-test("басты бет: «Академияны таңдау» мен «Қайдан бастаймын?» каталогқа сүзгімен апарады", async ({ page }) => {
+test("басты бет пен «Платформа туралы»: каталогқа апаратын батырмалар мен «Қайдан бастаймын?» сүзгісі", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await expect(page.locator('.st-acts a.btn.gold')).toHaveAttribute("href", "academies.html");
+  await page.goto("index.html");
+  await expect(page.locator('.hh-for-new a[href="academies.html?g=all"]')).toBeVisible();
   const quick = page.locator(".st-start .st-quick a");
   await expect(quick).toHaveCount(4);
   await quick.nth(1).click();

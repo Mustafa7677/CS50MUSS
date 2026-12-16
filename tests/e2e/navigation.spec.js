@@ -36,7 +36,7 @@ test("телефонда мазмұн батырма арқылы ашылып-�
 test("басты бет: күн сөзі шығады, «Келесі» ауыстырады; лекция оқылғанда Бота ұлы сөз айтады", async ({ page }) => {
   const errs = collectErrors(page);
   await page.clock.install();
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   const q = page.locator(".qt-card blockquote");
   await expect(q).not.toBeEmpty();
   await expect(page.locator(".qt-card figcaption b")).not.toBeEmpty();
@@ -74,7 +74,7 @@ test("басты бет: күн сөзі шығады, «Келесі» ауыс
 
 test("Алаш тұлғалары беті: карталар, дәйексөздер, Python блоктары", async ({ page }) => {
   const errs = collectErrors(page);
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   await page.click(".qt-more");
   await expect(page).toHaveURL(/alash\.html$/);
   await expect(page.locator(".al-card")).toHaveCount(12);
@@ -87,7 +87,7 @@ test("Алаш тұлғалары беті: карталар, дәйексөзд
 
 test("күн сөзі суретке айналады (PNG жүктеледі)", async ({ page }) => {
   const errs = collectErrors(page);
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   await expect(page.locator(".qt-card blockquote")).not.toBeEmpty();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click(".qt-img")]);
   expect(dl.suggestedFilename()).toBe("cs50kz-soz.png");

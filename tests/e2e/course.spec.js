@@ -39,9 +39,10 @@ test("Course JSON-LD жарамды; басты беттің негізгі ба
   expect(course.name).toBe("AO17 CS: Компьютерлік ғылымға кіріспе");
   expect(course.isAccessibleForFree).toBe(true);
   expect(course.hasCourseInstance.courseWorkload).toMatch(/^PT\d+H$/);
-  await page.goto("index.html?nofilm");
+  await page.goto("platform.html?nofilm");
   await expect(page.locator('#story a.btn[href="academy/course.html"]')).toHaveText("AO17 CS курсы");
-  // басты беттегі AO17 CS бөлімі: курсқа батырма және 12 аптаның мұқабасы
+  // «AO17 әлемі» бетіндегі AO17 CS бөлімі: курсқа батырма және 12 аптаның мұқабасы
+  await page.goto("world.html");
   await expect(page.locator('#ao17cs a.btn.gold')).toHaveAttribute("href", "academy/course.html");
   await expect(page.locator("#ao17cs .csh-shelf a")).toHaveCount(12);
   await expect(page.locator("#ao17cs .csh-shelf a").first()).toHaveAttribute("href", "academy/course.html#w1");

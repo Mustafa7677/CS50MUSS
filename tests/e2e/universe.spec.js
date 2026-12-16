@@ -7,7 +7,7 @@ test("портал: академия карточкасы экранға жай�
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card").last().scrollIntoViewIfNeeded();
   await expect(page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card.is-open")).toHaveCount(6, { timeout: 10000 });
   // үлкейіп кеткен шаңырақ карточканы басуға кедергі емес
@@ -28,7 +28,7 @@ test("портал: қозғалыс азайтылса - әдеттегі сі�
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   await blockFonts(ctx);
   const page = await ctx.newPage();
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await page.click('.ax-en .btn[data-portal="en"]');
   await page.waitForURL(/en\/$/);
   await ctx.close();
@@ -38,7 +38,7 @@ test("алтын жіп: басты бетте жеті түйін, скролл
   await blockFonts(page.context());
   await page.addInitScript(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "python:week-0": 1, "math:week-0": 1 } })));
   await page.setViewportSize({ width: 1440, height: 860 });
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await expect(page.locator(".gt li")).toHaveCount(7);
   await expect(page.locator(".gt li").last()).toContainText("2/");
   // 07 «Сенің саяхатың»: жол прогреспен толады, батырма - ең алға кеткен академияға
@@ -100,7 +100,7 @@ test("басты бет: «1917, баспахананың түні» - шаңы�
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
     await blockFonts(ctx);
     const page = await ctx.newPage();
-    await page.goto("index.html");
+    await page.goto("platform.html");
     await expect(page.locator(".st-s1 .st-art17")).toBeVisible();
     await expect(page.locator(".st-s1 .s17-mast")).toHaveText("ҚАЗАҚ");
     await expect(page.locator(".st-s1 .s17-uyk path")).toHaveCount(36);
@@ -121,7 +121,7 @@ test("өтулер: код пен ағылшын сахналары; келге�
   const errs = collectErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const [k, url, need] of [["code", /programming\.html$/, "<AO17 />"], ["en", /en\/$/, "Dear reader,"]]) {
-    await page.goto("index.html");
+    await page.goto("platform.html");
     await page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card").last().scrollIntoViewIfNeeded();
     await expect(page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card.is-open")).toHaveCount(6, { timeout: 10000 });
     // сахна қажетті трансформацияға жеткенде (газет атауы кодқа / хат ағылшынға) ұстаймыз
@@ -137,7 +137,7 @@ test("өтулер: код пен ағылшын сахналары; келге�
     expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("ao17:portal")).k)).toBe(k);
   }
   await page.goBack();
-  await page.waitForURL(/index\.html$/);
+  await page.waitForURL(/platform\.html$/);
   await expect(page.locator(".tx")).toHaveCount(0, { timeout: 3000 });
   expect(errs).toEqual([]);
 });

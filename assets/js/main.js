@@ -136,6 +136,7 @@
       return { p, lv: 3, grp: "lec:" + c, ac: c === "en" ? "en" : c === "math" ? "math" : "code", ord: +m[2] };
     }
     if ((m = p.match(/^(en|math)\/index\.html$/))) return { p, lv: 1, grp: "hub", ac: m[1], ord: AC_ORDER[m[1]] };
+    if (p === "lectures.html") return { p, lv: 2, grp: "course", ac: "code", ord: -1 };   // CS50x курсының беті (бұрын басты бетте)
     if (p === "programming.html" || p === "courses.html") return { p, lv: 1, grp: "hub", ac: "code", ord: 0 };
     if ((m = p.match(/^(python|sql|ai|web|cpp|java)\/index\.html$/))) return { p, lv: 2, grp: "course", ac: "code", ord: "python sql ai web cpp java".split(" ").indexOf(m[1]) };
     if ((m = p.match(/^(en|math)\/(\w+)\.html$/))) return { p, lv: 2, grp: "tool:" + m[1], ac: m[1], ord: m[2].charCodeAt(0) };
@@ -1049,7 +1050,7 @@
       if (r.lv === 3 && r.ac === "code") {
         const c = (r.grp.split(":")[1]) || "x";
         const m = COURSE_META.find((x) => x.id === c);
-        if (m) items.push([m.name, c === "x" ? "index.html#main" : m.href]);
+        if (m) items.push([m.name, c === "x" ? "lectures.html#main" : m.href]);
       }
       items.push([short(r.lv === 3 && num ? num.textContent : h1 && h1.textContent, 42), null]);
     } else {
@@ -1416,7 +1417,7 @@
 
   // ---------- Курс таңдағыш (жоғарғы жолақ) және телефондағы мәзір ----------
   const COURSE_META = [
-    { id: "x", name: "CS50x", title: "Информатикаға кіріспе", color: "#087a96", total: 12, href: "index.html" },
+    { id: "x", name: "CS50x", title: "Информатикаға кіріспе", color: "#087a96", total: 12, href: "lectures.html" },
     { id: "python", name: "CS50P", title: "Python бағдарламалау", color: "#3776ab", total: 10, href: "python/index.html" },
     { id: "sql", name: "CS50 SQL", title: "Дерекқорлар", color: "#7c3aed", total: 7, href: "sql/index.html" },
     { id: "ai", name: "CS50 AI", title: "Жасанды интеллект", color: "#c42a68", total: 7, href: "ai/index.html" },
@@ -1975,7 +1976,7 @@
   // Түбірге қатысты жол (мысалы, «academy/3d/ai/ai-1.html») -> бөлім. Белгісіз бет - бөлімсіз (ешқайсысы белгіленбейді).
   function navSection(rel) {
     rel = String(rel || "").replace(/^\/+/, "").replace(/(^|\/)index\.html$/, "$1");
-    if (rel === "") return "home";
+    if (rel === "" || rel === "world.html" || rel === "platform.html") return "home";   // «AO17 әлемі» мен «Платформа туралы» басты беттен ашылады
     const any = (list) => list.some((x) => (x.endsWith("/") ? rel.startsWith(x) : rel === x));
     if (any(["lab.html", "playground.html", "viz.html", "games.html", "detective.html", "flask.html", "debug.html", "projects.html",
       "academy/3d/", "academy/labs/", "academy/lab.html", "academy/bota.html", "academy/oyu.html", "academy/xray.html", "academy/models.html",
@@ -1984,7 +1985,7 @@
       "academy/cards.html", "academy/plan.html", "academy/map.html", "academy/passport.html", "academy/exam.html", "academy/methods.html", "academy/learn.html"])) return "learn";
     if (any(["profile.html", "yurt.html", "certificate.html", "login.html", "team.html", "team/", "alash.html", "about.html", "teacher.html", "admin.html", "control.html",
       "academy/certificate.html", "copyright.html", "privacy.html", "terms.html"])) return "me";
-    if (any(["academies.html", "academy/", "courses.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "cpp/", "java/", "qazaqcode/"])) return "acad";
+    if (any(["academies.html", "academy/", "courses.html", "lectures.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "cpp/", "java/", "qazaqcode/"])) return "acad";
     return "";
   }
   // ---------- Академия сабағының жолағы: артқа, орны мен прогресі, келесі (шапканың астында үнемі көрінеді) ----------

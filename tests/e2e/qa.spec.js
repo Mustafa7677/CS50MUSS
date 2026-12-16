@@ -300,7 +300,7 @@ test("стратегия мен пакет құралдардың дерегін
 });
 
 test("басты бет, мәзір, футер QA академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#pro-academies a#qa-academy[data-skill="qa"]');
   await expect(card).toHaveAttribute("href", "academy/qa/index.html");
   await expect(card.locator(".ac-name")).toHaveText("QA және тестілеуді автоматтандыру академиясы");

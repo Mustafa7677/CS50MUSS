@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
 // басты беттің «Шаңырақтан өтсең - N қақпа» сахнасындағы академиялар (tools/make_film.py финалды осыдан құрады)
 const HOME = (() => {
-  const t = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const t = fs.readFileSync(path.join(ROOT, "platform.html"), "utf8");
   const s = t.slice(t.indexOf('id="academies"'), t.indexOf('id="scene-code"'));
   return [...s.matchAll(/<a class="ac-card[^"]*"(?: id="[^"]*")? href="([^"]+)"/g)].map((m) => "../" + m[1]);
 })();
