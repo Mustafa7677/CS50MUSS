@@ -239,6 +239,16 @@ test.describe("негізгі навигация: компьютер", () => {
     expect(main.x).toBeGreaterThanOrEqual(box.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await expect(page.locator(".topbar .nav > a[href$='academies.html']")).toBeHidden();
+    // шапкада ескі мәтінді сілтемелер жоқ: тек курс ауыстырғышы, іздеу, баптаулар және түс
+    for (const a of await page.locator(".topbar .nav > a").all()) await expect(a).toBeHidden();
+    for (const sel of [".course-pill", ".search-open", ".prefs-open", ".theme-toggle"]) await expect(page.locator(`.topbar .nav ${sel}`)).toBeVisible();
+    // жасырылған беттер жойылған жоқ: курс мәзірінде тұр
+    await page.locator(".topbar .course-pill").click();
+    const site = page.locator(".cm-site");
+    await expect(site).toBeVisible();
+    for (const h of ["lectures.html#main", "practice.html", "games.html", "playground.html", "glossary.html"])
+      await expect(site.locator(`a[href$="${h}"]`)).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(errs).toEqual([]);
   });
 });
