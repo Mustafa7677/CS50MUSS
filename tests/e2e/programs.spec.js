@@ -25,7 +25,7 @@ test("бағдарламалар: қазір бар бағдарламалар, 
   for (const h of await page.locator("#main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
     if (/^https?:/.test(h)) continue;
     if (h.startsWith("#")) { await expect(page.locator(h), h).toHaveCount(1); continue; }
-    const f = h.split("#")[0];
+    const f = h.split("#")[0].split("?")[0];
     expect(fs.existsSync(path.join(ROOT, f.endsWith("/") ? f + "index.html" : f)), h).toBe(true);
   }
   expect(errors).toEqual([]);
