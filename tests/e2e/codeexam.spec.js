@@ -32,7 +32,7 @@ test("екі модуль: 20 бет, бес бекет (емтиханда үш
     expect(main, f).toMatch(/^<article class="content ce" id="main" lang="en"/);
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     const d = dataOf(f);
     if (f.endsWith("index.html")) { expect(d.home).toBe(true); expect(d.lessons.map((x) => x.id)).toEqual(IDS); continue; }

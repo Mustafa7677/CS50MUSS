@@ -22,7 +22,7 @@ test("8D университетінің беттері: сілтемелер б�
       for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
         if (/^(https?:|mailto:)/.test(h)) continue;
         if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-        const p = path.join(ROOT, `academy/${ns}`, h.split("#")[0]);
+        const p = path.join(ROOT, `academy/${ns}`, h.split("#")[0].split("?")[0]);
         expect(fs.existsSync(p.endsWith("/") ? p + "index.html" : p), `${f} ${h}`).toBe(true);
       }
       const core = html.indexOf("assets/js/uni8d.js"), own = html.indexOf(`assets/js/${C.js}`);

@@ -43,7 +43,7 @@ test("комикс хабы: «Тірі заттар» (6) мен «Қалай �
   await expect(st).toHaveCount(6);
   for (const h of await st.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
     expect(h).toMatch(/^3d\/[a-z]+\/[a-z0-9-]+\.html#s-story$/);
-    expect(fs.existsSync(path.join(ROOT, "academy", h.split("#")[0])), h).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, "academy", h.split("#")[0].split("?")[0])), h).toBe(true);
   }
   const lh = page.locator("#learn + p + .cxh-grid .cxh-card");
   await expect(lh).toHaveCount(7);

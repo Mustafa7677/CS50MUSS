@@ -22,7 +22,7 @@ test("хаб: 2-бөлімнің 44 комиксі 11 зертхана бойы�
   await expect(cards).toHaveCount(44);
   for (const h of await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
     expect(h).toMatch(/^3d\/[a-z]+\/[a-z0-9-]+\.html#s-comic$/);
-    expect(fs.existsSync(path.join(ROOT, "academy", h.split("#")[0])), h).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, "academy", h.split("#")[0].split("?")[0])), h).toBe(true);
   }
   // мұқабалар бірдей өлшемде: бірінші кадрдың тар нұсқасы
   expect(await page.locator(".cxh-lab .cxh-card svg").evaluateAll((s) => [...new Set(s.map((x) => x.getAttribute("viewBox")))])).toEqual(["0 0 400 230"]);

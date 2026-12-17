@@ -16,7 +16,7 @@ const links = (f, main) => {
   for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(h)) continue;
     if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-    expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0])), `${f} ${h}`).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
   }
 };
 const GOOD_SCREEN = `Scaffold(
@@ -312,7 +312,7 @@ test("басты бет, мәзір, футер Mobile академиясына 
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/mobile/index.html"]')).toHaveCount(1);
   await page.goto("academy/mobile/m01.html");
-  await expect(page.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../index.html#pro-academies");
+  await expect(page.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../academies.html?g=uni");
 });
 
 test("360px: академия мен сабақтар көлденең жылжымайды, Virtual Phone экранға сыяды; axe таза", async ({ browser }) => {
