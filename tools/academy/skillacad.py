@@ -61,6 +61,12 @@ def _styles(S):
     return STYLES + tuple(getattr(S, "EXTRA_STYLES", ()))
 
 
+def _catalog(S):
+    """Каталогтағы академияның бағыты (academies.html?g=...): «Академиялар» жол сілтемесі сол бағытты ашады."""
+    import registry as RG
+    return f"academies.html?g={RG.DIRECTION_OF_ID.get(S.ID, 'edu')}"
+
+
 def _anchor(S):
     return getattr(S, "HOME_ANCHOR", HOME_ANCHOR)
 
@@ -138,7 +144,7 @@ def lesson_html(S, L, page):
            f'<a class="mk-next" href="index.html#pack"><small>Қорытынды</small><b>{E(S.PACK_TITLE)}</b></a>')
     body = f"""  <div class="layout single">
     <article class="content mk mk-lesson" id="main" data-mk-lesson="{L['id']}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2}">
-      <p class="ac-crumb"><a href="{pre}index.html#{_anchor(S)}">Академиялар</a> / <a href="index.html">{E(S.KK)}</a> / {E(stage[1])}</p>
+      <p class="ac-crumb"><a href="{pre}{_catalog(S)}">Академиялар</a> / <a href="index.html">{E(S.KK)}</a> / {E(stage[1])}</p>
       <header class="mk-hero">
         <p class="mk-k">{kind}{n}-сабақ, {len(ls)} сабақтың ішінде · {E(stage[1])}</p>
         <h1>{E(L['kk'])}</h1>
@@ -189,9 +195,19 @@ def index_html(S, page, siblings=()):
     planned = "".join(f"<li>{E(p)}</li>" for p in S.PLANNED)
     sib = "".join(f'<li><a href="{pre}academy/{o.ID}/index.html" style="--a:{o.A1};--a2:{o.A2}">{E(o.KK)}</a></li>' for o in siblings if o is not S)
     others = sib + "".join(f'<li><a href="{pre}academy/{o["id"]}/index.html" style="--a:{o["a"]};--a2:{o["a2"]}">{E(o["kk"])}</a></li>' for o in AC.ACADEMIES)
+    import structure as ST   # бірыңғай құрылым жолағы (tools/academy/structure.py): барлық академияда бір үлгі
+    first = f"academy/{S.ID}/{ls[0]['id']}.html"
+    path = ST.path_html({
+        "course": (1, "курс", f"≈{st['hours']} сағаттық маршрут", "#route"),
+        "module": (len(S.CC.STAGES), "модуль", ", ".join(name for _, name, _ in S.CC.STAGES), "#route"),
+        "lesson": (st["lessons"], "сабақ", "бірінші сабақтан баста", first),
+        "practice": (st["tools"], "интерактив құрал", "әр сабақта өз деректеріңмен", first + "#tool"),
+        "test": (st["quiz"], "сұрақ", "әр сабақтың соңында тест", first + "#quiz"),
+        "result": (len(S.PACK), "бөлімді пакет", S.PACK_TITLE, "#pack"),
+    }, pre)
     body = f"""  <div class="layout single">
     <article class="content acx mk mk-home" id="main" data-academy="{S.ID}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2};--lc:{S.A2}">
-      <p class="ac-crumb"><a href="{pre}index.html#{_anchor(S)}">Академиялар</a> / {E(S.KK)}</p>
+      <p class="ac-crumb"><a href="{pre}{_catalog(S)}">Академиялар</a> / {E(S.KK)}</p>
       <header class="acx-hero">
         <div class="acx-hx">
           <svg class="acx-ico" viewBox="0 0 48 48" aria-hidden="true">{S.ICON}</svg>
@@ -211,7 +227,7 @@ def index_html(S, page, siblings=()):
           <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p>
         </section>
       </header>
-{AC._method(S.ID, pre)}
+{path}{AC._method(S.ID, pre)}
 {RL.section_html(S)}      <section class="acx-route" id="route" aria-labelledby="h-route">
         <h2 id="h-route">Маршрут</h2>
         <p class="acx-gi">{E(S.ROUTE_NOTE)} Прогресс пен құралдардың деректері осы құрылғыда сақталады. Мектеп аккаунтымен кірсең, сынып мұғалімі тек қай сабақты бастағаныңды, қайсысының тестін өткеніңді және қашан өткеніңді көреді: құралдағы жазбаларың жіберілмейді.</p>
@@ -222,7 +238,7 @@ def index_html(S, page, siblings=()):
         <p>Бұл мүмкіндіктер академияға әлі қосылған жоқ. Дайын болмайынша сілтемесі де болмайды.</p><ul>{planned}</ul>
         <p><a href="{pre}programs.html#early">Ашылғанда хабар алу</a></p></section>
       <nav class="acx-others" aria-labelledby="h-others"><h2 id="h-others">Басқа академиялар</h2><ul>{others}</ul>
-        <p><a href="{pre}index.html#academies">Барлық академиялар</a></p></nav>
+        <p><a href="{pre}academies.html">Барлық академиялар</a></p></nav>
     </article>
   </div>
   <script type="application/ld+json">{course_ld(S)}</script>"""

@@ -35,7 +35,7 @@ test("7 бет, тексеріс есебі, дерек және сілтеме�
     expect(main, f).toMatch(/^<article class="content bnk" id="main"/);
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     const d = dataOf(f);
     if (d.home) { expect(d.ids).toEqual(IDS); continue; }

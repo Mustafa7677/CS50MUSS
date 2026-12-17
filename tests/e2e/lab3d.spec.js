@@ -167,7 +167,7 @@ test("AO17 CS курсы 3D сабақтарға AO17-нің ішінде апа
   expect(hrefs.length).toBeGreaterThan(12);
   for (const h of hrefs) {
     expect(h, h).toMatch(/^(3d\/([a-z]+\/[a-z0-9-]+\.html|app\/index\.html#[a-z]+)|journey\.html)$/);   // саяхат - AO17-нің өз беті
-    expect(fs.existsSync(path.join(ROOT, "academy", h.split("#")[0])), h).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, "academy", h.split("#")[0].split("?")[0])), h).toBe(true);
   }
   await page.locator('.crs-3d a[href="3d/arch/arch-1-binary.html"]').click();
   await expect(page.locator("h1")).toHaveText("Екілік жүйе");

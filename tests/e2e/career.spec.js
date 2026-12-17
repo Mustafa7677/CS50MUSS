@@ -23,7 +23,7 @@ test("академия беті мен 12 сабақ: сілтемелер ба�
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, "academy/career", h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "academy/career", h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     if (f.endsWith("index.html")) continue;
     const qs = [...main.matchAll(/<fieldset class="mk-q" data-a="(\d)">/g)];

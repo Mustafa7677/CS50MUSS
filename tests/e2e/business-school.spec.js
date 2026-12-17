@@ -24,7 +24,7 @@ test("мектеп беті мен 12 сабақ: сілтемелер бар ф
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, "academy/business", h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "academy/business", h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     // құралдар файлы қозғалтқыштан бұрын жүктеледі
     expect(html.indexOf("assets/js/business.js"), f).toBeGreaterThan(0);
