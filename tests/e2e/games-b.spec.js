@@ -141,6 +141,9 @@ test("Memory Master: C++ тапсырма ойнағанда main.cpp және C
   const errs = collectErrors(page);
   let seen = false;
   for (let k = 0; k < 10 && !seen; k++) { // тапсырмалар кездейсоқ таңдалады: C++ тапсырма кездескенше қайта ашамыз
+    // Сол адресске (сол #memory) goto бетті қайта жүктемейді, hashchange да болмайды: раунд біткен соң нәтиже экраны қалып,
+    // .gy-memory жоқ болатын. Сондықтан әр келесі әрекетте ойынды таза беттен ашамыз.
+    if (k) await page.goto("about:blank");
     await page.goto("games.html#memory");
     await expect(page.locator(".gy-memory")).toBeVisible();
     for (let i = 0; i < 12; i++) {
