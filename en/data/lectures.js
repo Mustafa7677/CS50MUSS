@@ -45,8 +45,60 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
   "task": "exercises"
  },
  {
-  "id": "week-1",
+  "id": "week-24",
   "num": "A0 · 2-сабақ",
+  "title": "Оқу ережелері: әріптен сөзге",
+  "url": "en/lectures/week-24.html",
+  "topics": [
+   {
+    "t": "Сабақ мақсаттары",
+    "id": "goals"
+   },
+   {
+    "t": "1-қадам. Тыңда: клубтағы таныстық",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: бір әріп - екі дыбыс",
+    "id": "notice"
+   },
+   {
+    "t": "3-қадам. Құрастыр: дыбыстан сөйлемге",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: жаңа сөз кездескенде",
+    "id": "chunks"
+   },
+   {
+    "t": "Қазақ тілді оқушылардың жиі қателері",
+    "id": "mistakes"
+   },
+   {
+    "t": "IT-ағылшын: экрандағы сөздерді ережемен оқу",
+    "id": "it-english"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
+    "t": "Жаттығулар",
+    "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: таныс емес сөзді оқы",
+    "id": "task"
+   }
+  ],
+  "minutes": 12,
+  "quiz": 8,
+  "tasks": 1,
+  "task": "exercises"
+ },
+ {
+  "id": "week-1",
+  "num": "A0 · 3-сабақ",
   "title": "Сандар, түстер және заттар",
   "url": "en/lectures/week-1.html",
   "topics": [
@@ -95,6 +147,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "more-vocab"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    }
@@ -106,7 +162,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-2",
-  "num": "A0 · 3-сабақ",
+  "num": "A0 · 4-сабақ",
   "title": "Мен, отбасым және жұмыс орным",
   "url": "en/lectures/week-2.html",
   "topics": [
@@ -155,6 +211,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "more-vocab"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    }
@@ -165,8 +225,60 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
   "task": "exercises"
  },
  {
+  "id": "week-25",
+  "num": "A0 · 5-сабақ",
+  "title": "Күн, ай және уақыт",
+  "url": "en/lectures/week-25.html",
+  "topics": [
+   {
+    "t": "Сабақ мақсаттары",
+    "id": "goals"
+   },
+   {
+    "t": "1-қадам. Тыңда: жиналысты келісу",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: on, in, at",
+    "id": "notice"
+   },
+   {
+    "t": "3-қадам. Құрастыр: уақыттан ұсынысқа",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: уақыт келісу",
+    "id": "chunks"
+   },
+   {
+    "t": "Қазақ тілді оқушылардың жиі қателері",
+    "id": "mistakes"
+   },
+   {
+    "t": "IT-ағылшын: күнтізбе шақыруы мен дедлайн",
+    "id": "it-english"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
+    "t": "Жаттығулар",
+    "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: кездесуді келіс",
+    "id": "task"
+   }
+  ],
+  "minutes": 12,
+  "quiz": 8,
+  "tasks": 1,
+  "task": "exercises"
+ },
+ {
   "id": "week-3",
-  "num": "A0 · 4-сабақ",
+  "num": "A0 · 6-сабақ",
   "title": "Қарапайым сұрақтар мен өтініштер",
   "url": "en/lectures/week-3.html",
   "topics": [
@@ -207,11 +319,119 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "more-vocab"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    }
   ],
-  "minutes": 20,
+  "minutes": 21,
+  "quiz": 8,
+  "tasks": 1,
+  "task": "exercises"
+ },
+ {
+  "id": "week-26",
+  "num": "A0 · 7-сабақ",
+  "title": "Тамақ, дүкен және баға",
+  "url": "en/lectures/week-26.html",
+  "topics": [
+   {
+    "t": "Сабақ мақсаттары",
+    "id": "goals"
+   },
+   {
+    "t": "1-қадам. Тыңда: кофеханада",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: like, want, would like",
+    "id": "notice"
+   },
+   {
+    "t": "3-қадам. Құрастыр: сөзден тапсырысқа",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: дүкен мен кофехана",
+    "id": "chunks"
+   },
+   {
+    "t": "Қазақ тілді оқушылардың жиі қателері",
+    "id": "mistakes"
+   },
+   {
+    "t": "IT-ағылшын: онлайн дүкеннің батырмалары",
+    "id": "it-english"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
+    "t": "Жаттығулар",
+    "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: асханада тапсырыс бер",
+    "id": "task"
+   }
+  ],
+  "minutes": 11,
+  "quiz": 8,
+  "tasks": 1,
+  "task": "exercises"
+ },
+ {
+  "id": "week-27",
+  "num": "A0 · 8-сабақ",
+  "title": "A0 қорытындысы: өзімді таныстырамын",
+  "url": "en/lectures/week-27.html",
+  "topics": [
+   {
+    "t": "Сабақ мақсаттары",
+    "id": "goals"
+   },
+   {
+    "t": "1-қадам. Тыңда: Айданың таныстыруы",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: A0-дің алты құрылысы",
+    "id": "notice"
+   },
+   {
+    "t": "3-қадам. Құрастыр: өз таныстыруыңыз",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: әңгімені жалғастыру",
+    "id": "chunks"
+   },
+   {
+    "t": "Қазақ тілді оқушылардың жиі қателері (A0 бойынша)",
+    "id": "mistakes"
+   },
+   {
+    "t": "IT-ағылшын: профиль мен «About me»",
+    "id": "it-english"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
+    "t": "Аралас жаттығулар: бүкіл A0",
+    "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: 60 секундтық таныстыру",
+    "id": "task"
+   }
+  ],
+  "minutes": 11,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -263,18 +483,22 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "more-vocab"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    }
   ],
-  "minutes": 23,
+  "minutes": 24,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-5",
-  "num": "A1 · 2-сабақ",
+  "num": "A1 · 3-сабақ",
   "title": "There is / there are және орын",
   "url": "en/lectures/week-5.html",
   "topics": [
@@ -319,6 +543,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "more-vocab"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    }
@@ -330,7 +558,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-6",
-  "num": "A1 · 3-сабақ",
+  "num": "A1 · 5-сабақ",
   "title": "Present Continuous және can",
   "url": "en/lectures/week-6.html",
   "topics": [
@@ -375,6 +603,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "more-vocab"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    }
@@ -386,7 +618,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-7",
-  "num": "A1 · 4-сабақ",
+  "num": "A1 · 7-сабақ",
   "title": "Past Simple: кеше не болды",
   "url": "en/lectures/week-7.html",
   "topics": [
@@ -429,6 +661,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Қосымша тақырыптық сөздік",
     "id": "more-vocab"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
    },
    {
     "t": "Жаттығулар",
@@ -487,6 +723,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -499,14 +739,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 17,
+  "minutes": 18,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-9",
-  "num": "A2 · 2-сабақ",
+  "num": "A2 · 3-сабақ",
   "title": "Болашақ: going to және will",
   "url": "en/lectures/week-9.html",
   "topics": [
@@ -555,6 +795,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -567,14 +811,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 17,
+  "minutes": 18,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-10",
-  "num": "A2 · 3-сабақ",
+  "num": "A2 · 5-сабақ",
   "title": "Салыстыру және санау",
   "url": "en/lectures/week-10.html",
   "topics": [
@@ -615,6 +859,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -634,7 +882,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-11",
-  "num": "A2 · 4-сабақ",
+  "num": "A2 · 7-сабақ",
   "title": "Кеңес, міндет, тыйым",
   "url": "en/lectures/week-11.html",
   "topics": [
@@ -673,6 +921,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Оқу мәтіндері",
     "id": "reading"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
    },
    {
     "t": "Жаттығулар",
@@ -735,6 +987,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -747,14 +1003,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 17,
+  "minutes": 18,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-13",
-  "num": "B1 · 2-сабақ",
+  "num": "B1 · 3-сабақ",
   "title": "Шартты сөйлемдер (0, 1 және 2)",
   "url": "en/lectures/week-13.html",
   "topics": [
@@ -791,6 +1047,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -803,14 +1063,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 16,
+  "minutes": 17,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-14",
-  "num": "B1 · 3-сабақ",
+  "num": "B1 · 5-сабақ",
   "title": "Ырықсыз етіс (Passive)",
   "url": "en/lectures/week-14.html",
   "topics": [
@@ -847,6 +1107,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mistakes"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -866,7 +1130,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-15",
-  "num": "B1 · 4-сабақ",
+  "num": "B1 · 7-сабақ",
   "title": "Жанама сөз және анықтауыш сөйлем",
   "url": "en/lectures/week-15.html",
   "topics": [
@@ -897,6 +1161,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
    },
    {
     "t": "Жаттығулар",
@@ -967,6 +1235,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "it-english"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -979,14 +1251,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 21,
+  "minutes": 22,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-17",
-  "num": "B2 · 2-сабақ",
+  "num": "B2 · 3-сабақ",
   "title": "Ресми хат және сыпайы өтініш",
   "url": "en/lectures/week-17.html",
   "topics": [
@@ -1031,6 +1303,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "it-english"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -1043,14 +1319,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 20,
+  "minutes": 21,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-18",
-  "num": "B2 · 3-сабақ",
+  "num": "B2 · 5-сабақ",
   "title": "Герундий, инфинитив және байланыстырғыш сөздер",
   "url": "en/lectures/week-18.html",
   "topics": [
@@ -1091,6 +1367,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "it-english"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -1110,7 +1390,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-19",
-  "num": "B2 · 4-сабақ",
+  "num": "B2 · 7-сабақ",
   "title": "Фразалық етістіктер және сұхбат",
   "url": "en/lectures/week-19.html",
   "topics": [
@@ -1145,6 +1425,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "IT-ағылшын: Stack Overflow үлгісіндегі сұрақ және интервью",
     "id": "it-english"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
    },
    {
     "t": "Жаттығулар",
@@ -1207,6 +1491,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "it-english"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -1226,7 +1514,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
  },
  {
   "id": "week-21",
-  "num": "C1 · 2-сабақ",
+  "num": "C1 · 3-сабақ",
   "title": "Жұмсақ және нақты ой білдіру",
   "url": "en/lectures/week-21.html",
   "topics": [
@@ -1267,6 +1555,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "it-english"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -1279,14 +1571,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 19,
+  "minutes": 20,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-22",
-  "num": "C1 · 3-сабақ",
+  "num": "C1 · 5-сабақ",
   "title": "Күрделі мәтінді оқу",
   "url": "en/lectures/week-22.html",
   "topics": [
@@ -1327,6 +1619,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "it-english"
    },
    {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
+   },
+   {
     "t": "Жаттығулар",
     "id": "exercises"
    },
@@ -1339,14 +1635,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 18,
+  "minutes": 19,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
  },
  {
   "id": "week-23",
-  "num": "C1 · 4-сабақ",
+  "num": "C1 · 7-сабақ",
   "title": "Идиомалар, коллокациялар және презентация",
   "url": "en/lectures/week-23.html",
   "topics": [
@@ -1385,6 +1681,10 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "IT-ағылшын: демо, презентация және техникалық сұхбат",
     "id": "it-english"
+   },
+   {
+    "t": "Аралық қайталау",
+    "id": "spaced-review"
    },
    {
     "t": "Жаттығулар",

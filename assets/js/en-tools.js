@@ -45,9 +45,10 @@
     l.forEach(function (x) { s[x.id] = x; });
     return s;
   }
-  function lessonLabel(n) { return LVN[LV[Math.floor(n / 4)]] + " · " + (n % 4 + 1) + "-сабақ"; }
+  var EN_PLAN = [[0,1],[0,3],[0,4],[0,6],[1,1],[1,3],[1,5],[1,7],[2,1],[2,3],[2,5],[2,7],[3,1],[3,3],[3,5],[3,7],[4,1],[4,3],[4,5],[4,7],[5,1],[5,3],[5,5],[5,7],[0,2],[0,5],[0,7],[0,8],[1,2],[1,4],[1,6],[1,8],[2,2],[2,4],[2,6],[2,8],[3,2],[3,4],[3,6],[3,8],[4,2],[4,4],[4,6],[4,8],[5,2],[5,4],[5,6],[5,8]]; /* en_plan: week-K -> [деңгей, деңгейдегі нөмір]; tools/en_plan.py-дан build.py жаңартады */
+  function lessonLabel(n) { var p = EN_PLAN[n]; return p ? LVN[LV[p[0]]] + " · " + p[1] + "-сабақ" : "week-" + n; }
   function lessonLink(n) {
-    if (typeof n !== "number" || n < 0 || n > 23) return null;
+    if (typeof n !== "number" || !EN_PLAN[n]) return null;
     var ready = readyLessons()["week-" + n];
     return ready ? h("a", { class: "en-lesson-link", href: "lectures/week-" + n + ".html", text: "Сабақ: " + lessonLabel(n) }) : h("span", { class: "en-lesson-link soon", text: lessonLabel(n) + " (сабақ жақында)" });
   }
@@ -323,6 +324,7 @@
    * Нәтиже: бірінші деңгейден бастап қатарынан >= 60% дұрыс жауап берілген ең жоғары деңгей; келесі деңгейде >= 34% болса - диапазон.
    * ===================================================================== */
   var PKEY = "cs50kz:en:placement";
+  function firstOfLevel(lv) { for (var k = 0; k < EN_PLAN.length; k++) if (EN_PLAN[k][0] === lv && EN_PLAN[k][1] === 1) return k; return 0; }
   function placementScore(qs, answers) {
     var per = {};
     LV.forEach(function (l) { per[l] = [0, 0]; });
@@ -338,7 +340,7 @@
     var est = last < 0 ? 0 : last;
     var strong = last >= 0 && per[LV[last]][0] / per[LV[last]][1] >= 0.85;
     var rec = last < 0 ? 0 : (strong && last < 5 ? last + 1 : last);
-    return { per: per, est: est, upper: Math.max(est, upper), below: last < 0, rec: rec, lesson: rec * 4 };
+    return { per: per, est: est, upper: Math.max(est, upper), below: last < 0, rec: rec, lesson: firstOfLevel(rec) };
   }
   function placementApp(root) {
     var qs = arr((window.CS50KZ_EN_PLACEMENT || {}).questions).filter(function (q) { return q && q.q && Array.isArray(q.o) && q.o.length > 1 && typeof q.a === "number" && LV.indexOf(q.lvl) >= 0; });

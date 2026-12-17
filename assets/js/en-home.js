@@ -29,9 +29,8 @@
     cards.forEach(function (c) {
       var m = /^week-(\d+)$/.exec(c.getAttribute("data-id") || ""); if (!m) return;
       var n = +m[1], num = c.querySelector(".num"), t = c.querySelector("h3");
-      lessons[n] = { n: n, ready: !c.classList.contains("soon"), num: num ? num.textContent : "", title: t ? t.textContent : "", href: "lectures/week-" + n + ".html" };
+      lessons.push({ n: n, lv: +(c.getAttribute("data-lv") || 0), ready: !c.classList.contains("soon"), num: num ? num.textContent : "", title: t ? t.textContent : "", href: "lectures/week-" + n + ".html" });
     });
-    for (var i = 0; i < 24; i++) if (!lessons[i]) lessons[i] = { n: i, ready: false, num: LVN[Math.floor(i / 4)] + " · " + (i % 4 + 1) + "-сабақ", title: "", href: "lectures/week-" + i + ".html" };
     var p = obj(get("cs50kz:progress", {})), read = obj(p.read), quiz = obj(p.quiz), ex = obj(get("cs50kz:en:ex", {}));
     var exDone = {};
     Object.keys(ex).forEach(function (k) { var m = /^week-(\d+):/.exec(k); if (m && ex[k] && ex[k].ok) exDone[+m[1]] = (exDone[+m[1]] || 0) + 1; });
@@ -47,18 +46,18 @@
     GAMES.forEach(function (g) { var x = games[g[0]]; if (x) { gp += x.plays || 0; gbest = Math.max(gbest, x.best || 0); } });
     return { lessons: lessons, vocab: { due: due, learned: learned, tracked: Object.keys(vocab).length }, goal: goal, today: today, streak: streak, placement: pl && typeof pl.est === "number" ? pl : null, games: { plays: gp, best: gbest }, last: get("cs50kz:last:en", null) };
   }
-  function levelOf(n) { return Math.floor(n / 4); }
+  function byN(L, n) { for (var i = 0; i < L.length; i++) if (L[i].n === n) return L[i]; return null; }
   function describePl(r) { return "шамамен " + (r.below ? "A0 (бастау деңгейі)" : LVN[r.est] + (r.upper > r.est ? "-" + LVN[r.upper] : "")); }
 
   function build(root, D) {
     var L = D.lessons, ready = L.filter(function (l) { return l.ready; }), read = L.filter(function (l) { return l.read; }).length;
     var nextL = L.filter(function (l) { return l.ready && !l.read; })[0] || null;
     if (D.placement && D.placement.rec != null) {
-      var rec = ready.filter(function (l) { return !l.read && levelOf(l.n) >= D.placement.rec; })[0];
+      var rec = ready.filter(function (l) { return !l.read && l.lv >= D.placement.rec; })[0];
       if (rec && !read) nextL = rec;
     }
     if (D.last && D.last.id && /^en:week-(\d+)$/.test(D.last.id)) {
-      var ln = +D.last.id.split("week-")[1], ll = L[ln];
+      var ln = +D.last.id.split("week-")[1], ll = byN(L, ln);
       if (ll && ll.ready && !ll.read) nextL = ll;
     }
 
@@ -86,17 +85,17 @@
     /* ---- Деңгей жолы ---- */
     var path = h("ol", { class: "en-path-list" });
     for (var lv = 0; lv < 6; lv++) {
-      var ls = L.slice(lv * 4, lv * 4 + 4), r = ls.filter(function (l) { return l.ready; }).length, rd = ls.filter(function (l) { return l.read; }).length;
+      var ls = L.filter(function (l) { return l.lv === lv; }), nl = ls.length || 1, r = ls.filter(function (l) { return l.ready; }).length, rd = ls.filter(function (l) { return l.read; }).length;
       var exs = ls.reduce(function (n, l) { return n + l.ex; }, 0);
-      var status = r === 4 ? "Толық дайын" : r > 0 ? "Дайын: " + r + " / 4" : "Жоспарда";
+      var status = r === nl ? "Толық дайын" : r > 0 ? "Дайын: " + r + " / " + nl : "Жоспарда";
       var recd = pl && pl.rec === lv;
-      var li = h("li", { class: "en-node lv-" + LV[lv] + (r === 4 ? " is-full" : r > 0 ? " is-part" : " is-plan") + (rd === 4 ? " is-read" : "") });
-      var a = h("a", { class: "en-node-a", href: "#level-" + LV[lv], "aria-label": LVN[lv] + " " + LVT[lv] + ": " + status + ", оқылған " + rd + " / 4" },
+      var li = h("li", { class: "en-node lv-" + LV[lv] + (r === nl ? " is-full" : r > 0 ? " is-part" : " is-plan") + (rd === nl ? " is-read" : "") });
+      var a = h("a", { class: "en-node-a", href: "#level-" + LV[lv], "aria-label": LVN[lv] + " " + LVT[lv] + ": " + status + ", оқылған " + rd + " / " + nl },
         h("span", { class: "en-node-dot", "aria-hidden": "true" }, h("span", { class: "en-node-ico", text: LVI[lv] }), h("b", { text: LVN[lv] })),
         h("span", { class: "en-node-name", text: LVT[lv] }),
         h("span", { class: "en-node-st", text: status }),
-        h("span", { class: "en-node-bar", "aria-hidden": "true" }, h("i", { class: "r", style: "width:" + r * 25 + "%" }), h("i", { class: "d", style: "width:" + rd * 25 + "%" })),
-        h("span", { class: "en-node-meta", text: "Оқылған: " + rd + " / 4" + (exs ? " · жаттығу: " + exs : "") }),
+        h("span", { class: "en-node-bar", "aria-hidden": "true" }, h("i", { class: "r", style: "width:" + Math.round(r / nl * 100) + "%" }), h("i", { class: "d", style: "width:" + Math.round(rd / nl * 100) + "%" })),
+        h("span", { class: "en-node-meta", text: "Оқылған: " + rd + " / " + nl + (exs ? " · жаттығу: " + exs : "") }),
         recd ? h("span", { class: "en-node-rec", text: "Тест ұсынысы" }) : null);
       li.append(a); path.append(li);
     }
@@ -106,7 +105,7 @@
       h("div", { class: "en-meter en-meter-big", role: "progressbar", "aria-label": "Курс бойынша оқылған сабақтар", "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(read) }, h("i", { class: "r", style: "width:" + readyPct + "%" }), h("i", { style: "width:" + readPct + "%" })),
       h("p", { class: "en-legend" }, h("span", { class: "k1" }), " оқылған  ", h("span", { class: "k2" }), " дайын (оқылмаған)  ", h("span", { class: "k3" }), " жоспарда"));
     var pathSec = h("section", { class: "en-path", "aria-labelledby": "en-path-h" }, h("h2", { id: "en-path-h", text: "Жол: A0 → C1" }),
-      h("p", { class: "en-path-note", text: "6 деңгей, әр деңгейде 4 сабақ. Деңгей белгілері CEFR-ге тек шамамен сәйкес келеді: бұл ресми емтихан немесе куәлік емес." }), path, overall);
+      h("p", { class: "en-path-note", text: "6 деңгей, әр деңгейде " + Math.round(L.length / 6) + " сабақ. Деңгей белгілері CEFR-ге тек шамамен сәйкес келеді: бұл ресми емтихан немесе куәлік емес." }), path, overall);
 
     /* ---- Нәтижелер ---- */
     var quizzes = L.filter(function (l) { return l.quiz; }), qs = quizzes.reduce(function (n, l) { return n + (l.quiz.best || 0); }, 0), qt = quizzes.reduce(function (n, l) { return n + (l.quiz.total || 0); }, 0);

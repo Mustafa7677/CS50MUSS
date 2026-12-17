@@ -13,9 +13,9 @@ test("сабақ тақтасы: «Тарау 03», English курсында «C
   await expect(chap.locator(".num")).toHaveText("3-апта");
   await expect(page.locator(".crumbs [aria-current]")).toHaveText("3-апта");
   await expect(page.locator(".chap-card")).toHaveCount(0);            // автотестте тарау картасы шықпайды
-  await page.goto("en/lectures/week-2.html");
+  await page.goto("en/lectures/week-2.html");                         // tools/en_plan.py: week-2 - «A0 · 4-сабақ»
   await expect(page.locator("#main .chap .chap-w")).toHaveText("Chapter");
-  await expect(page.locator("#main .chap .chap-n")).toHaveText("03");
+  await expect(page.locator("#main .chap .chap-n")).toHaveText("04");
   await page.goto("math/lectures/week-5.html");                       // «Precalculus · 6-сабақ» -> пән ішіндегі нөмір
   await expect(page.locator("#main .chap .chap-n")).toHaveText("06");
   expect(errs).toEqual([]);

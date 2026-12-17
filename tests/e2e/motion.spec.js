@@ -173,7 +173,7 @@ test("навигациялық жол: академия › курс › саб�
   const cases = {
     "python/lectures/week-1.html": ["AO17", "Бағдарламалау", "CS50P", "1-апта"],
     "lectures/week-3.html": ["AO17", "Бағдарламалау", "CS50x", "3-апта"],
-    "en/lectures/week-2.html": ["AO17", "English Academy", "A0 · 3-сабақ"],
+    "en/lectures/week-2.html": ["AO17", "English Academy", "A0 · 4-сабақ"],   // tools/en_plan.py: week-2 - A0-дің 4-сабағы
     "math/lectures/week-21.html": ["AO17", "Математика", "Differential Calculus · 1-сабақ"],
     "practice.html": ["AO17", "Білімді бекіту"],
   };
