@@ -1199,6 +1199,9 @@ def main():
             t2 = fill_numbers(t)
             if t2 != t:
                 fp.write_text(t2, encoding="utf-8")
+    # Бірыңғай құрылым жолағы өз құрылымы бар 8 академияда: беттер мен сандар толық жиналған соң (tools/academy/structure_own.py)
+    import structure_own
+    structure_own.build()
     (ROOT / "assets/data/lectures.js").write_text(
         "window.CS50KZ_LECTURES = " + json.dumps(lectures, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     (ROOT / "assets/data/search-index.js").write_text(
