@@ -132,7 +132,7 @@ test("бағдарламалар беті: технология академия
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Технология академиялары" }) });
   await expect(sec).toContainText(`${IDS.length} академия`);
-  await expect(sec.locator('a[href="index.html#tech-academies"]')).toHaveCount(1);
+  await expect(sec.locator('a[href="academies.html?g=tech"]')).toHaveCount(1);
   // Жоспардағы академиялар енді ашық: орнына әр дағды академиясының өз жазылу нұсқасы бар
   await expect(page.locator('select[name="program"] option', { hasText: "Жаңа академия" })).toHaveCount(0);
   for (const a of ["Дизайн академиясы", "Ғылыми зерттеу академиясы"]) await expect(page.locator('select[name="program"] option', { hasText: a })).toHaveCount(1);

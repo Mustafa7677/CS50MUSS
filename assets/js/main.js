@@ -2064,7 +2064,7 @@
   }
 
   function initCompass() {
-    if (document.querySelector(".st-scene") || !document.querySelector(".topbar")) return;
+    if (document.querySelector(".st-scene, main.hh") || !document.querySelector(".topbar")) return;   // басты бетте (main.hh) компас жоқ
     const path = location.pathname;
     const own = (path.match(/\/(python|sql|ai|web|cpp|java|en|math)\//) || [])[1] || (/\/lectures\//.test(path) ? "x" : "");
     const ac = ACADEMIES.find((a) => a.courses.includes(own)) || (/programming\.html$/.test(path) ? ACADEMIES[0] : null);
