@@ -198,3 +198,23 @@ test("телефон: бренд, сәлем, батырмалар мен жыл
     await ctx.close();
   }
 });
+
+test("дизайн стандарты: батырма 48px, карта бұрышы 16px, бөлімдер арасы 24px (телефон)", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await blockFonts(ctx);
+  const page = await ctx.newPage();
+  for (const u of ["index.html", "academies.html", "lab.html", "lectures/week-0.html"]) {
+    await page.goto(u);
+    const s = await page.evaluate(() => {
+      const r = getComputedStyle(document.documentElement);
+      const b = [...document.querySelectorAll(".btn")].filter((e) => e.offsetParent && !e.closest(".ga-ctl, .ga-explain"));
+      return { radius: r.getPropertyValue("--radius").trim(), gap: r.getPropertyValue("--gap").trim(), min: Math.min(...b.map((e) => e.getBoundingClientRect().height)), n: b.length };
+    });
+    expect(s.radius, u).toBe("16px");
+    expect(s.gap, u).toBe("12px");
+    if (s.n) expect(s.min, u).toBeGreaterThanOrEqual(48);
+  }
+  await page.goto("index.html");
+  expect(await page.locator("#today").evaluate((e) => getComputedStyle(e).rowGap)).toBe("24px");
+  await ctx.close();
+});
