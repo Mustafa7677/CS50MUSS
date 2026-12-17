@@ -152,14 +152,23 @@ test("каталог: оқу прогресі тек басталған акад
 test.describe("негізгі навигация: телефон", () => {
   // 412px: толық атаулар (400px-ке дейін қысқа атаулар көрсетіледі, оны төмендегі 320px тесті тексереді)
   test.use({ viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true });
-  test("бес бөлім төменде, белсендісі белгіленген, мазмұнды жаппайды", async ({ page }) => {
+  test("төрт бөлім төменде, профиль сол жақ жоғарыда, іздеу оң жақта, мазмұнды жаппайды", async ({ page }) => {
     await blockFonts(page.context());
     const errs = collectErrors(page);
     await page.goto("academies.html");
     const bn = page.locator(".bnav");
     await expect(bn).toBeVisible();
-    await expect(bn.locator("a")).toHaveText(["Басты бет", "Академиялар", "Зертхана", "Менің оқуым", "Профиль"], { useInnerText: true });
+    await expect(bn.locator("a")).toHaveText(["Басты бет", "Академиялар", "Зертхана", "Менің оқуым"], { useInnerText: true });
     await expect(bn.locator('a[aria-current="page"]')).toHaveText("Академиялар", { useInnerText: true });
+    // профиль - шапканың сол жақ жоғарғы бұрышында (брендтің алдында), іздеу - оң жағында
+    const me = page.locator(".topbar-inner > a.profile-open");
+    await expect(me).toBeVisible();
+    expect(await page.evaluate(() => document.querySelector(".topbar-inner").firstElementChild.matches("a.profile-open"))).toBe(true);
+    const meBox = await me.boundingBox(), brand = await page.locator(".topbar .brand").boundingBox(), search = await page.locator(".topbar .search-open").boundingBox();
+    expect(meBox.x + meBox.width).toBeLessThanOrEqual(brand.x + 0.5);
+    expect(search.x).toBeGreaterThan(brand.x + brand.width);
+    expect(Math.min(meBox.width, meBox.height)).toBeGreaterThanOrEqual(44);
+    await expect(page.locator(".topbar .nav a.profile-open")).toHaveCount(0);
     const box = await bn.boundingBox();
     expect(box.y + box.height).toBeLessThanOrEqual(781);
     expect(box.y).toBeGreaterThan(600);
@@ -181,17 +190,23 @@ test.describe("негізгі навигация: телефон", () => {
   test("ішкі беттерде бөлімі белгіленеді", async ({ page }) => {
     await blockFonts(page.context());
     const cases = [["academy/career/index.html", "Академиялар"], ["academy/3d/index.html", "Зертхана"], ["detective.html", "Зертхана"],
-      ["flashcards.html", "Менің оқуым"], ["academy/study.html", "Менің оқуым"], ["yurt.html", "Профиль"], ["lectures/week-0.html", "Академиялар"]];
+      ["flashcards.html", "Менің оқуым"], ["academy/study.html", "Менің оқуым"], ["lectures/week-0.html", "Академиялар"]];
     for (const [url, sec] of cases) {
       await page.goto(url);
       await expect(page.locator(".bnav a.on"), url).toHaveText(sec, { useInnerText: true });
       await expect(page.locator(".bnav a.on"), url).toHaveAttribute("aria-current", /^(page|true)$/);
     }
+    // жеке кабинет беттерінде төменгі мәзірде белгі жоқ, шапкадағы профиль белгіленеді
+    for (const [url, cur] of [["yurt.html", "true"], ["profile.html", "page"]]) {
+      await page.goto(url);
+      await expect(page.locator(".bnav a.on"), url).toHaveCount(0);
+      await expect(page.locator(".topbar a.profile-open"), url).toHaveAttribute("aria-current", cur);
+    }
   });
   test("320px-те қысқа атаулар сыяды", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("lab.html");
-    await expect(page.locator(".bnav a")).toHaveText(["Басты", "Академия", "Зертхана", "Оқуым", "Профиль"], { useInnerText: true });
+    await expect(page.locator(".bnav a")).toHaveText(["Басты", "Академия", "Зертхана", "Оқуым"], { useInnerText: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     for (const a of await page.locator(".bnav a span:visible").all()) {
       const ok = await a.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
@@ -202,7 +217,7 @@ test.describe("негізгі навигация: телефон", () => {
 
 test.describe("негізгі навигация: компьютер", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-  test("сол жақтағы ықшам панель: бес бөлім, мазмұнды жаппайды", async ({ page }) => {
+  test("сол жақтағы ықшам панель: төрт бөлім, мазмұнды жаппайды", async ({ page }) => {
     await blockFonts(page.context());
     const errs = collectErrors(page);
     await page.goto("lab.html");
@@ -212,7 +227,11 @@ test.describe("негізгі навигация: компьютер", () => {
     expect(box.x).toBe(0);
     expect(box.height).toBeGreaterThanOrEqual(700);
     expect(box.width).toBeLessThanOrEqual(96);
-    await expect(bn.locator("a")).toHaveCount(5);
+    await expect(bn.locator("a")).toHaveCount(4);
+    // профиль шапканың сол жақ бұрышында, панельдің оң жағында
+    const me = await page.locator(".topbar-inner > a.profile-open").boundingBox();
+    expect(me.x).toBeGreaterThanOrEqual(box.width);
+    expect(me.x).toBeLessThan((await page.locator(".topbar .brand").boundingBox()).x);
     await expect(bn.locator('a[aria-current="page"]')).toHaveText("Зертхана", { useInnerText: true });
     const top = await page.locator(".topbar").boundingBox();
     expect(top.x).toBeGreaterThanOrEqual(box.width - 1);
