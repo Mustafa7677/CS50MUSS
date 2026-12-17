@@ -213,12 +213,17 @@
   }
   // Басты бетте де көрсетеміз (бұлт қосулы, сыныпта, тапсырма не хабарлама бар болса)
   function homeBanner() {
-    const host = document.querySelector(".dashboard-wrap");
+    // басты беттің «Менің оқуым» бөлімі (index.html) не лекциялар бетінің басқару тақтасы (lectures.html)
+    const learn = document.querySelector(".hh-learn"), host = learn || document.querySelector(".dashboard-wrap");
     if (!host) return;
     let box = document.querySelector(".tk-home");
     const html = msgBanner(state()) + taskBanner(state());
     if (!html) { box && box.remove(); return; }
-    if (!box) { box = document.createElement("div"); box.className = "tk-home"; host.prepend(box); }
+    if (!box) {
+      box = document.createElement("div"); box.className = "tk-home";
+      const head = learn && learn.querySelector(".hh-sh");
+      if (head) head.after(box); else host.prepend(box);
+    }
     box.innerHTML = html;
   }
   document.addEventListener("cs50kz:synced", homeBanner);

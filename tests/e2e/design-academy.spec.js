@@ -24,7 +24,7 @@ test("академия беті мен 12 сабақ: сілтемелер ба�
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, "academy/design", h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "academy/design", h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     expect(html.indexOf("assets/js/design.js"), f).toBeGreaterThan(0);
     expect(html.indexOf("assets/js/design.js"), f).toBeLessThan(html.indexOf("assets/js/career.js"));
@@ -248,7 +248,7 @@ test("құралдар 7-12 және «Портфолиоға дайын диз�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Дизайн академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('a#design-academy[data-skill="design"]');
   await expect(card).toHaveAttribute("href", "academy/design/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Дизайн академиясы");

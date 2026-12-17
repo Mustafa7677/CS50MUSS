@@ -23,7 +23,7 @@ const links = (f, main) => {
   for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(h)) continue;
     if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-    expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0])), `${f} ${h}`).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
   }
 };
 
@@ -53,7 +53,7 @@ test("бес академия: әрқайсында 8 сабақ 7 кезеңн�
 test("басты бет пен мәзір: «Болашақ академиялары» тобында бес академия, әрқайсы өз бетіне апарады", async ({ page }) => {
   await blockFonts(page.context());
   const errors = collectErrors(page);
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const cards = page.locator("#future-academies .ac-card");
   await expect(cards).toHaveCount(5);
   expect(await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(Object.keys(ACAD).map((id) => `academy/${id}/index.html`));

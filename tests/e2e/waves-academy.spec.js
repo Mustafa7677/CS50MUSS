@@ -19,7 +19,7 @@ test("8D академиясының беттері: сілтемелер бар 
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      const p = path.join(ROOT, "academy/waves", h.split("#")[0]);
+      const p = path.join(ROOT, "academy/waves", h.split("#")[0].split("?")[0]);
       expect(fs.existsSync(p.endsWith("/") ? p + "index.html" : p), `${f} ${h}`).toBe(true);
     }
     expect(html.indexOf("assets/js/waves.js"), f).toBeGreaterThan(0);
@@ -155,7 +155,7 @@ test("барлық сабақтың 8D студиясы қатесіз ашыл�
 });
 
 test("басты бет, мәзір мен футер 8D академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const block = page.locator("#d8-academies");
   await expect(block.locator("a.ac-card")).toHaveCount(3);   // толқын мен дыбыс + 8D университеті: SE, IS
   await expect(page.locator('a#waves-academy[data-skill="waves"]')).toHaveAttribute("href", "academy/waves/index.html");

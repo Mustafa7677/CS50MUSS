@@ -29,7 +29,7 @@
   --note-soft: #e8effb;
   --warn: #8a5a00;
   --warn-soft: #fdf3dc;
-  --radius: 14px;
+  --radius: 16px;
   --shadow: 0 1px 2px rgba(20,33,61,.05), 0 6px 20px rgba(20,33,61,.06);
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --display: "Unbounded", "Inter", system-ui, sans-serif;
@@ -1779,10 +1779,10 @@ pre[data-lang="sql"]::before { right: 168px; }
 .feature .ico svg { width: 24px; height: 24px; }
 
 /* ================= Профиль ================= */
-.nav a.profile-open { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 50%; }
-.nav a.profile-open svg { width: 19px; height: 19px; }
-.nav a.profile-open.active, .nav a.profile-open:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-@media (max-width: 480px) { .nav a.profile-open, .theme-toggle { width: 32px; height: 32px; } .nav { gap: 3px; } }
+.nav a.profile-open, .topbar a.profile-open { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 50%; }
+.nav a.profile-open svg, .topbar a.profile-open svg { width: 19px; height: 19px; }
+.nav a.profile-open.active, .nav a.profile-open:hover, .topbar a.profile-open.active, .topbar a.profile-open:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 480px) { .nav a.profile-open, .topbar a.profile-open, .theme-toggle { width: 32px; height: 32px; } .nav { gap: 3px; } }
 
 .pf-card { display: flex; gap: 22px; align-items: center; padding: 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden; }
 .pf-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--sky), var(--gold)); }
@@ -3444,8 +3444,8 @@ html { scroll-padding-top: 84px; }
 /* Сенсорлық экран (pointer: coarse): 44px нысана, iOS-та фокуста масштабтамау үшін енгізу 16px */
 @media (pointer: coarse) {
   .brand { min-height: 44px; display: inline-flex; align-items: center; }
-  .topbar .course-pill, .topbar .search-open, .topbar .prefs-open, .topbar .theme-toggle, .nav a.profile-open { min-height: 44px; height: 44px; min-width: 44px; }
-  .nav a.profile-open, .topbar .theme-toggle { width: 44px; }
+  .topbar .course-pill, .topbar .search-open, .topbar .prefs-open, .topbar .theme-toggle, .topbar a.profile-open { min-height: 44px; height: 44px; min-width: 44px; }
+  .topbar a.profile-open, .topbar .theme-toggle { width: 44px; }
   .topbar-inner { padding-top: 6px; padding-bottom: 6px; }
   button, summary, select, .btn, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]) { min-height: 44px; }
   textarea, textarea.pg-editor, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) { font-size: 16px; }
@@ -5068,18 +5068,7 @@ a.cx-card:hover { transform: none; box-shadow: none; }
 }
 .axm-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 
-/* ================= Басты бет: шапка сахнамен бірігеді (мөлдір), сахнадан өткенде қалыпты күйге оралады ================= */
-body.is-home { --tbh: 63px; }
-body.is-home .topbar { transition: background-color .35s ease, border-color .35s ease, backdrop-filter .35s ease; }
-body.is-home .st-s1 { margin-top: calc(-1 * var(--tbh)); padding-top: var(--tbh); }
-:root:not(.tb-solid) body.is-home .topbar {
-  background: transparent; border-bottom-color: transparent; backdrop-filter: none;
-  --text: #fff; --muted: rgb(235 232 255 / .82); --surface: rgb(255 255 255 / .08); --surface-2: rgb(255 255 255 / .14);
-  --border: rgb(255 255 255 / .22); --accent: #f5c542;
-}
-:root:not(.tb-solid) body.is-home .topbar::after { opacity: 0; }
-body.is-home .topbar::after { transition: opacity .35s ease; }
-@media (max-width: 759px) { body.is-home { --tbh: 57px; } }
+/* Басты бет: шапка әрқашан қалыпты (тұтас) - беттің басында күнделікті оқу орталығы тұрады (.hh), оқиға оның астында */
 /* Телефонда мәтін аймағы суреттің үстінде тегіс түспен тұрады: таң атқанша (st-dawn) оны да сахнамен бірге қараңғылаймыз, шекара көрінбесін */
 @media (max-width: 759px) {
   .st-js .st-s1::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: var(--stage); z-index: -1; background: #0a0f2e; opacity: 0; pointer-events: none;
@@ -6391,6 +6380,26 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .acat-count b { color: #fff; }
 .acat-empty { max-width: 1200px; margin: 24px auto; color: #ffd36b; font-weight: 600; }
 .acat-sec { max-width: 1200px; margin: 0 auto 30px; scroll-margin-top: 220px; }
+/* алты бағыт: академиялар бағытты басқанда ашылады (assets/js/academies.js) */
+.acat-dirs { max-width: 1200px; margin: 0 auto 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 720px) { .acat-dirs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.acat-dir { display: grid; align-content: start; gap: 4px; padding: 16px; min-height: 48px; border-radius: 16px; color: #fff; text-decoration: none;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 3px 0 var(--a, #ffd36b);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
+.acat-dir:hover { border-color: rgba(255,211,107,.6); transform: translateY(-2px); }
+.acat-dir:focus-visible, .acat-all:focus-visible { outline: 3px solid #ffd36b; outline-offset: 2px; }
+.acat-dir.on { border-color: #ffd36b; background: rgba(255,211,107,.12); }
+.acat-dico { width: 32px; height: 32px; color: var(--a, #ffd36b); }
+.acat-dname { font-family: "Unbounded", "Inter", sans-serif; font-size: 1.05rem; font-weight: 700; }
+.acat-dex { color: #c9cdee; font-size: .88rem; line-height: 1.4; }
+.acat-dn { color: var(--a, #ffd36b); font-weight: 700; font-size: .85rem; }
+.acat-picked .acat-dex { display: none; }
+.acat-all { grid-column: 1 / -1; justify-self: start; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px dashed rgba(255,255,255,.3);
+  background: transparent; color: #e5e8ff; font: inherit; font-size: .95rem; cursor: pointer; }
+.acat-all:hover { border-color: #ffd36b; }
+.acat-all.on { border-style: solid; border-color: #ffd36b; color: #ffd36b; font-weight: 700; }
+.acat-sub { color: #b8bde3; margin: -6px 0 14px; font-size: .92rem; }
+@media (prefers-reduced-motion: reduce) { .acat-dir { transition: none; } .acat-dir:hover { transform: none; } }
 .acat-sec[hidden], .acat-card[hidden], .acat-empty[hidden] { display: none; }
 .acat-sec h2 { font-family: "Unbounded", "Inter", sans-serif; font-size: 1.2rem; color: #fff; margin: 0 0 12px; scroll-margin-top: 220px; }
 .acat-n { color: #ffd36b; font-size: .95rem; margin-left: 6px; }
@@ -6402,23 +6411,51 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .acat-card .ac-go { margin-top: 6px; }
 @media (max-width: 640px) { .acat { padding-top: 24px; } .acat-tools { top: 56px; padding: 10px; } }
 
-/* ---------- Мобильді төменгі мәзір (main.js initBottomNav): тек тар экранда, топбардағы мәтін сілтемелер жасырылғанда ---------- */
+/* ---------- Негізгі навигация (main.js initBottomNav): бес бөлім. 1023px-ге дейін - төменгі мәзір, 1024px-тен - сол жақ панель ---------- */
 .bnav { display: none; }
-@media (max-width: 800px) {
+.bnav .bn-short { display: none; }
+@media (max-width: 1023px) {
   .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(4, 1fr);
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent);
     border-top: 1px solid var(--border); backdrop-filter: blur(10px); }
-  .bnav a, .bnav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px;
-    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .75rem; font-weight: 600; text-decoration: none; border-radius: 10px; cursor: pointer; }
+  .bnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; min-width: 0;
+    color: var(--muted); font-size: .75rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; border-radius: 12px; }
+  .bnav a span { max-width: 100%; overflow-wrap: anywhere; }
   .bnav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .bnav a[aria-current="page"] { color: var(--accent); }
-  .bnav a:focus-visible, .bnav button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .bnav a:hover { color: var(--text); text-decoration: none; }
+  .bnav a.on { color: var(--accent); }
+  .bnav a.on svg { stroke-width: 2.4; }
+  .bnav a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
   body.has-bnav { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   body.has-bnav .to-top, body.has-bnav .math-help-btn { bottom: calc(80px + env(safe-area-inset-bottom)); }
   body.has-bnav .compass, body.has-bnav .bota-pop { bottom: calc(136px + env(safe-area-inset-bottom)); }
   body.has-bnav .toast-stack { bottom: calc(84px + env(safe-area-inset-bottom)); }
   body.has-bnav .compass-panel { bottom: calc(188px + env(safe-area-inset-bottom)); }
 }
+/* тар телефонда (400px-ге дейін) толық атау сыймайды: қысқасы (ол толық атаудың бөлігі - экран оқу құралы да сол сөзді айтады) */
+@media (max-width: 400px) { .bnav .bn-full { display: none; } .bnav .bn-short { display: inline; } }
+@media (min-width: 1024px) {
+  .bnav { position: fixed; top: 0; bottom: 0; left: 0; z-index: 24; width: 84px; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 76px 8px 16px; background: var(--surface); border-right: 1px solid var(--border); }
+  .bnav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--orn-gold) center / 34px no-repeat; opacity: .9; }
+  .bnav a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; color: var(--muted);
+    font-size: .75rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; }
+  .bnav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bnav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+  .bnav a.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+  .bnav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  body.has-bnav { padding-left: 84px; }
+  body.has-bnav .gt { left: 98px; }
+  body.has-bnav .math-help-btn { left: 100px; }
+  /* Негізгі мәзір - сол жақ панельдің төрт бөлімі. Шапкада тек профиль (сол жақта), курс ауыстырғышы, іздеу және баптаулар қалады.
+     Лекциялар, Жаттығу, Ойындар, Сынақ алаңы, Сөздік жойылған жоқ: курс мәзірінде (.cm-site), Зертханада және төменгі колонтитулда тұр. */
+  body.has-bnav .topbar .nav > a:not(.profile-open) { display: none; }
+  body.has-bnav .cm-site { display: flex; }
+  /* сол жақ панель енді 84px алады: мұқаба сөресі экран енімен емес, қалған енмен есептеледі, әйтпесе соңғы мұқаба экраннан шығып кетеді */
+  body.has-bnav .csh-shelf { --w: clamp(84px, calc((100vw - 84px) * .122), 150px); }
+}
+/* шапкадағы профиль сол жақ бұрышта (main.js initBottomNav брендтің алдына көшіреді) */
+.topbar-inner > a.profile-open.is-lead { flex: none; margin-right: -4px; text-decoration: none; }
 @media print { .bnav { display: none !important; } }
 
 /* ===== AO17 2.0: оқушы кабинеті (assets/js/ao-ui.js renderStudent, assets/js/ao-student.js) ===== */
@@ -6482,3 +6519,287 @@ html:not(.st-js) .ax-team .shx-dust { display: none; }
 .ct-qr { display: block; margin: 8px 0; padding: 10px; background: #fff; border-radius: 12px; }
 .ct-secret code { overflow-wrap: anywhere; user-select: all; }
 .ct-steps { margin: 0 0 8px; padding-left: 1.3em; }
+
+/* ---------- «Зертхана» беті (lab.html, tools/lab_hub.py): интерактив құралдар бір орталықта ---------- */
+.lhub { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+.lh-hero { margin-bottom: 20px; }
+.lh-eyebrow { margin: 0 0 6px; color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+.lh-hero h1 { margin: 0 0 10px; font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.15; }
+.lh-hero p { margin: 0; max-width: 46rem; color: var(--muted); line-height: 1.6; }
+.lh-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: thin; }
+.lh-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .9rem; font-weight: 600; }
+.lh-chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--a); }
+.lh-chip:hover { border-color: var(--accent); text-decoration: none; }
+.lh-count { margin: 4px 0 18px; color: var(--muted); font-size: .9rem; }
+.lh-count b { color: var(--text); }
+.lh-sec { margin: 0 0 28px; scroll-margin-top: 84px; }
+.lh-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--display); font-size: 1.2rem; }
+.lh-sec h2::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--a); }
+.lh-n { color: var(--muted); font-size: .95rem; font-weight: 600; }
+.lh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.lh-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 16px 20px; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: border-color .2s, transform .2s; }
+.lh-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--a); }
+.lh-card:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
+.lh-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lh-name { font-weight: 700; font-size: 1.02rem; }
+.lh-desc { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .lh-card { transition: none; } .lh-card:hover { transform: none; } }
+/* каталог картасындағы оқу прогресі (assets/js/academies.js progress): тек басталған академияда */
+.acat-prog { display: grid; gap: 6px; margin-top: 4px; }
+.acat-prog[hidden] { display: none; }
+.acat-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
+.acat-bar i { display: block; height: 100%; border-radius: 3px; background: #ffd36b; }
+.acat-pt { color: #e5e8ff; font-size: .82rem; font-weight: 600; }
+
+/* ---------- Басты бет: күнделікті оқу орталығы (index.html #today, tools/home_hub.py, assets/js/home-hub.js) ----------
+   Беттің басында: сәлем, шағын брендтік баннер, «Жалғастыру», қайдан бастау, бағыттар, ұсынылатын академиялар,
+   комикс курсы, жаңалықтар. Толық «Алаш 1917» оқиғасы (#story) осының астында. Түстер сайттың айнымалыларынан. */
+.hh { padding: 18px 16px 28px; }
+.hh-in { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; min-width: 0; }
+.hh-in > * { min-width: 0; }
+.hh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hh-head h2 { margin: 0; font-family: var(--display); font-size: clamp(1.15rem, 3.4vw, 1.7rem); line-height: 1.25; }
+.hh-hi { color: var(--gold-text); }
+.hh-bell { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); }
+.hh-bell svg { width: 22px; height: 22px; }
+.hh-bell:hover { border-color: var(--accent); color: var(--accent); }
+.hh-brand { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; color: #fff; text-decoration: none;
+  background: var(--orn-white) right 12px center / 40px repeat-y, linear-gradient(115deg, #121a45, #241338 70%, #3a1824); border: 1px solid #2b2f5e; }
+.hh-brand:hover { text-decoration: none; border-color: #f2b705; }
+.hh-shan { flex: 0 0 auto; width: 54px; height: 54px; fill: none; stroke: #f2b705; stroke-width: 3; stroke-linecap: round; }
+.hh-btext { display: grid; gap: 2px; min-width: 0; }
+.hh-bk { color: #ffd75e; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.hh-btext b { font-family: var(--display); font-size: clamp(1rem, 2.6vw, 1.2rem); line-height: 1.25; }
+.hh-bs { color: rgb(235 232 255 / .86); font-size: .85rem; }
+.hh-bgo { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgb(242 183 5 / .7); color: #ffd75e; font-weight: 700; font-size: .88rem; background: rgb(10 15 46 / .4); }
+@media (max-width: 560px) { .hh-bgo { display: none; } }
+.hh-resume { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 16px 18px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gold); box-shadow: var(--shadow); }
+.hh-resume[hidden] { display: none; }
+.hh-resume > * { grid-column: 1; margin: 0; min-width: 0; }
+.hh-rk { color: var(--gold-text); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.hh-rt { font-family: var(--display); font-size: 1.1rem; line-height: 1.3; }
+.hh-ra { color: var(--muted); font-size: .9rem; }
+.hh-rbar { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.hh-rbar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+.hh-resume .hh-rgo { grid-column: 2; grid-row: 1 / span 4; min-height: 44px; }
+@media (max-width: 560px) { .hh-resume { grid-template-columns: minmax(0, 1fr); } .hh-resume .hh-rgo { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; } }
+.hh .my-courses { max-width: none; margin: 0; padding: 0; }
+.hh .mc-head h2 { font-size: 1.1rem; }
+.hh .st-start { margin: 0; }
+.hh .st-start-h { margin: 0 0 8px; color: var(--text); font-family: var(--display); font-size: 1.05rem; font-weight: 700; }
+.hh .st-quick a { min-height: 44px; color: var(--text); background: var(--surface); border: 1px solid var(--border); backdrop-filter: none; }
+.hh .st-quick a:hover { background: var(--surface-2); border-color: var(--a); }
+.hh-sec { display: grid; gap: 10px; }
+.hh-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hh-sh h3 { margin: 0; font-family: var(--display); font-size: 1.05rem; }
+.hh-sh a { flex: 0 0 auto; font-weight: 700; font-size: .9rem; }
+.hh-dirs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 760px) { .hh-dirs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hh-dir { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2px 10px; align-items: start; height: 100%;
+  min-height: 64px; padding: 12px; border-radius: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); text-decoration: none; }
+.hh-dir:hover { text-decoration: none; border-color: var(--accent); }
+.hh-dico { grid-row: 1 / span 3; width: 40px; height: 40px; padding: 6px; border-radius: 10px; background: #121a45;
+  fill: none; stroke: var(--a); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.hh-dname { font-weight: 700; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.hh-dn { color: var(--muted); font-size: .82rem; }
+.hh-dlist { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+@media (max-width: 759px) { .hh-dlist { display: none; } }
+.hh-row { list-style: none; margin: 0; padding: 2px 2px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 72%); gap: 12px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+@media (min-width: 760px) { .hh-row { grid-auto-columns: 260px; } }
+.hh-row > li { scroll-snap-align: start; min-width: 0; }
+.hh-card, .hh-news { display: flex; flex-direction: column; gap: 4px; height: 100%; border-radius: 14px; overflow: hidden; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); text-decoration: none; }
+.hh-card:hover, .hh-news:hover { text-decoration: none; border-color: var(--accent); }
+.hh-card img, .hh-show img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #121a45; }
+.hh-card img { border-bottom: 3px solid var(--a); }
+.hh-cname, .hh-ntitle { padding: 8px 12px 0; font-weight: 700; font-size: .98rem; line-height: 1.3; }
+.hh-cdesc, .hh-ntext { padding: 0 12px 12px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.hh-news time { align-self: flex-start; margin: 12px 12px 0; padding: 2px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-text);
+  font-size: .8rem; font-weight: 700; }
+.hh-comic { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; color: var(--text); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); }
+.hh-comic:hover { text-decoration: none; border-color: var(--accent); }
+.hh-comic img { flex: 0 0 auto; width: 68px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; box-shadow: var(--shadow); }
+.hh-ctext { display: grid; gap: 3px; min-width: 0; }
+.hh-ctext .hh-bk { color: var(--gold-text); }
+.hh-ctext b { font-family: var(--display); font-size: 1.05rem; }
+.hh-ctext > span:not(.hh-bk):not(.hh-cgo) { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.hh-cgo { color: var(--link); font-weight: 700; font-size: .9rem; }
+.hh :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Ықшам басты бет (макет): бренд, екі нұсқалы сәлем, бес жылдам кіру, «Менің оқуым», «AO17 әлемі». 16px шет, 12px аралық, 24px бөлім. */
+main.hh { display: block; padding: 16px 16px 32px; }
+.hh .hh-in { gap: 24px; }
+.hh-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico bk" "ico h1" "ico bs" "ico go"; gap: 2px 16px; align-items: center;
+  padding: 20px; border-radius: 20px; color: #fff;
+  background: var(--orn-white) right 14px center / 44px repeat-y, linear-gradient(115deg, #120d0a, #241a10 55%, #3a2a12); border: 1px solid #4a3a1c; }
+.hh-hero .hh-shan { grid-area: ico; width: 64px; height: 64px; }
+.hh-hero .hh-bk { grid-area: bk; margin: 0; }
+.hh-h1 { grid-area: h1; margin: 2px 0 0; font-family: var(--display); font-size: clamp(1.15rem, 4.2vw, 1.9rem); line-height: 1.2; letter-spacing: .02em;
+  text-transform: uppercase; color: #ffd75e; border: 0; padding: 0; }
+.hh-hero .hh-bs { grid-area: bs; margin: 4px 0 0; font-size: 1rem; line-height: 1.5; color: rgb(255 244 220 / .9); }
+.hh-about { grid-area: go; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgb(242 183 5 / .7); color: #ffd75e; font-weight: 700; font-size: .92rem; text-decoration: none; background: rgb(10 8 4 / .35); }
+.hh-about:hover { text-decoration: none; background: rgb(242 183 5 / .16); }
+@media (max-width: 480px) { .hh-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ico" "bk" "h1" "bs" "go"; } .hh-hero .hh-shan { width: 48px; height: 48px; } }
+.hh-greet { display: grid; gap: 12px; }
+.hh-q { display: block; margin-top: 2px; font-size: .78em; color: var(--text); }
+.hh-acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.hh-acts[hidden], .hh .st-start[hidden] { display: none; }
+.hh-acts .btn { min-height: 48px; display: inline-flex; align-items: center; }
+.hh-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .hh-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hh-tile { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 88px; padding: 12px 6px; border-radius: 16px; text-align: center;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); text-decoration: none; font-weight: 700; font-size: .92rem;
+  transition: border-color .18s ease, transform .18s ease; }
+.hh-tile svg { width: 30px; height: 30px; padding: 6px; box-sizing: content-box; border-radius: 12px; color: var(--a); background: #121a45; }
+.hh-tile:hover { text-decoration: none; border-color: var(--a); transform: translateY(-2px); }
+.hh-wrow, .hh-wgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hh-wgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+@media (max-width: 520px) { .hh-wrow { grid-template-columns: minmax(0, 1fr); } }
+.hh-wcard { display: flex; flex-direction: column; gap: 4px; height: 100%; border-radius: 16px; overflow: hidden; color: var(--text); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); }
+.hh-wcard:hover { text-decoration: none; border-color: var(--accent); }
+.hh-wcard img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #120d0a; border-bottom: 3px solid #f2b705; }
+.hh-wname { padding: 10px 14px 0; font-family: var(--display); font-weight: 700; font-size: 1rem; line-height: 1.3; }
+.hh-wtext { padding: 0 14px 14px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.hh-wcard:not(:has(.hh-wtext)) .hh-wname { padding-bottom: 14px; }
+.wld-more { margin: 4px 0 0; }
+/* «Платформа туралы» */
+.pl-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.pl-links a { display: grid; gap: 2px; min-height: 48px; padding: 12px 16px; border-radius: 16px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); text-decoration: none; }
+.pl-links a:hover { text-decoration: none; border-color: var(--accent); }
+.pl-links b { font-family: var(--display); font-size: .98rem; }
+.pl-links span { color: var(--muted); font-size: .88rem; }
+/* CS50x лекциялары беті */
+.lx-hero { max-width: 1200px; margin: 0 auto; padding: 24px 16px 0; }
+.lx-kick { margin: 0 0 4px; color: var(--gold-text); font-weight: 700; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
+.lx-hero h1 { margin: 0 0 8px; font-family: var(--display); font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.2; }
+.lx-hero p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 46rem; }
+@media (prefers-reduced-motion: reduce) { .hh-tile { transition: none; } .hh-tile:hover { transform: none; } }
+
+/* ---------- «Менің оқуым»: жоғарғы шолу (academy/study.html #ml, assets/js/my-learning.js) ---------- */
+.ml { display: grid; gap: 14px; margin: 0 0 28px; }
+.ml > h2 { margin: 0; font-family: var(--display); font-size: 1.25rem; }
+.ml h3 { margin: 0 0 8px; font-family: var(--display); font-size: 1.05rem; }
+.ml-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .ml-top { grid-template-columns: minmax(0, 1fr) 260px; } }
+.ml-resume { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 16px 18px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.ml-resume > * { grid-column: 1; margin: 0; min-width: 0; }
+.ml-resume.ml-on { border-left: 5px solid var(--gold); }
+.ml-empty { color: var(--muted); }
+.ml-rk { color: var(--gold-text); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ml-rt { font-family: var(--display); font-size: 1.1rem; line-height: 1.3; margin: 0 !important; }
+.ml-ra { color: var(--muted); font-size: .9rem; }
+.ml-bar { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.ml-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+.ml-resume .ml-go { grid-column: 2; grid-row: 1 / span 4; min-height: 44px; }
+@media (max-width: 560px) { .ml-resume { grid-template-columns: minmax(0, 1fr); } .ml-resume .ml-go { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; } }
+.ml-streak { display: grid; align-content: center; gap: 2px; padding: 14px 18px; border-radius: 16px; text-decoration: none; color: #fff;
+  background: linear-gradient(135deg, #0b2545, #13315c); box-shadow: var(--shadow); }
+.ml-streak[hidden] { display: none; }
+.ml-sn { font-family: var(--display); font-size: 2.2rem; line-height: 1; color: #f2c14e; }
+.ml-sl { font-weight: 600; }
+.ml-sb { color: rgba(255, 255, 255, .82); font-size: .85rem; }
+.ml-streak em { font-style: normal; font-size: .85rem; color: #f2c14e; text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
+.ml .my-courses { max-width: none; margin: 0; padding: 0; }
+.ml .mc-head h2 { font-size: 1.05rem; }
+.ml-acads[hidden] { display: none; }
+.ml-acads ul, .ml-tools, .ml-jump ul { list-style: none; margin: 0; padding: 0; }
+.ml-acads ul { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .ml-acads ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ml-ac { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.ml-ac h4 { margin: 0; font-size: 1rem; }
+.ml-ac p { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+.ml-acgo { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--link, var(--gold-text)); overflow-wrap: anywhere; }
+.ml-acdone { color: var(--muted); font-size: .88rem; }
+.ml-tools { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .ml-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ml-th { margin-top: 4px !important; }
+.ml-tools a { display: grid; gap: 2px; height: 100%; min-height: 44px; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; text-decoration: none;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); overflow-wrap: anywhere; }
+.ml-tools a:hover { border-color: var(--gold); }
+.ml-tools b { font-size: .98rem; }
+.ml-tools span { color: var(--muted); font-size: .84rem; line-height: 1.35; }
+.ml-jump ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.ml-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); text-decoration: none; font-size: .9rem; }
+.ml a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- «Профиль»: бөлімдер орталығы (profile.html .ph, tools/profile_hub.py) ---------- */
+.ph { display: grid; gap: 14px; margin: 18px 0 26px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ph { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ph-g { padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); min-width: 0; }
+.ph-g h2 { margin: 0 0 10px; font-family: var(--display); font-size: 1.02rem; border: 0; padding: 0; }
+.ph-g ul, .ph-more ul { list-style: none; margin: 0; padding: 0; }
+.ph-g ul { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ph-item { display: grid; gap: 2px; align-content: start; width: 100%; height: 100%; min-height: 44px; box-sizing: border-box; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; text-align: left;
+  font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.ph-item:hover { border-color: var(--gold); }
+.ph-item:focus-visible, .ph-more a:focus-visible, .ph-more summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ph-item b { font-size: .95rem; }
+.ph-item span { color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.ph-off { margin: 10px 0 0; color: var(--muted); font-size: .88rem; }
+.ph-off[hidden] { display: none; }
+.ph-more { grid-column: 1 / -1; padding: 4px 14px; border-radius: 16px; border: 1px dashed var(--border); }
+.ph-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; }
+.ph-more ul { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
+.ph-more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--surface-2);
+  border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: .9rem; }
+
+/* ---------- Академия сабағының жолағы (main.js initLessonBar): артқа · орны мен прогресі · келесі ---------- */
+/* overflow-anchor: none - жабысқақ жолақ айналдыру «зәкірі» болмауы керек, әйтпесе беттің басына оралғанда бет бірнеше пиксельге жылжып қалады */
+.lbar { overflow-anchor: none; position: sticky; top: 64px; z-index: 9; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  margin: 0 0 14px; padding: 4px 8px; border-radius: 14px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+.lbar a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 10px;
+  color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.lbar a:hover { background: var(--surface-2); }
+.lbar a:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.lb-back { min-width: 0; }
+.lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lb-pos { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.lb-pos:empty { display: none; }
+.lb-pos b { color: var(--text); }
+.lb-bar { grid-column: 1 / -1; display: block; width: 100%; min-width: 80px; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.lb-bar i { display: block; height: 100%; background: var(--gold); }
+.lbar .lb-next { background: var(--gold); color: #1a1405; }
+.lbar .lb-next:hover { background: var(--gold); filter: brightness(1.06); }
+.lb-end { color: var(--muted); font-size: .85rem; padding: 0 10px; }
+@media (max-width: 480px) { .lb-done { display: none; } .lb-pos { grid-template-columns: auto; } .lbar { gap: 6px; padding: 4px; } }
+
+/* AO17 2.0 дизайн стандарты: экран шеті 16px, карталар арасы 12px, бөлімдер арасы 24-32px, карта бұрышы 16-20px,
+   батырма биіктігі 48px, негізгі мәтін 16px-тен кіші емес (body 17px). Түстер мен иконкалар өзгермейді. */
+:root { --edge: 16px; --gap: 12px; --sect: 24px; --radius-lg: 20px; }
+@media (min-width: 900px) { :root { --sect: 32px; } }
+.btn { min-height: 48px; }
+.hh .hh-in { gap: var(--sect); }
+.hh-tiles, .hh-wrow, .hh-wgrid, .pl-links, .acat-dirs { gap: var(--gap); }
+/* 48px батырмадан кейін кішкентай экранда Run батырмасы экран пернетақтасының үстінде қалсын: әрекет жолағының үстіңгі аралығы 8px */
+@media (max-width: 480px) { .pg-actions { margin-top: 8px; } }
+
+/* Академияның бірыңғай құрылым жолағы (tools/academy/structure.py): барлық 34 академияда, сондықтан ортақ стильде */
+.ac-path { margin: 0 0 32px; scroll-margin-top: 80px; }
+nav.ac-path > h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.ac-path .ap-gi { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.ac-path ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; counter-reset: ap; }
+.ac-path li { counter-increment: ap; min-width: 0; }
+.ac-path a { position: relative; display: flex; flex-direction: column; gap: 2px; height: 100%; min-height: 48px; box-sizing: border-box; padding: 12px 14px 14px;
+  border: 1px solid var(--border); border-top: 4px solid var(--a2, var(--accent)); border-radius: 16px; background: var(--card, transparent);
+  color: var(--text); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.ac-path a:hover { border-color: var(--a2, var(--accent)); transform: translateY(-1px); }
+.ac-path a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ac-path .ap-k { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ac-path .ap-k::before { content: counter(ap) ". "; }
+.ac-path b { font: 800 1.35rem/1.15 Unbounded, Inter, system-ui, sans-serif; }
+.ac-path .ap-u { font-size: .95rem; font-weight: 600; }
+.ac-path small { margin-top: 2px; color: var(--muted); font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ac-path a { transition: none; } .ac-path a:hover { transform: none; } }

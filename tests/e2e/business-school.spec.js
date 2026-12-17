@@ -24,7 +24,7 @@ test("мектеп беті мен 12 сабақ: сілтемелер бар ф
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, "academy/business", h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "academy/business", h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     // құралдар файлы қозғалтқыштан бұрын жүктеледі
     expect(html.indexOf("assets/js/business.js"), f).toBeGreaterThan(0);
@@ -242,7 +242,7 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Бизнес мектебіне апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const grid = page.locator("#skill-academies .ac-skill-grid");
   await expect(grid.locator("a.ac-card")).toHaveCount(6);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық
   const card = page.locator('a#business-academy[data-skill="business"]');

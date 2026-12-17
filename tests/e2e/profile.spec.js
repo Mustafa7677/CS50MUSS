@@ -74,7 +74,7 @@ test("белсенділік күнтізбесі: тест күнді белг�
 test("бүгінгі мақсат: сақина, мақсатты таңдау, орындалғанда Бота құттықтайды", async ({ page }) => {
   const errs = collectErrors(page);
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   await page.evaluate(() => {
     const k = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return CS50KZ.dayKey(d); };
     localStorage.setItem("cs50kz:days", JSON.stringify({ [k(0)]: 1, [k(1)]: 3, [k(2)]: 4 }));

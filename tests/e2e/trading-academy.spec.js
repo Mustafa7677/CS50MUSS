@@ -21,7 +21,7 @@ test("екі академияның беттері: сілтемелер бар 
       for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
         if (/^(https?:|mailto:)/.test(h)) continue;
         if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-        const p = path.join(ROOT, `academy/${dir}`, h.split("#")[0]);
+        const p = path.join(ROOT, `academy/${dir}`, h.split("#")[0].split("?")[0]);
         expect(fs.existsSync(p.endsWith("/") ? p + "index.html" : p), `${f} ${h}`).toBe(true);
       }
       expect(html.indexOf(`assets/js/${js}`), f).toBeGreaterThan(0);
@@ -109,7 +109,7 @@ test("Акциялар академиясы: толық баға, себет п�
 });
 
 test("басты бет, мәзір мен футер екі академияға апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const block = page.locator("#market-academies");
   await expect(block.locator("a.ac-card")).toHaveCount(2);
   await expect(page.locator('a#trading-academy[data-skill="trading"]')).toHaveAttribute("href", "academy/trading/index.html");

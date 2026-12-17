@@ -25,7 +25,7 @@ test("жеті академия беті: сілтемелер бар файлғ
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, "academy", id, h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "academy", id, h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     // 3D сабақтары: data-lid деректе бар және өз зертханасында; «3D сабақ» мен «тест сұрағы» - осы тізімнің қосындысы
     const lessons = [...main.matchAll(/data-lid="([^"]+)" data-q="(\d+)"/g)];
@@ -49,7 +49,7 @@ test("академия беті: маршрут төрт кезең, прогр�
   const errs = collectErrors(page);
   await page.goto("academy/ai/index.html");
   await expect(page.locator("h1")).toHaveText("Жасанды интеллект академиясы");
-  await expect(page.locator(".ac-crumb a")).toHaveAttribute("href", "../../index.html#tech-academies");
+  await expect(page.locator(".ac-crumb a")).toHaveAttribute("href", "../../academies.html?g=tech");
   expect(await page.locator(".acx-stage > h3").allTextContents()).toEqual(["Негіз", "3D зертхана", "Тереңдету", "Жоба: Өз классификаторың: деректен адал есепке дейін"]);
   await expect(page.locator(".acx-steps > li")).toHaveCount(4);
   await expect(page.locator('section:not(.pro-sec) .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
@@ -76,7 +76,7 @@ test("академия беті: маршрут төрт кезең, прогр�
 
 test("басты бет пен мәзір: 13 қақпа, жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await expect(page.locator(".st-s1 h1")).toContainText("отыз төрт академия");
   const cards = page.locator("#tech-academies .ac-card");
   await expect(cards).toHaveCount(IDS.length);
@@ -94,7 +94,7 @@ test("басты бет пен мәзір: 13 қақпа, жеті технол�
   await page.click(".course-pill");
   expect(await page.locator(".course-menu .cm-tech .cm-ac").evaluateAll((as) => as.map((a) => new URL(a.href).pathname.replace(/^\//, ""))))
     .toEqual(IDS.map((id) => `academy/${id}/index.html`));
-  await expect(page.locator('.footer a[href="index.html#tech-academies"]')).toHaveText("Технология академиялары");
+  await expect(page.locator('.footer a[href="academies.html?g=tech"]')).toHaveText("Технология академиялары");
 });
 
 test("3D хаб пен сабақ: әр зертхана өз академиясына сілтейді", async ({ page }) => {
@@ -132,7 +132,7 @@ test("бағдарламалар беті: технология академия
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Технология академиялары" }) });
   await expect(sec).toContainText(`${IDS.length} академия`);
-  await expect(sec.locator('a[href="index.html#tech-academies"]')).toHaveCount(1);
+  await expect(sec.locator('a[href="academies.html?g=tech"]')).toHaveCount(1);
   // Жоспардағы академиялар енді ашық: орнына әр дағды академиясының өз жазылу нұсқасы бар
   await expect(page.locator('select[name="program"] option', { hasText: "Жаңа академия" })).toHaveCount(0);
   for (const a of ["Дизайн академиясы", "Ғылыми зерттеу академиясы"]) await expect(page.locator('select[name="program"] option', { hasText: a })).toHaveCount(1);
@@ -152,4 +152,46 @@ test("360px: академия беті көлденең жылжымайды; ax
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);
   await ctx.close();
+});
+
+// Бірыңғай құрылым (tools/academy/structure.py): әр технология академиясында бір орында (hero-дан кейін) бір үлгідегі алты қадам.
+test("бірыңғай құрылым: Курс → Модуль → Сабақ → Практика → Тест → Нәтиже, сандар беттің өз тізімінен, сілтемелер жұмыс істейді", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  for (const id of IDS) {
+    const f = `academy/${id}/index.html`, html = read(f);
+    const main = html.slice(html.indexOf("<article"), html.indexOf("</article>"));
+    // жолақ hero-дан кейін, «Әдіс пен техника» мен маршруттан бұрын
+    expect(main.indexOf('id="path"'), f).toBeGreaterThan(main.indexOf("</header>"));
+    expect(main.indexOf('id="path"'), f).toBeLessThan(main.indexOf('id="route"'));
+    const lessons = [...main.matchAll(/data-lid="([^"]+)" data-q="(\d+)"/g)];
+    const num = (k) => +(main.match(new RegExp(`class="ap-${k}"><a [^>]*><span class="ap-k">[^<]*</span><b>(\\d+)</b>`)) || [])[1];
+    expect(num("lesson"), f).toBe(lessons.length);
+    expect(num("practice"), f).toBe(lessons.length);
+    expect(num("test"), f).toBe(lessons.reduce((n, m) => n + +m[2], 0));
+    expect(num("course"), f).toBe([...main.matchAll(/class="l3-lab acx-lab"/g)].length);
+    expect(num("module"), f).toBe([...main.matchAll(/class="acx-stage"/g)].length);
+    expect(num("result"), f).toBe([...main.matchAll(/<ol class="acx-steps">/g)].length && (main.split('<ol class="acx-steps">')[1].split("</ol>")[0].match(/<li><p>/g) || []).length);
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("academy/data/index.html");
+  const steps = page.locator(".ac-path ol > li");
+  await expect(steps.locator(".ap-k")).toHaveText(["Курс", "Модуль", "Сабақ", "Практика", "Тест", "Нәтиже"]);
+  for (const a of await steps.locator("a").all()) {
+    const r = await a.boundingBox();
+    expect(r.height).toBeGreaterThanOrEqual(48);
+    expect(r.x + r.width).toBeLessThanOrEqual(361);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await page.locator(".ap-module a").click();
+  await expect(page).toHaveURL(/#route$/);
+  await page.locator(".ap-lesson a").click();
+  await expect(page).toHaveURL(/academy\/3d\/[a-z]+\/[a-z0-9-]+\.html$/);
+  // axe түсті тексереді: айналдыру анимациясы (.content h2 біртіндеп көрінеді) тақырыпты жартылай мөлдір ұстап тұрмасын
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("academy/data/index.html");
+  await page.addScriptTag({ content: AXE });
+  const res = await page.evaluate(async () => (await window.axe.run(".ac-path", { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target).join(" ")));
+  expect(res).toEqual([]);
+  expect(errs).toEqual([]);
 });

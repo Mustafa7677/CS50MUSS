@@ -23,7 +23,7 @@ test("академия беті мен 12 сабақ: сілтемелер ба�
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(h)) continue;
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, "academy/career", h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "academy/career", h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     if (f.endsWith("index.html")) continue;
     const qs = [...main.matchAll(/<fieldset class="mk-q" data-a="(\d)">/g)];
@@ -256,7 +256,7 @@ test("«Өтінімге дайын пакет»: алты тармақ құра
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Мансап академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('a#career-academy[data-skill="career"]');
   await expect(card).toHaveAttribute("href", "academy/career/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Мансап академиясы");

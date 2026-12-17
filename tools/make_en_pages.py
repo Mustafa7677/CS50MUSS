@@ -19,41 +19,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EN = ROOT / "en"
 COLOR, COLOR2, GLOW = "#0f766e", "#134e4a", "rgb(45 212 191 / .32)"
-LEVELS = [
-    ("A0", "Бастау", "Әліпби, дыбыстар, алғашқы сөздер: ағылшынша ештеңе білмейтін адамға."),
-    ("A1", "Негіз", "Қарапайым сөйлемдер, күнделікті жұмыс, stand-up-та қысқаша айту."),
-    ("A2", "Қарапайым қарым-қатынас", "Өткен мен болашақ, салыстыру, кеңес беру, қарапайым баг-репорт пен e-mail."),
-    ("B1", "Өз бетінше қолдану", "Present Perfect, шарт, ырықсыз етіс, code review мен техникалық құжатты түсіну."),
-    ("B2", "Еркін жұмыс", "Күрделі шарт, ресми хат, фразалық етістіктер, интервью және техникалық түсіндірме."),
-    ("C1", "Кәсіби деңгей", "Нәзік реңктер, архитектура талқылауы, күрделі мәтін, келіссөз мен презентация."),
-]
-# (атауы, сипаттамасы, белгіше)
-LESSONS = [
-    ("Әліпби, дыбыстар және алғашқы сөздер", "Ағылшын әліпбиі, аты-жөнді әріптеп айту, сәлемдесу, I am / you are және компьютердегі алғашқы сөздер.", "book"),
-    ("Сандар, түстер және заттар", "0-ден 100-ге дейін санау, түстер, this / that, a / an, көпше жалғау және компьютер құрылғыларының атаулары.", "dice"),
-    ("Мен, отбасым және жұмыс орным", "I have, my / your, отбасы мен жұмыс орны, can / can't және файлмен жұмыс істеудің қарапайым сөздері.", "plan"),
-    ("Қарапайым сұрақтар мен өтініштер", "What / Where / Who сұрақтары, please / thank you, Open / Save / Close командалары және экрандағы батырмалар.", "chat"),
-    ("Present Simple: күнделікті жұмыс", "I work, she works, do / does сұрақтары, жиілік сөздері және stand-up-та «мен не істеймін» деп айту.", "write"),
-    ("There is / there are және орын", "Заттың қайда екенін айту: in, on, under, next to; жұмыс орны мен файл құрылымын сипаттау.", "eye"),
-    ("Present Continuous және can", "Қазір не істеп жатқанымызды айту, can / can't, қосымша өтініштер, қатені қысқаша хабарлау.", "bolt"),
-    ("Past Simple: кеше не болды", "was / were, тұрақты етістіктердің өткен шағы, commit хабарламасындағы Fix / Add / Update.", "branch"),
-    ("Қате етістіктер және хабар жазу", "went, saw, made сияқты қате етістіктер, өткен уақыт көрсеткіштері және қарапайым баг-репорт.", "search"),
-    ("Болашақ: going to және will", "Жоспар мен болжам, e-mail арқылы сұрау, спринт жоспарын айту.", "peak"),
-    ("Салыстыру және санау", "Comparative / superlative, much / many, some / any, құралдар мен шешімдерді салыстыру.", "scale"),
-    ("Кеңес, міндет, тыйым", "should, must, have to, can't; Stack Overflow-ға қарапайым сұрақ жазу.", "check"),
-    ("Present Perfect", "have done, ever / never / already / yet, for / since; «не істеп қойдым» деп айту.", "brain"),
-    ("Шартты сөйлемдер (0 және 1)", "if, when, unless, шарт пен нәтиже; «егер тест құласа...» деген ойды ағылшынша айту.", "branch"),
-    ("Ырықсыз етіс (Passive)", "is done, was made, has been fixed; құжаттама мен техникалық мәтіндегі ырықсыз етіс.", "book"),
-    ("Жанама сөз және анықтауыш сөйлем", "He said that..., who / which / that; code review пікірлері мен кері байланыс.", "chat"),
-    ("Шартты сөйлемдер (2, 3) және wish", "Шын емес не өткен жағдайлар, өкініш, post-mortem жазбасы.", "scale"),
-    ("Ресми хат және сыпайы өтініш", "Ресми e-mail құрылымы, сыпайы өтініш, шағым мен түсіндірме, дайын тіркестер.", "write"),
-    ("Герундий, инфинитив және байланыстырғыш сөздер", "stop doing / stop to do, however, therefore, although; техникалық түсіндірме жазу.", "link"),
-    ("Фразалық етістіктер және сұхбат", "set up, roll back, look into сияқты фразалық етістіктер; интервьюдегі мінез-құлық сұрақтары.", "globe"),
-    ("Болжам, инверсия және ерекше құрылымдар", "must have been, can't have, not only... but also, инверсия; архитектура талқылауы.", "brain"),
-    ("Жұмсақ және нақты ой білдіру", "Hedging, register, нәзік сын, сыпайы әрі нақты кері байланыс; дизайн-құжат жазу.", "eye"),
-    ("Күрделі мәтінді оқу", "Күрделі зат есімді топтар, cohesion, құжаттама мен мақаланы тез әрі терең оқу.", "book"),
-    ("Идиомалар, коллокациялар және презентация", "Тұрақты тіркестер, келіссөз, демо мен техникалық сұхбатта сенімді сөйлеу.", "peak"),
-]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import en_method  # noqa: E402
+import en_plan  # noqa: E402  жоспардың жалғыз көзі: деңгейлер, сабақтар реті мен белгілері
+
+LEVELS = en_plan.LEVELS
+# Академия бетіне кірер алдындағы фильм-прологы (academy_build.py үлгісімен бірдей) және фильм сілтемесі
+INTRO = '  <script>/* Академияға кірер алдында - оның фильм-прологы: әр келушіге бір рет (localStorage). Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */\n  (function () { try {\n    var k = "ao17-intro-en";\n    if (localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;\n    sessionStorage.setItem(k, "1"); localStorage.setItem(k, "1");\n    location.replace("../film/en/?intro=1");\n  } catch (e) {} })();\n  </script>\n'
+FILM = '          <a class="ac-film" href="../film/en/">Фильм: «Кітапхана бөлмелері», 37 секунд</a>\n'
 OWN_NOTE = ('Бұл курс - AO17 командасының авторлық оқу материалы: Harvard CS50 курсының аудармасы емес, онан мәтін алынбаған. '
             'Сөздік, мысал және жаттығулар өз сөзімізбен жазылған; Oxford, Cambridge, British Council т.б. басылымдарының тізімдері мен мәтіндері көшірілмеген. '
             '© 2026 AO17 командасы, барлық құқықтар қорғалған. {a}Авторлық құқық және лицензиялар</a>.')
@@ -113,13 +86,18 @@ def subnav(prefix, cur):
 
 
 def lesson_label(i):
-    return f"{LEVELS[i // 4][0]} · {i % 4 + 1}-сабақ"
+    return en_plan.label(i)
+
+
+def lesson(i):
+    """(атауы, сипаттамасы, белгіше)."""
+    return en_plan.entry(i)[2:]
 
 
 # ---------------------------------------------------------------- курс беті
 def card(i, c=COLOR):
-    t, d, ico = LESSONS[i]
-    return f'''    <div class="week-card soon" data-id="week-{i}" style="--c:{c}">
+    t, d, ico = lesson(i)
+    return f'''    <div class="week-card soon" data-id="week-{i}" data-lv="{en_plan.level(i)}" style="--c:{c}">
       <span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICONS[ico]}</svg></span>
       <div class="num">{lesson_label(i)}</div>
       <h3>{t}</h3>
@@ -133,20 +111,21 @@ def index_page():
               '<a href="../ai/">AI</a><a href="../web/">Web</a><a href="../cpp/">C++</a><a href="../java/">Java</a><a class="on" aria-current="page" href="../en/">English</a><a href="../math/">Математика</a></nav>')
     groups = []
     for li, (code, name, desc) in enumerate(LEVELS):
-        cards = "\n".join(card(li * 4 + k) for k in range(4))
+        cards = "\n".join(card(k) for k in en_plan.level_lessons(li))
         groups.append(f'''      <h3 id="level-{code.lower()}">{code} · {name}</h3>
       <p class="en-level-desc">{desc}</p>
       <div class="weeks course-weeks">
 {cards}
       </div>''')
     levels_cards = "\n".join(f'        <div class="oc-card"><h3>{c} · {n}</h3><p>{d}</p></div>' for c, n, d in LEVELS)
-    tools = [("vocab.html", "Сөздік және карточкалар", "Деңгей мен тақырып бойынша сөздер, іздеу, «жаттадым» белгісі, интервалды қайталау карточкалары."),
+    tools = [("skills.html", "Дағдылар зертханасы", "Тыңдау (диктант), айту (сөйлеуді тану), оқу және жазу: әр деңгейде бөлек жаттығу және жеке прогресс кестесі."),
+             ("vocab.html", "Сөздік және карточкалар", "Деңгей мен тақырып бойынша сөздер, іздеу, «жаттадым» белгісі, интервалды қайталау карточкалары."),
              ("grammar.html", "Грамматика анықтамалығы", "Ережелер деңгей бойынша: қысқа түсіндірме, мысал, қазақ тілді оқушылардың жиі қателері."),
              ("phrasebank.html", "IT-фразалар жинағы", "Stand-up, code review, баг-репорт, e-mail, интервью: дайын тіркестер көшіріп алуға ыңғайлы."),
              ("placement.html", "Деңгей анықтау тесті", "30 шақты сұрақ; нәтиже «шамамен A?-B?» және қай сабақтан бастауға болатынын көрсетеді. Болжамды құрал.")]
     tool_html = "\n".join(f'        <a class="oc-card en-tool-card" href="{h}"><h3>{t}</h3><p>{d}</p></a>' for h, t, d in tools)
     return head("English: Ағылшын тілі A0-C1 - AO17",
-                "Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. 24 сабақ, деңгей анықтау тесті.", "../", extra_css='  <link rel="stylesheet" href="../assets/css/en-course.css">', extra_js='\n  <script defer src="../assets/js/en-home.js"></script>') + shell("../") + f'''
+                f"Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. {en_plan.TOTAL} сабақ, деңгей анықтау тесті.", "../", extra_css='  <link rel="stylesheet" href="../assets/css/en-course.css">', extra_js='\n  <script defer src="../assets/js/en-home.js"></script>').replace('<meta name="viewport" content="width=device-width, initial-scale=1">\n', '<meta name="viewport" content="width=device-width, initial-scale=1">\n' + INTRO, 1) + shell("../") + f'''
   <div class="layout single wide">
     <article class="content course-home own-course en-course" id="main">
       <section class="py-hero oc-hero" data-c="en" style="--hc:{COLOR};--hc2:{COLOR2};--hglow:{GLOW}">
@@ -161,8 +140,8 @@ def index_page():
             <a class="btn ghost" href="vocab.html">Сөздік</a>
             <a class="btn ghost" href="grammar.html">Грамматика</a>
           </div>
-          <div class="cx-stats">
-            <div><b><!--n:lect_en-->1<!--/n--></b><span>сабақ дайын</span></div><div><b><!--n:plan_en-->24<!--/n--></b><span>сабақ жоспарда</span></div><div><b>6</b><span>деңгей</span></div>
+{FILM}          <div class="cx-stats">
+            <div><b><!--n:lect_en-->1<!--/n--></b><span>сабақ дайын</span></div><div><b><!--n:plan_en-->{en_plan.TOTAL}<!--/n--></b><span>сабақ жоспарда</span></div><div><b>6</b><span>деңгей</span></div>
           </div>
         </div>
         <div class="py-win" aria-hidden="true">
@@ -186,7 +165,7 @@ I <span class="f">have</span> no blockers.</pre>
       </div>
       {subnav("", "weeks")}
       <h2 id="weeks">Сабақтар</h2>
-      <p>24 сабақ: 6 деңгей, әр деңгейде 4 сабақ. Әр сабақта мақсаттар, түсіндірме, сөздік, ереже мен жиі қателер, жаттығулар, IT-ағылшын бөлімі және қорытынды тест бар. Жазылып біткен сабақтар ашық, қалғандары «Жақында» белгісімен тұр.</p>
+      <p>{en_plan.TOTAL} сабақ: 6 деңгей, әр деңгейде {en_plan.TOTAL // 6} сабақ; әр деңгей қорытынды жоба-сабақпен бітеді. Әр сабақта мақсаттар, түсіндірме, сөздік, ереже мен жиі қателер, жаттығулар, IT-ағылшын бөлімі және қорытынды тест бар. Жазылып біткен сабақтар ашық, қалғандары «Жақында» белгісімен тұр.</p>
 {chr(10).join(groups)}
       <section class="oc-block" aria-labelledby="levels">
         <h2 id="levels">Деңгейлер туралы</h2>
@@ -203,12 +182,20 @@ I <span class="f">have</span> no blockers.</pre>
       </section>
       <section class="oc-block" aria-labelledby="how">
         <h2 id="how">Қалай оқу керек</h2>
+        <p>Жаңа сабақтар жеті қадаммен құрылған. Біз әлемдегі тиімді тіл үйрету тәсілдерінің принциптерін алып, қазақ тілді оқушыға бейімдедік: мазмұнның бәрі өзіміздікі.</p>
         <ol class="oc-steps">
-          <li><b>Оқыңыз.</b> Сабақтағы ережені, мысалдар мен қазақша салыстыруды оқып, сөздерді дауыстап айтып көріңіз.</li>
-          <li><b>Жаттығыңыз.</b> Бос орын, таңдау, сәйкестендіру, сөйлем құру жаттығулары бірден тексеріледі. Қате болса, түсіндірмені оқып, қайта көріңіз.</li>
-          <li><b>Жазыңыз.</b> Қысқа жазбаны қағазға не файлға өзіңіз жазып, өзін-өзі тексеру тізімімен салыстырыңыз.</li>
-          <li><b>Қайталаңыз.</b> Сөздік бетіндегі карточкалармен жаңа сөздерді ұзақ уақыт ұстап қалыңыз: күніне 10 минут жеткілікті.</li>
+          <li><b>Тыңда.</b> Сабақ ережеден емес, қысқа диалогтан басталады. Алдымен мағынасын болжап көріңіз, аудармасын кейін ашыңыз.</li>
+          <li><b>Байқа.</b> Мәтіндегі үлгіні өзіңіз тауып, ережені өзіңіз тұжырымдайсыз. Сосын қазақ тілімен салыстырасыз.</li>
+          <li><b>Құрастыр.</b> Сөйлем бір сөзден басталып, біртіндеп ұзарады. Әр қадамда бір ғана жаңа бөлшек қосылады, сондықтан жаттамайсыз.</li>
+          <li><b>Тіркестер.</b> Жеке сөз емес, тірі тіркестер үйренесіз: олар сөйлеуді жылдамдатады.</li>
+          <li><b>Айт.</b> Үлгіні тыңдап, бірге қайталайсыз (көлеңкелеу): айтылым мен ырғақ осылай қалыптасады.</li>
+          <li><b>Қайтала.</b> Әр сабақ алдыңғы сабақтардың сөздерін 1, 3 және 7 сабақ аралықпен өзі қайтарады. Сөздік карточкаларын күніне 5-10 минут ашыңыз.</li>
+          <li><b>Қолдан.</b> Сабақ шынайы тапсырмамен бітеді: кездесу келісу, тапсырыс беру, өзіңізді таныстыру. Әр деңгей қорытынды жоба-сабақпен аяқталады.</li>
         </ol>
+        <h3 id="serial">Бір оқиға, көп серия</h3>
+        <p>A1-ден бастап жаңа сабақтардың «Тыңда» бөлімі - бір сериалдың сериялары. Айда мен Павлодардан келген әзірлеуші Дэн IT-клубта танысады, хакатонға қатысып, кітапхананың брондау ботын жасайды. Әр серия «Алдыңғы сериядан» деген қысқа еске салудан басталып, келесі сабаққа ілмекпен бітеді: кейіпкерлермен бірге сіздің тіліңіз де деңгейден деңгейге өседі.</p>
+        <p>Әр тапсырмада <b>нақты өмірдегі миссия</b> бар: дайын сұрақтарды досыңызға қою, үйіңізге дейінгі жолды ағылшынша жазып жіберу, демалысқа шақыру хатын жолдау. Тіл парақта емес, нақты әрекетте бекиді.</p>
+        <p class="oc-note">Ұзын сабақты 2-3 отырысқа бөліңіз: әр сабақтың басында ұсынылатын бөлу жазылған. Күн сайын 20 минут аптасына бір рет 3 сағаттан тиімдірек.</p>
         <p class="oc-note">Дыбыстау браузер мүмкіндігіне байланысты: кей құрылғыда ағылшын дауысы болмауы мүмкін. Онда сабақ мәтіні мен қазақша оқылу нұсқасы қалады.</p>
       </section>
       <section class="oc-block oc-project" id="project" aria-labelledby="project-h">
@@ -224,12 +211,14 @@ I <span class="f">have</span> no blockers.</pre>
 
 
 # ---------------------------------------------------------------- сабақ тұғыры
+def pager_links(i):
+    return en_method.pager_links(i)
+
+
 def placeholder(i):
-    code, lname, _ = LEVELS[i // 4]
-    t, d, _ = LESSONS[i]
+    t, d, _ = lesson(i)
     lab = lesson_label(i)
-    prev_ = f'<a href="week-{i - 1}.html"><small>Алдыңғы</small>← {lesson_label(i - 1)}: {LESSONS[i - 1][0]}</a>' if i else '<a href="../index.html"><small>Курс беті</small>← Ағылшын тілі курсы</a>'
-    next_ = f'<a class="next" href="week-{i + 1}.html"><small>Келесі</small>{lesson_label(i + 1)}: {LESSONS[i + 1][0]} →</a>' if i < 23 else ""
+    prev_, next_ = pager_links(i)
     desc = f"Ағылшын тілі {lab}: {t}. Сабақ жақында жазылады."
     return head(f"English {lab}: {t} - AO17", desc, "../../",
                 extra_css='  <link rel="stylesheet" href="../../assets/css/en-course.css">', noindex=True) + shell("../../") + f'''
@@ -262,7 +251,7 @@ def placeholder(i):
 
 
 SOON = "<!-- soon -->"
-LV_IDS = ["a0", "a1", "a2", "b1", "b2", "c1"]
+LV_IDS = en_plan.LV_IDS
 
 
 # ---------------------------------------------------------------- ортақ беттер
@@ -325,7 +314,7 @@ def main():
         n += 1
     for key in TOOLS:
         n += write(EN / f"{key}.html", tool_page(key), force)
-    for i in range(24):
+    for i in range(en_plan.TOTAL):
         n += write(EN / "lectures" / f"week-{i}.html", placeholder(i), force, replace_if=lambda cur: SOON in cur and "--refresh" in sys.argv)
     print(f"en: {n} файл жазылды")
 

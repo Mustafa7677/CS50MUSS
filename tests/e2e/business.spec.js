@@ -31,7 +31,7 @@ test("мектептерге: ұсыныс, сандар деректен, пи�
   for (const h of await page.locator("#main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
     if (/^https?:/.test(h)) continue;   // JS қосатын нан қиқымы - толық мекенжай
     if (h.startsWith("#")) { await expect(page.locator(h), h).toHaveCount(1); continue; }
-    expect(fs.existsSync(path.join(ROOT, h.split("#")[0])), h).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, h.split("#")[0].split("?")[0])), h).toBe(true);
   }
   expect(errors).toEqual([]);
 });
@@ -76,7 +76,7 @@ test("пайдалану шарттары: жоба деп белгіленге�
   for (const id of ["service", "use", "rules", "ip", "yours", "cert", "warranty", "law", "contact"]) await expect(page.locator("#" + id)).toHaveCount(1);
   await expect(page.locator("#cert + p")).toContainText("мемлекеттік үлгідегі білім туралы құжат емес");
   for (const h of await page.locator("#main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href"))).then((hs) => hs.filter((x) => !/^https?:/.test(x))))
-    expect(fs.existsSync(path.join(ROOT, h.split("#")[0])), h).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, h.split("#")[0].split("?")[0])), h).toBe(true);
 });
 
 test("футер: әр бетте құпиялылық, пайдалану шарттары және мектептерге сілтеме; серіктестер беті мектептерге апарады", async ({ page }) => {

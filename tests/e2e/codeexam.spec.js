@@ -32,7 +32,7 @@ test("екі модуль: 20 бет, бес бекет (емтиханда үш
     expect(main, f).toMatch(/^<article class="content ce" id="main" lang="en"/);
     for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
       if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-      expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0])), `${f} ${h}`).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
     }
     const d = dataOf(f);
     if (f.endsWith("index.html")) { expect(d.home).toBe(true); expect(d.lessons.map((x) => x.id)).toEqual(IDS); continue; }
@@ -292,7 +292,7 @@ test("қайталау карталары: жаңа карта, «білдім»
 });
 
 test("басты бет: #intl-academies картасы, мәзір, футер; академия беттерінде «Көшіру» батырмасы жоқ", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#intl-academies a#codeexam-academy[data-skill="codeexam"]');
   await expect(card).toHaveAttribute("href", "academy/codeexam/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Code Exam Academy");

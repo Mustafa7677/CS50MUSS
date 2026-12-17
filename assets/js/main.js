@@ -136,6 +136,7 @@
       return { p, lv: 3, grp: "lec:" + c, ac: c === "en" ? "en" : c === "math" ? "math" : "code", ord: +m[2] };
     }
     if ((m = p.match(/^(en|math)\/index\.html$/))) return { p, lv: 1, grp: "hub", ac: m[1], ord: AC_ORDER[m[1]] };
+    if (p === "lectures.html") return { p, lv: 2, grp: "course", ac: "code", ord: -1 };   // CS50x курсының беті (бұрын басты бетте)
     if (p === "programming.html" || p === "courses.html") return { p, lv: 1, grp: "hub", ac: "code", ord: 0 };
     if ((m = p.match(/^(python|sql|ai|web|cpp|java)\/index\.html$/))) return { p, lv: 2, grp: "course", ac: "code", ord: "python sql ai web cpp java".split(" ").indexOf(m[1]) };
     if ((m = p.match(/^(en|math)\/(\w+)\.html$/))) return { p, lv: 2, grp: "tool:" + m[1], ac: m[1], ord: m[2].charCodeAt(0) };
@@ -340,7 +341,6 @@
     initArrival();
     initTryCode();
     initAlash();
-    initHomeBar();
     document.querySelectorAll(".tb").forEach((el) => { // мұғалім сахнасы: көрінгенде бір рет ашылады
       if (!("IntersectionObserver" in window)) return el.classList.add("is-on");
       const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add("is-on"); io.disconnect(); } }, { threshold: 0.25 });
@@ -349,6 +349,7 @@
     initGoldenThread();
     initCompass();
     initBottomNav();
+    initLessonBar();
     initConstellation();
     initFilm();
     initCinema();
@@ -1049,7 +1050,7 @@
       if (r.lv === 3 && r.ac === "code") {
         const c = (r.grp.split(":")[1]) || "x";
         const m = COURSE_META.find((x) => x.id === c);
-        if (m) items.push([m.name, c === "x" ? "index.html#main" : m.href]);
+        if (m) items.push([m.name, c === "x" ? "lectures.html#main" : m.href]);
       }
       items.push([short(r.lv === 3 && num ? num.textContent : h1 && h1.textContent, 42), null]);
     } else {
@@ -1416,23 +1417,24 @@
 
   // ---------- Курс таңдағыш (жоғарғы жолақ) және телефондағы мәзір ----------
   const COURSE_META = [
-    { id: "x", name: "CS50x", title: "Информатикаға кіріспе", color: "#087a96", total: 12, href: "index.html" },
+    { id: "x", name: "CS50x", title: "Информатикаға кіріспе", color: "#087a96", total: 12, href: "lectures.html" },
     { id: "python", name: "CS50P", title: "Python бағдарламалау", color: "#3776ab", total: 10, href: "python/index.html" },
     { id: "sql", name: "CS50 SQL", title: "Дерекқорлар", color: "#7c3aed", total: 7, href: "sql/index.html" },
     { id: "ai", name: "CS50 AI", title: "Жасанды интеллект", color: "#c42a68", total: 7, href: "ai/index.html" },
     { id: "web", name: "CS50 Web", title: "Веб-бағдарламалау", color: "#c2410c", total: 9, href: "web/index.html" },
     { id: "cpp", name: "C++", title: "C++ бағдарламалау", color: "#4f46e5", total: 8, href: "cpp/index.html", own: true },
     { id: "java", name: "Java", title: "Java бағдарламалау", color: "#d97706", total: 8, href: "java/index.html", own: true },
-    { id: "en", name: "English", title: "Ағылшын тілі A0-C1", color: "#0f766e", total: 24, href: "en/index.html", own: true, nocert: true, unit: "сабақ" },
+    { id: "en", name: "English", title: "Ағылшын тілі A0-C1", color: "#0f766e", total: 48, href: "en/index.html", own: true, nocert: true, unit: "сабақ" },
     { id: "math", name: "Math", title: "Математика", color: "#15803d", total: 162, href: "math/index.html", own: true, nocert: true, unit: "сабақ" },
   ];
   // Ағылшын курсы: лекция белгісі «A1 · 2-сабақ» (week-N -> деңгей мен сабақ)
   const EN_LV = ["A0", "A1", "A2", "B1", "B2", "C1"];
+  const EN_PLAN = [[0,1],[0,3],[0,4],[0,6],[1,1],[1,3],[1,5],[1,7],[2,1],[2,3],[2,5],[2,7],[3,1],[3,3],[3,5],[3,7],[4,1],[4,3],[4,5],[4,7],[5,1],[5,3],[5,5],[5,7],[0,2],[0,5],[0,7],[0,8],[1,2],[1,4],[1,6],[1,8],[2,2],[2,4],[2,6],[2,8],[3,2],[3,4],[3,6],[3,8],[4,2],[4,4],[4,6],[4,8],[5,2],[5,4],[5,6],[5,8]]; /* en_plan: week-K -> [деңгей, деңгейдегі нөмір]; tools/en_plan.py-дан build.py жаңартады */
   // Математика: 25 пән, сабақ саны пәнде әртүрлі (жалғыз жоспар: tools/math_plan.py; тест MATH_COUNTS пен COURSE_META.total сәйкестігін тексереді)
   const MATH_COUNTS = [7, 8, 6, 8, 7, 7, 6, 6, 7, 5, 6, 6, 7, 6, 7, 6, 6, 7, 7, 6, 6, 5, 6, 6, 8];
   const MATH_NAMES = ["Precalculus", "Linear Algebra", "Analytic Geometry", "Differential Calculus", "Integral Calculus", "Multivariable Calculus", "Vector Calculus", "Sequences and Series", "Ordinary Differential Equations", "Partial Differential Equations", "Complex Analysis", "Fourier & Laplace Transforms", "Probability Theory", "Mathematical Statistics", "Discrete Mathematics", "Numerical Analysis", "Mathematical Optimization", "Real Analysis", "Abstract Algebra", "Number Theory", "Topology", "Differential Geometry", "Functional Analysis", "Stochastic Processes", "Arithmetic"]; // пән атаулары ТЕК ағылшынша (tools/math_plan.py)
   const mathLabel = (n) => { let i = 0; while (i < MATH_COUNTS.length - 1 && n >= MATH_COUNTS[i]) { n -= MATH_COUNTS[i]; i++; } return `${MATH_NAMES[i]} · ${n + 1}-сабақ`; };
-  const unitLabel = (courseId, n) => (courseId === "en" ? `${EN_LV[Math.floor(n / 4)]} · ${(n % 4) + 1}-сабақ` : courseId === "math" ? mathLabel(n) : `${n}-апта`);
+  const unitLabel = (courseId, n) => (courseId === "en" ? (EN_PLAN[n] ? `${EN_LV[EN_PLAN[n][0]]} · ${EN_PLAN[n][1]}-сабақ` : `week-${n}`) : courseId === "math" ? mathLabel(n) : `${n}-апта`);
   function courseReadCount(p, id) {
     return Object.keys(p.read || {}).filter((k) => p.read[k] && (id === "x" ? ORDER.includes(k) : k.startsWith(id + ":"))).length;
   }
@@ -1485,7 +1487,7 @@
         <div class="cm-acad">${[["academy/index.html", "CS Universe", "Информатика: Негізден Senior-ға", "#2f7d68"], ["academy/labs/index.html", "CS зертханалары", "BFS, Дейкстра, Python, желі, ДҚ", "#173e35"], ["academy/ielts/index.html", "IELTS", "Төрт дағды, толық сынақтар", "#733c3c"], ["academy/sat/index.html", "Digital SAT", "Math, R&W, емтихан тренажері", "#8a6a2f"], ["academy/study.html", "Менің оқуым", "Меңгеру, қателер, қайталау", "#56627a"]]
           .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
         <a class="cm-all" href="${ROOT_URL}courses.html">Барлық курстар және оқу жолы →</a>
-        <div class="cm-site"><a href="${ROOT_URL}practice.html">Жаттығу</a><a href="${ROOT_URL}playground.html">Сынақ алаңы</a><a href="${ROOT_URL}glossary.html">Сөздік</a><a href="${ROOT_URL}map.html">CS50x картасы</a><a href="${ROOT_URL}cheatsheet.html">Шпаргалка</a><a href="${ROOT_URL}profile.html">Профиль</a></div>`;
+        <div class="cm-site"><a href="${ROOT_URL}lectures.html#main">Лекциялар</a><a href="${ROOT_URL}practice.html">Жаттығу</a><a href="${ROOT_URL}games.html">Ойындар</a><a href="${ROOT_URL}playground.html">Сынақ алаңы</a><a href="${ROOT_URL}glossary.html">Сөздік</a><a href="${ROOT_URL}map.html">CS50x картасы</a><a href="${ROOT_URL}cheatsheet.html">Шпаргалка</a><a href="${ROOT_URL}profile.html">Профиль</a></div>`;
       document.body.appendChild(menu);
     };
     pill.addEventListener("click", (e) => {
@@ -1962,35 +1964,117 @@
   // ---------- Smart Compass: бұрыштағы шағын шаңырақ ----------
   // Қай академияда, қай курста, қай сабақта жүргеніңді көрсетеді; басқанда үш академияның прогресі мен
   // жылдам жолдар ашылады. Басты бетте жоқ (онда алтын жіп бар).
-  // ---------- Мобильді төменгі мәзір: Басты, Академиялар, Іздеу, Кабинет (CSS тек 800px-ден тар экранда көрсетеді) ----------
+  // ---------- Негізгі навигация: бес бөлім (Басты бет, Академиялар, Зертхана, Менің оқуым, Профиль) ----------
+  // Телефон мен планшетте (1023px-ге дейін) экранның төменгі жағында, компьютерде (1024px-тен) сол жақтағы ықшам панель.
+  // Қай бетте тұрсаң да, сол беттің бөлімі фирмалық түспен белгіленеді (aria-current). Бөлімдер: navSection().
+  const NAV = [
+    ["home", "index.html", "Басты бет", "Басты"],
+    ["acad", "academies.html", "Академиялар", "Академия"],
+    ["lab", "lab.html", "Зертхана", "Зертхана"],
+    ["learn", "academy/study.html", "Менің оқуым", "Оқуым"],
+  ];
+  // Профиль төменгі мәзірде емес: шапканың сол жақ жоғарғы бұрышында (initBottomNav), іздеу - оң жақта
+  // Түбірге қатысты жол (мысалы, «academy/3d/ai/ai-1.html») -> бөлім. Белгісіз бет - бөлімсіз (ешқайсысы белгіленбейді).
+  function navSection(rel) {
+    rel = String(rel || "").replace(/^\/+/, "").replace(/(^|\/)index\.html$/, "$1");
+    if (rel === "" || rel === "world.html" || rel === "platform.html") return "home";   // «AO17 әлемі» мен «Платформа туралы» басты беттен ашылады
+    const any = (list) => list.some((x) => (x.endsWith("/") ? rel.startsWith(x) : rel === x));
+    if (any(["lab.html", "playground.html", "viz.html", "games.html", "detective.html", "flask.html", "debug.html", "projects.html",
+      "academy/3d/", "academy/labs/", "academy/lab.html", "academy/bota.html", "academy/oyu.html", "academy/xray.html", "academy/models.html",
+      "academy/morph.html", "academy/journey.html", "academy/problems.html", "academy/bank/", "academy/examlab/"])) return "lab";
+    if (any(["academy/study.html", "student.html", "practice.html", "flashcards.html", "map.html", "exam.html", "cheatsheet.html", "glossary.html",
+      "academy/cards.html", "academy/plan.html", "academy/map.html", "academy/passport.html", "academy/exam.html", "academy/methods.html", "academy/learn.html"])) return "learn";
+    if (any(["profile.html", "yurt.html", "certificate.html", "login.html", "team.html", "team/", "alash.html", "about.html", "teacher.html", "admin.html", "control.html",
+      "academy/certificate.html", "copyright.html", "privacy.html", "terms.html"])) return "me";
+    if (any(["academies.html", "academy/", "courses.html", "lectures.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "cpp/", "java/", "qazaqcode/"])) return "acad";
+    return "";
+  }
+  // ---------- Академия сабағының жолағы: артқа, орны мен прогресі, келесі (шапканың астында үнемі көрінеді) ----------
+  // Сабақ беттерінің өз сілтемелерінен құрылады (.ac-crumb, .ac-pager / .ce-pager / .mk-next); жаңа бет ойдан қосылмайды.
+  // Прогресс тек каталогтағы академияларда (ao-catalog.js, ao-acad.js): N / M сабақ және осы құрылғыда аяқталғаны.
+  function initLessonBar() {
+    const main = document.getElementById("main");
+    const crumb = document.querySelector(".ac-crumb");
+    if (!main || !crumb || !/\/academy\//.test(location.pathname)) return;
+    const pager = document.querySelector(".ac-pager, .ce-pager") || (document.querySelector(".mk-next, .mk-prev") || {}).parentElement;
+    if (!pager) return;
+    const links = [...pager.querySelectorAll("a[href]")];
+    const next = pager.querySelector(".mk-next, .ce-next") || links.find((a) => /→\s*$/.test(a.textContent));
+    const prev = pager.querySelector(".mk-prev, .ce-prev") || links.find((a) => /^\s*←/.test(a.textContent));
+    if (!next && !prev) return;
+    // артқа: пейджердің ортасындағы мазмұн/карта сілтемесі, болмаса жол картасының соңғы сілтемесі (академия не модуль)
+    const mid = links.find((a) => a !== next && a !== prev && !a.matches(".mk-next, .mk-prev, .ce-next, .ce-prev"));
+    const crumbs = [...crumb.querySelectorAll("a[href]")];
+    const back = mid || crumbs[crumbs.length - 1];
+    if (!back) return;
+    const tail = (crumb.lastChild && crumb.lastChild.nodeType === 3 ? crumb.lastChild.textContent : "").replace(/^[\s/]+|\s+$/g, "");
+    const bar = document.createElement("nav");
+    bar.className = "lbar";
+    bar.setAttribute("aria-label", "Сабақ навигациясы");
+    bar.lang = "kk";
+    const name = (back.textContent || "").replace(/[←→]/g, "").trim();
+    bar.innerHTML = `<a class="lb-back" href="${escapeHtml(back.href)}" aria-label="Артқа: ${escapeHtml(name)}"><span aria-hidden="true">←</span><span class="lb-name">${escapeHtml(name)}</span></a>
+      <span class="lb-pos">${tail && tail.length <= 24 ? escapeHtml(tail) : ""}</span>
+      ${next ? `<a class="lb-next" href="${escapeHtml(next.href)}">Келесі <span aria-hidden="true">→</span></a>` : `<span class="lb-end">Соңғы сабақ</span>`}`;
+    main.insertBefore(bar, main.firstChild);
+    const fit = () => { const tb = document.querySelector(".topbar"); bar.style.top = (tb ? Math.round(tb.getBoundingClientRect().height) : 0) + "px"; };
+    fit();
+    window.addEventListener("resize", fit, { passive: true });
+    // прогресс: каталогтағы академия болса
+    const m = location.pathname.match(/\/academy\/(?:3d\/([^/]+)|([^/]+))\/([^/]+)\.html$/);
+    if (!m) return;
+    const [, lab, aid, lid] = m;
+    (window.AOAcad ? Promise.resolve() : loadScript("assets/js/ao-catalog.js").then(() => loadScript("assets/js/ao-acad.js"))).then(() => {
+      const X = window.AOAcad;
+      if (!X) return;
+      const a = X.academies().find((x) => (lab ? x.type === "lab" && (x.lessons || []).some((L) => L.lab === lab && L.id === lid) : x.id === aid));
+      const i = a ? (a.lessons || []).findIndex((L) => L.id === lid && (!lab || L.lab === lab)) : -1;
+      if (i < 0) return;
+      const st = X.academyStats(a, X.fromLocal(window.localStorage));
+      const pct = st.total ? Math.round((100 * st.done) / st.total) : 0;
+      const pos = bar.querySelector(".lb-pos");
+      pos.innerHTML = `<b>${i + 1} / ${st.total}</b><span class="lb-done">${st.done} аяқталды</span><span class="lb-bar" role="progressbar" aria-label="Академиядағы прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
+    }).catch(() => { /* каталог жүктелмеді - жолақ прогрессіз қалады */ });
+  }
+
   function initBottomNav() {
     const bar = document.querySelector(".topbar");
     if (!bar || document.querySelector(".bnav") || document.body.dataset.bnav === "off") return;
     const ico = {
-      home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
+      home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
       acad: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-      search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
-      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-      list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+      lab: '<path d="M9 3h6"/><path d="M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
+      learn: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/><path d="M9 8h6"/>',
     };
+    const rel = location.href.startsWith(ROOT_URL) ? decodeURIComponent(location.pathname.slice(new URL(ROOT_URL).pathname.length)) : "";
+    const cur = navSection(rel);
     const here = location.pathname.replace(/\/index\.html$/, "/");
-    const rel = (u) => new URL(u, ROOT_URL).pathname.replace(/\/index\.html$/, "/");
-    const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
-    const link = (href, label, k) => `<a href="${ROOT_URL}${href}"${rel(href) === here ? ' aria-current="page"' : ""}>${svg(k)}<span>${label}</span></a>`;
-    const search = bar.querySelector(".search-open");
     const nav = document.createElement("nav");
     nav.className = "bnav";
     nav.setAttribute("aria-label", "Негізгі бөлімдер");
-    nav.innerHTML = link("index.html", "Басты", "home") + link("academies.html", "Академиялар", "acad") +
-      (search ? `<button type="button" class="bnav-search">${svg("search")}<span>Іздеу</span></button>` : link("courses.html", "Курстар", "list")) +
-      link("profile.html", "Кабинет", "user");
-    if (search) nav.querySelector(".bnav-search").addEventListener("click", () => search.click());
+    nav.innerHTML = NAV.map(([k, href, full, short]) => {
+      const url = new URL(href, ROOT_URL);
+      const exact = url.pathname.replace(/\/index\.html$/, "/") === here;
+      const on = k === cur;
+      return `<a href="${url.href}" data-sec="${k}"${on ? ` class="on" aria-current="${exact ? "page" : "true"}"` : ""}>` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg><span class="bn-full">${full}</span><span class="bn-short">${short}</span></a>`;
+    }).join("");
     document.body.appendChild(nav);
     document.body.classList.add("has-bnav");
+    // Профиль - шапканың сол жақ жоғарғы бұрышында (брендтен бұрын); жеке кабинет беттерінде белгіленеді
+    const me = bar.querySelector(".nav a.profile-open"), inner = bar.querySelector(".topbar-inner");
+    if (me && inner) {
+      inner.insertBefore(me, inner.firstChild);
+      me.classList.add("is-lead");
+      if (cur === "me") {
+        me.classList.add("active");
+        me.setAttribute("aria-current", new URL(me.href).pathname === location.pathname ? "page" : "true");
+      }
+    }
   }
 
   function initCompass() {
-    if (document.querySelector(".st-scene") || !document.querySelector(".topbar")) return;
+    if (document.querySelector(".st-scene, main.hh") || !document.querySelector(".topbar")) return;   // басты бетте (main.hh) компас жоқ
     const path = location.pathname;
     const own = (path.match(/\/(python|sql|ai|web|cpp|java|en|math)\//) || [])[1] || (/\/lectures\//.test(path) ? "x" : "");
     const ac = ACADEMIES.find((a) => a.courses.includes(own)) || (/programming\.html$/.test(path) ? ACADEMIES[0] : null);
@@ -2136,15 +2220,6 @@
     ["keydown", "wheel", "touchstart"].forEach((ev) => window.addEventListener(ev, cut, { once: true, passive: true }));
     ax.addEventListener("click", cut);
     setTimeout(done, 5200);
-  }
-
-  // Басты бет: шапка сахнамен бірігіп (мөлдір) тұрады, сахнадан өткенде қалыпты күйге оралады
-  function initHomeBar() {
-    const s1 = document.querySelector(".is-home .st-s1");
-    if (!s1) return;
-    const set = () => root.classList.toggle("tb-solid", window.scrollY > s1.offsetHeight - 90);
-    set();
-    window.addEventListener("scroll", set, { passive: true });
   }
 
   function initStory() {
@@ -3265,8 +3340,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
 
   // ---------- Оқу баптаулары панелі ----------
   function initPrefs() {
-    const btn = document.querySelector(".prefs-open");
-    if (!btn) return;
+    // шапкадағы «Аа» және профильдегі «Түс пен қаріп» (tools/profile_hub.py) бір панельді ашады
+    const btns = document.querySelectorAll(".prefs-open, .ph-prefs");
+    if (!btns.length) return;
     let panel;
     const render = () => {
       const pr = loadPrefs();
@@ -3279,7 +3355,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
         <button type="button" class="pp-reset">Әдепкі баптаулар</button>`;
     };
     const save = (pr) => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pr)); } catch (e) {} applyPrefs(pr); render(); };
-    btn.addEventListener("click", (e) => {
+    btns.forEach((btn) => btn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (!panel) {
         panel = document.createElement("div");
@@ -3313,7 +3389,16 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       }
       render();
       panel.classList.toggle("open");
-    });
+    }));
+    // профильдегі офлайн режим жолы: service worker осы браузерде тіркелген бе (main.js оны https-те тіркейді)
+    const off = document.getElementById("ph-off");
+    if (off && "serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration().then((r) => {
+        off.textContent = r ? "Офлайн режим қосулы: негізгі беттер мен курстар желісіз де ашылады."
+          : "Офлайн режим бұл браузерде әлі қосылмаған: сайт интернетпен ашылғанда өзі қосылады.";
+        off.hidden = false;
+      }).catch(() => {});
+    }
   }
 
   // ---------- Прогресті мұғалімге жіберу ----------

@@ -419,7 +419,7 @@ test("оқушы кабинеті: академия тапсырмасы мен 
   const post = reqs.progress.find((r) => r.method === "POST");
   expect(reqs.progress.some((r) => r.method === "GET" && r.select === "a:snapshot->a")).toBe(true);
   expect(post.body.snapshot.a).toEqual({ v: 1, l: { "sec-1-caesar": [6, now - DAY] }, k: { career: { c03: [1, now - 2 * DAY] } }, c: {} });
-  expect(JSON.stringify(post.body.snapshot.a)).not.toMatch(/Ару|700|cv|ck/);
+  expect(JSON.stringify(post.body.snapshot.a)).not.toMatch(/Ару|(?<!\d)700(?!\d)|cv|ck/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ao17:acad-cloud")))).toEqual(post.body.snapshot.a);
   expect(await axeClean(page)).toEqual([]);
   expect(errs).toEqual([]);

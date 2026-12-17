@@ -185,8 +185,8 @@ test("тірі қолтаңбалар: назардағы кадр ойнайд�
   await expect(page.locator(".uyq-p").nth(3)).not.toHaveClass(/is-act/);
 });
 
-test("басты бет: 8-сахна, бес есім, команда бетіне сілтеме", async ({ page }) => {
-  await page.goto("index.html");
+test("«Платформа туралы»: 8-сахна, бес есім, команда бетіне сілтеме", async ({ page }) => {
+  await page.goto("platform.html");
   const s = page.locator("#scene-team");
   await s.scrollIntoViewIfNeeded();
   await expect(s).toHaveClass(/is-on/);
@@ -307,13 +307,13 @@ test("команда бетінде 3D фильмге сілтеме бар", as
   await expect(page.locator('a.shx-3d[href="team/3d.html"]')).toHaveCount(1);
 });
 
-test("басты бет: 1-сахнаның 3D шаңырағы (WebGL), әдепкі автотестте - SVG", async ({ browser }) => {
+test("«Платформа туралы»: 1-сахнаның 3D шаңырағы (WebGL), әдепкі автотестте - SVG", async ({ browser }) => {
   const c = await browser.newContext();
   await blockFonts(c);
   await c.addInitScript(() => { try { sessionStorage.setItem("ao17:test-gl", "1"); sessionStorage.setItem("ao17:intro", "1"); } catch (e) { /* */ } });
   const p = await c.newPage();
   const errors = collectErrors(p);
-  await p.goto("index.html?nofilm");
+  await p.goto("platform.html?nofilm");
   const gl = await p.evaluate(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); });
   if (gl) {
     await expect(p.locator(".st-s1.st-3d canvas.st-gl[aria-hidden=true]")).toHaveCount(1, { timeout: 15000 });
@@ -325,7 +325,7 @@ test("басты бет: 1-сахнаның 3D шаңырағы (WebGL), әде�
   const c2 = await browser.newContext({ reducedMotion: "reduce" });
   await c2.addInitScript(() => { try { sessionStorage.setItem("ao17:test-gl", "1"); } catch (e) { /* */ } });
   const p2 = await c2.newPage();
-  await p2.goto("index.html?nofilm");
+  await p2.goto("platform.html?nofilm");
   await p2.waitForTimeout(1500);
   await expect(p2.locator(".st-gl")).toHaveCount(0);
   await c2.close();

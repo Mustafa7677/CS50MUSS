@@ -104,7 +104,7 @@ test("математика рубежкасы: сұрақтар құралады
 
 test("басты бет картасы, мәзір мен футер; 360px-те көлденең айналдыру жоқ", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#session-academies a#session-academy[data-skill="session"]');
   await expect(card).toHaveAttribute("href", "academy/session/index.html");
   await expect(page.locator('.footer a[href$="academy/session/index.html"]')).toHaveCount(1);

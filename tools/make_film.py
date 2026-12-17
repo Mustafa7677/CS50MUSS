@@ -144,7 +144,7 @@ GRP_SHORT = {"Ағылшын тіліндегі академия": "Ағылшы
 
 def home_academies():
     """index.html#academies: [(топ, [(href, толық атау, ағылшынша атау, --a, --a2)])], ретімен. Бірінші топтың тақырыбы жоқ ("")."""
-    t = (ROOT / "index.html").read_text(encoding="utf8")
+    t = (ROOT / "platform.html").read_text(encoding="utf8")   # академиялар оқиғасы басты беттен «Платформа туралы» бетіне көшті
     s = t[t.index('id="academies"'):t.index('id="scene-code"')]
     groups, cur = [], None
     for m in re.finditer(r'<h3 class="ac-tech-h">(.*?)</h3>|<a class="ac-card[^"]*"(?: id="[^"]*")? href="([^"]+)"[^>]*?style="--a:(#[0-9a-f]{6});--a2:(#[0-9a-f]{6})[^>]*>'

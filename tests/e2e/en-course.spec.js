@@ -11,18 +11,21 @@ const LESSONS = fs.readdirSync(path.join(EN, "lectures")).filter((f) => /^week-\
 const isSoon = (f) => fs.readFileSync(path.join(EN, "lectures", f), "utf8").includes("<!-- soon -->");
 const READY = LESSONS.filter((f) => !isSoon(f));
 const TOOLS = ["vocab", "grammar", "phrasebank", "placement"];
+// Жоспар (tools/en_plan.py): сабақ саны мен оқу реті
+const PLAN = JSON.parse(execFileSync("python3", ["-c", "import sys; sys.path.insert(0, \"tools\"); import en_plan, json; print(json.dumps({\"total\": en_plan.TOTAL, \"order\": en_plan.ORDER, \"last\": en_plan.label(en_plan.ORDER[-1])}))"], { cwd: ROOT, encoding: "utf8" }));
 const { site_stats: S } = JSON.parse(execFileSync("python3", [path.join(ROOT, "tools/build.py"), "--stats"], { encoding: "utf8" }));
 
-test("құрылым: 24 сабақ беті бар, дайын сабақ саны статистикамен бірдей", () => {
-  expect(LESSONS.length).toBe(24);
+test("құрылым: жоспардағы барлық сабақ беті бар, дайын сабақ саны статистикамен бірдей", () => {
+  expect(LESSONS.length).toBe(PLAN.total);
+  expect(PLAN.total).toBeGreaterThanOrEqual(48);   // әр деңгейде кемінде 8 сабақ
   expect(READY.length).toBeGreaterThanOrEqual(1);
   expect(S.by_course.en.lect).toBe(READY.length);
-  expect(S.by_course.en.plan).toBe(24);
+  expect(S.by_course.en.plan).toBe(PLAN.total);
   expect(S.lect_own).toBe(S.by_course.cpp.lect + S.by_course.java.lect + S.by_course.en.lect + S.by_course.math.lect);
   expect(S.lect_harvard).toBe(45);
 });
 
-test("курс беті: ескерту, 24 карточка, дайын саны, B лицензиясы, сертификатсыз", async ({ page }) => {
+test("курс беті: ескерту, жоспар бойынша карточкалар, дайын саны, B лицензиясы, сертификатсыз", async ({ page }) => {
   const errs = collectErrors(page);
   await blockFonts(page.context());
   await page.goto("en/index.html");
@@ -32,10 +35,11 @@ test("курс беті: ескерту, 24 карточка, дайын сан�
   await expect(page.locator("#ai-note")).toContainText("хабарлаңыз");
   await expect(page.locator("#ai-note")).toContainText("шамамен");
   await expect(page.locator("#ai-note")).toContainText("болжамды");
-  await expect(page.locator(".week-card")).toHaveCount(24);
+  await expect(page.locator(".week-card")).toHaveCount(PLAN.total);
   await expect(page.locator(".week-card:not(.soon)")).toHaveCount(READY.length);
+  expect(await page.locator(".week-card").evaluateAll((els) => els.map((e) => e.dataset.id))).toEqual(PLAN.order);
   await expect(page.locator(".week-card .num").first()).toHaveText("A0 · 1-сабақ");
-  await expect(page.locator(".week-card .num").nth(23)).toHaveText("C1 · 4-сабақ");
+  await expect(page.locator(".week-card .num").last()).toHaveText(PLAN.last);
   await expect(page.locator("#project")).toBeVisible();
   await expect(page.locator(".translator-note")).toContainText("Harvard CS50 курсының аудармасы емес");
   await expect(page.locator('main a[href*="certificate"], .content a[href*="certificate"]')).toHaveCount(0);
@@ -204,8 +208,12 @@ for (const f of READY) {
     await expect(page.locator("body")).toHaveAttribute("data-license", "B");
     await expect(page.locator(".course-pill .cp-label")).toHaveText("English");
     await expect(page.locator(".translator-note")).toContainText("AO17 командасының авторлық оқу материалы");
-    await expect(page.locator(".lecture-head .num")).toHaveText(/^(A0|A1|A2|B1|B2|C1) · [1-4]-сабақ$/);
+    await expect(page.locator(".lecture-head .num")).toHaveText(/^(A0|A1|A2|B1|B2|C1) · [1-8]-сабақ$/);
     for (const id of ["goals", "mistakes", "it-english", "exercises", "summary", "quiz"]) await expect(page.locator("#" + id), id).toHaveCount(1);
+    // әдістеме (docs/EN-METHOD.md): алғашқы сабақтан басқасында «Аралық қайталау» бар; pager жоспар ретімен
+    const wk = f.replace(".html", ""), pos = PLAN.order.indexOf(wk), readyOrder = PLAN.order.filter((x) => READY.includes(x + ".html"));
+    await expect(page.locator("#spaced-review")).toHaveCount(readyOrder.indexOf(wk) > 0 ? 1 : 0);
+    if (pos + 1 < PLAN.order.length) await expect(page.locator(".pager a.next")).toHaveAttribute("href", PLAN.order[pos + 1] + ".html");
     const n = await page.locator(".en-ex").count();
     expect(n, "жаттығу блоктары").toBeGreaterThanOrEqual(8);
     expect(await page.locator(".quiz .question").count()).toBe(8);
@@ -246,7 +254,14 @@ for (const f of READY) {
       } else if (type === "write") {
         await ex.locator("textarea").fill(data.model);
         const boxes = ex.locator(".en-crit input");
-        for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
+        // textarea толтырылған соң бет әлі жылжып тұруы мүмкін (CI-да «element is not stable», басу басқа жерге түсіп, белгі қойылмады):
+        // сөз басу сияқты, белгі шынымен қойылғанша қайталаймыз
+        for (let k = 0; k < (await boxes.count()); k++) {
+          await expect(async () => {
+            await boxes.nth(k).check({ timeout: 2000 });
+            expect(await boxes.nth(k).isChecked()).toBe(true);
+          }).toPass({ timeout: 10_000 });
+        }
       } else if (type === "listen") {
         let d = 0;
         for (let k = 0; k < data.items.length; k++) {
@@ -256,7 +271,14 @@ for (const f of READY) {
         }
       } else if (type === "speak") {
         const boxes = ex.locator("input[type=checkbox]");
-        for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
+        // textarea толтырылған соң бет әлі жылжып тұруы мүмкін (CI-да «element is not stable», басу басқа жерге түсіп, белгі қойылмады):
+        // сөз басу сияқты, белгі шынымен қойылғанша қайталаймыз
+        for (let k = 0; k < (await boxes.count()); k++) {
+          await expect(async () => {
+            await boxes.nth(k).check({ timeout: 2000 });
+            expect(await boxes.nth(k).isChecked()).toBe(true);
+          }).toPass({ timeout: 10_000 });
+        }
       } else throw new Error("белгісіз түр " + type);
       await ex.locator(".en-check").click();
       await expect(ex.locator(".en-ex-result"), `${await ex.getAttribute("data-id")} (${type})`).toHaveClass(/ok/);

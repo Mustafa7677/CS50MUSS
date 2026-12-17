@@ -18,7 +18,7 @@ const links = (f, main) => {
   for (const [, h] of main.matchAll(/href="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(h)) continue;
     if (h.startsWith("#")) { expect(main.includes(`id="${h.slice(1)}"`), `${f} ${h}`).toBe(true); continue; }
-    expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0])), `${f} ${h}`).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, path.dirname(f), h.split("#")[0].split("?")[0])), `${f} ${h}`).toBe(true);
   }
 };
 
@@ -202,7 +202,7 @@ test("Workflow Factory, талаптар және автоматтандыру �
 });
 
 test("басты бет, мәзір, футер кәсіби академияға және бағдарламалар картасына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#pro-academies a#automation-academy[data-skill="automation"]');
   await expect(card).toHaveAttribute("href", "academy/automation/index.html");
   await expect(card.locator(".ac-name")).toHaveText("AI және бизнес автоматтандыру академиясы");
@@ -214,7 +214,7 @@ test("басты бет, мәзір, футер кәсіби академияғ�
   await expect(page.locator('.course-menu .cm-ac[href$="academy/pro/index.html"]')).toHaveCount(1);
   // сабақтың «Академиялар» сілтемесі басты беттегі кәсіби академиялар блогына
   await page.goto("academy/automation/a01.html");
-  await expect(page.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../index.html#pro-academies");
+  await expect(page.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../academies.html?g=uni");
 });
 
 test("360px: хаб, бағдарлама беті, академия мен сабақтар көлденең жылжымайды; axe таза", async ({ browser }) => {

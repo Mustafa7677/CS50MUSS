@@ -43,9 +43,11 @@ test("«Қосу» батырмасы: басқанда жасырылады, о
   else await expect(btn).toBeVisible();
 });
 
-test("сілтемелер: басты беттен және Афишадан промо бетке", async ({ page }) => {
-  await page.goto("index.html");
-  await expect(page.locator('a.st-film[href="film/promo/"]')).toHaveText("Ролик: Шақыру жалғасады");
+test("сілтемелер: AO17 әлемінен, жаңалықтардан және Афишадан промо бетке", async ({ page }) => {
+  await page.goto("world.html");
+  await expect(page.locator('#cinema a.hh-wcard[href="film/promo/"]')).toBeVisible();
+  await page.goto("platform.html");
+  await expect(page.locator('a.hh-news[href="film/promo/"]')).toContainText("Промо-ролик: Шақыру жалғасады");
   await page.goto("posters.html");
   const a = page.locator('#promo + .ps-promo a[href="film/promo/"]');
   await expect(a).toBeVisible();
