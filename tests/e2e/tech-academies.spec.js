@@ -187,6 +187,8 @@ test("бірыңғай құрылым: Курс → Модуль → Сабақ 
   await expect(page).toHaveURL(/#route$/);
   await page.locator(".ap-lesson a").click();
   await expect(page).toHaveURL(/academy\/3d\/[a-z]+\/[a-z0-9-]+\.html$/);
+  // axe түсті тексереді: айналдыру анимациясы (.content h2 біртіндеп көрінеді) тақырыпты жартылай мөлдір ұстап тұрмасын
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("academy/data/index.html");
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async () => (await window.axe.run(".ac-path", { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target).join(" ")));
