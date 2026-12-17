@@ -34,6 +34,7 @@ RECOMMEND = [
 
 # Жаңалықтар: (күні, атауы, бір сөйлем, бет). Тек сайтқа шынымен қосылған нәрсе; жаңасы жоғарыда.
 NEWS = [
+    ("2026-12-17", "Промо-ролик: Шақыру жалғасады", "Алаштың 1917 жылғы оқуға шақыруынан бүгінгі AO17-ге дейін, 39 секунд.", "film/promo/"),
     ("2026-12-16", "Алты бағыт", "34 академия алты бағытқа топталды: Білім, Технология, Кәсіп, Университет, Болашақ, Қаржы.", "academies.html"),
     ("2026-12-16", "Зертхана", "3D, 8D, код редакторы, визуализация, SQL детектив және ойындар бір бетте.", "lab.html"),
     ("2026-12-16", "Оқушы кабинеті", "Мұғалім берген тапсырмалар, мерзімдер күнтізбесі және хабарламалар.", "student.html"),
@@ -45,6 +46,7 @@ NEWS = [
 
 # Афиша: фильм мен постерлер (бет, атауы, бір сөйлем, сурет, ені, биіктігі)
 SHOWS = [
+    ("film/promo/", "Ролик: Шақыру жалғасады", "AO17 туралы 39 секундтық бейне: жүктеп, бөлісуге болады.", "assets/video/ao17-promo-poster.jpg", 1280, 720),
     ("film/", "Фильм «Шақыру»: Алаш 1917", "AO17 қайдан басталды: қысқа фильм.", "assets/img/posters/films/alash.jpg", 640, 360),
     ("posters.html", "Афиша: постерлер мен фильмдер", "Курс постерлері мен академия фильмдері бір галереяда.", "assets/img/posters/thumb/ao17cs-3d-arch.jpg", 240, 360),
 ]
@@ -285,10 +287,11 @@ def platform_html(prefix=""):
 
 def _films():
     """AO17 Cinema: «Шақыру» және academy фильмдері (film/<id>/index.html, постер assets/img/posters/films/<id>.jpg), команданың 3D фильмі."""
-    out = [("film/", "Шақыру: Алаш 1917", "assets/img/posters/films/alash.jpg")]
+    out = [("film/", "Шақыру: Алаш 1917", "assets/img/posters/films/alash.jpg"),
+           ("film/promo/", "Шақыру жалғасады: промо-ролик", "assets/video/ao17-promo-poster.jpg")]
     for d in sorted((ROOT / "film").iterdir()):
         page, img = d / "index.html", f"assets/img/posters/films/{d.name}.jpg"
-        if d.is_dir() and page.exists() and (ROOT / img).exists():
+        if d.name != "promo" and d.is_dir() and page.exists() and (ROOT / img).exists():
             t = re.search(r"<title>(.*?)</title>", page.read_text(encoding="utf-8"), re.S).group(1)
             out.append((f"film/{d.name}/", re.sub(r"\s+-\s+AO17$", "", html.unescape(t).strip()), img))
     return out
