@@ -26,6 +26,7 @@
 | Super Admin MFA | Super Admin аутентификатор (TOTP) қосқаннан кейін әкімші құқығы тек кодпен расталған сессияда (aal2) ашылады. Құпиясөз ұрланса да, кодсыз әкімші функциялары мен басқалардың деректері жабық. Тексеруді дерекқор жасайды, бет тек кодты сұрайды | `supabase/platform.sql` (`ao_mfa_ok`, `ao_is_admin`), `assets/js/ao-ui.js` (`mfaGate`) | `supabase/platform_test.sql` [EXECUTED: жергілікті Postgres 16 және CI], `tests/e2e/control-center.spec.js` [CI, Playwright] |
 | Бұғаттау және сессиялар | Super Admin аккаунтты бұғаттайды: кіру тоқтайды, барлық сессия өшеді, платформаның әр рұқсат функциясы бұғатталған адамға бірден «жоқ» дейді, қолдағы токен әлі жарамды болса да. Super Admin-ді бұғаттауға болмайды. Сессияларды бұғаттаусыз да өшіруге болады. Бәрі аудит журналына жазылады | `supabase/platform.sql` (`ao_admin_block`, `ao_admin_end_sessions`), `control.html` | `supabase/platform_test.sql` [EXECUTED: жергілікті Postgres 16 және CI], `tests/e2e/control-center.spec.js` [CI, Playwright] |
 | Шығару және мерзім | Кластан шығарылған оқушыға мазмұн бірден жабылады. Жеке доступ мерзімі біткенде өзі жабылады | `supabase/platform.sql` | `supabase/platform_test.sql` [EXECUTED: CI] |
+| Мұғалім тесттері | Дұрыс жауаптар оқушыға жіберілмейді: тест кестесін тек иесі (мұғалім) мен Super Admin оқиды. Баға, уақыт шегі, әрекет саны, ашылу мен жабылу уақыты серверде тексеріледі; оқушы басқаның әрекетін көрмейді және өзгертпейді; мұғалім бөтен тестті бере алмайды | `supabase/platform.sql` (`ao_tests`, `ao_attempts`, `ao_quiz_*`) | `supabase/platform_quiz_test.sql` [EXECUTED: жергілікті Postgres 16 және CI], `tests/e2e/teacher-quiz.spec.js` [CI, Playwright] |
 
 ## Кодта жоқ қорғаныс (шектеулер)
 
@@ -58,7 +59,7 @@
 # CSP және iframe қорғанысы (браузерде)
 cd tests && npx playwright test platform-csp
 # дерекқор рұқсаттары (таза Postgres 16)
-psql -d test -f supabase/platform_test_stub.sql -f supabase/platform.sql -f supabase/platform_test.sql
+psql -d test -f supabase/platform_test_stub.sql -f supabase/platform.sql -f supabase/platform_test.sql -f supabase/platform_quiz_test.sql
 # жария нұсқада жабық мазмұн қалмағаны
 python3 tools/gate.py build
 ```
