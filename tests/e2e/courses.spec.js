@@ -45,8 +45,9 @@ test("курстар беті және CS50P: лекция, тест, «Оқыд
   await expect(page.locator('.cx-card[data-course="python"] .cx-foot')).toContainText("1/10 лекция оқылды");
   await expect(page.locator('.cx-card[data-course="x"] .cx-bar')).toBeHidden();
   // CS50x басты беті CS50P прогресін өзінікі деп санамайды; басты бетте жеті тіл тақтайшасы, CS50P-де өз прогресі
-  await page.goto("platform.html");
+  await page.goto("lectures.html");
   await expect(page.locator(".dash-stats")).toContainText("0/12");
+  await page.goto("platform.html");
   await expect(page.locator(".kh-tile")).toHaveCount(7);
   // бағдарламалау академиясының карточкасы осы прогресті көрсетеді
   await expect(page.locator('.ac-card[href="programming.html"] .ac-prog')).toContainText(/^1\/\d+ оқылды$/);

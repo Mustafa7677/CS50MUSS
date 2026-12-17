@@ -203,6 +203,7 @@ def hub_html(prefix=""):
       </section>
     </div>
   </main>
+  <script src="{prefix}assets/js/ao17-motion.js" defer></script>
   <script src="{prefix}assets/js/home-hub.js" defer></script>
   <!-- /build:home-hub -->'''
 

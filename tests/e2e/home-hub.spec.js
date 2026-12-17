@@ -81,7 +81,7 @@ test("ештеңе жоғалмады: көшкен бөлімдер өз бет
   expect(news.length).toBeGreaterThanOrEqual(4);
   for (const [h] of news) expect(exists(h), h).toBe(true);
   expect(news.map((n) => n[1])).toEqual(news.map((n) => n[1]).sort().reverse());
-  await expect(page.locator('.nav a[href="index.html"]')).toHaveClass(/active/);
+  await expect(page.locator('.bnav a[data-sec="home"]')).toHaveClass(/\bon\b/);   // «Платформа туралы» басты бет бөлімінде
   // «AO17 әлемі»: комикс пен фильмдер
   await page.goto("world.html");
   await expect(page.locator("h1#wld-title")).toHaveText("AO17 әлемі");
@@ -93,7 +93,7 @@ test("ештеңе жоғалмады: көшкен бөлімдер өз бет
   await page.goto("lectures.html");
   await expect(page.locator("h1")).toContainText("CS50x лекциялары");
   await expect(page.locator('.route[data-route="x"]')).toHaveCount(1);
-  await expect(page.locator('.nav a[href="academies.html"]')).toHaveClass(/active/);
+  await expect(page.locator('.bnav a[data-sec="acad"]')).toHaveClass(/\bon\b/);
   // ойындар зертханада
   await page.goto("lab.html");
   await expect(page.locator(".home-games")).toHaveCount(1);
