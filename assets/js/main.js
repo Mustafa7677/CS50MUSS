@@ -1970,8 +1970,8 @@
     ["acad", "academies.html", "Академиялар", "Академия"],
     ["lab", "lab.html", "Зертхана", "Зертхана"],
     ["learn", "academy/study.html", "Менің оқуым", "Оқуым"],
-    ["me", "profile.html", "Профиль", "Профиль"],
   ];
+  // Профиль төменгі мәзірде емес: шапканың сол жақ жоғарғы бұрышында (initBottomNav), іздеу - оң жақта
   // Түбірге қатысты жол (мысалы, «academy/3d/ai/ai-1.html») -> бөлім. Белгісіз бет - бөлімсіз (ешқайсысы белгіленбейді).
   function navSection(rel) {
     rel = String(rel || "").replace(/^\/+/, "").replace(/(^|\/)index\.html$/, "$1");
@@ -2043,7 +2043,6 @@
       acad: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
       lab: '<path d="M9 3h6"/><path d="M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
       learn: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/><path d="M9 8h6"/>',
-      me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     };
     const rel = location.href.startsWith(ROOT_URL) ? decodeURIComponent(location.pathname.slice(new URL(ROOT_URL).pathname.length)) : "";
     const cur = navSection(rel);
@@ -2060,6 +2059,16 @@
     }).join("");
     document.body.appendChild(nav);
     document.body.classList.add("has-bnav");
+    // Профиль - шапканың сол жақ жоғарғы бұрышында (брендтен бұрын); жеке кабинет беттерінде белгіленеді
+    const me = bar.querySelector(".nav a.profile-open"), inner = bar.querySelector(".topbar-inner");
+    if (me && inner) {
+      inner.insertBefore(me, inner.firstChild);
+      me.classList.add("is-lead");
+      if (cur === "me") {
+        me.classList.add("active");
+        me.setAttribute("aria-current", new URL(me.href).pathname === location.pathname ? "page" : "true");
+      }
+    }
   }
 
   function initCompass() {
