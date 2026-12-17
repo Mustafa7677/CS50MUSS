@@ -31,19 +31,31 @@ GROUPS = [
 ]
 GROUP_NAME = {k: n for k, n, _ in GROUPS}
 
-# Каталогтағы бағыттар (academies.html): сегіз бағыт. Басты беттегі блоктар осы бағыттарға түседі; «intl» (Code Exam
-# Academy, ағылшын тілінде) «Университет» бағытына қосылады. Кілттер мекенжайда сақталады (?g=tech), сондықтан ескі кілттер қалады.
+# Каталогтағы алты бағыт (academies.html, басты бет): (кілт, атауы, мысалдар). Академиялар бағытты басқанда ғана көрінеді,
+# іздеу кез келген академияға тікелей апарады. Әр академияның бағыты - DIRECTION_OF_ID (редакциялық топтау).
 DIRECTIONS = [
-    ("core", "Негізгі білім"),
-    ("tech", "Технология"),
-    ("skill", "Кәсіби дағдылар"),
-    ("pro", "Кәсіби IT"),
-    ("uni", "Университет"),
-    ("future", "Болашақ технологиялары"),
-    ("market", "Қаржы және нарық"),
-    ("d8", "8D білім беру"),
+    ("edu", "Білім", "математика, ағылшын, бағдарламалау"),
+    ("tech", "Технология", "AI, инженерия, киберқауіпсіздік"),
+    ("prof", "Кәсіп", "бизнес, дизайн, мансап"),
+    ("uni", "Университет", "емтихан, сессия, кәсіби IT"),
+    ("future", "Болашақ", "робототехника, AGI, кванттық"),
+    ("money", "Қаржы", "қаржылық сауаттылық, нарық"),
 ]
-DIRECTION_OF = {"intl": "uni"}
+DIRECTION_OF_ID = {
+    "programming": "edu", "en": "edu", "math": "edu", "cs": "edu", "ielts": "edu", "sat": "edu", "research": "edu", "waves": "edu",
+    "ai": "tech", "software": "tech", "security": "tech", "data": "tech", "cloud": "tech", "gamedev": "tech", "engineering": "tech",
+    "career": "prof", "business": "prof", "global": "prof", "design": "prof",
+    "codeexam": "uni", "session": "uni", "automation": "uni", "mobile": "uni", "qa": "uni", "se": "uni", "is": "uni",
+    "world": "future", "agi": "future", "robotics": "future", "quantum": "future", "future": "future",
+    "finance": "money", "trading": "money", "stocks": "money",
+}
+# Бұрынғы сегіз бағыттың кілттері (ескі сілтемелер ?g=core): жаңа бағытқа апарады.
+OLD_DIRECTION = {"core": "edu", "skill": "prof", "pro": "uni", "intl": "uni", "market": "money", "d8": "uni"}
+
+
+def directed(index_text):
+    """entries() + әр академияның бағыты («g» - алты бағыттың бірі)."""
+    return [dict(e, g=DIRECTION_OF_ID.get(e["id"], "edu")) for e in entries(index_text)]
 
 # Кімге арналған: s - мектеп оқушысы, u - студент, c - маман және мансап. Редакциялық белгі, сүзгі үшін ғана.
 AUDIENCE = [("s", "Мектеп оқушысына"), ("u", "Студентке"), ("c", "Мансап пен маманға")]
@@ -132,32 +144,40 @@ def validate(index_text, catalog_ids=()):
             errs.append(f"{w}: атауы не сипаттамасы жоқ")
         if e["id"] not in FOR:
             errs.append(f"{w}: «кімге арналған» белгісі жоқ (registry.FOR)")
+        if DIRECTION_OF_ID.get(e["id"]) not in {k for k, _, _ in DIRECTIONS}:
+            errs.append(f"{w}: бағыты жоқ (registry.DIRECTION_OF_ID)")
         target = e["href"] + ("index.html" if e["href"].endswith("/") else "")
         if not (AC.ROOT / target).exists():
             errs.append(f"{w}: бет жоқ ({target})")
     for cid in catalog_ids:
         if cid not in ids:
             errs.append(f"registry: жабық платформаның каталогындағы «{cid}» академиясы тізімде жоқ")
-    extra = set(FOR) - set(ids)
+    extra = (set(FOR) | set(DIRECTION_OF_ID)) - set(ids)
     if extra:
-        errs.append(f"registry.FOR: тізімде жоқ академиялар: {sorted(extra)}")
+        errs.append(f"registry.FOR/DIRECTION_OF_ID: тізімде жоқ академиялар: {sorted(extra)}")
     return errs
 
 
 def catalog_html(index_text, prefix=""):
-    """<!-- build:academy-catalog --> блогы: іздеу, сүзгілер және барлық академияның картасы (JS-сіз де толық тізім көрінеді)."""
-    ents = [dict(e, g=DIRECTION_OF.get(e["g"], e["g"])) for e in entries(index_text)]
-    counts = {k: sum(1 for e in ents if e["g"] == k) for k, _ in DIRECTIONS}
-    chips = [f'<button type="button" class="acat-chip on" data-g="" aria-pressed="true">Барлығы <span>{len(ents)}</span></button>']
-    chips += [f'<button type="button" class="acat-chip" data-g="{k}" aria-pressed="false">{E(n)} <span>{counts[k]}</span></button>'
-              for k, n in DIRECTIONS if counts[k]]
+    """<!-- build:academy-catalog --> блогы: іздеу, алты бағыт және барлық академияның картасы.
+    JS бар болса академиялар бағытты басқанда ғана көрінеді (assets/js/academies.js), іздеу бәрінен табады;
+    JS жоқ болса - бағыттар бөлімге сілтеме, барлық академия көрінеді."""
+    ents = directed(index_text)
+    total = len(ents)
     aud = ['<button type="button" class="acat-chip on" data-for="" aria-pressed="true">Кез келген оқырман</button>']
     aud += [f'<button type="button" class="acat-chip" data-for="{k}" aria-pressed="false">{E(n)}</button>' for k, n in AUDIENCE]
-    sections = []
-    for k, name in DIRECTIONS:
+    dirs, sections = [], []
+    for k, name, ex in DIRECTIONS:
         items = [e for e in ents if e["g"] == k]
         if not items:
             continue
+        first = items[0]
+        dirs.append(f'''        <a class="acat-dir" href="#acat-{k}" data-g="{k}" style="--a:{first["a"]};--a2:{first["a2"]}">
+          <svg class="acat-dico" viewBox="0 0 48 48" aria-hidden="true">{first["icon"]}</svg>
+          <span class="acat-dname">{E(name)}</span>
+          <span class="acat-dex">{E(ex)}</span>
+          <span class="acat-dn">{len(items)} академия</span>
+        </a>''')
         cards = []
         for i, e in enumerate(items):
             q = " ".join([e["kk"], e["en"], e["desc"], name]).lower()
@@ -171,8 +191,9 @@ def catalog_html(index_text, prefix=""):
           <span class="acat-prog" hidden></span>
           <span class="ac-go">Академияға кіру</span>
         </a>''')
-        sections.append(f'''      <section class="acat-sec" data-g="{k}" aria-labelledby="acat-{k}">
-        <h2 id="acat-{k}">{E(name)} <span class="acat-n">{len(items)}</span></h2>
+        sections.append(f'''      <section class="acat-sec" id="acat-{k}" data-g="{k}" aria-labelledby="acat-h-{k}">
+        <h2 id="acat-h-{k}">{E(name)} <span class="acat-n">{len(items)}</span></h2>
+        <p class="acat-sub">{E(ex)}</p>
         <div class="acat-grid">
 {chr(10).join(cards)}
         </div>
@@ -180,10 +201,13 @@ def catalog_html(index_text, prefix=""):
     return f'''<!-- build:academy-catalog -->
       <div class="acat-tools" role="search">
         <label class="acat-search"><span class="sr-only">Академияны іздеу</span><span aria-hidden="true">⌕</span><input id="acat-q" type="search" placeholder="Іздеу: Python, IELTS, роботтар, бизнес..." autocomplete="off"></label>
-        <div class="acat-chips" role="group" aria-label="Санат">{"".join(chips)}</div>
         <div class="acat-chips acat-for" role="group" aria-label="Кімге арналған">{"".join(aud)}</div>
-        <p class="acat-count" aria-live="polite"><b id="acat-shown">{len(ents)}</b> академия көрсетілген</p>
+        <p class="acat-count" aria-live="polite"><b id="acat-shown">{total}</b> <span id="acat-lbl">академия</span></p>
       </div>
+      <nav class="acat-dirs" aria-label="Бағыттар">
+{chr(10).join(dirs)}
+        <button type="button" class="acat-all" data-g="all" aria-pressed="false">Барлық {total} академияны көрсету</button>
+      </nav>
       <p class="acat-empty" hidden>Ештеңе табылмады. Басқа сөзбен іздеп көріңіз не сүзгіні алып тастаңыз.</p>
 {chr(10).join(sections)}
       <!-- /build:academy-catalog -->'''
