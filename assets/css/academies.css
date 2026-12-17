@@ -79,3 +79,22 @@
   .acx .acx-stage { padding-left: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .acx-covers a, .acx-list a { transition: none; } }
+
+/* ---------- бірыңғай құрылым жолағы (tools/academy/structure.py): Курс → Модуль → Сабақ → Практика → Тест → Нәтиже ----------
+   Барлық академияда бір орында, бір үлгіде: 12px аралық, 16px бұрыш, кемінде 48px басу аймағы. */
+.ac-path { margin: 0 0 32px; scroll-margin-top: 80px; }
+.ac-path h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.ac-path .ap-gi { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.ac-path ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; counter-reset: ap; }
+.ac-path li { counter-increment: ap; min-width: 0; }
+.ac-path a { position: relative; display: flex; flex-direction: column; gap: 2px; height: 100%; min-height: 48px; box-sizing: border-box; padding: 12px 14px 14px;
+  border: 1px solid var(--border); border-top: 4px solid var(--a2, var(--accent)); border-radius: 16px; background: var(--card, transparent);
+  color: var(--text); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.ac-path a:hover { border-color: var(--a2, var(--accent)); transform: translateY(-1px); }
+.ac-path a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ac-path .ap-k { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ac-path .ap-k::before { content: counter(ap) ". "; }
+.ac-path b { font: 800 1.35rem/1.15 Unbounded, Inter, system-ui, sans-serif; }
+.ac-path .ap-u { font-size: .95rem; font-weight: 600; }
+.ac-path small { margin-top: 2px; color: var(--muted); font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ac-path a { transition: none; } .ac-path a:hover { transform: none; } }
