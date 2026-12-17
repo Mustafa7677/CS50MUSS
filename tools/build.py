@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import math_plan  # noqa: E402  («Математика» курсының жалғыз жоспары: tools/math_plan.py)
 import math_pedagogy  # noqa: E402
+import en_plan  # noqa: E402  («Ағылшын тілі» курсының жалғыз жоспары: tools/en_plan.py)
 import team_build  # noqa: E402  («Команда»: team.html, team/*.html, басты беттің 8-сахнасы - licensing/team.json-нан)  (математика: сабақ ұзақтығы, алғышарттар, оқу жолы, емтихан банкі)
 SITE_URL = "https://mustafa7677.github.io/CS50MUSS/"
 TEAM = json.loads((ROOT / "licensing" / "team.json").read_text(encoding="utf-8"))   # авторлар: жалғыз дерек көзі
@@ -50,9 +51,9 @@ COURSES = {
 OWN_COURSES = {
     "cpp": {"short": "C++", "color": "#4f46e5", "order": [f"week-{i}" for i in range(8)]},
     "java": {"short": "Java", "color": "#d97706", "order": [f"week-{i}" for i in range(8)]},
-    # Ағылшын тілі A0-C1: 6 деңгей x 4 сабақ = 24 бет (en/lectures/week-0..23.html). Әлі жазылмаған сабақ беттерінде SOON белгісі бар:
+    # Ағылшын тілі A0-C1: tools/en_plan.py (6 деңгей; week-K - тұрақты кілт, оқу реті жоспарда). Әлі жазылмаған сабақ беттерінде SOON белгісі бар:
     # олар бет ретінде тұрады (бас, нав, footer, B лицензиясы), бірақ дайын лекция ретінде статистикаға, іздеуге, сайтмапқа кірмейді.
-    "en": {"short": "English", "color": "#0f766e", "order": [f"week-{i}" for i in range(24)]},
+    "en": {"short": "English", "color": "#0f766e", "order": en_plan.ORDER},
     # Математика: 25 пән, жалпы math_plan.TOTAL сабақ (math/lectures/week-0..N.html, N - пәндер бойынша ГЛОБАЛДЫ нөмір). Тұғырлар (SOON) en курсындағыдай.
     "math": {"short": "Math", "color": "#15803d", "order": [f"week-{i}" for i in range(math_plan.TOTAL)]},
 }
@@ -68,7 +69,7 @@ def unit_label(code, name):
     """Лекция белгісі: басқа курстарда «3-апта», ағылшын курсында «A1 · 2-сабақ»."""
     n = int(name.split("-")[1])
     if code == "en":
-        return f"{EN_LEVELS[n // 4]} · {n % 4 + 1}-сабақ"
+        return en_plan.label(n)
     if code == "math":
         return math_plan.unit_label(n)
     return f"{n}-апта"
@@ -1084,6 +1085,8 @@ def main():
     math_reorder.main()
     import math_fx  # математика: әр формуланың астына жеке түсіндірме мен «Бірден мысал»
     math_fx.main()
+    import en_method  # ағылшын: жоспар белгілері, pager, «Аралық қайталау» (docs/EN-METHOD.md)
+    en_method.main()
     import code_fx  # C++/Java: код мысалдарының астына жолма-жол талдау, шын шығыс, жиі қате
     code_fx.main()
     # Мета-сипаттамалар process_page-ден БҰРЫН жаңарады (ол сипаттаманы файлдан оқиды)

@@ -46,7 +46,7 @@ test("курс беті: бүгін, деңгей жолы (6 түйін), жа�
   await expect(page.locator('.en-t-place a[href="placement.html"]')).toBeVisible();
   await expect(page.locator('.en-gchip[href$="#enmatch"]')).toBeVisible();
   await expect(page.locator("#ai-note")).toContainText("болжамды");
-  await expect(page.locator(".week-card")).toHaveCount(24);
+  expect(await page.locator(".week-card").count()).toBeGreaterThanOrEqual(48);
   // деректер бар болса: келесі сабақ, қайталауға келген сөздер, нәтиже
   await page.evaluate(() => {
     localStorage.setItem("cs50kz:en:vocab", JSON.stringify({ x1: { b: 1, due: 0, m: 0 }, x2: { b: 2, due: 1, m: 0 }, x3: { b: 4, due: Date.now() + 9e8, m: 1 } }));
