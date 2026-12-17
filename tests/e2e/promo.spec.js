@@ -47,7 +47,8 @@ test("сілтемелер: AO17 әлемінен, жаңалықтардан ж
   await page.goto("world.html");
   await expect(page.locator('#cinema a.hh-wcard[href="film/promo/"]')).toBeVisible();
   await page.goto("platform.html");
-  await expect(page.locator('a.hh-news[href="film/promo/"]')).toContainText("Промо-ролик: Шақыру жалғасады");
+  await expect(page.locator('a.hh-news:not(.hh-show)[href="film/promo/"]')).toContainText("Промо-ролик: Шақыру жалғасады");
+  await expect(page.locator('a.hh-news.hh-show[href="film/promo/"]')).toContainText("Ролик: Шақыру жалғасады");
   await page.goto("posters.html");
   const a = page.locator('#promo + .ps-promo a[href="film/promo/"]');
   await expect(a).toBeVisible();
