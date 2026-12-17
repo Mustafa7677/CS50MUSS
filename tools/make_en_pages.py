@@ -107,6 +107,13 @@ def card(i, c=COLOR):
 
 
 def index_page():
+    # Барлық сабақ жазылса, «Жақында» туралы ескерту керек емес
+    def written(i):
+        f = EN / "lectures" / f"week-{i}.html"
+        return f.exists() and '<meta name="robots" content="noindex">' not in f.read_text(encoding="utf-8")
+    missing = [i for i in range(en_plan.TOTAL) if not written(i)]
+    ready_note = ("Жазылып біткен сабақтар ашық, қалғандары «Жақында» белгісімен тұр." if missing
+                  else "Барлық сабақ жазылып біткен: A0-ден C1-ге дейін бір оқиғамен жүретін толық жол.")
     switch = ('<nav class="cx-switch" aria-label="Курсты таңдау"><a href="../index.html">CS50x</a><a href="../python/">CS50P</a><a href="../sql/">SQL</a>'
               '<a href="../ai/">AI</a><a href="../web/">Web</a><a href="../cpp/">C++</a><a href="../java/">Java</a><a class="on" aria-current="page" href="../en/">English</a><a href="../math/">Математика</a></nav>')
     groups = []
@@ -165,7 +172,7 @@ I <span class="f">have</span> no blockers.</pre>
       </div>
       {subnav("", "weeks")}
       <h2 id="weeks">Сабақтар</h2>
-      <p>{en_plan.TOTAL} сабақ: 6 деңгей, әр деңгейде {en_plan.TOTAL // 6} сабақ; әр деңгей қорытынды жоба-сабақпен бітеді. Әр сабақта мақсаттар, түсіндірме, сөздік, ереже мен жиі қателер, жаттығулар, IT-ағылшын бөлімі және қорытынды тест бар. Жазылып біткен сабақтар ашық, қалғандары «Жақында» белгісімен тұр.</p>
+      <p>{en_plan.TOTAL} сабақ: 6 деңгей, әр деңгейде {en_plan.TOTAL // 6} сабақ; әр деңгей қорытынды жоба-сабақпен бітеді. Әр сабақта мақсаттар, түсіндірме, сөздік, ереже мен жиі қателер, жаттығулар, IT-ағылшын бөлімі және қорытынды тест бар. {ready_note}</p>
 {chr(10).join(groups)}
       <section class="oc-block" aria-labelledby="levels">
         <h2 id="levels">Деңгейлер туралы</h2>

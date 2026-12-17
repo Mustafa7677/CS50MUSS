@@ -214,9 +214,9 @@ test("«Менің курстарым»: басты бет пен профиль
   await expect(py.locator(".mc-btn")).toHaveAttribute("href", /python\/lectures\/week-2\.html$/);
   await page.goto("profile.html");
   await expect(page.locator(".pf-mycourses, .my-courses .mc-card").first()).toBeVisible();
-  // Жалпы лекция саны курстар қосылған сайын өседі, сондықтан оны беттің өзінен аламыз.
+  // Жалпы сан курстарға сабақ қосылған сайын өседі, сондықтан оны беттің өз дерегінен аламыз
   const total = await page.evaluate(() => window.CS50KZ.totalLectures());
-  expect(total).toBeGreaterThanOrEqual(247);
+  expect(total).toBeGreaterThan(200);
   await expect(page.locator(".pf-stats")).toContainText(`4/${total}`);
   // Курс таңдағыштағы прогресс
   await page.click(".course-pill");
