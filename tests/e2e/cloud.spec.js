@@ -120,7 +120,14 @@ test("код-ревью регрессиялары: құпия синхронд�
 
   // 2) Өзгеріс жоқ болса, қайта push болмайды
   // Соңғы өзгерістер жіберілсін. cycle (push емес) фонда жүріп жатқан айналымды күтеді: әйтпесе баяу CI-да ол санау кезінде push жасайды
-  await S.evaluate(() => window.CS50KZ_CLOUD.cycle({ quiet: true, force: true }));
+  // Бет өзі де жазады (мысалы, айналдыру кезіндегі күнделік белсенділік, синхрондан кейінгі қайта сызу): олар кешігіп
+  // жазылса, тексеріс «өзгеріс бар» деп push жасайды. Сондықтан екі кадр мен қысқа үзілістен кейін тағы бір рет жібереміз.
+  await S.evaluate(async () => {
+    await window.CS50KZ_CLOUD.cycle({ quiet: true, force: true });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await new Promise((r) => setTimeout(r, 300));
+    await window.CS50KZ_CLOUD.cycle({ quiet: true, force: true });
+  });
   let pushes = 0;
   S.on("request", (r) => { if (/cs50kz_push/.test(r.url())) pushes++; });
   await S.evaluate(() => window.CS50KZ_CLOUD.push(false));

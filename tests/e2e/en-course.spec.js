@@ -246,7 +246,14 @@ for (const f of READY) {
       } else if (type === "write") {
         await ex.locator("textarea").fill(data.model);
         const boxes = ex.locator(".en-crit input");
-        for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
+        // textarea толтырылған соң бет әлі жылжып тұруы мүмкін (CI-да «element is not stable», басу басқа жерге түсіп, белгі қойылмады):
+        // сөз басу сияқты, белгі шынымен қойылғанша қайталаймыз
+        for (let k = 0; k < (await boxes.count()); k++) {
+          await expect(async () => {
+            await boxes.nth(k).check({ timeout: 2000 });
+            expect(await boxes.nth(k).isChecked()).toBe(true);
+          }).toPass({ timeout: 10_000 });
+        }
       } else if (type === "listen") {
         let d = 0;
         for (let k = 0; k < data.items.length; k++) {
@@ -256,7 +263,14 @@ for (const f of READY) {
         }
       } else if (type === "speak") {
         const boxes = ex.locator("input[type=checkbox]");
-        for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
+        // textarea толтырылған соң бет әлі жылжып тұруы мүмкін (CI-да «element is not stable», басу басқа жерге түсіп, белгі қойылмады):
+        // сөз басу сияқты, белгі шынымен қойылғанша қайталаймыз
+        for (let k = 0; k < (await boxes.count()); k++) {
+          await expect(async () => {
+            await boxes.nth(k).check({ timeout: 2000 });
+            expect(await boxes.nth(k).isChecked()).toBe(true);
+          }).toPass({ timeout: 10_000 });
+        }
       } else throw new Error("белгісіз түр " + type);
       await ex.locator(".en-check").click();
       await expect(ex.locator(".en-ex-result"), `${await ex.getAttribute("data-id")} (${type})`).toHaveClass(/ok/);
