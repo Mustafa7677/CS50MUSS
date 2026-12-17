@@ -229,6 +229,7 @@
           <h2>Кластар</h2>
           <form class="ao-inline" data-form="new"><input name="title" placeholder="Мысалы, Python 2026" maxlength="80" required aria-label="Жаңа класс атауы"><button class="btn gold" type="submit">Ашу</button></form>
           <ul class="ao-list" data-list="classes"></ul>
+          <p class="qz-banklink"><button class="btn" type="button" data-bank>Тест банкі</button> <span class="ao-hint">өз тесттеріңізді құру және өңдеу</span></p>
           ${p.role === "admin" ? `<div class="ao-teachers">
             <h2>Мұғалімдер</h2>
             <p class="ao-hint">Мұғалім алдымен өзі тіркеледі, сосын осында оның email-ін енгізесіз. Мұғалім тек өзі ашқан кластарды көреді.</p>
@@ -253,6 +254,7 @@
         <div data-access-list><p class="ao-empty">Жүктелуде…</p></div>
       </section>` : ""}`;
     bindLogout();
+    $("[data-bank]", page).addEventListener("click", () => openBank());
     if (p.role === "admin") bindTeachers();
     $('[data-form="new"]', page).addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -360,6 +362,8 @@
         <button type="button" role="tab" data-t="content" aria-selected="${A.tab === "content"}">Ашылатын мазмұн</button>
         <button type="button" role="tab" data-t="assign" aria-selected="${A.tab === "assign"}">Тапсырмалар</button>
         <button type="button" role="tab" data-t="students" aria-selected="${A.tab === "students"}">Оқушылар (${k.members})</button>
+        <button type="button" role="tab" data-t="tests" aria-selected="${A.tab === "tests"}">Тесттер</button>
+        <button type="button" role="tab" data-t="notices" aria-selected="${A.tab === "notices"}">Хабарландыру</button>
         <button type="button" role="tab" data-t="results" aria-selected="${A.tab === "results"}">Нәтижелер</button>
         <button type="button" role="tab" data-t="journal" aria-selected="${A.tab === "journal"}">Академия журналы</button>
         <button type="button" role="tab" data-t="settings" aria-selected="${A.tab === "settings"}">Баптау</button>
@@ -367,7 +371,7 @@
       <div data-pane></div><p class="ao-msg" role="status" aria-live="polite" data-cmsg></p>`;
     box.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b.dataset.copy, b)));
     box.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { A.tab = b.dataset.t; renderClass(k); }));
-    ({ content: paneContent, assign: paneAssign, students: paneStudents, results: paneResults, journal: paneJournal, settings: paneSettings })[A.tab](k, $("[data-pane]", box), $("[data-cmsg]", box));
+    ({ content: paneContent, assign: paneAssign, tests: paneTests, notices: paneNotices, students: paneStudents, results: paneResults, journal: paneJournal, settings: paneSettings })[A.tab](k, $("[data-pane]", box), $("[data-cmsg]", box));
   }
 
   // ---------- мазмұн: курс және бет деңгейі ----------
@@ -497,7 +501,7 @@
       const r = await c.from("ao_assignments").select("id,kind,target,title,due_at,created_at").eq("class_id", k.id)
         .order("due_at", { ascending: true, nullsFirst: false }).order("created_at");
       if (r.error) throw r.error;
-      list = r.data || [];
+      list = (r.data || []).filter((a) => a.kind !== "quiz");   // мұғалім тесттері - «Тесттер» қойындысында
       rows = (await AO.rpc("ao_admin_members", { p_class: k.id })) || [];
     } catch (err) { el.innerHTML = `<p class="ao-empty">${esc(migr(err) ? MIGR : AO.human(err))}</p>`; return; }
     const now = Date.now();
@@ -798,12 +802,15 @@
   async function renderStudent() {
     const p = await requireUser(); if (!p) return;
     if (p.must_change_password) return renderPasswordChange(p, renderStudent);
+    const qz = qs.get("quiz");
+    if (qz && /^[1-9][0-9]{0,11}$/.test(qz)) return renderQuiz(p, +qz);
     page.innerHTML = header(p, "Менің кабинетім") + `
       ${p.role === "admin" || p.role === "teacher" ? '<p><a class="btn" href="admin.html">Мұғалім панеліне өту</a></p>' : ""}
       <nav class="stu-nav" aria-label="Кабинет бөлімдері">
         <a href="#stu-next">Келесі қадам</a><a href="#stu-tasks">Тапсырмалар</a><a href="#stu-acad">Академиялар</a><a href="#stu-res">Нәтижелер</a><a href="#stu-class">Кластар</a></nav>
       <div class="stu-sum" data-sum aria-live="polite"></div>
       <section class="ao-card stu-next" id="stu-next" tabindex="-1"><h2>Келесі қадам</h2><div data-next><p class="ao-empty">Жүктелуде…</p></div></section>
+      <section class="ao-card stu-cnotes" data-cnotes hidden><h2>Мұғалім хабарландырулары</h2><ul class="ao-list qz-notices" data-cnlist></ul></section>
       <section class="ao-card stu-notes" data-notes-card hidden><h2>Хабарламалар</h2><ul class="ao-list stu-notelist" data-notes></ul></section>
       <section class="ao-card" id="stu-tasks" tabindex="-1"><h2>Менің тапсырмаларым</h2><div data-cal></div><div data-assign><p class="ao-empty">Жүктелуде…</p></div></section>
       <section class="ao-card" id="stu-acad" tabindex="-1" data-myacad-card><h2>Академиялардағы прогресім</h2><div data-myacad><p class="ao-empty">Жүктелуде…</p></div>
@@ -836,9 +843,12 @@
       // тапсырмалар бөлек: дерекқор әлі жаңартылмаса да кластар мен мазмұн көрінеді
       const asgP = AO.rpc("ao_my_assignments").catch(() => null);
       const grP = AO.rpc("ao_my_access_grants").catch(() => null);
+      const qrP = AO.rpc("ao_my_quiz_results").catch(() => null);   // мұғалім тесттері: дерекқор жаңартылмаса - null
+      const ntP = AO.rpc("ao_my_notices").catch(() => null);
       const [cls, acc] = await Promise.all([AO.rpc("ao_my_classes"), AO.rpc("ao_my_access")]).catch((e) => { msg(jm, AO.human(e), true); return [[], []]; });
       const asg = await asgP, now = Date.now();
-      const ag = myAssignments(asg, now);
+      const ag = myAssignments(asg, now, await qrP);
+      myClassNotices(await ntP);
       const ac = myAcademies();
       myGrants(await grP);
       myResults(ac);
@@ -881,11 +891,13 @@
 
   // Оқушының тапсырмалары: күйі осы құрылғыдағы прогрестен (бұлттан тартылған) - assets/js/ao17-assign.js
   // Тізім сервердің ретімен (мерзімі бойынша), үстінде - алдағы 14 күннің күнтізбесі. Нәтиже: AOStudent.agenda() не null.
-  function myAssignments(asg, now) {
+  function myAssignments(asg, now, quiz) {
     const T = window.AO17Assign, S = window.AOStudent, box = $("[data-assign]", page);
     if (!box) return null;
     if (!T || asg == null) { box.innerHTML = '<p class="ao-empty">Тапсырмалар әзірге қолжетімсіз.</p>'; return null; }
     const data = T.fromLocal(store());
+    data.quiz = {};
+    (quiz || []).forEach((r) => (data.quiz[r.assignment_id] = r));   // тест күйін сервер береді (ao_my_quiz_results)
     const rows = asg.filter(T.valid), st = new Map(rows.map((a) => [a, T.status(a, data, now)]));
     const ag = S ? S.agenda(rows, (a) => st.get(a), now) : null;
     if (!asg.length) { box.innerHTML = '<p class="ao-empty">Әзірге тапсырма жоқ.</p>'; return ag; }
@@ -968,6 +980,565 @@
       ["Академия", ac ? ac.list.length : 0, "#stu-acad", ""],
     ];
     box.innerHTML = tiles.map(([k, v, h, c]) => `<a class="stu-tile${c}" href="${h}"><b>${esc(v)}</b><span>${esc(k)}</span></a>`).join("");
+  }
+
+  // ======================================================================== мұғалім тесттері (assets/js/ao-quiz.js; supabase/platform.sql: ao_tests, ao_quiz_*)
+  // Мұғалім: тест банкі (құру, өңдеу, мәтіннен импорт, көшірме) → класқа беру (ашылу/жабылу уақыты) → нәтижелер, талдау, журнал.
+  // Оқушы: student.html?quiz=<тапсырма id> - сұрақтар жауапсыз келеді, жауап серверде сақталады, баға мен уақытты сервер шешеді.
+  const QZ = () => window.AOQuiz;
+  const nl = (s) => esc(s).replace(/\n/g, "<br>");
+  // Сұрақтың жауап өрісі (оқушы беті мен мұғалімнің алдын ала көруі). q.o - [{i, t}] (сервер араластырған рет), a - қазіргі жауап
+  function qField(q, k, a) {
+    if (q.type === "one" || q.type === "many") {
+      const multi = q.type === "many", on = new Set(multi ? (Array.isArray(a) ? a : []) : [a]);
+      return `${multi ? '<p class="qz-tip">Барлық дұрыс нұсқаны белгілеңіз.</p>' : ""}<div class="qz-opts-take">${q.o.map((o) => `<label class="qz-opt">
+        <input type="${multi ? "checkbox" : "radio"}" name="qz${k}" value="${o.i}" data-qid="${esc(q.id)}"${on.has(o.i) ? " checked" : ""}> <span>${esc(o.t)}</span></label>`).join("")}</div>`;
+    }
+    const isNum = q.type === "num";
+    return `<label class="qz-free"><span>${isNum ? "Жауап (сан, үтір не нүкте)" : "Жауап"}</span>
+      <input class="qz-in" type="text" data-qid="${esc(q.id)}" maxlength="${isNum ? 40 : 500}" autocomplete="off"${isNum ? ' inputmode="decimal"' : ""} value="${esc(a == null ? "" : a)}"></label>`;
+  }
+  const qItem = (q, k, a) => `<li class="ao-card qz-item" id="qz-${k}" tabindex="-1"><fieldset><legend><span class="qz-n">${k + 1}-сұрақ · ${esc(QZ().ptsOf(q))} ұпай</span>
+    <span class="qz-text">${nl(q.q)}</span></legend>${qField(q, k, a)}</fieldset></li>`;
+  // Жауапты өрістерден оқу (бір сұрақ)
+  function qRead(root, q) {
+    const els = [...root.querySelectorAll(`[data-qid="${CSS.escape(q.id)}"]`)];
+    if (q.type === "one") { const c = els.find((x) => x.checked); return c ? +c.value : null; }
+    if (q.type === "many") return els.filter((x) => x.checked).map((x) => +x.value).sort((m, n) => m - n);
+    return els[0] ? els[0].value : "";
+  }
+  const asTake = (q) => (q.o ? Object.assign({}, q, { o: q.o.map((t, i) => ({ i, t })) }) : q);   // банктегі сұрақ → оқушы көретін түр
+  function openBank(id) {
+    A.cur = null;
+    loadClasses();
+    renderBank($("[data-detail]", page), id);
+  }
+
+  // ---------- тест банкі ----------
+  async function renderBank(box, openId) {
+    const Q = QZ();
+    box.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
+    if (!Q) { box.innerHTML = '<p class="ao-empty">Тест модулі жүктелмеді: бетті жаңартыңыз.</p>'; return; }
+    const c = await AO.client();
+    const { data, error } = await c.from("ao_tests").select("*").order("updated_at", { ascending: false });
+    if (error) { box.innerHTML = `<p class="ao-empty">${esc(migr(error) ? MIGR : AO.human(error))}</p>`; return; }
+    const tests = data || [];
+    const open = openId && tests.find((x) => x.id === openId);
+    if (open) return renderEditor(box, open);
+    box.innerHTML = `<h2>Тест банкі</h2>
+      <p class="ao-hint">Тесті бір рет құрасыз, кез келген класқа «Тесттер» қойындысынан бересіз. Дұрыс жауаптар оқушыға жіберілмейді: баға мен уақытты сервер тексереді.</p>
+      <form class="ao-inline" data-form="tnew"><input name="title" maxlength="160" required placeholder="Мысалы, 7-сынып: алгоритмдер, бақылау 1" aria-label="Жаңа тест атауы"><button class="btn gold" type="submit">Тест құру</button></form>
+      <ul class="qz-tests">${tests.length ? tests.map((t) => `<li class="qz-test"><div><b>${esc(t.title)}</b>
+          <span>${t.questions.length} сұрақ · ${Q.maxScore(t.questions)} ұпай · ${t.time_limit ? t.time_limit + " мин" : "уақыт шексіз"} · ${t.attempts} әрекет · өзгерді ${esc(ago(t.updated_at))}</span></div>
+          <span class="qz-acts"><button class="btn" type="button" data-tedit="${t.id}">Өңдеу</button><button class="btn ghost" type="button" data-tcopy="${t.id}">Көшірме</button><button class="btn ghost danger" type="button" data-tdel="${t.id}">Өшіру</button></span></li>`).join("")
+        : '<li class="ao-empty">Әзірге тест жоқ. Атауын жазып, «Тест құру» басыңыз.</li>'}</ul>
+      <p class="ao-msg" role="status" aria-live="polite" data-bmsg></p>`;
+    const bm = $("[data-bmsg]", box), byId = (b, k) => tests.find((x) => x.id === +b.dataset[k]);
+    $('[data-form="tnew"]', box).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const r = await c.from("ao_tests").insert({ title: e.target.title.value.trim() }).select("*").single();
+      if (r.error) return msg(bm, migr(r.error) ? MIGR : AO.human(r.error), true);
+      renderEditor(box, r.data);
+    });
+    box.querySelectorAll("[data-tedit]").forEach((b) => b.addEventListener("click", () => renderEditor(box, byId(b, "tedit"))));
+    box.querySelectorAll("[data-tcopy]").forEach((b) => b.addEventListener("click", async () => {
+      const t = byId(b, "tcopy");
+      const rec = { title: (t.title + " (көшірме)").slice(0, 160), intro: t.intro, questions: t.questions, time_limit: t.time_limit, attempts: t.attempts, shuffle: t.shuffle, reveal: t.reveal, pass_pct: t.pass_pct };
+      const r = await c.from("ao_tests").insert(rec).select("*").single();
+      if (r.error) return msg(bm, AO.human(r.error), true);
+      renderEditor(box, r.data);
+    }));
+    box.querySelectorAll("[data-tdel]").forEach((b) => b.addEventListener("click", async () => {
+      const t = byId(b, "tdel");
+      if (!confirm(`«${t.title}» тестін өшіресіз бе? Оны берген барлық класс тапсырмасы мен оқушылардың нәтижелері де өшеді.`)) return;
+      const r = await c.from("ao_tests").delete().eq("id", t.id);
+      if (r.error) return msg(bm, AO.human(r.error), true);
+      renderBank(box);
+    }));
+  }
+
+  // ---------- тест редакторы ----------
+  function renderEditor(box, t0) {
+    const Q = QZ(), t = Q.clone(t0), qs = t.questions;
+    let dirty = false;
+    const typeOpts = (v) => Object.entries(Q.TYPES).map(([k, x]) => `<option value="${k}"${k === v ? " selected" : ""}>${esc(x)}</option>`).join("");
+    box.innerHTML = `<p><button class="ao-link-btn" type="button" data-back>← Тест банкі</button></p>
+      <h2 data-ttitle>${esc(t.title)}</h2>
+      <form class="qz-set" data-form="tset">
+        <label class="ao-wide">Атауы<input name="title" maxlength="160" required value="${esc(t.title)}"></label>
+        <label class="ao-wide">Оқушыға нұсқау (міндетті емес)<textarea name="intro" maxlength="2000" rows="2">${esc(t.intro)}</textarea></label>
+        <label>Уақыт шегі, минут<input name="time_limit" type="number" min="1" max="300" value="${t.time_limit == null ? "" : t.time_limit}" placeholder="шексіз"></label>
+        <label>Әрекет саны<input name="attempts" type="number" min="1" max="10" value="${t.attempts}" required></label>
+        <label>Өту шегі, %<input name="pass_pct" type="number" min="0" max="100" value="${t.pass_pct}" required></label>
+        <label>Оқушыға нәтиже<select name="reveal">${Object.entries(Q.REVEAL).map(([k, x]) => `<option value="${k}"${k === t.reveal ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
+        <label class="qz-check"><input name="shuffle" type="checkbox"${t.shuffle ? " checked" : ""}> Әр оқушыға сұрақ пен нұсқа ретін араластыру</label>
+      </form>
+      <div class="qz-qhead"><h3>Сұрақтар <small data-qcount></small></h3>
+        <span class="qz-acts">${Object.entries(Q.TYPES).map(([k, x]) => `<button class="btn ghost" type="button" data-qadd="${k}">+ ${esc(x)}</button>`).join("")}</span></div>
+      <ol class="qz-qs" data-qs></ol>
+      <details class="qz-import"><summary>Мәтіннен қосу не мәтінмен көшіру</summary>
+        <p class="ao-hint">Әр сұрақ «?» деп басталады, «? (2) …» - 2 ұпай. Нұсқалар: «*» дұрыс, «-» қате (бірнеше «*» - бірнеше дұрыс жауап). «=» мәтін жауап (бірнешеуі болуы мүмкін), «# 3.14 ± 0.01» сан жауап, «!» түсіндірме.</p>
+        <textarea data-imp rows="8" placeholder="? 2+2 нешеге тең?&#10;- 3&#10;* 4&#10;- 5&#10;! Екі мен екі - төрт&#10;&#10;? Қазақстанның астанасы&#10;= Астана" aria-label="Сұрақтар мәтіні"></textarea>
+        <p><button class="btn" type="button" data-impgo>Сұрақтарды қосу</button> <button class="btn ghost" type="button" data-expcopy>Бүкіл тестті мәтінмен көшіру</button></p>
+      </details>
+      <div class="qz-save"><button class="btn gold" type="button" data-tsave>Сақтау</button><button class="btn ghost" type="button" data-tprev>Оқушы көзімен</button>
+        <span class="ao-msg" role="status" aria-live="polite" data-emsg></span></div>
+      <div data-prev></div>`;
+    const list = $("[data-qs]", box), em = $("[data-emsg]", box), f = $('[data-form="tset"]', box), c = AO.client();
+    function qHtml(q, i) {
+      let body;
+      if (q.type === "one" || q.type === "many") {
+        const ok = new Set(q.type === "one" ? [q.a] : q.a);
+        body = `<ul class="qz-opts">${q.o.map((o, j) => `<li><label class="qz-ok"><input type="${q.type === "one" ? "radio" : "checkbox"}" name="ok${i}" data-ok="${j}"${ok.has(j) ? " checked" : ""}>
+            <span class="sr-only">${i + 1}-сұрақ, ${j + 1}-нұсқа дұрыс</span></label>
+          <input data-o="${j}" maxlength="300" value="${esc(o)}" placeholder="${j + 1}-нұсқа" aria-label="${i + 1}-сұрақ, ${j + 1}-нұсқа">
+          ${q.o.length > 2 ? `<button class="ao-link-btn danger" type="button" data-odel="${j}" aria-label="${j + 1}-нұсқаны өшіру">✕</button>` : ""}</li>`).join("")}</ul>
+          ${q.o.length < 8 ? '<button class="ao-link-btn" type="button" data-oadd>+ нұсқа</button>' : ""}
+          <p class="qz-tip">${q.type === "one" ? "Дұрыс нұсқаны сол жақтағы дөңгелекпен белгілеңіз." : "Барлық дұрыс нұсқаны белгілеңіз: оқушы бәрін дәл тапса ғана ұпай алады."}</p>`;
+      } else if (q.type === "text") {
+        body = `<label class="qz-wide">Дұрыс жауаптар, әр жолға біреу (бас әріп, артық бос орын, соңғы нүкте есепке алынбайды)<textarea data-ta rows="2">${esc(q.a.join("\n"))}</textarea></label>`;
+      } else {
+        body = `<div class="qz-num"><label>Дұрыс сан<input data-nv type="number" step="any" value="${esc(q.a.v)}"></label>
+          <label>Рұқсат етілген ауытқу (±)<input data-nt type="number" step="any" min="0" value="${esc(q.a.tol || 0)}"></label></div>`;
+      }
+      return `<li class="qz-q" data-qi="${i}"><div class="qz-qbar"><b>${i + 1}</b>
+          <select data-type aria-label="${i + 1}-сұрақтың түрі">${typeOpts(q.type)}</select>
+          <label class="qz-pts">Ұпай<input data-pts type="number" min="0.5" max="10" step="0.5" value="${esc(Q.ptsOf(q))}"></label>
+          <span class="qz-acts"><button class="ao-link-btn" type="button" data-up${i ? "" : " disabled"} aria-label="${i + 1}-сұрақты жоғары">↑</button>
+            <button class="ao-link-btn" type="button" data-down${i < qs.length - 1 ? "" : " disabled"} aria-label="${i + 1}-сұрақты төмен">↓</button>
+            <button class="ao-link-btn" type="button" data-dup>Көшіру</button><button class="ao-link-btn danger" type="button" data-del>Өшіру</button></span></div>
+        <textarea data-q rows="2" maxlength="2000" placeholder="Сұрақ мәтіні" aria-label="${i + 1}-сұрақ мәтіні">${esc(q.q)}</textarea>
+        ${body}
+        <label class="qz-wide qz-exl">Түсіндірме, талдауда көрінеді (міндетті емес)<textarea data-ex rows="1" maxlength="1000">${esc(q.ex || "")}</textarea></label></li>`;
+    }
+    function draw() {
+      list.innerHTML = qs.length ? qs.map(qHtml).join("") : '<li class="ao-empty">Сұрақ жоқ: жоғарыдан түрін таңдап қосыңыз не мәтіннен импорттаңыз.</li>';
+      $("[data-qcount]", box).textContent = `${qs.length} сұрақ · ${Q.maxScore(qs)} ұпай`;
+    }
+    function convert(q, type) {
+      const o = q.o && q.o.length >= 2 ? q.o : ["", "", ""], n = { id: q.id, type, q: q.q };
+      if (q.pts != null) n.pts = q.pts;
+      if (q.ex) n.ex = q.ex;
+      if (type === "one") { n.o = o; n.a = q.type === "many" ? q.a[0] || 0 : q.type === "one" ? q.a : 0; }
+      else if (type === "many") { n.o = o; n.a = q.type === "one" ? [q.a] : q.type === "many" ? q.a : [0]; }
+      else if (type === "text") n.a = q.type === "text" ? q.a : [""];
+      else n.a = q.type === "num" ? q.a : { v: 0, tol: 0 };
+      return n;
+    }
+    const at = (e) => { const li = e.target.closest("[data-qi]"); return li ? +li.dataset.qi : -1; };
+    const touch = () => { dirty = true; msg(em, ""); };
+    list.addEventListener("input", (e) => {
+      const i = at(e), q = qs[i], d = e.target.dataset, v = e.target.value;
+      if (!q) return;
+      if ("q" in d) q.q = v;
+      else if ("o" in d) q.o[+d.o] = v;
+      else if ("ta" in d) q.a = v.split("\n").map((x) => x.trim()).filter(Boolean);
+      else if ("nv" in d) q.a.v = v === "" ? NaN : +v;
+      else if ("nt" in d) q.a.tol = v === "" ? 0 : +v;
+      else if ("ex" in d) { if (v.trim()) q.ex = v; else delete q.ex; }
+      else if ("pts" in d) { if (+v === 1 || v === "") delete q.pts; else q.pts = +v; }
+      else return;
+      touch();
+    });
+    list.addEventListener("change", (e) => {
+      const i = at(e), q = qs[i], d = e.target.dataset;
+      if (!q) return;
+      if ("ok" in d) {
+        const j = +d.ok;
+        if (q.type === "one") q.a = j;
+        else q.a = e.target.checked ? [...new Set([...q.a, j])].sort((m, n) => m - n) : q.a.filter((x) => x !== j);
+      } else if ("type" in d) { qs[i] = convert(q, e.target.value); draw(); }
+      else return;
+      touch();
+    });
+    list.addEventListener("click", (e) => {
+      const b = e.target.closest("button"), i = at(e), q = qs[i];
+      if (!b || !q) return;
+      const d = b.dataset;
+      if ("up" in d && i > 0) [qs[i - 1], qs[i]] = [qs[i], qs[i - 1]];
+      else if ("down" in d && i < qs.length - 1) [qs[i + 1], qs[i]] = [qs[i], qs[i + 1]];
+      else if ("dup" in d) { const n = Q.clone(q); n.id = Q.newId(qs); qs.splice(i + 1, 0, n); }
+      else if ("del" in d) { if ((q.q.trim() || (q.o || []).some((o) => o.trim())) && !confirm(`${i + 1}-сұрақты өшіресіз бе?`)) return; qs.splice(i, 1); }
+      else if ("oadd" in d) q.o.push("");
+      else if ("odel" in d) {
+        const j = +d.odel;
+        q.o.splice(j, 1);
+        if (q.type === "one") q.a = q.a === j ? 0 : q.a > j ? q.a - 1 : q.a;
+        else { q.a = q.a.filter((x) => x !== j).map((x) => (x > j ? x - 1 : x)); if (!q.a.length) q.a = [0]; }
+      } else return;
+      touch();
+      draw();
+    });
+    box.querySelectorAll("[data-qadd]").forEach((b) => b.addEventListener("click", () => {
+      if (qs.length >= Q.LIMITS.questions) return msg(em, "Тестте ең көбі 100 сұрақ", true);
+      qs.push(Q.blank(b.dataset.qadd, qs));
+      touch(); draw();
+      const last = list.lastElementChild; if (last) { last.scrollIntoView({ block: "center" }); const ta = $("[data-q]", last); if (ta) ta.focus(); }
+    }));
+    f.addEventListener("input", touch);
+    $("[data-impgo]", box).addEventListener("click", () => {
+      const r = Q.parse($("[data-imp]", box).value);
+      if (r.errors.length) return msg(em, r.errors.slice(0, 3).map((x) => x.msg).join("; ") + (r.errors.length > 3 ? ` (тағы ${r.errors.length - 3})` : ""), true);
+      if (qs.length + r.questions.length > Q.LIMITS.questions) return msg(em, "Тестте ең көбі 100 сұрақ", true);
+      r.questions.forEach((q) => { q.id = Q.newId(qs); qs.push(q); });
+      $("[data-imp]", box).value = "";
+      touch(); draw();
+      msg(em, `${r.questions.length} сұрақ қосылды. Сақтауды ұмытпаңыз.`);
+    });
+    $("[data-expcopy]", box).addEventListener("click", (e) => copy(Q.serialize(qs), e.currentTarget));
+    $("[data-tprev]", box).addEventListener("click", () => {
+      const pv = $("[data-prev]", box);
+      pv.innerHTML = qs.length ? `<h3>Оқушы көзімен (жауаптар сақталмайды)</h3><ol class="qz-take">${qs.map((q, k) => qItem(asTake(q), k, null)).join("")}</ol>` : "";
+      if (qs.length) pv.scrollIntoView({ block: "start" });
+    });
+    $("[data-back]", box).addEventListener("click", () => { if (!dirty || confirm("Сақталмаған өзгерістер жоғалады. Шығасыз ба?")) renderBank(box); });
+    $("[data-tsave]", box).addEventListener("click", async () => {
+      if (!f.reportValidity()) return;
+      list.querySelectorAll(".qz-bad").forEach((x) => x.classList.remove("qz-bad"));
+      const errs = Q.check(qs);
+      if (errs.length) {
+        msg(em, Q.errText(errs[0]) + (errs.length > 1 ? ` (тағы ${errs.length - 1} қате)` : ""), true);
+        errs.forEach((x) => { const li = list.querySelector(`[data-qi="${x.i - 1}"]`); if (li) li.classList.add("qz-bad"); });
+        const first = list.querySelector(".qz-bad"); if (first) first.scrollIntoView({ block: "center" });
+        return;
+      }
+      const rec = { title: f.title.value.trim(), intro: f.intro.value, time_limit: f.time_limit.value ? +f.time_limit.value : null, attempts: +f.attempts.value,
+        pass_pct: +f.pass_pct.value, reveal: f.reveal.value, shuffle: f.shuffle.checked, questions: qs };
+      const r = await (await c).from("ao_tests").update(rec).eq("id", t.id).select("*").single();
+      if (r.error) return msg(em, /көшірмесін/.test(String(r.error.message)) ? "Бұл тестті оқушылар бастаған: сұрақтарды өзгерту үшін банктен «Көшірме» жасаңыз. Атауын, уақытын, әрекет санын өзгертуге болады." : AO.human(r.error), true);
+      dirty = false;
+      $("[data-ttitle]", box).textContent = rec.title;
+      msg(em, "Сақталды ✓");
+    });
+    draw();
+  }
+
+  // ---------- класс: тесттер ----------
+  const winText = (a, now) => {
+    const o = a.opens_at && Date.parse(a.opens_at), d = a.due_at && Date.parse(a.due_at);
+    const st = o && now < o ? ["pending", "ашылмаған"] : d && now >= d ? ["overdue", "жабық"] : ["open", "ашық"];
+    return `${o ? "ашылады " + esc(fmt(a.opens_at)) : "бірден ашық"} · ${d ? "жабылады " + esc(fmt(a.due_at)) : "мерзімсіз"} <span class="ao-badge ${st[0]}">${st[1]}</span>`;
+  };
+  async function paneTests(k, el, out) {
+    const Q = QZ();
+    el.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
+    if (!Q) { el.innerHTML = ""; return msg(out, "Тест модулі жүктелмеді: бетті жаңартыңыз", true); }
+    const c = await AO.client();
+    let list, tests, rows, members;
+    try {
+      const r1 = await c.from("ao_assignments").select("id,kind,target,title,opens_at,due_at,created_at").eq("class_id", k.id).eq("kind", "quiz").order("created_at", { ascending: false });
+      if (r1.error) throw r1.error;
+      const r2 = await c.from("ao_tests").select("id,title,questions").order("updated_at", { ascending: false });
+      if (r2.error) throw r2.error;
+      list = r1.data || []; tests = (r2.data || []).filter((t) => t.questions.length);
+      [rows, members] = await Promise.all([AO.rpc("ao_quiz_class", { p_class: k.id }), AO.rpc("ao_admin_members", { p_class: k.id })]);
+      rows = rows || []; members = members || [];
+    } catch (err) { el.innerHTML = `<p class="ao-empty">${esc(migr(err) ? MIGR : AO.human(err))}</p>`; return; }
+    const now = Date.now();
+    const sum = (a) => {
+      const rs = rows.filter((r) => r.assignment_id === a.id), done = rs.filter((r) => r.best != null);
+      const ps = done.map((r) => Q.pct(+r.best, +r.max)).filter((p) => p != null);
+      return { done: done.length, going: rs.filter((r) => r.in_progress).length, avg: ps.length ? Math.round(ps.reduce((x, y) => x + y, 0) / ps.length) : null };
+    };
+    el.innerHTML = `${tests.length ? `<form class="ao-assign-form" data-form="qassign">
+        <label>Тест<select name="test" required>${tests.map((t) => `<option value="${t.id}">${esc(t.title)} (${t.questions.length} сұрақ)</option>`).join("")}</select></label>
+        <label>Ашылады<input type="datetime-local" name="opens"></label>
+        <label>Жабылады<input type="datetime-local" name="due"></label>
+        <button class="btn" type="submit">Тестті беру</button></form>`
+      : '<p class="ao-empty">Сұрағы бар тест әлі жоқ.</p>'}
+      <p class="ao-hint">Тест «Тест банкінде» құрылады. Ашылу уақыты бос болса - бірден ашық. Жабылу уақыты келгенде басталған әрекеттер сақталған жауаптармен өзі тапсырылады.
+        <button class="ao-link-btn" type="button" data-bankgo>Тест банкін ашу</button></p>
+      ${list.length ? `<p class="qz-acts"><button class="btn ghost" type="button" data-gbook>Тест журналы (CSV)</button></p>` : ""}
+      <ul class="ao-assign-list">${list.length ? list.map((a) => { const s = sum(a); return `<li class="ao-assign" data-qa="${a.id}">
+        <div class="ao-assign-head"><b>${esc(a.title)}</b><span>${winText(a, now)}</span>
+          <span class="ao-assign-sum">Тапсырды: <b>${s.done}</b> / ${members.length}${s.going ? ` · қазір жазып отыр: ${s.going}` : ""}${s.avg != null ? ` · орташа ${s.avg}%` : ""}</span>
+          <span class="ao-assign-acts"><button class="ao-link-btn" type="button" data-qres>Нәтижелер</button> · <button class="ao-link-btn" type="button" data-qwin>Уақытын өзгерту</button>
+            ${!a.due_at || Date.parse(a.due_at) > now ? ' · <button class="ao-link-btn" type="button" data-qclose>Қазір жабу</button>' : ""} · <button class="ao-link-btn danger" type="button" data-qdel>Өшіру</button></span></div>
+        <form class="ao-assign-form" data-qwinf hidden><label>Ашылады<input type="datetime-local" name="opens" value="${toLocal(a.opens_at)}"></label>
+          <label>Жабылады<input type="datetime-local" name="due" value="${toLocal(a.due_at)}"></label><button class="btn" type="submit">Сақтау</button></form></li>`; }).join("")
+        : '<li class="ao-empty">Бұл класқа әлі тест берілмеген.</li>'}</ul>
+      <div data-qdetail></div>`;
+    $("[data-bankgo]", el).addEventListener("click", () => openBank());
+    const win = (fo) => {
+      const o = fromLocal(fo.opens.value), d = fromLocal(fo.due.value);
+      if (o && d && Date.parse(o) >= Date.parse(d)) { msg(out, "Ашылу уақыты жабылу уақытынан ерте болуы керек", true); return null; }
+      return { opens_at: o, due_at: d };
+    };
+    const fa = $('[data-form="qassign"]', el);
+    if (fa) fa.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = tests.find((x) => x.id === +fa.test.value), w = win(fa);
+      if (!t || !w) return;
+      const r = await c.from("ao_assignments").insert(Object.assign({ class_id: k.id, kind: "quiz", target: "t" + t.id, title: t.title.slice(0, 160) }, w));
+      if (r.error) return msg(out, r.error.code === "23505" ? "Бұл тест бұл класқа бұрын берілген" : migr(r.error) ? MIGR : AO.human(r.error), true);
+      msg(out, "Тест берілді ✓");
+      paneTests(k, el, out);
+    });
+    const gb = $("[data-gbook]", el);
+    if (gb) gb.addEventListener("click", () => {
+      const g = Q.gradebook(list.slice().reverse().map((a) => ({ id: a.id, title: a.title })), members, rows);
+      saveCsv(`${k.title} - тесттер.csv`, [g.head, ...g.body]);
+    });
+    el.querySelectorAll("[data-qa]").forEach((li) => {
+      const a = list.find((x) => x.id === +li.dataset.qa), wf = $("[data-qwinf]", li);
+      $("[data-qres]", li).addEventListener("click", () => quizResults(a.id, $("[data-qdetail]", el), out, () => paneTests(k, el, out)));
+      $("[data-qwin]", li).addEventListener("click", () => { wf.hidden = !wf.hidden; });
+      wf.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const w = win(wf); if (!w) return;
+        const r = await c.from("ao_assignments").update(w).eq("id", a.id);
+        if (r.error) return msg(out, AO.human(r.error), true);
+        msg(out, "Уақыты өзгерді ✓"); paneTests(k, el, out);
+      });
+      const cl = $("[data-qclose]", li);
+      if (cl) cl.addEventListener("click", async () => {
+        if (!confirm(`«${a.title}» тестін қазір жабасыз ба? Жазып отырғандардың жауаптары сақталған күйінде тапсырылады.`)) return;
+        const r = await c.from("ao_assignments").update({ due_at: new Date().toISOString(), opens_at: a.opens_at && Date.parse(a.opens_at) < Date.now() ? a.opens_at : null }).eq("id", a.id);
+        if (r.error) return msg(out, AO.human(r.error), true);
+        msg(out, "Тест жабылды ✓"); paneTests(k, el, out);
+      });
+      $("[data-qdel]", li).addEventListener("click", async () => {
+        if (!confirm(`«${a.title}» тапсырмасын өшіресіз бе? Оқушылардың осы тесттегі нәтижелері де өшеді. Тесттің өзі банкте қалады.`)) return;
+        const r = await c.from("ao_assignments").delete().eq("id", a.id);
+        if (r.error) return msg(out, AO.human(r.error), true);
+        msg(out, "Өшірілді ✓"); paneTests(k, el, out);
+      });
+    });
+  }
+
+  // Бір тапсырманың нәтижесі: жиынтық, үлестірім, оқушылар (әрекеттері, қолмен ұпай, қосымша әрекет), сұрақ талдауы, CSV
+  async function quizResults(aid, box, out, back) {
+    const Q = QZ();
+    box.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
+    let r;
+    try { r = await AO.rpc("ao_quiz_results", { p_assignment: aid }); } catch (err) { box.innerHTML = ""; return msg(out, AO.human(err), true); }
+    const t = r.test, qs = t.questions, S = Q.stats(r.members, t.pass), I = Q.items(qs, r.members);
+    const BINS = ["0-19%", "20-39%", "40-59%", "60-79%", "80-100%"], top = Math.max(1, ...S.bins);
+    const state = (m) => {
+      const b = Q.best(m.attempts), open = m.attempts.find((x) => !x.submitted_at);
+      if (open) return ["late", "Жазып отыр"];
+      if (!b) return ["pending", "Бастамаған"];
+      return Q.pct(+b.score, +b.max) >= t.pass ? ["done", "Өтті"] : ["overdue", "Өтпеді"];
+    };
+    const attemptHtml = (m, x) => `<div class="qz-att"><p><b>${x.n}-әрекет</b> · басталды ${esc(fmt(x.started_at))} · ${x.submitted_at ? `тапсырды ${esc(fmt(x.submitted_at))} · <b>${x.score} / ${x.max}</b> (${Q.pct(+x.score, +x.max)}%)` : "әлі жазып отыр"}
+        <button class="ao-link-btn danger" type="button" data-qreset="${x.id}">Әрекетті өшіру</button></p>
+      ${x.submitted_at ? `<div class="ao-table-wrap"><table class="ao-table qz-ans"><thead><tr><th scope="col">Сұрақ</th><th scope="col">Жауабы</th><th scope="col">Ұпай</th></tr></thead><tbody>
+        ${qs.map((q, i) => { const d = (x.detail || {})[q.id] || { got: 0, pts: Q.ptsOf(q) }, a = (x.answers || {})[q.id]; return `<tr class="${+d.got >= +d.pts ? "ok" : "bad"}">
+          <td>${i + 1}. ${esc(String(q.q).slice(0, 90))}</td><td>${esc(Q.answerText(q, a))}${d.manual ? ' <span class="ao-badge open">қолмен</span>' : ""}</td>
+          <td><span class="qz-ov"><input type="number" min="0" max="${esc(d.pts)}" step="0.5" value="${esc(d.got)}" data-ovin aria-label="${esc(m.display_name || m.email)}, ${i + 1}-сұрақ ұпайы"> / ${esc(d.pts)}
+            <button class="ao-link-btn" type="button" data-ov="${x.id}|${esc(q.id)}">Сақтау</button>${d.manual ? `<button class="ao-link-btn" type="button" data-ovauto="${x.id}|${esc(q.id)}">Автоматты</button>` : ""}</span></td></tr>`; }).join("")}
+        </tbody></table></div>` : ""}</div>`;
+    box.innerHTML = `<section class="qz-res" tabindex="-1"><h3>${esc(r.assignment.title)}: нәтижелер</h3>
+      <div class="qz-tiles"><span><b>${S.submitted} / ${S.members}</b>тапсырды</span><span><b>${S.avg == null ? "-" : S.avg + "%"}</b>орташа</span>
+        <span><b>${S.median == null ? "-" : S.median + "%"}</b>медиана</span><span><b>${S.pass}</b>өтті (≥ ${t.pass}%)</span><span><b>${S.started - S.submitted}</b>жазып отыр</span></div>
+      ${S.submitted ? `<h4>Үлестірім</h4><ul class="qz-bins">${S.bins.map((n, i) => `<li><span>${BINS[i]}</span><meter min="0" max="${top}" value="${n}" aria-label="${BINS[i]}: ${n} оқушы"></meter><b>${n}</b></li>`).join("")}</ul>` : ""}
+      <h4>Оқушылар</h4>
+      <div class="ao-table-wrap"><table class="ao-table"><thead><tr><th scope="col">Оқушы</th><th scope="col">Әрекет</th><th scope="col">Ең жақсы</th><th scope="col">Күйі</th><th scope="col"><span class="sr-only">Әрекеттер</span></th></tr></thead><tbody>
+        ${r.members.map((m, i) => { const b = Q.best(m.attempts), [sc, sl] = state(m), allowed = t.attempts + m.extra; return `<tr>
+          <td>${esc(m.display_name || m.email)}<small>${esc(m.email)}</small></td><td>${m.attempts.length} / ${allowed}${m.extra ? `<small>қосымша: ${m.extra}</small>` : ""}</td>
+          <td>${b ? `${Q.pct(+b.score, +b.max)}%<small>${b.score} / ${b.max}</small>` : "-"}</td><td><span class="ao-badge ${sc}">${sl}</span></td>
+          <td><button class="ao-link-btn" type="button" data-mopen="${i}"${m.attempts.length ? "" : " disabled"}>Жауаптары</button>
+            ${m.extra < 5 ? ` · <button class="ao-link-btn" type="button" data-extra="${i}">+1 әрекет</button>` : ""}${m.extra ? ` · <button class="ao-link-btn" type="button" data-unextra="${i}">Қосымшаны алу</button>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="5" class="ao-empty">Класта оқушы жоқ.</td></tr>'}
+      </tbody></table></div>
+      <div data-mdetail></div>
+      ${S.submitted ? `<h4>Сұрақ талдауы</h4><p class="ao-hint">Әр оқушының ең жақсы әрекеті бойынша. Дұрыс жауабы аз сұрақты сабақта қайта түсіндіру керек болуы мүмкін.</p>
+        <div class="ao-table-wrap"><table class="ao-table qz-items"><thead><tr><th scope="col">Сұрақ</th><th scope="col">Дұрыс</th><th scope="col">Жиі қате жауап</th><th scope="col">Бос</th></tr></thead><tbody>
+        ${I.map((x, i) => `<tr${x.pct != null && x.pct < 50 ? ' class="bad"' : ""}><td>${i + 1}. ${esc(String(x.q.q).slice(0, 120))}<small>дұрысы: ${esc(Q.correctText(x.q))}</small></td>
+          <td><meter min="0" max="100" low="50" high="80" optimum="100" value="${x.pct || 0}" aria-label="${i + 1}-сұрақ: ${x.pct}% дұрыс"></meter> ${x.pct}%<small>${x.right} / ${x.n}</small></td>
+          <td>${x.wrong ? `${esc(x.wrong.t)}<small>${x.wrong.n} оқушы</small>` : "-"}</td><td>${x.blank}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <p class="qz-acts">${S.submitted ? '<button class="btn ghost" type="button" data-rcsv>Нәтижелер (CSV)</button>' : ""}<button class="btn ghost" type="button" data-rclose>Жабу</button></p></section>`;
+    const sec = $(".qz-res", box);
+    sec.focus();
+    const reload = () => quizResults(aid, box, out, back);
+    const call = async (fn, args, ok) => {
+      try { await AO.rpc(fn, args); } catch (err) { return msg(out, AO.human(err), true); }
+      msg(out, ok);
+      reload();
+    };
+    sec.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const d = b.dataset;
+      if ("mopen" in d) {
+        const m = r.members[+d.mopen], md = $("[data-mdetail]", sec);
+        md.innerHTML = `<div class="qz-member"><h4>${esc(m.display_name || m.email)}</h4>${m.attempts.map((x) => attemptHtml(m, x)).join("")}</div>`;
+        md.scrollIntoView({ block: "nearest" });
+      } else if ("extra" in d || "unextra" in d) {
+        const m = r.members[+(d.extra || d.unextra)];
+        call("ao_quiz_extra", { p_assignment: aid, p_user: m.user_id, p_extra: "extra" in d ? m.extra + 1 : 0 }, "extra" in d ? "Қосымша әрекет берілді ✓" : "Қосымша әрекет алынды ✓");
+      } else if ("ov" in d || "ovauto" in d) {
+        const [att, qid] = (d.ov || d.ovauto).split("|"), inp = $("[data-ovin]", b.closest(".qz-ov"));
+        if ("ov" in d && (inp.value === "" || !inp.checkValidity())) return msg(out, "Ұпай 0-ден сұрақтың ұпайына дейін", true);
+        call("ao_quiz_override", { p_attempt: +att, p_qid: qid, p_pts: "ov" in d ? +inp.value : null }, "Ұпай сақталды ✓");
+      } else if ("qreset" in d) {
+        if (!confirm("Бұл әрекетті өшіресіз бе? Оқушы тестті қайта тапсыра алады, бұл әрекеттің жауаптары жоғалады.")) return;
+        call("ao_quiz_reset", { p_attempt: +d.qreset }, "Әрекет өшірілді ✓");
+      } else if ("rcsv" in d) {
+        const head = ["Оқушы", "Email", "Әрекет", "Ұпай", "Макс", "%", "Тапсырды", ...qs.map((q, i) => `${i + 1}-сұрақ`)];
+        const body = [];
+        r.members.forEach((m) => m.attempts.filter((x) => x.submitted_at).forEach((x) => body.push([m.display_name || m.email, m.email, x.n, x.score, x.max, Q.pct(+x.score, +x.max), fmt(x.submitted_at),
+          ...qs.map((q) => ((x.detail || {})[q.id] || {}).got ?? "")])));
+        saveCsv(`${r.assignment.title} - нәтижелер.csv`, [head, ...body]);
+      } else if ("rclose" in d) { box.innerHTML = ""; if (back) back(); }
+    });
+  }
+
+  // ---------- класс: хабарландырулар ----------
+  async function paneNotices(k, el, out) {
+    el.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
+    const c = await AO.client();
+    const { data, error } = await c.from("ao_notices").select("id,body,pinned,created_at").eq("class_id", k.id).order("pinned", { ascending: false }).order("created_at", { ascending: false });
+    if (error) { el.innerHTML = `<p class="ao-empty">${esc(migr(error) ? MIGR : AO.human(error))}</p>`; return; }
+    const rows = data || [];
+    el.innerHTML = `<form class="qz-notice-form" data-form="notice"><label>Класқа хабарландыру<textarea name="body" rows="3" maxlength="2000" required placeholder="Мысалы: ертең 3-сабақта бақылау тесті болады, 1-2 тақырыпты қайталаңыз."></textarea></label>
+        <label class="qz-check"><input type="checkbox" name="pinned"> Жоғарыда бекіту</label><button class="btn" type="submit">Жариялау</button></form>
+      <p class="ao-hint">Хабарландыру класс оқушыларының кабинетінде көрінеді. Email не SMS жіберілмейді.</p>
+      <ul class="ao-list qz-notices">${rows.length ? rows.map((n) => `<li data-nid="${n.id}"><p class="qz-nbody">${nl(n.body)}</p>
+        <span>${n.pinned ? '<span class="ao-badge open">бекітілген</span> ' : ""}${esc(fmt(n.created_at))} · <button class="ao-link-btn" type="button" data-npin>${n.pinned ? "Босату" : "Бекіту"}</button> · <button class="ao-link-btn danger" type="button" data-ndel>Өшіру</button></span></li>`).join("")
+        : '<li class="ao-empty">Әзірге хабарландыру жоқ.</li>'}</ul>`;
+    $('[data-form="notice"]', el).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, r = await c.from("ao_notices").insert({ class_id: k.id, body: f.body.value.trim(), pinned: f.pinned.checked });
+      if (r.error) return msg(out, migr(r.error) ? MIGR : AO.human(r.error), true);
+      msg(out, "Жарияланды ✓");
+      paneNotices(k, el, out);
+    });
+    el.querySelectorAll("[data-nid]").forEach((li) => {
+      const n = rows.find((x) => x.id === +li.dataset.nid);
+      $("[data-npin]", li).addEventListener("click", async () => {
+        const r = await c.from("ao_notices").update({ pinned: !n.pinned }).eq("id", n.id);
+        if (r.error) return msg(out, AO.human(r.error), true);
+        paneNotices(k, el, out);
+      });
+      $("[data-ndel]", li).addEventListener("click", async () => {
+        if (!confirm("Хабарландыруды өшіресіз бе?")) return;
+        const r = await c.from("ao_notices").delete().eq("id", n.id);
+        if (r.error) return msg(out, AO.human(r.error), true);
+        paneNotices(k, el, out);
+      });
+    });
+  }
+
+  // ---------- оқушы: тест тапсыру (student.html?quiz=<id>) ----------
+  async function renderQuiz(p, id) {
+    const Q = QZ();
+    page.innerHTML = header(p, "Тест") + '<p class="qz-back"><a href="student.html">← Кабинетке</a></p><div data-quiz><p class="ao-empty">Жүктелуде…</p></div>';
+    bindLogout();
+    const box = $("[data-quiz]", page);
+    if (!Q) { box.innerHTML = '<p class="ao-empty">Тест модулі жүктелмеді: бетті жаңартыңыз.</p>'; return; }
+    let skew = 0;
+    const fail = (err) => { box.innerHTML = `<div class="ao-card"><p class="ao-msg bad" role="alert">${esc(migr(err) ? MIGR : AO.human(err))}</p><p><a class="btn" href="student.html">Кабинетке</a></p></div>`; };
+    async function intro(note) {
+      let o;
+      try { o = await AO.rpc("ao_quiz_open", { p_assignment: id }); } catch (err) { return fail(err); }
+      skew = Date.parse(o.now) - Date.now();
+      const WHY = { not_open: `Тест ${fmt(o.opens_at)} ашылады.`, closed: "Тест мерзімі өтті.", no_attempts: "Барлық әрекет пайдаланылды." };
+      const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+      box.innerHTML = `<section class="ao-card qz-intro"><h2>${esc(o.title)}</h2>${o.intro ? `<p class="qz-introtext">${nl(o.intro)}</p>` : ""}
+        <dl class="qz-facts">${fact("Сұрақ", o.count)}${fact("Ұпай", esc(o.max))}${fact("Уақыт", o.time_limit ? o.time_limit + " мин" : "шексіз")}${fact("Әрекет", `${o.used} / ${o.attempts}`)}
+          ${o.due_at ? fact("Жабылады", esc(fmt(o.due_at))) : ""}${fact("Өту шегі", o.pass + "%")}</dl>
+        ${note ? `<p class="ao-msg bad" role="alert">${esc(note)}</p>` : ""}
+        ${o.open_attempt ? `<p><button class="btn gold" type="button" data-go>Жалғастыру</button> <span class="ao-hint">Жауаптарыңыз сақталған.${o.open_ends ? " Уақыт " + esc(fmt(o.open_ends)) + " дейін." : ""}</span></p>`
+          : o.can_start ? `<p><button class="btn gold" type="button" data-go>${o.used ? "Қайта тапсыру" : "Тестті бастау"}</button>${o.time_limit ? ` <span class="ao-hint">Бастағаннан кейін ${o.time_limit} минут жүреді: бетті жапсаңыз да уақыт тоқтамайды.</span>` : ""}</p>`
+          : `<p class="ao-msg">${esc(WHY[o.why] || "")}</p>`}
+        ${o.past.length ? `<h3>Әрекеттерім</h3><ul class="ao-list">${o.past.map((x) => `<li><b>${x.n}-әрекет</b><span>${esc(fmt(x.submitted_at))}${x.score != null ? ` · ${esc(x.score)} / ${esc(x.max)} (${Q.pct(+x.score, +x.max)}%)` : " · тапсырылды"}
+          ${o.review ? ` · <button class="ao-link-btn" type="button" data-rev="${x.id}">Талдау</button>` : ""}</span></li>`).join("")}</ul>` : ""}
+        ${o.past.length && !o.review && o.reveal === "after_close" ? '<p class="ao-hint">Талдау (дұрыс жауаптар) тест жабылғанда ашылады.</p>' : ""}</section>`;
+      const go = $("[data-go]", box);
+      if (go) go.addEventListener("click", take);
+      box.querySelectorAll("[data-rev]").forEach((b) => b.addEventListener("click", () => review(+b.dataset.rev)));
+    }
+    async function take() {
+      let s;
+      try { s = await AO.rpc("ao_quiz_start", { p_assignment: id }); } catch (err) { return intro(AO.human(err)); }
+      skew = Date.parse(s.now) - Date.now();
+      const ans = Object.assign({}, s.answers || {}), qs = s.questions;
+      let dirty = false, saveT = null, timer = null, done = false;
+      const guard = (e) => { if (!done) { e.preventDefault(); e.returnValue = ""; } };
+      window.addEventListener("beforeunload", guard);
+      box.innerHTML = `<div class="qz-bar"><b>${esc(s.title)}</b><span class="qz-left" data-left role="timer" aria-live="off"></span><span data-count></span>
+          <span class="ao-msg" data-save role="status" aria-live="polite"></span><button class="btn gold" type="button" data-submit>Тапсыру</button></div>
+        <nav class="qz-nav" aria-label="Сұрақтарға өту">${qs.map((q, k) => `<a href="#qz-${k}" data-nav="${esc(q.id)}">${k + 1}</a>`).join("")}</nav>
+        <ol class="qz-take">${qs.map((q, k) => qItem(q, k, ans[q.id])).join("")}</ol>
+        <p class="qz-end"><button class="btn gold" type="button" data-submit>Тестті тапсыру</button></p>`;
+      const sm = $("[data-save]", box), lf = $("[data-left]", box), form = $(".qz-take", box);
+      const mark = () => {
+        $("[data-count]", box).textContent = `Жауап: ${Q.answered(qs, ans)} / ${qs.length}`;
+        box.querySelectorAll("[data-nav]").forEach((a) => { const q = qs.find((x) => x.id === a.dataset.nav); a.classList.toggle("on", Q.isAnswered(q, ans[q.id])); });
+      };
+      const save = async () => {
+        if (!dirty || done) return;
+        dirty = false;
+        try { await AO.rpc("ao_quiz_save", { p_attempt: s.attempt, p_answers: ans }); msg(sm, "Сақталды ✓"); }
+        catch (err) { if (/уақыт бітті/.test(String(err && err.message))) return submit(true); dirty = true; msg(sm, "Сақталмады: интернетті тексеріңіз", true); }
+      };
+      form.addEventListener("input", (e) => {
+        const id2 = e.target.dataset.qid, q = id2 && qs.find((x) => x.id === id2);
+        if (!q) return;
+        ans[q.id] = qRead(form, q);
+        dirty = true; msg(sm, "…");
+        mark();
+        clearTimeout(saveT); saveT = setTimeout(save, 1200);
+      });
+      async function submit(auto) {
+        if (done) return;
+        const miss = qs.length - Q.answered(qs, ans);
+        if (!auto && !confirm(miss ? `${miss} сұраққа жауап берілмеген. Тапсырасыз ба?` : "Тестті тапсырасыз ба? Кейін жауапты өзгерту мүмкін емес.")) return;
+        done = true; clearInterval(timer); clearTimeout(saveT);
+        let r;
+        try { r = await AO.rpc("ao_quiz_submit", { p_attempt: s.attempt, p_answers: ans }); }
+        catch (err) { done = false; return msg(sm, "Тапсырылмады: " + AO.human(err) + ". Қайта басыңыз.", true); }
+        window.removeEventListener("beforeunload", guard);
+        result(r, auto);
+      }
+      box.querySelectorAll("[data-submit]").forEach((b) => b.addEventListener("click", () => submit(false)));
+      if (s.ends) {
+        const tick = () => {
+          const l = Q.left(s.ends, Date.now(), skew);
+          lf.textContent = "Қалды: " + Q.clock(l);
+          lf.classList.toggle("warn", l <= 60);
+          if (l <= 0) submit(true);
+        };
+        tick();
+        timer = setInterval(tick, 1000);
+      } else lf.textContent = "Уақыт шексіз";
+      mark();
+      const first = $("#qz-0", box); if (first) first.focus();
+    }
+    function result(r, auto) {
+      box.innerHTML = `<section class="ao-card qz-result" tabindex="-1"><h2>${auto ? "Уақыт бітті: тест тапсырылды" : "Тест тапсырылды ✓"}</h2>
+        ${r.score != null ? `<p class="qz-score"><b>${r.pct}%</b> <span>${esc(r.score)} / ${esc(r.max)} ұпай</span> <span class="ao-badge ${r.pass ? "done" : "overdue"}">${r.pass ? "Өтті" : "Өтпеді"}</span></p>`
+          : "<p>Нәтижені мұғалім көреді.</p>"}
+        ${r.left ? `<p>Тағы ${r.left} әрекет бар.</p>` : ""}
+        <p class="qz-acts">${r.review ? '<button class="btn gold" type="button" data-rev>Талдау</button>' : ""}<button class="btn" type="button" data-back>Тест беті</button><a class="btn ghost" href="student.html">Кабинетке</a></p></section>`;
+      $(".qz-result", box).focus();
+      const rv = $("[data-rev]", box); if (rv) rv.addEventListener("click", () => review(r.attempt));
+      $("[data-back]", box).addEventListener("click", () => intro());
+    }
+    async function review(att) {
+      let r;
+      try { r = await AO.rpc("ao_quiz_review", { p_attempt: att }); } catch (err) { return intro(AO.human(err)); }
+      const ans = r.answers || {}, det = r.detail || {};
+      box.innerHTML = `<section class="ao-card"><h2>${esc(r.title)}: талдау</h2><p class="qz-score"><b>${Q.pct(+r.score, +r.max)}%</b> <span>${esc(r.score)} / ${esc(r.max)} ұпай</span></p>
+        <p><button class="btn" type="button" data-back>Тест беті</button></p></section>
+        <ol class="qz-take">${r.questions.map((q, k) => { const d = det[q.id] || { got: 0, pts: Q.ptsOf(q) }, ok = +d.got >= +d.pts; return `<li class="ao-card qz-rev ${ok ? "ok" : "bad"}">
+          <p class="qz-n">${k + 1}-сұрақ · ${esc(d.got)} / ${esc(d.pts)} ұпай ${ok ? '<span class="ao-badge done">дұрыс</span>' : +d.got > 0 ? '<span class="ao-badge late">жартылай</span>' : '<span class="ao-badge overdue">қате</span>'}</p>
+          <p class="qz-text">${nl(q.q)}</p>
+          <p><span class="qz-k">Сіздің жауабыңыз:</span> ${esc(Q.answerText(q, ans[q.id]))}</p>
+          ${ok ? "" : `<p><span class="qz-k">Дұрыс жауап:</span> ${esc(Q.correctText(q))}</p>`}${q.ex ? `<p class="qz-ex">${nl(q.ex)}</p>` : ""}</li>`; }).join("")}</ol>`;
+      $("[data-back]", box).addEventListener("click", () => intro());
+    }
+    intro();
+  }
+
+  // Оқушы кабинеті: мұғалімдердің хабарландырулары (ao_my_notices)
+  function myClassNotices(rows) {
+    const card = $("[data-cnotes]", page);
+    if (!card) return;
+    if (!rows || !rows.length) { card.hidden = true; return; }
+    $("[data-cnlist]", page).innerHTML = rows.slice(0, 10).map((n) => `<li><p class="qz-nbody">${nl(n.body)}</p>
+      <span>${n.pinned ? '<span class="ao-badge open">бекітілген</span> ' : ""}${esc(n.class_title)} · ${esc(ago(n.created_at))}</span></li>`).join("");
+    card.hidden = false;
   }
 
   // ======================================================================== Super Admin басқару орталығы (control.html)

@@ -25,6 +25,9 @@
 --   * ao_audit        - аудит журналы: доступ ашу/жабу, рөл өзгерту (кім, қашан, не).
 --   * ao_assignments  - класқа берілген тапсырма (AO17 CS сабағы не сынағы, академия сабағы, мерзімі): мұғалім береді, мүше көреді;
 --                       орындалғаны оқушы прогресінен есептеледі (assets/js/ao17-assign.js, assets/js/ao-acad.js).
+--   * ao_tests        - мұғалімнің тест банкі (сұрақтар жауаптарымен). Оқушы бұл кестені оқи алмайды.
+--   * ao_attempts     - тест әрекеттері: тек функциялар арқылы (ao_quiz_*), баға серверде қойылады.
+--   * ao_notices      - класс хабарландырулары: мұғалім жазады, мүше оқиды.
 
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
@@ -122,14 +125,16 @@ create index if not exists ao_assignments_class_idx on public.ao_assignments(cla
 -- ao_assignments_kind_check, ao_assignments_check) осы жолдармен ауыстырылады - идемпотентті.
 --   lesson - AO17 CS сабағы «ao17-foundation.m01.l02»; test - сынақ режимі w1…w12, p1, p2, final;
 --   acad   - академия сабағы «академия/сабақ» (assets/js/ao-catalog.js), мысалы «career/c03», «security/sec-1-caesar».
+--   quiz   - мұғалімнің өз тесті «t<ao_tests.id>» (2026-12): серверде тексеріледі, төменде «мұғалім тесттері».
 alter table public.ao_assignments drop constraint if exists ao_assignments_kind_check;
-alter table public.ao_assignments add constraint ao_assignments_kind_check check (kind in ('lesson', 'test', 'acad'));
+alter table public.ao_assignments add constraint ao_assignments_kind_check check (kind in ('lesson', 'test', 'acad', 'quiz'));
 alter table public.ao_assignments drop constraint if exists ao_assignments_check;
 alter table public.ao_assignments drop constraint if exists ao_assignments_target_check;
 alter table public.ao_assignments add constraint ao_assignments_target_check check (
      (kind = 'lesson' and target ~ '^ao17-foundation\.m(0[1-9]|1[0-2])\.l(0[1-9]|10)$')
   or (kind = 'test' and target ~ '^(w([1-9]|1[0-2])|p1|p2|final)$')
-  or (kind = 'acad' and target ~ '^[a-z0-9-]{1,32}/[a-z0-9-]{1,48}$'));
+  or (kind = 'acad' and target ~ '^[a-z0-9-]{1,32}/[a-z0-9-]{1,48}$')
+  or (kind = 'quiz' and target ~ '^t[1-9][0-9]{0,11}$'));
 
 -- ---------- жеке доступ (2026-12): класс арқылы емес, бір оқушыға - мерзімімен және негізімен
 create table if not exists public.ao_access_grants (
@@ -696,6 +701,587 @@ begin
   if not found then raise exception 'пайдаланушы жоқ' using errcode = 'P0002'; end if;
 end $$;
 
+-- ======================================================================== мұғалім тесттері (2026-12)
+-- Мұғалім өз тестін құрады (ao_tests), класқа тапсырма ретінде береді (ao_assignments, kind = 'quiz', target = 't<id>'),
+-- оқушы тестті тек функциялар арқылы тапсырады. Дұрыс жауаптар оқушыға ешқашан жіберілмейді, баға серверде қойылады,
+-- уақыт шегі мен әрекет саны серверде тексеріледі. Сұрақ түрлері (questions - jsonb массив):
+--   {"id":"q1","type":"one","q":"…","o":["A","B","C"],"a":1,"pts":1,"ex":"түсіндірме"}   - бір дұрыс нұсқа (индексі)
+--   {"id":"q2","type":"many","q":"…","o":[…],"a":[0,2]}                                  - бірнеше дұрыс (бәрі дәл болса ғана ұпай)
+--   {"id":"q3","type":"text","q":"…","a":["Астана","Astana"]}                            - қысқа жауап (бос орын, регистр есепке алынбайды)
+--   {"id":"q4","type":"num","q":"…","a":{"v":3.14,"tol":0.01}}                           - сан (± tol)
+-- Мұғалім кез келген жауапқа қолмен ұпай қоя алады (ao_quiz_override): ашық сұрақты қайта бағалау үшін.
+
+-- jsonb-дан бүтін сан / сан қауіпсіз алу (қате болса null, ешқашан exception емес)
+create or replace function public.ao_jint(p jsonb)
+returns integer language plpgsql immutable as $$
+begin
+  if jsonb_typeof(p) = 'number' and p::text ~ '^[0-9]{1,6}$' then return p::text::integer; end if;
+  return null;
+end $$;
+
+create or replace function public.ao_jnum(p jsonb)
+returns numeric language plpgsql immutable as $$
+declare t text;
+begin
+  if jsonb_typeof(p) = 'number' then
+    t := p::text;
+  elsif jsonb_typeof(p) = 'string' then
+    t := replace(btrim(p #>> '{}'), ',', '.');
+  else
+    return null;
+  end if;
+  if t ~ '^-?[0-9]{1,15}([.][0-9]{1,12})?$' then return t::numeric; end if;
+  return null;
+end $$;
+
+create or replace function public.ao_quiz_norm(p text)
+returns text language sql immutable as $$
+  select regexp_replace(regexp_replace(lower(btrim(coalesce(p, ''))), '\s+', ' ', 'g'), '[.!?;,]+$', '');
+$$;
+
+-- Сұрақтар массивін тексеру: қате болса - нөмірі мен себебі (22023)
+create or replace function public.ao_test_check(p jsonb)
+returns void language plpgsql immutable as $$
+declare q jsonb; i integer := 0; ids text[] := '{}'; t text; n integer; e text;
+begin
+  if jsonb_typeof(p) is distinct from 'array' then raise exception 'сұрақтар массив болуы керек' using errcode = '22023'; end if;
+  if jsonb_array_length(p) > 100 then raise exception 'тестте ең көбі 100 сұрақ' using errcode = '22023'; end if;
+  if octet_length(p::text) > 300000 then raise exception 'тест тым үлкен (300 КБ-тан аспасын)' using errcode = '22023'; end if;
+  for q in select x from jsonb_array_elements(p) x loop
+    i := i + 1; e := null;
+    if jsonb_typeof(q) <> 'object' then
+      e := 'сұрақ нысан емес';
+    elsif coalesce(q->>'id', '') !~ '^[a-z0-9]{1,12}$' or (q->>'id') = any(ids) then
+      e := 'id қате не қайталанады';
+    elsif coalesce(q->>'type', '') not in ('one', 'many', 'text', 'num') then
+      e := 'түрі белгісіз';
+    elsif jsonb_typeof(q->'q') is distinct from 'string' or length(btrim(q->>'q')) not between 1 and 2000 then
+      e := 'сұрақ мәтіні бос не тым ұзын';
+    elsif q ? 'pts' and coalesce(public.ao_jnum(q->'pts') not between 0.5 and 10 or jsonb_typeof(q->'pts') <> 'number', true) then
+      e := 'ұпай 0.5-тен 10-ға дейін';
+    elsif q ? 'ex' and (jsonb_typeof(q->'ex') is distinct from 'string' or length(q->>'ex') > 1000) then
+      e := 'түсіндірме 1000 таңбадан аспасын';
+    end if;
+    if e is null then
+      ids := ids || (q->>'id');
+      t := q->>'type';
+      if t in ('one', 'many') then
+        if jsonb_typeof(q->'o') is distinct from 'array' or jsonb_array_length(q->'o') not between 2 and 8 then
+          e := '2-8 нұсқа керек';
+        elsif exists (select 1 from jsonb_array_elements(q->'o') o where jsonb_typeof(o) <> 'string' or length(btrim(o #>> '{}')) not between 1 and 300) then
+          e := 'нұсқа бос не тым ұзын';
+        else
+          n := jsonb_array_length(q->'o');
+          if t = 'one' then
+            if coalesce(public.ao_jint(q->'a') >= n, true) then e := 'дұрыс нұсқа белгіленбеген'; end if;
+          elsif jsonb_typeof(q->'a') is distinct from 'array' or jsonb_array_length(q->'a') < 1
+                or exists (select 1 from jsonb_array_elements(q->'a') x where coalesce(public.ao_jint(x) >= n, true)) then
+            e := 'дұрыс нұсқалар белгіленбеген';
+          end if;
+        end if;
+      elsif t = 'text' then
+        if jsonb_typeof(q->'a') is distinct from 'array' or jsonb_array_length(q->'a') not between 1 and 10
+           or exists (select 1 from jsonb_array_elements(q->'a') x where jsonb_typeof(x) <> 'string' or length(btrim(x #>> '{}')) not between 1 and 200) then
+          e := '1-10 дұрыс жауап мәтіні керек';
+        end if;
+      else
+        if jsonb_typeof(q->'a') is distinct from 'object' or jsonb_typeof(q->'a'->'v') is distinct from 'number'
+           or (q->'a' ? 'tol' and coalesce(jsonb_typeof(q->'a'->'tol') <> 'number' or public.ao_jnum(q->'a'->'tol') < 0, true)) then
+          e := 'дұрыс сан көрсетілмеген';
+        end if;
+      end if;
+    end if;
+    if e is not null then raise exception '%-сұрақ: %', i, e using errcode = '22023'; end if;
+  end loop;
+end $$;
+
+-- Бағалау: {score, max, detail: {qid: {ok, got, pts, manual}}}. manual - мұғалім қойған ұпай (0…pts).
+create or replace function public.ao_quiz_grade(p_q jsonb, p_ans jsonb, p_manual jsonb)
+returns jsonb language plpgsql immutable as $$
+declare q jsonb; a jsonb; id text; pts numeric; got numeric; ok boolean; m numeric; v numeric;
+        total numeric := 0; maxs numeric := 0; det jsonb := '{}';
+begin
+  for q in select x from jsonb_array_elements(coalesce(p_q, '[]')) x loop
+    id := q->>'id';
+    pts := coalesce(public.ao_jnum(q->'pts'), 1);
+    a := coalesce(p_ans, '{}') -> id;
+    ok := false;
+    if a is not null then
+      if q->>'type' = 'one' then
+        ok := public.ao_jint(a) is not null and public.ao_jint(a) = public.ao_jint(q->'a');
+      elsif q->>'type' = 'many' then
+        if jsonb_typeof(a) = 'array' then
+          ok := (select coalesce(array_agg(distinct public.ao_jint(x) order by public.ao_jint(x)), '{}')
+                   from jsonb_array_elements(a) x where public.ao_jint(x) is not null)
+              = (select array_agg(distinct public.ao_jint(x) order by public.ao_jint(x)) from jsonb_array_elements(q->'a') x);
+        end if;
+      elsif q->>'type' = 'text' then
+        if jsonb_typeof(a) = 'string' and length(a #>> '{}') <= 500 then
+          ok := exists (select 1 from jsonb_array_elements_text(q->'a') x where public.ao_quiz_norm(x) = public.ao_quiz_norm(a #>> '{}'));
+        end if;
+      elsif q->>'type' = 'num' then
+        v := public.ao_jnum(a);
+        ok := v is not null and abs(v - public.ao_jnum(q->'a'->'v')) <= coalesce(public.ao_jnum(q->'a'->'tol'), 0);
+      end if;
+    end if;
+    got := case when ok then pts else 0 end;
+    m := public.ao_jnum(coalesce(p_manual, '{}') -> id);
+    if m is not null then got := least(greatest(m, 0), pts); end if;
+    total := total + got;
+    maxs := maxs + pts;
+    det := det || jsonb_build_object(id, jsonb_build_object('ok', ok, 'got', got, 'pts', pts, 'manual', m is not null));
+  end loop;
+  return jsonb_build_object('score', round(total, 2), 'max', round(maxs, 2), 'detail', det);
+end $$;
+
+create table if not exists public.ao_tests (
+  id          bigserial primary key,
+  owner       uuid not null default auth.uid() references public.ao_profiles(id) on delete cascade,
+  title       text not null check (length(btrim(title)) between 1 and 160),
+  intro       text not null default '' check (length(intro) <= 2000),
+  questions   jsonb not null default '[]'::jsonb,
+  time_limit  integer check (time_limit between 1 and 300),          -- минут; null - шексіз
+  attempts    integer not null default 1 check (attempts between 1 and 10),
+  shuffle     boolean not null default true,                         -- сұрақ пен нұсқа ретін әр оқушыға араластыру
+  reveal      text not null default 'after_close' check (reveal in ('none', 'score', 'after_submit', 'after_close')),
+  pass_pct    integer not null default 70 check (pass_pct between 0 and 100),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists ao_tests_owner_idx on public.ao_tests(owner);
+
+alter table public.ao_assignments add column if not exists opens_at timestamptz;   -- тест осы уақыттан бастап ашылады
+alter table public.ao_assignments drop constraint if exists ao_assignments_window_check;
+alter table public.ao_assignments add constraint ao_assignments_window_check check (opens_at is null or due_at is null or opens_at < due_at);
+
+create table if not exists public.ao_attempts (
+  id             bigserial primary key,
+  assignment_id  bigint not null references public.ao_assignments(id) on delete cascade,
+  test_id        bigint not null references public.ao_tests(id) on delete cascade,
+  user_id        uuid not null references public.ao_profiles(id) on delete cascade,
+  n              integer not null,
+  started_at     timestamptz not null default now(),
+  deadline       timestamptz,                        -- уақыт шегінен (started_at + time_limit); тапсырма мерзімі бөлек ескеріледі
+  submitted_at   timestamptz,
+  ord            jsonb not null default '[]'::jsonb, -- оқушыға көрсетілген рет: [{"id":"q1","o":[2,0,1]}, …]
+  answers        jsonb not null default '{}'::jsonb check (octet_length(answers::text) <= 200000),
+  score          numeric,
+  max_score      numeric,
+  detail         jsonb,
+  manual         jsonb not null default '{}'::jsonb,
+  unique (assignment_id, user_id, n)
+);
+create index if not exists ao_attempts_user_idx on public.ao_attempts(user_id);
+create unique index if not exists ao_attempts_open_idx on public.ao_attempts(assignment_id, user_id) where submitted_at is null;
+
+create table if not exists public.ao_attempt_extra (
+  assignment_id  bigint not null references public.ao_assignments(id) on delete cascade,
+  user_id        uuid not null references public.ao_profiles(id) on delete cascade,
+  extra          integer not null check (extra between 1 and 5),
+  primary key (assignment_id, user_id)
+);
+
+create table if not exists public.ao_notices (
+  id          bigserial primary key,
+  class_id    uuid not null references public.ao_classes(id) on delete cascade,
+  body        text not null check (length(btrim(body)) between 1 and 2000),
+  pinned      boolean not null default false,
+  created_by  uuid references public.ao_profiles(id) on delete set null default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+create index if not exists ao_notices_class_idx on public.ao_notices(class_id);
+
+alter table public.ao_tests enable row level security;
+alter table public.ao_attempts enable row level security;
+alter table public.ao_attempt_extra enable row level security;
+alter table public.ao_notices enable row level security;
+revoke all on public.ao_tests, public.ao_attempts, public.ao_attempt_extra, public.ao_notices from anon, authenticated;
+grant select, insert, update, delete on public.ao_tests, public.ao_notices to authenticated;   -- RLS төменде
+grant usage, select on sequence public.ao_tests_id_seq, public.ao_notices_id_seq to authenticated;
+-- ao_attempts, ao_attempt_extra: тікелей құқық жоқ, тек ao_quiz_* функциялары
+
+-- Тест: Super Admin - бәрі; мұғалім - тек өзінікі. Оқушыда саясат жоқ: дұрыс жауаптарды оқи алмайды.
+drop policy if exists ao_tests_owner on public.ao_tests;
+create policy ao_tests_owner on public.ao_tests for all
+  using (public.ao_is_admin() or (public.ao_is_teacher() and owner = auth.uid()))
+  with check (public.ao_is_admin() or (public.ao_is_teacher() and owner = auth.uid()));
+drop policy if exists ao_notices_manage on public.ao_notices;
+create policy ao_notices_manage on public.ao_notices for all using (public.ao_can_manage(class_id)) with check (public.ao_can_manage(class_id));
+drop policy if exists ao_notices_member on public.ao_notices;
+create policy ao_notices_member on public.ao_notices for select using (public.ao_is_member(class_id));
+
+-- Тест сақталғанда: сұрақтарды тексеру; иесі мен жасалған уақыты өзгермейді; оқушылар бастаған тесттің сұрақтары құлыпталады
+create or replace function public.ao_tests_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform public.ao_test_check(new.questions);
+  new.title := btrim(new.title);
+  if tg_op = 'UPDATE' then
+    new.owner := old.owner;
+    new.created_at := old.created_at;
+    if new.questions is distinct from old.questions and exists (select 1 from public.ao_attempts where test_id = old.id) then
+      raise exception 'тестті оқушылар бастаған: сұрақтарды өзгерту үшін көшірмесін жасаңыз' using errcode = '55000';
+    end if;
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists ao_tests_guard on public.ao_tests;
+create trigger ao_tests_guard before insert or update on public.ao_tests for each row execute function public.ao_tests_guard();
+
+-- Тест өшсе, оны берген тапсырмалар да өшеді (нәтижелерімен)
+create or replace function public.ao_tests_gone()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.ao_assignments where kind = 'quiz' and target = 't' || old.id;
+  return old;
+end $$;
+drop trigger if exists ao_tests_gone on public.ao_tests;
+create trigger ao_tests_gone after delete on public.ao_tests for each row execute function public.ao_tests_gone();
+
+-- Тестті класқа тек оның иесі (не Super Admin) бере алады, бос тестті беруге болмайды
+create or replace function public.ao_assignments_quiz()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare t public.ao_tests;
+begin
+  if new.kind = 'quiz' and new.target ~ '^t[0-9]{1,12}$' then
+    select * into t from public.ao_tests where id = substr(new.target, 2)::bigint;
+    if not found or not (public.ao_is_admin() or t.owner = auth.uid()) then
+      raise exception 'тест табылмады' using errcode = '42501';
+    end if;
+    if jsonb_array_length(t.questions) = 0 then raise exception 'тестте сұрақ жоқ' using errcode = '22023'; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists ao_assignments_quiz on public.ao_assignments;
+create trigger ao_assignments_quiz before insert or update of kind, target on public.ao_assignments
+  for each row execute function public.ao_assignments_quiz();
+
+-- Әрекеттің нақты соңғы уақыты: уақыт шегі мен тапсырма мерзімінің ертерегі (null - шексіз)
+create or replace function public.ao_quiz_end(p_deadline timestamptz, p_due timestamptz)
+returns timestamptz language sql immutable as $$ select least(p_deadline, p_due); $$;
+
+-- Уақыты өтіп (30 с жеңілдікпен) тапсырылмай қалған әрекеттерді сақталған жауаптармен жабу
+create or replace function public.ao_quiz_finalize(p_assignment bigint, p_user uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r record; g jsonb;
+begin
+  for r in select at.id, at.answers, at.manual, t.questions,
+                  public.ao_quiz_end(at.deadline, a.due_at) as ends
+             from public.ao_attempts at
+             join public.ao_assignments a on a.id = at.assignment_id
+             join public.ao_tests t on t.id = at.test_id
+            where at.assignment_id = p_assignment and (p_user is null or at.user_id = p_user)
+              and at.submitted_at is null
+              and public.ao_quiz_end(at.deadline, a.due_at) < now() - interval '30 seconds'
+  loop
+    g := public.ao_quiz_grade(r.questions, r.answers, r.manual);
+    update public.ao_attempts set submitted_at = greatest(r.ends, started_at), score = (g->>'score')::numeric,
+           max_score = (g->>'max')::numeric, detail = g->'detail'
+     where id = r.id;
+  end loop;
+end $$;
+
+-- Оқушы осы тестті тапсыра алатын тапсырма: мүше, kind = quiz
+create or replace function public.ao_quiz_assignment(p_assignment bigint)
+returns public.ao_assignments language plpgsql stable security definer set search_path = public as $$
+declare a public.ao_assignments;
+begin
+  select * into a from public.ao_assignments where id = p_assignment and kind = 'quiz';
+  if not found or not public.ao_is_member(a.class_id) then raise exception 'тапсырма табылмады' using errcode = 'P0002'; end if;
+  return a;
+end $$;
+
+-- Пікір/нәтиже көрсетуге бола ма: reveal баптауы және мерзім
+create or replace function public.ao_quiz_can_review(t public.ao_tests, a public.ao_assignments, p_used integer, p_allowed integer, p_open boolean)
+returns boolean language sql stable as $$
+  select case t.reveal
+    when 'after_submit' then true
+    when 'after_close' then (a.due_at is not null and now() >= a.due_at) or (a.due_at is null and p_used >= p_allowed and not p_open)
+    else false end;
+$$;
+
+-- Оқушыға тест туралы: баптаулары, әрекеттері, бастай ала ма (сұрақтарсыз)
+create or replace function public.ao_quiz_open(p_assignment bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare a public.ao_assignments; t public.ao_tests; allowed integer; used integer; op record; why text; past jsonb; rev boolean;
+begin
+  a := public.ao_quiz_assignment(p_assignment);
+  perform public.ao_quiz_finalize(a.id, auth.uid());
+  select * into t from public.ao_tests where id = substr(a.target, 2)::bigint;
+  allowed := t.attempts + coalesce((select extra from public.ao_attempt_extra where assignment_id = a.id and user_id = auth.uid()), 0);
+  select count(*) into used from public.ao_attempts where assignment_id = a.id and user_id = auth.uid();
+  select id, started_at, public.ao_quiz_end(deadline, a.due_at) as ends into op
+    from public.ao_attempts where assignment_id = a.id and user_id = auth.uid() and submitted_at is null;
+  rev := public.ao_quiz_can_review(t, a, used, allowed, op.id is not null);
+  why := case when op.id is not null then null
+              when a.opens_at is not null and now() < a.opens_at then 'not_open'
+              when a.due_at is not null and now() >= a.due_at then 'closed'
+              when used >= allowed then 'no_attempts' end;
+  select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'n', x.n, 'started_at', x.started_at, 'submitted_at', x.submitted_at,
+           'score', case when t.reveal = 'none' then null else x.score end,
+           'max', case when t.reveal = 'none' then null else x.max_score end) order by x.n), '[]')
+    into past from public.ao_attempts x where x.assignment_id = a.id and x.user_id = auth.uid() and x.submitted_at is not null;
+  return jsonb_build_object('id', a.id, 'title', a.title, 'test_title', t.title, 'intro', t.intro,
+    'count', jsonb_array_length(t.questions),
+    'max', (select coalesce(sum(coalesce(public.ao_jnum(q->'pts'), 1)), 0) from jsonb_array_elements(t.questions) q),
+    'time_limit', t.time_limit, 'attempts', allowed, 'used', used, 'opens_at', a.opens_at, 'due_at', a.due_at,
+    'reveal', t.reveal, 'pass', t.pass_pct, 'open_attempt', op.id, 'open_ends', op.ends,
+    'can_start', why is null, 'why', why, 'past', past, 'review', rev, 'now', now());
+end $$;
+
+-- Оқушыға сұрақтар (жауапсыз): ашық әрекетті жалғастырады не жаңасын бастайды
+create or replace function public.ao_quiz_start(p_assignment bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare a public.ao_assignments; t public.ao_tests; allowed integer; used integer; at public.ao_attempts; v_ord jsonb; qs jsonb;
+begin
+  a := public.ao_quiz_assignment(p_assignment);
+  perform public.ao_quiz_finalize(a.id, auth.uid());
+  select * into t from public.ao_tests where id = substr(a.target, 2)::bigint;
+  select * into at from public.ao_attempts where assignment_id = a.id and user_id = auth.uid() and submitted_at is null;
+  if not found then
+    if a.opens_at is not null and now() < a.opens_at then raise exception 'тест әлі ашылмаған' using errcode = '55000'; end if;
+    if a.due_at is not null and now() >= a.due_at then raise exception 'тест мерзімі өтіп кеткен' using errcode = '55000'; end if;
+    allowed := t.attempts + coalesce((select extra from public.ao_attempt_extra where assignment_id = a.id and user_id = auth.uid()), 0);
+    select count(*) into used from public.ao_attempts where assignment_id = a.id and user_id = auth.uid();
+    if used >= allowed then raise exception 'әрекет саны бітті' using errcode = '55000'; end if;
+    select jsonb_agg(jsonb_build_object('id', q->>'id', 'o',
+             coalesce((select jsonb_agg(i - 1 order by case when t.shuffle then random() else i end)
+                         from generate_series(1, coalesce(jsonb_array_length(q->'o'), 0)) i), '[]'::jsonb))
+             order by case when t.shuffle then random() else k end)
+      into v_ord from jsonb_array_elements(t.questions) with ordinality as e(q, k);
+    insert into public.ao_attempts (assignment_id, test_id, user_id, n, deadline, ord)
+    values (a.id, t.id, auth.uid(),
+            (select coalesce(max(n), 0) + 1 from public.ao_attempts where assignment_id = a.id and user_id = auth.uid()),
+            case when t.time_limit is not null then now() + make_interval(mins => t.time_limit) end, v_ord)
+    returning * into at;
+  end if;
+  select jsonb_agg(jsonb_build_object('id', q->>'id', 'type', q->>'type', 'q', q->>'q',
+           'pts', coalesce(public.ao_jnum(q->'pts'), 1),
+           'o', (select coalesce(jsonb_agg(jsonb_build_object('i', public.ao_jint(i), 't', q->'o'->public.ao_jint(i)) order by j), '[]'::jsonb)
+                   from jsonb_array_elements(o->'o') with ordinality as z(i, j)))
+           order by k)
+    into qs
+    from jsonb_array_elements(at.ord) with ordinality as e(o, k)
+    join jsonb_array_elements(t.questions) q on q->>'id' = o->>'id';
+  return jsonb_build_object('attempt', at.id, 'n', at.n, 'title', a.title, 'started_at', at.started_at,
+    'ends', public.ao_quiz_end(at.deadline, a.due_at), 'questions', coalesce(qs, '[]'), 'answers', at.answers, 'now', now());
+end $$;
+
+-- Өз ашық әрекеті (уақыты бітпеген): иесі мен тапсырмасы
+create or replace function public.ao_quiz_mine(p_attempt bigint)
+returns public.ao_attempts language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts;
+begin
+  select * into at from public.ao_attempts where id = p_attempt and user_id = auth.uid();
+  if not found or public.ao_blocked() then raise exception 'әрекет табылмады' using errcode = 'P0002'; end if;
+  return at;
+end $$;
+
+create or replace function public.ao_quiz_save(p_attempt bigint, p_answers jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts; ends timestamptz;
+begin
+  at := public.ao_quiz_mine(p_attempt);
+  if at.submitted_at is not null then raise exception 'тест тапсырылған' using errcode = '55000'; end if;
+  select public.ao_quiz_end(at.deadline, a.due_at) into ends from public.ao_assignments a where a.id = at.assignment_id;
+  if ends is not null and now() > ends + interval '30 seconds' then
+    perform public.ao_quiz_finalize(at.assignment_id, auth.uid());
+    raise exception 'уақыт бітті' using errcode = '55000';
+  end if;
+  if jsonb_typeof(p_answers) is distinct from 'object' then raise exception 'жауаптар нысан болуы керек' using errcode = '22023'; end if;
+  update public.ao_attempts set answers = p_answers where id = at.id;
+  return jsonb_build_object('saved', now(), 'ends', ends);
+end $$;
+
+-- Тапсырған әрекеттің нәтижесі оқушыға (reveal баптауы бойынша)
+create or replace function public.ao_quiz_outcome(p_attempt bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts; a public.ao_assignments; t public.ao_tests; allowed integer; used integer; show boolean;
+begin
+  select * into at from public.ao_attempts where id = p_attempt;
+  select * into a from public.ao_assignments where id = at.assignment_id;
+  select * into t from public.ao_tests where id = at.test_id;
+  allowed := t.attempts + coalesce((select extra from public.ao_attempt_extra where assignment_id = a.id and user_id = at.user_id), 0);
+  select count(*) into used from public.ao_attempts where assignment_id = a.id and user_id = at.user_id;
+  show := t.reveal <> 'none';
+  return jsonb_build_object('attempt', at.id, 'assignment', a.id, 'submitted_at', at.submitted_at,
+    'score', case when show then at.score end, 'max', case when show then at.max_score end,
+    'pct', case when show and at.max_score > 0 then round(100 * at.score / at.max_score) end,
+    'pass', case when show and at.max_score > 0 then 100 * at.score / at.max_score >= t.pass_pct end,
+    'left', greatest(allowed - used, 0),
+    'review', public.ao_quiz_can_review(t, a, used, allowed, false));
+end $$;
+
+-- Тапсыру: қайталап шақыруға болады; уақыт өтсе - соңғы сақталған жауаптар бағаланады
+create or replace function public.ao_quiz_submit(p_attempt bigint, p_answers jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts; ends timestamptz; ans jsonb; g jsonb;
+begin
+  at := public.ao_quiz_mine(p_attempt);
+  if at.submitted_at is null then
+    select public.ao_quiz_end(at.deadline, a.due_at) into ends from public.ao_assignments a where a.id = at.assignment_id;
+    ans := at.answers;
+    if (ends is null or now() <= ends + interval '30 seconds') and jsonb_typeof(p_answers) = 'object'
+       and octet_length(p_answers::text) <= 200000 then
+      ans := p_answers;
+    end if;
+    g := public.ao_quiz_grade((select questions from public.ao_tests where id = at.test_id), ans, at.manual);
+    update public.ao_attempts set answers = ans,
+           submitted_at = case when ends is not null and now() > ends then greatest(ends, started_at) else now() end,
+           score = (g->>'score')::numeric, max_score = (g->>'max')::numeric, detail = g->'detail'
+     where id = at.id and submitted_at is null;
+  end if;
+  return public.ao_quiz_outcome(at.id);
+end $$;
+
+-- Талдау: сұрақтар, оқушы жауабы, дұрыс жауап, түсіндірме. Оқушыға - reveal рұқсат етсе; мұғалімге - әрқашан.
+create or replace function public.ao_quiz_review(p_attempt bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts; a public.ao_assignments; t public.ao_tests; allowed integer; used integer;
+begin
+  select * into at from public.ao_attempts where id = p_attempt;
+  if not found then raise exception 'әрекет табылмады' using errcode = 'P0002'; end if;
+  select * into a from public.ao_assignments where id = at.assignment_id;
+  select * into t from public.ao_tests where id = at.test_id;
+  if not public.ao_can_manage(a.class_id) then
+    if at.user_id <> auth.uid() or public.ao_blocked() then raise exception 'әрекет табылмады' using errcode = 'P0002'; end if;
+    allowed := t.attempts + coalesce((select extra from public.ao_attempt_extra where assignment_id = a.id and user_id = at.user_id), 0);
+    select count(*) into used from public.ao_attempts where assignment_id = a.id and user_id = at.user_id;
+    if at.submitted_at is null or not public.ao_quiz_can_review(t, a, used, allowed, false) then
+      raise exception 'талдау әлі ашылмаған' using errcode = '42501';
+    end if;
+  end if;
+  return jsonb_build_object('attempt', at.id, 'title', a.title, 'score', at.score, 'max', at.max_score, 'pass', t.pass_pct,
+    'submitted_at', at.submitted_at, 'questions', t.questions, 'answers', at.answers, 'detail', at.detail);
+end $$;
+
+-- Оқушының барлық тест тапсырмалары бойынша қысқаша күйі (кабинеттегі тізім үшін)
+create or replace function public.ao_my_quiz_results()
+returns table (assignment_id bigint, opens_at timestamptz, used integer, allowed integer, submitted boolean,
+               in_progress boolean, best_pct numeric, last_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select a.id, a.opens_at,
+         (select count(*)::integer from public.ao_attempts x where x.assignment_id = a.id and x.user_id = auth.uid()),
+         t.attempts + coalesce((select e.extra from public.ao_attempt_extra e where e.assignment_id = a.id and e.user_id = auth.uid()), 0),
+         exists (select 1 from public.ao_attempts x where x.assignment_id = a.id and x.user_id = auth.uid() and x.submitted_at is not null),
+         exists (select 1 from public.ao_attempts x where x.assignment_id = a.id and x.user_id = auth.uid() and x.submitted_at is null
+                   and coalesce(public.ao_quiz_end(x.deadline, a.due_at) > now(), true)),
+         case when t.reveal <> 'none' then
+           (select max(round(100 * x.score / x.max_score)) from public.ao_attempts x
+             where x.assignment_id = a.id and x.user_id = auth.uid() and x.submitted_at is not null and x.max_score > 0) end,
+         (select max(x.submitted_at) from public.ao_attempts x where x.assignment_id = a.id and x.user_id = auth.uid())
+  from public.ao_assignments a
+  join public.ao_tests t on t.id = substr(a.target, 2)::bigint
+  where a.kind = 'quiz' and public.ao_is_member(a.class_id);
+$$;
+
+-- Мұғалім: класс бойынша тест журналы (тапсырма × оқушы)
+create or replace function public.ao_quiz_class(p_class uuid)
+returns table (assignment_id bigint, user_id uuid, attempts integer, best numeric, max numeric, last_at timestamptz, in_progress boolean)
+language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  perform public.ao_require_manage(p_class);
+  for r in select id from public.ao_assignments where class_id = p_class and kind = 'quiz' loop
+    perform public.ao_quiz_finalize(r.id, null);
+  end loop;
+  return query
+    select x.assignment_id, x.user_id, count(*)::integer, max(x.score), max(x.max_score), max(x.submitted_at),
+           bool_or(x.submitted_at is null)
+    from public.ao_attempts x join public.ao_assignments a on a.id = x.assignment_id
+    where a.class_id = p_class
+    group by x.assignment_id, x.user_id;
+end $$;
+
+-- Мұғалім: бір тапсырманың толық нәтижесі (тест жауаптарымен, әр мүшенің әрекеттері)
+create or replace function public.ao_quiz_results(p_assignment bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare a public.ao_assignments; t public.ao_tests;
+begin
+  select * into a from public.ao_assignments where id = p_assignment and kind = 'quiz';
+  if not found then raise exception 'тапсырма табылмады' using errcode = 'P0002'; end if;
+  perform public.ao_require_manage(a.class_id);
+  perform public.ao_quiz_finalize(a.id, null);
+  select * into t from public.ao_tests where id = substr(a.target, 2)::bigint;
+  return jsonb_build_object(
+    'assignment', jsonb_build_object('id', a.id, 'title', a.title, 'opens_at', a.opens_at, 'due_at', a.due_at, 'class_id', a.class_id),
+    'test', jsonb_build_object('id', t.id, 'title', t.title, 'questions', t.questions, 'attempts', t.attempts,
+                               'time_limit', t.time_limit, 'reveal', t.reveal, 'pass', t.pass_pct),
+    'members', coalesce((select jsonb_agg(jsonb_build_object('user_id', p.id, 'email', p.email, 'display_name', p.display_name,
+        'extra', coalesce((select extra from public.ao_attempt_extra e where e.assignment_id = a.id and e.user_id = p.id), 0),
+        'attempts', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'n', x.n, 'started_at', x.started_at,
+              'submitted_at', x.submitted_at, 'ends', public.ao_quiz_end(x.deadline, a.due_at), 'score', x.score,
+              'max', x.max_score, 'answers', x.answers, 'detail', x.detail, 'manual', x.manual) order by x.n)
+            from public.ao_attempts x where x.assignment_id = a.id and x.user_id = p.id), '[]'::jsonb))
+        order by p.display_name, p.email)
+      from public.ao_members m join public.ao_profiles p on p.id = m.user_id where m.class_id = a.class_id), '[]'::jsonb),
+    'now', now());
+end $$;
+
+-- Мұғалім: оқушыға қосымша әрекет (0 - алып тастау)
+create or replace function public.ao_quiz_extra(p_assignment bigint, p_user uuid, p_extra integer)
+returns void language plpgsql security definer set search_path = public as $$
+declare a public.ao_assignments;
+begin
+  select * into a from public.ao_assignments where id = p_assignment and kind = 'quiz';
+  if not found then raise exception 'тапсырма табылмады' using errcode = 'P0002'; end if;
+  perform public.ao_require_manage(a.class_id);
+  if not exists (select 1 from public.ao_members where class_id = a.class_id and user_id = p_user) then
+    raise exception 'оқушы бұл класта жоқ' using errcode = 'P0002';
+  end if;
+  if p_extra is null or p_extra not between 0 and 5 then raise exception 'қосымша әрекет 0-5' using errcode = '22023'; end if;
+  if p_extra = 0 then
+    delete from public.ao_attempt_extra where assignment_id = a.id and user_id = p_user;
+  else
+    insert into public.ao_attempt_extra (assignment_id, user_id, extra) values (a.id, p_user, p_extra)
+    on conflict (assignment_id, user_id) do update set extra = excluded.extra;
+  end if;
+end $$;
+
+-- Мұғалім: бір сұраққа қолмен ұпай (null - автоматты бағаға қайтару); жаңа нәтижені қайтарады
+create or replace function public.ao_quiz_override(p_attempt bigint, p_qid text, p_pts numeric)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts; a public.ao_assignments; qs jsonb; m jsonb; g jsonb;
+begin
+  select * into at from public.ao_attempts where id = p_attempt;
+  if not found then raise exception 'әрекет табылмады' using errcode = 'P0002'; end if;
+  select * into a from public.ao_assignments where id = at.assignment_id;
+  perform public.ao_require_manage(a.class_id);
+  if at.submitted_at is null then raise exception 'әрекет әлі тапсырылмаған' using errcode = '55000'; end if;
+  select questions into qs from public.ao_tests where id = at.test_id;
+  if not exists (select 1 from jsonb_array_elements(qs) q where q->>'id' = p_qid) then
+    raise exception 'сұрақ табылмады' using errcode = 'P0002';
+  end if;
+  if p_pts is not null and (p_pts < 0 or p_pts > 10) then raise exception 'ұпай 0-10' using errcode = '22023'; end if;
+  m := case when p_pts is null then at.manual - p_qid else at.manual || jsonb_build_object(p_qid, p_pts) end;
+  g := public.ao_quiz_grade(qs, at.answers, m);
+  update public.ao_attempts set manual = m, score = (g->>'score')::numeric, max_score = (g->>'max')::numeric, detail = g->'detail'
+   where id = at.id;
+  return jsonb_build_object('score', g->'score', 'max', g->'max', 'detail', g->'detail');
+end $$;
+
+-- Мұғалім: әрекетті өшіру (техникалық ақау болса, оқушы қайта тапсырсын)
+create or replace function public.ao_quiz_reset(p_attempt bigint)
+returns void language plpgsql security definer set search_path = public as $$
+declare at public.ao_attempts;
+begin
+  select * into at from public.ao_attempts where id = p_attempt;
+  if not found then raise exception 'әрекет табылмады' using errcode = 'P0002'; end if;
+  perform public.ao_require_manage((select class_id from public.ao_assignments where id = at.assignment_id));
+  delete from public.ao_attempts where id = at.id;
+end $$;
+
+-- Оқушының хабарландырулары: мүшесі болып тұрған кластардан, бекітілгені бірінші
+create or replace function public.ao_my_notices()
+returns table (id bigint, class_id uuid, class_title text, body text, pinned boolean, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select n.id, n.class_id, c.title, n.body, n.pinned, n.created_at
+  from public.ao_notices n join public.ao_classes c on c.id = n.class_id
+  where public.ao_is_member(n.class_id)
+  order by n.pinned desc, n.created_at desc limit 50;
+$$;
+
 -- ======================================================================== функция құқықтары
 -- Әдепкіде Postgres функцияны PUBLIC-қа ашады: ao_* функцияларының бәрінен алып, тек керегін қайта береміз.
 do $$
@@ -714,6 +1300,11 @@ grant execute on function public.ao_is_admin(), public.ao_is_teacher(), public.a
   public.ao_admin_class_create(text), public.ao_admin_regen_codes(uuid), public.ao_admin_overview(),
   public.ao_admin_members(uuid), public.ao_admin_set_role(text, text), public.ao_admin_teachers(),
   public.ao_blocked(), public.ao_mfa_ok(), public.ao_admin_users(text, text, boolean, integer, integer), public.ao_admin_block(uuid, text), public.ao_admin_unblock(uuid),
-  public.ao_admin_end_sessions(uuid), public.ao_admin_audit(text, text, bigint, integer), public.ao_admin_stats() to authenticated;
--- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_end_sessions, ao_rand_*, ao_require_*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
+  public.ao_admin_end_sessions(uuid), public.ao_admin_audit(text, text, bigint, integer), public.ao_admin_stats(),
+  public.ao_quiz_open(bigint), public.ao_quiz_start(bigint), public.ao_quiz_save(bigint, jsonb), public.ao_quiz_submit(bigint, jsonb),
+  public.ao_quiz_review(bigint), public.ao_my_quiz_results(), public.ao_my_notices(),
+  public.ao_quiz_class(uuid), public.ao_quiz_results(bigint), public.ao_quiz_extra(bigint, uuid, integer),
+  public.ao_quiz_override(bigint, text, numeric), public.ao_quiz_reset(bigint) to authenticated;
+-- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_end_sessions, ao_rand_*, ao_require_*,
+-- ao_quiz_finalize/assignment/mine/outcome/grade, ao_test_check, ao_j*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
 grant execute on function public.ao_bootstrap_admin(text) to service_role;

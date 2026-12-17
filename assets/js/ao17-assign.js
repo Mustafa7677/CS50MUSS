@@ -4,6 +4,7 @@
 //  * сынақ (kind "test", target - режим w1…w12, p1, p2, final): «ao17cs:exam»[режим].best ≥ 70 (өту шегі, tools/academy/ao17exam.py);
 //  * академия сабағы (kind "acad", target - «академия/сабақ», мысалы «career/c03», «security/sec-1-caesar»): каталог (assets/js/ao-catalog.js)
 //    мен жиынтық (assets/js/ao-acad.js) бойынша - 3D сабақтың барлық тесті шешілсе, дағды сабағының тесті тапсырылса, Code Exam бекеттері біткенде.
+//  * мұғалім тесті (kind "quiz", target «t<id>»): күйін сервер береді (ao_my_quiz_results → data.quiz[тапсырма id]), тапсырылса - орындады.
 // Күйі: done - орындады; late - мерзімнен кейін орындады; pending - әлі орындамады; overdue - мерзімі өтті.
 // Мұғалімде дерек - класс мүшелерінің бұлттағы снимогы (ao_admin_members), оқушыда - өз браузері. Таза функциялар (DOM жоқ).
 (function (G) {
@@ -17,12 +18,15 @@
   const X = () => G.AOAcad;   // академия жиынтығы (assets/js/ao-acad.js) - бетте болмаса, академия тапсырмасы есептелмейді
   // Академия сабағы: каталог жүктелсе, онда бар сабақ қана
   const acadValid = (t) => ACAD.test(t) && (!X() || !G.AO_CATALOG || !!X().find(t));
-  const valid = (a) => !!a && ((a.kind === "lesson" && LESSON.test(a.target)) || (a.kind === "test" && TESTS.includes(a.target)) || (a.kind === "acad" && acadValid(a.target)));
+  const QUIZ = /^t[1-9][0-9]{0,11}$/;
+  const valid = (a) => !!a && ((a.kind === "lesson" && LESSON.test(a.target)) || (a.kind === "test" && TESTS.includes(a.target)) || (a.kind === "acad" && acadValid(a.target))
+    || (a.kind === "quiz" && QUIZ.test(a.target) && /^[1-9][0-9]{0,11}$/.test(String(a.id))));
 
   // Сілтеме (сайт түбіріне қатысты): сабақ беті не сынақ режимі; мұғалімге - сабақтың жоспары (ҚМЖ)
   function href(a) {
     if (!valid(a)) return "";
     if (a.kind === "lesson") { const [, m, l] = a.target.split("."); return `academy/${m}/${l}.html`; }
+    if (a.kind === "quiz") return `student.html?quiz=${a.id}`;
     if (a.kind === "acad") { const f = X() && X().find(a.target); return f ? X().href(f.a, f.L) : ""; }
     const m = a.target;
     return m === "final" ? "academy/exam.html" : m === "p1" ? "academy/exam.html?part=1" : m === "p2" ? "academy/exam.html?part=2" : `academy/exam.html?w=${m.slice(1)}`;
@@ -39,7 +43,7 @@
   function fromData(d, acad) {
     d = obj(d);
     const a = obj(d["cs50kz:academy"]);
-    return { academy: obj(a.lessons), exam: obj(d["ao17cs:exam"]), acad: obj(acad) };
+    return { academy: obj(a.lessons), exam: obj(d["ao17cs:exam"]), acad: obj(acad), quiz: {} };
   }
   const fromRow = (r) => fromData(r && r.snapshot && r.snapshot.d, r && r.snapshot && r.snapshot.a);
   function fromLocal(storage) {
@@ -57,6 +61,11 @@
       done = !!r.mastered;
       at = done ? time(r.mastered) : null;
       score = num(r.score);
+    } else if (valid(a) && a.kind === "quiz") {
+      const q = obj(obj(data.quiz)[a.id]);
+      done = !!q.submitted;
+      at = done ? time(q.last_at) : null;
+      score = num(q.best_pct);
     } else if (valid(a) && a.kind === "acad") {
       const f = X() && X().find(a.target);
       if (f) {
