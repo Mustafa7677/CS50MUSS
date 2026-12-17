@@ -361,9 +361,19 @@ def page_html(a, page):
     tracks = "".join(f'<li><a href="{pre}{t}">{E(_page_title(t).replace(" - бағыт", ""))}</a> <small>бағыттың Негізден Senior-ға картасы</small></li>' for t in a["tracks"])
     others = "".join(f'<li><a href="{pre}academy/{o["id"]}/index.html" style="--a:{o["a"]};--a2:{o["a2"]}">{E(o["kk"])}</a></li>' for o in ACADEMIES if o is not a)
     planned = "".join(f"<li>{E(p)}</li>" for p in a["planned"])
+    import structure as ST   # бірыңғай құрылым жолағы: курс, модуль, сабақ, практика, тест, нәтиже
+    course_names = ", ".join(L3.LAB_KK.get(x, x) for x in a["labs"])
+    path = ST.path_html({
+        "course": (len(a["labs"]), "3D курс", course_names, f"#lab-{a['labs'][0]}"),
+        "module": (4, "модуль", "Негіз, 3D зертхана, Тереңдету, Жоба", "#route"),
+        "lesson": (st["lessons"], "сабақ", f"≈{st['hours']} сағат, бірінші сабақтан баста", f"academy/3d/{a['labs'][0]}/{first_l['id']}.html"),
+        "practice": (st["lessons"], "3D симуляция", "әр сабақта өз қолыңмен баптайсың", f"academy/3d/app/index.html#{a['labs'][0]}"),
+        "test": (st["quiz"], "сұрақ", "әр сабақтың соңында тест", "#lab"),
+        "result": (len(steps), "қадамдық жоба", ptitle, "#project"),
+    }, pre)
     body = f"""  <div class="layout single">
     <article class="content l3 acx" id="main" data-academy="{a['id']}" style="--a:{a['a']};--a2:{a['a2']};--lc:{a['a2']}">
-      <p class="ac-crumb"><a href="{pre}index.html#tech-academies">Академиялар</a> / {E(a['kk'])}</p>
+      <p class="ac-crumb"><a href="{pre}academies.html?g=tech">Академиялар</a> / {E(a['kk'])}</p>
       <header class="acx-hero">
         <div class="acx-hx">
           <svg class="acx-ico" viewBox="0 0 48 48" aria-hidden="true">{a['icon']}</svg>
@@ -378,7 +388,7 @@ def page_html(a, page):
         </div>
         {_covers(a, pre)}
       </header>
-{_method(a['id'], pre)}
+{path}{_method(a['id'], pre)}
       <section class="acx-route" id="route" aria-labelledby="h-route">
         <h2 id="h-route">Маршрут</h2>
         <p class="acx-gi">Төрт кезең, ретімен. Әр сабақтың прогресі осы құрылғыда сақталады, 3D қолданбада да, «Менің шаңырағым» бетінде де көрінеді. Мектеп аккаунтымен кірсең, сынып мұғалімі әр сабақта шешілген сұрақ санын көреді.</p>
@@ -396,7 +406,7 @@ def page_html(a, page):
         <p>Бұл тақырыптар академияға әлі қосылған жоқ. Дайын болмайынша сілтемесі де болмайды.</p><ul>{planned}</ul>
         <p><a href="{pre}programs.html#early">Ашылғанда хабар алу</a></p></section>
       <nav class="acx-others" aria-labelledby="h-others"><h2 id="h-others">Басқа технология академиялары</h2><ul>{others}</ul>
-        <p><a href="{pre}academy/3d/index.html">Барлық 3D зертханалар бір бетте</a> · <a href="{pre}index.html#academies">Барлық академиялар</a></p></nav>
+        <p><a href="{pre}academy/3d/index.html">Барлық 3D зертханалар бір бетте</a> · <a href="{pre}academies.html">Барлық академиялар</a></p></nav>
     </article>
   </div>"""
     desc = f"{a['kk']} ({a['en']}): {st['lessons']} 3D сабақ, {st['quiz']} тест сұрағы, AO17 CS, математика және жоба. {a['outcome']}"[:300]
