@@ -49,6 +49,8 @@ test("ортақ қозғалтқыштың 19 академиясы: жолақ 
 test("жолақ телефонда: 360px-те сыяды, әр қадам кемінде 48px, «Тест» сабақтың тестіне апарады, axe", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
+  // axe түсті тексереді: айналдыру анимациясы (.content h2 біртіндеп көрінеді) тақырыпты жартылай мөлдір ұстап тұрмасын
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("academy/career/index.html");
   const steps = page.locator(".ac-path ol > li");
