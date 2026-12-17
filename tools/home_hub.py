@@ -1,15 +1,14 @@
 # © 2026 AO17 командасы. All Rights Reserved.
-"""Басты беттің жоғарғы бөлігі - күнделікті оқу орталығы (index.html, <!-- build:home-hub -->).
+"""Ықшам басты бет пен оның көршілері (build.py маркерлері).
 
-Жаңа келген адам бірнеше секундта қайдан бастайтынын көреді, ал оқып жүрген адам бірден жалғастырады:
-  * шағын брендтік баннер (Алаш Орда, 1917, шаңырақ) - толық оқиға (#story) осы блоктың астында қалады;
-  * «Жалғастыру»: оқушының өз құрылғысындағы нақты прогресі (assets/js/home-hub.js, main.js myCourses);
-  * «Қайдан бастаймын?»: кімге арналған сүзгімен каталогқа;
-  * алты бағыт (tools/academy/registry.py DIRECTIONS) - әр бағыттағы академия саны тізімнен есептеледі;
-  * ұсынылатын академиялар: бастауға ыңғайлы бірнешеуі ғана (34-і бәрі каталогта, academies.html);
-  * AO17 CS комикс курсы;
-  * жаңалықтар мен афиша: сайттағы нақты өзгерістер, әрқайсысы бар бетке апарады (тізім қолмен, күні бойынша).
-Ойдан қосылған сан, жаңалық не батырма жоқ: әр сілтеменің беті, әр суреттің файлы бар болуы тексеріледі (validate).
+  * index.html, <!-- build:home-hub -->: бренд (AO17, «Алаш бастаған білім жолы», шаңырақ), екі нұсқалы сәлем
+    (жаңа қолданушы: «Бағытты таңдау» / «Академияларды шолу»; тұрақты оқушы: «Соңғы сабақ» / «Менің прогресім»,
+    assets/js/home-hub.js), бес жылдам кіру (Каталог, 3D/8D, Код, Ойындар, Комикс), «Менің оқуым», «AO17 әлемі».
+  * platform.html, <!-- build:platform-hub -->: «Платформа туралы» - Алаш тарихы, философия, команда, серіктестер,
+    статистика сілтемелері, алты бағыт (registry DIRECTIONS), ұсынылатын академиялар, жаңалықтар мен афиша.
+  * world.html, <!-- build:world-hub -->: «AO17 әлемі» - AO17 CS комиксі мен AO17 Cinema фильмдері.
+Ештеңе жойылмайды, тек өз орнына көшеді. Ойдан қосылған сан, жаңалық не батырма жоқ: әр сілтеменің беті,
+әр суреттің файлы бар болуы тексеріледі (validate).
 """
 import html
 import math
@@ -52,11 +51,12 @@ SHOWS = [
 
 MONTHS = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]
 QUICK = [("academies.html?for=s", "#fcd34d", "Мектеп оқушысымын"), ("academies.html?for=u", "#7cc4ff", "Студентпін"),
-         ("academies.html?for=c", "#6ee7b7", "Мамандық пен мансап"), ("#teachers", "#fda4af", "Мұғаліммін")]
+         ("academies.html?for=c", "#6ee7b7", "Мамандық пен мансап"), ("platform.html#teachers", "#fda4af", "Мұғаліммін")]
 
 
 def _index():
-    return (ROOT / "index.html").read_text(encoding="utf-8")
+    """Академиялар оқиғасы мен қолмен жазылған негізгі карталар енді «Платформа туралы» бетінде (platform.html #academies)."""
+    return (ROOT / RG.SOURCE).read_text(encoding="utf-8")
 
 
 def _target(href):
@@ -104,10 +104,13 @@ def validate():
             errs.append(f"home_hub: афишаның беті жоқ: {href}")
         if not (ROOT / img).exists():
             errs.append(f"home_hub: сурет жоқ: {img}")
-    for href, _, _ in QUICK:
+    for href in [h for h, _, _ in QUICK] + [t[0] for t in TILES] + [w[0] for w in WORLD] + [a[0] for a in ABOUT_LINKS]:
         t = _target(href)
         if t is not None and not t.exists():
             errs.append(f"home_hub: бет жоқ: {href}")
+    for w in WORLD:
+        if not (ROOT / w[3]).exists():
+            errs.append(f"home_hub: сурет жоқ: {w[3]}")
     return errs
 
 
@@ -117,28 +120,114 @@ SHAN = ('<svg class="hh-shan" viewBox="-60 -60 120 120" aria-hidden="true" focus
         + '<circle r="28"/><path d="M-20-9H20M-20 9H20M-9-20V20M9-20V20"/></svg>')
 
 
+BELL = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>')
+
+# Басты беттің жылдам кірулері (макет): бет, атауы, түсі, белгі (бір стильдегі сызық белгілер, 24×24)
+TILES = [
+    ("academies.html", "Каталог", "#ffd36b", '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>'),
+    ("lab.html#lh-d3", "3D/8D", "#7cc4ff", '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>'),
+    ("playground.html", "Код", "#6ee7b7", '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
+    ("games.html", "Ойындар", "#fda4af", '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 10v4M6 12h4M15.5 11h.01M18 13h.01"/>'),
+    ("academy/comics.html", "Комикс", "#c4b5fd", '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+]
+
+# «AO17 әлемі»: (бет, атауы, бір сөйлем, сурет, ені, биіктігі)
+WORLD = [
+    ("world.html#ao17cs", "AO17 CS", "Комикс арқылы білім: он екі апта, әр аптаның сұрағын Төлеген мен Қызжібек ашады.", "assets/img/posters/thumb/ao17cs-w01.jpg", 240, 360),
+    ("world.html#cinema", "AO17 Cinema", "Фильмдер әлемі: «Шақыру: Алаш 1917» және әр академияның қысқа фильмі.", "assets/img/posters/films/alash.jpg", 640, 360),
+]
+
+# «Платформа туралы» бетіндегі сілтемелер: Алаш тарихы, философия, команда, серіктестер, сайт статистикасы
+ABOUT_LINKS = [
+    ("#story", "AO17 оқиғасы", "Алаш Орда, 1917: білім жолының басы"),
+    ("alash.html", "Алаш тұлғалары", "Білім жолын бастаған адамдар"),
+    ("team.html", "Команда", "Платформаны жасаған бес адам"),
+    ("partners.html", "Серіктестер", "Серіктестер мен инвесторларға"),
+    ("metrics.html", "Сайт статистикасы", "Сабақтар, тесттер, қолдану сандары"),
+    ("#teachers", "Мұғалімдерге", "Сынып, тапсырма, нәтиже"),
+]
+
+
+def _tile(prefix, href, name, color, icon):
+    return (f'<a class="hh-tile" href="{prefix}{href}" style="--a:{color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{icon}</svg><span>{E(name)}</span></a>')
+
+
 def hub_html(prefix=""):
+    """Басты бет (index.html): ықшам оқу орталығы. Жаңа оқушы мен тұрақты оқушыға екі нұсқа (assets/js/home-hub.js ауыстырады)."""
+    errs = validate()
+    if errs:
+        raise SystemExit("\n".join(errs))
+    total = len(RG.entries(_index()))
+    tiles = "".join(_tile(prefix, *t) for t in TILES)
+    quick = "".join(f'<a href="{prefix}{h}" style="--a:{c}">{E(t)}</a>' for h, c, t in QUICK)
+    world = "\n".join(f'''        <li><a class="hh-wcard" href="{prefix}{E(h)}">
+          <img src="{prefix}{img}" alt="" width="{w}" height="{hh}" loading="lazy" decoding="async">
+          <span class="hh-wname">{E(t)}</span>
+          <span class="hh-wtext">{E(d)}</span>
+        </a></li>''' for h, t, d, img, w, hh in WORLD)
+    return f'''<!-- build:home-hub -->
+  <main class="hh" id="main" data-state="new">
+    <div class="hh-in" id="today">
+      <header class="hh-hero">
+        {SHAN}
+        <p class="hh-bk">AO17</p>
+        <h1 class="hh-h1">Алаш бастаған білім жолы</h1>
+        <p class="hh-bs">Бір шаңырақ. <!--n:academies-->{total}<!--/n--> академия. Білім. Ғылым. Болашақ.</p>
+        <a class="hh-about" href="{prefix}platform.html">Платформа туралы</a>
+      </header>
+      <section class="hh-greet" aria-labelledby="hh-title">
+        <div class="hh-head">
+          <h2 id="hh-title"><span class="hh-hi">Қош келдің!</span> <span class="hh-q">Қандай бағытты үйренгің келеді?</span></h2>
+          <a class="hh-bell" href="{prefix}student.html" aria-label="Хабарламалар мен тапсырмалар (оқушы кабинеті)" title="Хабарламалар мен тапсырмалар">{BELL}</a>
+        </div>
+        <p class="hh-acts hh-for-new"><a class="btn gold" href="{prefix}academies.html">Бағытты таңдау</a> <a class="btn secondary" href="{prefix}academies.html?g=all">Академияларды шолу</a></p>
+        <p class="hh-acts hh-for-back" hidden><a class="btn gold hh-last" href="{prefix}academy/study.html">Соңғы сабақ</a> <a class="btn secondary" href="{prefix}academy/study.html">Менің прогресім</a></p>
+      </section>
+      <nav class="hh-tiles" aria-label="Жылдам кіру">{tiles}</nav>
+      <section class="hh-sec hh-learn" aria-labelledby="hh-learn-t">
+        <div class="hh-sh"><h3 id="hh-learn-t">Менің оқуым</h3><a href="{prefix}academy/study.html">Толығырақ</a></div>
+        <div class="hh-resume" hidden></div>
+        <section class="my-courses" aria-label="Менің курстарым" hidden></section>
+        <nav class="st-start" aria-label="Қайдан бастаймын?">
+          <p class="st-start-h">Қайдан бастаймын?</p>
+          <div class="st-quick">{quick}</div>
+        </nav>
+      </section>
+      <section class="hh-sec hh-world" aria-labelledby="hh-world-t">
+        <div class="hh-sh"><h3 id="hh-world-t">AO17 әлемі</h3><a href="{prefix}world.html">Барлығы</a></div>
+        <ul class="hh-wrow">
+{world}
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script src="{prefix}assets/js/ao17-motion.js" defer></script>
+  <script src="{prefix}assets/js/home-hub.js" defer></script>
+  <!-- /build:home-hub -->'''
+
+
+def platform_html(prefix=""):
+    """«Платформа туралы» (platform.html): басты беттен көшкен ақпарат. Бағыттар, ұсынылатын академиялар, жаңалықтар мен афиша
+    осында; астында - AO17 оқиғасы (Алаш, философия, академиялар, команда), мұғалімдерге және курстар (бет файлының өзінде)."""
     errs = validate()
     if errs:
         raise SystemExit("\n".join(errs))
     ents = RG.directed(_index())
     by = {e["id"]: e for e in ents}
-    total = len(ents)
-
     dirs = []
-    for k, name, _ex in RG.DIRECTIONS:
+    for k, name, ex in RG.DIRECTIONS:
         items = [e for e in ents if e["g"] == k]
         if not items:
             continue
         first = items[0]
-        names = ", ".join(e["kk"] for e in items[:3]) + (" ..." if len(items) > 3 else "")
         dirs.append(f'''        <li><a class="hh-dir" href="{prefix}academies.html?g={k}" style="--a:{first["a"]}">
           <svg class="hh-dico" viewBox="0 0 48 48" aria-hidden="true">{first["icon"]}</svg>
           <span class="hh-dname">{E(name)}</span>
           <span class="hh-dn">{len(items)} академия</span>
-          <span class="hh-dlist">{E(names)}</span>
+          <span class="hh-dlist">{E(ex)}</span>
         </a></li>''')
-
     recs = []
     for aid, img in RECOMMEND:
         e = by[aid]
@@ -147,7 +236,6 @@ def hub_html(prefix=""):
           <span class="hh-cname">{E(e["kk"])}</span>
           <span class="hh-cdesc">{E(_short(e["desc"]))}</span>
         </a></li>''')
-
     news = []
     for d, title, text, href in NEWS:
         news.append(f'''        <li><a class="hh-news" href="{prefix}{E(href)}">
@@ -161,29 +249,19 @@ def hub_html(prefix=""):
           <span class="hh-ntitle">{E(title)}</span>
           <span class="hh-ntext">{E(text)}</span>
         </a></li>''')
-
-    quick = "".join(f'<a href="{prefix if not h.startswith("#") else ""}{h}" style="--a:{c}">{E(t)}</a>' for h, c, t in QUICK)
-
-    return f'''<!-- build:home-hub -->
-  <section class="hh" id="today" aria-labelledby="hh-title">
+    links = "".join(f'<li><a href="{"" if h.startswith("#") else prefix}{h}"><b>{E(t)}</b><span>{E(d)}</span></a></li>' for h, t, d in ABOUT_LINKS)
+    return f'''<!-- build:platform-hub -->
+  <section class="hh hh-plat" aria-labelledby="pl-title">
     <div class="hh-in">
-      <div class="hh-head">
-        <h2 id="hh-title"><span class="hh-hi">Сәлем!</span> Бүгін немен айналысамыз?</h2>
-        <a class="hh-bell" href="{prefix}student.html" aria-label="Хабарламалар мен тапсырмалар (оқушы кабинеті)" title="Хабарламалар мен тапсырмалар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a>
-      </div>
-      <a class="hh-brand" href="#story">
+      <header class="hh-hero">
         {SHAN}
-        <span class="hh-btext"><span class="hh-bk">Алаш Орда · 1917</span><b>Бір шаңырақ - <!--n:academies-->{total}<!--/n--> академия</b><span class="hh-bs">Тегін, қазақ тілінде, тіркелусіз</span></span>
-        <span class="hh-bgo">AO17 оқиғасы</span>
-      </a>
-      <div class="hh-resume" hidden></div>
-      <section class="my-courses" aria-label="Менің курстарым" hidden></section>
-      <nav class="st-start" aria-label="Қайдан бастаймын?">
-        <p class="st-start-h">Қайдан бастаймын?</p>
-        <div class="st-quick">{quick}</div>
-      </nav>
+        <p class="hh-bk">AO17 · Алаш Орда 1917</p>
+        <h2 class="hh-h1" id="pl-title">Платформа туралы</h2>
+        <p class="hh-bs">Сыртынан қарапайым, ішінен терең: Алаш бастаған білім жолы, <!--n:academies-->{len(ents)}<!--/n--> академия, команда мен серіктестер бір бетте.</p>
+      </header>
+      <ul class="pl-links">{links}</ul>
       <section class="hh-sec" aria-labelledby="hh-dirs-t">
-        <div class="hh-sh"><h3 id="hh-dirs-t">Бағыттар</h3><a href="{prefix}academies.html">Барлық академиялар</a></div>
+        <div class="hh-sh"><h3 id="hh-dirs-t">Алты бағыт</h3><a href="{prefix}academies.html">Барлық академиялар</a></div>
         <ul class="hh-dirs">
 {chr(10).join(dirs)}
         </ul>
@@ -194,10 +272,6 @@ def hub_html(prefix=""):
 {chr(10).join(recs)}
         </ul>
       </section>
-      <a class="hh-comic" href="{prefix}academy/course.html">
-        <img src="{prefix}assets/img/posters/thumb/ao17cs-w01.jpg" alt="" width="240" height="360" loading="lazy" decoding="async">
-        <span class="hh-ctext"><span class="hh-bk">Біздің курс</span><b>AO17 CS: комикс курсы</b><span>Он екі апта, әр аптаның сұрағын комикс ашады, кодты өзің жазасың.</span><span class="hh-cgo">Курсты ашу</span></span>
-      </a>
       <section class="hh-sec" aria-labelledby="hh-news-t">
         <div class="hh-sh"><h3 id="hh-news-t">Жаңалықтар мен афиша</h3><a href="{prefix}posters.html">Афиша</a></div>
         <ul class="hh-row hh-newsrow">
@@ -206,8 +280,48 @@ def hub_html(prefix=""):
       </section>
     </div>
   </section>
-  <script src="{prefix}assets/js/home-hub.js" defer></script>
-  <!-- /build:home-hub -->'''
+  <!-- /build:platform-hub -->'''
+
+
+def _films():
+    """AO17 Cinema: «Шақыру» және academy фильмдері (film/<id>/index.html, постер assets/img/posters/films/<id>.jpg), команданың 3D фильмі."""
+    out = [("film/", "Шақыру: Алаш 1917", "assets/img/posters/films/alash.jpg")]
+    for d in sorted((ROOT / "film").iterdir()):
+        page, img = d / "index.html", f"assets/img/posters/films/{d.name}.jpg"
+        if d.is_dir() and page.exists() and (ROOT / img).exists():
+            t = re.search(r"<title>(.*?)</title>", page.read_text(encoding="utf-8"), re.S).group(1)
+            out.append((f"film/{d.name}/", re.sub(r"\s+-\s+AO17$", "", html.unescape(t).strip()), img))
+    return out
+
+
+def world_html(prefix=""):
+    """«AO17 әлемі» (world.html): комикс курсы (бет файлындағы build:ao17cs-home) және AO17 Cinema - фильмдер тізімі."""
+    films = _films()
+    cards = "\n".join(f'''        <li><a class="hh-wcard" href="{prefix}{E(h)}">
+          <img src="{prefix}{img}" alt="" width="640" height="360" loading="lazy" decoding="async">
+          <span class="hh-wname">{E(t)}</span>
+        </a></li>''' for h, t, img in films)
+    team3d = ROOT / "team" / "3d.html"
+    extra = (f'\n      <p class="wld-more"><a href="{prefix}team/3d.html">The Unmade: команда туралы 3D фильм</a> · '
+             f'<a href="{prefix}posters.html">Афиша: постерлер мен фильмдер</a></p>') if team3d.exists() else ""
+    return f'''<!-- build:world-hub -->
+  <section class="hh hh-world-page" aria-labelledby="wld-title">
+    <div class="hh-in">
+      <header class="hh-hero">
+        {SHAN}
+        <p class="hh-bk">AO17</p>
+        <h1 class="hh-h1" id="wld-title">AO17 әлемі</h1>
+        <p class="hh-bs">Комикс арқылы білім және фильмдер әлемі. Сабақтар мен академиялар осы кейіпкерлер мен оқиғалармен жалғасады.</p>
+      </header>
+      <section class="hh-sec" id="cinema" aria-labelledby="wld-cin">
+        <div class="hh-sh"><h2 id="wld-cin">AO17 Cinema: {len(films)} фильм</h2><a href="{prefix}posters.html">Афиша</a></div>
+        <ul class="hh-wgrid">
+{cards}
+        </ul>{extra}
+      </section>
+    </div>
+  </section>
+  <!-- /build:world-hub -->'''
 
 
 if __name__ == "__main__":

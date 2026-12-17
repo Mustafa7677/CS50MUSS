@@ -70,6 +70,9 @@ FOR = {
     "waves": "s", "se": "u", "is": "u",
 }
 
+# Академиялар оқиғасы (#academies) мен қолмен жазылған негізгі карталар тұратын бет: басты беттен «Платформа туралы» бетіне көшті.
+SOURCE = "platform.html"
+
 CARD = re.compile(r'<a class="ac-card[^"]*"[^>]*>.*?</a>', re.S)
 MARK = re.compile(r"<!--n:[A-Za-z_]+-->(.*?)<!--/n-->", re.S)
 

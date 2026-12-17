@@ -202,7 +202,7 @@ test("Workflow Factory, талаптар және автоматтандыру �
 });
 
 test("басты бет, мәзір, футер кәсіби академияға және бағдарламалар картасына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('#pro-academies a#automation-academy[data-skill="automation"]');
   await expect(card).toHaveAttribute("href", "academy/automation/index.html");
   await expect(card.locator(".ac-name")).toHaveText("AI және бизнес автоматтандыру академиясы");

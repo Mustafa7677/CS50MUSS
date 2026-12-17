@@ -92,12 +92,14 @@ test("мета-сипаттамалар (description, og:description, JSON-LD) �
   const want = `${F.academies} академия, ${S.courses} курс, ${S.lect} лекция, ${S.quiz} тест сұрағы`;
   expect(idx).toContain(`<meta name="description" content="${want}`);
   expect(idx).toContain(`<meta property="og:description" content="${want}`);
-  expect(idx).toContain(`CS50x курсы қазақ тілінде: ${by.x.lect} лекция`);
-  // басты беттің дәлел жолағы: әр сан өз белгісімен (бір жалпы «site» жолы жоқ)
-  for (const k of ["courses", "lect", "tasks"]) expect(idx).toContain(`<!--n:${k}-->${S[k]}<!--/n-->`);
+  // CS50x лекциялары өз бетінде (lectures.html), «Платформа туралы» бетінің дәлел жолағы: әр сан өз белгісімен
+  const lx = fs.readFileSync(path.join(ROOT, "lectures.html"), "utf8");
+  expect(lx).toContain(`CS50x курсы қазақ тілінде: ${by.x.lect} лекция`);
+  const plat = fs.readFileSync(path.join(ROOT, "platform.html"), "utf8");
+  for (const k of ["courses", "lect", "tasks"]) expect(plat).toContain(`<!--n:${k}-->${S[k]}<!--/n-->`);
   const ex = fs.readFileSync(path.join(ROOT, "exam.html"), "utf8");
   expect(ex).toContain(`емтиханы: ${S.exam_q} сұрақ, ${S.exam_min} минут, барлық ${by.x.lect} лекция`);
-  const ld = JSON.parse(idx.match(/<script type="application\/ld\+json">\s*(\{"@context": "https:\/\/schema\.org", "@type": "Course"[\s\S]*?\})\s*<\/script>/)[1]);
+  const ld = JSON.parse(lx.match(/<script type="application\/ld\+json">\s*(\{"@context": "https:\/\/schema\.org", "@type": "Course"[\s\S]*?\})\s*<\/script>/)[1]);
   expect(ld.description).toContain(`${by.x.lect} лекция`);
 });
 

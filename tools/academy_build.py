@@ -1182,7 +1182,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate((ROOT / "index.html").read_text(encoding="utf-8"), [a["id"] for a in PC.catalog()["academies"]])
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate((ROOT / RG.SOURCE).read_text(encoding="utf-8"), [a["id"] for a in PC.catalog()["academies"]])
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)

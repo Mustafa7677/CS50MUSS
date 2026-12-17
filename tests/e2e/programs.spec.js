@@ -10,7 +10,7 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const ROOT = path.resolve(__dirname, "../..");
 const RPC = /supabase\.co\/rest\/v1\/rpc\/cs50kz_feedback_send/;
-const ACADEMIES = (fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/<span class="ac-name">/g) || []).length;
+const ACADEMIES = (fs.readFileSync(path.join(ROOT, "platform.html"), "utf8").match(/<span class="ac-name">/g) || []).length;
 
 test("бағдарламалар: қазір бар бағдарламалар, форматтар (баға жоқ), ағылшынша бөлім; сілтемелер бар бетке апарады", async ({ page }) => {
   const errors = collectErrors(page);
@@ -25,7 +25,7 @@ test("бағдарламалар: қазір бар бағдарламалар, 
   for (const h of await page.locator("#main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
     if (/^https?:/.test(h)) continue;
     if (h.startsWith("#")) { await expect(page.locator(h), h).toHaveCount(1); continue; }
-    const f = h.split("#")[0];
+    const f = h.split("#")[0].split("?")[0];
     expect(fs.existsSync(path.join(ROOT, f.endsWith("/") ? f + "index.html" : f)), h).toBe(true);
   }
   expect(errors).toEqual([]);
@@ -64,7 +64,7 @@ test("академия саны бір дерек көзінен: басты б�
   }
   await page.goto("partners.html");
   await expect(page.locator("#main")).not.toContainText(/(?<!(?:он|жиырма|отыз) )(үш|төрт|бес|алты) академия/);   // «отыз төрт академия» - дұрыс сан, ал жалғыз «төрт академия» ескі сан
-  await page.goto("index.html");
+  await page.goto("platform.html");
   await expect(page.locator('.st-acts a[href="programs.html"]')).toHaveText("Бағдарламалар");
   await expect(page.locator('footer a[href="programs.html"]')).toHaveText("Бағдарламалар");
 });

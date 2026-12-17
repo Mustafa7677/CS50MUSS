@@ -269,7 +269,7 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Қаржылық сауаттылық академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('a#finance-academy[data-skill="finance"]');
   await expect(card).toHaveAttribute("href", "academy/finance/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Қаржылық сауаттылық академиясы");

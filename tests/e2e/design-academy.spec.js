@@ -248,7 +248,7 @@ test("құралдар 7-12 және «Портфолиоға дайын диз�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Дизайн академиясына апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const card = page.locator('a#design-academy[data-skill="design"]');
   await expect(card).toHaveAttribute("href", "academy/design/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Дизайн академиясы");

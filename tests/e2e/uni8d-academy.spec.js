@@ -182,7 +182,7 @@ test("барлық 12 студия қатесіз ашылады: 3D сахна 
 });
 
 test("басты бет, мәзір мен футер 8D университетіне апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const block = page.locator("#d8-academies");
   await expect(page.locator('a#se-academy[data-skill="se"]')).toHaveAttribute("href", "academy/se/index.html");
   await expect(page.locator('a#is-academy[data-skill="is"]')).toHaveAttribute("href", "academy/is/index.html");

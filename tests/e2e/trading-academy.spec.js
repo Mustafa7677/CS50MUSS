@@ -109,7 +109,7 @@ test("Акциялар академиясы: толық баға, себет п�
 });
 
 test("басты бет, мәзір мен футер екі академияға апарады", async ({ page }) => {
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const block = page.locator("#market-academies");
   await expect(block.locator("a.ac-card")).toHaveCount(2);
   await expect(page.locator('a#trading-academy[data-skill="trading"]')).toHaveAttribute("href", "academy/trading/index.html");

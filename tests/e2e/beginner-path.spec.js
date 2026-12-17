@@ -9,7 +9,7 @@ const seed = (page, progress) => page.addInitScript((p) => {
 test("жаңа қолданушы: «Бастау: 0-апта», 5 қадам, нақты сілтемелер, ol + aria-current", async ({ page }) => {
   const errs = collectErrors(page);
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   const route = page.locator(".route[data-route='x']");
   await expect(route).toBeVisible();
   await expect(route.locator("ol.route-line > li.route-step")).toHaveCount(5);
@@ -18,11 +18,12 @@ test("жаңа қолданушы: «Бастау: 0-апта», 5 қадам, �
   await expect(go).toContainText("Бастау: 0-апта");
   await expect(go).toHaveAttribute("href", /(^|\/)lectures\/week-0\.html$/);
   const hrefs = (await route.locator(".route-step a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).map((h) => h.replace(/^https?:\/\/[^/]+\//, ""));
-  expect(hrefs).toEqual(["index.html#main", "lectures/week-0.html", "lectures/week-0.html#practice", "lectures/week-0.html#quiz", "lectures/week-1.html"]);
+  expect(hrefs).toEqual(["lectures.html#main", "lectures/week-0.html", "lectures/week-0.html#practice", "lectures/week-0.html#quiz", "lectures/week-1.html"]);
   await expect(route.locator("[aria-current='step']")).toHaveCount(1);
   await expect(route.locator(".route-step[data-step='1']")).toHaveAttribute("aria-current", "step");
-  // бағдарламалау тілдері басты бетте бірден көрінеді; CS50x тақтайшасы бірінші, «Бастау осыдан» белгісімен 0-лекцияға апарады
   await expect(page.locator("details.route-later")).toHaveCount(0);
+  // бағдарламалау тілдері «Платформа туралы» бетінде бірден көрінеді; CS50x тақтайшасы бірінші, «Бастау осыдан» белгісімен 0-лекцияға апарады
+  await page.goto("platform.html");
   const tiles = page.locator(".kh-tile");
   await expect(tiles).toHaveCount(7);
   for (let i = 0; i < 7; i++) await expect(tiles.nth(i)).toBeVisible();
@@ -35,7 +36,7 @@ test("жаңа қолданушы: «Бастау: 0-апта», 5 қадам, �
 test("0-лекция оқылды деп белгіленсе қадам ауысады, «Жалғастыру» келесі лекцияға апарады", async ({ page }) => {
   await blockFonts(page.context());
   await seed(page, { read: { "week-0": 1700000000000 }, quiz: { "week-0": { best: 4, total: 5 } } });
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   const route = page.locator(".route[data-route='x']");
   await expect(route).toHaveAttribute("data-state", "progress");
   await expect(route).toHaveAttribute("data-current", "2");
@@ -50,11 +51,11 @@ test("0-лекция оқылды деп белгіленсе қадам ауы�
 
 test("нақты ағын: лекцияда «Оқыдым» басылса, маршрут келесі қадамға ауысады", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   await expect(page.locator(".route[data-route='x']")).toHaveAttribute("data-current", "1");
   await page.goto("lectures/week-0.html");
   await page.click(".mark-read .btn.gold");
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   const route = page.locator(".route[data-route='x']");
   await expect(route).toHaveAttribute("data-current", "2");
   await expect(route.locator(".route-go")).toHaveAttribute("href", /week-1\.html$/);
@@ -63,7 +64,7 @@ test("нақты ағын: лекцияда «Оқыдым» басылса, м�
 test("лекция ашылып, тапсырма мен тест орындалса: 3 → 4 → 5 қадам, сілтеме тиісті бөлімге", async ({ page }) => {
   await blockFonts(page.context());
   await seed(page, { read: {}, last: { id: "week-0", num: "0-апта" } });
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   const route = page.locator(".route[data-route='x']");
   await expect(route).toHaveAttribute("data-current", "3");
   await expect(route.locator(".route-go")).toHaveAttribute("href", /week-0\.html#practice$/);
@@ -97,7 +98,7 @@ for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, colorScheme: theme });
     await blockFonts(ctx);
     const page = await ctx.newPage();
-    for (const url of ["index.html", "courses.html", "python/index.html"]) {
+    for (const url of ["lectures.html", "courses.html", "python/index.html"]) {
       await page.goto(url);
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
       const route = page.locator(".route").first();
@@ -117,7 +118,7 @@ test("reduced-motion: ағымдағы қадамда анимация жоқ", 
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   await blockFonts(ctx);
   const page = await ctx.newPage();
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   const name = await page.locator(".route-step.is-current .route-dot").evaluate((el) => getComputedStyle(el).animationName);
   expect(name).toBe("none");
   await ctx.close();

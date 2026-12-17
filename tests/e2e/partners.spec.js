@@ -47,7 +47,7 @@ test("өнімділік: басты бет тест банкін (quiz.js) «К
   const got = [];
   page.on("request", (r) => r.url().includes("assets/data/quiz.js") && got.push(r.url()));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("index.html");
+  await page.goto("lectures.html");
   await page.waitForTimeout(1500);
   expect(got).toHaveLength(0);
   await page.locator(".dash-grid").scrollIntoViewIfNeeded();
@@ -91,10 +91,10 @@ test("пилот өтінімі: бос форма жіберілмейді, т�
   expect(page.url()).not.toContain("contact=");
 });
 
-test("басты бет: hero сандары, «Өзің жазып көр» тірі редакторы, мұғалім сахнасы", async ({ page }) => {
+test("«Платформа туралы»: hero сандары, «Өзің жазып көр» тірі редакторы, мұғалім сахнасы", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
-  await page.goto("index.html");
+  await page.goto("platform.html");
   const proof = page.locator(".st-proof > div");
   await expect(proof).toHaveCount(5);
   expect(+(await proof.nth(1).locator("b").textContent())).toBeGreaterThan(200);
@@ -138,8 +138,8 @@ test("«АЛАШ 1917» кіріспесі: қағаз, сия, 1917, АЛАШ, 
   await expect(page.locator(".ax17 .ax-shan .ax-uyk line")).toHaveCount(24);
   // өзі аяқталады: жарық ашылып, қабат алынады, тақырып көрінеді
   await expect(ax).toHaveCount(0, { timeout: 8000 });
-  await expect(page.locator(".st-s1 h1")).toBeVisible();
-  // шапка тұтас: беттің басында күнделікті оқу орталығы (#today), оқиға оның астында
+  await expect(page.locator(".hh-hero .hh-h1")).toBeVisible();
+  // шапка тұтас: беттің басында ықшам басты бет (#today)
   expect(await page.locator(".topbar").evaluate((n) => getComputedStyle(n).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
   await expect(page.locator("#today")).toBeInViewport();
   // сессияда екінші рет - кіріспе жоқ
@@ -157,7 +157,7 @@ test("«АЛАШ 1917» кіріспесін «Өткізу» батырмасы
   await page.goto("index.html");
   await page.locator(".ax-skip").click();
   await expect(page.locator(".ax17")).toHaveCount(0, { timeout: 2000 });
-  await expect(page.locator(".st-s1 h1")).toBeVisible();
+  await expect(page.locator(".hh-hero .hh-h1")).toBeVisible();
   await ctx.close();
   const rm = await browser.newContext({ reducedMotion: "reduce" });
   await rm.addInitScript(() => sessionStorage.setItem("ao17:test-intro", "1"));
