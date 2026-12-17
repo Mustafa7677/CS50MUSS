@@ -1487,7 +1487,7 @@
         <div class="cm-acad">${[["academy/index.html", "CS Universe", "Информатика: Негізден Senior-ға", "#2f7d68"], ["academy/labs/index.html", "CS зертханалары", "BFS, Дейкстра, Python, желі, ДҚ", "#173e35"], ["academy/ielts/index.html", "IELTS", "Төрт дағды, толық сынақтар", "#733c3c"], ["academy/sat/index.html", "Digital SAT", "Math, R&W, емтихан тренажері", "#8a6a2f"], ["academy/study.html", "Менің оқуым", "Меңгеру, қателер, қайталау", "#56627a"]]
           .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
         <a class="cm-all" href="${ROOT_URL}courses.html">Барлық курстар және оқу жолы →</a>
-        <div class="cm-site"><a href="${ROOT_URL}practice.html">Жаттығу</a><a href="${ROOT_URL}playground.html">Сынақ алаңы</a><a href="${ROOT_URL}glossary.html">Сөздік</a><a href="${ROOT_URL}map.html">CS50x картасы</a><a href="${ROOT_URL}cheatsheet.html">Шпаргалка</a><a href="${ROOT_URL}profile.html">Профиль</a></div>`;
+        <div class="cm-site"><a href="${ROOT_URL}lectures.html#main">Лекциялар</a><a href="${ROOT_URL}practice.html">Жаттығу</a><a href="${ROOT_URL}games.html">Ойындар</a><a href="${ROOT_URL}playground.html">Сынақ алаңы</a><a href="${ROOT_URL}glossary.html">Сөздік</a><a href="${ROOT_URL}map.html">CS50x картасы</a><a href="${ROOT_URL}cheatsheet.html">Шпаргалка</a><a href="${ROOT_URL}profile.html">Профиль</a></div>`;
       document.body.appendChild(menu);
     };
     pill.addEventListener("click", (e) => {
