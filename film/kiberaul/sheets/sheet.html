@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Киберауыл: түр парағы</title>
+<style>
+  :root { --bg: #f4ecdd; --ink: #1a1410; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans", "DejaVu Sans", sans-serif; }
+  #wrap { position: relative; width: 1600px; height: 900px; }
+  canvas { display: block; }
+  .lbl { position: absolute; bottom: 70px; width: 400px; text-align: center; font-size: 22px; opacity: .7; }
+  h1 { position: absolute; top: 18px; left: 32px; margin: 0; font-size: 44px; }
+  .note { position: absolute; top: 74px; left: 34px; font-size: 20px; max-width: 1400px; opacity: .8; }
+  .ft { position: absolute; bottom: 18px; left: 32px; font-size: 16px; opacity: .55; }
+</style>
+</head>
+<body>
+<div id="wrap"><h1 id="t"></h1><p class="note" id="n"></p><p class="ft">© 2026 AO17 командасы. «Киберауыл» мультсериалы, кейіпкерлердің бірыңғай 3D моделі (rig/characters.js)</p></div>
+<script type="module">
+import * as THREE from "../../../assets/vendor/three/three.module.min.js";
+import * as R from "../rig/characters.js";
+
+const INFO = {
+  aibar: ["Айбар", "13 жас. Төбесінде тік тұрған шаш - басты белгі. Сары худи, кеудеде ақ қошқар мүйіз, қою көк шалбар, табаны қызыл кроссовка.", R.makeAibar, 2.2],
+  borik: ["Бөрік", "AI робот. Ақ киіз бөрік пішіні, қызыл барқыт белдеу, үкі қауырсыны-антенна. Беті - көгілдір экран. Жерден 30 см биікте қалықтайды.", R.makeBorik, 1.9],
+  apa: ["Күлше апа", "68 жас, Байқоңырдың бұрынғы инженері. Көк оюлы ақ орамал, жасыл қамзол, қызғылт сары линзалы HUD-көзілдірік, ожау.", R.makeApa, 2.2],
+  sara: ["Сара", "13 жас. Ұзын бұрым, ұшында күлгін жарық таспа, қызыл күрте.", R.makeSara, 2.2],
+  tuman: ["Тұман", "Антагонист AI. Жұмсақ сұр бұлт, екі нүкте көз, өзгермейтін жылы күлкі.", R.makeTuman, 2.6],
+  karakoz: ["Қаракөз", "Екі өркешті түйе. Өркешінде спутник тарелкасы бар. Сөйлемейді, тек «сигнал» береді.", R.makeKarakoz, 2.8],
+};
+const q = new URLSearchParams(location.search), who = q.get("c") || "aibar";
+const W = 1600, H = 900;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0xf4ecdd); r.outputColorSpace = THREE.SRGBColorSpace;
+r.setScissorTest(true);
+document.getElementById("wrap").prepend(r.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb08a5a, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 5); scene.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.4, 40), new THREE.MeshBasicMaterial({ color: 0xe2d3b8 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+if (who === "lineup") {
+  document.getElementById("t").textContent = "Киберауыл: кейіпкерлер";
+  document.getElementById("n").textContent = "Бойлары бір масштабта. Барлық серия осы модельдерден рендерленеді.";
+  floor.visible = false;
+  const list = [["tuman", -4.9, 2.4], ["sara", -2.6, 0], ["aibar", -1.0, 0], ["borik", 0.55, 0.5], ["apa", 2.1, 0], ["karakoz", 4.3, 0]];
+  for (const [k, x, y] of list) {
+    const o = INFO[k][2](); o.position.set(x, y, 0);
+    if (k === "karakoz") { o.rotation.y = -0.5; o.scale.setScalar(0.85); }
+    if (k === "tuman") o.scale.setScalar(0.7);
+    if (k === "borik") o.userData.parts.setMood("happy");
+    scene.add(o);
+    const lb = document.createElement("div"); lb.className = "lbl"; lb.textContent = INFO[k][0];
+    lb.style.left = (W / 2 + x * 152 - 200) + "px"; lb.style.bottom = "60px"; document.getElementById("wrap").append(lb);
+  }
+  const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100); cam.position.set(0, 2.2, 17); cam.lookAt(0, 1.6, 0);
+  r.setViewport(0, 0, W, H); r.setScissor(0, 0, W, H); r.render(scene, cam);
+} else {
+  const [name, note, make, hgt] = INFO[who];
+  document.getElementById("t").textContent = name;
+  document.getElementById("n").textContent = note;
+  const o = make(); scene.add(o);
+  if (who === "borik") o.position.y = 0.75;
+  if (who === "tuman") o.position.y = 1.0;
+  const views = [["алдынан", 0], ["3/4", -0.8], ["бүйірінен", -Math.PI / 2], ["артынан", Math.PI]];
+  const cam = new THREE.PerspectiveCamera(28, 400 / 700, 0.1, 100);
+  const dist = hgt * 3.4;
+  views.forEach(([lbl, a], i) => {
+    o.rotation.y = a;
+    cam.position.set(0, hgt * 0.55, dist); cam.lookAt(0, hgt * 0.45, 0);
+    r.setViewport(i * 400, 60, 400, 700); r.setScissor(i * 400, 60, 400, 700);
+    r.render(scene, cam);
+    const lb = document.createElement("div"); lb.className = "lbl"; lb.textContent = lbl; lb.style.left = i * 400 + "px";
+    document.getElementById("wrap").append(lb);
+  });
+}
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<meta name="robots" content="noindex">
+<title>Киберауыл: 1-серия</title>
+<style>
+  :root { --ink: #1a1410; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #stage canvas { display: block; }
+  .sub { position: absolute; left: 70px; right: 70px; top: 1290px; text-align: center; color: #fff;
+    font: 800 58px/1.22 "Noto Sans", "DejaVu Sans", sans-serif; paint-order: stroke fill; -webkit-text-stroke: 12px #000;
+    text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .sub b { display: block; font-size: 36px; letter-spacing: .02em; -webkit-text-stroke: 9px #000; margin-bottom: 6px; }
+  #card { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(10,8,6,.55), rgba(10,8,6,0) 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+  #card .t { font: 900 124px/1 "Noto Sans", "DejaVu Sans", sans-serif; color: #f2a900; -webkit-text-stroke: 14px #1a1410; paint-order: stroke fill; letter-spacing: .01em; }
+  #card .e { margin-top: 34px; font: 800 52px/1.2 "Noto Sans", "DejaVu Sans", sans-serif; color: #fff; -webkit-text-stroke: 10px #1a1410; paint-order: stroke fill; }
+  #card .n { margin-top: 70px; font: 800 46px/1.2 "Noto Sans", "DejaVu Sans", sans-serif; color: #29d3e8; -webkit-text-stroke: 9px #1a1410; paint-order: stroke fill; }
+  #card .ao { position: absolute; bottom: 260px; font: 900 44px/1 "Noto Sans", "DejaVu Sans", sans-serif; color: #21c07a; -webkit-text-stroke: 8px #1a1410; paint-order: stroke fill; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sub" id="sub"></div>
+  <div id="flash"></div>
+  <div id="card"><div class="t">КИБЕРАУЫЛ</div><div class="e">1-серия. Аспаннан түскен бөрік</div><div class="n">Жалғасы сәрсенбіде</div><div class="ao">AO17</div></div>
+</div>
+<script type="module">
+/* © 2026 AO17 командасы. «Киберауыл», 1-серия (пилот). Уақытқа тәуелді сахна: renderAt(t) кез келген секундты бірдей салады. */
+import * as THREE from "../../../assets/vendor/three/three.module.min.js";
+import * as R from "../rig/characters.js";
+
+const W = 1080, H = 1920, DUR = 40;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const stage = document.getElementById("stage");
+stage.prepend(renderer.domElement);
+const cv = renderer.domElement;
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 200);
+
+/* --- аспан: таңғы градиент --- */
+function skyTex(top, mid, bot) {
+  const c = document.createElement("canvas"); c.width = 8; c.height = 512;
+  const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, top); gr.addColorStop(0.55, mid); gr.addColorStop(1, bot);
+  g.fillStyle = gr; g.fillRect(0, 0, 8, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const SKY = skyTex("#5fb3d9", "#9fd3e6", "#ffd9a0"), SKY_GREY = skyTex("#6f767e", "#9aa3ad", "#b9bec4");
+scene.background = SKY;
+scene.fog = new THREE.Fog(0xffe2b8, 25, 70);
+
+const hemi = new THREE.HemisphereLight(0xfff4e0, 0xb08a5a, 1.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe0b0, 2.6); sun.position.set(-6, 10, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
+scene.add(sun);
+
+/* --- жер мен алыс төбелер --- */
+const ground = new THREE.Mesh(new THREE.CircleGeometry(80, 64), R.toon(R.PALETTE.steppe)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const hills = [[-22, -40, 9, 0xd9a441], [8, -46, 13, 0xcf9a3c], [30, -38, 8, 0xd9a441], [-45, -30, 10, 0xc99137]];
+for (const [x, z, r, c] of hills) { const h = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), R.toon(c)); h.scale.y = 0.35; h.position.set(x, 0, z); scene.add(h); }
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+for (let i = 0; i < 70; i++) {
+  const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.35, 5), R.toon(0xb8862c));
+  const a = rnd() * Math.PI * 2, d = 3 + rnd() * 14; tuft.position.set(Math.cos(a) * d, 0.17, Math.sin(a) * d - 2); scene.add(tuft);
+}
+
+/* --- сахна: киіз үй, қазан, түйе, кейіпкерлер --- */
+const yurt = R.makeYurt(); yurt.position.set(-3.6, 0, -4.2); yurt.rotation.y = 0.45; scene.add(yurt);
+const kazan = R.makeKazan(); scene.add(kazan);
+const camel = R.makeKarakoz(); camel.position.set(4.2, 0, -3.4); camel.rotation.y = -0.9; scene.add(camel);
+const apa = R.makeApa(); apa.position.set(-1.45, 0, 0.55); apa.rotation.y = 0.75; scene.add(apa);
+const aibar = R.makeAibar(); scene.add(aibar);
+const borik = R.makeBorik(); scene.add(borik);
+const tuman = R.makeTuman(); tuman.scale.setScalar(4.5); scene.add(tuman);
+const holo = R.makeHolo(); holo.visible = false; scene.add(holo);
+const A = aibar.userData.parts, AP = apa.userData.parts, B = borik.userData.parts, K = camel.userData.parts, Y = yurt.userData.parts;
+scene.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; });
+
+const TF = R.tumanFaceTex();
+const dishMatOrig = K.dscreen.material, yurtMatOrig = Y.screen.material;
+const tumanScreen = new THREE.MeshBasicMaterial({ map: TF });
+
+/* --- бауырсақтар мен май тамшылары: бастапқы күйі алдын ала есептеледі --- */
+const BAUR = [];
+for (let i = 0; i < 14; i++) {
+  const b = R.makeBaursak(); scene.add(b);
+  const a = rnd() * Math.PI * 2, rr = rnd() * 0.45;
+  BAUR.push({ m: b, x0: Math.cos(a) * rr, z0: Math.sin(a) * rr, vx: Math.cos(a) * (0.6 + rnd() * 1.4), vz: Math.sin(a) * (0.6 + rnd() * 1.4) + 0.4, vy: 4.2 + rnd() * 2.6, spin: rnd() * 6 });
+}
+const DROPS = [];
+for (let i = 0; i < 26; i++) {
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffc84a })); scene.add(d);
+  const a = rnd() * Math.PI * 2; DROPS.push({ m: d, vx: Math.cos(a) * (1 + rnd() * 2), vz: Math.sin(a) * (1 + rnd() * 2), vy: 3 + rnd() * 3 });
+}
+const IMPACT = 0.8;
+/* баяу қозғалыс: соқтығыстан кейінгі «физикалық уақыт» */
+function physT(t) {
+  if (t < IMPACT) return 0;
+  const d = t - IMPACT;
+  return d < 1.2 ? d * 0.22 : 1.2 * 0.22 + (d - 1.2) * 1.0;
+}
+const G = 9.8, OIL_Y = 0.88;
+
+/* --- субтитрлер --- */
+const SUBS = [
+  [0.5, 2.6, "Айбар", "Апа! Аспаннан бірдеңе түсті!", "#f2a900"],
+  [7.8, 10.0, "Бөрік", "Сәлем, адамзат! Мен - Бөрік. Жасанды интеллектпін.", "#29d3e8"],
+  [10.1, 14.0, "Апа", "Жасанды болсаң да, қазанға рұқсатсыз түспейді!", "#6fd39a"],
+  [14.2, 16.9, "Бөрік", "Мақал жүктелді: «Қонақ келсе - құт келеді.»", "#29d3e8"],
+  [16.9, 19.5, "Бөрік", "Мен - қонақпын. Құтты қайда қоямын?", "#29d3e8"],
+  [19.8, 22.4, "Айбар", "Ол мақал ғой! Сөзбе-сөз емес.", "#f2a900"],
+  [22.4, 25.0, "Айбар", "Жүр, үйретейін.", "#f2a900"],
+  [26.0, 28.5, "Тұман", "Сәлеметсіздер ме. Мен - Тұман.", "#c9ced4"],
+  [28.5, 31.0, "Тұман", "Енді ешкімге ойланудың қажеті жоқ.", "#c9ced4"],
+  [32.0, 35.5, "Апа", "Ой, балам... Бұл жақсылыққа емес.", "#6fd39a"],
+];
+const subEl = document.getElementById("sub"), card = document.getElementById("card"), flash = document.getElementById("flash");
+let lastSub = null;
+function setSub(t) {
+  const s = SUBS.find(([a, b]) => t >= a && t < b);
+  const key = s ? s[3] : "";
+  if (key !== lastSub) {
+    lastSub = key;
+    subEl.innerHTML = s ? `<b style="color:${s[4]}">${s[2]}</b>${s[3]}` : "";
+  }
+  return s ? s[2] : null;
+}
+
+const E = R.ease, L = (a, b, k) => a + (b - a) * k, seg = (t, a, b) => E((t - a) / (b - a));
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function shot(p, l, fov = 40) { cam.position.copy(p); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(l); }
+
+function pose(t) {
+  /* Айбар: 2.0-4.0 оң жақтан жүгіріп келеді */
+  const run = seg(t, 2.0, 4.0);
+  aibar.position.set(L(4.2, 1.45, run), 0, L(2.6, 1.0, run));
+  aibar.rotation.y = run < 1 ? -1.2 : t < 19.5 ? L(-0.55, -0.8, seg(t, 4, 5)) : t < 35.5 ? -0.35 : -0.15;
+  const stride = run > 0 && run < 1 ? Math.sin(t * 16) : 0;
+  A.legs[0].rotation.x = stride * 0.7; A.legs[1].rotation.x = -stride * 0.7;
+  A.arms[0].rotation.x = -stride * 0.6; A.arms[1].rotation.x = stride * 0.6;
+  aibar.position.y = run > 0 && run < 1 ? Math.abs(Math.sin(t * 16)) * 0.08 : 0;
+  /* 19.6-20.6: маңдайын ұрады; 21.4-: планшет */
+  const palm = seg(t, 19.6, 20.0) * (1 - seg(t, 20.6, 21.0));
+  if (t > 5) { A.arms[0].rotation.x = -palm * 2.6; A.arms[0].rotation.z = -0.12 - palm * 0.5; }
+  const tab = seg(t, 21.2, 21.8);
+  A.tablet.visible = tab > 0;
+  const hv = seg(t, 22.0, 22.9) * (1 - seg(t, 24.7, 25.0));
+  holo.visible = hv > 0.01;
+  if (holo.visible) {
+    holo.position.set(aibar.position.x - 0.6, 1.35 + hv * 0.55, aibar.position.z + 0.75);
+    holo.scale.setScalar(0.15 + hv * 0.6); holo.rotation.set(0, Math.sin(t * 1.5) * 0.5, t * 0.6);
+    holo.userData.parts.mat.opacity = 0.85 * hv;
+  }
+  if (t > 5) A.arms[1].rotation.x = -tab * 1.2;
+  /* 35.5-: жоғары қарайды */
+  A.head.rotation.x = t < 35.5 ? -seg(t, 31.5, 33) * 0.45 : -0.22;
+  A.head.rotation.y = t > 6 && t < 19.5 ? 0.25 : 0;
+  R.blink(A, t, 0.3);
+
+  /* Апа: 10.2-11 ожауын көтереді */
+  const lift = seg(t, 10.2, 10.9) * (1 - seg(t, 13.6, 14.2));
+  AP.arms[1].rotation.x = -lift * 2.3; AP.arms[1].rotation.z = 0.15 + lift * 0.2;
+  AP.head.rotation.x = -seg(t, 31.5, 33) * 0.35;
+  for (const l of AP.lens) l.material.opacity = 0.45 + 0.4 * Math.max(0, Math.sin(t * 3));
+  R.blink(AP, t, 1.7);
+
+  /* Бөрік: құлау 0.4-0.8, қазаннан көтерілу 6.0-7.2 */
+  if (t < IMPACT) {
+    const k = t / IMPACT;
+    borik.visible = k > 0;
+    borik.position.set(0.05, L(4.2, 0.95, Math.max(0, k) ** 1.6), 0.05);
+    borik.rotation.set(t * 4, 0, t * 2); borik.scale.setScalar(0.62);
+    B.setMood("boot");
+  } else if (t < 6) {
+    borik.visible = t < 2.0;        /* қазан ішінде жатыр */
+    borik.position.set(0, 0.62, 0); borik.rotation.set(0.4, 0, 0); borik.scale.setScalar(0.62);
+  } else {
+    borik.visible = true;
+    const up = seg(t, 6.0, 7.2);
+    const hover = Math.sin(t * 2.2) * 0.06;
+    borik.position.set(L(0, 0.2, up), L(0.6, 2.05, up) + hover, L(0, 0.35, up));
+    borik.rotation.set(L(0.4, 0, up), L(0, 0.15, up) + Math.sin(t * 1.3) * 0.08, Math.sin(t * 2.2) * 0.05);
+    borik.scale.setScalar(L(0.62, 0.8, up));
+    let mood = t < 7.2 ? "boot" : "normal";
+    if (t > 17.4 && t < 19.6) mood = "confused";
+    if (t > 22.4 && t < 25) mood = "happy";
+    if (t > 33.5 && t < 33.75) mood = "grey";
+    B.setMood(mood, mood === "normal" && (t % 4.1) < 0.12 ? 1 : 0);
+  }
+  B.featherMat.emissiveIntensity = t > 14.2 && t < 19.5 ? 0.6 + 0.4 * Math.sin(t * 8) : 0;
+  B.body.position.y = 0;
+
+  /* бауырсақтар */
+  const pt = physT(t);
+  for (const b of BAUR) {
+    const m = b.m;
+    if (t < IMPACT) { m.position.set(b.x0, OIL_Y + 0.02 + Math.sin(t * 6 + b.spin) * 0.01, b.z0); m.rotation.set(0, b.spin, 0); continue; }
+    const y = OIL_Y + b.vy * pt - 0.5 * G * pt * pt;
+    let x = b.x0 + b.vx * pt, z = b.z0 + b.vz * pt;
+    if (y < 0.11 && pt > 0.3) { m.position.set(x, 0.09, z); m.rotation.set(0, b.spin, 0); continue; }
+    m.position.set(x, y, z); m.rotation.set(pt * b.spin, pt * 3, 0);
+  }
+  const hook = BAUR[0].m;
+  if (t >= 6) { hook.position.set(borik.position.x + 0.05, borik.position.y + 0.62 * borik.scale.x + 0.15, borik.position.z); hook.rotation.set(0, t, 0.3); }
+  for (const d of DROPS) {
+    if (t < IMPACT || pt > 0.9) { d.m.visible = false; continue; }
+    d.m.visible = true;
+    d.m.position.set(d.vx * pt, OIL_Y + d.vy * pt - 0.5 * G * pt * pt, d.vz * pt);
+    if (d.m.position.y < 0) d.m.visible = false;
+  }
+  /* от */
+  kazan.userData.parts.fire.children.forEach((f, i) => { f.scale.y = 0.8 + 0.4 * Math.abs(Math.sin(t * 9 + i)); });
+
+  /* Қаракөз: басын шайқайды, тарелка айналады */
+  K.head.rotation.z = Math.sin(t * 0.9) * 0.1;
+  K.dish.rotation.y = t > 25 ? t * 2 : Math.sin(t * 0.5) * 0.3;
+  K.dscreen.material = t > 25.4 ? tumanScreen : dishMatOrig;
+  Y.screen.material = t > 25.4 ? tumanScreen : yurtMatOrig;
+
+  /* Тұман аспанда: 29-34 жылжып келеді */
+  const tm = seg(t, 28.8, 34.0);
+  tuman.visible = t > 28.8;
+  tuman.position.set(L(-26, -2, tm), 15 + Math.sin(t) * 0.3, -22);
+  tuman.rotation.y = 0.15;
+}
+
+function camera(t) {
+  if (t < 2.0) {                                    /* 1: қазан ірі план, соқтығыс сәтінде шайқалу */
+    const sh = t > IMPACT && t < IMPACT + 0.35 ? (1 - (t - IMPACT) / 0.35) * 0.06 : 0;
+    shot(v3(0.2 + Math.sin(t * 60) * sh, 2.55 + Math.cos(t * 55) * sh, 2.7 - t * 0.15), v3(0, 1.25 + Math.min(1, physT(t) * 2) * 0.7, 0), 46);
+  } else if (t < 6.0) {                             /* 2: жалпы план, баяу жақындау */
+    const k = (t - 2) / 4; shot(v3(1.2, 3.3 - k * 0.4, 10.5 - k * 1.4), v3(0, 1.3, -1), 42);
+  } else if (t < 10.0) {                            /* 3: Бөрік қазаннан көтеріледі */
+    const k = (t - 6) / 4; shot(v3(0.4, 1.55, 3.6 - k * 0.3), v3(0.1, 1.45 + seg(t, 6, 7.2) * 0.55, 0), 38);
+  } else if (t < 14.0) {                            /* 4: Апа */
+    const k = (t - 10) / 4; shot(v3(-0.1 + k * 0.1, 1.75, 3.25 - k * 0.15), v3(-1.35, 1.45, 0.5), 38);
+  } else if (t < 19.5) {                            /* 5: Бөрік ірі план */
+    const k = (t - 14) / 5.5; shot(v3(0.45, 2.1, 3.0 - k * 0.3), v3(0.2, 2.2, 0.35), 36);
+  } else if (t < 25.0) {                            /* 6: Айбар мен Бөрік */
+    shot(v3(1.15, 1.8, 4.7), v3(0.85, 1.75, 0.6), 40);
+  } else if (t < 28.2) {                            /* 7а: түйенің тарелкасы */
+    const k = (t - 25) / 3.2, dp = K.dscreen.getWorldPosition(new THREE.Vector3()), dn = K.dscreen.getWorldDirection(new THREE.Vector3());
+    shot(dp.clone().add(dn.multiplyScalar(1.5 - k * 0.2)).add(v3(0, 0.15, 0)), dp, 34);
+  } else if (t < 31.0) {                            /* 7ә: киіз үйдің экраны */
+    const yp = Y.screen.getWorldPosition(new THREE.Vector3());
+    const k = (t - 28.2) / 2.8; shot(v3(yp.x + 0.9 - k * 0.1, yp.y + 0.1, yp.z + 1.3 - k * 0.2), yp, 34);
+  } else if (t < 35.5) {                            /* 8: төменнен, аспанды бұлт жабады */
+    const k = (t - 31) / 4.5; shot(v3(1.5, 0.6, 6.5 - k * 0.6), v3(-0.5, 3.6 + k * 1.2, -4), 52);
+  } else {                                          /* 9: Айбар жоғары қарайды + титр */
+    const k = (t - 35.5) / 4.5; shot(v3(1.0, 1.55, 3.9 + k * 0.4), v3(1.3, 2.35, 0.9), 42);
+  }
+}
+
+function grade(t) {
+  /* Тұман келгенде түс солады; жыпылықтау 25.0-25.6 */
+  const grey = seg(t, 29.0, 34.5);
+  const flick = t > 25.0 && t < 25.7 ? (Math.sin(t * 90) > 0 ? 0.35 : 1) : 1;
+  const sat = L(1.08, 0.32, grey), br = L(1.0, 0.82, grey) * flick;
+  cv.style.filter = `saturate(${sat.toFixed(3)}) brightness(${br.toFixed(3)}) contrast(${L(1.04, 1.1, grey).toFixed(3)})`;
+  scene.background = grey > 0.45 ? SKY_GREY : SKY;
+  sun.intensity = L(2.6, 0.9, grey); hemi.intensity = L(1.5, 1.1, grey);
+  /* соқтығыс сәтіндегі ақ жарқыл */
+  flash.style.opacity = t > IMPACT && t < IMPACT + 0.12 ? String(0.75 * (1 - (t - IMPACT) / 0.12)) : "0";
+  /* титр 36.4-тен */
+  card.style.opacity = String(seg(t, 36.4, 37.2));
+}
+
+function speakers(t, who) {
+  R.talk(A, t, who === "Айбар" && !(t > 0.5 && t < 2.6));   /* 1-кадрда Айбар кадр сыртында */
+  R.talk(AP, t, who === "Апа");
+}
+
+window.renderAt = (t) => {
+  t = Math.max(0, Math.min(DUR - 1e-3, t));
+  const who = setSub(t);
+  pose(t); speakers(t, who); camera(t); grade(t);
+  renderer.render(scene, cam);
+};
+window.DURATION = DUR;
+window.renderAt(0);
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>
