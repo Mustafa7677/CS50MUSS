@@ -11,6 +11,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: онлайн сабақтың бірінші минуты",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: am, is, are қай сөзбен келеді?",
+    "id": "notice"
+   },
+   {
     "t": "Ағылшын әліпбиі",
     "id": "alphabet"
    },
@@ -27,6 +35,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "to-be"
    },
    {
+    "t": "3-қадам. Құрастыр: аттан таныстыруға",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: бірінші кездесу",
+    "id": "chunks"
+   },
+   {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
    },
@@ -37,9 +53,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: өзіңізді таныстырыңыз",
+    "id": "task"
    }
   ],
-  "minutes": 12,
+  "minutes": 15,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -107,6 +127,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: кабинеттегі заттарды санау",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: a мен an, this пен these",
+    "id": "notice"
+   },
+   {
     "t": "Сандар: 0-ден 100-ге дейін",
     "id": "numbers"
    },
@@ -125,6 +153,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Күнделікті заттар",
     "id": "things"
+   },
+   {
+    "t": "3-қадам. Құрастыр: заттан сөйлемге",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: заттар мен сандар",
+    "id": "chunks"
    },
    {
     "t": "Қазақ тілді оқушылардың жиі қателері",
@@ -153,9 +189,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: үстеліңіздің тізімі",
+    "id": "task"
    }
   ],
-  "minutes": 24,
+  "minutes": 28,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -169,6 +209,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Сабақ мақсаттары",
     "id": "goals"
+   },
+   {
+    "t": "1-қадам. Тыңда: фотодағы адамдар",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: his пен her, have пен has",
+    "id": "notice"
    },
    {
     "t": "Есімдіктер: I, you, he, she...",
@@ -189,6 +237,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Апта күндері және уақыт",
     "id": "days-time"
+   },
+   {
+    "t": "3-қадам. Құрастыр: бір адамнан бір абзацқа",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: адамдар туралы",
+    "id": "chunks"
    },
    {
     "t": "Қазақ тілді оқушылардың жиі қателері",
@@ -217,9 +273,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: команда профилі",
+    "id": "task"
    }
   ],
-  "minutes": 26,
+  "minutes": 30,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -287,6 +347,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: құпиясөз ұмытылды",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: сұрақ сөзі қайда тұр?",
+    "id": "notice"
+   },
+   {
     "t": "Сұрақ сөздері",
     "id": "questions"
    },
@@ -307,6 +375,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "3-қадам. Құрастыр: зат есімнен нұсқаулыққа",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: көмек сұрау және көмектесу",
+    "id": "chunks"
+   },
+   {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
    },
@@ -325,9 +401,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: досыңызға нұсқаулық",
+    "id": "task"
    }
   ],
-  "minutes": 21,
+  "minutes": 24,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -447,6 +527,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: Айданың жұмыс күні",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: -s қай кезде пайда болады?",
+    "id": "notice"
+   },
+   {
     "t": "Present Simple: жасалуы",
     "id": "form"
    },
@@ -471,6 +559,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "3-қадам. Құрастыр: етістіктен сұраққа",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: күн тәртібі",
+    "id": "chunks"
+   },
+   {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
    },
@@ -489,9 +585,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: менің әдеттегі аптам",
+    "id": "task"
    }
   ],
-  "minutes": 24,
+  "minutes": 27,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -559,6 +659,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: клубтың жаңа бөлмесі",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: there is пе, it is пе?",
+    "id": "notice"
+   },
+   {
     "t": "There is / there are",
     "id": "there-is"
    },
@@ -583,6 +691,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "3-қадам. Құрастыр: заттан сипаттамаға",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: орын мен бағыт",
+    "id": "chunks"
+   },
+   {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
    },
@@ -601,9 +717,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: жұмыс орныңызды сипаттаңыз",
+    "id": "task"
    }
   ],
-  "minutes": 23,
+  "minutes": 27,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -671,6 +791,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: сайт баяу жүктеледі",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: қазір болып жатқан іс",
+    "id": "notice"
+   },
+   {
     "t": "Present Continuous: қазір болып жатқан іс",
     "id": "continuous"
    },
@@ -695,6 +823,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "3-қадам. Құрастыр: етістіктен өтінішке",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: техникалық көмек",
+    "id": "chunks"
+   },
+   {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
    },
@@ -713,9 +849,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: қолдау қызметіне хабар",
+    "id": "task"
    }
   ],
-  "minutes": 20,
+  "minutes": 24,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -783,6 +923,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "goals"
    },
    {
+    "t": "1-қадам. Тыңда: демалыс күнгі баг",
+    "id": "story"
+   },
+   {
+    "t": "2-қадам. Байқа: -ed қашан жоғалады?",
+    "id": "notice"
+   },
+   {
     "t": "was / were: to be-дің өткен шағы",
     "id": "was-were"
    },
@@ -807,6 +955,14 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "reading"
    },
    {
+    "t": "3-қадам. Құрастыр: етістіктен stand-up-қа",
+    "id": "build"
+   },
+   {
+    "t": "4-қадам. Тіркестер: не болғанын айту",
+    "id": "chunks"
+   },
+   {
     "t": "Қазақ тілді оқушылардың жиі қателері",
     "id": "mistakes"
    },
@@ -825,9 +981,13 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
    {
     "t": "Жаттығулар",
     "id": "exercises"
+   },
+   {
+    "t": "7-қадам. Тапсырма: кешегі жұмыс туралы есеп",
+    "id": "task"
    }
   ],
-  "minutes": 23,
+  "minutes": 27,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
