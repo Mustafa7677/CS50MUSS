@@ -310,24 +310,82 @@ alter table public.cs50kz_feedback add constraint cs50kz_feedback_kind_check
 alter table public.cs50kz_feedback enable row level security;
 revoke all on public.cs50kz_feedback from anon, authenticated;
 
+-- ---------- Спамнан қорғаныс (2026-12) ----------
+-- Бұрын жалғыз шектеу жалпы еді (бүкіл сайтқа минутына 30 хабар): бір бот оны толтырып, басқалардың хабарын жапқан болар еді.
+-- Енді әр жіберушіге жеке шектеу бар. Жіберуші IP-мен танылады, бірақ IP-дің өзі сақталмайды: тек құпия тұзбен
+-- алынған SHA-256 хэші (тұз дерекқордан шықпайды, оны ешкім оқи алмайды), ал жазба бір тәуліктен кейін өшіріледі.
+--   * бір жіберуші: 10 минутта 5 хабар, тәулігіне 20 хабар;
+--   * бір жіберушіден бір тәулік ішінде дәл сол мәтін қайта келсе - жаңа жазба жасалмайды, бұрынғысының id-і қайтады
+--     (екі рет басу, қайта жіберу);
+--   * жалпы сақтандырғыш: бүкіл сайтқа минутына 60 хабар.
+-- IP белгісіз болса (дерекқорға тікелей қосылу, жергілікті тесттер), жеке шектеу қолданылмайды; Supabase API-і
+-- (PostgREST) әр сұраныста request.headers береді, клиент оны алып тастай алмайды.
+create table if not exists public.cs50kz_private (
+  k text primary key,
+  v text not null
+);
+alter table public.cs50kz_private enable row level security;
+revoke all on public.cs50kz_private from anon, authenticated;
+insert into public.cs50kz_private(k, v) values ('feedback_salt', md5(random()::text || clock_timestamp()::text) || md5(random()::text))
+on conflict (k) do nothing;
+
+create table if not exists public.cs50kz_feedback_src (
+  src  text not null,                    -- sha256(IP + құпия тұз), hex
+  mh   text not null,                    -- md5(хабар мәтіні): қайталанған хабарды тану үшін
+  fid  bigint,                           -- cs50kz_feedback.id
+  at   timestamptz not null default now()
+);
+create index if not exists cs50kz_feedback_src_idx on public.cs50kz_feedback_src(src, at);
+create index if not exists cs50kz_feedback_src_at_idx on public.cs50kz_feedback_src(at);
+alter table public.cs50kz_feedback_src enable row level security;
+revoke all on public.cs50kz_feedback_src from anon, authenticated;
+
+-- Сұраныстың жіберушісі (хэш) не null. Cloudflare қоятын cf-connecting-ip-ті клиент қолдан жасай алмайды, сондықтан ол бірінші.
+create or replace function public.cs50kz_req_source()
+returns text language plpgsql stable security definer set search_path = public as $$
+declare h jsonb; ip text;
+begin
+  begin h := nullif(current_setting('request.headers', true), '')::jsonb; exception when others then h := null; end;
+  if h is null or jsonb_typeof(h) <> 'object' then return null; end if;
+  ip := coalesce(nullif(btrim(h->>'cf-connecting-ip'), ''), nullif(btrim(split_part(coalesce(h->>'x-forwarded-for', ''), ',', 1)), ''),
+                 nullif(btrim(h->>'x-real-ip'), ''));
+  if ip is null then return null; end if;
+  return encode(sha256(convert_to(left(ip, 64) || '|' || (select v from public.cs50kz_private where k = 'feedback_salt'), 'UTF8')), 'hex');
+end $$;
+revoke all on function public.cs50kz_req_source() from public, anon, authenticated;
+
 create or replace function public.cs50kz_feedback_send(
   p_kind text, p_page text, p_section text, p_quote text, p_message text, p_student text)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare new_id bigint;
+declare new_id bigint; v_src text := public.cs50kz_req_source(); msg text := left(trim(coalesce(p_message, '')), 2000); v_mh text; old_id bigint;
 begin
-  if coalesce(trim(p_message), '') = '' then
+  if msg = '' then
     raise exception 'empty message' using errcode = '22023';
   end if;
-  -- Қарапайым шектеу: соңғы минутта барлығы 30-дан көп хабар қабылданбайды
-  if (select count(*) from public.cs50kz_feedback where created_at > now() - interval '1 minute') >= 30 then
+  v_mh := md5(msg);
+  if v_src is not null then
+    delete from public.cs50kz_feedback_src where at < now() - interval '1 day';
+    -- бір жіберуші дәл сол хабарды қайта жіберді: жаңа жазба жоқ, бұрынғысы
+    select f.fid into old_id from public.cs50kz_feedback_src f where f.src = v_src and f.mh = v_mh order by f.at desc limit 1;
+    if found then return jsonb_build_object('id', old_id, 'duplicate', true); end if;
+    if (select count(*) from public.cs50kz_feedback_src f where f.src = v_src and f.at > now() - interval '10 minutes') >= 5
+       or (select count(*) from public.cs50kz_feedback_src f where f.src = v_src) >= 20 then
+      raise exception 'too many messages, try later' using errcode = '54000';
+    end if;
+  end if;
+  -- жалпы сақтандырғыш
+  if (select count(*) from public.cs50kz_feedback where created_at > now() - interval '1 minute') >= 60 then
     raise exception 'too many messages, try later' using errcode = '54000';
   end if;
   insert into public.cs50kz_feedback(kind, page, section, quote, message, student_id)
   values (coalesce(nullif(p_kind, ''), 'other'), left(coalesce(p_page, ''), 200), left(coalesce(p_section, ''), 200),
-          left(coalesce(p_quote, ''), 600), left(trim(p_message), 2000),
+          left(coalesce(p_quote, ''), 600), msg,
           case when p_student ~ '^KZ-[0-9A-Z]{4}-[0-9A-Z]{4}$' then p_student end)
   returning id into new_id;
+  if v_src is not null then
+    insert into public.cs50kz_feedback_src(src, mh, fid) values (v_src, v_mh, new_id);
+  end if;
   return jsonb_build_object('id', new_id);
 end $$;
 

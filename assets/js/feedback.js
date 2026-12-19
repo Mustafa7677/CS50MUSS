@@ -10,6 +10,16 @@
   const REPO = "https://github.com/Mustafa7677/CS50MUSS/issues/new";
   const KINDS = [["translation", "Аударма қатесі"], ["code", "Код не мысал қатесі"], ["unclear", "Түсініксіз жер"], ["idea", "Ұсыныс"], ["other", "Басқа"]];
 
+  // Сервер бір жіберушіге шектеу қояды (supabase/schema.sql, cs50kz_feedback_send): 10 минутта 5 хабар. Шектеуге жеткенде
+  // жауап 400 + code 54000 болады - оны «сайт істемейді» деп емес, «сәл күтіңіз» деп түсіндіреміз.
+  async function failure(r) {
+    let code = "";
+    try { code = String((await r.json()).code || ""); } catch (e) { /* JSON емес */ }
+    const err = new Error("HTTP " + r.status);
+    err.limited = code === "54000";
+    return err;
+  }
+
   const pagePath = () => location.pathname.replace(/^.*?\/(lectures\/[^/]+|[^/]+\.html)$/, "$1") || "index.html";
   function sectionOf(node) {
     let el = node && (node.nodeType === 1 ? node : node.parentElement);
@@ -63,7 +73,7 @@
           method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_kind: d.kind, p_page: d.page, p_section: d.section, p_quote: d.quote, p_message: d.message, p_student: cl.on ? K.profile().id : null }),
         });
-        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (!r.ok) throw await failure(r);
         out.className = "fb-result ok";
         out.innerHTML = "✓ Рахмет! Хабарыңыз авторға жетті. 🙏";
         m.querySelector(".fb-msg").disabled = true;
@@ -72,7 +82,9 @@
         K.botaSay && K.botaSay("Рахмет! Бірге сайтты жақсартамыз 💛", "happy");
       } catch (err) {
         out.className = "fb-result bad";
-        out.innerHTML = `Жіберу мүмкін болмады. GitHub арқылы жіберіңіз: <a href="${githubUrl(d)}" target="_blank" rel="noopener">issue ашу →</a>`;
+        out.innerHTML = err.limited
+          ? `Қысқа уақытта хабар тым көп жіберілді. Бірнеше минуттан кейін қайталаңыз не GitHub арқылы жіберіңіз: <a href="${githubUrl(d)}" target="_blank" rel="noopener">issue ашу →</a>`
+          : `Жіберу мүмкін болмады. GitHub арқылы жіберіңіз: <a href="${githubUrl(d)}" target="_blank" rel="noopener">issue ашу →</a>`;
         e.target.disabled = false; e.target.textContent = "Қайта жіберу";
       }
     });
@@ -93,8 +105,10 @@
       // Ағылшынша бет (international.html): форма lang="en" блоктың ішінде - оқушыға көрінетін жауаптар ағылшынша
       const en = /^en/.test((f.closest("[lang]") || document.documentElement).lang);
       const T = en
-        ? { miss: "Please fill in your name and contact.", sending: "Sending…", ok: "Thank you. We will write to you when it opens.", fail: "Could not send. Send it through GitHub instead:", issue: "open a request", retry: "Send again" }
-        : { miss: "Ұйым атауы мен байланысты толтырыңыз.", sending: "Жіберілуде…", ok: "Өтінім жіберілді. Жақын арада хабарласамыз.", fail: "Жіберу мүмкін болмады. GitHub арқылы жіберіңіз:", issue: "өтінім ашу", retry: "Қайта жіберу" };
+        ? { miss: "Please fill in your name and contact.", sending: "Sending…", ok: "Thank you. We will write to you when it opens.", fail: "Could not send. Send it through GitHub instead:", issue: "open a request", retry: "Send again",
+            limited: "Too many requests in a short time. Try again in a few minutes or send it through GitHub:" }
+        : { miss: "Ұйым атауы мен байланысты толтырыңыз.", sending: "Жіберілуде…", ok: "Өтінім жіберілді. Жақын арада хабарласамыз.", fail: "Жіберу мүмкін болмады. GitHub арқылы жіберіңіз:", issue: "өтінім ашу", retry: "Қайта жіберу",
+            limited: "Қысқа уақытта өтінім тым көп жіберілді. Бірнеше минуттан кейін қайталаңыз не GitHub арқылы жіберіңіз:" };
       const v = (n) => (f.elements[n] ? String(f.elements[n].value).trim() : "");
       const kind = f.dataset.kind === "waitlist" ? "waitlist" : "pilot";
       const txt = (s) => (s && s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : "");
@@ -114,7 +128,7 @@
       try {
         const r = await fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_kind: d.kind, p_page: d.page, p_section: d.section, p_quote: d.quote, p_message: d.message, p_student: null }) });
-        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (!r.ok) throw await failure(r);
         K.track && K.track(kind, "");
         out.className = "inv-result ok";
         out.textContent = T.ok;
@@ -122,7 +136,7 @@
         btn.hidden = true;
       } catch (err) {
         out.className = "inv-result bad";
-        out.innerHTML = `${T.fail} <a href="${githubUrl(d)}" target="_blank" rel="noopener">${T.issue}</a>`;
+        out.innerHTML = `${err.limited ? T.limited : T.fail} <a href="${githubUrl(d)}" target="_blank" rel="noopener">${T.issue}</a>`;
         btn.disabled = false; btn.textContent = T.retry;
       }
     });
