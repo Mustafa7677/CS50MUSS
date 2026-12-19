@@ -939,6 +939,79 @@ end $$;
 drop trigger if exists ao_tests_gone on public.ao_tests;
 create trigger ao_tests_gone after delete on public.ao_tests for each row execute function public.ao_tests_gone();
 
+-- ---------- тест нұсқаларының тарихы (2026-12) ----------
+-- Тест өзгертілген сайын (атауы, нұсқауы, сұрақтары не баптауы) ескі нұсқасы осында сақталады; тест өшсе де соңғы күйі қалады.
+-- Мұғалім өз тестінің тарихын көреді және кез келген нұсқаны қалпына келтіреді (ao_test_restore). Әр тестке соңғы 30 нұсқа.
+-- Өшірілген тестті қалпына келтіргенде тесттің өзі қайтады, бірақ оқушылардың нәтижелері қайтпайды (олар тапсырмамен бірге өшкен).
+create table if not exists public.ao_test_versions (
+  id          bigserial primary key,
+  test_id     bigint not null,                    -- ao_tests.id; сыртқы кілт жоқ: тест өшсе де тарихы қалады
+  owner       uuid not null references public.ao_profiles(id) on delete cascade,
+  title       text not null,
+  intro       text not null default '',
+  questions   jsonb not null default '[]'::jsonb,
+  time_limit  integer,
+  attempts    integer not null default 1,
+  shuffle     boolean not null default true,
+  reveal      text not null default 'after_close',
+  pass_pct    integer not null default 70,
+  reason      text not null check (reason in ('edit', 'delete')),
+  saved_at    timestamptz not null default now(),
+  saved_by    uuid default auth.uid()
+);
+create index if not exists ao_test_versions_test_idx on public.ao_test_versions(test_id, saved_at desc);
+create index if not exists ao_test_versions_owner_idx on public.ao_test_versions(owner, saved_at desc);
+alter table public.ao_test_versions enable row level security;
+revoke all on public.ao_test_versions from anon, authenticated;
+grant select on public.ao_test_versions to authenticated;
+drop policy if exists ao_test_versions_read on public.ao_test_versions;
+create policy ao_test_versions_read on public.ao_test_versions for select
+  using (public.ao_is_admin() or (public.ao_is_teacher() and owner = auth.uid()));
+
+create or replace function public.ao_tests_history()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and (old.title, old.intro, old.questions, old.time_limit, old.attempts, old.shuffle, old.reveal, old.pass_pct)
+                     is not distinct from (new.title, new.intro, new.questions, new.time_limit, new.attempts, new.shuffle, new.reveal, new.pass_pct) then
+    return new;
+  end if;
+  -- иесінің аккаунты өшіріліп жатыр (каскад): тарихы да өшеді, жазатын ештеңе жоқ
+  if tg_op = 'DELETE' and not exists (select 1 from public.ao_profiles where id = old.owner) then return old; end if;
+  insert into public.ao_test_versions (test_id, owner, title, intro, questions, time_limit, attempts, shuffle, reveal, pass_pct, reason)
+  values (old.id, old.owner, old.title, old.intro, old.questions, old.time_limit, old.attempts, old.shuffle, old.reveal, old.pass_pct,
+          case when tg_op = 'DELETE' then 'delete' else 'edit' end);
+  delete from public.ao_test_versions v where v.test_id = old.id
+     and v.id not in (select id from public.ao_test_versions where test_id = old.id order by saved_at desc, id desc limit 30);
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+drop trigger if exists ao_tests_history on public.ao_tests;
+create trigger ao_tests_history after update or delete on public.ao_tests for each row execute function public.ao_tests_history();
+
+-- Нұсқаны қалпына келтіру: тест бар болса - оның мазмұны сол нұсқаға қайтады (қазіргісі тарихқа түседі; оқушылар бастаған
+-- тесттің сұрақтары бұрынғыдай құлыпталған), өшірілген болса - тест қайта жасалады (сол иесімен, жаңа id-мен). Тест id-ін қайтарады.
+create or replace function public.ao_test_restore(p_version bigint)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare v public.ao_test_versions; tid bigint;
+begin
+  select * into v from public.ao_test_versions where id = p_version;
+  if not found or not (public.ao_is_admin() or (public.ao_is_teacher() and v.owner = auth.uid())) then
+    raise exception 'нұсқа табылмады' using errcode = 'P0002';
+  end if;
+  perform public.ao_require_staff();
+  if exists (select 1 from public.ao_tests where id = v.test_id) then
+    update public.ao_tests set title = v.title, intro = v.intro, questions = v.questions, time_limit = v.time_limit, attempts = v.attempts,
+      shuffle = v.shuffle, reveal = v.reveal, pass_pct = v.pass_pct where id = v.test_id
+    returning id into tid;
+  else
+    insert into public.ao_tests (owner, title, intro, questions, time_limit, attempts, shuffle, reveal, pass_pct)
+    values (v.owner, v.title, v.intro, v.questions, v.time_limit, v.attempts, v.shuffle, v.reveal, v.pass_pct)
+    returning id into tid;
+    -- өшірілген тесттің тарихы жаңа id-ге көшеді: келесі жолы да сол тізімде
+    update public.ao_test_versions set test_id = tid where test_id = v.test_id;
+  end if;
+  return tid;
+end $$;
+
 -- Тестті класқа тек оның иесі (не Super Admin) бере алады, бос тестті беруге болмайды
 create or replace function public.ao_assignments_quiz()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -1304,7 +1377,7 @@ grant execute on function public.ao_is_admin(), public.ao_is_teacher(), public.a
   public.ao_quiz_open(bigint), public.ao_quiz_start(bigint), public.ao_quiz_save(bigint, jsonb), public.ao_quiz_submit(bigint, jsonb),
   public.ao_quiz_review(bigint), public.ao_my_quiz_results(), public.ao_my_notices(),
   public.ao_quiz_class(uuid), public.ao_quiz_results(bigint), public.ao_quiz_extra(bigint, uuid, integer),
-  public.ao_quiz_override(bigint, text, numeric), public.ao_quiz_reset(bigint) to authenticated;
+  public.ao_quiz_override(bigint, text, numeric), public.ao_quiz_reset(bigint), public.ao_test_restore(bigint) to authenticated;
 -- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_end_sessions, ao_rand_*, ao_require_*,
 -- ao_quiz_finalize/assignment/mine/outcome/grade, ao_test_check, ao_j*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
 grant execute on function public.ao_bootstrap_admin(text) to service_role;

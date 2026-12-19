@@ -1032,7 +1032,24 @@
           <span>${t.questions.length} сұрақ · ${Q.maxScore(t.questions)} ұпай · ${t.time_limit ? t.time_limit + " мин" : "уақыт шексіз"} · ${t.attempts} әрекет · өзгерді ${esc(ago(t.updated_at))}</span></div>
           <span class="qz-acts"><button class="btn" type="button" data-tedit="${t.id}">Өңдеу</button><button class="btn ghost" type="button" data-tcopy="${t.id}">Көшірме</button><button class="btn ghost danger" type="button" data-tdel="${t.id}">Өшіру</button></span></li>`).join("")
         : '<li class="ao-empty">Әзірге тест жоқ. Атауын жазып, «Тест құру» басыңыз.</li>'}</ul>
-      <p class="ao-msg" role="status" aria-live="polite" data-bmsg></p>`;
+      <p class="ao-msg" role="status" aria-live="polite" data-bmsg></p>
+      <div data-trash></div>`;
+    // өшірілген тесттер: соңғы күйі тарихта (ao_test_versions, reason = delete); қайтарылғанда жаңа тест болып ашылады
+    c.from("ao_test_versions").select("id,test_id,title,questions,saved_at").eq("reason", "delete").order("saved_at", { ascending: false }).limit(50).then((r) => {
+      const ids = new Set(tests.map((x) => x.id)), seen = new Set();
+      const gone = (r.error ? [] : r.data || []).filter((v) => !ids.has(v.test_id) && !seen.has(v.test_id) && seen.add(v.test_id)).slice(0, 20);
+      const tb = $("[data-trash]", box);
+      if (!tb || !gone.length) return;
+      tb.innerHTML = `<details class="qz-trash"><summary>Өшірілген тесттер (${gone.length})</summary>
+        <p class="ao-hint">Тест мазмұнымен және баптауымен қайтады, бірақ кластарға қайта беру керек: тапсырмалар мен оқушылардың нәтижелері өшкен.</p>
+        <ul class="qz-hlist">${gone.map((v) => `<li><div><b>${esc(v.title)}</b><span>${(v.questions || []).length} сұрақ · өшірілді ${esc(fmt(v.saved_at))}</span></div>
+          <button class="btn ghost" type="button" data-tback="${v.id}">Қайтару</button></li>`).join("")}</ul></details>`;
+      tb.querySelectorAll("[data-tback]").forEach((b) => b.addEventListener("click", async () => {
+        let id;
+        try { id = await AO.rpc("ao_test_restore", { p_version: +b.dataset.tback }); } catch (err) { return msg(bm, migr(err) ? MIGR : AO.human(err), true); }
+        renderBank(box, id);
+      }));
+    });
     const bm = $("[data-bmsg]", box), byId = (b, k) => tests.find((x) => x.id === +b.dataset[k]);
     $('[data-form="tnew"]', box).addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1050,7 +1067,7 @@
     }));
     box.querySelectorAll("[data-tdel]").forEach((b) => b.addEventListener("click", async () => {
       const t = byId(b, "tdel");
-      if (!confirm(`«${t.title}» тестін өшіресіз бе? Оны берген барлық класс тапсырмасы мен оқушылардың нәтижелері де өшеді.`)) return;
+      if (!confirm(`«${t.title}» тестін өшіресіз бе? Оны берген барлық класс тапсырмасы мен оқушылардың нәтижелері де өшеді. Тесттің өзін кейін «Өшірілген тесттер» бөлімінен қайтаруға болады, нәтижелер қайтпайды.`)) return;
       const r = await c.from("ao_tests").delete().eq("id", t.id);
       if (r.error) return msg(bm, AO.human(r.error), true);
       renderBank(box);
@@ -1081,8 +1098,9 @@
         <textarea data-imp rows="8" placeholder="? 2+2 нешеге тең?&#10;- 3&#10;* 4&#10;- 5&#10;! Екі мен екі - төрт&#10;&#10;? Қазақстанның астанасы&#10;= Астана" aria-label="Сұрақтар мәтіні"></textarea>
         <p><button class="btn" type="button" data-impgo>Сұрақтарды қосу</button> <button class="btn ghost" type="button" data-expcopy>Бүкіл тестті мәтінмен көшіру</button></p>
       </details>
-      <div class="qz-save"><button class="btn gold" type="button" data-tsave>Сақтау</button><button class="btn ghost" type="button" data-tprev>Оқушы көзімен</button>
+      <div class="qz-save"><button class="btn gold" type="button" data-tsave>Сақтау</button><button class="btn ghost" type="button" data-tprev>Оқушы көзімен</button><button class="btn ghost" type="button" data-thist>Нұсқалар тарихы</button>
         <span class="ao-msg" role="status" aria-live="polite" data-emsg></span></div>
+      <div data-hist></div>
       <div data-prev></div>`;
     const list = $("[data-qs]", box), em = $("[data-emsg]", box), f = $('[data-form="tset"]', box), c = AO.client();
     function qHtml(q, i) {
@@ -1192,6 +1210,29 @@
       if (qs.length) pv.scrollIntoView({ block: "start" });
     });
     $("[data-back]", box).addEventListener("click", () => { if (!dirty || confirm("Сақталмаған өзгерістер жоғалады. Шығасыз ба?")) renderBank(box); });
+    // нұсқалар тарихы (ao_test_versions): әр сақтаудың алдындағы күйі; кез келгеніне қайтуға болады (ao_test_restore)
+    $("[data-thist]", box).addEventListener("click", async () => {
+      const hb = $("[data-hist]", box);
+      hb.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
+      const r = await (await c).from("ao_test_versions").select("id,title,questions,time_limit,attempts,pass_pct,saved_at").eq("test_id", t.id).order("saved_at", { ascending: false }).order("id", { ascending: false }).limit(30);
+      if (r.error) { hb.innerHTML = `<p class="ao-empty">${esc(migr(r.error) ? MIGR : AO.human(r.error))}</p>`; return; }
+      const rows = r.data || [];
+      hb.innerHTML = `<section class="qz-hist" aria-labelledby="qz-hist-h"><h3 id="qz-hist-h">Нұсқалар тарихы</h3>
+        <p class="ao-hint">Әр сақтаудың алдындағы күйі (соңғы 30). Ескі нұсқаға қайтсаңыз, қазіргі күйі де тарихта қалады. Оқушылар бастаған тесттің сұрақтары өзгермейді.</p>
+        ${rows.length ? `<ol class="qz-hlist">${rows.map((v) => `<li><div><b>${esc(fmt(v.saved_at))}</b><span>${esc(v.title)} · ${(v.questions || []).length} сұрақ · ${Q.maxScore(v.questions || [])} ұпай · ${v.time_limit ? v.time_limit + " мин" : "уақыт шексіз"} · өту шегі ${v.pass_pct}%</span></div>
+          <button class="btn ghost" type="button" data-hver="${v.id}">Осы нұсқаға қайту</button></li>`).join("")}</ol>`
+          : '<p class="ao-empty">Әзірге тарих жоқ: тестті өзгертіп сақтағанда алдыңғы нұсқасы осында шығады.</p>'}</section>`;
+      hb.querySelectorAll("[data-hver]").forEach((b) => b.addEventListener("click", async () => {
+        if (!confirm(dirty ? "Сақталмаған өзгерістер жоғалады, тест таңдалған нұсқаға қайтады. Растайсыз ба?" : "Тест таңдалған нұсқаға қайтады (қазіргі күйі тарихта қалады). Растайсыз ба?")) return;
+        let id;
+        try { id = await AO.rpc("ao_test_restore", { p_version: +b.dataset.hver }); }
+        catch (err) { return msg(em, /көшірмесін/.test(String(err && err.message)) ? "Бұл тестті оқушылар бастаған: сұрақтары өзгермейді. Ескі нұсқаны банктен «Көшірме» арқылы жаңа тест етіп алыңыз." : AO.human(err), true); }
+        const n = await (await c).from("ao_tests").select("*").eq("id", id).single();
+        if (n.error) return msg(em, AO.human(n.error), true);
+        renderEditor(box, n.data);
+        msg($("[data-emsg]", box), "Нұсқа қалпына келді ✓");
+      }));
+    });
     $("[data-tsave]", box).addEventListener("click", async () => {
       if (!f.reportValidity()) return;
       list.querySelectorAll(".qz-bad").forEach((x) => x.classList.remove("qz-bad"));
