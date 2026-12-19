@@ -372,6 +372,7 @@ declare uid uuid := auth.uid(); c public.ao_classes;
 begin
   if uid is null then raise exception 'кіру қажет' using errcode = '28000'; end if;
   if public.ao_blocked() then raise exception 'аккаунт бұғатталған' using errcode = '42501'; end if;
+  perform public.ao_require_live();
   if p_code is null or length(p_code) not in (8, 32) then raise exception 'код қате' using errcode = '22023'; end if;
   select * into c from public.ao_classes
    where (join_code = upper(p_code) or invite_token = lower(p_code)) and not archived;
@@ -449,6 +450,7 @@ returns public.ao_classes language plpgsql security definer set search_path = pu
 declare r public.ao_classes;
 begin
   perform public.ao_require_staff();
+  perform public.ao_require_live();
   for i in 1..10 loop
     begin
       insert into public.ao_classes (title, join_code, invite_token, owner)
@@ -1040,6 +1042,7 @@ begin
   select * into t from public.ao_tests where id = substr(a.target, 2)::bigint;
   select * into at from public.ao_attempts where assignment_id = a.id and user_id = auth.uid() and submitted_at is null;
   if not found then
+    perform public.ao_require_live();   -- жаңа әрекет тоқтайды, басталғаны жалғасады
     if a.opens_at is not null and now() < a.opens_at then raise exception 'тест әлі ашылмаған' using errcode = '55000'; end if;
     if a.due_at is not null and now() >= a.due_at then raise exception 'тест мерзімі өтіп кеткен' using errcode = '55000'; end if;
     allowed := t.attempts + coalesce((select extra from public.ao_attempt_extra where assignment_id = a.id and user_id = auth.uid()), 0);
@@ -1282,6 +1285,104 @@ language sql stable security definer set search_path = public as $$
   order by n.pinned desc, n.created_at desc limit 50;
 $$;
 
+-- ======================================================================== техникалық жұмыс режимі және резервтік көшірме (2026-12)
+-- Super Admin басқару орталығынан (control.html, «Платформа» бөлімі):
+--   * техникалық жұмыс режимін қосады: платформа беттерінің жоғарғы жағында хабар шығады, ал жаңа әрекеттер (класқа қосылу,
+--     жаңа класс ашу, тестті жаңадан бастау) уақытша тоқтайды. Басталған тест сақталады және тапсырылады: жауаптар жоғалмайды.
+--     Super Admin-ге шектеу жоқ (тексеру үшін). Мерзімі (until) өтсе, режим өзі өшеді.
+--   * резервтік көшірмені JSON файл ретінде жүктейді: кластар, мүшелер, ашылған мазмұн, тапсырмалар, жеке доступ, тест банкі,
+--     әрекеттер, хабарландырулар, прогресс, профильдер (құпиясөзсіз: олар Supabase Auth-та, тек хэш) және аудиттің соңғы бөлігі.
+--     Supabase-тің тегін жоспарында автоматты резервтік көшірме жоқ; бұл - қолмен, кез келген сәтте алынатын көшірме.
+-- Екеуі де аудит журналына жазылады.
+create table if not exists public.ao_settings (
+  id                boolean primary key default true check (id),     -- бір ғана жол
+  maintenance       boolean not null default false,
+  maintenance_msg   text not null default '' check (length(maintenance_msg) <= 300),
+  maintenance_until timestamptz,
+  updated_at        timestamptz not null default now(),
+  updated_by        uuid references public.ao_profiles(id) on delete set null
+);
+insert into public.ao_settings (id) values (true) on conflict (id) do nothing;
+alter table public.ao_settings enable row level security;
+revoke all on public.ao_settings from anon, authenticated;
+
+-- Режим қазір қосулы ма (мерзімі өтсе - жоқ)
+create or replace function public.ao_maintenance_on()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select maintenance and (maintenance_until is null or maintenance_until > now()) from public.ao_settings where id), false);
+$$;
+
+-- Жаңа әрекет алдында: режим қосулы болса және шақырушы Super Admin болмаса - тоқтату (55000, түсінікті мәтінмен)
+create or replace function public.ao_require_live()
+returns void language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.ao_maintenance_on() and not public.ao_is_admin() then
+    raise exception 'Платформада техникалық жұмыс жүріп жатыр: бұл әрекет уақытша тоқтатылды' using errcode = '55000';
+  end if;
+end $$;
+
+-- Жария күй (кіру бетіне дейін де оқылады): тек режим, хабар және мерзім
+create or replace function public.ao_site_status()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('maintenance', public.ao_maintenance_on(),
+    'message', case when public.ao_maintenance_on() then s.maintenance_msg else '' end,
+    'until', case when public.ao_maintenance_on() then s.maintenance_until end)
+  from public.ao_settings s where s.id;
+$$;
+
+create or replace function public.ao_admin_site()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare r jsonb;
+begin
+  perform public.ao_require_admin();
+  select jsonb_build_object('maintenance', s.maintenance, 'active', public.ao_maintenance_on(), 'message', s.maintenance_msg,
+    'until', s.maintenance_until, 'updated_at', s.updated_at, 'updated_by', (select email from public.ao_profiles where id = s.updated_by))
+    into r from public.ao_settings s where s.id;
+  return r;
+end $$;
+
+create or replace function public.ao_admin_set_maintenance(p_on boolean, p_message text, p_until timestamptz)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare msg text := left(btrim(coalesce(p_message, '')), 300);
+begin
+  perform public.ao_require_admin();
+  if p_on is null then raise exception 'режим көрсетілмеген' using errcode = '22023'; end if;
+  if p_on and p_until is not null and p_until <= now() then raise exception 'аяқталу уақыты өтіп кеткен' using errcode = '22023'; end if;
+  update public.ao_settings set maintenance = p_on, maintenance_msg = case when p_on then msg else '' end,
+    maintenance_until = case when p_on then p_until end, updated_at = now(), updated_by = auth.uid() where id;
+  perform public.ao_log('site.maintenance', case when p_on then 'on' else 'off' end,
+    jsonb_strip_nulls(jsonb_build_object('message', nullif(msg, ''), 'until', p_until)));
+  return public.ao_admin_site();
+end $$;
+
+-- Резервтік көшірме: бір JSON. Кестелер толық, аудиттің соңғы 5000 жазбасы.
+create or replace function public.ao_admin_export()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r jsonb;
+begin
+  perform public.ao_require_admin();
+  select jsonb_build_object(
+    'format', 'ao17-backup', 'version', 1, 'exported_at', now(),
+    'tables', jsonb_build_object(
+      'ao_profiles',      (select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at), '[]') from public.ao_profiles x),
+      'ao_classes',       (select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at), '[]') from public.ao_classes x),
+      'ao_members',       (select coalesce(jsonb_agg(to_jsonb(x) order by x.joined_at), '[]') from public.ao_members x),
+      'ao_grants',        (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.ao_grants x),
+      'ao_assignments',   (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.ao_assignments x),
+      'ao_access_grants', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.ao_access_grants x),
+      'ao_tests',         (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.ao_tests x),
+      'ao_attempts',      (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.ao_attempts x),
+      'ao_attempt_extra', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from public.ao_attempt_extra x),
+      'ao_notices',       (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.ao_notices x),
+      'ao_progress',      (select coalesce(jsonb_agg(to_jsonb(x) order by x.updated_at), '[]') from public.ao_progress x),
+      'ao_settings',      (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from public.ao_settings x),
+      'ao_audit',         (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from (select * from public.ao_audit order by id desc limit 5000) x)))
+    into r;
+  r := r || jsonb_build_object('counts', (select jsonb_object_agg(k, jsonb_array_length(v)) from jsonb_each(r->'tables') as e(k, v)));
+  perform public.ao_log('site.export', '', r->'counts');
+  return r;
+end $$;
+
 -- ======================================================================== функция құқықтары
 -- Әдепкіде Postgres функцияны PUBLIC-қа ашады: ao_* функцияларының бәрінен алып, тек керегін қайта береміз.
 do $$
@@ -1304,7 +1405,10 @@ grant execute on function public.ao_is_admin(), public.ao_is_teacher(), public.a
   public.ao_quiz_open(bigint), public.ao_quiz_start(bigint), public.ao_quiz_save(bigint, jsonb), public.ao_quiz_submit(bigint, jsonb),
   public.ao_quiz_review(bigint), public.ao_my_quiz_results(), public.ao_my_notices(),
   public.ao_quiz_class(uuid), public.ao_quiz_results(bigint), public.ao_quiz_extra(bigint, uuid, integer),
-  public.ao_quiz_override(bigint, text, numeric), public.ao_quiz_reset(bigint) to authenticated;
+  public.ao_quiz_override(bigint, text, numeric), public.ao_quiz_reset(bigint),
+  public.ao_admin_site(), public.ao_admin_set_maintenance(boolean, text, timestamptz), public.ao_admin_export() to authenticated;
+-- Техникалық жұмыс туралы хабар кіру бетінде де (кірмей тұрып) көрінуі керек
+grant execute on function public.ao_site_status() to anon, authenticated;
 -- ao_grant_active, ao_access_valid, ao_class_allows, ao_log, ao_end_sessions, ao_rand_*, ao_require_*,
--- ao_quiz_finalize/assignment/mine/outcome/grade, ao_test_check, ao_j*: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
+-- ao_quiz_finalize/assignment/mine/outcome/grade, ao_test_check, ao_j*, ao_maintenance_on, ao_require_live: тек ішкі (SECURITY DEFINER функциялар иесінің құқығымен шақырады)
 grant execute on function public.ao_bootstrap_admin(text) to service_role;

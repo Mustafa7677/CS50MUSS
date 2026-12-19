@@ -31,6 +31,8 @@ async function mock(context, role, over = {}) {
   const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
   const users = USERS();
   const calls = [];
+  // техникалық жұмыс режимі (ao_settings): дерекқордағыдай бір жол
+  const site = { maintenance: !!over.maintenance, message: over.maintenance ? "Дерекқор жаңартылуда" : "", until: null, updated_at: iso(now - DAY), updated_by: null };
   await context.addInitScript((s) => localStorage.setItem("ao17:auth", s), JSON.stringify(session));
   await context.route(/fuzkjjfpknnpauykzfip\.supabase\.co\/(.*)$/, async (route) => {
     const req = route.request(), p = new URL(req.url()).pathname;
@@ -56,6 +58,15 @@ async function mock(context, role, over = {}) {
     if (rpc === "ao_admin_end_sessions") return json(2);
     if (rpc === "ao_admin_set_role") { const u = users.find((x) => x.email === body.p_email); u.role = body.p_role; return json({ id: u.id, email: u.email, role: u.role }); }
     if (rpc === "ao_admin_audit") return json(body.p_action ? AUDIT.filter((a) => a.action === body.p_action) : AUDIT);
+    if (rpc === "ao_site_status") return json({ maintenance: site.maintenance, message: site.maintenance ? site.message : "", until: site.maintenance ? site.until : null });
+    if (rpc === "ao_admin_site") return json({ ...site, active: site.maintenance });
+    if (rpc === "ao_admin_set_maintenance") {
+      if (body.p_on && body.p_until && Date.parse(body.p_until) <= Date.now()) return json({ code: "22023", message: "аяқталу уақыты өтіп кеткен" }, 400);
+      Object.assign(site, { maintenance: body.p_on, message: body.p_on ? body.p_message : "", until: body.p_on ? body.p_until : null, updated_at: iso(Date.now()), updated_by: "admin@example.com" });
+      return json({ ...site, active: site.maintenance });
+    }
+    if (rpc === "ao_admin_export") return json({ format: "ao17-backup", version: 1, exported_at: iso(Date.now()), tables: { ao_profiles: USERS(), ao_classes: [] },
+      counts: { ao_profiles: 4, ao_classes: 2, ao_tests: 3, ao_attempts: 7 } });
     if (p.includes("/rest/v1/")) return json([]);
     // Supabase Auth MFA (TOTP): тіркеу, сұрау, тексеру (дұрыс код - 123456)
     const fm = p.match(/\/auth\/v1\/factors(?:\/([^/]+)(?:\/(challenge|verify))?)?$/);
@@ -266,5 +277,95 @@ test("MFA: аутентификатор әлі жоқ болса - орталы�
   await expect(box).toContainText("Екі факторлы қорғаныс қосылды ✓");
   expect(calls.find(([n]) => n === "mfa:POST")[1]).toMatchObject({ factor_type: "totp" });
   expect(calls.find(([n]) => n === "mfa:verify")[1]).toMatchObject({ code: "123456" });
+  expect(errs).toEqual([]);
+});
+
+test("Платформа: техникалық жұмыс режимі (қосу, хабар, өткен мерзім, өшіру), барлық платформа бетінде хабар, резервтік көшірме", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page);
+  page.removeAllListeners("dialog");
+  const calls = await mock(context, "admin");
+  await page.goto("control.html#site");
+  await expect(page.locator('[data-ct="site"]')).toHaveAttribute("aria-selected", "true");
+  const pane = page.locator("#ct-site");
+  await expect(pane.locator("[data-site]")).toContainText("Өшірулі");
+  await expect(page.locator(".ao-maint"), "режим өшірулі - хабар жоқ").toHaveCount(0);
+  const f = pane.locator('[data-form="site"]');
+  await expect(f).toBeVisible();
+  expect(await axeClean(page)).toEqual([]);
+  // өткен мерзім - түсінікті қате, ештеңе өзгермейді
+  await f.locator("[name=on]").check();
+  await f.locator("[name=message]").fill("Дерекқор жаңартылуда, 20:00-ге дейін");
+  await f.locator("[name=until]").fill("2020-01-01T10:00");
+  page.once("dialog", (d) => d.accept());
+  await f.locator("button[type=submit]").click();
+  await expect(pane.locator("[data-smsg]")).toHaveText("Аяқталу уақыты өтіп кеткен: болашақ уақытты таңдаңыз");
+  // мерзімсіз қосу: растаудан бас тартса - сұраныс жоқ
+  await f.locator("[name=until]").fill("");
+  const before = calls.filter(([n]) => n === "ao_admin_set_maintenance").length;
+  page.once("dialog", (d) => d.dismiss());
+  await f.locator("button[type=submit]").click();
+  await page.waitForTimeout(200);
+  expect(calls.filter(([n]) => n === "ao_admin_set_maintenance").length).toBe(before);
+  page.once("dialog", (d) => d.accept());
+  await f.locator("button[type=submit]").click();
+  await expect(pane.locator("[data-smsg]")).toHaveText("Техникалық жұмыс режимі қосылды ✓");
+  expect(calls.filter(([n]) => n === "ao_admin_set_maintenance").pop()[1]).toEqual({ p_on: true, p_message: "Дерекқор жаңартылуда, 20:00-ге дейін", p_until: null });
+  await expect(pane.locator("[data-site]")).toContainText("Қосулы");
+  const banner = page.locator(".ao-maint");
+  await expect(banner).toContainText("Платформада техникалық жұмыс жүріп жатыр.");
+  await expect(banner).toContainText("Дерекқор жаңартылуда, 20:00-ге дейін");
+  await expect(banner).toHaveAttribute("role", "status");
+  expect(await axeClean(page)).toEqual([]);
+  // резервтік көшірме: JSON файл жүктеледі
+  const dl = page.waitForEvent("download");
+  await pane.locator("[data-export]").click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^ao17-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+  const data = JSON.parse(require("fs").readFileSync(await file.path(), "utf8"));
+  expect(data).toMatchObject({ format: "ao17-backup", version: 1 });
+  expect(data.tables.ao_profiles).toHaveLength(4);
+  await expect(pane.locator("[data-emsg]")).toContainText("4 пайдаланушы, 2 класс, 3 тест, 7 әрекет");
+  // хабар мұғалім панелінде де
+  await page.goto("admin.html");
+  await expect(page.locator(".ao-maint")).toContainText("Дерекқор жаңартылуда, 20:00-ге дейін");
+  // өшіру: хабар жоғалады
+  await page.goto("control.html#site");
+  await expect(pane.locator("[data-site]")).toContainText("Қосулы");
+  await f.locator("[name=on]").uncheck();
+  await f.locator("button[type=submit]").click();
+  await expect(pane.locator("[data-smsg]")).toHaveText("Режим өшірілді, платформа қалыпты жұмыс істейді ✓");
+  await expect(page.locator(".ao-maint")).toHaveCount(0);
+  expect(calls.filter(([n]) => n === "ao_admin_set_maintenance").pop()[1]).toEqual({ p_on: false, p_message: "", p_until: null });
+  expect(errs).toEqual([]);
+});
+
+test("техникалық жұмыс туралы хабар кіру бетінде кірмей тұрып көрінеді; режим өшірулі не дерекқор жаңартылмаған болса - хабар жоқ", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page);
+  const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  let status = { maintenance: true, message: "Жаңарту жүріп жатыр", until: new Date(Date.now() + 3600e3).toISOString() };
+  await context.route(/fuzkjjfpknnpauykzfip\.supabase\.co\/(.*)$/, (route) => {
+    const req = route.request(), p = new URL(req.url()).pathname;
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    const json = (body, code = 200) => route.fulfill({ status: code, contentType: "application/json", headers: CORS, body: JSON.stringify(body) });
+    if (p.endsWith("/rpc/ao_site_status")) return status ? json(status) : json({ code: "PGRST202", message: "Could not find the function public.ao_site_status in the schema cache" }, 404);
+    if (p.includes("/auth/v1/")) return json({});
+    return json([]);
+  });
+  await page.goto("login.html");
+  const banner = page.locator(".ao-maint");
+  await expect(banner).toContainText("Платформада техникалық жұмыс жүріп жатыр.");
+  await expect(banner).toContainText("Жаңарту жүріп жатыр");
+  await expect(banner).toContainText("Жоспарланған аяқталуы:");
+  await expect(page.locator(".ao-page form").first(), "кіру формасы бәрібір бар").toBeVisible();
+  status = { maintenance: false, message: "", until: null };
+  await page.reload();
+  await expect(page.locator(".ao-page form").first()).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  status = null;   // ескі дерекқор: функция жоқ - хабар да, қате де жоқ
+  await page.reload();
+  await expect(page.locator(".ao-page form").first()).toBeVisible();
+  await expect(banner).toHaveCount(0);
   expect(errs).toEqual([]);
 });
