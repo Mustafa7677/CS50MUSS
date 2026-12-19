@@ -206,9 +206,12 @@ returns boolean language sql stable security definer set search_path = public as
      and public.ao_mfa_ok();
 $$;
 
+-- Мұғалім де аутентификатор қосса (2026-12), оның құқығы (кластар, тест банкі, нәтижелер) тек кодпен расталған сессияда ашылады:
+-- құпиясөзі ұрланған мұғалім аккаунты арқылы оқушылардың деректері мен бағалары өзгермейді. Фактор жоқ мұғалім бұрынғыдай.
 create or replace function public.ao_is_teacher()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'teacher' and blocked_at is null);
+  select exists (select 1 from public.ao_profiles where id = auth.uid() and role = 'teacher' and blocked_at is null)
+     and public.ao_mfa_ok();
 $$;
 
 -- Класты басқара ала ма: Super Admin - кез келгенін, мұғалім - тек өзі ашқанын (рөлі teacher болып тұрғанда)
