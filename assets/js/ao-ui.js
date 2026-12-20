@@ -1594,7 +1594,8 @@
   // Құқықты дерекқор тексереді (ao_require_admin, supabase/platform.sql), бет тек көрсетеді.
   const ROLES = { admin: "Super Admin", teacher: "Мұғалім", student: "Оқушы" };
   const ACTIONS = { "role.set": "Рөл өзгерді", "access.grant": "Доступ ашылды", "access.revoke": "Доступ жабылды",
-    "user.block": "Бұғатталды", "user.unblock": "Бұғат алынды", "user.sessions_end": "Сессиялар өшірілді" };
+    "user.block": "Бұғатталды", "user.unblock": "Бұғат алынды", "user.sessions_end": "Сессиялар өшірілді",
+    "site.maintenance": "Техникалық жұмыс режимі", "site.export": "Резервтік көшірме алынды" };
   const PER = 50;
   async function renderControl() {
     const p = await requireUser(); if (!p) return;
@@ -1604,7 +1605,7 @@
     }
     if (p.must_change_password) return renderPasswordChange(p, renderControl);
     if (!(await mfaGate(p, renderControl))) return;
-    const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"]];
+    const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"], ["site", "Платформа"]];
     page.innerHTML = header(p, "Басқару орталығы") + `
 <section class="ao-card ct-mfa" data-mfa hidden></section>
       <p class="ao-hint">Кластар, мұғалімдер және жеке доступ: <a href="admin.html">Мұғалім панелі</a>. Мұндағы әр өзгеріс аудит журналына жазылады.</p>
@@ -1626,7 +1627,22 @@
           <label>Іздеу<input name="q" type="search" maxlength="120" placeholder="email не нысана" autocomplete="off"></label>
           <button class="btn" type="submit">Көрсету</button></form>
         <div data-audit><p class="ao-empty">Жүктелуде…</p></div>
-        <p><button class="btn ghost" type="button" data-more hidden>Тағы көрсету</button></p></section>`;
+        <p><button class="btn ghost" type="button" data-more hidden>Тағы көрсету</button></p></section>
+      <section class="ao-card" id="ct-site" role="tabpanel" aria-labelledby="ct-t-site" data-pane="site" hidden>
+        <h2>Техникалық жұмыс режимі</h2>
+        <p class="ao-hint">Дерекқорды жаңартар алдында қосыңыз. Платформа беттерінің жоғарғы жағында хабар шығады; класқа қосылу, жаңа класс және жаңа тест уақытша тоқтайды. Басталған тесттер сақталады және тапсырылады. Сізге шектеу жоқ. Мерзімі өтсе, режим өзі өшеді.</p>
+        <div data-site><p class="ao-empty">Жүктелуде…</p></div>
+        <form class="ct-site-form" data-form="site" hidden>
+          <label class="ct-check"><input type="checkbox" name="on"> Режим қосулы</label>
+          <label>Хабар (міндетті емес)<input name="message" maxlength="300" placeholder="Мысалы: дерекқор жаңартылуда, 20:00-ге дейін"></label>
+          <label>Аяқталуы (міндетті емес)<input name="until" type="datetime-local"></label>
+          <button class="btn gold" type="submit">Сақтау</button>
+        </form>
+        <p class="ao-msg" role="status" aria-live="polite" data-smsg></p>
+        <h2>Резервтік көшірме</h2>
+        <p class="ao-hint">Кластар, оқушылар, ашылған мазмұн, тапсырмалар, жеке доступ, тест банкі, нәтижелер, хабарландырулар, прогресс және аудит журналының соңғы 5000 жазбасы - бір JSON файлда. Құпиясөздер көшірмеге кірмейді. Файлда оқушылардың деректері бар: оны тек өзіңізде, бөтен адамға бермей сақтаңыз.</p>
+        <p><button class="btn" type="button" data-export>Көшірмені жүктеу</button></p>
+        <p class="ao-msg" role="status" aria-live="polite" data-emsg></p></section>`;
     bindLogout();
     const loaded = {};
     const show = (k, focus) => {
@@ -1635,7 +1651,7 @@
       page.querySelectorAll("[data-pane]").forEach((x) => (x.hidden = x.dataset.pane !== k));
       if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
       if (focus) $(`[data-ct="${k}"]`, page).focus();
-      if (!loaded[k]) { loaded[k] = true; ({ stats: loadStats, users: () => loadUsers(0), audit: () => loadAudit(false) })[k](); }
+      if (!loaded[k]) { loaded[k] = true; ({ stats: loadStats, users: () => loadUsers(0), audit: () => loadAudit(false), site: loadSite })[k](); }
     };
     page.querySelectorAll("[data-ct]").forEach((b) => {
       b.addEventListener("click", () => show(b.dataset.ct));
@@ -1645,6 +1661,50 @@
       });
     });
     window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    // ---------- Платформа: техникалық жұмыс режимі (ao_admin_site, ao_admin_set_maintenance) және көшірме (ao_admin_export)
+    const pad = (n) => String(n).padStart(2, "0");
+    const localInput = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    async function loadSite() {
+      const box = $("[data-site]", page), f = $('[data-form="site"]', page);
+      let st;
+      try { st = await AO.rpc("ao_admin_site"); } catch (e) { box.innerHTML = `<p class="ao-empty">${esc(migr(e) ? MIGR : AO.human(e))}</p>`; f.hidden = true; return; }
+      st = st || {};
+      box.innerHTML = st.active
+        ? `<p><span class="ao-badge late">Қосулы</span> ${st.message ? esc(st.message) : "хабарсыз"}${st.until ? ` · ${esc(fmt(st.until))} дейін` : ""}</p>`
+        : `<p><span class="ao-badge done">Өшірулі</span> платформа қалыпты жұмыс істеп тұр${st.maintenance && st.until ? " (соңғы режимнің мерзімі өтті)" : ""}</p>`;
+      if (st.updated_by) box.insertAdjacentHTML("beforeend", `<p class="ao-hint">Соңғы өзгеріс: ${esc(st.updated_by)}, ${esc(fmt(st.updated_at))}</p>`);
+      f.hidden = false;
+      f.on.checked = !!st.active;
+      f.message.value = st.active ? st.message || "" : "";
+      f.until.value = st.active ? localInput(st.until) : "";
+    }
+    $('[data-form="site"]', page).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, sm = $("[data-smsg]", page), on = f.on.checked;
+      if (on && !confirm("Техникалық жұмыс режимі қосылады: оқушылар класқа қосыла алмайды, мұғалімдер жаңа класс ашпайды, жаңа тест басталмайды. Растайсыз ба?")) return;
+      const until = on && f.until.value ? new Date(f.until.value).toISOString() : null;
+      try { await AO.rpc("ao_admin_set_maintenance", { p_on: on, p_message: on ? f.message.value.trim() : "", p_until: until }); }
+      catch (err) { return msg(sm, /өтіп кеткен/.test(String(err && err.message)) ? "Аяқталу уақыты өтіп кеткен: болашақ уақытты таңдаңыз" : migr(err) ? MIGR : AO.human(err), true); }
+      msg(sm, on ? "Техникалық жұмыс режимі қосылды ✓" : "Режим өшірілді, платформа қалыпты жұмыс істейді ✓");
+      loaded.audit = false;
+      loadSite(); siteBanner();
+    });
+    $("[data-export]", page).addEventListener("click", async (e) => {
+      const b = e.currentTarget, em = $("[data-emsg]", page);
+      b.disabled = true; msg(em, "Көшірме дайындалуда…");
+      let data;
+      try { data = await AO.rpc("ao_admin_export"); } catch (err) { b.disabled = false; return msg(em, migr(err) ? MIGR : AO.human(err), true); }
+      const d = new Date(), name = `ao17-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const c = (data && data.counts) || {};
+      msg(em, `${name} жүктелді ✓ ${Number(c.ao_profiles) || 0} пайдаланушы, ${Number(c.ao_classes) || 0} класс, ${Number(c.ao_tests) || 0} тест, ${Number(c.ao_attempts) || 0} әрекет`);
+      b.disabled = false;
+      loaded.audit = false;
+    });
 
     async function loadStats() {
       const box = $("[data-stats]", page);
@@ -1738,6 +1798,22 @@
     show(location.hash.slice(1));
     mfaOffer($("[data-mfa]", page), p);
   }
+
+  // ======================================================================== техникалық жұмыс туралы хабар (ao_site_status)
+  // Super Admin режимді қосса, платформаның төрт бетінің жоғарғы жағында хабар тұрады (кіру бетінде де, кірмей тұрып).
+  // Хабар .ao-page-тің алдында тұрады: беттің өзі қайта сызылғанда жоғалмайды. Дерекқор жаңартылмаса не желі болмаса - ештеңе.
+  async function siteBanner() {
+    let st;
+    try { st = await AO.rpc("ao_site_status"); } catch (e) { return; }
+    const old = document.querySelector(".ao-maint");
+    if (!st || typeof st !== "object" || Array.isArray(st) || !st.maintenance) { if (old) old.remove(); return; }
+    const el = old || document.createElement("div");
+    el.className = "ao-maint";
+    el.setAttribute("role", "status");
+    el.innerHTML = `<b>Платформада техникалық жұмыс жүріп жатыр.</b> ${st.message ? esc(st.message) + " " : ""}${st.until ? `Жоспарланған аяқталуы: ${esc(fmt(st.until))}. ` : ""}<span>Сабақтар ашық, басталған тесттер сақталады; класқа қосылу, жаңа класс және жаңа тест уақытша тоқтатылды.</span>`;
+    if (!old) page.insertAdjacentElement("beforebegin", el);
+  }
+  siteBanner();
 
   ({ login: renderLogin, admin: renderAdmin, student: renderStudent, control: renderControl })[kind]?.();
 })();
