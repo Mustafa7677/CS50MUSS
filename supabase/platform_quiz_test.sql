@@ -266,4 +266,82 @@ do $$ begin
   if exists (select 1 from public.ao_attempts) then raise exception 'FAIL: әрекеттер өшпеді'; end if;
 end $$;
 
+-- ---------- тест нұсқаларының тарихы (2026-12) ----------
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+set role authenticated;
+do $$ declare tid bigint; vid bigint; nid bigint; begin
+  insert into public.ao_tests (title, questions) values ('Тарих 1', '[{"id":"a","type":"one","q":"1+1","o":["1","2"],"a":1}]') returning id into tid;
+  insert into qt values ('htest', tid::text);
+  if exists (select 1 from public.ao_test_versions where test_id = tid) then raise exception 'FAIL: жаңа тестте тарих бар'; end if;
+  -- өзгеріссіз сақтау тарих жасамайды
+  update public.ao_tests set title = 'Тарих 1' where id = tid;
+  if exists (select 1 from public.ao_test_versions where test_id = tid) then raise exception 'FAIL: өзгеріссіз сақтау тарихқа түсті'; end if;
+  update public.ao_tests set title = 'Тарих 2', questions = '[{"id":"a","type":"one","q":"2+2","o":["3","4"],"a":1}]' where id = tid;
+  update public.ao_tests set pass_pct = 50 where id = tid;
+  if (select count(*) from public.ao_test_versions where test_id = tid) <> 2 then raise exception 'FAIL: 2 нұсқа болуы керек'; end if;
+  select id into vid from public.ao_test_versions where test_id = tid and title = 'Тарих 1';
+  if (select reason from public.ao_test_versions where id = vid) <> 'edit' then raise exception 'FAIL: себебі edit емес'; end if;
+  -- қалпына келтіру: мазмұны қайтады, қазіргісі тарихқа түседі
+  if public.ao_test_restore(vid) <> tid then raise exception 'FAIL: restore басқа тест қайтарды'; end if;
+  if (select title from public.ao_tests where id = tid) <> 'Тарих 1' or (select questions->0->>'q' from public.ao_tests where id = tid) <> '1+1'
+     or (select pass_pct from public.ao_tests where id = tid) <> 70 then raise exception 'FAIL: нұсқа қалпына келмеді'; end if;
+  if (select count(*) from public.ao_test_versions where test_id = tid) <> 3 then raise exception 'FAIL: қалпына келтіру тарихқа түспеді'; end if;
+  -- әр тестке соңғы 30 нұсқа
+  for i in 1..35 loop update public.ao_tests set intro = 'нұсқа ' || i where id = tid; end loop;
+  if (select count(*) from public.ao_test_versions where test_id = tid) <> 30 then raise exception 'FAIL: 30 нұсқадан артық: %', (select count(*) from public.ao_test_versions where test_id = tid); end if;
+  -- өшіру: соңғы күйі қалады, қалпына келтірілгенде жаңа id, тарихы соған көшеді
+  delete from public.ao_tests where id = tid;
+  select id into vid from public.ao_test_versions where test_id = tid and reason = 'delete';
+  if vid is null then raise exception 'FAIL: өшірілген тесттің соңғы күйі сақталмады'; end if;
+  nid := public.ao_test_restore(vid);
+  if nid = tid or not exists (select 1 from public.ao_tests where id = nid and title = 'Тарих 1' and intro = 'нұсқа 35') then raise exception 'FAIL: өшірілген тест қайтпады'; end if;
+  if exists (select 1 from public.ao_test_versions where test_id = tid) or not exists (select 1 from public.ao_test_versions where test_id = nid) then raise exception 'FAIL: тарих жаңа id-ге көшпеді'; end if;
+  update qt set v = nid::text where k = 'htest';
+end $$;
+reset role;
+-- бөтен мұғалім мен оқушы тарихты көрмейді және қалпына келтірмейді; клиент тарихты өзгерте алмайды
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
+set role authenticated;
+do $$ declare vid bigint := (select max(id) from public.ao_test_versions); begin
+  if exists (select 1 from public.ao_test_versions) then raise exception 'FAIL: бөтен мұғалім тарихты көрді'; end if;
+  begin perform public.ao_test_restore((select v from qt where k = 'htest')::bigint); raise exception 'FAIL: бөтен мұғалім қалпына келтірді';
+  exception when sqlstate 'P0002' then null; end;
+end $$;
+reset role;
+do $$ declare vid bigint := (select max(id) from public.ao_test_versions); begin
+  perform set_config('ao.vid', vid::text, false);
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_test_restore(current_setting('ao.vid')::bigint); raise exception 'FAIL: бөтен мұғалім бөтен нұсқаны қалпына келтірді';
+  exception when sqlstate 'P0002' then null; end;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+set role authenticated;
+do $$ begin
+  if exists (select 1 from public.ao_test_versions) then raise exception 'FAIL: оқушы тарихты көрді (жауаптарымен)'; end if;
+  begin perform public.ao_test_restore(current_setting('ao.vid')::bigint); raise exception 'FAIL: оқушы қалпына келтірді';
+  exception when sqlstate 'P0002' then null; end;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+set role authenticated;
+do $$ begin
+  begin insert into public.ao_test_versions (test_id, owner, title, reason) values (1, auth.uid(), 'жалған', 'edit'); raise exception 'FAIL: клиент тарих жазды';
+  exception when insufficient_privilege then null; end;
+  begin update public.ao_test_versions set title = 'x'; raise exception 'FAIL: клиент тарихты өзгертті';
+  exception when insufficient_privilege then null; end;
+  delete from public.ao_tests where id = (select v from qt where k = 'htest')::bigint;
+end $$;
+reset role;
+-- мұғалімнің аккаунты өшсе - тесттері де, тарихы да өшеді (каскад тарих триггеріне тірелмейді)
+do $$ begin
+  insert into public.ao_tests (owner, title) values ('00000000-0000-0000-0000-0000000000c2', 'Өшетін мұғалімнің тесті');
+  delete from auth.users where id = '00000000-0000-0000-0000-0000000000c2';
+  if exists (select 1 from public.ao_tests where title = 'Өшетін мұғалімнің тесті') then raise exception 'FAIL: каскад тестті өшірмеді'; end if;
+  if exists (select 1 from public.ao_test_versions where owner = '00000000-0000-0000-0000-0000000000c2') then raise exception 'FAIL: өшкен мұғалімнің тарихы қалды'; end if;
+end $$;
+
 select 'platform_quiz_test: БАРЛЫҒЫ ӨТТІ' as result;

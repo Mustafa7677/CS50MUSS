@@ -37,6 +37,7 @@ async function mock(context, role, over = {}) {
     if (tbl || rpc) reqs.push({ tbl, rpc, method: req.method(), query: u.search, body });
     const one = /object/.test(req.headers()["accept"] || "");
     if (tbl === "ao_tests") {
+      if (req.method() === "GET" && one) { const id = +((u.search.match(/id=eq\.(\d+)/) || [])[1]); return json((over.tests || []).find((x) => x.id === id) || null); }
       if (req.method() === "GET") return json(over.tests || []);
       if (req.method() === "POST") return json(Object.assign({}, TEST, { id: 9, questions: [], title: body.title }), 201);
       if (req.method() === "PATCH") return json(Object.assign({}, TEST, { id: 9 }, body));
@@ -46,6 +47,7 @@ async function mock(context, role, over = {}) {
       if (req.method() === "GET") return json(over.assignments || []);
       return json(null, req.method() === "POST" ? 201 : 204);
     }
+    if (tbl === "ao_test_versions") return json((over.versions || []).filter((v) => (/reason=eq\.delete/.test(u.search) ? v.reason === "delete" : u.search.includes("test_id=eq." + v.test_id))));
     if (tbl === "ao_notices") return req.method() === "GET" ? json(over.notices || []) : json(null, 201);
     if (tbl === "ao_profiles") return json(one ? { id: user.id, email: user.email, display_name: "Тест", role, must_change_password: false }
       : [{ id: user.id, email: user.email, display_name: "Тест", role, must_change_password: false }]);
@@ -239,5 +241,55 @@ test("оқушы кабинеті: тест тапсырмасының күйі 
   await expect(page.locator("[data-cnotes]")).toBeVisible();
   await expect(page.locator("[data-cnlist] li")).toContainText("Ертең бақылау");
   await expect(page.locator("[data-next] .stu-step").first()).toContainText("Бақылау 2");
+  expect(errs).toEqual([]);
+});
+
+test("тест банкі: нұсқалар тарихы - ескі нұсқаға қайту; өшірілген тестті қайтару", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page);
+  const OLD = { ...TEST, title: "Бақылау 1 (ескі)", questions: [QS[0]], pass_pct: 50 };
+  const tests = [Object.assign({}, TEST)];
+  const versions = [
+    { id: 31, test_id: 5, reason: "edit", title: "Бақылау 1 (ескі)", questions: [QS[0]], time_limit: null, attempts: 1, pass_pct: 50, saved_at: iso(now - 3600e3) },
+    { id: 30, test_id: 5, reason: "edit", title: "Бақылау 1 (алғашқы)", questions: [], time_limit: null, attempts: 1, pass_pct: 70, saved_at: iso(now - DAY) },
+    { id: 40, test_id: 8, reason: "delete", title: "Өшірілген бақылау", questions: QS, time_limit: 20, attempts: 2, pass_pct: 60, saved_at: iso(now - 2 * DAY) },
+  ];
+  const reqs = await mock(context, "teacher", { tests, versions,
+    ao_test_restore: (b) => {
+      if (b.p_version === 31) { Object.assign(tests[0], OLD, { id: 5 }); return 5; }
+      tests.unshift({ ...TEST, id: 12, title: "Өшірілген бақылау", questions: QS, time_limit: 20, attempts: 2, pass_pct: 60 });
+      return 12;
+    } });
+  await page.goto("admin.html");
+  await page.locator("[data-bank]").click();
+  // өшірілген тесттер: тізімде жоқ тест (8) ғана
+  const trash = page.locator(".qz-trash");
+  await expect(trash.locator("summary")).toHaveText("Өшірілген тесттер (1)");
+  await trash.locator("summary").click();
+  await expect(trash.locator("li")).toHaveCount(1);
+  await expect(trash.locator("li")).toContainText("Өшірілген бақылау");
+  await expect(trash.locator("li")).toContainText("2 сұрақ · өшірілді");
+  // тарих: редакторда
+  await page.locator('[data-tedit="5"]').click();
+  await expect(page.locator("[data-ttitle]")).toHaveText("Бақылау 1");
+  await page.locator("[data-thist]").click();
+  const hist = page.locator(".qz-hist");
+  await expect(hist.locator("li")).toHaveCount(2);
+  await expect(hist.locator("li").first()).toContainText("Бақылау 1 (ескі) · 1 сұрақ · 1 ұпай · уақыт шексіз · өту шегі 50%");
+  expect(reqs.find((r) => r.tbl === "ao_test_versions" && /test_id=eq\.5/.test(r.query)).query).toContain("order=saved_at.desc");
+  await axeClean(page);
+  await hist.locator('[data-hver="31"]').click();   // растауды collectErrors қабылдайды
+  await expect(page.locator("[data-emsg]")).toHaveText("Нұсқа қалпына келді ✓");
+  await expect(page.locator("[data-ttitle]")).toHaveText("Бақылау 1 (ескі)");
+  await expect(page.locator(".qz-q")).toHaveCount(1);
+  await expect(page.locator('[name="pass_pct"]')).toHaveValue("50");
+  expect(reqs.filter((r) => r.rpc === "ao_test_restore").map((r) => r.body)).toEqual([{ p_version: 31 }]);
+  // банкке қайтып, өшірілген тестті қайтару: жаңа тест болып ашылады
+  await page.locator("[data-back]").click();
+  await page.locator(".qz-trash summary").click();
+  await page.locator('[data-tback="40"]').click();
+  await expect(page.locator("[data-ttitle]")).toHaveText("Өшірілген бақылау");
+  await expect(page.locator(".qz-q")).toHaveCount(2);
+  expect(reqs.filter((r) => r.rpc === "ao_test_restore").pop().body).toEqual({ p_version: 40 });
   expect(errs).toEqual([]);
 });
