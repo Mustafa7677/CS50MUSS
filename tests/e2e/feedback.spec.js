@@ -50,3 +50,32 @@ test("футердегі «Пікір қалдыру» және бұлтқа ж�
   expect(await page.evaluate(() => !!JSON.parse(localStorage.getItem("cs50kz:used")).feedback)).toBe(true);
   expect(errs).toEqual([]);
 });
+
+test("сервер шектеуге жеткенде (54000) - «бірнеше минуттан кейін қайталаңыз», GitHub сілтемесі қалады; өтінім формасында да", async ({ page, context }) => {
+  await blockFonts(context);
+  const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  let sent = 0;
+  await context.route(/supabase\.co\/rest\/v1\/rpc\/cs50kz_feedback_send/, (r) => {
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
+    sent++;
+    return r.fulfill({ status: 400, contentType: "application/json", headers: CORS, body: JSON.stringify({ code: "54000", message: "too many messages, try later" }) });
+  });
+  const errs = collectErrors(page);
+  await page.goto("index.html");
+  await page.waitForFunction(() => window.CS50KZ_FEEDBACK);
+  await page.click(".fb-open");
+  await page.fill(".fb-msg", "Тағы бір ұсыныс");
+  await page.click(".fb-send");
+  await expect(page.locator(".fb-result.bad")).toContainText("Бірнеше минуттан кейін қайталаңыз");
+  await expect(page.locator(".fb-result.bad a")).toHaveAttribute("href", /github\.com\/Mustafa7677\/CS50MUSS\/issues\/new/);
+  await expect(page.locator(".fb-send")).toHaveText("Қайта жіберу");
+  expect(sent).toBe(1);
+  // мектеп өтінімі (schools.html): сол түсіндірме
+  await page.goto("schools.html");
+  const f = page.locator(".inv-form").first();
+  await f.locator('input[name="org"]').fill("№ 1 мектеп");
+  await f.locator('input[name="contact"]').fill("+7 700 000 00 00");
+  await f.locator('button[type="submit"]').click();
+  await expect(f.locator(".inv-result.bad")).toContainText("Бірнеше минуттан кейін қайталаңыз");
+  expect(errs).toEqual([]);
+});

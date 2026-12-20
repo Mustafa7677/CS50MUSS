@@ -192,12 +192,12 @@
   // Әкімші аутентификатор қосқан болса, дерекқор (ao_mfa_ok) кодсыз сессияға әкімші құқығын бермейді.
   // Бет осы күйді алдын ала көріп, кодты сұрайды. true - жалғастыра беру, false - код формасы көрсетілді.
   async function mfaGate(p, again) {
-    if (p.role !== "admin" || !AO.mfaState) return true;
+    if ((p.role !== "admin" && p.role !== "teacher") || !AO.mfaState) return true;
     let st;
     try { st = await AO.mfaState(); } catch (e) { return true; }   // тексеру сәтсіз болса да, құқықты бәрібір дерекқор шешеді
     if (st.nextLevel !== "aal2" || st.currentLevel === "aal2") return true;
     page.innerHTML = header(p, "Екі факторлы кіру") + `<div class="ao-card ct-mfa">
-      <p>Super Admin аккаунтына кіру үшін аутентификатор қосымшасындағы (Google Authenticator, Microsoft Authenticator, 1Password т.б.) 6 таңбалы кодты енгізіңіз.</p>
+      <p>${p.role === "admin" ? "Super Admin" : "Мұғалім"} аккаунтына кіру үшін аутентификатор қосымшасындағы (Google Authenticator, Microsoft Authenticator, 1Password т.б.) 6 таңбалы кодты енгізіңіз.</p>
       <form data-form="mfa"><label>Код<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
       <button class="btn gold" type="submit">Растау</button></form><p class="ao-msg" role="status" aria-live="polite" data-mmsg></p>
       <p class="ao-hint">Телефон жоғалса: Supabase → Authentication → Users → сіздің аккаунт → факторды өшіру (тек жоба иесі).</p></div>`;
@@ -217,12 +217,59 @@
     return false;
   }
 
+  // ======================================================================== екі факторлы қорғанысты қосу ұсынысы (Super Admin мен мұғалім)
+  // Аутентификатор әлі қосылмаса - ұсыныс және қосу (QR не кілт, сосын бір код). Мұғалім ұсынысты 30 күнге жасыра алады,
+  // Super Admin үшін ол әрдайым көрінеді (бүкіл платформаның кілті).
+  const MFA_LATER = "ao17:mfa-later";
+  async function mfaOffer(box, p) {
+    if (!box || !AO.mfaState) return;
+    let st; try { st = await AO.mfaState(); } catch (e) { return; }
+    if (st.nextLevel === "aal2") return;
+    const admin = p.role === "admin";
+    if (!admin) { try { if (+localStorage.getItem(MFA_LATER) > Date.now()) return; } catch (e) { /* localStorage жоқ */ } }
+    box.hidden = false;
+    box.innerHTML = `<h2>Екі факторлы қорғаныс қосылмаған</h2>
+      <p>${admin ? "Құпиясөз біреуге белгілі болса, ол бүкіл платформаны басқара алады. Аутентификатор қосылғаннан кейін Super Admin құқығы тек телефондағы кодпен ашылады."
+        : "Құпиясөз біреуге белгілі болса, ол сіздің кластарыңызды, оқушылардың бағаларын және тест банкін өзгерте алады. Аутентификатор қосылғаннан кейін мұғалім құқығы тек телефондағы кодпен ашылады."}</p>
+      <p><button class="btn gold" type="button" data-mfa-start>Қосу</button>${admin ? "" : ' <button class="btn ghost" type="button" data-mfa-later>Кейінірек</button>'}</p><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
+    const mm = $("[data-mfa-msg]", box), later = $("[data-mfa-later]", box);
+    if (later) later.addEventListener("click", () => {
+      try { localStorage.setItem(MFA_LATER, String(Date.now() + 30 * 86400000)); } catch (e) { /* бос */ }
+      box.hidden = true; box.innerHTML = "";
+    });
+    $("[data-mfa-start]", box).addEventListener("click", async (e) => {
+      e.target.disabled = true; msg(mm, "Дайындалуда…");
+      let en;
+      try { en = await AO.mfaEnroll(); } catch (err) { msg(mm, AO.human(err), true); e.target.disabled = false; return; }
+      // SVG-дегі «#» сияқты таңбалар data-сілтемені үзбес үшін кодталады
+      const qr = String((en.totp && en.totp.qr_code) || "").replace(/^(data:image\/svg\+xml;utf-8,)(<[\s\S]*)$/, (_, a, b) => a + encodeURIComponent(b));
+      box.innerHTML = `<h2>Аутентификаторды қосу</h2>
+        <ol class="ct-steps"><li>Қосымшада «+» басып, QR кодты сканерлеңіз. Сканерлей алмасаңыз, кілтті қолмен енгізіңіз.</li><li>Қосымша көрсеткен 6 таңбалы кодты жазып, «Растау» басыңыз.</li></ol>
+        ${/^data:image\//.test(qr) ? `<img class="ct-qr" src="${esc(qr)}" alt="Аутентификаторға арналған QR код" width="180" height="180">` : ""}
+        <p class="ct-secret">Кілт: <code>${esc((en.totp && en.totp.secret) || "")}</code></p>
+        <form data-form="mfa-enroll"><label>Код<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
+        <button class="btn gold" type="submit">Растау</button></form><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
+      const f = $('[data-form="mfa-enroll"]', box), m2 = $("[data-mfa-msg]", box);
+      f.code.focus();
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const b = $("button", f); b.disabled = true;
+        try {
+          await AO.mfaVerify(en.id, f.code.value);
+          try { localStorage.removeItem(MFA_LATER); } catch (e2) { /* бос */ }
+          box.innerHTML = '<p class="ao-msg">Екі факторлы қорғаныс қосылды ✓ Келесі кіргенде телефондағы код сұралады.</p>';
+        } catch (err) { msg(m2, AO.human(err), true); b.disabled = false; f.code.select(); }
+      });
+    });
+  }
+
   async function renderAdmin() {
     const p = await requireUser(); if (!p) return;
     if (p.role !== "admin" && p.role !== "teacher") { page.innerHTML = header(p, "Рұқсат жоқ") + '<div class="ao-card"><p>Бұл бет мұғалім мен Super Admin үшін. Мұғалім аккаунтын Super Admin береді. <a href="student.html">Кабинетіңізге өтіңіз</a>.</p></div>'; bindLogout(); return; }
     if (p.must_change_password) return renderPasswordChange(p, renderAdmin);
     if (!(await mfaGate(p, renderAdmin))) return;
     page.innerHTML = header(p, "Мұғалім панелі") + `
+      ${p.role === "teacher" ? '<section class="ao-card ct-mfa" data-mfa hidden></section>' : ""}
       ${p.role === "admin" ? '<p class="ct-link"><a class="btn gold" href="control.html">Басқару орталығы</a> <span class="ao-hint">пайдаланушылар, бұғаттау, сессиялар, аудит журналы, аналитика</span></p>' : ""}
       <div class="ao-admin">
         <aside class="ao-card ao-classes">
@@ -266,6 +313,7 @@
     A.pages = pages || [];
     await loadClasses();
     if (p.role === "admin") bindAccess();
+    else mfaOffer($("[data-mfa]", page), p);
   }
 
   // ---------- Super Admin: жеке доступ (ao_admin_grant_access, ao_admin_revoke_access, ao_admin_access_list) ----------
@@ -1587,7 +1635,8 @@
   // Құқықты дерекқор тексереді (ao_require_admin, supabase/platform.sql), бет тек көрсетеді.
   const ROLES = { admin: "Super Admin", teacher: "Мұғалім", student: "Оқушы" };
   const ACTIONS = { "role.set": "Рөл өзгерді", "access.grant": "Доступ ашылды", "access.revoke": "Доступ жабылды",
-    "user.block": "Бұғатталды", "user.unblock": "Бұғат алынды", "user.sessions_end": "Сессиялар өшірілді" };
+    "user.block": "Бұғатталды", "user.unblock": "Бұғат алынды", "user.sessions_end": "Сессиялар өшірілді",
+    "site.maintenance": "Техникалық жұмыс режимі", "site.export": "Резервтік көшірме алынды" };
   const PER = 50;
   async function renderControl() {
     const p = await requireUser(); if (!p) return;
@@ -1597,7 +1646,7 @@
     }
     if (p.must_change_password) return renderPasswordChange(p, renderControl);
     if (!(await mfaGate(p, renderControl))) return;
-    const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"]];
+    const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"], ["site", "Платформа"]];
     page.innerHTML = header(p, "Басқару орталығы") + `
 <section class="ao-card ct-mfa" data-mfa hidden></section>
       <p class="ao-hint">Кластар, мұғалімдер және жеке доступ: <a href="admin.html">Мұғалім панелі</a>. Мұндағы әр өзгеріс аудит журналына жазылады.</p>
@@ -1619,7 +1668,22 @@
           <label>Іздеу<input name="q" type="search" maxlength="120" placeholder="email не нысана" autocomplete="off"></label>
           <button class="btn" type="submit">Көрсету</button></form>
         <div data-audit><p class="ao-empty">Жүктелуде…</p></div>
-        <p><button class="btn ghost" type="button" data-more hidden>Тағы көрсету</button></p></section>`;
+        <p><button class="btn ghost" type="button" data-more hidden>Тағы көрсету</button></p></section>
+      <section class="ao-card" id="ct-site" role="tabpanel" aria-labelledby="ct-t-site" data-pane="site" hidden>
+        <h2>Техникалық жұмыс режимі</h2>
+        <p class="ao-hint">Дерекқорды жаңартар алдында қосыңыз. Платформа беттерінің жоғарғы жағында хабар шығады; класқа қосылу, жаңа класс және жаңа тест уақытша тоқтайды. Басталған тесттер сақталады және тапсырылады. Сізге шектеу жоқ. Мерзімі өтсе, режим өзі өшеді.</p>
+        <div data-site><p class="ao-empty">Жүктелуде…</p></div>
+        <form class="ct-site-form" data-form="site" hidden>
+          <label class="ct-check"><input type="checkbox" name="on"> Режим қосулы</label>
+          <label>Хабар (міндетті емес)<input name="message" maxlength="300" placeholder="Мысалы: дерекқор жаңартылуда, 20:00-ге дейін"></label>
+          <label>Аяқталуы (міндетті емес)<input name="until" type="datetime-local"></label>
+          <button class="btn gold" type="submit">Сақтау</button>
+        </form>
+        <p class="ao-msg" role="status" aria-live="polite" data-smsg></p>
+        <h2>Резервтік көшірме</h2>
+        <p class="ao-hint">Кластар, оқушылар, ашылған мазмұн, тапсырмалар, жеке доступ, тест банкі, нәтижелер, хабарландырулар, прогресс және аудит журналының соңғы 5000 жазбасы - бір JSON файлда. Құпиясөздер көшірмеге кірмейді. Файлда оқушылардың деректері бар: оны тек өзіңізде, бөтен адамға бермей сақтаңыз.</p>
+        <p><button class="btn" type="button" data-export>Көшірмені жүктеу</button></p>
+        <p class="ao-msg" role="status" aria-live="polite" data-emsg></p></section>`;
     bindLogout();
     const loaded = {};
     const show = (k, focus) => {
@@ -1628,7 +1692,7 @@
       page.querySelectorAll("[data-pane]").forEach((x) => (x.hidden = x.dataset.pane !== k));
       if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
       if (focus) $(`[data-ct="${k}"]`, page).focus();
-      if (!loaded[k]) { loaded[k] = true; ({ stats: loadStats, users: () => loadUsers(0), audit: () => loadAudit(false) })[k](); }
+      if (!loaded[k]) { loaded[k] = true; ({ stats: loadStats, users: () => loadUsers(0), audit: () => loadAudit(false), site: loadSite })[k](); }
     };
     page.querySelectorAll("[data-ct]").forEach((b) => {
       b.addEventListener("click", () => show(b.dataset.ct));
@@ -1638,6 +1702,50 @@
       });
     });
     window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    // ---------- Платформа: техникалық жұмыс режимі (ao_admin_site, ao_admin_set_maintenance) және көшірме (ao_admin_export)
+    const pad = (n) => String(n).padStart(2, "0");
+    const localInput = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    async function loadSite() {
+      const box = $("[data-site]", page), f = $('[data-form="site"]', page);
+      let st;
+      try { st = await AO.rpc("ao_admin_site"); } catch (e) { box.innerHTML = `<p class="ao-empty">${esc(migr(e) ? MIGR : AO.human(e))}</p>`; f.hidden = true; return; }
+      st = st || {};
+      box.innerHTML = st.active
+        ? `<p><span class="ao-badge late">Қосулы</span> ${st.message ? esc(st.message) : "хабарсыз"}${st.until ? ` · ${esc(fmt(st.until))} дейін` : ""}</p>`
+        : `<p><span class="ao-badge done">Өшірулі</span> платформа қалыпты жұмыс істеп тұр${st.maintenance && st.until ? " (соңғы режимнің мерзімі өтті)" : ""}</p>`;
+      if (st.updated_by) box.insertAdjacentHTML("beforeend", `<p class="ao-hint">Соңғы өзгеріс: ${esc(st.updated_by)}, ${esc(fmt(st.updated_at))}</p>`);
+      f.hidden = false;
+      f.on.checked = !!st.active;
+      f.message.value = st.active ? st.message || "" : "";
+      f.until.value = st.active ? localInput(st.until) : "";
+    }
+    $('[data-form="site"]', page).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, sm = $("[data-smsg]", page), on = f.on.checked;
+      if (on && !confirm("Техникалық жұмыс режимі қосылады: оқушылар класқа қосыла алмайды, мұғалімдер жаңа класс ашпайды, жаңа тест басталмайды. Растайсыз ба?")) return;
+      const until = on && f.until.value ? new Date(f.until.value).toISOString() : null;
+      try { await AO.rpc("ao_admin_set_maintenance", { p_on: on, p_message: on ? f.message.value.trim() : "", p_until: until }); }
+      catch (err) { return msg(sm, /өтіп кеткен/.test(String(err && err.message)) ? "Аяқталу уақыты өтіп кеткен: болашақ уақытты таңдаңыз" : migr(err) ? MIGR : AO.human(err), true); }
+      msg(sm, on ? "Техникалық жұмыс режимі қосылды ✓" : "Режим өшірілді, платформа қалыпты жұмыс істейді ✓");
+      loaded.audit = false;
+      loadSite(); siteBanner();
+    });
+    $("[data-export]", page).addEventListener("click", async (e) => {
+      const b = e.currentTarget, em = $("[data-emsg]", page);
+      b.disabled = true; msg(em, "Көшірме дайындалуда…");
+      let data;
+      try { data = await AO.rpc("ao_admin_export"); } catch (err) { b.disabled = false; return msg(em, migr(err) ? MIGR : AO.human(err), true); }
+      const d = new Date(), name = `ao17-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const c = (data && data.counts) || {};
+      msg(em, `${name} жүктелді ✓ ${Number(c.ao_profiles) || 0} пайдаланушы, ${Number(c.ao_classes) || 0} класс, ${Number(c.ao_tests) || 0} тест, ${Number(c.ao_attempts) || 0} әрекет`);
+      b.disabled = false;
+      loaded.audit = false;
+    });
 
     async function loadStats() {
       const box = $("[data-stats]", page);
@@ -1729,43 +1837,24 @@
       btn.hidden = rows.length < 100;
     }
     show(location.hash.slice(1));
-    mfaOffer();
-
-    // Аутентификатор әлі қосылмаса - ұсыныс және қосу (QR не кілт, сосын бір код)
-    async function mfaOffer() {
-      const box = $("[data-mfa]", page);
-      let st; try { st = await AO.mfaState(); } catch (e) { return; }
-      if (st.nextLevel === "aal2") return;
-      box.hidden = false;
-      box.innerHTML = `<h2>Екі факторлы қорғаныс қосылмаған</h2>
-        <p>Құпиясөз біреуге белгілі болса, ол бүкіл платформаны басқара алады. Аутентификатор қосылғаннан кейін Super Admin құқығы тек телефондағы кодпен ашылады.</p>
-        <p><button class="btn gold" type="button" data-mfa-start>Қосу</button></p><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
-      const mm = $("[data-mfa-msg]", box);
-      $("[data-mfa-start]", box).addEventListener("click", async (e) => {
-        e.target.disabled = true; msg(mm, "Дайындалуда…");
-        let en;
-        try { en = await AO.mfaEnroll(); } catch (err) { msg(mm, AO.human(err), true); e.target.disabled = false; return; }
-        // SVG-дегі «#» сияқты таңбалар data-сілтемені үзбес үшін кодталады
-        const qr = String((en.totp && en.totp.qr_code) || "").replace(/^(data:image\/svg\+xml;utf-8,)(<[\s\S]*)$/, (_, a, b) => a + encodeURIComponent(b));
-        box.innerHTML = `<h2>Аутентификаторды қосу</h2>
-          <ol class="ct-steps"><li>Қосымшада «+» басып, QR кодты сканерлеңіз. Сканерлей алмасаңыз, кілтті қолмен енгізіңіз.</li><li>Қосымша көрсеткен 6 таңбалы кодты жазып, «Растау» басыңыз.</li></ol>
-          ${/^data:image\//.test(qr) ? `<img class="ct-qr" src="${esc(qr)}" alt="Аутентификаторға арналған QR код" width="180" height="180">` : ""}
-          <p class="ct-secret">Кілт: <code>${esc((en.totp && en.totp.secret) || "")}</code></p>
-          <form data-form="mfa-enroll"><label>Код<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
-          <button class="btn gold" type="submit">Растау</button></form><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
-        const f = $('[data-form="mfa-enroll"]', box), m2 = $("[data-mfa-msg]", box);
-        f.code.focus();
-        f.addEventListener("submit", async (ev) => {
-          ev.preventDefault();
-          const b = $("button", f); b.disabled = true;
-          try {
-            await AO.mfaVerify(en.id, f.code.value);
-            box.innerHTML = '<p class="ao-msg">Екі факторлы қорғаныс қосылды ✓ Келесі кіргенде телефондағы код сұралады.</p>';
-          } catch (err) { msg(m2, AO.human(err), true); b.disabled = false; f.code.select(); }
-        });
-      });
-    }
+    mfaOffer($("[data-mfa]", page), p);
   }
+
+  // ======================================================================== техникалық жұмыс туралы хабар (ao_site_status)
+  // Super Admin режимді қосса, платформаның төрт бетінің жоғарғы жағында хабар тұрады (кіру бетінде де, кірмей тұрып).
+  // Хабар .ao-page-тің алдында тұрады: беттің өзі қайта сызылғанда жоғалмайды. Дерекқор жаңартылмаса не желі болмаса - ештеңе.
+  async function siteBanner() {
+    let st;
+    try { st = await AO.rpc("ao_site_status"); } catch (e) { return; }
+    const old = document.querySelector(".ao-maint");
+    if (!st || typeof st !== "object" || Array.isArray(st) || !st.maintenance) { if (old) old.remove(); return; }
+    const el = old || document.createElement("div");
+    el.className = "ao-maint";
+    el.setAttribute("role", "status");
+    el.innerHTML = `<b>Платформада техникалық жұмыс жүріп жатыр.</b> ${st.message ? esc(st.message) + " " : ""}${st.until ? `Жоспарланған аяқталуы: ${esc(fmt(st.until))}. ` : ""}<span>Сабақтар ашық, басталған тесттер сақталады; класқа қосылу, жаңа класс және жаңа тест уақытша тоқтатылды.</span>`;
+    if (!old) page.insertAdjacentElement("beforebegin", el);
+  }
+  siteBanner();
 
   ({ login: renderLogin, admin: renderAdmin, student: renderStudent, control: renderControl })[kind]?.();
 })();

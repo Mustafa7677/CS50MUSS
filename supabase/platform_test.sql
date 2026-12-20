@@ -705,4 +705,136 @@ end $$;
 reset role;
 delete from auth.mfa_factors;
 
+-- ---------- Мұғалім екі факторлы кіру (MFA, 2026-12) ----------
+-- фактор жоқ мұғалім бұрынғыдай: өз класын басқарады
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  if not public.ao_is_teacher() then raise exception 'FAIL: факторсыз мұғалім мұғалім емес'; end if;
+  perform public.ao_admin_members((select id from t2_class));
+  insert into public.ao_tests (title) values ('MFA тексеру тесті');
+end $$;
+reset role;
+-- расталмаған фактор мұғалімді құлыптамайды
+insert into auth.mfa_factors (user_id, status) values ('00000000-0000-0000-0000-0000000000b2', 'unverified');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  if not public.ao_is_teacher() then raise exception 'FAIL: расталмаған фактор мұғалімді құлыптады'; end if;
+end $$;
+reset role;
+-- фактор расталды: aal1 сессиясы (құпиясөз ғана) - мұғалім құқығы жоқ: класс, мүшелер, тест банкі, жабық мазмұн
+update auth.mfa_factors set status = 'verified' where user_id = '00000000-0000-0000-0000-0000000000b2';
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000b2', 'role', 'authenticated', 'aal', 'aal1')::text, false);
+set role authenticated;
+do $$ begin
+  if public.ao_is_teacher() then raise exception 'FAIL: aal1 сессиясы мұғалім болды'; end if;
+  if public.ao_can_manage((select id from t2_class)) then raise exception 'FAIL: aal1 өз класын басқарды'; end if;
+  begin perform public.ao_admin_members((select id from t2_class)); raise exception 'FAIL: aal1 мүшелерді көрді';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_class_create('Кодсыз класс'); raise exception 'FAIL: aal1 класс ашты';
+  exception when sqlstate '42501' then null; end;
+  if exists (select 1 from public.ao_tests) then raise exception 'FAIL: aal1 тест банкін көрді'; end if;
+  if public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: aal1 жабық мазмұнды мұғалім ретінде көрді'; end if;
+end $$;
+reset role;
+-- aal2 (код енгізілген): бәрі қайта ашық
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000b2', 'role', 'authenticated', 'aal', 'aal2')::text, false);
+set role authenticated;
+do $$ begin
+  if not public.ao_is_teacher() then raise exception 'FAIL: aal2 мұғалім емес'; end if;
+  if not public.ao_can_manage((select id from t2_class)) then raise exception 'FAIL: aal2 өз класын басқармады'; end if;
+  perform public.ao_admin_members((select id from t2_class));
+  if not public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: aal2 жабық мазмұнды көрмеді'; end if;
+  if not exists (select 1 from public.ao_tests where title = 'MFA тексеру тесті') then raise exception 'FAIL: aal2 өз тестін көрмеді'; end if;
+  delete from public.ao_tests where title = 'MFA тексеру тесті';
+end $$;
+reset role;
+delete from auth.mfa_factors;
+
+-- ---------- Техникалық жұмыс режимі және резервтік көшірме (2026-12) ----------
+set role anon;
+do $$ begin
+  if (public.ao_site_status()->>'maintenance')::boolean then raise exception 'FAIL: режим әдепкіде қосулы'; end if;
+  begin perform public.ao_admin_set_maintenance(true, 'x', null); raise exception 'FAIL: anon режимді қосты';
+  exception when insufficient_privilege then null; end;
+  begin perform public.ao_admin_export(); raise exception 'FAIL: anon көшірме алды';
+  exception when insufficient_privilege then null; end;
+  begin perform count(*) from public.ao_settings; raise exception 'FAIL: anon ao_settings оқыды';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+-- оқушы мен мұғалім режимді қоса алмайды, көшірме ала алмайды
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_admin_set_maintenance(true, 'x', null); raise exception 'FAIL: мұғалім режимді қосты';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_export(); raise exception 'FAIL: мұғалім көшірме алды';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_site(); raise exception 'FAIL: мұғалім баптауды оқыды';
+  exception when sqlstate '42501' then null; end;
+end $$;
+reset role;
+-- Super Admin қосады: хабар жария, өткен мерзім қабылданбайды
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ declare r jsonb; begin
+  begin perform public.ao_admin_set_maintenance(true, 'x', now() - interval '1 hour'); raise exception 'FAIL: өткен мерзім қабылданды';
+  exception when sqlstate '22023' then null; end;
+  r := public.ao_admin_set_maintenance(true, '  Дерекқор жаңартылуда, 20:00-ге дейін  ', now() + interval '2 hours');
+  if not (r->>'active')::boolean or r->>'message' <> 'Дерекқор жаңартылуда, 20:00-ге дейін' then raise exception 'FAIL: режим қосылмады: %', r; end if;
+  -- Super Admin-ге шектеу жоқ
+  perform public.ao_admin_class_create('Техникалық жұмыс кезінде');
+end $$;
+reset role;
+set role anon;
+do $$ declare r jsonb := public.ao_site_status(); begin
+  if not (r->>'maintenance')::boolean or r->>'message' <> 'Дерекқор жаңартылуда, 20:00-ге дейін' or r->>'until' is null then raise exception 'FAIL: жария күй: %', r; end if;
+end $$;
+reset role;
+-- оқушы класқа қосыла алмайды, мұғалім жаңа класс аша алмайды (55000); бар деректі оқу жұмыс істейді
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_join((select join_code from t2_class)); raise exception 'FAIL: режимде класқа қосылды';
+  exception when sqlstate '55000' then null; end;
+  perform public.ao_my_classes();
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_admin_class_create('Жаңа класс'); raise exception 'FAIL: режимде мұғалім класс ашты';
+  exception when sqlstate '55000' then null; end;
+  perform public.ao_admin_members((select id from t2_class));
+end $$;
+reset role;
+-- мерзімі өтсе - режим өзі өшеді
+update public.ao_settings set maintenance_until = now() - interval '1 minute';
+set role anon;
+do $$ begin
+  if (public.ao_site_status()->>'maintenance')::boolean then raise exception 'FAIL: мерзімі өткен режим әлі қосулы'; end if;
+  if public.ao_site_status()->>'message' <> '' then raise exception 'FAIL: мерзімі өткен хабар көрінді'; end if;
+end $$;
+reset role;
+-- Super Admin өшіреді; аудитте екеуі де; көшірме: барлық кесте, сандары дұрыс, аудитке жазылады
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ declare r jsonb; begin
+  perform public.ao_admin_set_maintenance(false, 'ескі', null);
+  if (public.ao_admin_site()->>'maintenance')::boolean or public.ao_admin_site()->>'message' <> '' then raise exception 'FAIL: режим өшпеді'; end if;
+  if (select count(*) from public.ao_audit where action = 'site.maintenance') <> 2 then raise exception 'FAIL: режим аудитке жазылмады'; end if;
+  r := public.ao_admin_export();
+  if r->>'format' <> 'ao17-backup' or (r->>'version')::int <> 1 then raise exception 'FAIL: көшірме пішімі'; end if;
+  if (r->'counts'->>'ao_profiles')::int <> (select count(*) from public.ao_profiles) then raise exception 'FAIL: профильдер саны'; end if;
+  if (r->'counts'->>'ao_classes')::int <> (select count(*) from public.ao_classes) then raise exception 'FAIL: кластар саны'; end if;
+  if jsonb_array_length(r->'tables'->'ao_members') <> (select count(*) from public.ao_members) then raise exception 'FAIL: мүшелер'; end if;
+  if not (r->'tables' ?& array['ao_grants', 'ao_assignments', 'ao_access_grants', 'ao_tests', 'ao_attempts', 'ao_notices', 'ao_progress', 'ao_audit'])
+    then raise exception 'FAIL: көшірмеде кесте жоқ'; end if;
+  if not exists (select 1 from public.ao_audit where action = 'site.export') then raise exception 'FAIL: көшірме аудитке жазылмады'; end if;
+end $$;
+reset role;
+delete from public.ao_classes where title = 'Техникалық жұмыс кезінде';
+
 select 'platform_test: БАРЛЫҒЫ ӨТТІ' as result;

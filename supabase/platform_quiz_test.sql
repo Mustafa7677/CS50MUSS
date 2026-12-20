@@ -225,6 +225,19 @@ do $$ declare asg bigint := (select v from qt where k = 'asg')::bigint; s jsonb;
 end $$;
 reset role;
 
+-- техникалық жұмыс режимі (2026-12): жаңа әрекет басталмайды, түсінікті себеппен
+update public.ao_settings set maintenance = true, maintenance_until = null;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+set role authenticated;
+do $$ begin
+  begin perform public.ao_quiz_start((select v from qt where k = 'asg')::bigint); raise exception 'FAIL: режимде жаңа әрекет басталды';
+  exception when sqlstate '55000' then
+    if sqlerrm not like '%техникалық жұмыс%' then raise exception 'FAIL: режимнің себебі емес: %', sqlerrm; end if;
+  end;
+end $$;
+reset role;
+update public.ao_settings set maintenance = false;
+
 -- ашылу уақыты, мерзім өтуі, әрекетті өшіру, тестті өшіру
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
 set role authenticated;
