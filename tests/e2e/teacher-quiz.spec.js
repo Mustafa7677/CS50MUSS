@@ -26,6 +26,8 @@ async function mock(context, role, over = {}) {
   const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
   const reqs = [];
   await context.addInitScript((s) => localStorage.setItem("ao17:auth", s), JSON.stringify(session));
+  // мұғалімнің MFA ұсынысын (teacher-mfa.spec.js тексереді) жасырамыз: бұл тест басқа бөлім туралы
+  await context.addInitScript(() => localStorage.setItem("ao17:mfa-later", String(Date.now() + 86400000)));
   await context.route(/fuzkjjfpknnpauykzfip\.supabase\.co\/(.*)$/, async (route) => {
     const req = route.request(), u = new URL(req.url()), p = u.pathname;
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });

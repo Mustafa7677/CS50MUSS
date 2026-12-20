@@ -705,6 +705,53 @@ end $$;
 reset role;
 delete from auth.mfa_factors;
 
+-- ---------- Мұғалім екі факторлы кіру (MFA, 2026-12) ----------
+-- фактор жоқ мұғалім бұрынғыдай: өз класын басқарады
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  if not public.ao_is_teacher() then raise exception 'FAIL: факторсыз мұғалім мұғалім емес'; end if;
+  perform public.ao_admin_members((select id from t2_class));
+  insert into public.ao_tests (title) values ('MFA тексеру тесті');
+end $$;
+reset role;
+-- расталмаған фактор мұғалімді құлыптамайды
+insert into auth.mfa_factors (user_id, status) values ('00000000-0000-0000-0000-0000000000b2', 'unverified');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+set role authenticated;
+do $$ begin
+  if not public.ao_is_teacher() then raise exception 'FAIL: расталмаған фактор мұғалімді құлыптады'; end if;
+end $$;
+reset role;
+-- фактор расталды: aal1 сессиясы (құпиясөз ғана) - мұғалім құқығы жоқ: класс, мүшелер, тест банкі, жабық мазмұн
+update auth.mfa_factors set status = 'verified' where user_id = '00000000-0000-0000-0000-0000000000b2';
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000b2', 'role', 'authenticated', 'aal', 'aal1')::text, false);
+set role authenticated;
+do $$ begin
+  if public.ao_is_teacher() then raise exception 'FAIL: aal1 сессиясы мұғалім болды'; end if;
+  if public.ao_can_manage((select id from t2_class)) then raise exception 'FAIL: aal1 өз класын басқарды'; end if;
+  begin perform public.ao_admin_members((select id from t2_class)); raise exception 'FAIL: aal1 мүшелерді көрді';
+  exception when sqlstate '42501' then null; end;
+  begin perform public.ao_admin_class_create('Кодсыз класс'); raise exception 'FAIL: aal1 класс ашты';
+  exception when sqlstate '42501' then null; end;
+  if exists (select 1 from public.ao_tests) then raise exception 'FAIL: aal1 тест банкін көрді'; end if;
+  if public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: aal1 жабық мазмұнды мұғалім ретінде көрді'; end if;
+end $$;
+reset role;
+-- aal2 (код енгізілген): бәрі қайта ашық
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000b2', 'role', 'authenticated', 'aal', 'aal2')::text, false);
+set role authenticated;
+do $$ begin
+  if not public.ao_is_teacher() then raise exception 'FAIL: aal2 мұғалім емес'; end if;
+  if not public.ao_can_manage((select id from t2_class)) then raise exception 'FAIL: aal2 өз класын басқармады'; end if;
+  perform public.ao_admin_members((select id from t2_class));
+  if not public.ao_can_view('python/lectures/week-0.html') then raise exception 'FAIL: aal2 жабық мазмұнды көрмеді'; end if;
+  if not exists (select 1 from public.ao_tests where title = 'MFA тексеру тесті') then raise exception 'FAIL: aal2 өз тестін көрмеді'; end if;
+  delete from public.ao_tests where title = 'MFA тексеру тесті';
+end $$;
+reset role;
+delete from auth.mfa_factors;
+
 -- ---------- Техникалық жұмыс режимі және резервтік көшірме (2026-12) ----------
 set role anon;
 do $$ begin
