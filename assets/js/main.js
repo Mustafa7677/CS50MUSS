@@ -384,6 +384,8 @@
     if (document.querySelector(".om")) loadScript("assets/js/metrics.js");
     if (document.querySelector(".inv-form")) loadScript("assets/js/feedback.js"); // өтінім формасы бірден жұмыс істесін
     if (document.querySelector(".profile")) loadScript("assets/js/profile.js");
+    // «Кодпен қазақша»: бағдарламалау лекцияларында орысша аударма батырмасы және kodpen.html беті
+    if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
     // AO17 аккаунты: кірген болса, прогресс серверге (ao_progress) өзі синхрондалады; жабық платформа беттері ao.js-ті өзі қосады
