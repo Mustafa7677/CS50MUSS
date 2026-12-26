@@ -25,7 +25,7 @@ test("шешім: қате жауап мысалда көрінеді, дұры�
   await routePyodide(page.context());
   await page.goto("olimp.html#score");
   const v = page.locator(".ol-view");
-  await v.locator("textarea").fill("n = int(input())\na = list(map(int, input().split()))\nprint(sum(1 for x in a if x > sum(a) // n))");
+  await v.locator("textarea").fill("n = int(input())\na = input()\nprint(n)");   // мысалда 2 керек, бұл 5 шығарады
   await v.getByRole("button", { name: "Мысалдармен тексеру" }).click();
   await expect(v.locator(".ol-v")).toContainText("Қате жауап", { timeout: 120_000 });
   await expect(v.locator(".ol-res")).toContainText("Күтілген");
