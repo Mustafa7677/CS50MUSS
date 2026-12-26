@@ -49,6 +49,19 @@ test("жаттығу: 10 сұрақ, 4 түрлі нұсқа, дұрысы іш�
   assert.deepStrictEqual(qs.slice(0, 5).map((q) => q.answer).sort(), fresh.sort());
 });
 
+test("жаттығу ағылшынша да: сұрақ ағылшынша термин, нұсқалар қазақша", () => {
+  let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const qs = P.quiz(TERMS, {}, 10, rnd, "en");
+  for (const q of qs) {
+    const t = TERMS.find((x) => x.kz === q.answer);
+    assert.strictEqual(q.from, "en");
+    assert.strictEqual(q.prompt, t.en);
+    const prompts = q.options.map((o) => TERMS.find((x) => x.kz === o).en);
+    assert.strictEqual(new Set(prompts).size, 4, "мағынасы бірдей нұсқа жоқ");
+  }
+  assert.strictEqual(P.quiz(TERMS, {}, 3, rnd)[0].from, "ru", "әдепкі тіл - орысша");
+});
+
 test("бағалау: дұрыс жауап +1 (ең көбі 3), қате 0-ге түсіреді", () => {
   const q = { answer: "цикл" };
   let r = P.grade({}, q, "цикл"); r = P.grade(r.mastered, q, "цикл"); r = P.grade(r.mastered, q, "цикл"); r = P.grade(r.mastered, q, "цикл");
