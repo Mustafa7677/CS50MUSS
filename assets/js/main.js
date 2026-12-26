@@ -384,6 +384,7 @@
     if (document.querySelector(".om")) loadScript("assets/js/metrics.js");
     if (document.querySelector(".inv-form")) loadScript("assets/js/feedback.js"); // өтінім формасы бірден жұмыс істесін
     if (document.querySelector(".profile")) loadScript("assets/js/profile.js");
+    if (document.querySelector(".aa")) loadScript("assets/js/ao-ata.js");   // Ата-анаға апталық есеп (ata-ana.html)
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
     // AO17 аккаунты: кірген болса, прогресс серверге (ao_progress) өзі синхрондалады; жабық платформа беттері ao.js-ті өзі қосады
