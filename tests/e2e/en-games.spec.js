@@ -138,6 +138,8 @@ test("Spell It: дұрыс жазылған сөз қабылданады; Sente
   await expect(page.locator(".gen-fb")).toContainText("Дұрыс");
   await page.evaluate(() => { location.hash = "enbuild"; });
   await page.reload();
+  // алдыңғы басудан қалған тінтуір жаңа батырманың шетіне түссе, :hover transform-ы батырманы тоқтаусыз жылжытады («not stable»)
+  await page.mouse.move(0, 0);
   await page.click(".ga-go");
   const kzs = await page.locator(".gen-kz").textContent();
   // Бір қазақша аударманың бірнеше ағылшын нұсқасы болуы мүмкін (қор ағылшын мәтіні бойынша бірегей): экрандағы сөздерге сәйкесін аламыз
