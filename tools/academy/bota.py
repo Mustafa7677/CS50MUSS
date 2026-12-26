@@ -325,7 +325,7 @@ def bota_html(page):
           </div>
           <label class="sr-only" for="bw-code">Python коды</label>
           <textarea id="bw-code" class="bw-code" data-bw-code spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="14"></textarea>
-          <p class="bw-chips" aria-label="Команданы енгізу">{chip_html()}</p>
+          <p class="bw-chips" role="group" aria-label="Команданы енгізу">{chip_html()}</p>
           <p class="bw-hint">Ctrl + Enter - іске қосу. Tab - шегініс; Esc, сосын Tab - редактордан шығу. Түйме команданы курсор тұрған жерге қояды.</p>
           <div class="bw-out" data-bw-out aria-live="polite"></div>
         </div>

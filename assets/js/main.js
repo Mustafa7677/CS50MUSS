@@ -76,10 +76,15 @@
     root.style.setProperty("--lh", pr.lh);
     root.style.setProperty("--cw", pr.cw + "px");
     root.classList.toggle("reduce-motion", !!pr.rm);
+    // Қолжетімділік: жоғары контраст, оқуға жеңіл мәтін, айқын фокус, код оқушысы батырмалары (assets/js/ao-a11y.js)
+    root.classList.toggle("a11y-hc", !!pr.hc);
+    root.classList.toggle("a11y-read", !!pr.rd);
+    root.classList.toggle("a11y-focus", !!pr.fv);
+    root.classList.toggle("a11y-cr", !!pr.cr);
   }
   function loadPrefs() {
     const pr = readJson(PREF_KEY, {});
-    return { fs: pr.fs || 17, lh: pr.lh || 1.7, cw: pr.cw || 760, rm: !!pr.rm };
+    return { fs: pr.fs || 17, lh: pr.lh || 1.7, cw: pr.cw || 760, rm: !!pr.rm, hc: !!pr.hc, rd: !!pr.rd, fv: !!pr.fv, cr: !!pr.cr };
   }
   applyPrefs(loadPrefs());
   // Басты беттегі оқиға сахналары тек қозғалыс азайтылмаған кезде ойналады (әйтпесе бәрі соңғы күйінде тұрады)
@@ -380,6 +385,7 @@
     window.CS50KZ = { track, trackingOff, logDay, myCourses, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
     if (document.querySelector(".viz, .flashcards, .daily-card, .mixed-quiz, .bug-hunt, .course-map, .trace-quiz, .autograder, .weekly, .sql-grader, .js-grader, .detective, .web-lab, .homepage-check")) loadScript("assets/js/labs.js");
     if (document.querySelector(".flask-lab")) loadScript("assets/js/flask.js");
+    if (document.querySelector("pre")) loadScript("assets/js/ao-a11y.js").catch(() => {});   // код оқушысы: экран оқу құралына жол-жолымен
     if (document.querySelector(".exam")) loadScript("assets/js/exam.js");
     if (document.querySelector(".om")) loadScript("assets/js/metrics.js");
     if (document.querySelector(".inv-form")) loadScript("assets/js/feedback.js"); // өтінім формасы бірден жұмыс істесін
@@ -3351,8 +3357,13 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
         <div class="pp-row"><span>Жол аралығы</span><div class="seg"><button type="button" data-lh="1.6" class="${pr.lh == 1.6 ? "on" : ""}">Тығыз</button><button type="button" data-lh="1.7" class="${pr.lh == 1.7 ? "on" : ""}">Қалыпты</button><button type="button" data-lh="1.95" class="${pr.lh == 1.95 ? "on" : ""}">Кең</button></div></div>
         <div class="pp-row"><span>Мәтін ені</span><div class="seg"><button type="button" data-cw="680" class="${pr.cw == 680 ? "on" : ""}">Тар</button><button type="button" data-cw="760" class="${pr.cw == 760 ? "on" : ""}">Қалыпты</button><button type="button" data-cw="900" class="${pr.cw == 900 ? "on" : ""}">Кең</button></div></div>
         <div class="pp-row"><span>Түс</span><div class="seg">${(() => { const d = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); return `<button type="button" data-th="light" class="${d ? "" : "on"}">☀ Жарық</button><button type="button" data-th="dark" class="${d ? "on" : ""}">☾ Қараңғы</button>`; })()}</div></div>
-        <label class="pp-row pp-check"><span>Анимацияны азайту</span><input type="checkbox" ${pr.rm ? "checked" : ""}></label>
-        <button type="button" class="pp-reset">Әдепкі баптаулар</button>`;
+        <label class="pp-row pp-check"><span>Анимацияны азайту</span><input type="checkbox" data-p="rm" ${pr.rm ? "checked" : ""}></label>
+        <label class="pp-row pp-check"><span>Жоғары контраст</span><input type="checkbox" data-p="hc" ${pr.hc ? "checked" : ""}></label>
+        <label class="pp-row pp-check"><span>Оқуға жеңіл мәтін</span><input type="checkbox" data-p="rd" ${pr.rd ? "checked" : ""}></label>
+        <label class="pp-row pp-check"><span>Айқын фокус жиегі</span><input type="checkbox" data-p="fv" ${pr.fv ? "checked" : ""}></label>
+        <label class="pp-row pp-check"><span>Код оқушысы батырмалары</span><input type="checkbox" data-p="cr" ${pr.cr ? "checked" : ""}></label>
+        <button type="button" class="pp-reset">Әдепкі баптаулар</button>
+        <a class="pp-more" href="${ROOT_URL}accessibility.html">Қолжетімділік туралы</a>`;
     };
     const save = (pr) => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pr)); } catch (e) {} applyPrefs(pr); render(); };
     btns.forEach((btn) => btn.addEventListener("click", (e) => {
@@ -3379,8 +3390,8 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
             render();
             return;
           }
-          else if (t.classList.contains("pp-reset")) { save({ fs: 17, lh: 1.7, cw: 760, rm: false }); return; }
-          else if (t.type === "checkbox") pr.rm = t.checked;
+          else if (t.classList.contains("pp-reset")) { save({ fs: 17, lh: 1.7, cw: 760, rm: false, hc: false, rd: false, fv: false, cr: false }); return; }
+          else if (t.type === "checkbox" && t.dataset.p) pr[t.dataset.p] = t.checked;
           else return;
           save(pr);
         });
