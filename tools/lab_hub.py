@@ -22,6 +22,7 @@ LAB = [
     ]),
     ("code", "Код жазу", "#ffd36b", [
         ("playground.html", "Сынақ алаңы: код редакторы"),
+        ("robot.html", "Робот полигоны"),
         ("academy/bota.html", "Бота әлемі"),
         ("academy/oyu.html", "Ою студиясы"),
         ("academy/xray.html", "Code X-RAY"),
