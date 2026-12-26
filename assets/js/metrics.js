@@ -87,6 +87,14 @@
   }
   fetch(API, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_days: 31 }) })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rows) => render(Array.isArray(rows) ? rows : []))
+    .then((rows) => {
+      const list = Array.isArray(rows) ? rows : [];
+      render(list);
+      // Ашық нәтиже тақтасы (assets/js/ao-outcomes.js): бірінші талпыныстардың жиынтығы
+      K.loadScript("assets/js/ao-outcomes.js").then(() => {
+        const O = window.AO17Outcomes, box = document.querySelector(".oo-body");
+        if (O && box) box.innerHTML = O.html(O.aggregate(list), esc);
+      }).catch(() => {});
+    })
     .catch(() => { state.innerHTML = "<p><b>Санақ жақында басталады.</b> Бұлттағы метрикалар қызметі әлі қосылмаған.</p>"; });
 })();
