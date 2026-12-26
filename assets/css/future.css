@@ -73,6 +73,9 @@
 .wc-b b { font-size: 1rem; }
 .wc-b span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
 .wc-b small { font-weight: 700; color: var(--a2, #0f766e); }
+/* түнгі режимде қою --a2 қараңғы фонда оқылмайды (WCAG 1.4.3): ашық --a реңі */
+:root[data-theme="dark"] .wc-b small { color: var(--a, #5eead4); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wc-b small { color: var(--a, #5eead4); } }
 .wc-plan > div { border-style: dashed; }   /* opacity жоқ: мөлдірлік мәтін контрастын WCAG AA-дан төмендетеді */
 .wc-plan small { color: var(--muted); }
 .wc-open > a { border-color: var(--a2, #0f766e); box-shadow: 0 0 0 2px color-mix(in srgb, var(--a) 40%, transparent); }
