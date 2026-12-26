@@ -388,6 +388,8 @@
     if (document.querySelector("[data-ao-next]")) loadScript("assets/js/ao-next.js");
     // Ауыл режимі: auyl.html беті және мұғалімнің тапсырма QR-коды (#task=KZT1.…) кез келген бетте қабылданады
     if (document.querySelector(".auyl") || /[#&]task=KZT1\./.test(location.hash)) loadScript("assets/js/ao-auyl.js");
+    // «Кодпен қазақша»: бағдарламалау лекцияларында орысша аударма батырмасы және kodpen.html беті
+    if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
     // AO17 аккаунты: кірген болса, прогресс серверге (ao_progress) өзі синхрондалады; жабық платформа беттері ao.js-ті өзі қосады
