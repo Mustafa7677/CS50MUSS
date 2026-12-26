@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Робот полигоны: роботты Python-мен басқар - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="Робот полигоны: роботты Python-мен басқар - AO17">
+  <meta property="og:description" content="Браузердегі виртуал робот: Python-мен бағдарламалап, 12 миссияда сенсор, цикл, P-реттегіш және алгоритмді үйрен. Физика нақты: инерция, шу, дөңгелек айырмасы; әр миссия бірнеше нұсқада автоматты тексеріледі.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/robot.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/robot.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Робот полигоны: роботты Python-мен басқар - AO17","url":"https://mustafa7677.github.io/CS50MUSS/robot.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Браузердегі виртуал робот: Python-мен бағдарламалап, 12 миссияда сенсор, цикл, P-реттегіш және алгоритмді үйрен. Физика нақты: инерция, шу, дөңгелек айырмасы; әр миссия бірнеше нұсқада автоматты тексеріледі.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/ao17-editor.css">
+  <link rel="stylesheet" href="assets/css/robot.css">
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/ao17-editor.js" defer></script>
+  <script src="assets/js/robot-sim.js" defer></script>
+  <script src="assets/js/robot-missions.js" defer></script>
+  <script src="assets/js/robot.js" defer></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">AO<span>17</span></a>
+      <nav class="nav">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="" style="--c:#087a96"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Курстар</span><span class="cp-chev" aria-hidden="true">▾</span></button>
+        <a href="academies.html">Академиялар</a>
+        <a href="lectures.html#main">Лекциялар</a>
+        <a href="practice.html">Жаттығу</a>
+        <a href="games.html" class="hide-sm">Ойындар</a>
+        <a href="playground.html" class="hide-sm">Сынақ алаңы</a>
+        <a href="glossary.html" class="hide-sm">Сөздік</a>
+        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
+        <a class="profile-open" href="profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+    <div class="layout single wide">
+    <article class="content rb" id="main">
+      <div class="lecture-head" style="--lc:#1d3557">
+        <div class="num">Робот полигоны</div>
+        <h1>Роботты Python-мен басқар</h1>
+        <p>Робот жинағы жоқ болса да, нағыз робот бағдарламалауды үйренуге болады. Мұндағы робот физика заңымен жүреді: моторында инерция бар, сенсорлары шулы, ал екі дөңгелегі сәл әртүрлі, сондықтан «соқыр» бағдарлама мақсаттан тайып кетеді. 12 миссияда сенсор, цикл, шешім, P-реттегіш және алгоритм арқылы роботты мақсатқа жеткізесің. Әр миссия бірнеше нұсқада тексеріледі: қабырғаға дейінгі қашықтық, сызықтың пішіні, лабиринт әр жолы басқа.</p>
+      </div>
+
+      <section class="rb-missions" aria-labelledby="rb-list-h">
+        <h2 id="rb-list-h" class="rb-h">Миссиялар</h2>
+        <ol class="rb-list" data-rb-list></ol>
+      </section>
+
+      <section class="rb-work" aria-labelledby="rb-title">
+        <div class="rb-left">
+          <div class="rb-mhead"><span class="rb-num" data-rb-num></span><h2 id="rb-title" data-rb-title>Миссия</h2><span class="rb-skill" data-rb-skill></span></div>
+          <p class="rb-brief" data-rb-brief></p>
+          <details class="rb-learn" open><summary>Не үйренесің</summary><p data-rb-learn></p></details>
+          <label class="rb-lbl" for="rb-code">Бағдарлама (Python)</label>
+          <textarea id="rb-code" data-rb-code spellcheck="false" autocapitalize="off" autocomplete="off" rows="16"></textarea>
+          <div class="rb-btns">
+            <button type="button" class="btn gold" data-rb-run>Іске қосу</button>
+            <button type="button" class="btn" data-rb-check>Тексеру: барлық нұсқа</button>
+            <button type="button" class="btn secondary" data-rb-stop hidden>Тоқтату</button>
+            <button type="button" class="btn secondary" data-rb-reset>Бастапқы код</button>
+          </div>
+          <p class="rb-keys">Ctrl+Enter - іске қосу. Бағдарлама біткенде моторлар өзі тоқтайды.</p>
+          <details class="rb-hint" data-rb-hintbox><summary>Кеңес: шешімнің қаңқасы</summary><pre data-rb-hint></pre></details>
+          <details class="rb-api">
+            <summary>Робот командалары</summary>
+            <table>
+              <caption class="rb-cap">Барлығы from robot import * арқылы қосылады</caption>
+              <thead><tr><th scope="col">Команда</th><th scope="col">Не істейді</th></tr></thead>
+              <tbody>
+                <tr><td><code>drive(сол, оң)</code></td><td>Әр моторға жылдамдық береді: -100...100. Келесі команда келгенше солай жүре береді.</td></tr>
+                <tr><td><code>stop()</code></td><td>Моторларды тоқтатады.</td></tr>
+                <tr><td><code>forward(см, жылдамдық=50)</code>, <code>backward(см)</code></td><td>Берілген қашықтыққа түзу жүреді: энкодер мен гироскоп бағытты ұстайды.</td></tr>
+                <tr><td><code>turn(градус)</code>, <code>turn_left(90)</code>, <code>turn_right(90)</code></td><td>Орнында бұрылады. turn(оң сан) - оңға (сағат тілімен), теріс сан - солға.</td></tr>
+                <tr><td><code>wait(секунд)</code></td><td>Күтеді, ал моторлар соңғы командамен жүре береді.</td></tr>
+                <tr><td><code>distance()</code>, <code>distance_left()</code>, <code>distance_right()</code></td><td>Алдағы, сол және оң жақтағы кедергіге дейінгі қашықтық, см (ең көбі 250).</td></tr>
+                <tr><td><code>line()</code></td><td>Үш сызық сенсоры: (сол, орта, оң), 0 - қара, 100 - ақ.</td></tr>
+                <tr><td><code>color()</code></td><td>Орта сенсордың астындағы түс: «ақ», «қара», «қызыл», «жасыл», «көк», «сары», «сұр».</td></tr>
+                <tr><td><code>heading()</code></td><td>Гироскоп: стартқа қатысты жинақталатын бұрыш, градус. Оңға бұрылса өседі.</td></tr>
+                <tr><td><code>encoders()</code>, <code>reset_encoders()</code></td><td>Сол және оң дөңгелек жүрген жол, см.</td></tr>
+                <tr><td><code>grab()</code>, <code>release()</code>, <code>holding()</code></td><td>Қармауыш: текшені ұстау, қою, қолдағы текшенің түсі (бос болса None).</td></tr>
+                <tr><td><code>time()</code>, <code>print(...)</code>, <code>say(...)</code>, <code>led(түс)</code></td><td>Миссия уақыты (с), консольге жазу, роботтың шамы.</td></tr>
+              </tbody>
+            </table>
+            <p class="rb-note">Әр команда, тіпті сенсорды оқу да, 10 миллисекунд алады: нағыз контроллердегі цикл сияқты. Сондықтан <code>while distance() &gt; 10: drive(50, 50)</code> циклі уақытты өзі алға жылжытады.</p>
+          </details>
+        </div>
+
+        <div class="rb-right">
+          <div class="rb-bar">
+            <div class="rb-seeds" role="group" aria-label="Әлемнің нұсқасы" data-rb-seeds></div>
+            <label class="rb-speed">Жылдамдық <select data-rb-speed><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option></select></label>
+          </div>
+          <canvas class="rb-stage" data-rb-canvas role="img" aria-label="Полигон: үстінен қарағандағы робот пен әлем"></canvas>
+          <div class="rb-time">
+            <button type="button" class="rb-play" data-rb-play aria-label="Ойнату" disabled>▶</button>
+            <input type="range" min="0" max="0" step="0.01" value="0" data-rb-scrub aria-label="Уақыт сызығы" disabled>
+            <output data-rb-clock>0.0 с</output>
+          </div>
+          <dl class="rb-tele" data-rb-tele>
+            <div><dt>Қашықтық</dt><dd data-k="d">-</dd></div>
+            <div><dt>Сызық (с · о · о)</dt><dd data-k="line">-</dd></div>
+            <div><dt>Түс</dt><dd data-k="color">-</dd></div>
+            <div><dt>Бағыт</dt><dd data-k="h">-</dd></div>
+            <div><dt>Соқтығыс</dt><dd data-k="c">-</dd></div>
+          </dl>
+          <canvas class="rb-chart" data-rb-chart aria-hidden="true"></canvas>
+          <p class="rb-legend" aria-hidden="true"><span class="k-d">қашықтық</span> <span class="k-l">сол</span> <span class="k-m">орта</span> <span class="k-r">оң сенсор</span></p>
+          <div class="rb-result" data-rb-result role="status" aria-live="polite"></div>
+          <pre class="rb-console" data-rb-console aria-label="Бағдарламаның шығысы" tabindex="0"></pre>
+        </div>
+      </section>
+
+      <section class="rb-about" aria-labelledby="rb-about-h">
+        <h2 id="rb-about-h">Полигон қалай жұмыс істейді</h2>
+        <ul>
+          <li><b>Нағыз физика.</b> Робот - екі дөңгелекті арба: дөңгелектер арасы 12 см, ең жоғарғы жылдамдығы 40 см/с, моторы бірден емес, біртіндеп үдейді. Әр «нұсқада» дөңгелектердің диаметрі сәл басқа, гироскоп сәл ығысады, сенсорлар шулы.</li>
+          <li><b>Бағдарлама тез, анимация кейін.</b> Python браузердің өзінде (Pyodide) орындалады. Робот командалары симуляцияны алға жылжытады, барлық кадр жазылады, сосын оны уақыт сызығымен қарап, кез келген сәтке тоқтап, сенсорлардың көрсеткішін көресің.</li>
+          <li><b>Әділ тексеру.</b> «Тексеру» бағдарламаны миссияның барлық нұсқасында іске қосады. Бір нұсқада ғана өтетін, сандары жатталған бағдарлама өтпейді: сенсорды қолдану керек.</li>
+          <li><b>Жұлдыздар.</b> ★ - барлық нұсқада өтті, ★★ - бірде-бір соқтығыссыз, ★★★ - par уақытынан да тез. Нәтиже мен кодың осы құрылғыда сақталады.</li>
+          <li><b>Интернет.</b> Python бірінші рет интернеттен жүктеледі (шамамен 10 секунд). Сайт бір рет ашылған соң, ол құрылғыда интернетсіз де жұмыс істей береді.</li>
+        </ul>
+        <p>Робот туралы теория <a href="academy/robotics/index.html">Robotics академиясында</a>: сенсор мен сүзгі, PID, кинематика, A* іздеу.</p>
+      </section>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="index.html"><img src="assets/img/seal.svg" alt="" width="52" height="52"><span><b>AO</b>17</span></a><p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h4>Академиялар</h4><ul><li><a href="academies.html">Барлық академиялар</a></li><li><a href="academy/index.html">CS Universe</a></li><li><a href="academies.html?g=tech">Технология академиялары</a></li><li><a href="academy/career/index.html">Мансап академиясы</a></li><li><a href="academy/business/index.html">Бизнес мектебі</a></li><li><a href="academy/global/index.html">Әлемдік нарық академиясы</a></li><li><a href="academy/design/index.html">Дизайн академиясы</a></li><li><a href="academy/research/index.html">Ғылыми зерттеу академиясы</a></li><li><a href="academy/finance/index.html">Қаржылық сауаттылық академиясы</a></li><li><a href="academy/trading/index.html">Трейдинг академиясы</a></li><li><a href="academy/stocks/index.html">Акциялар академиясы (бонус)</a></li><li><a href="academy/waves/index.html">8D академиясы: толқын мен дыбыс</a></li><li><a href="academy/se/index.html">8D университеті: SE</a></li><li><a href="academy/is/index.html">8D университеті: IS</a></li><li><a href="academy/automation/index.html">AI және бизнес автоматтандыру</a></li><li><a href="academy/mobile/index.html">Мобильді қосымша инженериясы</a></li><li><a href="academy/qa/index.html">QA және тестілеуді автоматтандыру</a></li><li><a href="academy/pro/index.html">Кәсіби IT бағдарламалары</a></li><li><a href="academy/3d/index.html">3D зертханалар</a></li><li><a href="programming.html">Бағдарламалау</a></li><li><a href="academy/session/index.html">Сессия академиясы: рубежка</a></li><li><a href="academy/examlab/index.html">Exam Lab: C++/Java емтихан</a></li><li><a href="academy/codeexam/index.html">Code Exam Academy (English)</a></li><li><a href="academy/bank/index.html">Build a Bank миссиясы</a></li><li><a href="en/">English Academy</a></li><li><a href="en/skills.html">Ағылшын: дағдылар</a></li><li><a href="math/">Математика</a></li><li><a href="academy/ielts/index.html">IELTS</a></li><li><a href="academy/sat/index.html">Digital SAT</a></li><li><a href="academy/labs/index.html">CS зертханалары</a></li><li><a href="academy/study.html">Менің оқуым</a></li></ul></div><div class="ft-col"><h4>Оқу</h4><ul><li><a href="lectures.html#main">Лекциялар</a></li><li><a href="courses.html">Барлық курстар</a></li><li><a href="map.html">Курс картасы</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="exam.html">Қорытынды емтихан</a></li><li><a href="yurt.html">Менің шаңырағым</a></li></ul></div><div class="ft-col"><h4>Жаттығу</h4><ul><li><a href="lab.html">Зертхана</a></li><li><a href="practice.html">Жаттығулар</a></li><li><a href="playground.html">Сынақ алаңы</a></li><li><a href="viz.html">Визуализациялар</a></li><li><a href="flashcards.html">Флэш-карточкалар</a></li><li><a href="games.html">Ойындар</a></li><li><a href="debug.html">Қатені тап</a></li><li><a href="detective.html">SQL детектив</a></li><li><a href="flask.html">Flask зертханасы</a></li><li><a href="projects.html">Жобалар шеберханасы</a></li></ul></div><div class="ft-col"><h4>Жоба</h4><ul><li><a href="about.html">Курс туралы</a></li><li><a href="team.html">Команда</a></li><li><a href="alash.html">Алаш тұлғалары</a></li><li><a href="posters.html">Афиша: постер мен фильм</a></li><li><a href="certificate.html">Сертификат</a></li><li><a href="login.html">Кіру: оқушы мен мұғалім</a></li><li><a href="teacher.html">Мұғалім беті</a></li><li><a href="profile.html">Менің кабинетім</a></li><li><a href="programs.html">Бағдарламалар</a></li><li><a href="schools.html">Мектептерге</a></li><li><a href="partners.html">Серіктестерге</a></li><li><a href="international.html">AO17 in English</a></li><li><a href="metrics.html">Ашық метрикалар</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 — Harvard University-ден тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="cpp/">C++</a> · <a href="java/">Java</a> · <a href="en/">Ағылшын тілі</a> · <a href="math/">Математика</a></p><p class="ft-links"><a href="copyright.html">Авторлық құқық және лицензиялар</a> · <a href="privacy.html">Құпиялылық</a> · <a href="terms.html">Пайдалану шарттары</a> · <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · <a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>
+    </div>
+  </footer>
+</body>
+</html>
