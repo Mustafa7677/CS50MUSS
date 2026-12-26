@@ -21,6 +21,11 @@
     try { if (localStorage.getItem("cs50kz:noanalytics") === "1") return true; } catch (e) { return true; }
     return location.hostname !== "mustafa7677.github.io" || navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true;
   }
+  // Ашық нәтиже тақтасы (assets/js/ao-outcomes.js, metrics.html#outcomes): бірінші талпыныстың себеті (0-4), нақты пайыз емес
+  function outcome(kind, course, pct) {
+    const p = Math.max(0, Math.min(100, +pct || 0)), b = p < 40 ? 0 : p < 55 ? 1 : p < 70 ? 2 : p < 85 ? 3 : 4;
+    track(kind, `${/^(x|python|sql|ai|web|cpp|java|en|math)$/.test(course) ? course : "x"}/${b}`);
+  }
   function track(kind, key) {
     if (trackingOff()) return;
     const day = new Date().toISOString().slice(0, 10), mark = `${kind}:${key || ""}`;
@@ -377,7 +382,7 @@
     initCertificate();
     initServiceWorker();
     (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(trackVisit);
-    window.CS50KZ = { track, trackingOff, logDay, myCourses, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
+    window.CS50KZ = { track, outcome, trackingOff, logDay, myCourses, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
     if (document.querySelector(".viz, .flashcards, .daily-card, .mixed-quiz, .bug-hunt, .course-map, .trace-quiz, .autograder, .weekly, .sql-grader, .js-grader, .detective, .web-lab, .homepage-check")) loadScript("assets/js/labs.js");
     if (document.querySelector(".flask-lab")) loadScript("assets/js/flask.js");
     if (document.querySelector(".exam")) loadScript("assets/js/exam.js");
@@ -494,6 +499,7 @@
         if (PAGE) {
           const p = Progress.load();
           const prev = p.quiz[PAGE];
+          if (!prev && questions.length) outcome("quiz1", COURSE || "x", (100 * correct) / questions.length);   // Ашық нәтиже тақтасы: тек бірінші талпыныс
           if (!prev || correct >= prev.best) p.quiz[PAGE] = { best: correct, total: questions.length };
           Progress.save(p);
           logDay();
