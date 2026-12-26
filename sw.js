@@ -22,7 +22,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // «Ауыл режимінің» бумалары (ao17-pack-*: auyl.html, assets/js/ao-auyl.js) жаңарғанда сақталады
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.startsWith("ao17-pack")).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
