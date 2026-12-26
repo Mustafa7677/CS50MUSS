@@ -391,6 +391,7 @@
     // «Кодпен қазақша»: бағдарламалау лекцияларында орысша аударма батырмасы және kodpen.html беті
     if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
     if (document.querySelector(".km")) loadScript("assets/js/ao-komekshi.js");   // Мұғалімнің көмекшісі (komekshi.html)
+    if (document.querySelector(".ol")) loadScript("assets/js/ao-olimp.js");   // Олимпиадаға дайындық (olimp.html)
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
     // AO17 аккаунты: кірген болса, прогресс серверге (ao_progress) өзі синхрондалады; жабық платформа беттері ao.js-ті өзі қосады
