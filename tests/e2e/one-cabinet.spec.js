@@ -1,0 +1,25 @@
+// Бір кабинет (assets/js/ao-next.js): төрт кабинет бетінде ортақ қойындылар және «Келесі қадам».
+const { test, expect } = require("@playwright/test");
+const { blockFonts, collectErrors } = require("../support/helpers");
+
+test.beforeEach(async ({ context }) => { await blockFonts(context); });
+
+test("кабинет беттері бір қойындылар қатарымен байланысқан, ағымдағы бет белгіленген", async ({ page }) => {
+  const errs = collectErrors(page);
+  for (const [url, name] of [["profile.html", "Кабинет"], ["yurt.html", "Шаңырақ"], ["academy/study.html", "Менің оқуым"]]) {
+    await page.goto(url);
+    const tabs = page.locator(".nx-tabs a");
+    await expect(tabs).toHaveCount(4);
+    await expect(page.locator('.nx-tabs a[aria-current="page"]')).toHaveText(name);
+  }
+  expect(errs).toEqual([]);
+});
+
+test("жаңа оқушыға «Оқуды бастау», курсты бастаған оқушыға «Жалғастыру»", async ({ page }) => {
+  await page.goto("profile.html");
+  await expect(page.locator(".nx")).toHaveAttribute("data-ao-next-first", "start");
+  await page.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": true }, quiz: {}, tasks: {} })));
+  await page.reload();
+  await expect(page.locator(".nx")).toHaveAttribute("data-ao-next-first", "continue");
+  await expect(page.locator(".nx-main a")).toHaveAttribute("href", /lectures\/week-1\.html$/);
+});
