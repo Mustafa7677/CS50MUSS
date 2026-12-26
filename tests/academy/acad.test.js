@@ -16,13 +16,13 @@ globalThis.AO_CATALOG = CAT;   // find(), lessonState() каталогты globa
 const storage = (o) => (k) => (k in o ? (typeof o[k] === "string" ? o[k] : JSON.stringify(o[k])) : null);
 const ac = (id) => CAT.academies.find((a) => a.id === id);
 
-test("каталог: 27 академия, топтар, беттер бар, id-лер дерекқордың шектеуіне сай", () => {
+test("каталог: 28 академия, топтар, беттер бар, id-лер дерекқордың шектеуіне сай", () => {
   assert.strictEqual(CAT.v, 1);
-  assert.strictEqual(CAT.academies.length, 27);   // 17 + 5 болашақ + 2 нарық + 3 8D (tools/academy/academies.py)
+  assert.strictEqual(CAT.academies.length, 28);   // 18 (ЖИ сауаттылығымен) + 5 болашақ + 2 нарық + 3 8D (tools/academy/academies.py)
   assert.deepStrictEqual(CAT.groups.map((g) => g[0]), ["tech", "skill", "pro", "intl", "future", "market", "d8"]);
   assert.deepStrictEqual(CAT.academies.filter((a) => a.type === "skill").map((a) => a.id), X.SKILL);
   const total = CAT.academies.reduce((n, a) => n + a.lessons.length, 0);
-  assert.strictEqual(total, 343);
+  assert.strictEqual(total, 352);   // + ЖИ сауаттылығының 9 сабағы
   for (const a of CAT.academies) {
     for (const L of a.lessons) {
       const t = `${a.id}/${L.id}`;
