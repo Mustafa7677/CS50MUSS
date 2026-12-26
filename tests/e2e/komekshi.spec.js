@@ -8,16 +8,17 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 test.beforeEach(async ({ context }) => { await blockFonts(context); });
 
-test("жұмыс парағы: 10 сұрақ, жауап кілті; бір нөмір - бір құжат; деректер сақталады", async ({ page }) => {
+test("жұмыс парағы: 5 сұрақ, жауап кілті; бір нөмір - бір құжат; деректер сақталады", async ({ page }) => {
   const errs = collectErrors(page);
   await page.goto("komekshi.html");
   const km = page.locator(".km");
   await expect(km.locator("[name=topic] option").first()).toBeAttached();
   await km.locator("[name=course]").selectOption("python");
+  await km.locator("[name=n]").fill("5");
   await km.locator("[name=seed]").fill("123");
   await km.locator("[name=school]").fill("№5 мектеп");
   await km.getByRole("button", { name: "Дайындау" }).click();
-  await expect(km.locator(".km-out .km-qs").first().locator(":scope > li")).toHaveCount(10);
+  await expect(km.locator(".km-out .km-qs").first().locator(":scope > li")).toHaveCount(5);
   await expect(km.locator(".km-key .km-k")).toContainText("1");
   await expect(km.locator(".km-school").first()).toContainText("№5 мектеп");
   await expect(km.locator(".km-print")).toBeVisible();
