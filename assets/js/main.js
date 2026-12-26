@@ -2542,6 +2542,7 @@
           out.className = "run-output";
           pre.after(out);
         }
+        if (out.nextElementSibling && out.nextElementSibling.classList.contains("bc")) out.nextElementSibling.remove();
         out.textContent = pyodideReady ? "Орындалып жатыр..." : "Python жүктелуде (бірінші рет ~10 секунд)...";
         mark("python");
         btn.disabled = true;
@@ -2558,6 +2559,7 @@
           }
           out.textContent = String(e.message || e).split("\n").filter((l) => !/File "\/lib|_pyodide|pyodide\./.test(l)).join("\n");
           out.classList.add("err");
+          coach({ lang: "python", code: pre.querySelector("code").innerText, error: out.textContent, anchor: out });
         }
         btn.disabled = false;
       });
@@ -2577,6 +2579,24 @@
       throw e;
     }
     return buf;
+  }
+
+  // Бота тәлімгер (assets/js/ao-bota-coach.js): қатеге бағыттаушы сұрақтар. Файл тек қате болғанда жүктеледі.
+  function coach(opts) {
+    loadScript("assets/js/ao-bota-coach.js").then(async () => {
+      if (!window.AO17BotaCoach) return;
+      if (opts.lang === "python" && pyodideReady) { try { opts.py = await pyodideReady; } catch (_) { /* Python жоқ */ } }
+      window.AO17BotaCoach.show(opts);
+    }).catch(() => { /* тәлімгер жүктелмеді: қате хабары бәрібір көрінеді */ });
+  }
+
+  // textarea-да n-жолды белгілеу (Бота тәлімгер «қара» қадамында)
+  function selectLine(ta, n) {
+    const rows = ta.value.split("\n");
+    if (n < 1 || n > rows.length) return;
+    const start = rows.slice(0, n - 1).reduce((k, r) => k + r.length + 1, 0);
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(start, start + rows[n - 1].length);
   }
 
   function pythonError(e) {
@@ -3116,6 +3136,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
             ? "Python жүктелмеді. Интернет байланысын тексеріп, қайта көріңіз."
             : (e.partial || "") + pythonError(e);
           if (e instanceof Event) pyodideReady = null;
+          else if (pyodideReady) coach({ lang: "python", code, error: pythonError(e), anchor: box, onLine: (n) => selectLine(editor, n) });
         }
       } else {
         out.innerHTML = '<p class="sql-msg">Орындалып жатыр...</p>';
@@ -3125,6 +3146,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
           if (/\b(CREATE|DROP|ALTER)\b/i.test(code)) showSchema();
         } catch (e) {
           out.innerHTML = `<p class="sql-msg err">Қате: ${escapeHtml(String(e.message || e))}</p>`;
+          let db = null;
+          try { db = await getDb(dbSelect.value); } catch (_) { /* дерекқор жоқ */ }
+          coach({ lang: "sql", code, error: String(e.message || e), anchor: out.firstChild, db });
         }
       }
     }
