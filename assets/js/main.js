@@ -377,13 +377,15 @@
     initCertificate();
     initServiceWorker();
     (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(trackVisit);
-    window.CS50KZ = { track, trackingOff, logDay, myCourses, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
+    window.CS50KZ = { track, trackingOff, logDay, myCourses, unitLabel, parseCode, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
     if (document.querySelector(".viz, .flashcards, .daily-card, .mixed-quiz, .bug-hunt, .course-map, .trace-quiz, .autograder, .weekly, .sql-grader, .js-grader, .detective, .web-lab, .homepage-check")) loadScript("assets/js/labs.js");
     if (document.querySelector(".flask-lab")) loadScript("assets/js/flask.js");
     if (document.querySelector(".exam")) loadScript("assets/js/exam.js");
     if (document.querySelector(".om")) loadScript("assets/js/metrics.js");
     if (document.querySelector(".inv-form")) loadScript("assets/js/feedback.js"); // өтінім формасы бірден жұмыс істесін
     if (document.querySelector(".profile")) loadScript("assets/js/profile.js");
+    // Ауыл режимі: auyl.html беті және мұғалімнің тапсырма QR-коды (#task=KZT1.…) кез келген бетте қабылданады
+    if (document.querySelector(".auyl") || /[#&]task=KZT1\./.test(location.hash)) loadScript("assets/js/ao-auyl.js");
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
     // AO17 аккаунты: кірген болса, прогресс серверге (ao_progress) өзі синхрондалады; жабық платформа беттері ao.js-ті өзі қосады
