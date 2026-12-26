@@ -389,6 +389,7 @@
     if (document.querySelector(".om")) loadScript("assets/js/metrics.js");
     if (document.querySelector(".inv-form")) loadScript("assets/js/feedback.js"); // өтінім формасы бірден жұмыс істесін
     if (document.querySelector(".profile")) loadScript("assets/js/profile.js");
+    if (document.querySelector(".bota2")) loadScript("assets/js/ao-bota2.js");   // Бота 2: ЖИ-көмекші (bota2.html, supabase/functions/bota-ai)
     if (document.querySelector(".aa")) loadScript("assets/js/ao-ata.js");   // Ата-анаға апталық есеп (ata-ana.html)
     if (document.querySelector(".ol")) loadScript("assets/js/ao-olimp.js");   // Олимпиадаға дайындық (olimp.html)
     if (document.querySelector(".km")) loadScript("assets/js/ao-komekshi.js");   // Мұғалімнің көмекшісі (komekshi.html)
