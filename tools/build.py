@@ -394,7 +394,7 @@ HARVARD_URL = "https://cs50.harvard.edu/"
 #   M - аралас бет (интерфейс - B, Harvard бейімдеулері мен тексерілетін материал - A/R)
 B_PAGES = {"detective.html", "projects.html", "flask.html", "alash.html", "viz.html", "playground.html", "games.html", "profile.html", "yurt.html",
            "teacher.html", "login.html", "admin.html", "control.html", "student.html", "certificate.html", "404.html", "copyright.html", "partners.html", "metrics.html", "posters.html", "team.html",
-           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "lab.html"}
+           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "lab.html", "olimp.html"}
 
 # Негізгі мазмұны ағылшынша беттер: schema.org inLanguage "en" (сайттың навигациясы қазақша қалады, мазмұн блогы lang="en")
 EN_PAGES = {"international.html"}
@@ -608,7 +608,7 @@ HEAD_STYLE = {
     "flashcards.html": ("#f08a24", ""), "debug.html": ("#e04545", ""), "glossary.html": ("#2b7bd6", ""),
     "cheatsheet.html": ("#2fa36b", ""), "map.html": ("#8b5cf6", ""), "teacher.html": ("#f08a24", ""), "login.html": ("#0a4c7a", ""), "admin.html": ("#0a4c7a", ""), "control.html": ("#0a4c7a", ""), "student.html": ("#0a4c7a", ""), "profile.html": ("#0f9fb5", ""), "yurt.html": ("#c99500", ""), "games.html": ("#7c3aed", ""), "copyright.html": ("#475569", ""), "alash.html": ("#c99500", ""),
     "partners.html": ("#0a4c7a", ""), "international.html": ("#0a4c7a", ""), "metrics.html": ("#0086b3", ""), "posters.html": ("#8a6634", ""), "team.html": ("#7a2f2f", ""),
-    "schools.html": ("#2e6b4f", ""), "privacy.html": ("#475569", ""), "terms.html": ("#475569", ""), "programs.html": ("#0a4c7a", ""),
+    "schools.html": ("#2e6b4f", ""), "olimp.html": ("#7a2f2f", ""), "privacy.html": ("#475569", ""), "terms.html": ("#475569", ""), "programs.html": ("#0a4c7a", ""),
 }
 
 
@@ -1186,7 +1186,7 @@ def main():
                          ("debug.html", "practice"), ("map.html", "practice"),
                          ("detective.html", "practice"), ("flask.html", "practice"), ("projects.html", "practice"), ("exam.html", "practice"), ("profile.html", "profile"), ("yurt.html", "profile"), ("games.html", "games"), ("copyright.html", "about"), ("team.html", "about"), ("alash.html", "about"), ("courses.html", "courses"), ("programming.html", "courses"), ("partners.html", "about"), ("metrics.html", "about"), ("posters.html", "courses"),
                          ("schools.html", "about"), ("privacy.html", "about"), ("terms.html", "about"), ("programs.html", "about"), ("international.html", "about"),
-                         ("academies.html", "academies"), ("lab.html", "")]:
+                         ("academies.html", "academies"), ("lab.html", ""), ("olimp.html", "practice")]:
         if (ROOT / page).exists():
             process_page(ROOT / page, "", active)
     for tp in TEAM_PAGES:
@@ -1212,7 +1212,7 @@ def main():
     (ROOT / "assets/data/quiz.js").write_text(
         "window.CS50KZ_QUIZ = " + json.dumps(quiz, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     pages = ["", "practice.html", "playground.html", "viz.html", "flashcards.html", "glossary.html",
-             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "academies.html", "lab.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
+             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "academies.html", "lab.html", "olimp.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in pages) + "</urlset>\n", encoding="utf-8")
