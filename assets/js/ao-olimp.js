@@ -50,15 +50,18 @@
     };
     const judge = async (code, tests) => { const py = await judgeReady(); return JSON.parse(py.globals.get("judge_json")(code, JSON.stringify({ mode: "io", tests }))); };
 
+    let cur = "";
     const drawList = () => {
       const st = get(), sm = summary(D.problems, st);
       list.innerHTML = D.levels.map(([lv, name]) => `<section class="ol-lv"><h2>${esc(name)} <small>${(sm[lv] || {}).solved || 0} / ${(sm[lv] || {}).total || 0}</small></h2><ol>`
-        + D.problems.filter((p) => p.lvl === lv).map((p) => `<li><a href="#${esc(p.id)}" class="ol-p${(st.solved || {})[p.id] ? " is-done" : ""}" data-id="${esc(p.id)}">${(st.solved || {})[p.id] ? "✓ " : ""}${esc(p.title)}<small>${esc(p.topic)}</small></a></li>`).join("")
+        + D.problems.filter((p) => p.lvl === lv).map((p) => `<li><button type="button" class="ol-p${(st.solved || {})[p.id] ? " is-done" : ""}" data-id="${esc(p.id)}" aria-pressed="${p.id === cur}">${(st.solved || {})[p.id] ? "✓ " : ""}${esc(p.title)}<small>${esc(p.topic)}</small></button></li>`).join("")
         + "</ol></section>").join("");
     };
     const show = (id) => {
       const p = D.problems.find((x) => x.id === id);
       if (!p) { view.hidden = true; return; }
+      cur = id;
+      list.querySelectorAll("[data-id]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
       const st = get();
       view.hidden = false;
       view.innerHTML = `<p class="ol-meta">${esc(LV[p.lvl])} · ${esc(p.topic)}</p><h2 tabindex="-1">${esc(p.title)}</h2>${p.text}
