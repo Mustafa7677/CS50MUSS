@@ -1,7 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // Ықшам басты бет (index.html #today, tools/home_hub.py, assets/js/home-hub.js) және одан көшкен бөлімдер.
 // Тексереміз: басты бетте тек бренд, екі нұсқалы сәлем, бес жылдам кіру, «Менің оқуым» және «AO17 әлемі» бар;
-// 34 академия, ұзақ тарих пен барлық статистика өз орнына көшті (каталог, «Платформа туралы», «AO17 әлемі», лекциялар,
+// 35 академия, ұзақ тарих пен барлық статистика өз орнына көшті (каталог, «Платформа туралы», «AO17 әлемі», лекциялар,
 // зертхана) және ешқайсысы жоғалмады; ескі index.html#… сілтемелері жаңа орнына апарады; телефонда бәрі бір экранда.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
@@ -27,11 +27,11 @@ test("жаңа қолданушы: ықшам басты бет - бренд, с
   expect(await page.evaluate(() => document.querySelector("header.topbar").nextElementSibling.id)).toBe("main");
   await expect(page.locator("main#main")).toHaveAttribute("data-state", "new");
   await expect(hub).toBeInViewport();
-  // бренд: AO17 / АЛАШ БАСТАҒАН БІЛІМ ЖОЛЫ / Бір шаңырақ. 34 академия. Білім. Ғылым. Болашақ.
+  // бренд: AO17 / АЛАШ БАСТАҒАН БІЛІМ ЖОЛЫ / Бір шаңырақ. 35 академия. Білім. Ғылым. Болашақ.
   await expect(hub.locator(".hh-hero .hh-bk")).toHaveText("AO17");
   await expect(hub.locator("h1.hh-h1")).toHaveText("Алаш бастаған білім жолы");
   expect(await hub.locator("h1.hh-h1").evaluate((e) => getComputedStyle(e).textTransform)).toBe("uppercase");
-  await expect(hub.locator(".hh-hero .hh-bs")).toHaveText("Бір шаңырақ. 34 академия. Білім. Ғылым. Болашақ.");
+  await expect(hub.locator(".hh-hero .hh-bs")).toHaveText("Бір шаңырақ. 35 академия. Білім. Ғылым. Болашақ.");
   await expect(hub.locator(".hh-about")).toHaveAttribute("href", "platform.html");
   // жаңа қолданушының сәлемі мен екі батырмасы
   await expect(hub.locator(".hh-hi")).toHaveText("Қош келдің!");
@@ -57,7 +57,7 @@ test("жаңа қолданушы: ықшам басты бет - бренд, с
   await expect(world.locator(".hh-wname")).toHaveText(["AO17 CS", "AO17 Cinema"]);
   expect(await world.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["world.html#ao17cs", "world.html#cinema"]);
   for (const src of await world.locator("img").evaluateAll((is) => is.map((i) => i.getAttribute("src")))) expect(exists(src), src).toBe(true);
-  // басты бетте 34 академия, ұзақ тарих, барлық статистика мен құралдар жоқ
+  // басты бетте 35 академия, ұзақ тарих, барлық статистика мен құралдар жоқ
   for (const sel of [".ac-card", "#story", ".st-scene", "#teachers", ".hh-dir", ".hh-news", ".route", ".home-games", ".st-proof"]) await expect(page.locator(sel), sel).toHaveCount(0);
   expect(await page.locator("main#main > .hh-in > *").count()).toBe(5);
   expect(await axeOn(page, "#main")).toEqual([]);
@@ -71,7 +71,7 @@ test("ештеңе жоғалмады: көшкен бөлімдер өз бет
   await page.goto("platform.html");
   await expect(page.locator("#pl-title")).toHaveText("Платформа туралы");
   for (const sel of ["#story", "#academies", "#scene-team", "#teachers", "#courses", ".st-proof"]) await expect(page.locator(sel), sel).toHaveCount(1);
-  expect(await page.locator("#academies .ac-card .ac-name").count()).toBeGreaterThanOrEqual(34);
+  expect(await page.locator("#academies .ac-card .ac-name").count()).toBeGreaterThanOrEqual(35);
   const links = await page.locator(".pl-links a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   for (const h of ["#story", "alash.html", "team.html", "partners.html", "metrics.html"]) expect(links).toContain(h);
   for (const h of links) expect(exists(h) || h.startsWith("#"), h).toBe(true);

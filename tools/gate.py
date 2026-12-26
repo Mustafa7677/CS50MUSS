@@ -60,6 +60,7 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
                        "academy/design/",   # Дизайн академиясы (tools/academy/design.py): дәл солай
                        "academy/research/",   # Ғылыми зерттеу академиясы (tools/academy/research.py): дәл солай
                        "academy/finance/",   # Қаржылық сауаттылық академиясы (tools/academy/finance.py): дәл солай
+                       "academy/ailit/",   # ЖИ сауаттылығы академиясы, 1-11 сынып (tools/academy/ailit.py): дәл солай
                        "academy/automation/",   # AI және бизнес автоматтандыру академиясы (tools/academy/automation.py): дәл солай
                        "academy/mobile/",   # Мобильді қосымша инженериясы академиясы (tools/academy/mobile.py): дәл солай
                        "academy/qa/",   # QA және тестілеуді автоматтандыру академиясы (tools/academy/qa.py): дәл солай

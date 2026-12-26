@@ -33,7 +33,7 @@
   };
   // Академиялар (assets/js/ao-catalog.js): қай дағдыға дәлел береді. Тізімде жоқ жаңа академия - тобы бойынша (GROUP).
   const ACADEMY = {
-    ai: "ai", data: "ai", automation: "ai", agi: "ai", is: "ai",
+    ai: "ai", data: "ai", automation: "ai", agi: "ai", is: "ai", ailit: "ai",
     software: "prog", gamedev: "prog", mobile: "prog", qa: "prog", codeexam: "prog", se: "prog",
     waves: "math",
     security: "tech", cloud: "tech", engineering: "tech", robotics: "tech", quantum: "tech", future: "tech",

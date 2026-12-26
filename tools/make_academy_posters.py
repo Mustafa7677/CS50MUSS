@@ -266,6 +266,18 @@ def em_finance():
     return g + txt(300, 560, "S = P (1 + r)ⁿ", 30, G, font=MONO)
 
 
+def em_ailit():
+    """ЖИ сауаттылығы: бастауыштан 11-сыныпқа дейінгі үш баспалдақ, үстінде нейрон, ортада робот-бет."""
+    g = f'<rect x="200" y="120" width="200" height="150" rx="34" fill="{DK}" stroke="{G}" stroke-width="5"/>'
+    g += f'<circle cx="255" cy="195" r="18" fill="{LT}"/><circle cx="345" cy="195" r="18" fill="{LT}"/>'
+    g += stroke('<path d="M300 120V78M270 240H330"/>', 6, G) + f'<circle cx="300" cy="70" r="12" fill="{DK}" stroke="{LT}" stroke-width="4"/>'
+    for i, (x, w) in enumerate(((120, 120), (240, 120), (360, 120))):
+        y = 470 - i * 60
+        g += f'<rect x="{x}" y="{y}" width="{w}" height="{520 - y}" fill="{DK}" stroke="{LT if i == 2 else G}" stroke-width="3.5"/>'
+    g += txt(180, 505, "1-4", 26, G, italic=True) + txt(300, 505, "5-9", 26, G, italic=True) + txt(420, 505, "10-11", 26, LT, italic=True)
+    return g + txt(300, 560, "z = w·x + b", 28, G, font=MONO)
+
+
 def em_automation():
     """Триггер → қадам → шешім → автомат не адам; тісті доңғалақ."""
     g = f'<circle cx="80" cy="140" r="38" fill="{DK}" stroke="{G}" stroke-width="4"/><path d="M84 112 L66 146 H82 L74 170 L96 132 H80 Z" fill="{LT}"/>'
@@ -541,7 +553,7 @@ def em_is():
 
 EMBLEM = {"ai": em_ai, "software": em_software, "security": em_security, "data": em_data, "cloud": em_cloud, "gamedev": em_gamedev,
           "engineering": em_engineering, "career": em_career, "business": em_business, "global": em_global, "design": em_design,
-          "research": em_research, "finance": em_finance, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
+          "research": em_research, "finance": em_finance, "ailit": em_ailit, "automation": em_automation, "mobile": em_mobile, "qa": em_qa, "examlab": em_examlab,
           "codeexam": em_codeexam, "session": em_session, "trading": em_trading, "stocks": em_stocks, "sat": em_sat, "ielts": em_ielts,
           "world": em_world, "agi": em_agi, "robotics": em_robotics, "quantum": em_quantum, "future": em_future, "waves": em_waves, "se": em_se, "is": em_is}
 

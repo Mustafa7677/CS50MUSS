@@ -244,7 +244,7 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
 test("басты бет, мәзір, футер және бағдарламалар беті Бизнес мектебіне апарады", async ({ page }) => {
   await page.goto("platform.html");
   const grid = page.locator("#skill-academies .ac-skill-grid");
-  await expect(grid.locator("a.ac-card")).toHaveCount(6);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық
+  await expect(grid.locator("a.ac-card")).toHaveCount(7);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы
   const card = page.locator('a#business-academy[data-skill="business"]');
   await expect(card).toHaveAttribute("href", "academy/business/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Бизнес мектебі");
