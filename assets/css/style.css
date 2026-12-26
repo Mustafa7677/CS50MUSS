@@ -6910,3 +6910,43 @@ nav.ac-path > h2 { margin: 0 0 4px; font-size: 1.3rem; }
 .ac-path .ap-u { font-size: .95rem; font-weight: 600; }
 .ac-path small { margin-top: 2px; color: var(--muted); font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .ac-path a { transition: none; } .ac-path a:hover { transform: none; } }
+
+/* ===== Мұғалімнің көмекшісі (komekshi.html, assets/js/ao-komekshi.js): форма және басып шығарылатын құжат ===== */
+.km-form { display: grid; gap: 14px; margin: 18px 0; }
+.km-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 14px; margin: 0; min-width: 0; }
+.km-box legend { font-weight: 700; padding: 0 6px; }
+.km-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.km-kind { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.km-kind:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.km-row { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.km-f { display: grid; gap: 4px; flex: 1 1 150px; min-width: 0; font-size: .92rem; }
+.km-f.km-wide { flex: 3 1 260px; }
+.km-f input, .km-f select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.km-hint, .km-msg, .km-more { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+.km-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.km-out { border: 1px solid var(--border); border-radius: 12px; padding: 8px 18px; background: var(--surface); overflow-x: auto; }
+.km-page { padding: 14px 0 18px; border-bottom: 2px dashed var(--border); }
+.km-page:last-child { border-bottom: 0; }
+.km-dh h2 { margin: 4px 0; font-size: 1.3rem; }
+.km-school, .km-sub { margin: 0; color: var(--muted); font-size: .9rem; }
+.km-name { margin: 8px 0 12px; }
+.km-line { display: inline-block; min-width: 14em; border-bottom: 1px solid currentColor; margin: 0 4px; height: 1.1em; vertical-align: bottom; }
+.km-qs { padding-left: 1.4em; }
+.km-qs > li { margin: 0 0 12px; break-inside: avoid; }
+.km-q { margin: 0 0 4px; font-weight: 600; }
+.km-o { margin: 0; padding-left: 1.6em; }
+.km-open, .km-conf { margin: 8px 0; }
+.km-cut { text-align: center; color: var(--muted); overflow: hidden; white-space: nowrap; margin: 14px 0; }
+.km-k { font: 600 1rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.km-ex { font-size: .9rem; padding-left: 1.4em; }
+.km-plan table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: .92rem; }
+.km-plan th, .km-plan td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.km-plan th small { display: block; color: var(--muted); font-weight: 400; }
+.km-plan ul { margin: 0; padding-left: 1.2em; }
+@media print {
+  body:has(.km) .topbar, body:has(.km) .footer, body:has(.km) .skip-link, .km .lecture-head, .km-form, .km-more, .bottom-nav { display: none !important; }
+  .km, .km-out { border: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; overflow: visible !important; }
+  .km-page { border: 0; break-after: page; padding: 0; }
+  .km-page:last-child { break-after: auto; }
+  .km-two .km-exit { min-height: 45vh; }
+}
