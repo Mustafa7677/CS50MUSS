@@ -4,8 +4,8 @@
      * «Келесі қадам»: оқушының бүкіл сайттағы ізінен бір негізгі әрекет және ең көбі екі қосымша әрекет.
        Реті: мерзімі өткен/жақын мектеп тапсырмасы, бүгін қайталайтын дағдылар, басталған курсты жалғастыру,
        бүгінгі мақсат пен серияны сақтау, соңғы аптадағы қателер, ештеңе басталмаса - бастау.
-   student.html-де (data-next-plan="off") тек қойындылар: тапсырмалар мен мерзімдерді мектеп кабинетінің өзі көрсетеді.
-   Дерек тек осы құрылғыда (localStorage), ешқайда жіберілмейді. Бетте [data-next] болса, main.js осы файлды жүктейді.
+   student.html-де (data-ao-next-plan="off") тек қойындылар: тапсырмалар мен мерзімдерді мектеп кабинетінің өзі көрсетеді.
+   Дерек тек осы құрылғыда (localStorage), ешқайда жіберілмейді. Бетте [data-ao-next] болса, main.js осы файлды жүктейді.
    plan(signals) - DOM-сыз таза функция (tests/academy/next.test.js): module.exports. */
 (function (root) {
   "use strict";
@@ -105,27 +105,27 @@
   function render(el, steps, rootUrl) {
     if (!document.getElementById("ao-next-css")) { var st = document.createElement("style"); st.id = "ao-next-css"; st.textContent = CSS; document.head.appendChild(st); }
     var cur = here(rootUrl), html = "";
-    if (!el.hasAttribute("data-next-notabs")) {
+    if (!el.hasAttribute("data-ao-next-notabs")) {
       html += '<nav class="nx-tabs" aria-label="Кабинет бөлімдері">' + TABS.map(function (t) {
         return '<a href="' + esc(rootUrl + t[0]) + '"' + (t[0] === cur ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
       }).join("") + "</nav>";
     }
     if (steps.length) {
       var m = steps[0];
-      html += '<section class="nx" aria-labelledby="nx-h" data-next-first="' + esc(m.id) + '"><h2 id="nx-h">Келесі қадам</h2>' +
+      html += '<section class="nx" aria-labelledby="nx-h" data-ao-next-first="' + esc(m.id) + '"><h2 id="nx-h">Келесі қадам</h2>' +
         '<div class="nx-main"><div><b>' + esc(m.title) + "</b><p>" + esc(m.why) + '</p></div><a class="btn gold" href="' + esc(rootUrl + m.href) + '">' + esc(m.cta) + " →</a></div>" +
         (steps.length > 1 ? '<ul class="nx-more">' + steps.slice(1).map(function (s) {
-          return '<li data-next-step="' + esc(s.id) + '"><a href="' + esc(rootUrl + s.href) + '">' + esc(s.title) + "</a><p>" + esc(s.why) + "</p></li>";
+          return '<li data-ao-next-step="' + esc(s.id) + '"><a href="' + esc(rootUrl + s.href) + '">' + esc(s.title) + "</a><p>" + esc(s.why) + "</p></li>";
         }).join("") + "</ul>" : "") + "</section>";
     }
     el.innerHTML = html;
   }
   function init() {
-    var el = document.querySelector("[data-next]"), K = window.CS50KZ;
+    var el = document.querySelector("[data-ao-next]"), K = window.CS50KZ;
     if (!el || !K) return;
     var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     // Мектеп кабинетінде (student.html) тапсырмалар мен мерзімдерді кабинеттің өзі көрсетеді: мұнда тек қойындылар
-    var steps = el.getAttribute("data-next-plan") === "off" ? [] : plan(collect(get, { courses: K.courseRows ? K.courseRows() : [] }));
+    var steps = el.getAttribute("data-ao-next-plan") === "off" ? [] : plan(collect(get, { courses: K.courseRows ? K.courseRows() : [] }));
     render(el, steps, K.ROOT_URL);
   }
 

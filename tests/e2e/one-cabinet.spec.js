@@ -17,9 +17,9 @@ test("кабинет беттері бір қойындылар қатарыме
 
 test("жаңа оқушыға «Оқуды бастау», курсты бастаған оқушыға «Жалғастыру»", async ({ page }) => {
   await page.goto("profile.html");
-  await expect(page.locator(".nx")).toHaveAttribute("data-next-first", "start");
+  await expect(page.locator(".nx")).toHaveAttribute("data-ao-next-first", "start");
   await page.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": true }, quiz: {}, tasks: {} })));
   await page.reload();
-  await expect(page.locator(".nx")).toHaveAttribute("data-next-first", "continue");
+  await expect(page.locator(".nx")).toHaveAttribute("data-ao-next-first", "continue");
   await expect(page.locator(".nx-main a")).toHaveAttribute("href", /lectures\/week-1\.html$/);
 });

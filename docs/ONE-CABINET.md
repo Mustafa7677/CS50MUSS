@@ -16,4 +16,4 @@
 
 Дерек тек осы құрылғыда (localStorage), ешқайда жіберілмейді.
 
-Құрылымы: `assets/js/ao-next.js` (`plan()` - DOM-сыз таза функция, `collect()` - құрылғыдағы деректі оқу), `main.js` бетте `[data-next]` болса файлды жүктейді және курстар прогресін `CS50KZ.courseRows()` арқылы береді. Тест: `node --test tests/academy/next.test.js`, `tests/e2e/one-cabinet.spec.js`.
+Құрылымы: `assets/js/ao-next.js` (`plan()` - DOM-сыз таза функция, `collect()` - құрылғыдағы деректі оқу), `main.js` бетте `[data-ao-next]` болса файлды жүктейді және курстар прогресін `CS50KZ.courseRows()` арқылы береді. Тест: `node --test tests/academy/next.test.js`, `tests/e2e/one-cabinet.spec.js`.
