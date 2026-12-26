@@ -92,14 +92,14 @@ test("басты бет пен «Платформа туралы»: катало
   for (const f of await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.for))) expect(f).toContain("u");
 });
 
-test("каталог: алты бағыт, 34 академия бәрі бір бағытта, ескі сілтемелер жаңа бағытқа", async ({ page }) => {
+test("каталог: алты бағыт, 35 академия бәрі бір бағытта, ескі сілтемелер жаңа бағытқа", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("academies.html");
   const names = await page.locator(".acat-dir .acat-dname").allInnerTexts();
   expect(names).toEqual(["Білім", "Технология", "Кәсіп", "Университет", "Болашақ", "Қаржы"]);
   const ids = async () => page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id));
   const want = {
-    edu: ["programming", "en", "math", "cs", "ielts", "sat", "research", "waves"],
+    edu: ["programming", "en", "math", "cs", "ielts", "sat", "research", "waves", "ailit"],
     tech: ["ai", "software", "security", "data", "cloud", "gamedev", "engineering"],
     prof: ["career", "business", "global", "design"],
     uni: ["automation", "mobile", "qa", "codeexam", "session", "se", "is"],
