@@ -21,6 +21,11 @@
     try { if (localStorage.getItem("cs50kz:noanalytics") === "1") return true; } catch (e) { return true; }
     return location.hostname !== "mustafa7677.github.io" || navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true;
   }
+  // Ашық нәтиже тақтасы (assets/js/ao-outcomes.js, metrics.html#outcomes): бірінші талпыныстың себеті (0-4), нақты пайыз емес
+  function outcome(kind, course, pct) {
+    const p = Math.max(0, Math.min(100, +pct || 0)), b = p < 40 ? 0 : p < 55 ? 1 : p < 70 ? 2 : p < 85 ? 3 : 4;
+    track(kind, `${/^(x|python|sql|ai|web|cpp|java|en|math)$/.test(course) ? course : "x"}/${b}`);
+  }
   function track(kind, key) {
     if (trackingOff()) return;
     const day = new Date().toISOString().slice(0, 10), mark = `${kind}:${key || ""}`;
@@ -382,7 +387,7 @@
     initCertificate();
     initServiceWorker();
     (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(trackVisit);
-    window.CS50KZ = { track, trackingOff, logDay, myCourses, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
+    window.CS50KZ = { track, outcome, trackingOff, logDay, myCourses, unitLabel, parseCode, courseRows, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
     if (document.querySelector(".viz, .flashcards, .daily-card, .mixed-quiz, .bug-hunt, .course-map, .trace-quiz, .autograder, .weekly, .sql-grader, .js-grader, .detective, .web-lab, .homepage-check")) loadScript("assets/js/labs.js");
     if (document.querySelector(".flask-lab")) loadScript("assets/js/flask.js");
     if (document.querySelector("pre")) loadScript("assets/js/ao-a11y.js").catch(() => {});   // код оқушысы: экран оқу құралына жол-жолымен
@@ -390,6 +395,15 @@
     if (document.querySelector(".om")) loadScript("assets/js/metrics.js");
     if (document.querySelector(".inv-form")) loadScript("assets/js/feedback.js"); // өтінім формасы бірден жұмыс істесін
     if (document.querySelector(".profile")) loadScript("assets/js/profile.js");
+    if (document.querySelector(".bota2")) loadScript("assets/js/ao-bota2.js");   // Бота 2: ЖИ-көмекші (bota2.html, supabase/functions/bota-ai)
+    if (document.querySelector(".aa")) loadScript("assets/js/ao-ata.js");   // Ата-анаға апталық есеп (ata-ana.html)
+    if (document.querySelector(".ol")) loadScript("assets/js/ao-olimp.js");   // Олимпиадаға дайындық (olimp.html)
+    if (document.querySelector(".km")) loadScript("assets/js/ao-komekshi.js");   // Мұғалімнің көмекшісі (komekshi.html)
+    // «Кодпен қазақша»: бағдарламалау лекцияларында орысша аударма батырмасы және kodpen.html беті
+    if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
+    // Ауыл режимі: auyl.html беті және мұғалімнің тапсырма QR-коды (#task=KZT1.…) кез келген бетте қабылданады
+    if (document.querySelector(".auyl") || /[#&]task=KZT1\./.test(location.hash)) loadScript("assets/js/ao-auyl.js");
+    if (document.querySelector("[data-ao-next]")) loadScript("assets/js/ao-next.js");
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
     // AO17 аккаунты: кірген болса, прогресс серверге (ao_progress) өзі синхрондалады; жабық платформа беттері ao.js-ті өзі қосады
@@ -500,6 +514,7 @@
         if (PAGE) {
           const p = Progress.load();
           const prev = p.quiz[PAGE];
+          if (!prev && questions.length) outcome("quiz1", COURSE || "x", (100 * correct) / questions.length);   // Ашық нәтиже тақтасы: тек бірінші талпыныс
           if (!prev || correct >= prev.best) p.quiz[PAGE] = { best: correct, total: questions.length };
           Progress.save(p);
           logDay();
@@ -2308,10 +2323,10 @@
   }
 
   // ---------- «Менің курстарым»: барлық курс бойынша прогресс және жалғастыру ----------
-  function myCourses(box, opts = {}) {
-    if (!box) return;
+  // Әр курстың прогресі мен «жалғастыру» сілтемесі (myCourses пен «Келесі қадам» - assets/js/ao-next.js ортақ қолданады)
+  function courseRows() {
     const p = Progress.load();
-    const rows = COURSE_META.map((c) => {
+    return COURSE_META.map((c) => {
       const read = courseReadCount(p, c.id);
       const ids = c.id === "x" ? ORDER : Array.from({ length: c.total }, (_, i) => c.id + ":week-" + i);
       const nextId = ids.find((id) => !p.read[id]);
@@ -2323,6 +2338,10 @@
       const ex = readJson(c.id === "x" ? "cs50kz:exam" : "cs50kz:exam:" + c.id, {}).best;
       return { c, read, pct: Math.round((read / c.total) * 100), href, label, started: read > 0 || !!lastRaw, done: read === c.total, ex: typeof ex === "number" ? ex : null };
     });
+  }
+  function myCourses(box, opts = {}) {
+    if (!box) return;
+    const rows = courseRows();
     const active = rows.filter((r) => r.started);
     if (!active.length && !opts.always) { box.hidden = true; return; }
     box.hidden = false;
@@ -2548,6 +2567,7 @@
           out.className = "run-output";
           pre.after(out);
         }
+        if (out.nextElementSibling && out.nextElementSibling.classList.contains("bc")) out.nextElementSibling.remove();
         out.textContent = pyodideReady ? "Орындалып жатыр..." : "Python жүктелуде (бірінші рет ~10 секунд)...";
         mark("python");
         btn.disabled = true;
@@ -2564,6 +2584,7 @@
           }
           out.textContent = String(e.message || e).split("\n").filter((l) => !/File "\/lib|_pyodide|pyodide\./.test(l)).join("\n");
           out.classList.add("err");
+          coach({ lang: "python", code: pre.querySelector("code").innerText, error: out.textContent, anchor: out });
         }
         btn.disabled = false;
       });
@@ -2583,6 +2604,24 @@
       throw e;
     }
     return buf;
+  }
+
+  // Бота тәлімгер (assets/js/ao-bota-coach.js): қатеге бағыттаушы сұрақтар. Файл тек қате болғанда жүктеледі.
+  function coach(opts) {
+    loadScript("assets/js/ao-bota-coach.js").then(async () => {
+      if (!window.AO17BotaCoach) return;
+      if (opts.lang === "python" && pyodideReady) { try { opts.py = await pyodideReady; } catch (_) { /* Python жоқ */ } }
+      window.AO17BotaCoach.show(opts);
+    }).catch(() => { /* тәлімгер жүктелмеді: қате хабары бәрібір көрінеді */ });
+  }
+
+  // textarea-да n-жолды белгілеу (Бота тәлімгер «қара» қадамында)
+  function selectLine(ta, n) {
+    const rows = ta.value.split("\n");
+    if (n < 1 || n > rows.length) return;
+    const start = rows.slice(0, n - 1).reduce((k, r) => k + r.length + 1, 0);
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(start, start + rows[n - 1].length);
   }
 
   function pythonError(e) {
@@ -3122,6 +3161,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
             ? "Python жүктелмеді. Интернет байланысын тексеріп, қайта көріңіз."
             : (e.partial || "") + pythonError(e);
           if (e instanceof Event) pyodideReady = null;
+          else if (pyodideReady) coach({ lang: "python", code, error: pythonError(e), anchor: box, onLine: (n) => selectLine(editor, n) });
         }
       } else {
         out.innerHTML = '<p class="sql-msg">Орындалып жатыр...</p>';
@@ -3131,6 +3171,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
           if (/\b(CREATE|DROP|ALTER)\b/i.test(code)) showSchema();
         } catch (e) {
           out.innerHTML = `<p class="sql-msg err">Қате: ${escapeHtml(String(e.message || e))}</p>`;
+          let db = null;
+          try { db = await getDb(dbSelect.value); } catch (_) { /* дерекқор жоқ */ }
+          coach({ lang: "sql", code, error: String(e.message || e), anchor: out.firstChild, db });
         }
       }
     }

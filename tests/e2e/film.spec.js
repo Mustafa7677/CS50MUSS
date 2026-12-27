@@ -55,7 +55,7 @@ test("финал: басты беттегі әр академия бар (үш �
   const info = await gates.evaluateAll((a) => a.map((g) => ({ name: g.getAttribute("aria-label"), svg: !!g.querySelector(".em svg *"), grp: g.closest(".grp").getAttribute("aria-label") })));
   info.forEach((x) => { expect(x.name.length, JSON.stringify(x)).toBeGreaterThan(2); expect(x.svg, x.name).toBe(true); });
   expect([...new Set(info.map((x) => x.grp))].sort()).toEqual(["8D академиясы", "Ағылшын тіліндегі академия", "Болашақ академиялары", "Дағды академиялары", "Информатика және емтихан", "Кәсіби IT академиялары", "Нарық: трейдинг және акциялар", "Технология академиялары", "Университет студентіне"]);
-  const words = { 22: "жиырма екі", 23: "жиырма үш", 28: "жиырма сегіз", 29: "жиырма тоғыз", 30: "отыз", 31: "отыз бір", 32: "отыз екі", 33: "отыз үш", 34: "отыз төрт" };
+  const words = { 22: "жиырма екі", 23: "жиырма үш", 28: "жиырма сегіз", 29: "жиырма тоғыз", 30: "отыз", 31: "отыз бір", 32: "отыз екі", 33: "отыз үш", 34: "отыз төрт", 35: "отыз бес" };
   await expect(page.locator("#s8 .lead")).toContainText(`Бір шаңырақ - ${words[HOME.length]} академия`);
   // финалдың басында қақпалар әлі жанбаған, соңында бәрі көрінеді
   const s8a = await page.evaluate(() => window.AO17Film.END - 8.9);

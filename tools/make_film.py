@@ -125,6 +125,7 @@ SHORT = {   # қақпадағы қысқа атау: ұзын сөзде &shy; 
     "academy/business/index.html": "Бизнес мектебі", "academy/global/index.html": "Әлемдік нарық",
     "academy/design/index.html": "Дизайн", "academy/research/index.html": "Ғылыми зерттеу",
     "academy/finance/index.html": "Қаржылық сауаттылық",
+    "academy/ailit/index.html": "ЖИ сауат&shy;тылығы",
     "academy/automation/index.html": "AI және автомат&shy;тандыру", "academy/mobile/index.html": "Мобильді қосымша",
     "academy/qa/index.html": "QA және тест", "academy/codeexam/index.html": "Code Exam",
     "academy/world/index.html": "World Simulator", "academy/agi/index.html": "AI Research", "academy/robotics/index.html": "Robotics",
