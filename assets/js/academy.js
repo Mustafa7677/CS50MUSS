@@ -989,7 +989,7 @@
     const edges = mods.flatMap((m) => m.pre.map((p) => { const a = pos[p], b = pos[m.id]; return `<path d="M${a.x + W} ${a.y + H / 2} C${a.x + W + GX / 2} ${a.y + H / 2}, ${b.x - GX / 2} ${b.y + H / 2}, ${b.x} ${b.y + H / 2}" />`; })).join("");
     const nodes = mods.map((m) => { const p = pos[m.id], s = state(m), done = m.lessons.filter((x) => x.done).length, mast = m.lessons.filter((x) => ls(x.id) && ls(x.id).mastered).length;
       return `<g class="mn ${s}" tabindex="0" role="button" data-m="${m.id}" aria-label="${esc(m.kk)}: ${mast} меңгерілді, ${done} дайын, 10 жоспарда" transform="translate(${p.x} ${p.y})"><rect width="${W}" height="${H}" rx="10"/><text x="12" y="24" class="t1">${esc(m.id.slice(1))} · ${esc(m.kk.length > 18 ? m.kk.slice(0, 17) + "…" : m.kk)}</text><text x="12" y="44" class="t2">${esc(m.en)}</text><text x="12" y="60" class="t3">${done ? `${mast} меңгерілді · ${done}/10 дайын` : "жоспарда · 0/10 дайын"}</text></g>`; }).join("");
-    box.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Level I модульдерінің алғышарттар картасы"><g class="edges">${edges}</g>${nodes}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="group" aria-label="Level I модульдерінің алғышарттар картасы"><g class="edges">${edges}</g>${nodes}</svg>`;
     const det = $("[data-ac-map-detail]");
     const open = (id) => {
       const m = mods.find((x) => x.id === id);
