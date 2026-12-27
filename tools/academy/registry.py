@@ -42,7 +42,7 @@ DIRECTIONS = [
     ("money", "Қаржы", "қаржылық сауаттылық, нарық"),
 ]
 DIRECTION_OF_ID = {
-    "programming": "edu", "en": "edu", "math": "edu", "cs": "edu", "ielts": "edu", "sat": "edu", "research": "edu", "waves": "edu",
+    "programming": "edu", "en": "edu", "math": "edu", "cs": "edu", "ielts": "edu", "sat": "edu", "research": "edu", "waves": "edu", "ailit": "edu",
     "ai": "tech", "software": "tech", "security": "tech", "data": "tech", "cloud": "tech", "gamedev": "tech", "engineering": "tech",
     "career": "prof", "business": "prof", "global": "prof", "design": "prof",
     "codeexam": "uni", "session": "uni", "automation": "uni", "mobile": "uni", "qa": "uni", "se": "uni", "is": "uni",
@@ -62,7 +62,7 @@ AUDIENCE = [("s", "Мектеп оқушысына"), ("u", "Студентке"
 FOR = {
     "programming": "suc", "en": "suc", "math": "su", "cs": "su", "ielts": "su", "sat": "s",
     "ai": "uc", "software": "uc", "security": "uc", "data": "uc", "cloud": "uc", "gamedev": "suc", "engineering": "uc",
-    "career": "uc", "business": "c", "global": "c", "design": "uc", "research": "su", "finance": "suc",
+    "career": "uc", "business": "c", "global": "c", "design": "uc", "research": "su", "finance": "suc", "ailit": "s",
     "automation": "c", "mobile": "uc", "qa": "c",
     "codeexam": "u", "session": "u",
     "world": "sc", "agi": "uc", "robotics": "su", "quantum": "u", "future": "su",
