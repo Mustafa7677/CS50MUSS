@@ -235,7 +235,7 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
 
 test("басты бет, мәзір, футер және бағдарламалар беті Әлемдік нарық академиясына апарады", async ({ page }) => {
   await page.goto("platform.html");
-  await expect(page.locator("#skill-academies .ac-skill-grid a.ac-card")).toHaveCount(6);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық
+  await expect(page.locator("#skill-academies .ac-skill-grid a.ac-card")).toHaveCount(7);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы
   const card = page.locator('a#global-academy[data-skill="global"]');
   await expect(card).toHaveAttribute("href", "academy/global/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Әлемдік нарық академиясы");

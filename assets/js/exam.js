@@ -153,6 +153,7 @@
       const pct = Math.round((right / qs.length) * 100);
       const res = results();
       const d = new Date();
+      if (!res.tries.length && K.outcome) K.outcome("exam1", COURSE || "x", pct);   // Ашық нәтиже тақтасы: емтиханның бірінші талпынысы
       res.tries.push({ p: pct, d: `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`, s: secs });
       res.tries = res.tries.slice(-20);
       res.best = Math.max(res.best ?? 0, pct);

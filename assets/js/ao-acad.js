@@ -10,7 +10,7 @@
 (function (G) {
   "use strict";
   // skillacad қозғалтқышындағы академиялар (дағды, кәсіби IT, болашақ, нарық, 8D): tools/academy/platform_catalog.py бұл тізімді каталогпен салыстырады
-  const SKILL = ["career", "business", "global", "design", "research", "finance", "automation", "mobile", "qa", "world", "agi", "robotics", "quantum", "future", "trading", "stocks", "waves", "se", "is"];
+  const SKILL = ["career", "business", "global", "design", "research", "finance", "ailit", "automation", "mobile", "qa", "world", "agi", "robotics", "quantum", "future", "trading", "stocks", "waves", "se", "is"];
   const LID = /^[a-z0-9-]{1,48}$/, SID = /^[a-z]\d\d$/, TARGET = /^([a-z0-9-]{1,32})\/([a-z0-9-]{1,48})$/;
   const MAXN = 999, MAXLAB = 400, CACHE = "ao17:acad-cloud";
   const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});

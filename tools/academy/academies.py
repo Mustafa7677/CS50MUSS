@@ -437,13 +437,14 @@ def _careers(a, pre):
 # ---------- дағды академиялары (skillacad.py): Мансап академиясы, Бизнес мектебі ----------
 def skill_academies():
     """Дағды академияларының спецификациялары. Модульдер осы модульді импорттайды, сондықтан импорт функцияның ішінде."""
+    import ailit
     import business
     import career
     import design
     import finance
     import global_
     import research
-    return [career, business, global_, design, research, finance]
+    return [career, business, global_, design, research, finance, ailit]
 
 
 def pro_academies():
@@ -566,7 +567,7 @@ def d8_cards_html(prefix=""):
 
 # Басты беттегі «Дағды академиялары» абзацы: skill_academies() ретімен әр академияның тақырыбы
 SKILL_TOPICS = {"career": "жұмысқа орналасу", "business": "өз ісің", "global": "әлемдік нарық", "design": "дизайн",
-                "research": "ғылыми жоба", "finance": "қаржылық сауаттылық"}
+                "research": "ғылыми жоба", "finance": "қаржылық сауаттылық", "ailit": "ЖИ сауаттылығы"}
 
 
 def skill_cards_html(prefix=""):
