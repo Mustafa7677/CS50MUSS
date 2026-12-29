@@ -72,3 +72,65 @@ test("Мұғалім беті көмекшіге апарады; 360px; axe та
   expect(v).toEqual([]);
   await ctx.close();
 });
+
+test("академия сабағы: ?lesson= бірден жоспар ашады, 20 минутқа ауысады, түзетіледі, 1-2 бетке сыяды; ештеңе сұратпай сақталмайды", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errs = collectErrors(page);
+  await page.goto("komekshi.html?lesson=business/b01");
+  const km = page.locator(".km"), sheet = km.locator("[data-km-sheet]");
+  await expect(sheet.locator("h2")).toHaveText("Мәселеден бастау");
+  await expect(km.locator("[name=course]")).toHaveValue("a:business");
+  await expect(km.locator("[name=topic]")).toHaveValue("b01");
+  const sum = async () => (await sheet.locator("tbody th small").allInnerTexts()).reduce((s, t) => s + parseInt(t, 10), 0);
+  expect(await sum()).toBe(45);
+  for (const t of ["Жеңілірек", "Күрделірек", "Үй тапсырмасы", "Шығу сұрақтары және кілті"]) await expect(sheet.getByRole("heading", { name: t })).toBeVisible();
+  await expect(sheet.locator(".km-qr svg")).toBeVisible();
+  await expect(km.locator('.km-links a[href$="academy/business/b01.html?taqta=45"]')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("ao17:komekshi"))).toBeNull();
+  // Түзету баспаға сол күйі шығады
+  await km.getByRole("button", { name: "Мәтінін түзету" }).click();
+  await sheet.locator("h2").click();
+  await page.keyboard.press("End"); await page.keyboard.type(" (9 Ә)");
+  await expect(sheet.locator("h2")).toHaveText("Мәселеден бастау (9 Ә)");
+  await km.getByRole("button", { name: "Түзетіп болдым" }).click();
+  expect(await sheet.getAttribute("contenteditable")).toBeNull();
+  const pages = async () => ((await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+  expect(await pages()).toBeLessThanOrEqual(2);
+  await km.locator("[name=len][value='20']").check();
+  await km.getByRole("button", { name: "Дайындау" }).click();
+  await expect(sheet.locator(".km-sub")).toContainText("20 минуттық");
+  expect(await sum()).toBe(20);
+  expect(await pages()).toBeLessThanOrEqual(2);
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem("ao17:komekshi"))).topic).toBe("b01");
+  expect(errs).toEqual([]);
+});
+
+test("форматы жоқ сабаққа да жоспар бар; академия тестінен жұмыс парағы; жат мекенжай елеусіз қалады", async ({ page }) => {
+  await page.goto("komekshi.html?lesson=security/sec-1-caesar&min=20");
+  const km = page.locator(".km");
+  await expect(km.locator("[data-km-sheet] .km-sub")).toContainText("20 минуттық");
+  await expect(km.locator("[data-km-sheet] tbody")).not.toContainText("Комикс");
+  await expect(km.locator(".km-links a", { hasText: "Тақта режимі" })).toHaveCount(0);
+  await km.locator("input[name=kind][value=work]").check();
+  await km.locator("[name=n]").fill("4");
+  await km.getByRole("button", { name: "Дайындау" }).click();
+  await expect(km.locator(".km-out .km-qs").first().locator(":scope > li")).toHaveCount(4);
+  await page.goto("komekshi.html?lesson=business/../../x");
+  await expect(page.locator(".km[data-ready], .km [data-ready], [data-ready]").first()).toBeAttached();
+  await expect(km.locator(".km-out")).toBeHidden();
+  await expect(km.locator("[name=course]")).toHaveValue("x");
+});
+
+test("академия жоспары 360px-те, қараңғы түсте: жылжымайды, axe таза", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" });
+  await blockFonts(ctx);
+  await ctx.addInitScript(() => localStorage.setItem("theme", "dark"));
+  const page = await ctx.newPage();
+  await page.goto("komekshi.html?lesson=trading/t01");
+  await expect(page.locator("[data-km-sheet] .km-qr svg")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.addScriptTag({ content: AXE });
+  expect(await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
+    .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes[0].html.slice(0, 140)}`))).toEqual([]);
+  await ctx.close();
+});

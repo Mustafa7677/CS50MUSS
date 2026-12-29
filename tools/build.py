@@ -564,8 +564,9 @@ def nav_block(prefix, active, course=None):
 def footer_block(p):
     """Беттің соңы: төрт баған (телефонда main.js initFooter әр бағанды жиналатын етеді), сосын құқықтық мәтін.
     Мұнда жоқ беттер (команда, афиша, метрикалар, карта, визуализациялар ...) platform.html, profile.html және lab.html арқылы ашылады."""
-    import sys
-    sys.path.insert(0, str(ROOT / "tools" / "academy"))
+    tools = str(ROOT / "tools" / "academy")
+    if tools not in sys.path:   # функция әр бетке шақырылады: жол қайта-қайта қосылса, кейінгі импорт баяулап, сабақ кодының қадам шегі толады
+        sys.path.insert(0, tools)
     import registry
     def col(title, items):
         lis = "".join(f'<li><a href="{p}{h}">{t}</a></li>' for h, t in items)

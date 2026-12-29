@@ -422,7 +422,7 @@
     $("[data-wtc]", box).textContent = f.n > 1 ? `${f.i + 1} / ${f.n}` : "";
     $$(".wt-rail li", box).forEach((li, s) => { li.className = s < f.s ? "is-past" : s === f.s ? "is-on" : ""; const b = $("button", li); if (s === f.s) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     $("[data-wta=prev]", box).disabled = i === 0;
-    $("[data-wta=next]", box).lastElementChild.textContent = i === frames.length - 1 ? "Аяқтау" : "Келесі";
+    $("[data-wta=next]", box).lastElementChild.textContent = i === frames.length - 1 ? "Аяқтау" : f.k === "game" ? "Келесі қадам" : "Келесі";
     time();
     settle(true);
   }

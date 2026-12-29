@@ -263,6 +263,7 @@ test("160 сабақтың бәрінде кино-түсіндіру бар (с
 });
 
 test("тест сұрақтары: дұрыс жауап бір орында тұрмайды, ал кілт, мәтін мен түсіндірме дерек көзіндегідей", async () => {
+  // беттегі HTML тазаланады; дерек көзі - жай мәтін, ондағы <ul> - жауаптың өзі, сондықтан оған тек белгілер алынады
   const flat = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
   const at = {}, bad = [];
   let n = 0;
@@ -273,7 +274,7 @@ test("тест сұрақтары: дұрыс жауап бір орында т�
       const id = `${L.id}:${s.id}:${q.id}`, x = Q[id];
       if (!x) { bad.push(id + ": бетте жоқ"); continue; }
       const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, "");
-      if (x[1].length !== q.options.length || letters(x[1][x[0]]) !== letters(flat(q.options[q.answer]))) bad.push(`${id}: «${x[1][x[0]]}»`);
+      if (x[1].length !== q.options.length || letters(x[1][x[0]]) !== letters(q.options[q.answer])) bad.push(`${id}: «${x[1][x[0]]}»`);
       const k = q.options.length; (at[k] = at[k] || Array(k).fill(0))[x[0]]++; n++;
     }
   }

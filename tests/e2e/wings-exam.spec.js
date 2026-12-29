@@ -172,7 +172,7 @@ test("қателерді қайта шешу емтихан нәтижесін �
   expect((await run(page)).items.map((i) => i.k).sort()).toEqual([q[0].k, q[5].k].sort());
   await solve(page);
   await finish(page);
-  await expect(page.locator(".wx-sum")).toContainText("Барлық қатеңді жаптың");
+  await expect(page.locator(".wx-sum")).toContainText("Барлық қатеңді түзеттің");
   await expect(page.locator(".wx-cc")).toHaveCount(0);
   expect((await store(page)).fmt.x).toEqual(x);
 });
@@ -304,6 +304,75 @@ test("қайталау: бүгінгі карточка 20-дан бөлінед
   const s = await store(page);
   expect(s.srs).toEqual(old);
   expect(Object.values(s.fmt.srs).filter((c) => c.box === 3)).toHaveLength(1);
+});
+
+test("бүлінген сақтау бетті құлатпайды, бөтен HTML орындалмайды", async ({ page, context }) => {
+  const errs = collectErrors(page), x = "<img src=x onerror=window.__xss=1>";
+  await open(page, context, "exam.html");
+  const bad = ["{", "[]", "7", JSON.stringify({ fmt: [] }), JSON.stringify({ lessons: 5, srs: [1], fmt: { w: 3, x: 5, srs: [] } }), JSON.stringify({ srs: { a: null }, fmt: { x: { n: x, best: x, last: x, by: { b01: [x, x], b02: x }, q: {}, c: x }, srs: { "b01-000000": { box: x, due: 5 }, "b01-000001": null } } }), JSON.stringify({ fmt: { x: { n: 3, best: x, last: x, by: { b01: [x, 2], b02: null }, q: 9, c: { p: 95, d: x } } } })];
+  const runs = ["{", "[]", "5", JSON.stringify({ v: 1, items: [null] }), JSON.stringify({ v: 1, items: [{ k: "b01.q0", o: [] }], a: {}, fl: [], i: 0 })];
+  for (const [i, v] of bad.entries()) {
+    await page.evaluate(([k, a, r, b]) => { localStorage.setItem(k, a); sessionStorage.setItem(r, b); }, [KEY, v, RUN, runs[i % runs.length]]);
+    await page.goto(U + "review.html");
+    await expect(page.locator(".wx-panel h2")).toBeVisible();
+    await page.goto(U + "exam.html");
+    await expect(page.locator("form.wx-panel")).toBeVisible();
+    await start(page);
+    await finish(page);
+    expect((await store(page)).fmt.x, v).toMatchObject({ last: 0, best: 0 });
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    await page.evaluate(() => sessionStorage.clear());
+  }
+  expect(errs).toEqual([]);
+});
+
+test("қос басу мен басулы Enter жаңа экрандағы нәрсені баспайды", async ({ page, context }) => {
+  await open(page, context, "exam.html");
+  await page.dblclick("[data-start] button[type=submit]");
+  await expect(page.locator(".wx-run [data-an]")).toHaveText("жауап берілгені 0");
+  await page.dblclick("[data-next]");
+  await expect(page.locator("[data-no]")).toHaveText("2 / 10");
+  await page.dblclick("[data-fin]");
+  await expect(page.locator(".wx-dlg")).toHaveCount(1);
+  await page.goto(U + "review.html");
+  await page.dblclick(".wx-panel [data-new]");
+  await expect(page.locator("[data-open]")).toBeVisible();
+  await expect(page.locator(".wx-term")).toHaveCount(0);
+  await page.focus("[data-open]");
+  await page.keyboard.down("Enter"); await page.keyboard.down("Enter"); await page.keyboard.down("Enter");   // қайталанған басу
+  await page.keyboard.up("Enter");
+  await expect(page.locator("[data-g]")).toHaveCount(3);
+  await expect(page.locator(".wx-cnt b")).toHaveText("0 / 6");
+  expect(await store(page)).toBeNull();
+  // жауаптың өзі экран оқу құралына да айтылады
+  await expect(page.locator("[data-live]")).toContainText(`Жауабы: ${BIG.lessons[0].terms[0][0]}.`);
+});
+
+test("дерек жүктелмесе, себебі айтылады, сабақ сілтемелері қалады", async ({ page, context }) => {
+  await blockFonts(context);
+  await context.route("**/academy/business/bank.js", (r) => r.abort());
+  for (const f of ["exam.html", "review.html"]) {
+    await page.goto(U + f);
+    await expect(page.locator(".wx-nojs h2")).toHaveText("Сұрақтар жүктелмеді");
+    await expect(page.locator(".wx-nojs h2")).toBeVisible({ timeout: 1500 });
+    await expect(page.locator(".wx-nojs a").first()).toBeVisible();
+  }
+});
+
+test("дұрыс-бұрыс сұрағының талдауы екіұшты емес; сертификат бір бетке басылады", async ({ page, context, browserName }) => {
+  await open(page, context, "exam.html");
+  await start(page, "f");
+  const s = await run(page), P = await page.evaluate(() => AO17Exam.pool(AO17Bank.business).by), i = s.items.findIndex((x) => P[x.k].t === "f");
+  await solve(page, [i]);
+  await finish(page);
+  const no = P[s.items[i].k].r === 0;
+  await expect(page.locator(".wx-rev").first().locator("dd").nth(0)).toHaveText(no ? "Тұжырым рас" : "Тұжырым рас емес");
+  await expect(page.locator(".wx-rev").first().locator("dd").nth(1)).toContainText(no ? "Тұжырым рас емес" : "Тұжырым рас");
+  await page.click(".wx-cc [data-cert]");
+  await page.fill("#wx-name", "Әлихан");
+  test.skip(browserName !== "chromium", "PDF тек Chromium-да");
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+  expect((pdf.match(/\/Type\s*\/Page\b(?!s)/g) || []).length).toBe(1);
 });
 
 // Барлық күй: 360-1366 px-те көлденең айналу мен бөлінген сөз жоқ, батырма ≥ 44 px, жазу ≥ 12 px, axe таза

@@ -135,6 +135,24 @@ test("қайталау шолуы: бүгінгісі мен кешіккені,
   assert.deepStrictEqual(X.overview(P, {}, t).due, []);
 });
 
+test("есеп: рұқсат шегіндегі жауап ондық бөлшектің қателігінен құламайды", () => {
+  const n = (v, tol) => ({ t: "n", v, tol });
+  assert.ok(X.isRight(n(5.1, 0.1), "5,2") && X.isRight(n(5.1, 0.1), "5") && X.isRight(n(0.3, 1e-9), "0,3"));
+  assert.ok(!X.isRight(n(5.1, 0.1), "5,21") && !X.isRight(n(144, 1e-9), "144,001"));
+});
+
+test("бүлінген дерек: нәтиже мен карточка жазбасы бетті құлатпайды, бөтен мәтін өтпейді", () => {
+  for (const x of [null, undefined, 5, "x", [], [1], {}, { n: "көп" }, { n: -1 }]) assert.strictEqual(X.record(P, x), null);
+  const evil = "<img src=x onerror=alert(1)>", r = X.record(P, { n: 2, best: evil, last: 900, by: { b01: [5, 3], b02: evil, b03: [1, 0], zz: [1, 2], b04: [evil, 4] }, q: 7, c: { p: 90, r: 9, n: 10, l: 4, d: evil } });
+  assert.deepStrictEqual(r, { best: 0, last: 100, n: 2, by: { b01: [3, 3], b04: [0, 4] }, q: [], c: null });
+  const c = { p: 90, r: 9, n: 10, l: 4, d: "2026-03-10", m: ["idea"] };
+  assert.deepStrictEqual(X.record(P, { n: 1, best: 90, last: 90, c }).c, c);
+  assert.strictEqual(X.record(P, { n: 1, c: { ...c, p: 70 } }).c, null, "80%-дан төмен нәтижеге сертификат жоқ");
+  const ids = Object.keys(P.terms), t = "2026-03-10", o = X.overview(P, { [ids[0]]: { box: "үш", due: 5 }, [ids[1]]: { box: 99, due: "2026-99-99" }, [ids[2]]: {}, [ids[3]]: null, [ids[4]]: "x" }, t);
+  assert.deepStrictEqual([o.due.length, o.box, o.week[0], o.later, o.next, o.nextN], [3, [2, 0, 0, 0, 1], 3, 0, "", 0]);
+  for (const bad of [null, [], "x", 3]) assert.deepStrictEqual(X.overview(P, bad, t).due, []);
+});
+
 test("теріп жазу: дәл, жазу қатесі, басқа сөз, ағылшыншасы", () => {
   const t = { kk: "аннуитеттік төлем", en: "annuity payment" };
   assert.strictEqual(X.match(t, " Аннуитеттік  төлем. "), 2);

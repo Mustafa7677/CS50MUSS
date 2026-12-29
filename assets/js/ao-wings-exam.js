@@ -65,7 +65,7 @@
   }
 
   const answered = (it, a) => (it.t === "n" ? !Number.isNaN(numOf(a)) : a !== undefined && a !== null);
-  const isRight = (it, a) => answered(it, a) && (it.t === "n" ? Math.abs(numOf(a) - it.v) <= it.tol : it.t === "t" ? a === it.term : a === it.r);
+  const isRight = (it, a) => answered(it, a) && (it.t === "n" ? Math.abs(numOf(a) - it.v) <= it.tol + 1e-9 * Math.max(1, Math.abs(it.v)) : it.t === "t" ? a === it.term : a === it.r);
   function score(P, items, ans) {
     const by = {}, st = {}, wrong = [];
     let right = 0;
@@ -87,14 +87,26 @@
     const b = g === 0 ? 1 : g === 1 ? Math.max(1, Math.min(5, c.box || 1)) : Math.min(5, (c.box || 0) + 1);
     return { box: b, due: day(DAYS[b]), n: (c.n || 0) + 1 };
   }
+  // localStorage-та бүлінген не бөтен дерек тұруы мүмкін: пішіні дұрысы ғана оқылады
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}), num = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0), ISO = /^\d{4}-\d\d-\d\d$/;
+  const boxOf = (c) => Math.max(1, Math.min(5, Math.round(num(c.box)) || 1)), dueOf = (c) => (ISO.test(c.due) && !Number.isNaN(Date.parse(c.due)) ? c.due : "");   // күні жоқ не бүлінген карточка - бүгінгі
+  function record(P, x) {
+    x = obj(x);
+    if (!num(x.n)) return null;
+    const by = {}, cap = (v) => Math.min(100, Math.round(num(v))), c = obj(x.c), has = (v) => Array.isArray(v) && num(v[1]) > 0;
+    Object.keys(obj(x.by)).forEach((l) => { if (P.lesson[l] && has(x.by[l])) by[l] = [Math.min(num(x.by[l][0]), num(x.by[l][1])), num(x.by[l][1])]; });
+    return { best: cap(x.best), last: cap(x.last), n: num(x.n), by, q: Array.isArray(x.q) ? x.q : [],
+      c: cap(c.p) >= PASS && num(c.r) && num(c.n) && num(c.l) && ISO.test(c.d) ? { p: cap(c.p), r: num(c.r), n: num(c.n), l: num(c.l), d: c.d, m: Array.isArray(c.m) ? c.m : [] } : null };
+  }
   const gap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   function overview(P, srs, today) {
-    const ids = Object.keys(P.terms).filter((id) => srs && srs[id] && typeof srs[id] === "object"), box = [0, 0, 0, 0, 0], week = [0, 0, 0, 0, 0, 0, 0];
+    srs = obj(srs);
+    const ids = Object.keys(P.terms).filter((id) => srs[id] && typeof srs[id] === "object"), at = Object.fromEntries(ids.map((id) => [id, dueOf(srs[id])])), box = [0, 0, 0, 0, 0], week = [0, 0, 0, 0, 0, 0, 0];
     let later = 0;
-    ids.forEach((id) => { const c = srs[id], g = Math.max(0, gap(today, c.due) || 0); box[Math.max(1, Math.min(5, c.box || 1)) - 1]++; if (g < 7) week[g]++; else later++; });
-    const due = ids.filter((id) => (srs[id].due || "") <= today).sort((a, b) => (srs[a].due < srs[b].due ? -1 : srs[a].due > srs[b].due ? 1 : (srs[a].box || 1) - (srs[b].box || 1)));
-    const next = ids.map((id) => srs[id].due).filter((d) => d > today).sort()[0] || "";
-    return { ids, box, week, later, due, next, nextN: ids.filter((id) => srs[id].due === next).length };
+    ids.forEach((id) => { const g = at[id] ? Math.max(0, gap(today, at[id])) : 0; box[boxOf(srs[id]) - 1]++; if (g < 7) week[g]++; else later++; });
+    const due = ids.filter((id) => at[id] <= today).sort((a, b) => (at[a] < at[b] ? -1 : at[a] > at[b] ? 1 : boxOf(srs[a]) - boxOf(srs[b])));
+    const next = ids.map((id) => at[id]).filter((d) => d > today).sort()[0] || "";
+    return { ids, box, week, later, due, next, nextN: next ? ids.filter((id) => at[id] === next).length : 0 };
   }
   // теріп жазған ұғымды салыстыру: 2 - дәл, 1 - бір-екі әріп қана айырма, 0 - басқа сөз
   const plain = (s) => String(s).toLowerCase().replace(/ё/g, "е").replace(/[«»"'’().,!?:;\u00a0-]+/g, " ").replace(/\s+/g, " ").trim();
@@ -105,23 +117,28 @@
     return Math.max(...[t.kk, t.en].map((w) => { const y = plain(w); return x === y ? 2 : y.length > 4 && dist(x, y) <= (y.length > 10 ? 2 : 1) ? 1 : 0; }));
   }
 
-  const API = { SIZE, PASS, DAYS, SESSION, KIND, hash, nb, numOf, dec, pool, compose, answered, isRight, score, weak, blind, day, grade, overview, match };
+  const API = { SIZE, PASS, DAYS, SESSION, KIND, hash, nb, numOf, dec, pool, compose, answered, isRight, score, weak, blind, day, grade, record, overview, match };
   G.AO17Exam = API;
   if (typeof document === "undefined") return;
 
   // ================================================================ 2. ортақ бөлік
   const art = document.querySelector("[data-wx]"), app = document.querySelector("[data-wx-app]"), bank = art && (G.AO17Bank || {})[art.dataset.academy];
-  if (!app || !bank) return;   // дерек келмесе, беттің өз мәтіні мен сабақ сілтемелері қалады
+  if (!app) return;
+  if (!bank) {   // дерек келмеді (желі үзілді): беттің сабақ сілтемелері қалады, себебі айтылады
+    const w = app.querySelector(".wx-nojs");
+    if (w) { w.classList.add("is-on"); w.querySelector("h2").textContent = "Сұрақтар жүктелмеді"; w.querySelector("p").textContent = "Интернетті тексеріп, бетті жаңарт. Әзірге сабақтардан қайталай бер:"; }
+    return;
+  }
   const AID = art.dataset.academy, KEY = art.dataset.mkKey, TOTAL = +art.dataset.total, P = pool(bank), RUN = `ao17:exam:${AID}`, NAMEKEY = "ao17:cert:name";
   const $ = (s, r) => (r || app).querySelector(s), $$ = (s, r) => [...(r || app).querySelectorAll(s)];
   const esc = (s) => nb(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const still = () => document.documentElement.classList.contains("reduce-motion") || (G.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const read = (S, k) => { try { const v = JSON.parse(S.getItem(k) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } };
   const write = (S, k, v) => { try { S.setItem(k, JSON.stringify(v)); } catch (e) { /* жеке режим: бет жұмыс істей береді, тек сақталмайды */ } };
-  const local = () => { try { return G.localStorage; } catch (e) { return { getItem: () => null, setItem() {} }; } }, sess = () => { try { return G.sessionStorage; } catch (e) { return { getItem: () => null, setItem() {}, removeItem() {} }; } };
+  const local = () => { try { return G.localStorage; } catch (e) { return { getItem: () => null, setItem() {}, removeItem() {} }; } }, sess = () => { try { return G.sessionStorage; } catch (e) { return { getItem: () => null, setItem() {}, removeItem() {} }; } };
   const state = () => { const v = read(local(), KEY); return v && !Array.isArray(v) ? v : {}; };
-  const fmt = () => { const f = state().fmt; return f && typeof f === "object" ? f : {}; };
-  function put(fn) { const s = state(); if (!s.fmt || typeof s.fmt !== "object") s.fmt = {}; fn(s.fmt); write(local(), KEY, s); }
+  const fmt = () => obj(state().fmt);
+  function put(fn) { const s = state(); s.fmt = obj(s.fmt); fn(s.fmt); write(local(), KEY, s); }
   const bump = () => { try { if (G.CS50KZ && G.CS50KZ.bump) G.CS50KZ.bump("trainer", 1); } catch (e) { /* қосымша санақ */ } };
   const I = {
     flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
@@ -137,8 +154,10 @@
   const dateKk = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${y} жылғы ${d} ${MONTH[m - 1]}`; };
   const when = (iso) => { const g = gap(day(), iso); return g <= 0 ? "бүгін" : g === 1 ? "ертең" : `${g} күннен кейін`; };
   // экранның ауысуы: фокус жаңа тақырыпқа көшеді, тақырып көрінбей қалса ғана бет жылжиды
+  let born = 0;
   function show(html, focus, mode) {
     app.innerHTML = html;
+    born = performance.now();
     art.classList.toggle("is-run", mode === "run");
     if (!focus) return;
     const h = $("[data-focus]");
@@ -146,6 +165,9 @@
     const y = app.getBoundingClientRect().top;
     if (y < 70 || y > innerHeight * .6) scrollTo({ top: y + scrollY - 84, behavior: still() ? "auto" : "smooth" });
   }
+  // қос басудың екінші шертуі мен басулы тұрған Enter жаңа экрандағы батырмаға не нұсқаға түспейді
+  app.addEventListener("click", (e) => { if (e.detail > 1 && performance.now() - born < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
+  app.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); } }, true);
   const bars = (rows) => `<ul class="wx-bars">${rows.map(([t, a, href]) => `<li><span class="wx-bt">${href ? `<a href="${href}">${esc(t)}</a>` : esc(t)}</span><span class="wx-bar" aria-hidden="true"><i style="width:${pct(a)}%"></i></span><b>${a[0]} / ${a[1]}</b></li>`).join("")}</ul>`;
 
   // ================================================================ 3. емтихан
@@ -162,11 +184,12 @@
     // ---------------------------------------------------------------- бастау
     function home(focus) {
       clearInterval(tick);
-      const x = fmt().x, by = x && x.by && typeof x.by === "object" ? x.by : {}, kinds = Object.keys(KIND).filter((k) => P.items.some((i) => i.t === k));
+      const x = record(P, fmt().x), by = x ? x.by : {}, kinds = Object.keys(KIND).filter((k) => P.items.some((i) => i.t === k));
       const opt = (v, t, n, d, on) => `<label class="wx-opt"><input type="radio" name="wx-size" value="${v}"${on ? " checked" : ""}><span><b>${t}</b><em>${n}</em><small>${d}</small></span></label>`;
-      const last = x && x.n ? `<section class="wx-last" aria-labelledby="wx-lh"><h2 id="wx-lh">Соңғы нәтижең</h2>
+      const last = x ? `<section class="wx-last" aria-labelledby="wx-lh"><h2 id="wx-lh">Соңғы нәтижең</h2>
           <p class="wx-lp"><b>${x.last}%</b><span>үздігі ${x.best}%, барлығы ${x.n} рет тапсырдың</span></p>
-          ${bars(stages.map(([id, t]) => [t, Object.keys(by).filter((l) => P.lesson[l] && P.lesson[l].st === id).reduce((s, l) => [s[0] + by[l][0], s[1] + by[l][1]], [0, 0])]).filter((r) => r[1][1]))}
+          ${Object.keys(by).length ? '<p class="wx-hint">Әр сабақтың соңғы нәтижесінен жиналған:</p>' : ""}
+          ${bars(stages.map(([id, t]) => [t, Object.keys(by).filter((l) => P.lesson[l].st === id).reduce((s, l) => [s[0] + by[l][0], s[1] + by[l][1]], [0, 0])]).filter((r) => r[1][1]))}
           ${x.c ? '<p><button type="button" class="btn secondary" data-cert>Сертификатты ашу</button></p>' : ""}</section>` : "";
       show(`<div class="wx-home${last ? "" : " is-solo"}"><form class="wx-panel" data-start><h2 tabindex="-1" data-focus>Қалай тапсырасың?</h2>
           <fieldset class="wx-opts"><legend class="mk-sr">Емтиханның көлемі</legend>
@@ -196,7 +219,7 @@
         const m = size() === "m" ? mods() : [];
         if (size() === "m" && !m.length) { $(".wx-err", f).textContent = "Кемінде бір модульді белгіле."; $(".wx-mods input", f).focus(); return; }
         const n = size() === "q" ? quick : size() === "f" ? full : Math.min(SIZE.f, inMods(m));
-        begin(size(), compose(P, { n, mods: m, avoid: (fmt().x || {}).q }), m, $("[data-time]", f).checked);
+        begin(size(), compose(P, { n, mods: m, avoid: (record(P, fmt().x) || {}).q }), m, $("[data-time]", f).checked);
       });
       const c = $("[data-cert]");
       if (c) c.addEventListener("click", () => Certificate(x.c, () => home(true)));
@@ -222,8 +245,9 @@
     }
     let said = 0;
     function clock(first) {
-      const n = left(), c = $("[data-clock]");
+      const c = $("[data-clock]");
       if (!c || !S) return clearInterval(tick);
+      const n = left();
       c.textContent = mmss(n);
       c.parentNode.classList.toggle("is-low", n <= 60);
       const mark = n <= 60 ? 1 : n <= 300 ? 5 : 0;
@@ -239,7 +263,7 @@
     const ask = (it) => (it.t === "t" ? `«${P.terms[it.term].kk}» нені білдіреді?` : it.q);
     function question(focus) {
       const it = item(S.i), x = S.items[S.i], a = S.a[S.i], fl = S.fl.includes(S.i), end = S.i === S.items.length - 1;
-      $("[data-q]").innerHTML = `<fieldset><legend tabindex="-1" data-focus><span class="wx-kind">${KIND[it.t]}</span><span class="wx-qt">${esc(ask(it))}</span></legend>
+      $("[data-q]").innerHTML = `<fieldset><legend tabindex="-1" data-focus><span class="mk-sr">${S.i + 1}-сұрақ, барлығы ${S.items.length}. </span><span class="wx-kind">${KIND[it.t]}</span><span class="wx-qt">${esc(ask(it))}</span></legend>
           ${it.t === "f" ? '<p class="wx-hint">Бұл тұжырым рас па?</p>' : ""}
           ${it.t === "n" ? `<div class="wx-num"><label for="wx-n">Жауабың</label><span><input id="wx-n" type="text" inputmode="decimal" autocomplete="off" maxlength="24" value="${esc(a || "")}" aria-describedby="wx-nh"><b>${esc(it.unit)}</b></span><p class="wx-hint" id="wx-nh">Бөлшекті үтірмен жаз: 12,5.</p></div>`
           : `<div class="wx-ans${it.t === "f" ? " is-two" : ""}">${x.o.map((o, j) => `<label><input type="radio" name="wx-a" value="${j}"${o === a ? " checked" : ""}><span>${esc(optText(it, o))}</span></label>`).join("")}</div>`}</fieldset>
@@ -247,6 +271,7 @@
           <button type="button" class="wx-flag" data-flag aria-pressed="${fl}">${ic("flag")}<span>${fl ? "Белгіленген" : "Кейін қараймын"}</span></button>
           <button type="button" class="btn gold" data-next>${end ? "Аяқтау" : "Келесі"}${end ? "" : ic("right")}</button></div>`;
       map();
+      born = performance.now();
       if (!focus) return;
       const h = $("[data-focus]"), y = app.getBoundingClientRect().top;
       h.focus({ preventScroll: true });
@@ -257,13 +282,14 @@
 
     // жауапсыз сұрақ қалса ескерту: кері қайту, бәрібір аяқтау не нәтижесіз шығу
     function askEnd() {
+      if (dlg) return;
       const no = S.items.map((_, i) => i).filter((i) => !done(i)), fl = S.fl.filter((i) => !no.includes(i)).sort((a, b) => a - b), nums = (l) => l.map((i) => `<button type="button" data-to="${i}">${i + 1}</button>`).join("");
       const d = document.createElement("dialog");
       d.className = "wx-dlg";
       d.setAttribute("aria-labelledby", "wx-dh");
       d.innerHTML = `<h2 id="wx-dh">${no.length ? `${no.length} сұрақ жауапсыз тұр` : "Емтиханды аяқтайсың ба?"}</h2>
         ${no.length ? `<p>Жауапсыз сұрақ қате болып есептеледі. Нөмірін бассаң, сол сұраққа ораласың.</p><p class="wx-jump">${nums(no)}</p>` : "<p>Барлық сұраққа жауап бердің. Аяқтаған соң жауапты өзгерту мүмкін емес.</p>"}
-        ${fl.length ? `<p>Кейін қараймын деп белгілегенің:</p><p class="wx-jump">${nums(fl)}</p>` : ""}
+        ${fl.length ? `<p>«Кейін қараймын» деп белгілегенің:</p><p class="wx-jump">${nums(fl)}</p>` : ""}
         <p class="wx-acts"><button type="button" class="btn ${no.length ? "secondary" : "gold"}" data-end>${no.length ? "Бәрібір аяқтау" : "Аяқтап, нәтижесін көру"}</button><button type="button" class="btn ${no.length ? "gold" : "secondary"}" data-back autofocus>Сұрақтарға оралу</button></p>
         <p><button type="button" class="wx-link" data-quit>Нәтижесіз шығу</button></p>`;
       art.append(d);   // академияның түстері data-academy элементінде тұр
@@ -281,31 +307,32 @@
 
     function finish(how) {
       clearInterval(tick);
+      if (!S || S.done) return;
       const r = score(P, S.items, S.a);
       S.done = Date.now(); S.how = how;
       if (S.m !== "r") {
-        const x0 = fmt().x || {};
-        S.was = x0.n ? x0.best : null;
+        const was = record(P, fmt().x) || { best: 0, n: 0, c: null };
+        S.was = was.n ? was.best : null;
         put((f) => {
-          const x = f.x && typeof f.x === "object" ? f.x : (f.x = {});
-          x.best = Math.max(+x.best || 0, r.p); x.last = r.p; x.n = (+x.n || 0) + 1; x.at = S.done;
-          x.by = Object.assign(x.by && typeof x.by === "object" ? x.by : {}, r.by);
+          const x = f.x = obj(f.x);
+          x.best = Math.max(was.best, r.p); x.last = r.p; x.n = was.n + 1; x.at = S.done;
+          x.by = Object.assign(obj(x.by), r.by);
           x.q = S.items.map((i) => i.k);
-          if (r.p >= PASS && (!x.c || r.p > x.c.p || (r.p === x.c.p && r.n >= x.c.n))) x.c = certOf(r);
+          if (r.p >= PASS && (!was.c || r.p > was.c.p || (r.p === was.c.p && r.n >= was.c.n))) x.c = certOf(r);
         });
         bump();
       }
       save(); result(true);
       if (S.m !== "r" && r.p >= PASS && G.CS50KZ && G.CS50KZ.celebrate && !still()) G.CS50KZ.celebrate();
     }
-    const certOf = (r) => ({ p: r.p, r: r.right, n: r.n, l: Object.keys(r.by).length, d: day(0, S.done), m: S.m === "m" ? S.mods : [] });
+    const certOf = (r) => ({ p: r.p, r: r.right, n: r.n, l: Object.keys(r.by).length, d: day(0, S.done), m: S.m === "m" && S.mods.length < stages.length ? S.mods : [] });
 
     // ---------------------------------------------------------------- нәтиже
     function meaning(r) {
       const one = Math.round(100 / r.n), w = r.wrong.length;
-      if (S.m === "r") return w ? `Енді ${w} сұрақ қалды. Түсіндірмесін оқып, тағы бір айналдыр.` : "Барлық қатеңді жаптың. Бірнеше күннен кейін жаңа сұрақпен тексеріп көр.";
+      if (S.m === "r") return w ? `Әлі ${w} сұрақ қалды. Түсіндірмесін оқып, тағы бір айналдыр.` : "Барлық қатеңді түзеттің. Бірнеше күннен кейін жаңа сұрақпен тексеріп көр.";
       const t = r.p >= 90 ? "Материалды жаңа жағдайда да еркін қолданасың." : r.p >= PASS ? "Негізің берік. Қалған олқылық аз: төмендегі түсіндірмелер жеткілікті."
-        : r.p >= 60 ? "Негізгі ойды ұстадың, бірақ қолдануда сүрінесің. Әлсіз сабақтарды қайта қарап, қателеріңді бір рет шешіп шық."
+        : r.p >= 60 ? "Негізгі ойды ұстадың, бірақ қолдануда сүрінесің. Төмендегі түсіндірмелерді оқып, қателеріңді қайта шешіп шық."
           : r.p >= 35 ? "Әзірге тек бөлшегі бекіген. Емтиханды қайталаудан бұрын төмендегі сабақтарға орал." : "Бұл сабақтар саған әлі жаңа. Алдымен фильмі мен карточкасынан өт, сосын қайта кел.";
       return `${t} ${r.p < 60 ? `Жауапты көзсіз белгілегенде бұл емтиханда шамамен ${blind(S.items)}% шығады.` : r.n <= 15 ? `Сұрақ аз болғандықтан, бір жауап нәтижені ${one}%-ға өзгертеді${S.m === "q" && full > r.n ? ": дәлірек білгің келсе, толық нұсқасын тапсыр" : ""}.` : ""}`.trim();
     }
@@ -313,20 +340,21 @@
       const x = S.items[i], it = P.by[x.k], a = S.a[i], ok = isRight(it, a), L = P.lesson[it.L], has = answered(it, a);
       const why = (o) => (it.t === "t" ? (o === it.term ? "" : `Бұл - «${P.terms[o].kk}» ұғымының анықтамасы.`) : Array.isArray(it.w) ? it.w[o] : "");
       const T = it.t === "t" ? P.terms[it.term] : null;
-      const mine = !has ? "Жауап берілмеген." : it.t === "n" ? `${String(a).trim()} ${it.unit}` : optText(it, a);
-      const right = it.t === "n" ? `${dec(it.v)} ${it.unit}` : it.t === "t" ? T.d : optText(it, it.r);
+      const say = (o) => (it.t === "f" ? (o ? "Тұжырым рас" : "Тұжырым рас емес") : optText(it, o));   // «Дұрысы: Бұрыс» деген шатасу болмасын
+      const mine = !has ? "Жауап берілмеген." : it.t === "n" ? `${String(a).trim()} ${it.unit}`.trim() : say(a);
+      const right = it.t === "n" ? `${dec(it.v)} ${it.unit}`.trim() : it.t === "t" ? T.d : say(it.r);
       const exp = it.t === "t" ? (T.ex ? `Мысалы: ${T.ex}` : "") : Array.isArray(it.w) ? it.w[it.r] : it.w;
       return `<li class="${ok ? "is-ok" : "is-no"}"><p class="wx-rk">${ic(ok ? "ok" : "no")}<span>${i + 1}-сұрақ · ${KIND[it.t]} · <a href="${L.id}.html">${esc(L.kk)}</a></span></p>
         <p class="wx-rq">${esc(ask(it))}</p>
         <dl>${ok ? "" : `<div><dt>Сенің жауабың</dt><dd>${esc(mine)}${has && why(a) ? `<small>${esc(why(a))}</small>` : ""}</dd></div>`}<div class="r"><dt>${ok ? "Жауабың дұрыс" : "Дұрысы"}</dt><dd>${esc(right)}${exp ? `<small>${esc(exp)}</small>` : ""}</dd></div></dl></li>`;
     }
     function result(focus) {
-      const r = score(P, S.items, S.a), again = S.m === "r", wk = again ? [] : weak(r.by), okI = S.items.map((_, i) => i).filter((i) => !r.wrong.includes(i)), min = Math.max(1, Math.round((S.done - S.t0) / 6e4));
+      const r = score(P, S.items, S.a), again = S.m === "r", wk = again ? [] : weak(r.by), okI = S.items.map((_, i) => i).filter((i) => !r.wrong.includes(i)), min = Math.max(1, Math.round((S.done - S.t0) / 6e4)), took = min <= 180 ? `${min} минут кетті.` : "";   // бет ашық қалса, өткен уақыт ештеңені білдірмейді
       const mods = stages.filter(([id]) => r.st[id]).map(([id, t]) => [t, r.st[id]]);
       const best = S.was == null ? "" : r.p > S.was ? ` Бұрынғы үздігің ${S.was}% еді.` : ` Үздік нәтижең: ${S.was}%.`;
       show(`<div class="wx-res">
           <section class="wx-sum"><p class="wx-pc" aria-hidden="true">${r.p}<small>%</small></p>
-            <div><h2 tabindex="-1" data-focus>${again ? "Қатемен жұмыс" : "Нәтижең"}<span class="mk-sr">: ${r.p}%</span></h2><p class="wx-s1">${r.n} сұрақ, дұрысы ${r.right}. ${S.how === "time" ? "Уақыт бітті, берген жауаптарың есептелді." : `${min} минут кетті.`}${again ? " Бұл жаттығу емтихан нәтижеңді өзгертпейді." : best}</p>
+            <div><h2 tabindex="-1" data-focus>${again ? "Қатемен жұмыс" : "Нәтижең"}<span class="mk-sr">: ${r.p}%</span></h2><p class="wx-s1">${r.n} сұрақ, дұрысы ${r.right}. ${S.how === "time" ? "Уақыт бітті, берген жауаптарың есептелді." : took}${again ? " Бұл жаттығу емтихан нәтижеңді өзгертпейді." : best}</p>
             <p>${esc(meaning(r))}</p>
             <p class="wx-acts">${r.wrong.length ? `<button type="button" class="btn gold" data-retry>Қателерді қайта шешу (${r.wrong.length})</button>` : ""}<button type="button" class="btn ${r.wrong.length ? "secondary" : "gold"}" data-new>Жаңа емтихан</button></p></div></section>
           ${!again && r.p >= PASS ? `<section class="wx-cc"><div><h2>Сертификат дайын</h2><p>Аты-жөніңді жазып, сурет етіп сақта не басып шығар. Ол осы емтиханның нәтижесін ғана көрсетеді.</p></div><button type="button" class="btn gold" data-cert>Сертификатты ашу</button></section>` : ""}
@@ -357,7 +385,9 @@
 
     // бет жаңартылса, емтихан тоқтаған жерінен жалғасады; қордан алынып тасталған сұрағы болса, ескі сеанс ашылмайды
     const old = read(sess(), RUN);
-    const sane = (s) => s && s.v === 1 && Array.isArray(s.items) && s.items.length && s.items.every((x) => { const it = P.by[x.k]; return it && Array.isArray(x.o) && x.o.every((o) => (it.t === "t" ? P.terms[o] : it.t === "f" ? o === 0 || o === 1 : it.o && it.o[o] !== undefined)); }) && s.a && Array.isArray(s.fl) && s.i >= 0 && s.i < s.items.length;
+    const okOpts = (it, o) => Array.isArray(o) && (it.t === "n" ? !o.length : it.t === "t" ? o.includes(it.term) && o.every((id) => P.terms[id]) : it.t === "f" ? o.length === 2 && o.includes(0) && o.includes(1) : o.length === it.o.length && it.o.every((_, i) => o.includes(i)));
+    const sane = (s) => s && s.v === 1 && Array.isArray(s.items) && s.items.length && s.items.every((x) => x && P.by[x.k] && okOpts(P.by[x.k], x.o)) && obj(s.a) === s.a && Array.isArray(s.fl) && Array.isArray(s.mods)
+      && Number.isInteger(s.i) && s.i >= 0 && s.i < s.items.length && [s.t0, s.end, s.done || 0].every(Number.isFinite) && (s.was == null || Number.isFinite(s.was));
     if (!sane(old)) return home();
     S = old;
     if (S.done) return result();
@@ -404,15 +434,15 @@
     let name = "";
     try { name = local().getItem(NAMEKEY) || ""; } catch (e) { /* жеке режим */ }
     show(`<div class="wx-cert"><h2 tabindex="-1" data-focus>Сертификат</h2>
-        <div class="wx-cf"><label for="wx-name">Аты-жөнің<input id="wx-name" type="text" maxlength="60" autocomplete="name" value="${esc(name)}"></label>
+        <div class="wx-cf"><label for="wx-name">Аты-жөнің<input id="wx-name" type="text" maxlength="60" autocomplete="name" aria-describedby="wx-nn" value="${esc(name)}"></label>
           <button type="button" class="btn gold" data-png>Сурет етіп сақтау</button><button type="button" class="btn secondary" data-print>Басып шығару / PDF</button></div>
-        <p class="wx-hint">Атың тек осы құрылғыда сақталады, ешқайда жіберілмейді.</p>
+        <p class="wx-hint" id="wx-nn" role="status">Атың тек осы құрылғыда сақталады, ешқайда жіберілмейді.</p>
         <canvas width="${CW}" height="${CH}" role="img"></canvas>
         <p><button type="button" class="wx-link" data-bk>Артқа</button></p></div>`, true, "run");
     const cv = $("canvas"), inp = $("#wx-name"), paint = () => { name = inp.value.trim(); draw(cv, c, name); cv.setAttribute("aria-label", certText(c, name)); };
     paint();
     if (document.fonts && document.fonts.load) Promise.all(['700 60px "PT Serif"', '500 24px Inter', '600 24px Inter', '700 26px Unbounded'].map((f) => document.fonts.load(f, "Әққ AO17 Сертификат"))).then(paint, () => {});
-    inp.addEventListener("input", () => { paint(); try { if (name) local().setItem(NAMEKEY, name); else local().removeItem(NAMEKEY); } catch (e) { /* жеке режим */ } });
+    inp.addEventListener("input", () => { paint(); if (name) inp.removeAttribute("aria-invalid"); try { if (name) local().setItem(NAMEKEY, name); else local().removeItem(NAMEKEY); } catch (e) { /* жеке режим */ } });
     const need = () => { if (name) return true; inp.focus(); inp.setAttribute("aria-invalid", "true"); $(".wx-hint").textContent = "Алдымен аты-жөніңді жаз. Ол тек осы құрылғыда сақталады."; return false; };
     $("[data-png]").addEventListener("click", () => { if (need()) cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `ao17-${AID}-sertifikat.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png"); });
     $("[data-print]").addEventListener("click", () => { if (need()) print(); });
@@ -422,28 +452,28 @@
   // ================================================================ 5. карточкаларды қайталау
   function Review() {
     const TYPE = "ao17:review:type", today = () => day();
-    const srs = () => { const s = fmt().srs; return s && typeof s === "object" ? s : {}; };
+    const srs = () => { const s = obj(fmt().srs), o = {}; Object.keys(s).forEach((id) => { if (s[id] && typeof s[id] === "object") o[id] = s[id]; }); return o; };
     const cards = (id) => P.lesson[id].terms.map((t) => `${id}-${t[4]}`);
     let typing = false, q = [], all = 0, done = 0, first = {}, next = {}, open = false;
     try { typing = sess().getItem(TYPE) === "1"; } catch (e) { /* жеке режим */ }
 
     // аяқталмаған сабақ: алдымен басталғаны (форматы не тесті бар), сосын маршрут ретімен біріншісі
     function fresh() {
-      const s = srs(), st = state(), w = fmt().w || {}, ls = st.lessons || {};
+      const s = srs(), st = state(), w = obj(fmt().w), ls = obj(st.lessons);
       const list = bank.lessons.map((L) => ({ id: L.id, kk: L.kk, all: L.terms.length, left: cards(L.id).filter((c) => !s[c]), on: !!(w[L.id] || ls[L.id]) })).filter((L) => L.left.length);
       return { list, pick: list.find((L) => L.left.length < L.all) || list.find((L) => L.on) || list[0] };
     }
     function home(focus) {
-      const o = overview(P, srs(), today()), f = fresh(), n = Math.min(SESSION, o.due.length), top = Object.keys(state().srs || {}).length && bank && /^(waves|se|is)$/.test(AID) ? Object.values(state().srs).filter((c) => c && (c.due || "") <= today()).length : 0;
+      const o = overview(P, srs(), today()), f = fresh(), n = Math.min(SESSION, o.due.length), top = /^(waves|se|is)$/.test(AID) ? Object.values(obj(state().srs)).filter((c) => c && dueOf(c) <= today()).length : 0;
       const peak = Math.max(1, ...o.week), bpeak = Math.max(1, ...o.box);
-      const head = n ? `<h2 tabindex="-1" data-focus>Бүгін ${o.due.length} карточка күтіп тұр</h2><p>${o.due.length > n ? `Бір сеанста ${n} карточкадан артық болмайды: ең ескісінен бастаймыз.` : "Осыны өтсең, бүгінгі қайталау бітті."}</p>`
+      const head = n ? `<h2 tabindex="-1" data-focus>Бүгін ${o.due.length} карточка күтіп тұр</h2><p>${o.due.length > n ? `Бір сеанста ${n} карточкадан артық болмайды: ең ескісінен бастаймыз.` : "Осыдан өтсең, бүгінгі қайталау бітеді."}</p>`
         : o.ids.length ? `<h2 tabindex="-1" data-focus>Бүгінге бәрі қайталанды</h2><p>Келесі қайталау ${o.next ? `${when(o.next)}: ${o.nextN} карточка` : "әзірге жоқ"}. ${f.pick ? "Қаласаң, жаңа ұғым қос." : "Академияның барлық ұғымы карточкаңда бар."}</p>`
           : `<h2 tabindex="-1" data-focus>Карточка әлі жиналмаған</h2><p>Бір сабақтың ұғымдарынан баста. Ертеңнен бастап бұл бет кезегі келгенін өзі шығарып отырады.</p>`;
       const newBtn = (L, c) => `<button type="button" class="btn ${c}" data-new="${L.id}">${esc(`«${L.kk}»`)}: ${L.left.length} жаңа карточка</button>`;
       show(`<div class="wx-rh"><section class="wx-panel">${head}
           <p class="wx-acts">${n ? `<button type="button" class="btn gold" data-start>Қайталауды бастау</button>` : f.pick ? newBtn(f.pick, "gold") : ""}</p>
-          <label class="wx-time"><input type="checkbox" data-type${typing ? " checked" : ""}><span><b>Ұғымды теріп жазу</b><small>Іште айтудан қиынырақ, бірақ жақсы бекиді.</small></span></label>
-          ${top ? `<p class="wx-old">Курс бетіндегі 8D жадында да бүгін ${top} ұғым тұр: <a href="index.html">сол жерде қайтала</a>.</p>` : ""}</section>
+          <label class="wx-time"><input type="checkbox" data-type${typing ? " checked" : ""}><span><b>Ұғымды теріп жазу</b><small>Іштей айтқаннан қиынырақ, бірақ есте берік қалады.</small></span></label>
+          ${top ? `<p class="wx-old">Курс бетіндегі 8D жадында да бүгін ${top} ұғым тұр: <a href="index.html#review">сол жерде қайтала</a>.</p>` : ""}</section>
         ${o.ids.length ? `<div class="wx-ov"><section aria-labelledby="wx-bh"><h2 id="wx-bh">Қораптар</h2><p class="wx-hint">Білген сайын карточка келесі қорапқа өтеді де, сиректеу оралады.</p>
             <ul class="wx-bars is-box">${o.box.map((v, i) => `<li><span class="wx-bt">${i + 1}-қорап <small>${DAYS[i + 1]} күн</small></span><span class="wx-bar" aria-hidden="true"><i style="width:${v / bpeak * 100}%"></i></span><b>${v}</b></li>`).join("")}</ul></section>
           <section aria-labelledby="wx-dh7"><h2 id="wx-dh7">Алдағы 7 күн</h2><p class="wx-hint">Кезегі келетін карточка саны${o.later ? `. Одан кейін тағы ${o.later}` : ""}.</p>
@@ -456,17 +486,18 @@
       if (!q.length) return end();
       const t = P.terms[q[0]], c = srs()[q[0]];
       open = false;
-      show(`<div class="wx-ses"><div class="wx-top"><p class="wx-cnt"><b>${done} / ${all}</b> <span>${c ? `${c.box}-қорап` : "жаңа карточка"}</span></p><button type="button" class="btn secondary" data-stop>Тоқтату</button></div>
+      show(`<div class="wx-ses"><div class="wx-top"><p class="wx-cnt"><b>${done} / ${all}</b> <span>${c ? `${boxOf(c)}-қорап` : "жаңа карточка"}</span></p><button type="button" class="btn secondary" data-stop>Тоқтату</button></div>
           <div class="wx-prog" aria-hidden="true"><i style="width:${done / all * 100}%"></i></div>
           <div class="wx-card"><p class="wx-ck">Қай ұғым?</p><p class="wx-def" tabindex="-1" data-focus>${esc(t.d)}</p>
-            <div class="wx-back" data-back><div class="wx-shut">${typing ? `<form data-try><label for="wx-t">Ұғымды жаз</label><span><input id="wx-t" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn gold">Тексеру</button></span></form>` : '<p>Іштей айт та, жауабын аш.</p><button type="button" class="btn gold" data-open>Жауабын ашу</button>'}</div></div></div>
-          <div data-grade aria-live="polite"></div></div>`, focus, "run");
+            <div class="wx-back" data-back><div class="wx-shut">${typing ? `<form data-try><label for="wx-t">Ұғымды жаз</label><span><input id="wx-t" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn gold">Тексеру</button></span><p class="wx-hint">Есіңе түспесе, бос қалдырып тексер.</p></form>` : '<p>Іштей айт та, жауабын аш.</p><button type="button" class="btn gold" data-open>Жауабын ашу</button>'}</div></div></div>
+          <div data-grade></div><p class="mk-sr" aria-live="polite" data-live></p></div>`, focus, "run");
       if (typing && focus && G.matchMedia && matchMedia("(pointer: fine)").matches) $("#wx-t").focus({ preventScroll: true });
     }
     function reveal(typed) {
       const t = P.terms[q[0]], c = srs()[q[0]] || {}, m = typed === undefined ? -1 : match(t, typed), dd = (g) => { const n = DAYS[grade(c, g).box]; return n === 1 ? "ертең" : `${n} күннен кейін`; };
       open = true;
       $("[data-back]").innerHTML = `<div class="wx-open"><p class="wx-term">${esc(t.kk)}</p><p class="wx-en" lang="en">${esc(t.en)}</p>${t.ex ? `<p class="wx-exm">Мысалы: ${esc(t.ex)}</p>` : ""}</div>${m < 0 ? "" : `<p class="wx-typed ${["is-no", "is-mid", "is-ok"][m]}">${ic(m ? "ok" : "no")}<span>${m === 2 ? "Дәл жаздың." : m === 1 ? `Ұғым дұрыс, жазуын салыстыр: «${esc(typed.trim())}».` : typed.trim() ? `Сен жазғаның: «${esc(typed.trim())}».` : "Бұл жолы есіңе түспеді."}</span></p>`}`;
+      $("[data-live]").textContent = `Жауабы: ${t.kk}. ${m < 0 ? "" : $(".wx-typed span").textContent}`;   // фокус бағаға көшеді, жауаптың өзі осылай оқылады
       const hint = m < 0 ? -1 : m === 2 ? 2 : m === 1 ? 1 : 0;
       $("[data-grade]").innerHTML = `<p class="wx-gq" id="wx-gq">Қаншалықты есіңде?</p><div class="wx-grade" role="group" aria-labelledby="wx-gq">${["Білмедім", "Қиын", "Білдім"].map((x, g) => `<button type="button" data-g="${g}"${g === hint ? ' class="is-hint"' : ""}><b>${x}</b><small>${dd(g)}</small></button>`).join("")}</div>`;
       $(`[data-g="${hint < 0 ? 2 : hint}"]`).focus({ preventScroll: true });
@@ -475,7 +506,7 @@
     }
     function mark(g) {
       const id = q.shift();
-      put((f) => { if (!f.srs || typeof f.srs !== "object") f.srs = {}; f.srs[id] = grade(f.srs[id], g); next[id] = f.srs[id].due; });
+      put((f) => { f.srs = obj(f.srs); f.srs[id] = grade(f.srs[id], g); next[id] = f.srs[id].due; });
       if (first[id] === undefined) first[id] = g;
       if (g === 0) q.push(id); else done++;
       card(true);

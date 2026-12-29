@@ -162,6 +162,11 @@ def validate(lessons):
     return errs
 
 
+def table(body):
+    """Кең кесте телефонда сөзді бөлмей, өз қорабында айналады (пернетақтамен де)."""
+    return body.replace("<table>", '<div class="gd-tab" role="region" tabindex="0" aria-label="Кесте"><table>').replace("</table>", "</table></div>")
+
+
 def film_of(L):
     """Авторлық сценарийі бар сабақ - guide_film.py, қалғаны - сабақтың өз мазмұнынан (cine3d.guide)."""
     return GF.film(L) if L.get("film") else C3.guide(L)
@@ -189,7 +194,7 @@ def lesson_html(L, prev_l, next_l, tmpl):
     name, acad_title = ACADS[L["acad"]]
     rel = f"academy/{L['acad']}/lesson-{L['slug']}.html"
     li = lambda xs: "".join(f"<li>{E(x)}</li>" for x in xs)  # noqa: E731
-    explain = "".join(f'<section class="gd-part"><h3>{E(x["h"])}</h3>{x["body"]}</section>' for x in L["explain"])
+    explain = "".join(f'<section class="gd-part"><h3>{E(x["h"])}</h3>{table(x["body"])}</section>' for x in L["explain"])
     method = "".join(f'<li><b>{E(s["name"])}</b><span>{E(s["text"])}</span></li>' for s in L["method"]["steps"])
     worked = "".join(
         f'<article class="gd-worked" data-worked><h3>{i + 1}-мысал</h3><div class="gd-task">{x["task"]}</div><ol class="gd-wsteps">{"".join(f"<li>{s}</li>" for s in x["steps"])}</ol>'

@@ -40,7 +40,7 @@ def wings(S, L, w):
     """Сегіз қанаттан жоспарға керегі ғана."""
     au, F, C, sh = WK.audio_of(S.ID, L["id"], w), w["film"], w["case"], WK.shown
     ask = next((s["ask"] for s in F["sc"] if s.get("ask")), None)
-    sec = round(au["f"]["d"]) if au["f"] else WL.film_seconds(F)
+    sec = round(au["f"]["d"]) if au["f"] else round(WL.film_seconds(F))
     last = w["comic"]["panels"][-1]
     d = {"f": [F["t"], sec, 1 if au["f"] else 0] + ([sh(ask[0])] if ask else []),
          "c": [w["comic"]["t"], len(w["comic"]["panels"]), sh(last["say"][-1][1]) if last.get("say") else ""],

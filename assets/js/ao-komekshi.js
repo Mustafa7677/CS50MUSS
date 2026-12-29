@@ -92,7 +92,7 @@
     for (let i = 0; d > 0; i++, d--) out[by[i % by.length][0]][1]++;
     return out;
   }
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const mmss = (x) => { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   const lessonUrl = (aid, L) => (L.lab ? `academy/3d/${L.lab}/${L.id}.html` : `academy/${aid}/${L.id}.html`);
   const up = (s) => s.slice(0, 1).toUpperCase() + s.slice(1);
   const dot = (s) => (/[.!?…]$/.test(s) ? s : s + ".");
@@ -150,12 +150,12 @@
   }
   const sheetHtml = (P, m, ac) => `<section class="km-page km-sheet" data-km-sheet><header><p class="km-school">${[m.school, m.cls ? m.cls + " сыныбы" : "", m.teacher, m.date].filter(Boolean).map(esc).join(" · ") || "Сынып: ____ Күні: ________"}</p>
       <h2>${esc(P.title)}</h2><p class="km-sub">${esc(ac)}, ${P.minutes} минуттық сабақ</p></header>
-      <dl class="km-top"><div><dt>Мақсаты</dt><dd>${esc(P.goal)}</dd></div>${P.crit.length ? `<div><dt>Оқушы не істей алады</dt><dd><ul>${P.crit.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></dd></div>` : ""}
+      <dl class="km-top"><div><dt>Мақсаты</dt><dd>${esc(P.goal)}</dd></div>${P.crit.length ? `<div><dt>Оқушы өзін тексереді</dt><dd><ul>${P.crit.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></dd></div>` : ""}
       <div><dt>Не керек</dt><dd><ul>${P.mat.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></dd></div>${P.terms.length ? `<div><dt>Ұғымдар</dt><dd>${P.terms.map((x) => `${esc(x[0])} <i lang="en">(${esc(x[1])})</i>`).join(", ")}</dd></div>` : ""}</dl>
       <table class="km-steps"><thead><tr><th scope="col">Қадам</th><th scope="col">Мұғалім</th><th scope="col">Оқушы</th><th scope="col">Қоятын сұрақ</th></tr></thead><tbody>${P.rows.map((x) => `<tr><th scope="row">${esc(x[0])}<small>${x[1]} мин</small></th><td data-l="Мұғалім">${esc(x[2])}</td><td data-l="Оқушы">${esc(x[3])}</td><td data-l="Қоятын сұрақ">${esc(x[4])}</td></tr>`).join("")}</tbody></table>
       <div class="km-diff"><section><h3>Жеңілірек</h3><ul>${P.easy.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section><section><h3>Күрделірек</h3><ul>${P.hard.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
       <div class="km-home"><div><h3>Үй тапсырмасы</h3><ul>${P.home.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="km-qr" data-km-qr contenteditable="false"></div></div>
-      ${P.exit.length ? `<div class="km-keys"><h3>Шығу сұрақтары және кілті</h3><ol>${P.exit.map((q) => `<li><b>${esc(q[0])}</b> ${q[1].map((o, i) => `<span${i === q[2] ? ' class="ok"' : ""}>${LET[i]}) ${esc(o)}</span>`).join(" ")}<p>Кілті: ${LET[q[2]]}. ${esc(q[3])}</p></li>`).join("")}</ol></div>` : ""}</section>`;
+      ${P.exit.length ? `<div class="km-keys"><h3>Шығу сұрақтары және кілті</h3><ol>${P.exit.map((q) => `<li><b>${esc(q[0])}</b> ${q[1].map((o, i) => `<span${i === q[2] ? ' class="ok"' : ""}>${LET[i]})&nbsp;${esc(o)}</span>`).join(" ")}<p>Кілті: ${LET[q[2]]}. ${esc(q[3])}</p></li>`).join("")}</ol></div>` : ""}</section>`;
 
   function strip(s) { return String(s || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"); }
   // Банктің HTML-і: тек қарапайым белгілер қалады (code, b, i, em, strong, sup, sub, br, span); қалғаны мәтінге айналады

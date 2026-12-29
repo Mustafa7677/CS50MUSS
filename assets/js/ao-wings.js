@@ -474,7 +474,7 @@
       const by = {};
       Object.values(res).forEach((d) => { by[d] = (by[d] || 0) + 1; });
       const txt = Object.keys(by).sort().map((d) => { const n = Math.round((new Date(d) - new Date(day())) / 864e5); return `${n === 1 ? "ертең" : n + " күннен кейін"} ${by[d]}`; }).join(", ");
-      box.innerHTML = `<div class="wk wk-e"><p class="wc-t" tabindex="-1">Барлық карточка өтілді</p><p>Келесі қайталау: ${txt} карточка.</p><p><button type="button" class="btn secondary" data-re>Тағы бір рет</button> <a class="btn secondary" href="${ROOT}review.html">Барлық академияның қайталауы</a></p></div>`;
+      box.innerHTML = `<div class="wk wk-e"><p class="wc-t" tabindex="-1">Барлық карточка өтілді</p><p>Келесі қайталау: ${txt} карточка.</p><p><button type="button" class="btn secondary" data-re>Тағы бір рет</button> <a class="btn secondary" href="review.html">Академияның барлық карточкасы</a></p></div>`;
       $(".wc-t", box).focus({ preventScroll: true });
       raise("k");
     }
@@ -695,7 +695,7 @@
   // ================================================================ 7. ойындар: бөлек файл, тек ашқанда жүктеледі
   function Games(box) {
     const api = { esc, still, ROOT, best: (g) => ((fmt().g || {})[LID] || {})[g], raise: () => raise("g"),
-      save(g, v, low) { let rec = false; put((f) => { const o = sub(sub(f, "g"), LID), old = o[g]; if (old === undefined || (low ? v < old : v > old)) { o[g] = v; rec = true; } }); raise("g"); return rec; } };
+      save(g, v, low, quiet) { let rec = false; put((f) => { const o = sub(sub(f, "g"), LID), old = o[g]; if (old === undefined || (low ? v < old : v > old)) { o[g] = v; rec = true; } }); if (!quiet) raise("g"); return rec; } };   // quiet: үздік нәтиже жазылады, қанат көтерілмейді
     const go = () => { box.innerHTML = ""; window.AO17Games.mount(box, D, api); };
     if (window.AO17Games) return go();
     box.innerHTML = '<p class="mk-nojs" role="status">Ойындар жүктеліп жатыр...</p>';

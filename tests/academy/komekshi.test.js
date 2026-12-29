@@ -85,7 +85,7 @@ test("сабақ жоспары: әр академияның әр сабағын
     assert.ok(fs.existsSync(path.join(ROOT, P.url)), at + ": " + P.url);
     assert.ok(P.exit.length <= 3 && P.exit.every((q) => q[1][q[2]]), at);
     const h = K.sheetHtml(P, {}, PLAN[aid].kk);
-    assert.ok(!/undefined|\[object|[—–]/.test(h), at + ": " + (h.match(/.{30}(?:undefined|\[object|[—–]).{30}/) || [""])[0]);
+    assert.ok(!/undefined|\[object|[—–]|:\d\d\.\d/.test(h), at + ": " + (h.match(/.{30}(?:undefined|\[object|[—–]).{30}/) || [""])[0]);
     if (L.w) wings++; else plain++;
   }
   assert.ok(wings > 0 && plain > 0);
