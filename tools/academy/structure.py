@@ -183,10 +183,23 @@ def route_html(meta, stages, cls="acx-route"):
 """
 
 
+def practice_html(doors, player=""):
+    """«Бекіту»: емтихан мен қайталаудың есіктері, астында аудио тізім."""
+    return f"""      <section class="hb-pr" id="practice" aria-labelledby="h-practice">
+        <h2 id="h-practice">Бекіту</h2>
+        <ul class="hb-doors">{doors}</ul>
+{player}      </section>
+"""
+
+
+def exam_door(pool):
+    """Академия емтиханы (tools/academy/wingexam.py, techexam.py беттері)."""
+    return (f'<li><a href="exam.html">{_ico("clipboard-check")}<b>Емтихан</b><span>Қорында {_num(pool)} сұрақ. Соңында қай сабаққа қайта оралу керегі көрінеді.</span></a></li>')
+
+
 def bank_html(cards, pool):
-    """«Бекіту» бөлігіндегі екі есік: емтихан мен қайталау (tools/academy/wingexam.py беттері)."""
-    return (f'<li><a href="exam.html">{_ico("clipboard-check")}<b>Емтихан</b><span>Қорында {_num(pool)} сұрақ. Соңында қай сабаққа қайта оралу керегі көрінеді.</span></a></li>'
-            f'<li><a href="review.html">{_ico("layers")}<b>Қайталау</b><span data-due>{_num(cards)} ұғым: ұмыта бастаған кезде қайта сұралады.</span></a></li>')
+    return (exam_door(pool)
+            + f'<li><a href="review.html">{_ico("layers")}<b>Қайталау</b><span data-due>{_num(cards)} ұғым: ұмыта бастаған кезде қайта сұралады.</span></a></li>')
 
 
 def player_html(tracks, credit):

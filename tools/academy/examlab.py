@@ -370,6 +370,6 @@ def pages(page):
     for v, _lbl, title, desc in VIEWS:
         rel = f"{DIR}/{v}.html"
         scripts = CORE + (("assets/js/xl-samples.js",) if v in ("debugger", "dna") else ()) + ("assets/js/ao17-editor.js", "assets/js/ao17-examlab.js")
-        out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), intro="examlab" if v == "index" else "", scripts=scripts,
+        out.append((rel, page(rel, title, desc, _shell(v, BODIES[v]()), scripts=scripts,
                               styles=STYLES + (("assets/css/amt.css",) if v == "index" else ()))))
     return out

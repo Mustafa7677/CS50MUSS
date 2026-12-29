@@ -33,7 +33,7 @@
   }
   const seen = (n, fn) => { if (n) new IntersectionObserver((e, o) => { if (e[0].isIntersecting && fn() !== 0) o.disconnect(); }, { threshold: .2 }).observe(n); };
   document.addEventListener("ao17:cine-end", () => raise("f"));
-  seen(sec, () => (Date.now() - t0 < 45e3 ? 0 : raise("r")));
+  seen(sec || $("#quiz"), () => (Date.now() - t0 < 45e3 ? 0 : raise("r")));
   addEventListener("focus", paint);
   document.addEventListener("click", () => setTimeout(paint, 400));
   paint();

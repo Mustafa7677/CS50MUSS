@@ -226,11 +226,11 @@ test("3D сабақтың кино-түсіндіруі: 5 тарау, болж�
   await expect(opts).toHaveCount(ask.options.length);
   // нұсқалардың реті build кезінде араласады (lab3d.shuffle), бірақ дұрыс жауаптың мәтіні дерек көзіндегідей
   const beat = await p.evaluate(() => JSON.parse(document.getElementById("cn-data").textContent).cine.beats.find((b) => b.ask).ask);
-  expect(beat.o[beat.a]).toBe(ask.options[ask.answer].replace(/`/g, ""));
-  expect([...beat.o].sort()).toEqual(ask.options.map((o) => o.replace(/`/g, "")).sort());
-  await opts.nth((beat.a + 1) % beat.o.length).click();
+  expect(beat.opts[beat.ans]).toBe(ask.options[ask.answer].replace(/`/g, ""));
+  expect([...beat.opts].sort()).toEqual(ask.options.map((o) => o.replace(/`/g, "")).sort());
+  await opts.nth((beat.ans + 1) % beat.opts.length).click();
   await expect(film.locator(".cn-why")).toBeVisible();
-  await expect(opts.nth(beat.a)).toHaveClass(/ok/);
+  await expect(opts.nth(beat.ans)).toHaveClass(/ok/);
   await film.locator('[data-a="cont"]').click();
   // Көр: бірінші қадамның атауы мен коды сахнада
   await expect(film.locator(".cn-say")).toContainText("1-қадам, «Сызықтық іздеу»");

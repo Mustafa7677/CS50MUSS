@@ -257,11 +257,7 @@ def _practice(S, ST, pre):
         w = WK.of(S, L)
         au = WK.audio_of(S.ID, L["id"], w) if w else {}
         tracks += [(f"{L['id']}.{k}", lesson_no(S, L), L["kk"], name, au[k]["d"], pre + au[k]["src"]) for k, name in (("f", "әңгіме"), ("q", "сұрақ-жауап")) if au.get(k)]
-    return f"""      <section class="hb-pr" id="practice" aria-labelledby="h-practice">
-        <h2 id="h-practice">Бекіту</h2>
-        <ul class="hb-doors">{ST.bank_html(sum(len(x["terms"]) for x in b["lessons"]), pool)}</ul>
-{ST.player_html(tracks, WK.CREDIT)}      </section>
-"""
+    return ST.practice_html(ST.bank_html(sum(len(x["terms"]) for x in b["lessons"]), pool), ST.player_html(tracks, WK.CREDIT))
 
 
 def _class(S, ST, pre):

@@ -1,10 +1,14 @@
 # © 2026 AO17 командасы. All Rights Reserved.
 """Сабақ-фильмдердің қазақша дауысы: tools/academy/wings/<академия>/<сабақ>.py мәтінінен assets/audio/<академия>/<сабақ>.mp3 және <сабақ>-q.mp3.
 
-    python3 tools/make_voice.py --model <kk_KZ-issai-high.onnx> [академия[/сабақ] ...] [--jobs 3] [--force] [--cache <бума>]
+    python3 tools/make_voice.py --model <kk_KZ-issai-high.onnx> [академия[/сабақ] ...] [--jobs 3] [--force] [--cache <бума>] [--asr <бума>]
     python3 tools/make_voice.py --check      # мәтіні өзгерген не дауысы жоқ сабақтар (модель керек емес)
 
 Модель: Piper «kk_KZ-issai-high» (ISSAI KazakhTTS деректері, CC BY 4.0; алты дауыс), репозиторийге кірмейді. Керегі: pip install piper-tts, ffmpeg.
+Барлық сабақты бірден айтқызу - GitHub Actions ісі (.github/workflows/voice.yml): --shard 0/8 жұмысты бөледі, --part нәтижені бөлек файлға
+жазады, --merge бөліктерді wing_audio.json-ға қосады.
+--asr: әр репликаны сөз танығыш қайта тыңдайды (sherpa-onnx, omnilingual ASR). Естілген сөз мәтіннен алшақ шықса, реплика қайта айтылады да,
+ең анығы алынады. Бәрібір анық шықпағандары тізіммен басылады: ондай сөзді kkspeech.py-ға не сценарийге түзету керек.
 --cache: айтылған әр реплика сол бумада сақталады, сондықтан мәтіннің бір сөйлемі өзгерсе, тек сол сөйлем қайта айтылады.
 --warm: mp3 жазбай, репликаларды сол бумаға алдын ала айтқызып қояды.
 Мәтіні өзгермеген ролик қайта жазылмайды: әр роликтің мәтінінен алынған із (wingkit.digest) tools/academy/data/wing_audio.json ішінде тұр,
@@ -14,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,7 +34,8 @@ import wingkit as WK  # noqa: E402
 RATE = 22050
 # кейіпкер -> (дауыс нөмірі, сөйлеу ұзақтығы, дыбыс биіктігінің көбейткіші)
 VOICE = {"N": (3, 1.0, 1.0), "M": (0, 1.0, 1.0), "B": (5, 1.04, 1.16)}
-_V = None
+TRIES, CLEAR = 4, .2   # --asr: реплика ең көбі төрт рет айтылады; қатесі 20%-дан аз болса, бірден алынады
+_V = _EAR = None
 
 
 def _voice(model):
@@ -48,16 +54,68 @@ def _voice(model):
     return _V
 
 
-def say(model, who, text, cache=None):
+def _letters(t):
+    return re.sub(r"[^а-яәғқңөұүһі0-9a-z]", "", t.lower().replace("ё", "е"))
+
+
+def _heard(asr, x):
+    """Сөз танығышқа естілген мәтін."""
+    global _EAR
+    if _EAR is None:
+        import sherpa_onnx
+        _EAR = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(model=str(next(Path(asr).glob("*.onnx"))), tokens=str(Path(asr) / "tokens.txt"), num_threads=1)
+    st = _EAR.create_stream()
+    st.accept_waveform(RATE, x)
+    _EAR.decode_stream(st)
+    return st.result.text
+
+
+def _far(a, b):
+    """Екі мәтіннің алшақтығы: әріп қателерінің үлесі (Левенштейн)."""
+    a, b = _letters(a), _letters(b)
+    p = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        q = [i]
+        for j, y in enumerate(b, 1):
+            q.append(min(p[j] + 1, q[-1] + 1, p[j - 1] + (x != y)))
+        p = q
+    return p[-1] / max(1, len(a))
+
+
+def clear(model, who, text, asr):
+    """Реплика мен оның анықтығы: (дыбыс, қате үлесі, естілгені). Анық шықпаса, қайта айтылады, ең жақсысы қалады."""
+    best = None
+    for _ in range(TRIES if asr else 1):
+        x = _say(model, who, text)
+        if not asr:
+            return x, 0, ""
+        h = _heard(asr, x)
+        e = _far(text, h)
+        if best is None or e < best[1]:
+            best = x, e, h
+        if e <= CLEAR:
+            break
+    return best
+
+
+BAD = []   # осы процесте анық шықпаған репликалар: (қате үлесі, кім, мәтін, естілгені)
+
+
+def say(model, who, text, cache=None, asr=None):
     """Бір реплика: сақталған дыбысы болса, сол алынады."""
     import numpy as np
     if not cache:
-        return _say(model, who, text)
+        x, e, h = clear(model, who, text, asr)
+        if e > CLEAR:
+            BAD.append((round(e, 2), who, text, h))
+        return x
     key = hashlib.sha256(json.dumps([Path(model).name, who, VOICE[who], text], ensure_ascii=False).encode()).hexdigest()[:32]
     fp = Path(cache) / key[:2] / f"{key}.npy"
     if fp.exists():
         return np.load(fp).astype("float32") / 32000
-    x = _say(model, who, text)
+    x, e, h = clear(model, who, text, asr)
+    if e > CLEAR:
+        BAD.append((round(e, 2), who, text, h))
     fp.parent.mkdir(parents=True, exist_ok=True)
     tmp = fp.with_suffix(f".{os.getpid()}.tmp.npy")
     np.save(tmp, np.rint(np.clip(x, -1, 1) * 32000).astype("<i2"))
@@ -86,12 +144,12 @@ def _say(model, who, text):
     return x
 
 
-def track(model, lines, gaps, cache=None):
+def track(model, lines, gaps, cache=None, asr=None):
     """Репликалар мен үнсіздіктерден бір жол. Қайтарады (дыбыс, [[басы, соңы], ...])."""
     import numpy as np
     out, at, u = [np.zeros(int(.35 * RATE), "float32")], .35, []
     for (who, text), gap in zip(lines, gaps):
-        x = say(model, who, text, cache)
+        x = say(model, who, text, cache, asr)
         u.append([round(at, 2), round(at + len(x) / RATE, 2)])
         out += [x, np.zeros(int(gap * RATE), "float32")]
         at += (len(x) + int(gap * RATE)) / RATE
@@ -120,7 +178,8 @@ def write_mp3(x, fp):
 
 
 def make(job):
-    model, key, want, cache = job
+    model, key, want, cache, asr = job
+    BAD.clear()
     aid, lid = key.split("/")
     w = WK.load(aid)[lid]
     res = {}
@@ -133,11 +192,11 @@ def make(job):
         else:
             script = WK.recall_script(w)
             lines, gaps = [(a, b) for a, b, *_ in script], [g for _, _, g, _ in script]
-        x, u = track(model, lines, gaps, cache)
+        x, u = track(model, lines, gaps, cache, asr)
         fp = ROOT / f"assets/audio/{aid}/{lid}{'' if k == 'f' else '-q'}.mp3"
         write_mp3(x, fp)
         res[k] = {"h": WK.digest(script), "d": round(len(x) / RATE, 2), "u": u, "pk": peaks(x)}
-    return key, res
+    return key, res, list(BAD)
 
 
 def warm(job):
@@ -165,6 +224,34 @@ def todo(only=()):
     return out
 
 
+def _db():
+    return json.loads(WK.AUDIO_JSON.read_text(encoding="utf-8")) if WK.AUDIO_JSON.exists() else {}
+
+
+def _save(db):
+    WK.AUDIO_JSON.write_text(json.dumps(db, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"', '},\n"') + "\n", encoding="utf-8")
+
+
+def report(bad, limit=200):
+    """Анық шықпаған репликалар: алдымен ең нашары."""
+    for e, key, who, text, h in sorted(bad, reverse=True)[:limit]:
+        print(f"анық емес {round(e * 100)}% {key} {who}: {text} | естілгені: {h}")
+    print(f"анық емес реплика: {len(bad)}")
+
+
+def merge(parts):
+    """GitHub Actions бөліктерін (--part) wing_audio.json-ға қосу."""
+    db, bad = _db(), []
+    for fp in parts:
+        d = json.loads(Path(fp).read_text(encoding="utf-8"))
+        for k, v in d["db"].items():
+            db.setdefault(k, {}).update(v)
+        bad += d["bad"]
+    _save(db)
+    report(bad)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("only", nargs="*")
@@ -172,9 +259,15 @@ def main():
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--cache")
+    ap.add_argument("--asr")
+    ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--part")
+    ap.add_argument("--merge", nargs="+")
     ap.add_argument("--warm", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
+    if a.merge:
+        return merge(a.merge)
     need = todo(set(a.only))
     if a.check:
         for k, v in need.items():
@@ -183,6 +276,8 @@ def main():
         return 1 if need else 0
     if a.force:
         need = {f"{aid}/{lid}": ["f", "q"] for aid in WK.ids() for lid in WK.load(aid) if not a.only or aid in a.only or f"{aid}/{lid}" in a.only}
+    i, n = map(int, a.shard.split("/"))
+    need = {k: v for j, (k, v) in enumerate(need.items()) if j % n == i}
     if not a.model:
         sys.exit("--model керек (kk_KZ-issai-high.onnx)")
     if a.warm:
@@ -194,12 +289,18 @@ def main():
                 pass
         print(f"кэште: {len(say_)} реплика")
         return 0
-    db = json.loads(WK.AUDIO_JSON.read_text(encoding="utf-8")) if WK.AUDIO_JSON.exists() else {}
+    db = {} if a.part else _db()
+    bad = []
     with ProcessPoolExecutor(a.jobs) as ex:
-        for i, (key, res) in enumerate(ex.map(make, [(a.model, k, v, a.cache) for k, v in need.items()]), 1):
+        for i, (key, res, b) in enumerate(ex.map(make, [(a.model, k, v, a.cache, a.asr) for k, v in need.items()]), 1):
             db.setdefault(key, {}).update(res)
-            WK.AUDIO_JSON.write_text(json.dumps(db, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"', '},\n"') + "\n", encoding="utf-8")
+            bad += [(e, key, *x) for e, *x in b]
+            if not a.part:
+                _save(db)
             print(f"{i}/{len(need)} {key}: " + ", ".join(f"{k} {v['d']} с" for k, v in res.items()), flush=True)
+    if a.part:
+        Path(a.part).write_text(json.dumps({"db": db, "bad": bad}, ensure_ascii=False), encoding="utf-8")
+    report(bad)
     return 0
 
 

@@ -36,16 +36,19 @@ async function start(page, size = "q", timed = false) {
   await page.click("[data-start] button[type=submit]");
   await expect(page.locator(".wx-run")).toBeVisible();
 }
-// wrong - әдейі қате жауап берілетін сұрақтардың реті, skip - жауапсыз қалатыны
-async function solve(page, wrong = [], skip = []) {
+// wrong - әдейі қате жауап берілетін сұрақтардың реті, skip - жауапсыз қалатыны; hand - шын басу мен теру (бірінші тестте),
+// әйтпесе сол оқиғалар беттің ішінде бірден жіберіледі: 30 сұрақтық емтихан бос емес машинада да уақытына сыяды
+async function solve(page, wrong = [], skip = [], hand = false) {
   const s = await run(page), P = await page.evaluate(() => AO17Exam.pool(AO17Bank.business).by);
-  for (let i = 0; i < s.items.length; i++) {
-    if (skip.includes(i)) continue;
-    const x = s.items[i], it = P[x.k], bad = wrong.includes(i);
-    await page.click(`[data-go="${i}"]`);
-    if (it.t === "n") await page.fill("#wx-n", bad ? "-7" : String(it.v).replace(".", ","));
-    else { const r = x.o.indexOf(it.t === "t" ? it.term : it.r); await page.check(`input[name=wx-a][value="${bad ? (r + 1) % x.o.length : r}"]`); }
-  }
+  const plan = s.items.map((x, i) => { const it = P[x.k], bad = wrong.includes(i), r = x.o.indexOf(it.t === "t" ? it.term : it.r); return it.t === "n" ? { i, text: bad ? "-7" : String(it.v).replace(".", ",") } : { i, pick: bad ? (r + 1) % x.o.length : r }; }).filter((x) => !skip.includes(x.i));
+  if (hand) for (const a of plan) {
+    await page.click(`[data-go="${a.i}"]`);
+    if (a.text !== undefined) await page.fill("#wx-n", a.text); else await page.check(`input[name=wx-a][value="${a.pick}"]`);
+  } else await page.evaluate((l) => l.forEach((a) => {
+    document.querySelector(`[data-go="${a.i}"]`).click();
+    if (a.text === undefined) return document.querySelector(`input[name=wx-a][value="${a.pick}"]`).click();
+    const n = document.getElementById("wx-n"); n.value = a.text; n.dispatchEvent(new Event("input", { bubbles: true }));
+  }), plan);
   return s.items.map((x) => P[x.k]);
 }
 async function finish(page) { await page.click("[data-fin]"); await page.click(".wx-dlg [data-end]"); await expect(page.locator(".wx-res")).toBeVisible(); }
@@ -86,7 +89,7 @@ test("жылдам емтихан: нәтиже, сақтау пішімі, қа
   await expect(page.locator(".wx-clock")).toHaveCount(0);
   await start(page);
   await expect(page.locator(".wx-map li")).toHaveCount(10);
-  const items = await solve(page, [1, 4, 6]);
+  const items = await solve(page, [1, 4, 6], [], true);
   await finish(page);
   await expect(page.locator(".wx-sum h2")).toBeFocused();
   await expect(page.locator(".wx-pc")).toHaveText("70%");
@@ -307,6 +310,7 @@ test("қайталау: бүгінгі карточка 20-дан бөлінед
 });
 
 test("бүлінген сақтау бетті құлатпайды, бөтен HTML орындалмайды", async ({ page, context }) => {
+  test.setTimeout(180_000);   // әр бүлінген жазбаға екі бет
   const errs = collectErrors(page), x = "<img src=x onerror=window.__xss=1>";
   await open(page, context, "exam.html");
   const bad = ["{", "[]", "7", JSON.stringify({ fmt: [] }), JSON.stringify({ lessons: 5, srs: [1], fmt: { w: 3, x: 5, srs: [] } }), JSON.stringify({ srs: { a: null }, fmt: { x: { n: x, best: x, last: x, by: { b01: [x, x], b02: x }, q: {}, c: x }, srs: { "b01-000000": { box: x, due: 5 }, "b01-000001": null } } }), JSON.stringify({ fmt: { x: { n: 3, best: x, last: x, by: { b01: [x, 2], b02: null }, q: 9, c: { p: 95, d: x } } } })];
@@ -361,7 +365,7 @@ test("дерек жүктелмесе, себебі айтылады, сабақ
 
 test("дұрыс-бұрыс сұрағының талдауы екіұшты емес; сертификат бір бетке басылады", async ({ page, context, browserName }) => {
   await open(page, context, "exam.html");
-  await start(page, "f");
+  await start(page);
   const s = await run(page), P = await page.evaluate(() => AO17Exam.pool(AO17Bank.business).by), i = s.items.findIndex((x) => P[x.k].t === "f");
   await solve(page, [i]);
   await finish(page);

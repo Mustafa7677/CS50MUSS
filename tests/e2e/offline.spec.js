@@ -27,7 +27,7 @@ test("офлайн: беттер кэштен қатесіз ашылады, б�
       await expect(p.locator("h1").first()).toBeVisible();
     }
     await p.goto(B + "jok-bet.html");
-    await expect(p.locator("h1").first()).toContainText("Алаш бастаған білім жолы");
+    await expect(p.locator("h1").first()).toHaveText("Бір сабақ - сегіз қанат");
     expect(errs).toEqual([]);
     await c.close();
   } finally { srv.kill(); }

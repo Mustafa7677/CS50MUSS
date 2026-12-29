@@ -469,7 +469,7 @@
       const head = n ? `<h2 tabindex="-1" data-focus>Бүгін ${o.due.length} карточка күтіп тұр</h2><p>${o.due.length > n ? `Бір сеанста ${n} карточкадан артық болмайды: ең ескісінен бастаймыз.` : "Осыдан өтсең, бүгінгі қайталау бітеді."}</p>`
         : o.ids.length ? `<h2 tabindex="-1" data-focus>Бүгінге бәрі қайталанды</h2><p>Келесі қайталау ${o.next ? `${when(o.next)}: ${o.nextN} карточка` : "әзірге жоқ"}. ${f.pick ? "Қаласаң, жаңа ұғым қос." : "Академияның барлық ұғымы карточкаңда бар."}</p>`
           : `<h2 tabindex="-1" data-focus>Карточка әлі жиналмаған</h2><p>Бір сабақтың ұғымдарынан баста. Ертеңнен бастап бұл бет кезегі келгенін өзі шығарып отырады.</p>`;
-      const newBtn = (L, c) => `<button type="button" class="btn ${c}" data-new="${L.id}">${esc(`«${L.kk}»`)}: ${L.left.length} жаңа карточка</button>`;
+      const newBtn = (L, c) => `<button type="button" class="btn ${c}" data-new="${L.id}">${esc(`«${L.kk}»`)}: ${L.left.length}\u00a0жаңа карточка</button>`;
       show(`<div class="wx-rh"><section class="wx-panel">${head}
           <p class="wx-acts">${n ? `<button type="button" class="btn gold" data-start>Қайталауды бастау</button>` : f.pick ? newBtn(f.pick, "gold") : ""}</p>
           <label class="wx-time"><input type="checkbox" data-type${typing ? " checked" : ""}><span><b>Ұғымды теріп жазу</b><small>Іштей айтқаннан қиынырақ, бірақ есте берік қалады.</small></span></label>

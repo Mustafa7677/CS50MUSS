@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 E = FG.E
 CSS, JS = "assets/css/ao-wings-lite.css", "assets/js/ao-wings-lite.js"
 GAME = {"asyq": "Асық ату", "baige": "Бәйге", "keruen": "Керуен", "bestas": "Бес тас", "qoi": "Қой қоралау", "arqan": "Арқан тарту"}   # ao-wings-games.js: GAMES
-COLOR = {"math": ("#fcd34d", "#b45309"), "en": ("#fda4af", "#be123c"), "cs": ("#7fc4ad", "#1f6b55"), "ielts": ("#e3a2a2", "#8f2f3a"), "sat": ("#d9b977", "#8a6a2f")}   # registry.py
+COLOR = {"math": ("#fcd34d", "#b45309"), "en": ("#fda4af", "#be123c"), "cs": ("#7fc4ad", "#1f6b55"), "ielts": ("#e3a2a2", "#8f2f3a"), "sat": ("#d9b977", "#8a6a2f"), "prog": ("#e2b04a", "#7c1d2e")}   # registry.py
 KK = {"math": "Математика академиясы", "en": "English Academy", "cs": "CS Universe", "ielts": "IELTS академиясы", "sat": "Digital SAT академиясы"}
 CARDS_MIN, CARDS_MAX = 3, 20
 NOTE = "tools/academy/winglite.py жасаған файл: қолмен түзетпеңіз."
@@ -433,9 +433,52 @@ def lecture(course, rel, s, sub, D):
     if v > 0:
         j = s.rindex("\n", 0, v) + 1
     note = 'Барлық ұғым <a href="../glossary.html">сөздікте</a> тұр.' if course == "math" else 'Сабақтың барлық сөзі <a href="../vocab.html">сөздікте</a> тұр.'
-    s = (s[:i] + f"      {S1[0]}{st}{S1[1]}\n" + s[i:j] + f"      {S2[0]}{section(D, data_rel(course, sub), sty, note)}{S2[1]}\n\n" + s[j:])
+    s = (s[:i] + f"      {S1[0]}{st}{S1[1]}\n" + s[i:j] + f"      {S2[0]}{section(D, data_rel(course, sub), sty, note)}{S2[1]}\n" + ("" if v > 0 else "\n") + s[j:])
     k = s.index("</head>")
     k = s.rindex("\n", 0, k) + 1
+    return s[:k] + f"  {css}\n  {js}\n" + s[k:]
+
+
+PROG = {"lectures": "x", "python/lectures": "python", "sql/lectures": "sql", "web/lectures": "web", "ai/lectures": "ai", "cpp/lectures": "cpp", "java/lectures": "java"}
+
+
+def prog_formats(s):
+    """Бағдарламалау лекциясындағы бар бөлімдер. Код пен модельдің сілтемесі - солар тұрған тақырып."""
+    heads = [(m.start(), m.group(1)) for m in re.finditer(r'<h2 id="([\w-]+)"', s)]
+    if not heads:
+        return []
+    under = lambda i: next((h for p, h in reversed(heads) if p < i), "") if i > 0 else ""  # noqa: E731
+    code = [m.start() for m in re.finditer(r'<code class="language-(?!plaintext)', s)]
+    viz, q, t = s.find('class="viz"'), s.count('class="question"'), len(re.findall(r'class="task"', s))
+    task = next((i for i in ("practice", "exercises", "problem-set") if has(s, i)), "")
+    fm = [("r", "Мәтін", heads[0][1], ""), ("code", "Код", under(code[0]) if code else "", f"{len(code)} мысал"), ("v", "Модель", under(viz), ""),
+          ("e", "Жаттығу", task if t else "", f"{t} тапсырма"), ("q", "Тест", "quiz" if q and has(s, "quiz") else "", f"{q} сұрақ")]
+    return [(k, n, "#" + h, x) for k, n, h, x in fm if h]
+
+
+def prog_lecture(rel, s):
+    """Бағдарламалау лекциясы: тек жолақ. Ойын мен карточка жоқ - мәтіннің лицензиясы басқа (data-license), одан жабық дерек файлы шығарылмайды."""
+    s = re.sub(r"[ \t]*" + re.escape(S1[0]) + r".*?" + re.escape(S1[1]) + r"\n", "", s, flags=re.S)
+    css, js = tags(rel)
+    for x in (css, js):
+        s = re.sub(r"[ \t]*" + re.escape(x) + r"\n", "", s)
+    fm, m = prog_formats(s), re.search(r'<div class="lecture-head[^"]*"[^>]*>', s)
+    if not m or len(fm) < 3:
+        return s
+    depth = 0
+    for d in re.finditer(r"<div\b|</div>", s[m.start():]):   # лекция басының өз жабылатын </div>-і
+        depth += 1 if d.group(0) != "</div>" else -1
+        if not depth:
+            break
+    else:
+        return s
+    i = m.start() + d.end()
+    if s[i:i + 1] != "\n":
+        return s
+    course, n = PROG[str(Path(rel).parent)], Path(rel).stem
+    st = strip(None, fm, "prog", f"{course}-{n}", style_of("prog"), f"lec|{n if course == 'x' else course + ':' + n}")
+    s = s[:i + 1] + f"      {S1[0]}{st}{S1[1]}\n" + s[i + 1:]
+    k = s.rindex("\n", 0, s.index("</head>")) + 1
     return s[:k] + f"  {css}\n  {js}\n" + s[k:]
 
 
@@ -454,6 +497,13 @@ def apply(root=ROOT):
             t = lecture(course, rel, s, sub, D)
             if t != s:
                 (root / rel).write_text(t, encoding="utf-8")
+                n += 1
+    for d in PROG:
+        for fp in sorted((root / d).glob("week-*.html")):
+            s = fp.read_text(encoding="utf-8")
+            t = prog_lecture(f"{d}/{fp.name}", s)
+            if t != s:
+                fp.write_text(t, encoding="utf-8")
                 n += 1
     return n
 

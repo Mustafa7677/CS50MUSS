@@ -24,8 +24,6 @@ import en_method  # noqa: E402
 import en_plan  # noqa: E402  жоспардың жалғыз көзі: деңгейлер, сабақтар реті мен белгілері
 
 LEVELS = en_plan.LEVELS
-# Академия бетіне кірер алдындағы фильм-прологы (academy_build.py үлгісімен бірдей) және фильм сілтемесі
-INTRO = '  <script>/* Академияға кірер алдында - оның фильм-прологы: әр келушіге бір рет (localStorage). Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */\n  (function () { try {\n    var k = "ao17-intro-en";\n    if (localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;\n    sessionStorage.setItem(k, "1"); localStorage.setItem(k, "1");\n    location.replace("../film/en/?intro=1");\n  } catch (e) {} })();\n  </script>\n'
 FILM = '          <a class="ac-film" href="../film/en/">Фильм: «Кітапхана бөлмелері», 37 секунд</a>\n'
 OWN_NOTE = ('Бұл курс - AO17 командасының авторлық оқу материалы: Harvard CS50 курсының аудармасы емес, онан мәтін алынбаған. '
             'Сөздік, мысал және жаттығулар өз сөзімізбен жазылған; Oxford, Cambridge, British Council т.б. басылымдарының тізімдері мен мәтіндері көшірілмеген. '
@@ -132,7 +130,7 @@ def index_page():
              ("placement.html", "Деңгей анықтау тесті", "30 шақты сұрақ; нәтиже «шамамен A?-B?» және қай сабақтан бастауға болатынын көрсетеді. Болжамды құрал.")]
     tool_html = "\n".join(f'        <a class="oc-card en-tool-card" href="{h}"><h3>{t}</h3><p>{d}</p></a>' for h, t, d in tools)
     return head("English: Ағылшын тілі A0-C1 - AO17",
-                f"Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. {en_plan.TOTAL} сабақ, деңгей анықтау тесті.", "../", extra_css='  <link rel="stylesheet" href="../assets/css/en-course.css">', extra_js='\n  <script defer src="../assets/js/en-home.js"></script>').replace('<meta name="viewport" content="width=device-width, initial-scale=1">\n', '<meta name="viewport" content="width=device-width, initial-scale=1">\n' + INTRO, 1) + shell("../") + f'''
+                f"Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. {en_plan.TOTAL} сабақ, деңгей анықтау тесті.", "../", extra_css='  <link rel="stylesheet" href="../assets/css/en-course.css">', extra_js='\n  <script defer src="../assets/js/en-home.js"></script>') + shell("../") + f'''
   <div class="layout single wide">
     <article class="content course-home own-course en-course" id="main">
       <section class="py-hero oc-hero" data-c="en" style="--hc:{COLOR};--hc2:{COLOR2};--hglow:{GLOW}">

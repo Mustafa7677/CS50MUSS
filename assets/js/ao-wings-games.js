@@ -90,6 +90,8 @@
     const n = Math.floor(v / 2 ** BITS), b = v - n * 2 ** BITS;
     return n > 0 && n <= BITS ? Array.from({ length: n }, (_, i) => Math.floor(b / 2 ** (BITS - 1 - i)) % 2 === 0) : null;
   }
+  // сақтаудан оқылған мән: пайыз 0-100, елес аттың ізі ашылатын сан. Бүлінген жазба жоқ деп саналады
+  const valid = (g, v) => typeof v === "number" && (g === "baige_run" ? unpackRun(v) !== null : v >= 0 && v <= 100);
   const steps = (turns, t) => turns.slice(0, t).filter(Boolean).length;
   // Қай бөлімді қайталау керек: сирек сөздері ең көп ұқсайтын бөлім (ереже, болжам емес). Сенімді ұқсастық болмаса, null
   const stems = (t) => new Set((String(t).toLowerCase().match(/[\p{L}]{4,}/gu) || []).map((w) => w.slice(0, 5)));
@@ -104,7 +106,7 @@
     });
     return top > 0.35 ? best : null;
   }
-  const LOGIC = { PASS, shuffle, round, duel, result, checkOrder, place, choices, pairs, duelPool, packRun, unpackRun, steps, nearest };
+  const LOGIC = { PASS, shuffle, round, duel, result, checkOrder, place, choices, pairs, duelPool, packRun, unpackRun, valid, steps, nearest };
 
   // ================================================================ 2. суреттер: түпнұсқа SVG, комикстің тілімен (сия сызығы, жазық бояу)
   const INK = "#1b1510";
@@ -190,7 +192,7 @@
     qoi: { t: "Қой қоралау", d: "Белгісіне қарап топта", n: (D) => `${D.sort.items.length} қой`, has: (D) => D.sort && (D.sort.items || []).length >= 4, pic: () => ART.sheep() + '<i class="ug-fence"></i>' },
     arqan: { t: "Арқан тарту", d: "Екі топ, бір құрылғы: сыныпқа да жарайды", n: (D) => `${duelPool(D).flat().length} сұрақ`, has: (D) => duelPool(D).flat().length >= 6, pic: () => ART.team(RED) + ART.team(BLUE, 1) },
   };
-  const readPref = () => { try { const v = JSON.parse(win.localStorage.getItem(PREF) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
+  const readPref = () => { try { const v = JSON.parse(win.localStorage.getItem(PREF) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const mmss = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
   function mount(box, D, api) {
@@ -218,7 +220,8 @@
     }
     const hush = () => { if (snd) { snd.close().catch(() => {}); snd = null; } };
     const drawClock = () => { const c = $("[data-clk]", ug); if (c) { c.hidden = !pref.t; c.textContent = mmss(secs); } };
-    function clock() { clearInterval(tick); tick = 0; if (pref.t && key && key !== "end" && !hidden()) tick = win.setInterval(() => { if (!doc.hidden) { secs++; drawClock(); } }, 1000); drawClock(); }
+    function clock() { clearInterval(tick); tick = 0; if (pref.t && key && key !== "end" && !hidden()) tick = win.setInterval(() => { if (!doc.hidden && seen()) { secs++; drawClock(); } }, 1000); drawClock(); }
+    const seen = () => { const b = ug.getBoundingClientRect(); return b.bottom > 0 && b.top < win.innerHeight; };   // басқа бөлімді оқып отырғанда сағат күтеді
     const panel = box.closest(".wg-p"), hidden = () => !!(panel && panel.hidden);
     const eye = panel ? new MutationObserver(() => { if (hidden()) { hush(); if (isFull()) full(false); } clock(); }) : null;
     if (eye) eye.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
@@ -234,12 +237,12 @@
     ug.addEventListener("fullscreenchange", () => { if (doc.fullscreenElement !== ug && isFull()) full(false); });
 
     // ---------------------------------------------------------------- нәтиже: 70%-дан бастап қанат көтеріледі
-    const bestOf = (g) => { const a = api.best(g), b = mem[g]; return a === undefined ? b : b === undefined ? a : g === "baige_run" ? Math.min(a, b) : Math.max(a, b); };
-    // save() қазір қанатты қоса көтереді, сондықтан 70%-ға жетпеген нәтиже бет жабылғанша ғана есте тұрады. Төртінші аргументі (quiet) шықса, ол да сақталады
+    const bestOf = (g) => { const v = api.best(g), a = valid(g, v) ? v : undefined, b = mem[g]; return a === undefined ? b : b === undefined ? a : g === "baige_run" ? Math.min(a, b) : Math.max(a, b); };
+    // 70%-ға жетпеген нәтиже де сақталады, бірақ қанат көтерілмейді: save() төртінші аргументі (quiet)
     function store(g, v, low, pass) {
       const old = bestOf(g), rec = old === undefined || (low ? v < old : v > old);
       if (rec) mem[g] = v;
-      if (pass) api.save(g, v, low); else if (api.save.length > 3) api.save(g, v, low, true);
+      api.save(g, v, low, !pass);
       return rec && old !== undefined ? "new" : old === undefined ? "first" : "";
     }
 
@@ -247,15 +250,17 @@
     const LIST = Object.keys(GAMES).filter((g) => { try { return GAMES[g].has(D); } catch (e) { return false; } });
     const toggles = () => `<button type="button" class="ug-tg" data-tg="s" aria-pressed="${!!pref.s}">${ic(pref.s ? I.snd : I.mute)}<span>Дыбыс</span></button><button type="button" class="ug-tg" data-tg="t" aria-pressed="${!!pref.t}">${ic(I.clock)}<span>Сағат</span></button>`;
     function menu(focus) {
-      key = ""; clock();
+      key = ""; undo = null; clock();
       ug.removeAttribute("data-team");
       ug.innerHTML = LIST.length ? `<ul class="ug-list">${LIST.map((g) => { const G = GAMES[g], b = bestOf(g); return `<li><button type="button" class="ug-card" data-game="${g}"><span class="ug-pic p-${g}" aria-hidden="true">${G.pic()}</span><span class="ug-tx"><b>${G.t}</b><span>${G.d}</span><small>${G.n(D)}${b === undefined ? "" : `<em>үздік ${b}%</em>`}</small></span></button></li>`; }).join("")}</ul>
         <div class="ug-set">${toggles()}<p>Ұпайды тек дұрыс жауап береді. Сағат нәтижеге әсер етпейді.</p></div>` : '<p class="mk-nojs">Бұл сабаққа ойын әлі дайын емес.</p>';
       if (focus) { const b = $(`[data-game="${focus}"]`, ug); if (b) b.focus({ preventScroll: true }); top(); }
     }
-    const top = () => { if (isFull()) ug.scrollTop = 0; else ug.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }); };
+    // беттің жабысқақ форматтар жолағы (болса) ойынның үстін жауып қалмасын: биіктігі орнында өлшенеді
+    const bar = () => { const n = doc.querySelector(".wg-nav"), h = n && n.offsetHeight ? Math.round(parseFloat(win.getComputedStyle(n).top) + n.offsetHeight + 8) : 0; if (h > 0) ug.style.setProperty("--ug-top", h + "px"); return h; };
+    const top = () => { bar(); if (isFull()) ug.scrollTop = 0; else ug.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }); };
     let moved = false;
-    const near = (n) => { moved = true; if (n) n.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" }); };
+    const near = (n) => { bar(); moved = true; if (n) n.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" }); };
 
     // батырма төменгі мәзірдің астында қалса ғана жылжытамыз
     const peek = (n) => { const b = n.getBoundingClientRect().bottom, bar = doc.querySelector(".bnav"), h = bar && bar.offsetParent !== null ? bar.getBoundingClientRect().top : win.innerHeight; if (b > (isFull() ? win.innerHeight : Math.min(h > 100 ? h : win.innerHeight, win.innerHeight)) - 8) near(n); };
@@ -274,7 +279,7 @@
       if (n) n.textContent = `Білгенің ${R.solved()} / ${R.total}`;
       if (ol) ol.innerHTML = R.all.map((id) => `<li class="${R.state(id)}${id === R.cur() ? " on" : ""}"></li>`).join("");
     }
-    const note = (ok, h, x) => `<div class="ug-note ${ok ? "is-ok" : "is-no"}">${ic(ok ? I.ok : I.no)}<div><b>${ok ? "Дұрыс." : "Қате."}</b> ${h}${x ? `<small>${x}</small>` : ""}</div></div>`;
+    const note = (ok, h, x, tf) => `<div class="ug-note ${ok ? "is-ok" : "is-no"}">${ic(ok ? I.ok : I.no)}<div><b>${ok ? (tf ? "Таптың." : "Дұрыс.") : "Қате."}</b> ${h}${x ? `<small>${x}</small>` : ""}</div></div>`;
 
     // ---------------------------------------------------------------- таңдауы бар ойындардың ортақ жүрісі: сұрақ, жауап, түсіндірме, келесі
     // G: ask(id, again) → {q, o: [html], a, name}, react(ok, j, a), why(id, j, a), fresh(), learn(id), known(id), end(result)
@@ -302,7 +307,7 @@
         o.classList.add("is-done");
         if (R.state) progress(R);
         G.react(ok, j, A);
-        r.innerHTML = note(ok, G.why(id, j, A, ok), ok ? "" : "Бұл сұрақ осы раундта қайта келеді.");
+        r.innerHTML = note(ok, G.why(id, j, A, ok), ok ? "" : "Бұл сұрақ осы раундта қайта келеді.", A.tf);
         nx.hidden = false;
         $("span", nx).textContent = R.done() ? "Қорытынды" : "Келесі";
         nx.focus({ preventScroll: true });
@@ -315,7 +320,7 @@
       next();
     }
     // келесі сұрақ экраннан тыс қалса ғана жылжимыз
-    const top2 = () => { const q = $("[data-q]", ug); if (!q) return; const y = q.getBoundingClientRect().top; if (moved || (isFull() ? y < 0 : y < (win.innerWidth < 861 ? 176 : 190))) { if (isFull()) ug.scrollTop = 0; else ug.scrollIntoView({ block: "start", behavior: "instant" }); } moved = false; };
+    const top2 = () => { const q = $("[data-q]", ug), m = $(".ug-m, .ug-tm", ug) || ug; if (moved || q.getBoundingClientRect().top < (isFull() ? 0 : bar() || 100)) { if (isFull()) ug.scrollTop = 0; else m.scrollIntoView({ block: "start", behavior: "instant" }); } moved = false; };
     const mid = (stage, before) => `${meter}<div class="ug-q" data-q tabindex="-1"></div>${before || ""}<div class="ug-st" data-st aria-hidden="true">${stage}</div><div class="ug-o" data-o role="group" aria-label="Жауап нұсқалары"></div><div class="ug-r" data-r role="status"></div><button type="button" class="btn gold ug-nx" data-nx data-go hidden><span>Келесі</span>${ic(I.next)}</button>`;
 
     // ---------------------------------------------------------------- қорытынды
@@ -323,7 +328,7 @@
     function finish(g, R, G) {
       const S = result(R.score(), R.total), wing = doc.querySelector('[data-wing="g"]'), had = !!(wing && wing.classList.contains("is-on")), old = bestOf(g);
       const up = S.pass && api.raise(), rec = store(g, S.pct, false, S.pass), extra = G.end ? G.end(S) : {};
-      key = "end"; clock();
+      key = "end"; undo = null; clock();
       const good = R.all.filter((id) => R.first[id] === true).map(G.known), bad = R.all.filter((id) => R.first[id] !== true).map(G.learn), S2 = bad.some((b) => !b.card) ? DEEP() : [];
       const short = good.every((x) => x.length <= 44), spent = secs;
       const link = (b) => { const s = b.card ? null : nearest(b.t + " " + b.d, S2) || S2[0]; return s ? `<a href="#${esc(s.id)}">Сабақтан оқы: ${esc(s.h)}</a>` : ""; };
@@ -331,14 +336,15 @@
       ug.innerHTML = `<div class="ug-bar"><button type="button" class="ug-b" data-menu aria-label="Ойындар тізіміне">${ic(I.back)}</button><h4>${GAMES[g].t}: қорытынды</h4>${isFull() ? `<button type="button" class="ug-b" data-full aria-pressed="true" aria-label="Толық экран">${ic(I.full)}</button>` : ""}</div>
         <div class="ug-end"><div class="ug-sum" data-sum tabindex="-1" role="status"><p class="ug-big"><b>${S.ok} / ${S.total}</b><span>${extra.t || "бірінші реттен дұрыс"}</span></p>
           <ul class="ug-facts">${extra.li ? extra.li.map((x) => `<li>${x}</li>`).join("") : ""}<li>${rec === "new" ? `Жаңа үздік нәтиже: <b>${S.pct}%</b>, бұрын ${old}% еді.` : `Үздік нәтижең: <b>${bestOf(g)}%</b>${rec ? "" : `, бұл раундта ${S.pct}%`}.`}</li>
-          ${up ? "<li><b>«Ойын» қанаты көтерілді.</b></li>" : !S.pass && !had ? `<li>«Ойын» қанаты бірінші реттен 70% болғанда көтеріледі: бұл раундта тағы ${S.need} дұрыс жауап жетпеді.</li>` : ""}${pref.t ? `<li>Уақыт: ${mmss(spent)}. Ол ұпайға әсер етпейді.</li>` : ""}</ul></div>
+          ${up ? "<li><b>«Ойын» қанаты көтерілді.</b></li>" : !S.pass && !had ? `<li>«Ойын» қанаты бірінші реттен 70% дұрыс болғанда көтеріледі: бұл раундта тағы ${S.need} дұрыс жауап жетпеді.</li>` : ""}${pref.t ? `<li>Уақыт: ${mmss(spent)}. Ол ұпайға әсер етпейді.</li>` : ""}</ul></div>
         ${bad.length ? `<section class="ug-bad"><h5>Қайтала</h5><ul>${bad.map((b) => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span>${link(b)}</li>`).join("")}</ul>${bad.some((b) => b.card) ? '<p><a class="btn secondary" href="#wp-k">Карточкадан қайталау</a></p>' : ""}</section>` : ""}
-        ${good.length ? `<section class="ug-good"><h5>Білесің${bad.length ? "" : ": бәрін"}</h5>${short ? `<ul class="ug-ch">${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<details><summary>${good.length} жауабың бірінші реттен дұрыс</summary><ul>${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`}</section>` : ""}
+        ${good.length ? `<section class="ug-good"><h5>${bad.length ? "Білесің" : "Бәрін білесің"}</h5>${short ? `<ul class="ug-ch">${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<details><summary>${good.length} жауабың бірінші реттен дұрыс</summary><ul>${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`}</section>` : ""}
         <p class="ug-act"><button type="button" class="btn gold" data-game="${g}" data-go>${ic(I.again)}<span>Қайта ойнау</span></button><button type="button" class="btn secondary" data-menu>Басқа ойын</button></p></div>`;
       sound("end");
       $("[data-sum]", ug).focus({ preventScroll: true });
       top();
     }
+    const said = (f) => (f[1] ? "Тұжырым дұрыс. " : "Тұжырым бұрыс. ");
     const T = D.terms || [], term = (i) => ({ t: T[i][0], d: T[i][2], card: 1 });
     const play = (n, frames, o) => { if (n && n.animate && !still()) n.animate(frames, Object.assign({ duration: 420, easing: "cubic-bezier(.3,.7,.3,1)" }, o)); };
     const center = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -369,18 +375,18 @@
           mid(ART.land(690) + `<div class="ug-trk">${[...Array(R.total + 1)].map((_, i) => `<i style="left:${i / R.total * 100}%"></i>`).join("")}</div><span class="ug-flag">${ART.flag()}</span>${ghost ? `<span class="ug-h is-g" data-gh>${ART.horse("#9aa3ad", "#5c6671", "#7d8894")}<em>үздік жүрісің</em></span>` : ""}<span class="ug-h" data-me>${ART.horse("#b8743a", "#4a2b18", RED)}${ghost ? "<em>сен</em>" : ""}</span>`));
         const me = $("[data-me]", ug), gn = $("[data-gh]", ug), go = (n, k) => { n.style.setProperty("--p", k / R.total); };
         quiz("baige", R, {
-          ask: (id) => ({ lab: "Дұрыс па?", q: `<p>${esc(F[id][0])}</p>`, o: ["<span>Дұрыс</span>", "<span>Бұрыс</span>"], a: F[id][1] ? 0 : 1, cls: "o-2" }),
+          ask: (id) => ({ lab: "Дұрыс па?", q: `<p>${esc(F[id][0])}</p>`, o: ["<span>Дұрыс</span>", "<span>Бұрыс</span>"], a: F[id][1] ? 0 : 1, cls: "o-2", tf: 1 }),
           react(ok) {
             const t = R.turns.length, hop = [{ transform: "none" }, { transform: "translateY(-9%) rotate(-3deg)" }, { transform: "none" }, { transform: "translateY(-7%) rotate(-2deg)" }, { transform: "none" }];
             if (ok) { go(me, R.solved()); play(me.firstElementChild, hop, { duration: 700, easing: "ease-in-out" }); }
             if (gn) { if (ghost[t - 1]) play(gn.firstElementChild, hop, { duration: 700, easing: "ease-in-out" }); go(gn, steps(ghost, t)); }
           },
-          why: (id) => esc(F[id][2]),
-          learn: (id) => ({ t: F[id][0], d: (F[id][1] ? "Дұрыс. " : "Бұрыс. ") + F[id][2] }), known: (id) => F[id][0],
+          why: (id) => said(F[id]) + esc(F[id][2]),
+          learn: (id) => ({ t: F[id][0], d: said(F[id]) + F[id][2] }), known: (id) => F[id][0],
           end(S) {
             const v = packRun(R.turns), n = R.turns.length, was = ghost ? ghost.length : 0;
             if (v !== null) store("baige_run", v, true, S.pass);
-            return { li: [`Мәреге <b>${n}</b> жүріспен жеттің${was ? (n < was ? `: үздік жүрісіңнен ${was - n} жүріс ерте` : n > was ? `: үздік жүрісіңнен ${n - was} жүріс кеш` : ": үздік жүрісіңмен тең") : ". Келесіде осы жүрісіңмен жарысасың"}.`] };
+            return { li: [`Мәреге <b>${n}</b> жүріспен жеттің${was ? (n < was ? `: үздік жүрісіңнен ${was - n} жүріс ерте` : n > was ? `: үздік жүрісіңнен ${n - was} жүріс кеш` : ": үздік жүрісіңмен тең") : v === null ? "" : ". Келесіде осы жүрісіңмен жарысасың"}.`] };
           },
         });
       },
@@ -417,16 +423,16 @@
             const [k, i] = kind(id), c = k === "q" ? (num(Q[i][1]) ? Q[i][1].map((_, j) => j) : shuffle(Q[i][1].map((_, j) => j))) : k === "t" ? choices(T.length, i, 4) : [0, 1];
             const opt = c.map((j) => (k === "q" ? Q[i][1][j] : k === "t" ? T[j][0] : ["Дұрыс", "Бұрыс"][j])), a = c.indexOf(k === "q" ? Q[i][2] : k === "t" ? i : F[i][1] ? 0 : 1);
             ug.dataset.team = M.team; tm.forEach((p, x) => p.classList.toggle("on", x === M.team));
-            return { lab: "", q: `<small class="ug-turn">Кезек: «${TEAM[M.team]}» тобы${k === "t" ? ". Қай ұғым?" : k === "f" ? ". Дұрыс па?" : ""}</small><p>${esc(ask(id))}</p>`, c, o: opt.map((x) => `<span>${esc(x)}</span>`), a, cls: k === "f" ? "o-2" : "o-22" + (opt.some((x) => x.length > 46) ? " is-long" : opt.length === 3 ? (opt.some((x) => x.length > 32) ? " is-long" : " is-3") : ""), again };
+            return { lab: "", q: `<small class="ug-turn">Кезек: «${TEAM[M.team]}» тобы${k === "t" ? ". Қай ұғым?" : k === "f" ? ". Дұрыс па?" : ""}</small><p>${esc(ask(id))}</p>`, c, o: opt.map((x) => `<span>${esc(x)}</span>`), a, cls: k === "f" ? "o-2" : "o-22" + (opt.some((x) => x.length > 46) ? " is-long" : opt.length === 3 ? (opt.some((x) => x.length > 32) ? " is-long" : " is-3") : ""), again, tf: k === "f" };
           },
           react(ok, j, A) { const s = M.last ? 1 : -1; score(); if (ok && !A.again) $$(".ug-team", rope).forEach((t) => play(t.firstElementChild, [{ transform: "none" }, { transform: `translateX(${s * (t.classList.contains("is-r") ? -5 : 5)}px)`, offset: .4 }, { transform: "none" }], { duration: 640 })); },
           why(id, j, A, ok) {
             const [k, i] = kind(id), late = ok && A.again ? " Қайта келген сұрақ арқанды жылжытпайды." : "";
             if (k === "q") { const w = Q[i][3] || []; return ok ? esc(w[Q[i][2]] || "") + late : `${esc(w[A.c[j]] || "")} Дұрысы - «${esc(dot2(ans(id)).replace(/\.$/, ""))}».`; }
-            if (k === "f") return esc(F[i][2]) + late;
+            if (k === "f") return said(F[i]) + esc(F[i][2]) + late;
             return ok ? (T[i][3] ? `Мысалы: ${esc(dot2(T[i][3]))}` : "") + late : `Дұрысы - «${esc(T[i][0])}». Ал «${esc(T[A.c[j]][0])}» дегеніміз: ${esc(dot2(T[A.c[j]][2]))}`;
           },
-          learn(id) { const [k, i] = kind(id); return k === "t" ? term(i) : k === "f" ? { t: F[i][0], d: `${ans(id)}. ${F[i][2]}` } : { t: Q[i][0], d: `Дұрысы: ${dot2(ans(id))} ${(Q[i][3] || [])[Q[i][2]] || ""}` }; },
+          learn(id) { const [k, i] = kind(id); return k === "t" ? term(i) : k === "f" ? { t: F[i][0], d: said(F[i]) + F[i][2] } : { t: Q[i][0], d: `Дұрысы: ${dot2(ans(id))} ${(Q[i][3] || [])[Q[i][2]] || ""}` }; },
           known: (id) => (id[0] === "t" ? T[+id.slice(1)][0] : ask(id)),
           end() { const a = M.teams[0].score(), b = M.teams[1].score(); return { t: "екі топ бірге, бірінші реттен", li: [a === b ? `Тең түсті: ${a} - ${b}.` : `Арқанды <b>«${TEAM[a > b ? 0 : 1]}»</b> тобы тартып алды: ${Math.max(a, b)} - ${Math.min(a, b)}.`] }; },
         });
@@ -458,7 +464,7 @@
           sound(c.ok ? "ok" : "no");
           slot.fill(null); c.keep.forEach((i) => { slot[i] = i; lock.add(i); });
           pile = shuffle(c.moved); over = c.ok; aim = -1;
-          r.innerHTML = c.ok ? note(true, "Керуен толық жиналды, жолға шықты.") : `<div class="ug-note is-no">${ic(I.no)}<div><b>Реті келгені: ${c.keep.length} / ${n}.</b> ${c.moved.length === 1 ? "Бір жүк орнынан ауысқан, қайта арт:" : "Мына жүктер орнынан ауысқан, қайта арт:"}<ul>${c.moved.map((i) => `<li>«${esc(S[i])}» ${esc(place(S, i))}.</li>`).join("")}</ul></div></div>`;
+          r.innerHTML = c.ok ? note(true, "Керуен толық жиналды, жолға шықты.") : `<div class="ug-note is-no">${ic(I.no)}<div><b>Орнында тұрғаны: ${c.keep.length} / ${n}.</b> ${c.moved.length === 1 ? "Бір жүк орнынан ауысқан, қайта арт:" : "Мына жүктер орнынан ауысқан, қайта арт:"}<ul>${c.moved.map((i) => `<li>«${esc(S[i])}» ${esc(place(S, i))}.</li>`).join("")}</ul></div></div>`;
           draw(c.ok ? undefined : 0);
           if (c.ok) { $("span", nx).textContent = "Қорытынды"; car.classList.add("is-go"); nx.focus({ preventScroll: true }); near(nx); } else near(r);
         }
@@ -480,7 +486,7 @@
         function draw() {
           const c = R.cur();
           progress(R);
-          mat.innerHTML = P.stones.map((i) => (R.queue.includes(i) && i !== c ? `<button type="button" class="ug-stone" data-stone="${i}" aria-label="${esc(T[i][0])}, қолыңа ал">${esc(T[i][0])}</button>` : "")).join("") || `<p>${c === undefined ? "Бар тас орнында." : "Соңғы тас қолыңда."}</p>`;
+          mat.innerHTML = P.stones.map((i) => (R.queue.includes(i) && i !== c ? `<button type="button" class="ug-stone" data-stone="${i}" aria-label="${esc(T[i][0])}, қолыңа ал">${esc(T[i][0])}</button>` : "")).join("") || `<p>${c === undefined ? "Барлық тас орнында." : "Соңғы тас қолыңда."}</p>`;
           hand.innerHTML = c === undefined ? "" : `<small>Қолыңда</small><b>${esc(T[c][0])}</b>`;
           hand.hidden = c === undefined;
           defs.innerHTML = P.defs.map((i, k) => { const on = set[i], last = R.done() && !on; return `<li class="${on ? "is-on" : last ? "is-x" : ""}"><button type="button" data-def="${i}"${on || last ? " disabled" : ""}><i aria-hidden="true">${on ? "" : k + 1}</i>${text(i)}${on || last ? `<em>${last ? "Артығы: " : ""}${esc(T[i][0])}</em>` : ""}</button>${tip && tip.at === i ? tip.h : ""}</li>`; }).join("");
@@ -517,6 +523,13 @@
     const start = (g) => { undo = null; lastPick = g; ug.removeAttribute("data-team"); sound("hit"); RUN[g](); };
 
     // ================================================================ 5. басқару: тек ойынның өз ішінде
+    // қос басу жаңа шыққан сұраққа жауап болып кетпесін: сол жерді 0,4 секундтан тез қайта басу есепке алынбайды (жүк арту мен баптаудан басқасы)
+    let tap = [-1e4, 0, 0];
+    ug.addEventListener("click", (e) => {
+      if (!e.detail) return;   // перне мен скрипт
+      const [t, x, y] = tap; tap = [e.timeStamp, e.clientX, e.clientY];
+      if (e.timeStamp - t < 400 && Math.hypot(e.clientX - x, e.clientY - y) < 14 && !e.target.closest("[data-on], [data-off], [data-tg], [data-full], summary")) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
     ug.addEventListener("click", (e) => {
       const a = e.target.closest("a[href]"); if (a) { if (isFull()) full(false); return; }
       const b = e.target.closest("button"); if (!b) return;
@@ -531,6 +544,11 @@
     });
     ug.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Tab" && isFull()) {
+        const f = $$("button, a[href], summary", ug).filter((b) => !b.disabled && b.offsetParent !== null), z = e.shiftKey ? f[0] : f[f.length - 1];
+        if (f.length && (doc.activeElement === z || (e.shiftKey && !f.includes(doc.activeElement)))) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+        return;
+      }
       const k = e.key, eat = () => { e.preventDefault(); e.stopPropagation(); }, on = (b) => b.getAttribute("aria-disabled") !== "true" && !b.disabled && b.offsetParent !== null;
       if (k === "Escape") { if (isFull()) { eat(); full(false); } return; }
       if ((k === "Enter" || k === " ") && e.repeat) return eat();   // басып тұрған перне түсіндірмені өткізіп жібермесін

@@ -134,6 +134,13 @@ test("бәйге: жүрістің ізі бір санға сыяды, аз ж�
   assert.strictEqual(G.steps(a, 3), 2);
 });
 
+test("сақталған мән: бүлінген жазба жоқ деп саналады", () => {
+  for (const v of [0, 55, 100]) assert.ok(G.valid("asyq", v));
+  for (const v of [undefined, null, "90", "<b>", {}, [], NaN, -1, 101, 1e9]) assert.ok(!G.valid("asyq", v), String(v));
+  assert.ok(G.valid("baige_run", G.packRun([true, false, true])));
+  for (const v of [undefined, "x", 90, -5, {}, NaN]) assert.ok(!G.valid("baige_run", v), String(v));
+});
+
 test("қайталау сілтемесі: сирек сөзі сәйкес бөлім, ұқсастық болмаса ештеңе", () => {
   const S = [{ id: "s1", t: "Шешім емес, мәселе. Адамдар неден шаршайды, соны байқа" }, { id: "s2", t: "Мәселенің бес белгісі: нақты адам, жиі, ауыр, қазіргі амал" }, { id: "s3", t: "Мәселенің сөйлемі: кім, қашан, неден қиналады. Симптом мен себеп" }];
   assert.strictEqual(G.nearest("Симптом ба, себеп пе", S).id, "s3");

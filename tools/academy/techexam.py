@@ -78,7 +78,7 @@ def exam_html(a, page):
   </div>"""
     desc = (f"{a['kk']}: академия емтиханы. {n} сұрақтық қор, жылдам және толық нұсқа, әр қатеге түсіндірме, "
             f"{'зертхана бойынша нәтиже, ' if many else ''}әлсіз сабаққа тура сілтеме.")
-    return rel, page(rel, f"Емтихан · {a['kk']}", desc, body, scripts=(f"academy/{a['id']}/bank.js", *JS), styles=STYLES)
+    return rel, page(rel, f"Емтихан · {a['kk']}", desc, body, scripts=(f"academy/{a['id']}/bank.js", *JS), styles=STYLES, lean=True)
 
 
 def pages(page):

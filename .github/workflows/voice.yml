@@ -1,0 +1,78 @@
+# Сабақ-фильмдер мен «90 секунд» қайталауының қазақша дауысы (tools/make_voice.py).
+# Мәтіні өзгерген не дауысы жоқ сабақтарды сегіз машина бөліп айтады, сөз танығыш әр репликаны қайта тыңдайды,
+# mp3 мен уақыт белгілері (tools/academy/data/wing_audio.json) сол тармаққа бір коммит болып түседі.
+# Іске қосу: tools/academy/data/voice.run файлын өзгертіп, push жасау. Файлда академия не сабақ аты тұрса (is, is/i04), тек солар айтылады.
+name: Сабақ дауысы
+
+on:
+  push:
+    paths: ["tools/academy/data/voice.run"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Дауыс пен сөз танығыш (модельдер репозиторийде сақталмайды)
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          pip install -q piper-tts==1.9.3 sherpa-onnx==2.0.4 numpy==2.6.0
+          mkdir -p "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m"
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -sSfL --retry 4 -o tts.tar.bz2 "$B/tts-models/vits-piper-kk_KZ-issai-high.tar.bz2"
+          curl -sSfL --retry 4 -o asr.tar.bz2 "$B/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2"
+          echo "6c59955f7f5e3fc50b130ced59a430eb4ef62d69155af4ce836db0dde4a42682  tts.tar.bz2" | sha256sum -c
+          echo "cdcd0559c7c73efed54209a926e321afc914d046c5fdbf3665f00dc78180e5ed  asr.tar.bz2" | sha256sum -c
+          tar xjf tts.tar.bz2 && tar xjf asr.tar.bz2
+      - name: Айтқызу
+        run: |
+          python3 tools/make_voice.py --model "$RUNNER_TEMP"/m/vits-piper-kk_KZ-issai-high/kk_KZ-issai-high.onnx \
+            --asr "$RUNNER_TEMP"/m/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12 \
+            --jobs 4 --shard ${{ matrix.shard }}/8 --part part-${{ matrix.shard }}.json \
+            $(grep -v '^#' tools/academy/data/voice.run)
+          mkdir out && mv part-*.json out/
+          git ls-files -mo --exclude-standard assets/audio | xargs -r -d '\n' cp --parents -t out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ matrix.shard }}
+          path: out
+          retention-days: 3
+
+  commit:
+    needs: say
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-*
+          path: ${{ runner.temp }}/voice
+      - name: Біріктіру және коммит
+        run: |
+          for d in "$RUNNER_TEMP"/voice/*/; do [ -d "$d/assets" ] && cp -r "$d/assets" .; done
+          python3 tools/make_voice.py --merge "$RUNNER_TEMP"/voice/*/part-*.json | tee "$RUNNER_TEMP/report.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/audio tools/academy/data/wing_audio.json
+          git diff --cached --quiet && { echo "Өзгеріс жоқ"; exit 0; }
+          { echo "Сабақ дауысы: Piper kk_KZ-issai-high (ISSAI KazakhTTS, CC BY 4.0) [skip ci]"; echo; head -c 60000 "$RUNNER_TEMP/report.txt"; } | git commit -q -F -
+          for i in 1 2 3 4; do git push && exit 0; sleep $((i * 5)); git pull --rebase -q; done; exit 1

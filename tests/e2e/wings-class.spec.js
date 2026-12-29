@@ -122,5 +122,9 @@ for (const [w, h, theme] of [[1366, 768, "light"], [1024, 768, "dark"], [390, 84
       if (await page.locator(".wt-s.is-game").count()) await expect(page.locator(".wt-game .ug [data-j]").first()).toBeVisible();
       await look(await step(page).innerText());
     }
+    // Жауабы ашылғанда түсіндірмесі экранда көрінеді, кіші экранда да
+    await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').evaluate((b) => b.click());
+    await page.keyboard.press("PageDown");
+    await expect(page.locator(".wt-rv")).toBeInViewport({ ratio: .9 });
   });
 }

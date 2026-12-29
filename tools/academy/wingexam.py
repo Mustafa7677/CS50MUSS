@@ -63,7 +63,7 @@ def exam_html(S, b, page):
     body = _article(S, b, "exam", "Емтихан", "Академия емтиханы", "Оқығаныңды жаңа жағдайда қолдана аласың ба? Соңында қай сабаққа қайта оралу керегін нақты көресің.",
                     facts, ("Емтиханға JavaScript керек", "Браузеріңде ол өшіп тұр. Сабақтың мәтіні мен түсіндірмелері онсыз да ашық:"), "")
     desc = f"{S.KK}: академия емтиханы. {n} сұрақтық қор, жылдам және толық нұсқа, әр қатеге түсіндірме, әлсіз сабаққа тура сілтеме."
-    return rel, page(rel, f"Емтихан · {S.KK}", desc, body, scripts=(f"academy/{S.ID}/bank.js", JS), styles=(*SA.STYLES, CSS))
+    return rel, page(rel, f"Емтихан · {S.KK}", desc, body, scripts=(f"academy/{S.ID}/bank.js", JS), styles=(*SA.STYLES, CSS), lean=True)
 
 
 def review_html(S, b, page):
@@ -73,7 +73,7 @@ def review_html(S, b, page):
                     [f"{n} ұғым", _covered(S, b), "1, 3, 7, 14, 30 күн"],
                     ("Қайталауға JavaScript керек", "Браузеріңде ол өшіп тұр. Әр сабақтың ұғымдар тізімі онсыз да ашық:"), "#wp-k")
     desc = f"{S.KK}: {n} ұғымды аралықпен қайталау (1, 3, 7, 14, 30 күн). Бүгін қай карточканың кезегі екенін бет өзі көрсетеді."
-    return rel, page(rel, f"Қайталау · {S.KK}", desc, body, scripts=(f"academy/{S.ID}/bank.js", JS), styles=(*SA.STYLES, CSS))
+    return rel, page(rel, f"Қайталау · {S.KK}", desc, body, scripts=(f"academy/{S.ID}/bank.js", JS), styles=(*SA.STYLES, CSS), lean=True)
 
 
 def pages(page):

@@ -212,7 +212,7 @@ test("басты бет, мәзір, футер кәсіби академияғ�
   await expect(page.locator('#pro-academies a[href="academy/pro/index.html"]')).toBeVisible();
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/automation/index.html"]')).toHaveCount(1);
-  await expect(page.locator('.course-menu .cm-ac[href$="academy/pro/index.html"]')).toHaveCount(1);
+  await expect(page.locator('.course-menu .cm-more a[href$="academy/pro/index.html"]')).toHaveCount(1);
   // сабақтың «Академиялар» сілтемесі басты беттегі кәсіби академиялар блогына
   await page.goto("academy/automation/a01.html");
   await expect(page.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../academies.html?g=uni");

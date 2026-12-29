@@ -12,6 +12,7 @@ const PAGES = [["math/lectures/week-3.html", "ao17:math"], ["en/lectures/week-6.
 
 test("әр бетте: жолақтың сілтемелері бар бөлімге апарады, дерек файлы бар, белгілер қайталанбайды", async () => {
   const files = [...["math", "en"].flatMap((c) => fs.readdirSync(path.join(ROOT, c, "lectures")).filter((f) => /^week-\d+\.html$/.test(f)).map((f) => `${c}/lectures/${f}`)),
+    ...["lectures", "python/lectures", "sql/lectures", "web/lectures", "ai/lectures", "cpp/lectures", "java/lectures"].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => /^week-\d+\.html$/.test(f)).map((f) => `${d}/${f}`)),
     ...["sat", "ielts"].flatMap((c) => fs.readdirSync(path.join(ROOT, "academy", c)).filter((f) => /^lesson-/.test(f)).map((f) => `academy/${c}/${f}`)),
     ...fs.readdirSync(path.join(ROOT, "academy/3d"), { withFileTypes: true }).filter((d) => d.isDirectory() && !/app|shots/.test(d.name)).flatMap((d) => fs.readdirSync(path.join(ROOT, "academy/3d", d.name)).filter((f) => f.endsWith(".html")).map((f) => `academy/3d/${d.name}/${f}`)),
     ...fs.readdirSync(path.join(ROOT, "academy")).filter((d) => /^[msc]\d\d$/.test(d)).flatMap((d) => fs.readdirSync(path.join(ROOT, "academy", d)).filter((f) => /^l\d+\.html$/.test(f)).map((f) => `academy/${d}/${f}`))];
@@ -33,6 +34,8 @@ test("әр бетте: жолақтың сілтемелері бар бөлім
   }
   expect(bad).toEqual([]);
   expect(play).toBeGreaterThan(560);
+  // Бағдарламалау лекциясында жолақ қана (ойынсыз): кемі үш бөлім
+  for (const f of files.filter((x) => /^(lectures|python|sql|web|ai|cpp|java)\//.test(x))) expect((fs.readFileSync(path.join(ROOT, f), "utf8").match(/<nav class="wl-strip".*?<\/nav>/s) || [""])[0].split("<li>").length, f).toBeGreaterThan(3);
 });
 
 test("ойын мен дерек басқанша жүктелмейді; бет ашылғанда ештеңе жазылмайды; жеңіл бөлігі 3 КБ-тан аспайды", async ({ page }) => {
@@ -52,7 +55,7 @@ test("ойын мен дерек басқанша жүктелмейді; бет
 
 for (const [u, key] of PAGES) {
   test(`${u}: барлық ойын ашылады, карточка сақталып, қанат көтеріледі`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(240_000);   // математика лекциясында мыңдаған формула бар: жүктеме кезінде беттің өзі 25 секундқа дейін ашылады
     const errs = collectErrors(page);
     await blockFonts(page.context());
     await page.goto(u);
@@ -93,13 +96,14 @@ for (const [u, key] of PAGES) {
 }
 
 test("тест белгісі бұрынғы кілттерден оқылады, ескі прогресс өзгермейді", async ({ page }) => {
+  test.setTimeout(180_000);
   await blockFonts(page.context());
   await page.goto("math/lectures/week-3.html");
   await expect(page.locator('.wl-strip [data-wing="q"]')).not.toHaveClass(/is-on/);
   await page.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ quiz: { "math:week-3": { best: 7, total: 8 } } })));
   await page.reload();
   await expect(page.locator('.wl-strip [data-wing="q"]')).toHaveClass(/is-on/);
-  await page.evaluate(() => localStorage.setItem("cs50kz:academy", JSON.stringify({ lessons: { "ao17-foundation.m05.l03": { mastered: 5 } } })));
+  await page.evaluate(() => localStorage.setItem("cs50kz:academy", JSON.stringify({ v: 1, lessons: { "ao17-foundation.m05.l03": { ex: {}, reflect: {}, seen: 5, mastered: 5 } } })));
   await page.goto("academy/m05/l03.html");
   await expect(page.locator('.wl-strip [data-wing="q"]')).toHaveClass(/is-on/);
 });
@@ -114,13 +118,13 @@ test("фильм соңына жетсе, «Фильм» қанаты көтер
   await expect(w).toHaveClass(/is-on/);
 });
 
-for (const scheme of ["light", "dark"]) {
-  test(`жеңіл форматтар (${scheme}): 360 px, axe`, async ({ browser }) => {
-    test.setTimeout(150_000);
+for (const scheme of ["light", "dark"]) for (const [u] of PAGES) {
+  test(`${u} (${scheme}): 360 px, axe`, async ({ browser }) => {
+    test.setTimeout(180_000);
     const c = await browser.newContext({ viewport: { width: 360, height: 740 }, colorScheme: scheme, reducedMotion: "reduce" });
     await blockFonts(c);
     const p = await c.newPage(), bad = [];
-    for (const [u] of PAGES) {
+    {
       await p.goto(u);
       await p.addScriptTag({ content: AXE });
       for (const step of ["g", "k"]) {

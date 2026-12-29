@@ -36,13 +36,13 @@ NOTE = "/* © 2026 AO17 командасы. All Rights Reserved. tools/academy/w
 # код, мекенжайы (#...), атауы, белгішесі, тақырыбы, кіріспесі
 FORMATS = [
     ("f", "koru", "Көру", "video", "Сабақ-фильмдер", "Қызжібек, Төлеген және Бота бір ойды қысқа фильммен ашады. Ортасында фильм тоқтап, болжамыңды сұрайды."),
-    ("a", "tyndau", "Тыңдау", "headphones", "Аудио", "Жолда, далада, көзді демалдырып тыңдауға. «Сұрақ-жауапта» әр сұрақтан кейін үнсіздік бар: жауабын өзің айтып үлгер."),
+    ("a", "tyndau", "Тыңдау", "headphones", "Аудио", "Жолда, далада тыңда, көзің де демалады. «Сұрақ-жауапта» әр сұрақтан кейін үнсіздік бар: жауабын өзің айтып үлгер."),
     ("c", "komiks", "Комикс", "messages-square", "Комикстер", "Бір жиі қате және оны түзететін ереже. Бірінші кадры осында, жалғасы сабақта."),
     ("s", "jagdaiat", "Жағдаят", "signpost", "Жағдаяттар", "Рөлге кіріп, шешім қабылдайсың. Әр таңдауыңның салдарын бірден көресің."),
     ("g", "oiyn", "Ойын", "dice-5", "Ойындар", "Ойынды да, сабақты да өзің таңдайсың: сұрақтары сол сабақтан шығады."),
     ("k", "kartochka", "Карточка", "layers", "Карточкалар", "Алдымен есіңе түсір, сосын аудар. Білгенің 1, 3, 7, 14, 30 күннен кейін қайта шығады."),
     ("t", "qural", "Құрал", "wrench", "Құралдар мен код зертханалары", "Дерегіңді өзің енгізесің, есебін құрал шығарады. Python мен SQL белгісі бар сабақта кодты браузерде іске қосасың."),
-    ("r", "oqu", "Оқу", "book-open", "Үлгілер мен «қатені тап»", "Дайын жақсы жұмыстың неге жақсы екенін үзіндісімен талда не қатесі бар жұмыстан қатесін өзің тап."),
+    ("r", "oqu", "Оқу", "book-open", "Үлгілер мен «қатені тап»", "Жақсы жұмыстың неге жақсы екенін үзіндісімен талда. Сосын басқа жұмыстың қатесін өзің тап."),
 ]
 CODES = [f[0] for f in FORMATS]
 FIRST = {"f": 9, "a": 8, "c": 6, "s": 6, "g": 8, "k": 9, "t": 8, "r": 6}     # бетке бірден жазылатын элемент саны
@@ -145,7 +145,7 @@ class Lib:
             kind = {"~": " is-th", "!": " is-sh", "#": " is-nt"}.get(who[-1], "")
             who = who.rstrip("~!#")
             out.append(dict(aid=a, lid=L["id"], d=read_seconds([x[1] for p in c["panels"] for x in p["say"]] + [p.get("cap") or "" for p in c["panels"]]) + 5 * len(c["panels"]), k="",
-                            u=f'academy/{a}/{L["id"]}.html#wp-c', t=E(c["t"]), m=E(L["kk"]), n=len(c["panels"]), who=CM.WHO[who], x=E(tx),
+                            u=f'academy/{a}/{L["id"]}.html#wp-c', t=E(c["t"]), m=E(L["kk"]), n=len(c["panels"]), who=CM.WHO[who], x=T(tx),
                             s=CM._speak_side(pn.get("cast", ()), who) + kind))
         return out
 
@@ -156,7 +156,7 @@ class Lib:
             st = c["steps"][0]
             best = [x for y in c["steps"] for x in [y["q"], *(o[0] for o in y["o"]), y["o"][0][2]]]
             out.append(dict(aid=a, lid=L["id"], d=read_seconds([c["role"], *best, c["end"][0][2]]), k="", u=f'academy/{a}/{L["id"]}.html#wp-s', t=E(c["t"]), m=E(L["kk"]),
-                            r=E(c["role"]), q=E(st["q"]), n=len(c["steps"]), o="".join(f"<li>{E(o[0])}</li>" for o in st["o"])))
+                            r=T(c["role"]), q=T(st["q"]), n=len(c["steps"]), o="".join(f"<li>{T(o[0])}</li>" for o in st["o"])))
         return out
 
     def _g(self):
@@ -175,7 +175,7 @@ class Lib:
             if lb:
                 nm, ic = ("SQL", "database") if lb["lang"] == "sql" else ("Python", "terminal")
                 lab = f'<a class="wlb-code" href="{u}#lab">⟦{ic}⟧<b>{nm}</b><span>{E(lb["t"])}</span></a>'
-            out.append(dict(aid=a, lid=L["id"], d=0, k=lb["lang"] if lb else "", u=u + "#tool", t=E(plain(L["tool_title"])), m=E(L["kk"]), x=E(sentence(plain(L["tool_intro"]), 130)), l=lab))
+            out.append(dict(aid=a, lid=L["id"], d=0, k=lb["lang"] if lb else "", u=u + "#tool", t=E(plain(L["tool_title"])), m=E(L["kk"]), x=T(sentence(plain(L["tool_intro"]), 165)), l=lab))
         return out
 
     def _r(self):
@@ -186,12 +186,12 @@ class Lib:
             f, y = m["parts"][0]
             code = m.get("lang") == "code"
             out.append(dict(aid=a, lid=L["id"], d=read_seconds([m.get("lead", "")] + [z for p in m["parts"] for z in p]), k="m", u=u + "#model", t=E(cap(m["t"])), m=E(L["kk"]), i="⟦file-check⟧", kt="Талданған үлгі",
-                            x=f'<span class="wlb-q{" is-code" if code else ""}"{" lang=en" if m.get("lang") == "en" else ""}>{E(clip(f, 150))}</span><span class="wlb-why">{E(y)}</span>', n=f'{len(m["parts"])} үзінді'))
+                            x=f'<span class="wlb-q{" is-code" if code else ""}"{" lang=en" if m.get("lang") == "en" else ""}>{(E if code else T)(clip(f, 150))}</span><span class="wlb-why">{T(y)}</span>', n=f'{len(m["parts"])} үзінді'))
             ls = [x for x in WK.bug_lines(L, w) if x.strip()]
             own = "lines" in g
             cd = g.get("code") or not own
-            out.append(dict(aid=a, lid=L["id"], d=read_seconds(ls), k="b", u=u + ("#bug" if own else "#debug"), t=E(cap(g["t"])) if own else "Кодтың қатесін тап", m=E(L["kk"]), i="⟦bug⟧", kt="Қатені тап",
-                            x="".join(f'<span class="wlb-ln{" is-code" if cd else ""}">{E(clip(x, 90))}</span>' for x in ls[:3]), n=f'{len(g["bad"])} қате, {len(ls)} жол'))
+            out.append(dict(aid=a, lid=L["id"], d=read_seconds(ls), k="b", u=u + ("#bug" if own else "#debug"), t=E(cap(g["t"]) if own else L["kk"]), m=E(L["kk"]) if own else "", i="⟦bug⟧", kt="Қатені тап" if own else "Кодтың қатесін тап",
+                            x="".join(f'<span class="wlb-ln{" is-code" if cd else ""}">{(E if cd else T)(clip(x, 90))}</span>' for x in ls[:3]), n=f'{len(g["bad"])} қате, {len(ls)} жол'))
         return out
 
 
@@ -410,15 +410,22 @@ def poster(f):
             + im(left, "wlb-ac l") + im(right, "wlb-ac r" + (" fl" if right in "bn" else "")))
 
 
-# ---------------------------------------------------------------- комикстің мұқабасы: бірінші кадрдың суреті (жазуы бар заттарсыз)
+# ---------------------------------------------------------------- комикстің мұқабасы: бірінші кадр, кішірейтілген (заты ортада толық көрінеді, кейіпкерлер екі шетте)
 def cover(aid, lid, w):
-    pn = {k: v for k, v in w["comic"]["panels"][0].items() if k not in ("prop", "wide", "sfx")}
-    s = CM.cover_svg({"panels": [pn]}, CM.uid_of(f"{aid}{lid}cv"))
+    pn, W, uid = w["comic"]["panels"][0], 400, CM.uid_of(f"{aid}{lid}cv")
+    cast, prop = pn.get("cast", ()), pn.get("prop")
+    xs, sc, box = CM._layout(len(cast), bool(prop), W, pn.get("prop_side"))
+    if prop and len(cast) == 2:   # бота ені үлкен: ол тұрған жақтан зат сәл шегінеді
+        xs, sc = [54, 350], .72
+        lt, rt = (c[0] for c in (cast[::-1] if pn.get("swap") else cast))
+        box = (124 if lt == "B" else 116, 276 if rt == "B" else 290)
+    if pn.get("swap"):
+        xs = xs[::-1]
+    s = (f'<svg viewBox="0 0 {W} {CM.H}">' + CM.bg(pn.get("bg", "yurt"), W, uid, busy=bool(prop)) + (CM.PROPS[prop[0]](prop[1], *box, uid, top=0) if prop else "")
+         + "".join(CM._cast_art(pn, cast, xs, sc, W, prop)[0]) + "</svg>")
     s = re.sub(r"\d+\.\d{2,}", lambda m: f"{float(m.group(0)):.1f}".rstrip("0").rstrip("."), s)
-    s = re.sub(r' (?:class="[^"]*"|aria-hidden="true"|aria-label="[^"]*")', "", s[:s.index(">")]) + s[s.index(">"):]
-    x, y, vw, vh = map(float, re.search(r'viewBox="([^"]+)"', s).group(1).split())   # кадрдың дөңгелек жиегі қиылады: жиегін бет өзі салады
-    s = re.sub(r'viewBox="[^"]+"', f'viewBox="{x + 5:g} {y + 5:g} {vw - 10:g} {vh - 10:g}"', s, count=1)
-    return s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+    # кадрдың дөңгелек жиегі қиылады: жиегін бет өзі салады
+    return s.replace(f'<svg viewBox="0 0 {W} {CM.H}"', f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 5 {W - 10} {CM.H - 10}"', 1)
 
 
 # ---------------------------------------------------------------- элемент үлгілері: {өріс}; академияның {an} аты, {a} мен {a2} түсі кестеден
@@ -428,13 +435,13 @@ TPL = {
     "f": LI + '<a class="wlb-film" href="{u}"><span class="wlb-ps">{p}<span class="wlb-d">{dt}</span></span><span class="wlb-tx"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an}</span></span>' + MARK + "</a></li>",
     "a": LI + '<div class="wlb-aud"><a class="wlb-tx" href="{u}"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an}</span></a>' + MARK + '<span class="wlb-pls">{b}</span></div></li>',
     "c": LI + '<a class="wlb-com" href="{u}"><span class="wlb-cv"><span class="wlb-bub is-{s}"><span class="wlb-sr">{who}: </span>{x}</span><img src="assets/img/wings/covers/{aid}-{lid}.svg" alt="" width="390" height="220" loading="lazy" decoding="async"></span>'
-         '<span class="wlb-tx"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an} · {n}\u00a0кадр</span></span>' + MARK + "</a></li>",
-    "s": LI + '<details class="wlb-case"><summary><b>{t}</b><span class="wlb-an">{an} · {n}\u00a0шешім</span><span class="wlb-role">{r}</span><span class="wlb-fq">{q}</span>' + MARK + '</summary><div><p class="wlb-k">Бірінші таңдауың</p><ul>{o}</ul>'
+         '<span class="wlb-tx"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an} <i>{n}\u00a0кадр</i></span></span>' + MARK + "</a></li>",
+    "s": LI + '<details class="wlb-case"><summary><b>{t}</b><span class="wlb-an">{an} <i>{n}\u00a0шешім</i></span><span class="wlb-role">{r}</span><span class="wlb-fq">{q}</span>' + MARK + '</summary><div><p class="wlb-k">Бірінші таңдауың</p><ul>{o}</ul>'
          '<p class="wlb-go"><a class="btn" href="{u}">Осы оқиғаны бастау</a> <span class="wlb-m">{m}</span></p></div></details></li>',
     "g": LI + '<a class="wlb-les" href="{u}"><b>{t}</b><span class="wlb-an">{an}</span><span class="wlb-m">{n} тапсырма</span>' + MARK + "</a></li>",
-    "k": LI + '<a class="wlb-deck" href="{u}"><span class="wlb-pile" aria-hidden="true"><b>{n}</b></span><span class="wlb-tx"><b>{t}</b><span class="wlb-m">{x}</span><span class="wlb-an">{an} · {n}\u00a0карточка<span class="wlb-due" hidden></span></span></span>' + MARK + "</a></li>",
-    "t": LI + '<div class="wlb-tool"><a class="wlb-tx" href="{u}"><b>{t}</b><span class="wlb-m">{x}</span><span class="wlb-an">{an} · {m}</span></a>' + MARK + "{l}</div></li>",
-    "r": LI + '<a class="wlb-read is-{k}" href="{u}"><span class="wlb-kt">{i}{kt}</span><b>{t}</b><span class="wlb-x">{x}</span><span class="wlb-an">{an} · {n}</span>' + MARK + "</a></li>",
+    "k": LI + '<a class="wlb-deck" href="{u}"><span class="wlb-pile" aria-hidden="true"><b>{n}</b></span><span class="wlb-tx"><b>{t}</b><span class="wlb-m">{x}</span><span class="wlb-an">{an}<span class="wlb-sr">, {n}\u00a0карточка</span> <span class="wlb-due" hidden></span></span></span>' + MARK + "</a></li>",
+    "t": LI + '<div class="wlb-tool"><a class="wlb-tx" href="{u}"><b>{t}</b><span class="wlb-m">{x}</span><span class="wlb-an">{an} <i>{m}</i></span></a>' + MARK + "{l}</div></li>",
+    "r": LI + '<a class="wlb-read is-{k}" href="{u}"><span class="wlb-kt">{i}{kt}</span><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-x">{x}</span><span class="wlb-an">{an} <i>{n}</i></span>' + MARK + "</a></li>",
 }
 SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
 
@@ -502,15 +509,24 @@ def sets(L, limit=31):
     """Күніне бір топтама: фильм, комикс, ойын - үш түрлі сабақтан. Браузер тізімнен күннің ретімен алады (кездейсоқтық жоқ, сервер жоқ)."""
     R = L.ready
     n = len(R)
-    if not n:
+    if n < 3:   # үш түрлі сабақ жиналмаса, топтама шықпайды
         return []
     out = []
     for i in range(min(n, limit)):
         j, k = (i * 7 + n // 3) % n, (i * 11 + 2 * n // 3) % n
-        while n > 1 and j == i:
+        while j == i:
             j = (j + 1) % n
-        while n > 2 and k in (i, j):
+        while k in (i, j):
             k = (k + 1) % n
+        for _ in range(n):   # мүмкін болса, академиялары да әртүрлі
+            if len({R[i][0], R[j][0], R[k][0]}) == 3:
+                break
+            if R[j][0] == R[i][0]:
+                j = (j + 1) % n
+            else:
+                k = (k + 1) % n
+        if len({i, j, k}) < 3:
+            j, k = (i + 1) % n, (i + 2) % n
         c = []
         for x, code, get, ext in ((i, "f", lambda w, L_: w["film"]["t"], lambda w, a, L_: WK._mmss(next(r["d"] for r in L.rows["f"] if r["aid"] == a and r["lid"] == L_["id"]))),
                                   (j, "c", lambda w, L_: w["comic"]["t"], lambda w, a, L_: f'{len(w["comic"]["panels"])} кадр'),
@@ -575,12 +591,12 @@ def others():
 # ---------------------------------------------------------------- мұғалімге
 PLANS = [
     ("Жаңа тақырып", "45 минут", [("c", 5, "Экранға шығар. Кейіпкердің қатесін сынып соңғы кадрға жетпей табады."),
-                                  ("f", 10, "Слайд режимінде сахналап көрсет. Болжау сұрағында тоқтап, қолмен дауыс бергіз."),
+                                  ("f", 10, "Слайд режимінде сахналап көрсет. Болжау сұрағында тоқта, сынып қол көтеріп жауап берсін."),
                                   ("s", 15, "Топпен шешеді: әр топ таңдауын дәлелдейді, салдарын бірге ашасыңдар."),
                                   ("g", 10, "Екі топ не жеке. Қате жауаптың түсіндірмесін дауыстап оқытып ал."),
                                   ("q", 5, "Сабақтың тесті шығу билеті болады: кім неге сүрінгені көрінеді.")]),
     ("Үйде көреді, сыныпта істейді", "үйде 10, сыныпта 40 минут", [("f", 10, "Үйге фильм не аудио бересің, болжау сұрағына жауабын дәптерге жазып келеді."),
-                                                                  ("r", 10, "Талданған үлгінің үзінділерін жауып, «неге солай?» деп сұра."),
+                                                                  ("r", 10, "Талданған үлгінің түсіндірмесін жауып қой да, «неге солай?» деп сұра."),
                                                                   ("t", 20, "Жұппен құралға не код зертханасына өз дерегін енгізеді."),
                                                                   ("q", 10, "Тест, сосын «өз сөзіңмен түсіндір» тапсырмасы.")]),
     ("Қайталау", "20 минут", [("k", 5, "Анықтаманы оқисың, ұғымын сынып айтады."),
@@ -623,13 +639,14 @@ def games_ready():
     return [g for g in GAMES if g[0] in js]
 
 
-def _cuts(rows):
-    """Ұзақтық сүзгісінің шегі: дерекке қарай (медиана, 15 секундқа не минутқа дейін дөңгелектенген). Айырма болмаса, сүзгі шықпайды."""
+def _cuts(rows, est=False):
+    """Ұзақтық сүзгісінің шегі: дерекке қарай (медиана, 15 секундқа, бағамдалса минутқа дейін дөңгелектенген). Айырма болмаса, сүзгі шықпайды."""
     ds = sorted(r["d"] for r in rows if r["d"])
     if len(ds) < 4:
         return 0
     m = ds[len(ds) // 2]
-    c = max(15, round(m / 15) * 15)
+    q = 60 if est else 15   # бағамдалған уақыт тек толық минутпен айтылады
+    c = max(q, round(m / q) * q)
     return c if 0 < sum(d <= c for d in ds) < len(ds) else 0
 
 
@@ -643,7 +660,7 @@ def library_html(prefix=""):
     if st:
         cards = "".join(f'<li><a href="{E(u)}" data-mx="{i}">{FG.ico(ic, "wlb-ic")}<span><small>{k}</small><b>{E(t)}</b><span class="wlb-m">{E(m)}</span></span></a></li>'
                         for i, ((u, t, m), (k, ic)) in enumerate(zip(st[0], (("Фильм", "video"), ("Комикс", "messages-square"), ("Ойын", "dice-5")))))
-        mix = f'<section class="wlb-mix" aria-labelledby="h-mix"><h2 id="h-mix"><span data-mix-h>Шағын топтама</span></h2><p>15 минутқа жетеді: үш формат, үш сабақ.</p><ol>{cards}</ol></section>'
+        mix = f'<section class="wlb-mix" aria-labelledby="h-mix"><h2 id="h-mix"><span data-mix-h>Шағын топтама</span></h2><p>Шамамен 15 минут: үш сабақ, үш формат.</p><ol>{cards}</ol></section>'
     secs = []
     for c, slug, nm, ic, head, lead in have:
         rows = L.rows[c]
@@ -655,7 +672,7 @@ def library_html(prefix=""):
             pre = '<p class="wlb-res" data-resume hidden></p>'
         post = f'<p class="wlb-cr">{E(WK.CREDIT)}.</p>' if c == "a" else ""
         more = "".join(f'<li><a href="{prefix}{E(h)}"><b>{E(t)}</b><span>{E(x)}</span></a></li>' for h, t, x in oth.get(c, ()))
-        more = f'<div class="wlb-oth"><h3>Басқа академиялардан</h3><ul>{more}</ul></div>' if more else ""
+        more = f'<div class="wlb-oth"><h3>Осы форматта тағы</h3><ul>{more}</ul></div>' if more else ""
         secs.append(f"""
       <section class="wlb-p" id="{slug}" data-f="{c}" aria-labelledby="h-{slug}">
         <h2 id="h-{slug}">{head}</h2><p class="wlb-l">{lead}</p>
@@ -670,18 +687,18 @@ def library_html(prefix=""):
             cnt[c][r["aid"]] += 1
     kinds = {"f": [["l", "Сабақ-фильмдер"], ["t", "Академия фильмдері"]], "t": [["py", "Python зертханасы бар"], ["sql", "SQL зертханасы бар"]], "r": [["m", "Талданған үлгілер"], ["b", "Қатені тап"]]}
     d = {"ac": {a: list(v) for a, v in L.ac.items()}, "dir": [[k, v] for k, v, _ in RG.DIRECTIONS],
-         "f": {c: {"s": slug, "n": len(L.rows[c]), "u": UNIT[c] if c not in "ak" else "сабақ", "c": cnt.get(c, {}), "cut": _cuts(L.rows[c]), "est": c not in "fa",
+         "f": {c: {"s": slug, "n": len(L.rows[c]), "u": UNIT[c] if c not in "ak" else "сабақ", "c": cnt.get(c, {}), "cut": _cuts(L.rows[c], c not in "fa"), "est": c not in "fa",
                    "k": [k for k in kinds.get(c, []) if 0 < sum(r["k"] == k[0] for r in L.rows[c]) < len(L.rows[c])],
                    "rv": [a for a in L.order if L.w[a] and (ROOT / f"academy/{a}/review.html").exists()] if c == "k" else []} for c, slug, *_ in have},
          "mix": st, "first": FIRST}
     aca = len({a for a, _, _ in L.ready})
-    now = (f"Қазір {aca} академияның {len(L.ready)} сабағы осы форматтарда ашық" + (f", ал интерактив құрал {len(L.lessons)} сабақта бар." if len(L.lessons) > len(L.ready) else ".")) if L.ready else ""
+    now = (f"Қазір {aca} академияның {len(L.ready)} сабағы осы форматтарда ашық" + (f", интерактив құрал {len(L.lessons)} сабақта бар." if len(L.lessons) > len(L.ready) else ".")) if L.ready else ""
     foot = f'<p class="wlb-l wlb-nojs">Мұнда әр форматтың алғашқы мысалдары тұр. Барлық сабақ <a href="{prefix}academies.html">академия беттерінде</a>.</p>'
     return f"""<!-- build:wing-library -->
       <header class="wlb-top">
         <div><h1>Форматтар</h1>
-          <p class="wlb-lede">Бір сабақты сегіз жолмен өтуге болады. Көр, тыңда, комиксін оқы, шешім қабылда, ойна, жаттап қал, қолыңмен байқа не мәтінімен тереңде: қазір өзіңе ыңғайлысынан баста.</p>
-          <p class="wlb-now">{now} Әр аяқталған формат киіз үйдің бір қанатын көтереді, ал тест\u00a0- шаңырағын.</p></div>
+          <p class="wlb-lede">Бір сабақты сегіз жолмен өтуге болады. Фильмін көр, комиксін оқы не ойынын ойна: қазір өзіңе ыңғайлысынан баста.</p>
+          <p class="wlb-now">{now} Аяқтаған әр форматың киіз үйдің бір қанатын көтереді, тест\u00a0- шаңырағын.</p></div>
         {mix}
       </header>
       <nav class="wlb-tabs" aria-label="Сегіз формат"><ul data-tabs style="--n:{len(have)}">{tabs}</ul></nav>

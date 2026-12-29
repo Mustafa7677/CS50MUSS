@@ -503,7 +503,8 @@
   function apa(v) {
     const A = lines(v.au).slice(0, 40).map(apaName), yr = String(v.yr || "").trim() || "n.d.";
     let au = "";
-    if (A.length === 1) au = A[0].full;
+    if (!A.length) au = "";
+    else if (A.length === 1) au = A[0].full;
     else if (A.length === 2) au = `${A[0].full}, & ${A[1].full}`;
     else if (A.length <= 20) au = A.slice(0, -1).map((a) => a.full).join(", ") + `, & ${A[A.length - 1].full}`;
     else au = A.slice(0, 19).map((a) => a.full).join(", ") + `, . . . ${A[A.length - 1].full}`;

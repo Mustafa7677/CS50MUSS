@@ -113,15 +113,24 @@ def _bars(d):
         for i, (t, v) in enumerate(d["items"])) + "</ul>"
 
 
+def shares(vals):
+    """Бүтін пайыздар: қосындысы дәл 100 (қалған бірліктер бөлшегі ең үлкендеріне беріледі)."""
+    tot = sum(vals)
+    ex = [v * 100 / tot for v in vals]
+    out = [math.floor(x) for x in ex]
+    for i in sorted(range(len(vals)), key=lambda i: (out[i] - ex[i], i))[:100 - sum(out)]:
+        out[i] += 1
+    return out
+
+
 def _ring(d):
-    tot = sum(v for _, v in d["items"])
+    tot, pcs = sum(v for _, v in d["items"]), shares([v for _, v in d["items"]])
     R, C = 74, 2 * math.pi * 74
     segs, leg, off = [], [], 0.0
     for i, (t, v) in enumerate(d["items"]):
         f = v / tot
         segs.append(f'<circle class="wf-seg s{i} wf-k" cx="100" cy="100" r="{R}" style="--k:{i}" stroke-dasharray="{max(f * C - 3, 1):.1f} {C:.1f}" stroke-dashoffset="{-off:.1f}"/>')
-        pc = round(f * 100)
-        leg.append(f'<li class="wf-k s{i}"{_k(i)}><i></i><span>{E(t)}</span><b>{pc}%</b></li>')
+        leg.append(f'<li class="wf-k s{i}"{_k(i)}><i></i><span>{E(t)}</span><b>{pcs[i]}%</b></li>')
         off += f * C
     mid = f'<text x="100" y="108" text-anchor="middle">{E(d["mid"])}</text>' if d.get("mid") else ""
     return f'<svg class="wf-ring" viewBox="0 0 200 200" aria-hidden="true">{"".join(segs)}{mid}</svg><ul class="wf-leg">{"".join(leg)}</ul>'

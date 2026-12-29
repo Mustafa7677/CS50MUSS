@@ -126,12 +126,15 @@
     return { qty, value: qty * entry, share: qty * entry / acc, risk: qty * d, cap };
   }
   // Нөлдік артықшылық: ұтыс пен шығынның мөлшері сақталып, күтім 0 болатын ойыншылардың қаншасы observed-тен кем емес нәтиже көрсетеді
-  function zeroEdgeShare(n, avgW, avgL, observed, N, seed) {
+  function zeroEdgeShare(n, avgW, avgL, observed) {
     if (!(n > 0) || !(avgW > 0) || !(avgL > 0)) return 0;
-    const R = rng(seed == null ? 41 : seed), p0 = avgL / (avgW + avgL);
-    let k = 0;
-    for (let s = 0; s < N; s++) { let t = 0; for (let i = 0; i < n; i++) t += R() < p0 ? avgW : -avgL; if (t / n >= observed - 1e-9) k++; }
-    return k / N;
+    const p = avgL / (avgW + avgL), q = 1 - p;
+    let sum = 0, lg = n * Math.log(q);   // ln P(0 ұтыс), әрі қарай биномдық үлестірімнің келесі мүшесі
+    for (let k = 0; k <= n; k++) {
+      if ((k * avgW - (n - k) * avgL) / n >= observed - 1e-9) sum += Math.exp(lg);
+      lg += Math.log((n - k) / (k + 1)) + Math.log(p / q);
+    }
+    return Math.min(1, sum);
   }
 
   // ================================================================ нарық ойыны
@@ -756,7 +759,7 @@
       root.querySelector("[name=r]").value = rs.map((x) => String(x).replace(".", ",")).join(" "); draw();
     });
     const draw = () => {
-      const v = h.readForm(root), rs = parseR(v.r), J = journal(rs), z = zeroEdgeShare(J.n, J.aw || 1, J.al || 1, J.exp, 2000, 41), f = (x) => (x >= 0 ? "+" : "") + x.toFixed(2).replace(".", ",") + "R";
+      const v = h.readForm(root), rs = parseR(v.r), J = journal(rs), z = zeroEdgeShare(J.n, J.aw || 1, J.al || 1, J.exp), f = (x) => (x >= 0 ? "+" : "") + x.toFixed(2).replace(".", ",") + "R";
       root.querySelector("[data-s]").innerHTML = J.n ? `Күтім: <b>${f(J.exp)}</b> бір мәмілеге · ${J.n} мәміле` : "Нәтижелерді жаз не ойыннан жүкте.";
       root.querySelector("[data-st]").innerHTML = J.n ? [`Ұту үлесі: ${pct(J.win, 0)} (орта ұтыс ${f(J.aw)}, орта шығын ${f(-J.al)})`, `Барлығы: ${f(J.sum)}, ең терең құлдырау: ${J.dd.toFixed(2).replace(".", ",")}R`,
         `Артықшылығы жоқ ойыншылардың ${pct(z, 0)}-ы осындай не жақсы нәтиже көрсетеді (ұтыс пен шығынның мөлшері сол, күтім 0)`].map((x) => `<li>${x}</li>`).join("") : "";

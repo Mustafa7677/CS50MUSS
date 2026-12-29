@@ -994,6 +994,11 @@ def flat_stats(st):
     f["academies"], f["academies_word"] = str(n_ac), academy_build.AC.kk_num(n_ac)
     f["Academies_word"] = f["academies_word"][:1].upper() + f["academies_word"][1:]
     f["tech_academies"] = str(len(academy_build.AC.ACADEMIES))
+    # сегіз форматты сабақтар (tools/academy/wings): about.html, schools.html, partners.html
+    WK = academy_build.WX.WK
+    fm = [c for c in (WK.counts(academy_build.RG._spec(a)) for a in WK.ids()) if c]
+    for k, q in (("fmt_lessons", "n"), ("fmt_panels", "panels"), ("fmt_cards", "cards"), ("fmt_steps", "steps"), ("fmt_aud", "aud"), ("fmt_min", "min")):
+        f[k] = str(sum(c[q] for c in fm))
     return f
 
 

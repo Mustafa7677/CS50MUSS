@@ -118,7 +118,7 @@ test("форматы жоқ сабаққа да жоспар бар; акаде�
   await page.goto("komekshi.html?lesson=business/../../x");
   await expect(page.locator(".km[data-ready], .km [data-ready], [data-ready]").first()).toBeAttached();
   await expect(km.locator(".km-out")).toBeHidden();
-  await expect(km.locator("[name=course]")).toHaveValue("x");
+  await expect(km.locator("[name=course]")).toHaveValue("a:security");   // соңғы таңдау есте, жат мекенжай оны өзгертпейді
 });
 
 test("академия жоспары 360px-те, қараңғы түсте: жылжымайды, axe таза", async ({ browser }) => {

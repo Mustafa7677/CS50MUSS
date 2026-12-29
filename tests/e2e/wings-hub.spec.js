@@ -38,6 +38,11 @@ test("27 академия: бөлімдер бір ретпен, сабақ пе
     const ls = [...main.matchAll(/data-(?:mk-)?lid="([^"]+)"/g)].map((m) => m[1]);
     expect(uniq(ls), id).toEqual(ls);
     expect(ls.length, id).toBe(+hero.match(/<li><b>(\d+)<\/b><span>(?:3D )?сабақ</)[1]);
+    if (TECH.includes(id)) {   // технология академиясының емтиханы: қоры - кіріспеде айтылған тест сұрақтары
+      const q = hero.match(/<li><b>(\d+)<\/b><span>тест сұрағы</)[1];
+      expect(main, id).toMatch(new RegExp(`<a href="exam\\.html">.*?Қорында ${q} сұрақ`));
+      expect(main, id).not.toContain("review.html");
+    }
     // ұқсас академиялар: үштен төртке дейін, өзі жоқ, файлы бар
     const oth = [...main.slice(at[5], main.indexOf("</ul>", at[5])).matchAll(/<li><a href="([^"]+)" style=/g)].map((m) => m[1]);
     expect(oth.length, id).toBeGreaterThanOrEqual(3);

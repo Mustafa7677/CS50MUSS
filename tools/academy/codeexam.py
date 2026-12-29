@@ -484,7 +484,7 @@ def pages(page):
     all_cards = []
     out = []
     desc = "Code Exam Academy: C++ and Java from zero for university programming exams, taught in English with the Machine Method."
-    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), intro="codeexam", scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
+    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
     for i, (L, d) in enumerate(zip(LESSONS, lessons)):
         all_cards = all_cards + [dict(c, lesson=d["n"]) for c in d["cards"]]
         prev_l = lessons[i - 1] if i else None

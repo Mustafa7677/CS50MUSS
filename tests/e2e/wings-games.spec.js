@@ -23,8 +23,19 @@ const num = (page, ok = true) => page.evaluate((good) => {
 }, ok);
 const answer = async (page, ok = true) => { await page.keyboard.press(String(await num(page, ok))); await expect(page.locator(".ug [data-nx]")).toBeVisible(); };
 const next = async (page) => { await expect(page.locator(".ug [data-nx]")).toBeFocused(); await page.keyboard.press("Enter"); };
-const last = (page) => page.locator(".ug-end").count();
-async function rest(page) { for (let i = 0; i < 60 && !(await last(page)); i++) { await answer(page, true); await next(page); } await expect(page.locator(".ug-end")).toBeVisible(); }
+// раундтың қалғаны: сол беттің өз батырмаларымен, бірақ бір шақыруда (қозғалтқыштың жүрісі бірдей, тест жылдам)
+async function rest(page) {
+  await page.evaluate(() => {
+    const D = JSON.parse(document.getElementById("wg-data").textContent), by = (a, i, q) => a.find((x) => x[i].trim() === q);
+    for (let i = 0; i < 80 && !document.querySelector(".ug-end"); i++) {
+      const q = document.querySelector(".ug [data-q] p").textContent.trim(), t = by(D.terms, 2, q), f = by(D.facts, 0, q), s = by(D.sort.items, 0, q), z = by(D.quiz, 0, q);
+      const a = t ? t[0] : f ? (f[1] ? "Дұрыс" : "Бұрыс") : s ? D.sort.bins[s[1]] : z[1][z[2]];
+      [...document.querySelectorAll(".ug [data-j]")].find((b) => (b.querySelector(".ug-nm") || b.querySelector("span")).textContent.trim() === a).click();
+      document.querySelector(".ug [data-nx]").click();
+    }
+  });
+  await expect(page.locator(".ug-end")).toBeVisible();
+}
 
 test("бастапқы экран: алты ойын, саны сабақтың дерегінен, ашқанда ештеңе жазылмайды", async ({ page, context }) => {
   const errs = await openGames(page, context), D = await data(page);
@@ -85,7 +96,9 @@ test("70%-дан төмен раунд қанатты көтермейді, қа
   await expect(page.locator(".ug-sum")).toContainText("тағы 1 дұрыс жауап жетпеді");
   await expect(page.locator(".ug-bad li")).toHaveCount(miss);
   for (const h of await page.locator(".ug-bad li a").evaluateAll((a) => a.map((x) => x.getAttribute("href")))) await expect(page.locator(h)).toHaveCount(1);
-  expect(((await fmt(page)).w || {}).b01 || {}).not.toHaveProperty("g");
+  const f = await fmt(page);
+  expect((f.w || {}).b01 || {}).not.toHaveProperty("g");
+  expect(f.g.b01.baige).toBe(Math.round((n - miss) / n * 100));     // нәтиже сақталады, қанат көтерілмейді
   await expect(page.locator('[data-wing="g"]')).not.toHaveClass(/is-on/);
 });
 
@@ -181,13 +194,14 @@ test("қой қоралау мен арқан тарту: қой өз қорас
 });
 
 test("пернелер ойыннан шықпайды: бет айналмайды, фильм өзгермейді; ойын жабылса, сағат тоқтайды", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });            // айналу бірден бітеді: орны дәл өлшенеді
   await openGames(page, context);
   await page.evaluate(() => { window.__keys = 0; document.addEventListener("keydown", () => { window.__keys++; }); });
   await page.locator('[data-tg="t"]').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ao17:games")).t)).toBe(1);
   await page.locator('[data-game="baige"]').click();
   await expect(page.locator(".ug [data-q]")).toBeFocused();
-  await page.waitForTimeout(900);
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => { const y = scrollY; setTimeout(() => ok(scrollY === y), 400); })), { timeout: 15000 }).toBe(true);
   const y = await page.evaluate(() => scrollY), film = await page.evaluate(() => AO17Wings.film.__b ? document.querySelectorAll(".wv-s.on").length : 0);
   for (const k of ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowUp", "9"]) await page.keyboard.press(k);
   await expect(page.locator('.ug [data-j]').nth(1)).toBeFocused();
@@ -202,6 +216,62 @@ test("пернелер ойыннан шықпайды: бет айналмай�
   await page.evaluate(() => AO17Wings.open("g", false));
   await expect(page.locator(".ug [data-nx]")).toBeHidden();        // раунд сол қалпында күтіп тұр
   await expect(page.locator("[data-clk]")).not.toHaveText(t, { timeout: 8000 });
+});
+
+test("сақтау бүлінсе де ойналады; қос басу келесі сұраққа жауап болып кетпейді; сұрақ жабысқақ жолақтың астында қалмайды", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("ao17:games", "[1,");
+    localStorage.setItem("ao17:business", JSON.stringify({ fmt: { w: "x", g: { b01: { asyq: "<img src=x onerror=window.__xss=1>", baige: 900, baige_run: "zz" } } } }));
+  });
+  const errs = await openGames(page, context), D = await data(page);
+  await expect(page.locator(".ug-card em")).toHaveCount(0);
+  await expect(page.locator(".ug-card img")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+  await page.locator('[data-game="baige"]').click();
+  await expect(page.locator(".ug-h")).toHaveCount(1);               // бүлінген ізден елес ат шықпайды
+  const q = await page.locator(".ug [data-q] p").textContent(), f = D.facts.find((x) => x[0] === q);
+  await answer(page, true);
+  // жауаптың дұрыстығы мен тұжырымның дұрыс-бұрысы бөлек айтылады
+  await expect(page.locator(".ug-note")).toContainText("Таптың. Тұжырым " + (f[1] ? "дұрыс." : "бұрыс."));
+  // бет тым төмен жылжыған: келесі сұрақта есептегіш пен сұрақ жабысқақ жолақтан төмен тұрады
+  await page.evaluate(() => { const b = document.querySelector(".ug [data-nx]").getBoundingClientRect(); scrollBy({ top: b.top - 300, behavior: "instant" }); });
+  await page.locator(".ug [data-nx]").click();
+  const y = await page.evaluate(() => [document.querySelector(".wg-nav").getBoundingClientRect().bottom, document.querySelector(".ug-m").getBoundingClientRect().top]);
+  expect(y[1]).toBeGreaterThanOrEqual(y[0]);
+  // бір жерді тез екі рет басу: бірінші басу жауап болады, екіншісі есепке алынбайды
+  const two = await page.evaluate(() => {
+    const hit = (n, x, y) => n.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }));
+    const n = () => document.querySelectorAll(".ug-m li:is(.ok, .late, .again)").length, a = document.querySelector(".ug [data-j]"), was = n();
+    hit(a, 200, 400); const one = n();
+    hit(document.querySelector(".ug [data-nx]"), 202, 401); const skipped = document.querySelector(".ug [data-nx]").hidden;
+    hit(document.querySelector(".ug [data-nx]"), 200, 700); const moved = document.querySelector(".ug [data-nx]").hidden;
+    hit(document.querySelector(".ug [data-j]"), 200, 700);
+    return [one - was, skipped, moved, n() - one];
+  });
+  expect(two).toEqual([1, false, true, 0]);
+  expect(errs).toEqual([]);
+});
+
+test("толық экран API жоқ телефон: терезе бәрін жабады, Tab ішінде қалады, Escape жабады", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined; });
+  await openGames(page, context);
+  await page.locator('[data-game="arqan"]').click();
+  await page.locator(".ug [data-full]").click();
+  await expect(page.locator(".ug")).toHaveClass(/is-full/);
+  const r = await page.locator(".ug").evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height, innerWidth, innerHeight, e.contains(document.elementFromPoint(innerWidth / 2, 30)), e.contains(document.elementFromPoint(innerWidth / 2, innerHeight - 20))]; });
+  expect(r.slice(0, 2)).toEqual([0, 0]);
+  expect(Math.abs(r[2] - r[4]) + Math.abs(r[3] - r[5])).toBeLessThan(2);
+  expect(r.slice(6)).toEqual([true, true]);
+  for (let i = 0; i < 10; i++) { await page.keyboard.press("Tab"); expect(await page.evaluate(() => !!document.activeElement.closest(".ug"))).toBe(true); }
+  for (let i = 0; i < 10; i++) { await page.keyboard.press("Shift+Tab"); expect(await page.evaluate(() => !!document.activeElement.closest(".ug"))).toBe(true); }
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".ug")).not.toHaveClass(/is-full/);
+  expect(await page.evaluate(() => document.body.classList.contains("ug-lock"))).toBe(false);
 });
 
 for (const url of ["academy/business/b01.html", "academy/finance/f07.html", "academy/agi/a01.html"]) {

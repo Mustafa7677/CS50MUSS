@@ -11,8 +11,16 @@
   const KEY = ((document.querySelector("[data-mk-key]") || {}).dataset || {}).mkKey || "ao17:career";
   const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим: құрал жұмыс істей береді, тек сақталмайды */ } };
-  const get = (k, d) => { const v = load()[k]; return v === undefined ? d : v; };
-  const put = (k, v) => { const s = load(); s[k] = v; store(s); };
+  // Құрал бет ашылғанда өзін бос өрістермен сызып, put шақырады. Оқушы құралға тимей тұрып ештеңе сақталмайды: мәндер жадта (held) күтеді
+  let held = {};
+  const get = (k, d) => { const v = held && k in held ? held[k] : load()[k]; return v === undefined ? d : v; };
+  const save = (k, v) => { const s = load(); s[k] = v; store(s); };
+  const put = (k, v) => { if (held) held[k] = v; else save(k, v); };
+  const touch = (e) => {
+    if (!held || !e.target.closest || !e.target.closest(".mk-app[data-tool]")) return;
+    const s = Object.assign(load(), held); held = null; store(s);
+  };
+  ["pointerdown", "keydown", "click", "input", "change"].forEach((t) => document.addEventListener(t, touch, true));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const words = (t) => (String(t || "").match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
@@ -597,7 +605,7 @@
   function lessonState(id) { return (get("lessons", {})[id]) || {}; }
   function setLesson(id, patch) {
     const ls = get("lessons", {});
-    ls[id] = { ...(ls[id] || {}), ...patch }; put("lessons", ls);
+    ls[id] = { ...(ls[id] || {}), ...patch }; save("lessons", ls);
     document.dispatchEvent(new CustomEvent("ao17:lesson", { detail: { id } }));   // сабақ жолағы (main.js) мен киіз үй сақинасы (ao-wings.js) жаңарады
   }
   function initLesson(art) {

@@ -246,7 +246,8 @@ def resolve(ref):
 
 def gated(href):
     import sys
-    sys.path.insert(0, str(ROOT / "tools"))
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
     import gate
     return gate.page_rule(href.split("#")[0]) is not None
 
@@ -349,6 +350,7 @@ def page_html(a, page):
     import inside_comics as IX
     import programs as PR
     import structure as ST
+    import techexam as TX
     rel = f"academy/{a['id']}/index.html"
     pre = "../../"
     L3 = _lab3d()
@@ -402,7 +404,7 @@ def page_html(a, page):
     body = f"""  <div class="layout single">
     <article class="content l3 acx hb" id="main" data-academy="{a['id']}" style="--a:{a['a']};--a2:{a['a2']};--lc:{a['a2']}">
       <p class="ac-crumb"><a href="{pre}academies.html?g=tech">Академиялар</a> / {E(a['kk'])}</p>
-{hero}{wall}{ST.route_html(f"{len(stages)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}      <section class="mk-pack" id="project" aria-labelledby="h-project">
+{hero}{wall}{ST.route_html(f"{len(stages)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{ST.practice_html(ST.exam_door(TX.size(TX.bank(a))))}      <section class="mk-pack" id="project" aria-labelledby="h-project">
         <div><p class="hb-k">Қорытынды жоба</p><h2 id="h-project">{E(ptitle)}</h2>
           <p>{E(a['outcome'])}</p><p class="acx-res">{E(result)}</p></div>
         <ol class="acx-steps">{psteps}</ol>

@@ -112,6 +112,7 @@
 /* ---------- 4. Бекіту ---------- */
 #main.hb .hb-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 0 0; padding: 0; list-style: none; border-block: 1px solid var(--ln); }
 #main.hb .hb-doors li { margin: 0; }
+#main.hb .hb-doors li:only-child { grid-column: 1 / -1; }
 #main.hb .hb-doors li + li { border-left: 1px solid var(--ln); }
 #main.hb .hb-doors a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; align-content: start; height: 100%; box-sizing: border-box; padding: 18px; color: var(--text); text-decoration: none; }
 #main.hb .hb-doors a:hover { background: color-mix(in srgb, var(--a2) 7%, transparent); }
@@ -254,14 +255,16 @@
 /* ---------- Экран өлшемдері ---------- */
 @media (max-width: 900px) { .ao-acad .layout.single > #main.content.hb { padding-inline: 0; } }
 @media (max-width: 1000px) {
-  #main.hb .hb-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #main.hb .hb-cells li:nth-child(4n+1) { border-left: 0; }
-  #main.hb .hb-cells li:nth-child(n+5) { border-top: 1px solid var(--ln); }
+  #main.hb .hb-cells:not([data-n="5"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #main.hb .hb-cells:not([data-n="5"]) li:nth-child(4n+1) { border-left: 0; }
+  #main.hb .hb-cells:not([data-n="5"]) li:nth-child(n+5) { border-top: 1px solid var(--ln); }
+  #main.hb .acx-others > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #main.hb .hb-plan { grid-template-columns: minmax(0, 1fr); gap: 0; }
   #main.hb .hb-plan li { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; padding: 8px 0 12px; border-bottom: 1px solid var(--ln); }
   #main.hb .hb-plan li > p:last-child { grid-column: 2; }
 }
 @media (max-width: 720px) {
+  #main.hb .acx-others > ul { grid-template-columns: minmax(0, 1fr); }
   #main.hb .acx-hero { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 20px 18px 22px; }
   #main.hb .acx-lede { margin: 12px 0 16px; font-size: 1rem; line-height: 1.52; }
   #main.hb .acx-cta { gap: 6px 18px; }
@@ -272,10 +275,10 @@
   #main.hb .hb-fig figcaption { margin: 0; font-size: .94rem; }
   #main.hb .acx-covers { order: 0; justify-content: center; }
   #main.hb .acx-covers a { width: 112px; }
-  #main.hb .hb-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #main.hb .hb-cells li:nth-child(odd) { border-left: 0; }
-  #main.hb .hb-cells li:nth-child(even) { border-left: 1px solid var(--ln); }
-  #main.hb .hb-cells li:nth-child(n+3) { border-top: 1px solid var(--ln); }
+  #main.hb .hb-cells, #main.hb .hb-cells:not([data-n="5"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #main.hb .hb-cells:nth-child(n) li:nth-child(odd) { border-left: 0; }
+  #main.hb .hb-cells:nth-child(n) li:nth-child(even) { border-left: 1px solid var(--ln); }
+  #main.hb .hb-cells:nth-child(n) li:nth-child(n+3) { border-top: 1px solid var(--ln); }
   #main.hb .hb-cells a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 10px; padding: 12px 8px 10px 4px; align-content: start; }
   #main.hb .hb-cells li:nth-child(even) a { padding-left: 12px; }
   #main.hb .hb-cells .hb-ic { grid-row: 1 / span 2; margin: 2px 0 0; }

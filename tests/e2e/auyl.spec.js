@@ -118,13 +118,12 @@ test("бума: байланыс үзілсе, жүктелгені қалады
   cut = true;
   await page.click("[data-au-go]");
   await expect(page.locator("[data-au-run]")).toBeHidden({ timeout: 60_000 });
-  await expect(page.locator("[data-au-packinfo]")).not.toBeEmpty();
+  await expect(page.locator("[data-au-packinfo]")).toContainText("5 файл алынбады");
   const got = await n();
   cut = false;
-  await page.locator("[data-au-go], [data-re]").first().click();
-  await expect(page.locator(".au-have")).toContainText("Бизнес мектебі", { timeout: 60_000 });
-  await expect(page.locator("[data-au-run]")).toBeHidden({ timeout: 60_000 });
-  expect(await n()).toBeGreaterThanOrEqual(got);
+  await page.locator("#pack").getByRole("button", { name: "Жалғастыру" }).click();
+  await expect(page.locator("[data-au-packinfo]")).toContainText("Бизнес мектебі сақталды", { timeout: 60_000 });
+  expect(await n()).toBe(got + 5);
   for (const f of ["b05", "b09"]) expect(await page.evaluate(async (f) => !!(await caches.match(new URL(`academy/business/${f}.html`, location.href).href)), f)).toBe(true);
 });
 

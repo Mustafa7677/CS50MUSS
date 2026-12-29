@@ -79,6 +79,54 @@ test.describe("Форматтар: қойындылар", () => {
   });
 });
 
+test.describe("Форматтар: бүлінген дерек пен мекенжай", () => {
+  test("қате мекенжай мен бүлінген сақтау бетті құлатпайды", async ({ page }) => {
+    const E = errors(page);
+    await page.addInitScript(() => {
+      localStorage.setItem("ao17:lib", '{"p":"x","last":{"src":"javascript:1","u":"javascript:alert(1)","a":"business"},"r":"тез"}');
+      localStorage.setItem("ao17:business", "{бүлінген"); localStorage.setItem("ao17:finance", '{"fmt":{"w":[1,2],"srs":"жоқ"}}'); localStorage.setItem("ao17:global", "null");
+    });
+    for (const u of ["?a=constructor&d=__proto__#%E0%A4%A", "?d=toString#zhok", "?a=%22%3E%3Cimg%3E#k"]) {
+      await page.goto(PAGE + u);
+      await expect(page.getByRole("tab")).toHaveCount(Object.keys(DATA.f).length);
+      await expect(panel(page)).toHaveCount(1);
+      await expect(panel(page).locator("[data-list] > li").first()).toBeVisible();
+      await expect(panel(page).locator('[data-s="a"]')).toHaveValue("");
+    }
+    await page.locator('[data-tab="a"]').click();
+    await expect(page.locator("[data-resume]")).toBeHidden();
+    expect(E).toEqual([]);
+  });
+
+  test("баяу желіде «Тағы көрсету» екі рет басылса, элемент қайталанбайды", async ({ page }) => {
+    await page.route("**/assets/data/wings/**", async (r) => { await new Promise((ok) => setTimeout(ok, 400)); await r.continue(); });
+    await page.goto(PAGE + "#qural");
+    await panel(page).locator("[data-more]").evaluate((b) => { b.click(); b.click(); b.disabled = false; b.click(); });
+    const items = panel(page).locator("[data-list] > li");
+    await expect(items).toHaveCount(DATA.first.t + 12);
+    await page.waitForTimeout(700);
+    const u = await items.locator(".wlb-tx").evaluateAll((l) => l.map((x) => x.getAttribute("href")));
+    expect(u.length).toBe(DATA.first.t + 12);
+    expect(new Set(u).size).toBe(u.length);
+  });
+
+  test("сабақтан «Артқа» қайтқанда тізім, сүзгі және орны сол қалпында", async ({ page }) => {
+    await page.goto(PAGE + "#qural");
+    await panel(page).locator("[data-new]").click();
+    await panel(page).locator("[data-more]").click();
+    const items = panel(page).locator("[data-list] > li");
+    await expect(items).toHaveCount(DATA.first.t + 12);
+    const y = await items.nth(DATA.first.t + 6).evaluate((x) => { x.scrollIntoView({ block: "center", behavior: "instant" }); return Math.round(scrollY); });
+    await items.nth(DATA.first.t + 6).locator(".wlb-tx").click();
+    await expect(page).toHaveURL(/academy\//);
+    await page.goBack();
+    await expect(page).toHaveURL(/formats\.html#qural$/);
+    await expect(items).toHaveCount(DATA.first.t + 12);
+    await expect(panel(page).locator("[data-new]")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => page.evaluate((v) => Math.abs(scrollY - v), y)).toBeLessThan(250);
+  });
+});
+
 test.describe("Форматтар: мазмұнның шындығы", () => {
   test("санау, дерек файлдары мен сілтемелер сайттағы беттермен дәл сәйкес", async () => {
     const L = lib(), cache = {};
@@ -187,6 +235,10 @@ test.describe("Форматтар: сүзгі", () => {
     await expect(panel(page).getByRole("alert")).toContainText("Интернетті тексеріп");
     await expect(panel(page).locator("[data-list] > li")).toHaveCount(DATA.first.t);
     await expect(panel(page).locator("[data-more]")).toBeEnabled();
+    await page.unroute("**/assets/data/wings/**");
+    await panel(page).getByRole("button", { name: "Қайта көру" }).click();
+    await expect(panel(page).locator("[data-list] > li")).toHaveCount(DATA.first.t + 12);
+    await expect(panel(page).getByRole("alert")).toHaveCount(0);
   });
 });
 
@@ -198,6 +250,7 @@ test.describe("Форматтар: күн мен қайталау", () => {
     if (DATA.mix.length > 1) expect(c).not.toEqual(a);
     for (const set of DATA.mix) {
       expect(set.map((x) => x[0].split("#")[1])).toEqual(["wp-f", "wp-c", "wp-g"]);
+      if (Object.keys(DATA.f.g.c).length > 2) expect(new Set(set.map((x) => x[0].split("/")[1])).size, "үш академиядан").toBe(3);
       if (DATA.mix.length > 2) expect(new Set(set.map((x) => x[0].split("#")[0])).size).toBe(3);
     }
   });
@@ -262,8 +315,26 @@ test.describe("Форматтар: ойнатқыш", () => {
     await page.waitForFunction(() => AO17FormatLib.audio.readyState > 0);
     await page.getByRole("slider").fill("40");
     await page.waitForFunction(() => AO17FormatLib.audio.currentTime >= 39.5);
+    // жауып, қайта жалғастырса да аттап өткені ұмытылмайды
+    await page.getByRole("button", { name: "Ойнатқышты жабу" }).click();
+    await panel(page).getByRole("button", { name: /Жалғастыру/ }).click();
+    await page.waitForFunction(() => AO17FormatLib.audio.currentTime >= 39.5);
     await page.evaluate(() => AO17FormatLib.audio.dispatchEvent(new Event("ended")));
     expect(await page.evaluate((k) => localStorage.getItem("ao17:" + k), a)).toBeNull();
+  });
+
+  test("дыбыс жүктелмесе, түйме «ойнап тұр» деп көрсетпейді; қайта басқанда ойнайды", async ({ page }) => {
+    await page.route("**/assets/audio/**", (r) => r.abort());
+    await page.goto(PAGE + "#tyndau");
+    const b = panel(page).locator("button.wlb-pl").first(), box = page.getByRole("region", { name: "Ойнатқыш" });
+    await b.click();
+    await expect(box.getByRole("status")).toContainText("Дауыс жүктелмеді");
+    await expect(b).toHaveAttribute("aria-pressed", "false");
+    await page.unroute("**/assets/audio/**");
+    await box.getByRole("button", { name: "Ойнату", exact: true }).click();
+    await page.waitForFunction(() => AO17FormatLib.audio.currentTime > 0.2);
+    await expect(b).toHaveAttribute("aria-pressed", "true");
+    await expect(box.getByRole("status")).not.toContainText("жүктелмеді");
   });
 });
 
@@ -280,6 +351,8 @@ test.describe("Форматтар: көрініс пен қолжетімділ�
         if (f.s === "tyndau") await panel(page).locator("button.wlb-pl").first().click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), f.s).toBeLessThanOrEqual(0);
         expect(await panel(page).locator("[data-list]").evaluate((u) => [...u.querySelectorAll(":scope > li")].filter((li) => [...li.children].some((c) => [c, ...c.children].some((x) => x.getBoundingClientRect().right > li.getBoundingClientRect().right + 1))).length), `${f.s}: элемент ұяшығынан шықпайды`).toBe(0);
+        // axe түсі фонымен бірдей жазуды «жасырын» деп аттап кетеді: код белгісінің түсін бөлек өлшейміз
+        if (f.s === "qural" && await panel(page).locator(".wlb-code").count()) expect(await panel(page).locator(".wlb-code").first().evaluate((x) => { const L = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((n) => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }, s = getComputedStyle(x), a = L(s.color), b = L(s.backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); })).toBeGreaterThan(7);
         const v = await page.evaluate(() => axe.run(document.body, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] }).then((r) => r.violations.filter((x) => /serious|critical/.test(x.impact)).map((x) => x.id + ": " + x.nodes.slice(0, 3).map((n) => n.target).join(" | "))));
         expect(v, f.s).toEqual([]);
       }

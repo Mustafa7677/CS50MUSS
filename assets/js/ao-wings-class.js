@@ -242,7 +242,7 @@
     model(L) {
       const M = L.model, n = M.parts.length;
       return M.parts.map(([f, why], i) => ({ note: i ? "Алдымен сынып айтсын: неге дәл солай жазылған? Түсіндірмесі келесі басқанда шығады." : M.lead, draw(h) {
-        const w = el(`<div class="wt-md">${head(cap(M.t))}<p class="wt-st" aria-label="${i + 1}-үзінді, барлығы ${n}">${M.parts.map((_, j) => `<i${j <= i ? ' class="on"' : ""}></i>`).join("")}</p><div class="wt-f"></div><p class="wt-rv" hidden><b>Неге солай?</b> ${esc(why)}</p></div>`), c = f.cloneNode(true), rv = $(".wt-rv", w);
+        const w = el(`<div class="wt-md">${head(cap(M.t))}<p class="wt-st" role="img" aria-label="${i + 1}-үзінді, барлығы ${n}">${M.parts.map((_, j) => `<i${j <= i ? ' class="on"' : ""}></i>`).join("")}</p><div class="wt-f"></div><p class="wt-rv" hidden><b>Неге солай?</b> ${esc(why)}</p></div>`), c = f.cloneNode(true), rv = $(".wt-rv", w);
         c.className = "wt-fx" + (f.classList.contains("is-code") ? " is-code" : "");
         $(".wt-f", w).append(c); h.append(w);
         return { next() { if (!rv.hidden) return false; rv.hidden = false; return true; }, prev() { if (rv.hidden) return false; rv.hidden = true; return true; } };
@@ -428,7 +428,7 @@
   }
   function go(d) {
     if (!S.started) { if (d > 0) begin(); return; }
-    if (d > 0 && live.next && live.next()) return settle();
+    if (d > 0 && live.next && live.next()) { settle(); const m = $(".wt-m", box), r = $(".wt-rv:not([hidden])", m); if (r && m.scrollHeight > m.clientHeight + 1) r.scrollIntoView({ block: "end" }); return; }   // телефонда жауаптың түсіндірмесі көрінсін
     if (d < 0 && live.prev && live.prev()) return settle();
     let i = S.at + d;
     while (frames[i] && frames[i].skip && frames[i].skip()) i += d;

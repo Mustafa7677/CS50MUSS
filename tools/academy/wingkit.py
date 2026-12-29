@@ -128,7 +128,8 @@ def audio_of(aid, lid, w):
     for k, script in (("f", film_script(w)), ("q", recall_script(w))):
         x = a.get(k)
         rel = f"assets/audio/{aid}/{lid}{'' if k == 'f' else '-q'}.mp3"
-        out[k] = {**x, "src": rel} if x and x["h"] == digest(script) and (ROOT / rel).exists() else None
+        # мекенжайдағы із: дауыс қайта жазылса, браузер ескі mp3-ті емес, жаңасын алады
+        out[k] = {**x, "src": f"{rel}?{hashlib.sha256(f'{x['h']}{x['d']}'.encode()).hexdigest()[:8]}"} if x and x["h"] == digest(script) and (ROOT / rel).exists() else None
     return out
 
 
@@ -228,8 +229,8 @@ def stage_html(S, L, pre, read="#s1"):
     nav += f'<li><a class="is-top" href="#quiz" data-top>{FG.ico("tent", "wg-ic")}<b>Тест</b><small>шаңырағы</small></a></li>'
     cs = w["case"]
     return f"""
-      <section class="wg" id="wings" data-wg="{L['id']}" data-aid="{S.ID}" aria-labelledby="h-wg">
-        <header class="wg-h"><h2 id="h-wg">Бір сабақ - сегіз қанат</h2>
+      <section class="wg" id="wings" data-wg="{L['id']}" data-aid="{S.ID}" aria-labelledby="h-wings">
+        <header class="wg-h"><h2 id="h-wings">Бір сабақ - сегіз қанат</h2>
           <p>Кез келген форматтан баста. Әр аяқталған формат киіз үйдің бір қанатын көтереді, ал тест - шаңырағы.</p></header>
         <nav class="wg-nav" aria-label="Сабақтың форматтары"><ul>{nav}</ul></nav>
         <div class="wg-ps">
