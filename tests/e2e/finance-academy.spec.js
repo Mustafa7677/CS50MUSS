@@ -275,9 +275,10 @@ test("басты бет, мәзір, футер және бағдарламал�
   await expect(card.locator(".ac-name")).toHaveText("Қаржылық сауаттылық академиясы");
   await expect(card.locator(".ac-en")).toHaveText("Financial Literacy Academy");
   await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator('.footer a[href="academy/finance/index.html"]')).toHaveText("Қаржылық сауаттылық академиясы");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/finance\/index\.html"[^\n]*<span class="hw-an">Қаржылық сауаттылық<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/finance/index.html"]')).toContainText("Қаржылық сауаттылық");
+  await expect(page.locator('.course-menu .cm-money .cm-ac[href$="academy/finance/index.html"]')).toContainText("Қаржылық сауаттылық");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Қаржылық сауаттылық академиясы" }) });
   await expect(sec.locator('a[href="academy/finance/index.html"]')).toHaveCount(1);

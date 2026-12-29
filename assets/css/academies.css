@@ -79,3 +79,104 @@
   .acx .acx-stage { padding-left: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .acx-covers a, .acx-list a { transition: none; } }
+
+/* ==================================================================================================
+   Сайт іздеуі мен курс мәзірі (assets/js/main.js initSearch, initCourseMenu): терезе ашылғанда ғана жүктеледі.
+   Негізгі ережелері style.css-те; осы файл жүктелмесе де терезе жұмыс істейді. Түстер - сайттың токендері.
+   ================================================================================================== */
+.search-modal { padding: min(9vh, 84px) 16px 16px; background: rgb(23 18 13 / .55); }
+.search-box { max-width: 720px; max-height: min(80vh, 760px); border-radius: var(--radius-lg, 20px); }
+.search-input, .search-scope, .search-foot { flex: none; }
+.search-input { gap: 12px; padding: 6px 8px 6px 18px; min-height: 60px; }
+.sr-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.search-input > .sr-ic { color: var(--gold-text); width: 22px; height: 22px; }
+.search-input input { height: 48px; font-size: 18px; box-shadow: none !important; }
+.search-input input::placeholder { color: var(--muted); opacity: 1; }
+.search-input input::-webkit-search-cancel-button { display: none; }
+.sr-x { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
+.sr-x:hover { background: var(--surface-2); color: var(--text); }
+.search-scope { flex-wrap: nowrap; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+.search-scope::-webkit-scrollbar { display: none; }
+.search-scope button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text); }
+.search-box:not(.has-q) .search-scope { display: none; }
+.search-results { flex: 1 1 auto; min-height: 0; padding: 4px 10px 12px; overscroll-behavior: contain; }
+.sr-g { margin: 0; padding: 0; list-style: none; }
+.sr-g > li { margin: 0; animation: none; }
+.sr-gt { padding: 14px 10px 6px; color: var(--muted); font: 600 13px/1.3 var(--font); }
+.search-results .sr-a { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: var(--text); font: 400 15px/1.4 var(--font); text-align: left; text-decoration: none; cursor: pointer; }
+.search-results .sr-a:hover { background: var(--surface-2); text-decoration: none; }
+.search-results .sr-a.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.sr-b { display: block; min-width: 0; }
+.sr-a .sr-h { display: block; margin: 0; font-weight: 650; font-size: 15.5px; line-height: 1.35; overflow-wrap: break-word; }
+.sr-a .sr-t { font-size: 13.5px; line-height: 1.45; overflow-wrap: break-word; }
+.sr-a .sr-lec { font-size: 12.5px; }
+.sr-a mark { background: var(--gold-soft); color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px var(--gold-soft); }
+.sr-en { font-weight: 500; color: var(--muted); }
+.sr-en::before { content: "· "; }
+.sr-av { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 11px; background: color-mix(in srgb, var(--a2) 11%, var(--surface)); }
+.sr-av svg, .cm-ac > svg { fill: none; stroke: color-mix(in srgb, var(--a2) 88%, #000); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.sr-av svg { width: 27px; height: 27px; }
+.sr-dot { width: 10px; height: 10px; margin: 0 15px; flex: none; border-radius: 3px; rotate: 45deg; background: var(--a2); }
+.search-results .sr-more { justify-content: flex-start; padding-left: 62px; color: var(--link); font-weight: 600; min-height: 44px; }
+.sr-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px; }
+.sr-chips .sr-gt { flex-basis: 100%; padding-left: 0; padding-bottom: 0; }
+.search-results .sr-chip { width: auto; min-height: 44px; gap: 8px; padding: 0 14px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; }
+.sr-chip .sr-ic { width: 16px; height: 16px; color: var(--muted); }
+.search-results .sr-chip.active { box-shadow: none; border-color: var(--accent); }
+.search-results .sr-quiet { border-color: transparent; color: var(--link); }
+.sr-dirs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.sr-dirs .sr-gt { grid-column: 1 / -1; padding-bottom: 2px; }
+.sr-dirs .sr-ic { width: 24px; height: 24px; color: var(--gold-text); stroke-width: 1.7; }
+.search-hint { margin: 0; padding: 26px 20px 14px; }
+.search-hint b { display: block; margin-bottom: 4px; color: var(--text); font: 700 1.2rem/1.35 var(--display); overflow-wrap: anywhere; }
+.search-foot { justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding: 6px 18px; font-size: 13px; }
+.sr-live { margin: 0; }
+.sr-keys { white-space: nowrap; }
+.sr-keys kbd { margin-left: 8px; }
+
+/* мәзір: алты бағыт, басылғанының академиялары сол жерде ашылады, төменде курстар */
+.course-menu { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); padding: 10px 10px 14px; }
+.course-menu:focus { outline: none; }
+.cm-head { padding: 8px 10px; font: 700 1.05rem/1.3 var(--display); letter-spacing: 0; text-transform: none; color: var(--text); }
+.cm-head2 { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+.cm-dirs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cm-dir { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: 600 14.5px var(--font); text-align: left; cursor: pointer; }
+.cm-dir svg { width: 21px; height: 21px; flex: none; fill: none; stroke: var(--gold-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cm-dir b { flex: 1; min-width: 0; font-weight: 600; }
+.cm-dir span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cm-dir:hover { border-color: var(--bronze); }
+.cm-dir:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.cm-dir[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cm-dir[aria-expanded="true"] :is(svg, span) { stroke: currentColor; color: inherit; }
+.cm-list { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 6px 0; padding: 4px 0; }
+.cm-list[hidden] { display: none; }
+.cm-list .cm-ac { grid-template-columns: 24px minmax(0, 1fr); gap: 12px; min-height: 48px; }
+.cm-ac > svg { width: 24px; height: 24px; }
+.cm-list .cm-txt b { font-size: 14.5px; line-height: 1.3; }
+.cm-list .cm-txt small { font-size: 13px; }
+.cm-ac[aria-current] { background: var(--accent-soft); }
+.course-menu .cm-all { margin: 8px 0 0; padding: 12px; }
+.cm-sep { min-height: 44px; display: flex; align-items: end; margin: 0 10px; padding: 0 0 4px; border: 0; }
+.cm-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cm-more a { display: flex; align-items: center; min-height: 44px; padding: 4px 10px; border-radius: 10px; color: var(--text); font: 500 14.5px/1.3 var(--font); text-decoration: none; }
+.cm-more a:hover { background: var(--surface-2); }
+.cm-more a:focus-visible, .cm-site a:focus-visible, .cm-sep:focus-visible, .cm-row:focus-visible, .cm-all:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
+.cm-site a { display: inline-flex; align-items: center; min-height: 44px; }
+
+:root[data-theme="dark"] .sr-av { background: color-mix(in srgb, var(--a) 14%, var(--surface)); }
+:root[data-theme="dark"] :is(.sr-av svg, .cm-ac > svg) { stroke: var(--a); }
+:root[data-theme="dark"] .sr-dot { background: var(--a); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sr-av { background: color-mix(in srgb, var(--a) 14%, var(--surface)); }
+  :root:not([data-theme="light"]) :is(.sr-av svg, .cm-ac > svg) { stroke: var(--a); }
+  :root:not([data-theme="light"]) .sr-dot { background: var(--a); }
+}
+@media (max-width: 640px) {
+  .search-modal { padding: 0; }
+  .search-box { max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .search-results { padding-inline: 6px; }
+  .sr-dirs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sr-keys { display: none; }
+  .search-results .sr-more { padding-left: 12px; }
+  .course-menu { right: 12px; left: 12px; width: auto; }
+}

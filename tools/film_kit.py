@@ -3,7 +3,7 @@
 
 Әр фильм - бес сахна: 1) ашылу бейнесі, 2) пәннің басты идеясы, 3) академияның өз құралы не тәсілі, 4) маршрут
 (академияның өз дерегінен: кезең, сабақ, тест саны), 5) финал (академияға кіру). Сахнаның сызбасы мен мәтіні
-tools/film_tech.py, tools/film_skill.py, tools/film_pro.py ішінде, бұл файл оларды film/src/academy-kit.html үлгісіне
+tools/film_tech.py, tools/film_skill.py, tools/film_pro.py, tools/academy/film_more.py ішінде, бұл файл оларды film/src/academy-kit.html үлгісіне
 жинайды. Қозғалыс деректі: әр SVG элементі data-a атрибутында өз әрекетін жазады (film/src/kit.js).
 
 Тізілім (FILMS) жеңіл: академия беттері (tools/academy_build.py) фильмнің атауы мен ұзақтығын осыдан алады.
@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 T = 1.6                      # көрші сахналардың қабаттасуы (film/src/engine.js)
 DUR = (7.5, 8, 8.5, 8.5, 9)  # әдепкі ұзақтық: 41,5 - 4 × 1,6 = 35,1 секунд
 
-# (академия, топ, фильмнің атауы, тілі). Топ: tech - технология, skill - дағды, pro - кәсіби IT, exam - емтихан.
+# (академия, топ, фильмнің атауы, тілі). Топ: tech - технология, skill - дағды, pro - кәсіби IT, exam - емтихан,
+# future - болашақ академиялары, market - нарық, eightd - 8D академиялары.
 FILMS = [
     ("ai", "tech", "Мысалдан ережеге", "kk"),
     ("software", "tech", "Сұраныстан шешімге", "kk"),
@@ -34,20 +35,34 @@ FILMS = [
     ("design", "skill", "Оюдан интерфейске", "kk"),
     ("research", "skill", "Сұрақтан дәлелге", "kk"),
     ("finance", "skill", "Қыстың қамы", "kk"),
+    ("ailit", "skill", "Сенбе, тексер", "kk"),
     ("automation", "pro", "Тар жерді тап", "kk"),
     ("mobile", "pro", "Тізбек үзілмесін", "kk"),
     ("qa", "pro", "Шекарадан ізде", "kk"),
     ("examlab", "exam", "Екі емтиханның айырмасы", "kk"),
     ("codeexam", "exam", "Think Like the Machine", "en"),
+    ("session", "exam", "Соңғы түнге қалдырма", "kk"),
+    ("world", "future", "Шешім сенікі", "kk"),
+    ("agi", "future", "Тұмандағы еңіс", "kk"),
+    ("robotics", "future", "Өз орнын іздеген робот", "kk"),
+    ("quantum", "future", "Тыңдаған із қалдырады", "kk"),
+    ("future", "future", "Айдынның жиырма жылы", "kk"),
+    ("trading", "market", "Алдымен тәуекел", "kk"),
+    ("stocks", "market", "Наубайхананың бір үзімі", "kk"),
+    ("waves", "eightd", "Соғу тынғанша", "kk"),
+    ("se", "eightd", "Жиырма қадам", "kk"),
+    ("is", "eightd", "Дүйсенбі таңғы кезек", "kk"),
 ]
 BY_ID = {f[0]: f for f in FILMS}
-GROUP_KK = {"tech": "Технология академиялары", "skill": "Дағды академиялары", "pro": "Кәсіби IT академиялары", "exam": "Емтихан академиялары"}
+GROUP_KK = {"tech": "Технология академиялары", "skill": "Дағды академиялары", "pro": "Кәсіби IT академиялары", "exam": "Емтихан академиялары",
+            "future": "Болашақ академиялары", "market": "Нарық академиялары", "eightd": "8D академиялары"}
 
 
 # Афишадағы кадр (tools/make_film_stills.py): әр фильмнің ең көрнекі сахнасы.
 STILL = {"ai": 0, "software": 1, "security": 0, "data": 1, "cloud": 2, "gamedev": 2, "engineering": 1,
          "career": 0, "business": 1, "global": 0, "design": 1, "research": 1, "finance": 1,
-         "automation": 1, "mobile": 1, "qa": 1, "examlab": 1, "codeexam": 1}
+         "automation": 1, "mobile": 1, "qa": 1, "examlab": 1, "codeexam": 1,
+         "ailit": 2, "session": 0, "world": 1, "agi": 0, "robotics": 2, "quantum": 0, "future": 1, "trading": 2, "stocks": 0, "waves": 0, "se": 2, "is": 0}
 POSTERS_BEGIN, POSTERS_END = "<!-- academy-films:begin (tools/film_kit.py) -->", "<!-- academy-films:end -->"
 
 
@@ -219,6 +234,9 @@ SHORT = {   # «Басқа фильмдер» тізіміндегі қысқа 
     "gamedev": "Ойын әзірлеу", "engineering": "Инженерия", "career": "Мансап", "business": "Бизнес мектебі", "global": "Әлемдік нарық",
     "design": "Дизайн", "research": "Ғылыми зерттеу", "finance": "Қаржылық сауаттылық", "automation": "AI және автоматтандыру",
     "mobile": "Мобильді қосымша", "qa": "QA және тест", "examlab": "Exam Lab", "codeexam": "Code Exam",
+    "ailit": "ЖИ сауаттылығы", "session": "Сессия", "world": "World Simulator", "agi": "AI Research", "robotics": "Робототехника",
+    "quantum": "Кванттық есептеу", "future": "Future Systems", "trading": "Трейдинг", "stocks": "Акциялар", "waves": "Толқын мен дыбыс",
+    "se": "8D: SE", "is": "8D: IS", "math": "Математика",
     "cs": "CS Universe", "ielts": "IELTS", "sat": "Digital SAT", "code": "Бағдарламалау",
 }
 
@@ -229,12 +247,14 @@ def _more(aid, lang):
         others = ["codeexam", "cs", "sat"]
     elif aid == "codeexam":
         others = ["examlab", "code", "cs"]
+    elif aid == "session":
+        others = ["examlab", "math", "code"]
     else:
         grp = [f[0] for f in FILMS if f[1] == BY_ID[aid][1]]
         k = grp.index(aid)
         others = [grp[(k + j) % len(grp)] for j in range(1, min(4, len(grp)))]
         if len(others) < 3:
-            others += ["ai", "career"][:3 - len(others)]
+            others += [o for o in {"market": ["finance", "business"], "eightd": ["engineering"]}.get(BY_ID[aid][1], ["ai", "career"]) if o not in others][:3 - len(others)]
     L_ = I18N[lang]
     names = {"code": "Programming", "cs": "CS Universe", "examlab": "Exam Lab"} if lang == "en" else {}
     links = " ".join(f'<a href="../{o}/">{esc(names.get(o, SHORT[o]))}</a>' for o in others)   # бос орын: тар экранда жол сілтемелер арасында бөлінеді
@@ -269,7 +289,8 @@ def build(film, chrome_top, chrome_ui, home):
     if page_of(aid) in home:
         name, en, a1, a2 = home[page_of(aid)]
     else:   # басты бетте карточкасы жоқ академия (Exam Lab): атауы мен түсі сипаттамада
-        name, en, (a1, a2) = film["name"], film.get("en", film["name"]), film["colors"]
+        name = film.get("name") or film["kk"]
+        en, (a1, a2) = film.get("en", name), film["colors"]
     name = film.get("name") or (en if lang == "en" else name)   # басты беттің карточкасында атау мен ағылшынша жол кейде орын ауыстырады
     dur = film.get("dur", DUR)
     scenes = film["scenes"]
@@ -309,8 +330,9 @@ def films(check=True):
     import film_tech
     import film_skill
     import film_pro
+    import film_more   # tools/academy/film_more.py
     out = {}
-    for m in (film_tech, film_skill, film_pro):
+    for m in (film_tech, film_skill, film_pro, film_more):
         for f in m.FILMS():
             assert f["id"] in BY_ID, f'{f["id"]}: тізілімде (FILMS) жоқ'
             out[f["id"]] = f
@@ -325,7 +347,8 @@ def _name(film, home):
     if page_of(aid) in home:
         name, en = home[page_of(aid)][:2]
     else:
-        name, en = film["name"], film.get("en", film["name"])
+        name = film.get("name") or film["kk"]
+        en = film.get("en", name)
     return film.get("name") or (en if lang == "en" else name)
 
 

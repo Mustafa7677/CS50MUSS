@@ -114,7 +114,8 @@ test("каталог пен футер ЖИ сауаттылығы академ�
   const card = page.locator('.acat-card[data-id="ailit"]');
   await expect(card).toHaveAttribute("href", "academy/ailit/index.html");
   await expect(card).toHaveAttribute("data-g", "edu");
-  await expect(page.locator('.footer a[href="academy/ailit/index.html"]')).toHaveCount(1);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/ailit\/index\.html"[^\n]*<span class="hw-an">ЖИ сауаттылығы<\/span>/);
 });
 
 test("360px: академия беті мен сабақтар көлденең жылжымайды; axe таза", async ({ browser }) => {

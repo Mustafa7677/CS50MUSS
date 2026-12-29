@@ -71,7 +71,7 @@
       <label class="mk-f"><span>Пішін</span><select name="shape">${S.map(([k, t]) => `<option value="${k}">${h.esc(t)}</option>`).join("")}</select></label>
       <div class="mk-row"><label class="mk-f mk-f-s"><span>Айналу саны (2-12)</span><input type="number" name="n" min="2" max="12" value="4"></label>
       <label class="mk-f mk-f-s"><span>Сызық жуандығы</span><input type="number" name="sw" min="1" max="10" value="4"></label></div>
-      <label class="mk-chk"><input type="checkbox" name="mir" checked> Айналы симметрия (әр пішіннің айнадағы жұбы)</label>
+      <label class="mk-chk"><input type="checkbox" name="mir" checked> Айналық симметрия (әр пішіннің айнадағы жұбы)</label>
       <div class="mk-row"><label class="mk-f mk-f-s"><span>Пішіннің түсі</span><input type="color" name="fg" value="#be185d"></label>
       <label class="mk-f mk-f-s"><span>Фон</span><input type="color" name="bg" value="#fff7ed"></label></div></div>
       <div class="mk-out" aria-live="polite"><div class="mk-orn" data-o></div><p class="mk-score" data-s></p><ul class="mk-res" data-r></ul>
@@ -149,7 +149,7 @@
       <div class="mk-out" aria-live="polite"><h3>Бес рөл</h3><ul class="mk-roles" data-ro></ul><p class="mk-score" data-s></p><ul class="mk-res" data-r></ul>
       <div class="mk-row"><button type="button" class="btn secondary" data-copy>Көшіру</button></div></div></div>`;
     h.fillForm(root, h.get("palette", null));
-    const NM = { primary: "Негізгі", bg: "Фон", surface: "Бет беті", text: "Мәтін", accent: "Екпін" };
+    const NM = { primary: "Негізгі", bg: "Фон", surface: "Карточка фоны", text: "Мәтін", accent: "Екпін" };
     const css = (r) => `:root {\n${Object.keys(NM).map((k) => `  --color-${k}: ${r[k]};`).join("\n")}\n}`;
     let cur = null;
     const draw = () => {
@@ -157,7 +157,7 @@
       root.querySelector("[data-sc]").innerHTML = P.sc.map((row, i) => `<p class="mk-tone-h">${i ? "Үйлесімді түс" : "Негізгі түс"}: ${Math.round(((P.hs[i] % 360) + 360) % 360)}°</p>
         <ol class="mk-tones">${row.map(([k, c]) => `<li style="background:${c};color:${ratio(c, "#ffffff") >= ratio(c, "#000000") ? "#fff" : "#000"}"><b>${k}</b><span>${c}</span></li>`).join("")}</ol>`).join("");
       root.querySelector("[data-ro]").innerHTML = Object.keys(NM).map((k) => `<li><span class="mk-sw" style="background:${r[k]}"></span><b>${NM[k]}</b> <code>${r[k]}</code></li>`).join("");
-      const pairs = [["Мәтін фонда", r.text, r.bg], ["Мәтін бет бетінде", r.text, r.surface], ["Ақ мәтін негізгі батырмада", "#ffffff", r.primary],
+      const pairs = [["Мәтін фонда", r.text, r.bg], ["Мәтін карточка фонында", r.text, r.surface], ["Ақ мәтін негізгі батырмада", "#ffffff", r.primary],
         ["Негізгі түс (сілтеме) фонда", r.primary, r.bg], ["Мәтін екпін түсінде", r.text, r.accent]];
       const res = pairs.map(([t, a, b]) => [`${t}: ${r2(ratio(a, b))}:1`, ratio(a, b) >= 4.5, "AA-ға 4.5:1 керек: негізгі түсті өзгерт не үйлесімді ауыстыр."]);
       const n = res.filter((x) => x[1]).length;
@@ -283,7 +283,7 @@
     const SOL = (h.DATA.sol || []).map((w) => w.toLowerCase());
     root.innerHTML = `<div class="mk-grid2"><div>${h.field("w", "Қашан (жағдай)", "сабаққа реферат жазып отырғанда", "area")}${h.field("q", "Мен қалаймын (ниет)", "тақырыпқа сай кітаптың кітапханада бар-жоғын білгім келеді", "area")}
       ${h.field("s", "Сонда (нәтиже)", "үзілісте барып алып үлгеремін", "area")}<button type="button" class="btn gold" data-add>Тізімге қосу</button></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-pitch" data-o></p><ul class="mk-res" data-r></ul><h3>Менің міндеттерім</h3><ol class="mk-tips" data-l></ol><p class="mk-note" data-e>Әзірге бос: үш job story жаз.</p></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-pitch" data-o></p><ul class="mk-res" data-r></ul><h3>Мен жинаған мақсаттар</h3><ol class="mk-tips" data-l></ol><p class="mk-note" data-e>Әзірге бос: үш job story жаз.</p></div></div>`;
     const st = h.get("jobs", null) || {}, saved = Array.isArray(st.list) ? st.list.slice(0, 10) : [];
     h.fillForm(root, st.draft || null);
     const story = (v) => `Қашан ${String(v.w || "").trim()}, мен ${String(v.q || "").trim()}, сонда ${String(v.s || "").trim()}.`;
@@ -296,7 +296,7 @@
       const v = h.readForm(root), res = test(v);
       root.querySelector("[data-o]").textContent = h.words(v.w) + h.words(v.q) + h.words(v.s) ? story(v) : "";
       root.querySelector("[data-r]").innerHTML = checks(h, res);
-      root.querySelector("[data-l]").innerHTML = saved.map((t, i) => `<li>${h.esc(t)} <button type="button" class="mk-x" data-rm="${i}" aria-label="${i + 1}-міндетті өшіру">×</button></li>`).join("");
+      root.querySelector("[data-l]").innerHTML = saved.map((t, i) => `<li>${h.esc(t)} <button type="button" class="mk-x" data-rm="${i}" aria-label="${i + 1}-мақсатты өшіру">×</button></li>`).join("");
       root.querySelector("[data-e]").hidden = saved.length > 0;
       h.put("jobs", { list: saved, draft: { w: v.w, q: v.q, s: v.s } });
       return res;

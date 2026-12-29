@@ -42,7 +42,7 @@ PROGRAMS = [
       [("Python for Artificial Intelligence", "AI-ға арналған Python: NumPy, векторлау, деректі жүктеу", ["m06", "m09"]),
        ("Mathematics for AI", "Сызықтық алгебра, градиент және ықтималдық: модельдің математикасы", ["math:7", "math:10", "math:38", "math:81"]),
        ("Machine Learning", "Регрессия, жіктеу, шешім ағашы, кластерлеу және адал бағалау", ["math:90", "ai-1-data", "academy/models.html#v-dtree", "academy/models.html#v-kmeans", "ai-14-leakage"]),
-       ("Deep Learning & PyTorch", "Нейрон, кері таралу, оңтайландырғыштар, свёрткалық желі", ["ai-2-neuron", "ai-3-network", "ai-4-training", "ai-10-optimizers", "ai-12-convolution", "academy/models.html#v-nn"]),
+       ("Deep Learning & PyTorch", "Нейрон, кері таралу, оңтайландырғыштар, конволюциялық желі", ["ai-2-neuron", "ai-3-network", "ai-4-training", "ai-10-optimizers", "ai-12-convolution", "academy/models.html#v-nn"]),
        ("NLP & Transformer Architecture", "Токен, эмбеддинг, attention және трансформер", ["ai-6-transformers"]),
        ("Large Language Models", "LLM жауапты қалай құрады, контекст терезесі, промпт және шектеулері", ["ai-7-llm"]),
        ("Embeddings & Vector Databases", "Векторлық іздеу, ұқсастық өлшемі, индекс", ["math:8"]),

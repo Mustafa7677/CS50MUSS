@@ -107,7 +107,8 @@ test("басты бет картасы, мәзір мен футер; 360px-те
   await page.goto("platform.html");
   const card = page.locator('#session-academies a#session-academy[data-skill="session"]');
   await expect(card).toHaveAttribute("href", "academy/session/index.html");
-  await expect(page.locator('.footer a[href$="academy/session/index.html"]')).toHaveCount(1);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/session\/index\.html"[^\n]*<span class="hw-an">Сессия<\/span>/);
   await page.setViewportSize({ width: 360, height: 760 });
   for (const rel of ["index.html", "code.html", "math.html"]) {
     await page.goto(B + rel);

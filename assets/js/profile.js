@@ -1,6 +1,8 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. Harvard CS50 материалдары мен үшінші тарап компоненттері өз лицензияларымен қалады. */
 // AO17 - Менің профилім: жеке ID, прогресті басқа құрылғыға көшіру (код, QR, файл).
 // Деректер біріктіріледі (merge): ешнәрсе өшірілмейді, әр көрсеткіштің ең жақсысы сақталады.
+// Академиялардың прогресі (ao17:<id>) тек осы беттегі код, QR және файлға қосылады (w өрісі, assets/js/ao-wings-me.js: pack).
+// Бұлт (cloud.js) пен мектеп кабинеті (ao.js) snapshot(false) жібереді: оның құрамына бұл өріс кірмейді (tests/e2e/wings-me.spec.js).
 // main.js .profile бар бетте ғана жүктейді.
 
 (function () {
@@ -36,6 +38,13 @@
     const cl = get("cs50kz:cloud", {});
     if (cl.on && cl.secret) out.c = { s: cl.secret, k: cl.cls || null }; // жаңа құрылғы бұлтқа бірден қосылсын
     return out;
+  }
+
+  /** Осы беттен шығатын жинақ: snapshot + академиялардың прогресі (сабақ id-лері, сандар, уақыттар; оқушы жазған мәтін кірмейді). */
+  function outgoing(full) {
+    const o = snapshot(full), w = window.AO17Me ? window.AO17Me.pack(raw, { full }) : null;
+    if (w) o.w = w;
+    return o;
   }
 
   // ---------- Сығу (deflate) + base64url ----------
@@ -75,6 +84,16 @@
       return Array.from({ length: n }, (_, i) => !!(mine[i] || theirs[i]));
     }
     if (/^cs50kz:exam:[a-z]+$/.test(k) && isObj(mine) && isObj(theirs)) k = "cs50kz:exam"; // курстың өз емтиханы: ең жақсысы сақталады
+    if (k === "cs50kz:academy" && isObj(mine) && isObj(theirs)) { // CS Universe: сабақтар біртіндеп біріктіріледі (бір сабақта - ең көп ілгерілегені)
+      const A = isObj(mine.lessons) ? mine.lessons : {}, B = isObj(theirs.lessons) ? theirs.lessons : {}, lessons = Object.assign({}, B, A);
+      const rank = (r) => (isObj(r) ? (r.mastered ? 1e6 : 0) + (+r.score || 0) * 1e3 + Object.keys(isObj(r.ex) ? r.ex : {}).length : -1);
+      Object.keys(A).forEach((id) => {
+        if (!isObj(B[id])) return;
+        const top = rank(B[id]) > rank(A[id]) ? B[id] : A[id], low = top === A[id] ? B[id] : A[id];
+        lessons[id] = Object.assign({}, low, top, { ex: unionObj(top.ex, low.ex), reflect: unionObj(A[id].reflect, B[id].reflect) });
+      });
+      return Object.assign({}, theirs, mine, { lessons });
+    }
     switch (k) {
       case "ao17cs:exam": { // AO17 CS сынақтары: әр режимде ең жақсысы, ең соңғысы (уақыты бойынша) және ең алғашқысы (пилоттың бастапқы деңгейі)
         const t = (v) => (typeof v === "number" ? v : Date.parse(v) || 0);
@@ -149,7 +168,11 @@
   }
 
   async function importCode(code) {
-    return applyData(await decode(code));
+    const obj = await decode(code), w = isObj(obj.w) && window.AO17Me ? window.AO17Me.mergeInto(raw, (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, obj.w) : 0;
+    const r = applyData(obj);
+    r.w = w;
+    if (w) document.dispatchEvent(new CustomEvent("ao17:me"));
+    return r;
   }
 
   // Келген деректерді (код, файл не бұлт) осы құрылғыға біріктіру
@@ -214,9 +237,9 @@
       run = prev && Math.round((new Date(k + "T12:00:00") - prev) / 86_400_000) === 1 ? run + 1 : 1; // DST: 23/25 сағаттық күн
       if (days[k]) best = Math.max(best, run);
     });
-    const tip = !active ? "Лекция оқыңыз, тест не тапсырма орындаңыз - күнтізбе толады 🌱"
-      : days[key(today)] ? "Бүгін де оқыдыңыз - керемет! 🔥" : streak ? `Бүгін бір әрекет жасасаңыз, ${streak + 1} күн қатарынан болады 🔥` : "Бүгін бір лекция не тест - жаңа серия бастаңыз!";
-    return `<div class="cal-head"><h3>📅 Белсенділік</h3>
+    const tip = !active ? "Бір сабақтың кез келген форматын өтсең, бүгінгі күн боялады."
+      : days[key(today)] ? "Бүгін де оқыдың." : streak ? `Бүгін бір әрекет жасасаң, ${streak + 1} күн қатарынан болады.` : "Бүгінгі бір әрекет жаңа серия бастайды.";
+    return `<div class="cal-head"><h3>Белсенділік</h3>
         <div class="cal-kpi"><span><b>${streak}</b> күн қатарынан</span><span><b>${best}</b> ең ұзақ серия</span><span><b>${active}</b> белсенді күн</span><span><b>${total}</b> әрекет</span></div></div>
       <div class="cal-wrap"><div class="cal">
         <div class="cal-m" style="grid-template-columns:repeat(${WEEKS},var(--c))">${months}</div>
@@ -237,90 +260,99 @@
       const okN = Object.values(c).filter((x) => x.ok).length;
       return `<li class="pfc-row" data-course="${id}">
         <b class="pfc-name">${esc(name)}</b>
-        <a class="pfc-tier ${st.learning ? "got" : ""}" data-tier="learn" href="${base}"><span>Оқу сертификаты</span><small>${st.learning ? "алынды ✓" : `${c.lectures.cur}/${c.lectures.goal} лекция`}</small></a>
-        <a class="pfc-tier gold ${st.verified ? "got" : ""}" data-tier="verified" href="${vhref}"><span>Расталған білім сертификаты</span><small>${st.verified ? "алынды ✓" : `${okN}/4 шарт орындалды`}</small></a>
+        <a class="pfc-tier ${st.learning ? "got" : ""}" data-tier="learn" href="${base}"><span>Оқу сертификаты</span><small>${st.learning ? "алынды" : `${c.lectures.cur}/${c.lectures.goal} лекция`}</small></a>
+        <a class="pfc-tier gold ${st.verified ? "got" : ""}" data-tier="verified" href="${vhref}"><span>Расталған білім сертификаты</span><small>${st.verified ? "алынды" : `${okN}/4 шарт орындалды`}</small></a>
       </li>`;
     }).join("");
-    return `<h3>🎓 Менің сертификаттарым</h3><p class="pf-small">Әр курстың екі деңгейі бар: оқу (лекциялар оқылды) және расталған (емтихан, тапсырмалар, тест нәтижесімен). Нәтижелер осы құрылғыда сақталады.</p><ul class="pfc-list">${rows}</ul>`;
+    return `<h3>Менің сертификаттарым</h3><p class="pf-small">Әр курстың екі деңгейі бар: оқу (лекциялар оқылды) және расталған (емтихан, тапсырмалар, тест нәтижесімен). Нәтижелер осы құрылғыда сақталады.</p><ul class="pfc-list">${rows}</ul>`;
   }
 
   // ---------- Бет ----------
+  // Телефон камерасы оқитын QR-дың шегі: сілтеме осыдан ұзын болса, академиялар QR мен кодқа емес, файлға ғана кіреді
+  const QR_MAX = 1700;
   async function page(el) {
-    const prof = K.profile();
+    // Курстар, сандар мен күнтізбе кабинеттің «Оқуым» бөлігінде тұрады (#learn), профиль картасы мен көшіру - осы жерде
+    const learn = document.getElementById("learn") || el, $ = (s) => el.querySelector(s) || learn.querySelector(s);
     const render = () => {
-      const s = summary(), p = get("cs50kz:progress", {});
-      el.querySelector(".pf-id").textContent = K.profile().id;
+      const s = summary(), p = get("cs50kz:progress", {}), total = K.totalLectures ? K.totalLectures() : 0;
+      $(".pf-id").textContent = K.profile().id;
       const readAll = Object.keys(p.read || {}).filter((k) => p.read[k]).length;
-      K.myCourses && K.myCourses(el.querySelector(".my-courses"), { always: true, title: "Курстар бойынша прогресс" });
-      el.querySelector(".pf-stats").innerHTML = [
-        ["📖", `${Math.min(readAll, K.totalLectures ? K.totalLectures() : readAll)}/${K.totalLectures ? K.totalLectures() : readAll}`, "лекция (барлық курс)"], ["✅", s.tasks, "тапсырма"], ["📝", s.quiz != null ? s.quiz + "%" : "-", "тест"],
-        ["🎓", s.exam != null ? s.exam + "%" : "-", "емтихан"], ["🏅", s.ach ?? "-", "жетістік"],
-      ].map(([i, v, t]) => `<div><span>${i}</span><b>${esc(String(v))}</b><small>${t}</small></div>`).join("");
-      const nm = el.querySelector(".pf-name");
+      K.myCourses && K.myCourses($(".my-courses"), { title: "Курстарым" });
+      const nums = [[total ? `${Math.min(readAll, total)}/${total}` : readAll, "лекция мен сабақ оқылды", readAll], [s.tasks, "тапсырма орындалды", s.tasks],
+        [s.quiz + "%", "лекция тесттерінің орташасы", s.quiz], [s.exam + "%", "қорытынды емтихан", s.exam]].filter((x) => x[2]);
+      const st = $(".pf-stats"); st.hidden = !nums.length;
+      st.innerHTML = nums.map(([v, t]) => `<div><b>${esc(String(v))}</b><small>${t}</small></div>`).join("");
+      const nm = $(".pf-name");
       if (document.activeElement !== nm) nm.value = p.name || "";
-      el.querySelector(".pf-certs").innerHTML = certsHtml();
-      el.querySelector(".pf-cal").innerHTML = calendar(get("cs50kz:days", {}));
-      const cw = el.querySelector(".cal-wrap"); cw.scrollLeft = cw.scrollWidth; // тар экранда соңғы апталар көрінсін
+      $(".pf-certs").innerHTML = certsHtml();
+      const days = window.AO17Me ? window.AO17Me.days(raw) : get("cs50kz:days", {}), cal = $(".pf-cal");
+      cal.hidden = !Object.values(days).some(Boolean); // бірде-бір белсенді күн жоқ: бос тор көрсетілмейді
+      cal.innerHTML = calendar(days);
+      const cw = $(".cal-wrap"); cw.scrollLeft = cw.scrollWidth; // тар экранда соңғы апталар көрінсін
     };
-    el.innerHTML = `
+    learn.insertAdjacentHTML("afterbegin", `
+      <section class="pf-cal" aria-label="Белсенділік күнтізбесі"></section>
+      <section class="my-courses" aria-label="Менің курстарым" hidden></section>
+      <div class="pf-stats"></div>`);
+    el.innerHTML = (learn === el ? el.innerHTML : "") + `
       <div class="pf-card">
         <div class="pf-avatar"><img src="${K.ROOT_URL}assets/img/seal.svg" alt="" width="84" height="84"></div>
         <div class="pf-main">
-          <label class="pf-label">Аты-жөніңіз<input class="pf-name" type="text" maxlength="40" placeholder="Мысалы: Аружан Серікқызы" autocomplete="name"></label>
+          <label class="pf-label">Аты-жөнің<input class="pf-name" type="text" maxlength="40" placeholder="Мысалы: Аружан Серікқызы" autocomplete="name"></label>
           <div class="pf-idrow"><span class="pf-label">Жеке ID</span><code class="pf-id"></code><button type="button" class="btn secondary pf-copy-id">Көшіру</button></div>
-          <p class="pf-note">ID - сіздің оқушы нөміріңіз. Ол мұғалімге жіберілетін кодта да тұрады, сондықтан мұғалім сізді басқа телефоннан жіберсеңіз де таниды.</p>
+          <p class="pf-note">ID - сенің оқушы нөмірің. Ол мұғалімге жіберілетін кодта да тұрады, сондықтан басқа телефоннан жіберсең де, мұғалім сені таниды.</p>
         </div>
       </div>
-      <section class="my-courses pf-box" aria-label="Менің курстарым" hidden></section>
-      <div class="pf-stats"></div>
-      <section class="pf-box pf-certs" id="certs" aria-label="Менің сертификаттарым"></section>
-      <section class="pf-box pf-cal" aria-label="Белсенділік күнтізбесі"></section>
-      <section class="pf-box pf-cloud" aria-live="polite"><p class="pf-small">Бұлт жүктелуде…</p></section>
-
       <div class="pf-grid">
         <section class="pf-box">
-          <h3>📤 Басқа құрылғыға көшіру</h3>
-          <p>Код барлық прогресіңізді (лекциялар, тесттер, тапсырмалар, емтихан, жетістіктер) сақтайды. Жаңа телефонда QR-ды камерамен сканерлеңіз не кодты көшіріп қойыңыз.</p>
+          <h3>Басқа құрылғыға апару</h3>
+          <p>Кодта бүкіл прогресің тұрады: лекция, тест, тапсырма, жетістік және академиялардағы қанаттар мен карточкалар. Жаңа телефонда QR-ды сканерле не кодты көшіріп қой.</p>
           <button type="button" class="btn gold pf-make">Кодты жасау</button>
           <div class="pf-out" hidden>
+            <p class="pf-qnote" role="status"></p>
             <div class="pf-qr"></div>
-            <div class="share-code"><code class="pf-code"></code><button type="button" class="btn gold pf-copy">Көшіру</button></div>
-            <p class="pf-small">Код ұзын болса, QR орнына оны мессенджермен өзіңізге жіберіңіз.</p>
+            <div class="share-code"><code class="pf-code" tabindex="0"></code><button type="button" class="btn gold pf-copy">Көшіру</button></div>
+            <p class="pf-small">Код ұзын болса, QR орнына оны мессенджермен өзіңе жібер.</p>
           </div>
-          <hr>
-          <p><b>Толық көшірме файлы</b> - прогреспен бірге жазған кодтарыңызды да (сынақ алаңы, автотексеруші, Flask, Homepage) сақтайды.</p>
-          <button type="button" class="btn secondary pf-file">⬇ Файлды жүктеп алу</button>
+          <h4>Толық көшірме файлы</h4>
+          <p>Прогреспен бірге код алаңдарында жазған кодтарың да сақталады. Академия құралдарына жазған мәтіндерің мен жобаларың файлға да, кодқа да кірмейді: олар осы құрылғыда қалады.</p>
+          <button type="button" class="btn secondary pf-file">Файлды жүктеп алу</button>
         </section>
         <section class="pf-box">
-          <h3>📥 Осы құрылғыда жалғастыру</h3>
-          <p>Басқа құрылғыда жасалған кодты қойыңыз не көшірме файлын таңдаңыз. Деректер <b>біріктіріледі</b>: осы құрылғыдағы прогресс өшпейді, әр көрсеткіштің ең жақсысы сақталады.</p>
+          <h3>Осы құрылғыда жалғастыру</h3>
+          <p>Басқа құрылғыда жасалған кодты қой не көшірме файлын таңда. Екі прогресс <b>біріктіріледі</b>: мұндағы ештеңе өшпейді, әр көрсеткіштің ең жақсысы қалады.</p>
           <textarea class="pf-in" rows="4" placeholder="KZP1.…" spellcheck="false" aria-label="Прогресс коды"></textarea>
           <div class="pf-actions">
-            <button type="button" class="btn gold pf-import">Жалғастыру →</button>
-            <label class="btn secondary pf-upload">📄 Файлдан<input type="file" accept=".json,application/json" hidden></label>
+            <button type="button" class="btn gold pf-import">Біріктіру</button>
+            <label class="btn secondary pf-upload">Файлдан<input type="file" accept=".json,application/json"></label>
           </div>
           <div class="pf-result" aria-live="polite"></div>
         </section>
       </div>
-
+      <section class="pf-box pf-cloud" aria-live="polite"><p class="pf-small">Бұлт жүктелуде…</p></section>
+      <section class="pf-box pf-certs" id="certs" aria-label="Менің сертификаттарым"></section>
       <section class="pf-box pf-teacher" id="teacher">
-        <h3>👩‍🏫 Мұғалімге</h3>
-        <p>Мұғалімге қысқа есеп-код жіберіңіз: ол оны <a href="${K.ROOT_URL}teacher.html">мұғалім бетіне</a> қосады. Код ID-ді қамтиды, сондықтан әр жаңа жіберілім сыныптағы сол оқушының жолын жаңартады.</p>
-        <button type="button" class="btn secondary share-progress">📤 Мұғалімге жіберу</button>
+        <h3>Мұғалімге есеп жіберу</h3>
+        <p>Мұғалімге қысқа есеп-код жібер: ол оны <a href="${K.ROOT_URL}teacher.html">мұғалім бетіне</a> қосады. Кодта ID-ің бар, сондықтан жаңа код сыныптағы сенің жолыңды жаңартады.</p>
+        <button type="button" class="btn secondary share-progress">Мұғалімге жіберу</button>
       </section>`;
 
     el.querySelector(".pf-name").addEventListener("input", (e) => {
       const p = get("cs50kz:progress", {}); p.name = e.target.value.trim(); put("cs50kz:progress", p);
     });
-    const copy = async (t) => { try { await navigator.clipboard.writeText(t); K.toast("Көшірілді ✓"); } catch (e) { K.toast("Көшіру мүмкін болмады"); } };
+    const copy = async (t) => { try { await navigator.clipboard.writeText(t); K.toast("Көшірілді"); } catch (e) { K.toast("Көшіру мүмкін болмады"); } };
     el.querySelector(".pf-copy-id").addEventListener("click", () => copy(K.profile().id));
 
     el.querySelector(".pf-make").addEventListener("click", async () => {
-      const code = await encode(snapshot(false));
+      const base = K.ROOT_URL.replace(/^file:.*/, "https://mustafa7677.github.io/CS50MUSS/") + "profile.html#import=";
+      const all = outgoing(false);
+      let code = await encode(all), left = false;
+      if (all.w && (base + code).length > QR_MAX) { delete all.w; code = await encode(all); left = true; } // академиялар QR-ға сыймайды: файлмен апарылады
+      el.querySelector(".pf-qnote").textContent = left ? "Академиялардағы прогресің QR-ға сыймады, сондықтан бұл кодқа кірген жоқ. Оны төмендегі толық көшірме файлымен апар." : all.w ? "Кодта академиялардағы прогресің де бар." : "";
       const out = el.querySelector(".pf-out");
       out.hidden = false;
       el.querySelector(".pf-code").textContent = code;
-      const url = K.ROOT_URL.replace(/^file:.*/, "https://mustafa7677.github.io/CS50MUSS/") + "profile.html#import=" + code;
+      const url = base + code;
       const qrBox = el.querySelector(".pf-qr");
       qrBox.innerHTML = "";
       try {
@@ -330,13 +362,13 @@
         qr.make();
         qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
       } catch (e) {
-        qrBox.innerHTML = `<p class="pf-small">Прогресс тым көп, QR-ға сыймады - кодты не файлды қолданыңыз.</p>`;
+        qrBox.innerHTML = `<p class="pf-small">Прогресс тым көп, QR-ға сыймады: кодты не файлды қолдан.</p>`;
       }
       K.mark && K.mark("sync");
     });
     el.querySelector(".pf-copy").addEventListener("click", () => copy(el.querySelector(".pf-code").textContent));
     el.querySelector(".pf-file").addEventListener("click", async () => {
-      const blob = new Blob([JSON.stringify({ format: "cs50kz-backup", code: await encode(snapshot(true)) })], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ format: "cs50kz-backup", code: await encode(outgoing(true)) })], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `cs50kz-${K.profile().id}.json`;
@@ -350,16 +382,16 @@
         const r = await importCode(code);
         const d = (k) => r.after[k] - r.before[k];
         res.className = "pf-result ok";
-        res.innerHTML = `<b>✓ Прогресс біріктірілді.</b> ` +
+        res.innerHTML = `<b>Прогресс біріктірілді.</b> ` + (r.w ? "Академиялардағы қанаттар, тесттер мен карточкалар қосылды. " : "") +
           (r.n ? `Лекция: ${r.after.read}/12${d("read") ? ` (+${d("read")})` : ""} · тапсырма: ${r.after.tasks}${d("tasks") ? ` (+${d("tasks")})` : ""}` +
-            (r.after.exam != null ? ` · емтихан: ${r.after.exam}%` : "") : "Жаңа дерек жоқ - бұл құрылғыда бәрі бар екен.") +
+            (r.after.exam != null ? ` · емтихан: ${r.after.exam}%` : "") : r.w ? "" : "Жаңа дерек жоқ: бұл құрылғыда бәрі бар екен.") +
           (r.from.n ? `<br><small>Оқушы: ${esc(r.from.n)} · ID ${esc(r.from.id || "-")}</small>` : "");
         el.querySelector(".pf-in").value = "";
-        K.celebrate && r.n && K.celebrate();
+        K.celebrate && (r.n || r.w) && K.celebrate();
         render();
       } catch (e) {
         res.className = "pf-result bad";
-        res.textContent = "Код оқылмады: " + (e.message || e) + ". Кодты басынан аяғына дейін толық көшіргеніңізді тексеріңіз.";
+        res.textContent = "Код оқылмады: " + (e.message || e) + ". Кодты басынан аяғына дейін толық көшіргеніңді тексер.";
       }
     }
     el.querySelector(".pf-import").addEventListener("click", () => doImport(el.querySelector(".pf-in").value));
@@ -383,6 +415,7 @@
     render();
     document.addEventListener("cs50kz:week", render);
     document.addEventListener("cs50kz:synced", render);
+    document.addEventListener("ao17:me", render);
   }
 
   window.CS50KZ_SYNC = { encode, decode, importCode, applyData, snapshot, mergeKey, summary };

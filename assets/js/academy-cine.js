@@ -43,7 +43,25 @@
     lines.forEach((ln, i) => { const s = el("tspan", { x: 0, y: (y0 + i * lh).toFixed(1) }, tx); s.textContent = ln; });
     return tx;
   }
-  const chipW = (t, size) => Math.max(44, String(t).length * size * 0.56 + 26);
+  // мәтінді орнына сыйғызу: үлкен қаріптен бастап кішірейтеді; ең кішісінде де сыймаса, соңғы жолын «…» деп қысқартады (толық мәтіні субтитрде тұр)
+  function fitText(t, sizes, maxW, maxLines) {
+    for (const size of sizes) { const ls = wrap(t, size, maxW); if (ls.length <= maxLines) return { size, ls }; }
+    const size = sizes[sizes.length - 1], ls = wrap(t, size, maxW).slice(0, maxLines);
+    ls[maxLines - 1] = ls[maxLines - 1].replace(/[\s.,:;«(]+$/, "") + "…";
+    return { size, ls };
+  }
+  // ұзын субтитр сөйлем шегінен бөлінеді: бір көріністе оқып үлгеретіндей мәтін ғана тұрады
+  function parts(t, lim) {
+    if (t.length <= lim) return [t];
+    const out = [];
+    (t.match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|[.!?…]+|$)[»)]*\s*/g) || [t]).forEach((x) => {
+      if (out.length && (out[out.length - 1] + x).trim().length <= lim + (out[out.length - 1].length < 70 ? 45 : 0)) out[out.length - 1] += x; else out.push(x);
+    });
+    // тым қысқа құйрық алдыңғысына қосылады; бөлшек сан не қысқарту ортасынан бөлінбейді
+    for (let i = out.length - 1; i > 0; i--) if (out[i].trim().length < 28 || !/[.!?…»)]\s+$/.test(out[i - 1])) out[i - 1] += out.splice(i, 1)[0];
+    return out.map((x) => x.trim()).filter(Boolean);
+  }
+  const chipW = (t, size) => Math.max(44, String(t).length * size * 0.56 + 32);
 
   // ---------- реквизит (props): әрқайсысы <g>, орны transform арқылы ----------
   const DRAW = {
@@ -126,25 +144,34 @@
     const story = data.cine;
     const props = story.props.slice();
     // Сұрақ және Түйін - қозғалтқыш өзі қосатын реквизит
-    props.unshift({ id: "_hook", type: "text", x: W / 2, y: H / 2 - 6, t: story.hook, size: 30, maxW: 580 });
+    // телефонда сахна екі еседей кішірейеді: 24-тен кіші қаріп оқылмай қалады
+    const small = root.clientWidth && root.clientWidth < 520, SZ = small ? [30, 27, 24] : [30, 27, 24, 22, 20];
+    const put = (id, y, f) => ({ id, type: "text", x: W / 2, y, t: f.ls.join("\n"), size: f.size, maxW: 9999, lines: 99 });
+    props.unshift(put("_hook", H / 2 - 6, fitText(story.hook, SZ, 580, 6)));
     // Түйін - бөлек «карта»: сахна тазарады, тек негізгі ой қалады (Mayer: артық элемент жоқ)
-    props.push({ id: "_card", type: "box", x: 36, y: 34, w: 568, h: 232, r: 14, tone: "gold" });
-    props.push({ id: "_kl", type: "text", x: W / 2, y: 64, t: "ТҮЙІН", size: 18, tone: "gold" });
-    props.push({ id: "_key", type: "text", x: W / 2, y: H / 2 + 14, t: story.key, size: 25, maxW: 540, lines: 5 });
+    props.push({ id: "_card", type: "box", x: 36, y: 22, w: 568, h: 256, r: 14, tone: "gold" });
+    props.push({ id: "_kl", type: "text", x: W / 2, y: 54, t: "ТҮЙІН", size: 24, tone: "gold" });
+    props.push(put("_key", H / 2 + 18, fitText(story.key, SZ.slice(1), 530, 5)));
     if (story.trap) {
-      props.push({ id: "_tl", type: "text", x: W / 2, y: 64, t: "ЖИІ ҚАТЕ", size: 18, tone: "bad" });
-      props.push({ id: "_bad", type: "text", x: W / 2, y: 112, t: "✗ " + story.trap.wrong, size: 22, maxW: 520 });
-      props.push({ id: "_div", type: "path", d: "M120 152H520", tone: "dim" });
-      props.push({ id: "_good", type: "text", x: W / 2, y: 204, t: "✓ " + story.trap.right, size: 22, maxW: 520 });
+      // екі мәтін бір карточкаға бірге сыюы керек: әрқайсысы үш жолға дейін, орны жол санынан есептеледі
+      const two = (z) => [fitText("✗ " + story.trap.wrong, [z], 530, 3), fitText("✓ " + story.trap.right, [z], 530, 3)];
+      const full = (z) => wrap("✗ " + story.trap.wrong, z, 530).length <= 3 && wrap("✓ " + story.trap.right, z, 530).length <= 3;
+      const z = SZ.slice(2).concat(small ? [] : [18]).find(full) || SZ[SZ.length - 1], [bad, good] = two(z);
+      const lh = z * 1.28, hb = bad.ls.length * lh, hg = good.ls.length * lh, gap = Math.min(26, 196 - hb - hg), y0 = 74 + (196 - hb - hg - gap) / 2;
+      props.push({ id: "_tl", type: "text", x: W / 2, y: 50, t: "ЖИІ ҚАТЕ", size: 24, tone: "bad" });
+      props.push(put("_bad", y0 + hb / 2, bad));
+      props.push({ id: "_div", type: "path", d: `M120 ${(y0 + hb + gap / 2).toFixed(1)}H520`, tone: "dim" });
+      props.push(put("_good", y0 + hb + gap + hg / 2, good));
     }
     const ids = props.map((p) => p.id);
-    const beats = story.beats.slice();
+    let beats = story.beats.map((x) => ({ ...x }));
     const firstCh = beats.length ? beats[0].ch : "Сұрақ";
     beats.unshift({ ch: "Сұрақ", say: story.hookSay || story.hook, mood: "think", do: [["show", "_hook"]] });
     beats.forEach((b, i) => { if (i === 1) (b.do = b.do || []).unshift(["hide", "_hook"]); });
     if (firstCh === "Сұрақ") { /* автор өзі жалғастырған */ }
     beats.push({ ch: "Түйін", say: story.keySay || story.key, mood: "wow", do: [["clear"], ["show", "_card", "_kl", "_key"]] });
     if (story.trap) beats.push({ ch: "Түйін", say: `Жиі қате: ${story.trap.wrong} Дұрысы: ${story.trap.right}`, mood: "think", do: [["hide", "_key", "_kl"], ["show", "_tl", "_bad", "_div", "_good"], ["tone", "_card", "dim"], ["tone", "_bad", "bad"], ["tone", "_good", "good"]] });
+    beats = beats.flatMap((x) => (x.ask ? [x] : parts(String(x.say || ""), 175).map((say, i) => ({ ...x, say, do: i ? [] : x.do }))));
     const chapters = [...new Set(beats.map((b) => b.ch))];
 
     // ---------- DOM ----------
@@ -213,7 +240,7 @@
         ["acc", "gold", "good", "bad", "dim"].forEach((t) => g.classList.toggle("t-" + t, s.tone === t));
       });
     }
-    function dur(b) { return b.ask ? 0 : Math.min(9.5, Math.max(3.2, 1.6 + String(b.say || "").length * 0.052)); }
+    function dur(b) { return b.ask ? 0 : Math.max(3.2, 1.4 + String(b.say || "").length / 15); }
 
     let k = -1, timer = null, playing = false, started = false, answered = {};
     function go(n, animate = true) {
@@ -231,7 +258,9 @@
       tabs.forEach((t, i) => { t.classList.toggle("on", i === ci); t.setAttribute("aria-pressed", i === ci ? "true" : "false"); });
       segs.forEach((s, i) => { s.classList.toggle("done", i < n); s.classList.toggle("cur", i === n); s.style.setProperty("--d", dur(beats[i]) + "s"); });
       $(".cn-n", root).textContent = `${n + 1} / ${beats.length}`;
-      root.classList.toggle("cn-end", n === beats.length - 1);
+      const end = n === beats.length - 1;
+      if (end && !root.classList.contains("cn-end")) document.dispatchEvent(new CustomEvent("ao17:cine-end"));   // «Көру» қанаты: assets/js/ao-wings-lite.js
+      root.classList.toggle("cn-end", end);
       renderAsk(b, n);
       schedule();
     }
@@ -294,6 +323,7 @@
     });
     // экраннан шыққанда тоқтайды (оқушы оқып жатқанда фильм өздігінен жүрмейді)
     if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((en) => { if (!en.isIntersecting && playing) setPlaying(false); }), { threshold: 0.25 }).observe(root);
+    document.addEventListener("visibilitychange", () => { if (document.hidden && playing) setPlaying(false); });
     render(init());
     say.textContent = beats[0].say;
   }

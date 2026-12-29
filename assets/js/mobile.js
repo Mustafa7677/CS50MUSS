@@ -883,7 +883,7 @@
       list.unshift(["Төрт желіде жаман нәтиже жоқ", badAll === 0, ""]);
       root.querySelector("[data-c]").innerHTML = checks(h, list);
       root.querySelector("[data-code]").textContent = `Future<List<Habit>> load() async {\n  for (var i = 0; ; i++) {\n    try {\n      final res = await http.get(uri)${pol.timeout ? `.timeout(const Duration(seconds: ${pol.timeout}))` : ""};\n`
-        + `      final habits = parseHabits(res.body);${pol.cache ? "\n      await cache.save(res.body);" : ""}\n      return habits;\n    } catch (e) {\n      if (i >= ${pol.retries}) ${pol.cache ? "return cache.load(); // экранда: " + (pol.banner ? "«Желі жоқ, дерек ескі» белгісі" : "ЕСКЕРТУ ЖОҚ") : "rethrow; // экранда: " + (pol.error ? "қате және «Қайталау»" : "ЕШТЕҢЕ ЖОҚ")};\n`
+        + `      if (res.statusCode != 200) throw Exception('HTTP \${res.statusCode}');\n      final habits = parseHabits(res.body);${pol.cache ? "\n      await cache.save(res.body);" : ""}\n      return habits;\n    } catch (e) {\n      if (i >= ${pol.retries}) ${pol.cache ? "return cache.load(); // экранда: " + (pol.banner ? "«Желі жоқ, дерек ескі» белгісі" : "ЕСКЕРТУ ЖОҚ") : "rethrow; // экранда: " + (pol.error ? "қате және «Қайталау»" : "ЕШТЕҢЕ ЖОҚ")};\n`
         + `${pol.backoff ? "      await Future.delayed(Duration(milliseconds: 500 * (1 << i)));\n" : ""}    }\n  }\n}\n// Жүктелу индикаторы: ${pol.loading ? "бар" : "ЖОҚ"}`;
       h.put("net", { policy: v, ok: badAll === 0 && g3 >= 8 && fl >= 8, bad: badAll, g3, flaky: fl });
     };

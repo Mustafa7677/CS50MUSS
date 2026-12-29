@@ -261,10 +261,11 @@ test("басты бет, мәзір, футер және бағдарламал�
   await expect(card).toHaveAttribute("href", "academy/career/index.html");
   await expect(card.locator(".ac-name")).toHaveText("Мансап академиясы");
   await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator('.footer a[href="academy/career/index.html"]')).toHaveText("Мансап академиясы");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/career\/index\.html"[^\n]*<span class="hw-an">Мансап<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator(".course-menu .cm-head", { hasText: "Дағды академиялары" })).toHaveCount(1);
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/career/index.html"]')).toHaveCount(1);
+  await expect(page.locator(".course-menu .cm-dir", { hasText: "Кәсіп" })).toHaveCount(1);
+  await expect(page.locator('.course-menu .cm-prof .cm-ac[href$="academy/career/index.html"]')).toHaveCount(1);
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Мансап академиясы" }) });
   await expect(sec.locator('a[href="academy/career/index.html"]')).toHaveCount(1);

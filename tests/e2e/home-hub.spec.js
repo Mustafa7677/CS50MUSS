@@ -1,8 +1,8 @@
 // © 2026 AO17 командасы. All Rights Reserved.
-// Ықшам басты бет (index.html #today, tools/home_hub.py, assets/js/home-hub.js) және одан көшкен бөлімдер.
-// Тексереміз: басты бетте тек бренд, екі нұсқалы сәлем, бес жылдам кіру, «Менің оқуым» және «AO17 әлемі» бар;
-// 35 академия, ұзақ тарих пен барлық статистика өз орнына көшті (каталог, «Платформа туралы», «AO17 әлемі», лекциялар,
-// зертхана) және ешқайсысы жоғалмады; ескі index.html#… сілтемелері жаңа орнына апарады; телефонда бәрі бір экранда.
+// Басты бет (index.html, tools/home_hub.py, assets/js/home-hub.js, assets/css/ao-wings-home.css) және одан көшкен бөлімдер.
+// Тексереміз: бірінші экранда «Бір сабақ - сегіз қанат», іздеу, бірінші сабақ және киіз үй; киіз үй мен сегіз қойынды бірге жүреді,
+// әр қойындыда business/b01 сабағының нақты бөлігі мен сол сабаққа апаратын зәкір бар; 35 академия алты бағытта; прогрессі бар
+// оқушыға «Жалғастыру» жолағы; бетті ашу мен үлгіні қолдану прогрес жазбайды; JavaScript-сіз де бәрі оқылады.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -18,50 +18,198 @@ const axeOn = async (page, sel) => {
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`), sel);
 };
 
-test("жаңа қолданушы: ықшам басты бет - бренд, сәлем, бес жылдам кіру, «Менің оқуым», «AO17 әлемі»", async ({ page }) => {
+const WINGS = ["r", "f", "a", "c", "t", "s", "g", "k"];
+const NAMES = ["Оқу", "Көру", "Тыңдау", "Комикс", "Құрал", "Жағдаят", "Ойын", "Карточка"];
+const ANCHOR = { r: "s1", f: "wp-f", a: "wp-a", c: "wp-c", t: "tool", s: "wp-s", g: "wp-g", k: "wp-k" };
+
+test("жаңа қолданушы: ұран, іздеу, бірінші сабақ, киіз үй, 35 академия алты бағытта", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("index.html");
   const hub = page.locator("#today");
   expect(await page.evaluate(() => document.querySelector("header.topbar").nextElementSibling.id)).toBe("main");
   await expect(page.locator("main#main")).toHaveAttribute("data-state", "new");
-  await expect(hub).toBeInViewport();
-  // бренд: AO17 / АЛАШ БАСТАҒАН БІЛІМ ЖОЛЫ / Бір шаңырақ. 35 академия. Білім. Ғылым. Болашақ.
-  await expect(hub.locator(".hh-hero .hh-bk")).toHaveText("AO17");
-  await expect(hub.locator("h1.hh-h1")).toHaveText("Алаш бастаған білім жолы");
-  expect(await hub.locator("h1.hh-h1").evaluate((e) => getComputedStyle(e).textTransform)).toBe("uppercase");
-  await expect(hub.locator(".hh-hero .hh-bs")).toHaveText("Бір шаңырақ. 35 академия. Білім. Ғылым. Болашақ.");
-  await expect(hub.locator(".hh-about")).toHaveAttribute("href", "platform.html");
-  // жаңа қолданушының сәлемі мен екі батырмасы
-  await expect(hub.locator(".hh-hi")).toHaveText("Қош келдің!");
-  await expect(hub.locator(".hh-q")).toHaveText("Қандай бағытты үйренгің келеді?");
-  const acts = hub.locator(".hh-for-new a");
-  await expect(acts).toHaveText(["Бағытты таңдау", "Академияларды шолу"]);
-  expect(await acts.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["academies.html", "academies.html?g=all"]);
-  await expect(hub.locator(".hh-for-back")).toBeHidden();
-  await expect(hub.locator(".hh-bell")).toHaveAttribute("href", "student.html");
-  // бес жылдам кіру
-  const tiles = hub.locator(".hh-tiles a.hh-tile");
-  await expect(tiles).toHaveText(["Каталог", "3D/8D", "Код", "Ойындар", "Комикс"]);
-  const th = await tiles.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-  expect(th).toEqual(["academies.html", "lab.html#lh-d3", "playground.html", "games.html", "academy/comics.html"]);
-  for (const h of th) expect(exists(h), h).toBe(true);
-  // «Менің оқуым»: прогресс жоқ кезде «Жалғастыру» жасырын, «Қайдан бастаймын?» көрінеді
-  await expect(hub.locator(".hh-learn h3")).toHaveText("Менің оқуым");
-  await expect(hub.locator(".hh-resume")).toBeHidden();
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Бір сабақ - сегіз қанат");
+  await expect(hub.locator(".hw-k")).toHaveText("AO17 · Алаш бастаған білім жолы");
+  await expect(hub.locator(".hw-s")).toContainText("35 академия қазақ тілінде");
+  const main = hub.locator("[data-main]");
+  await expect(main).toHaveText("Бірінші сабақты бастау");
+  await expect(main).toHaveAttribute("href", "academy/business/b01.html");
+  await expect(hub.locator(".hw-ghost")).toHaveAttribute("href", "academies.html");
+  for (const sel of ["h1", ".hw-q", "[data-main]", ".yurt"]) {
+    const b = await hub.locator(sel).boundingBox();
+    expect(b.y + b.height, `${sel} бірінші экранда`).toBeLessThanOrEqual(768);
+  }
+  // киіз үйдің сегіз қанаты - сегіз қойынды, шаңырақ - тест
+  expect(await hub.locator(".yurt .yw").evaluateAll((as) => as.map((a) => a.dataset.w).sort())).toEqual([...WINGS].sort());
+  await expect(hub.locator(".yurt .ys")).toHaveAttribute("href", "academy/business/b01.html#quiz");
+  await expect(hub.locator(".hw-tabs b")).toHaveText(NAMES);
+  // прогресс жоқ кезде жалғастыру жолағы мен «Менің курстарым» көрінбейді
+  await expect(hub.locator("[data-back]")).toBeHidden();
   await expect(hub.locator(".my-courses")).toBeHidden();
-  await expect(hub.locator(".st-start .st-quick a")).toHaveCount(4);
-  // «AO17 әлемі»: AO17 CS мен AO17 Cinema
-  const world = hub.locator(".hh-world .hh-wcard");
-  await expect(world.locator(".hh-wname")).toHaveText(["AO17 CS", "AO17 Cinema"]);
-  expect(await world.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["world.html#ao17cs", "world.html#cinema"]);
-  for (const src of await world.locator("img").evaluateAll((is) => is.map((i) => i.getAttribute("src")))) expect(exists(src), src).toBe(true);
-  // басты бетте 35 академия, ұзақ тарих, барлық статистика мен құралдар жоқ
-  for (const sel of [".ac-card", "#story", ".st-scene", "#teachers", ".hh-dir", ".hh-news", ".route", ".home-games", ".st-proof"]) await expect(page.locator(sel), sel).toHaveCount(0);
-  expect(await page.locator("main#main > .hh-in > *").count()).toBe(5);
+  // академиялар: каталогтағы 35 академия, бағыттың саны чиптегі санмен бірдей
+  await expect(hub.locator(".hw-ac")).toHaveCount(35);
+  const hrefs = await hub.locator(".hw-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(new Set(hrefs).size).toBe(35);
+  for (const h of hrefs) expect(exists(h), h).toBe(true);
+  for (const t of await hub.locator(".hw-ac .hw-af").allInnerTexts()) expect(t).toMatch(/\d+\s\S+/);
+  const chips = await hub.locator(".hw-chips a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), +a.querySelector("span").textContent]));
+  expect(chips).toHaveLength(6);
+  for (const [h, n] of chips) await expect(hub.locator(`${h} .hw-ac`), h).toHaveCount(n);
+  // барлық ішкі сілтеменің беті бар
+  for (const h of await hub.locator("a[href]").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")))])) {
+    if (h.startsWith("#")) await expect(page.locator(h), h).toHaveCount(1); else expect(exists(h), h).toBe(true);
+  }
+  // басты бетте жоқ: мәжбүр фильм, кіріспе қабат, қоңырау, афиша, ұзақ тарих
+  for (const sel of [".ax17", ".hh-bell", ".hh-tile", ".hh-wcard", "#story", ".st-scene", "#teachers", ".hh-news", ".fm-finale"]) await expect(page.locator(sel), sel).toHaveCount(0);
   expect(await axeOn(page, "#main")).toEqual([]);
+  expect(await axeOn(page, ".footer")).toEqual([]);
   expect(errs).toEqual([]);
+});
+
+test("үлгі сабақ: сегіз қойындының әрқайсысында сабақтың нақты бөлігі, зәкірі сабақта бар; прогрес жазылмайды", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  const audio = [];
+  page.on("request", (r) => { if (/\.mp3$/.test(r.url())) audio.push(r.url()); });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("index.html");
+  const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /^(ao17|cs50kz):/.test(k)).sort());
+  const before = await keys();
+  const lesson = fs.readFileSync(path.join(ROOT, "academy/business/b01.html"), "utf8").replace(/<!--.*?-->/g, "");
+  await expect(page.locator(".hw-p:visible")).toHaveCount(1);
+  for (const k of WINGS) {
+    await page.click(`.hw-tabs a[data-w="${k}"]`);
+    await expect(page.locator(`.hw-tabs a[data-w="${k}"]`)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator(".hw-tabs a[aria-current]")).toHaveCount(1);
+    await expect(page.locator(".hw-p:visible")).toHaveCount(1);
+    const p = page.locator(`#dm-${k}`);
+    await expect(p).toBeVisible();
+    await expect(page.locator(`.yurt .yw[data-w="${k}"]`)).toHaveClass(/\bcur\b/);   // киіз үйдегі сол қанат жанады
+    await expect(p.locator("[data-open]")).toHaveAttribute("href", `academy/business/b01.html#${ANCHOR[k]}`);
+    expect(lesson, ANCHOR[k]).toContain(`id="${ANCHOR[k]}"`);
+    expect(await axeOn(page, "#demo"), k).toEqual([]);
+  }
+  // Оқу: абзац сабақтың өз мәтіні
+  const para = (await page.locator("#dm-r > p").first().textContent()).slice(0, 60);
+  expect(lesson.replace(/&nbsp;|\u00a0/g, " ")).toContain(para.replace(/\u00a0/g, " "));
+  // Тыңдау: файл басқанға дейін жүктелмейді, басқанда нақты файл сұралады
+  await page.click('.hw-tabs a[data-w="a"]');
+  await expect(page.locator("#dm-a audio")).toHaveAttribute("preload", "none");
+  expect(audio).toEqual([]);
+  expect(exists(await page.locator("#dm-a audio").getAttribute("src"))).toBe(true);
+  await page.click('#dm-a .hw-pl button');
+  await expect.poll(() => audio.length).toBeGreaterThan(0);
+  // Құрал: шешімнің аты бар сөйлем өтпейді, мәселе өтеді
+  await page.click('.hw-tabs a[data-w="t"]');
+  const chk = page.locator("[data-chk] li");
+  await page.locator(".hw-try button").nth(0).click();
+  await expect(chk.nth(2)).toHaveClass("no");
+  await page.locator(".hw-try button").nth(1).click();
+  await expect(chk.nth(2)).toHaveClass("ok");
+  await page.fill("#hw-prob", "Кезек");
+  await expect(chk.nth(0)).toHaveClass("no");
+  // Жағдаят: әр таңдаудың өз салдары
+  await page.click('.hw-tabs a[data-w="s"]');
+  for (const o of await page.locator("#dm-s .hw-o").all()) { await o.locator("summary").click(); await expect(o.locator("p")).toBeVisible(); }
+  await expect(page.locator("#dm-s .hw-o[open]")).toHaveCount(1);
+  // Ойын: бес тұжырым, соңында нақты ұпай
+  await page.click('.hw-tabs a[data-w="g"]');
+  for (let i = 0; i < 5; i++) { await page.click('#dm-g button[data-v="1"]'); await page.click("#dm-g [data-n]"); }
+  await expect(page.locator("#dm-g .hw-st")).toHaveText(/^\d \/ 5 дұрыс\./);
+  // Карточка: аударылады, келесісі басқа
+  await page.click('.hw-tabs a[data-w="k"]');
+  const front = await page.locator(".hw-fc").textContent();
+  await page.click(".hw-fc");
+  expect(await page.locator(".hw-fc").textContent()).not.toBe(front);
+  await page.click("#dm-k .hw-kn button");
+  await expect(page.locator("#dm-k .hw-kn span")).toHaveText(/^2 \/ \d+$/);
+  expect(await keys()).toEqual(before);   // үлгі прогрес жазбайды, жазған сөйлем де сақталмайды
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("Кезек");
+  expect(errs).toEqual([]);
+});
+
+test("киіз үй: тінтуір, пернетақта және саусақпен қанат таңдау", async ({ page, browser }) => {
+  await blockFonts(page.context());
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("index.html");
+  const cap = page.locator("[data-cap]");
+  await page.hover('.yw[data-w="f"] .yw-r');
+  await expect(cap).toContainText("Көру");
+  await page.hover("h1");
+  await expect(cap).toContainText("Қабырғаны таңда");
+  await page.focus('.yw[data-w="s"]');
+  await expect(cap).toContainText("Жағдаят");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#dm-s")).toBeVisible();
+  await expect(page.locator("#dm-s h3")).toBeFocused();
+  await expect(page.locator("#demo")).toBeInViewport();
+  // телефон: бірінші түрту қанатты жағып, атын айтады, сілтемесі үлгіге түсіреді
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await blockFonts(ctx);
+  const m = await ctx.newPage();
+  await m.goto("index.html");
+  await m.tap('.yw[data-w="g"] .yw-r');
+  await expect(m.locator("[data-cap]")).toContainText("Ойын");
+  await expect(m.locator('.yw[data-w="g"]')).toHaveClass(/\bcur\b/);
+  expect(await m.evaluate(() => scrollY)).toBe(0);
+  await m.tap("[data-go]");
+  await expect(m.locator("#dm-g h3")).toBeFocused();
+  await expect(m.locator("#dm-g h3")).toBeInViewport();
+  await ctx.close();
+});
+
+test("іздеу өрісі сайттың іздеуін жазылған сөзбен ашады", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("index.html");
+  await page.fill("#hw-q", "трейдинг");
+  await page.press("#hw-q", "Enter");
+  await expect(page.locator(".search-modal input").first()).toHaveValue("трейдинг");
+  await expect(page.locator(".search-results").first()).toContainText(/трейдинг/i);
+  expect(page.url()).toMatch(/\/index\.html$/);
+});
+
+test("JavaScript-сіз: сегіз үлгі, 35 академия мен футер сілтемелері түгел оқылады, іздеу каталогты ашады", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await blockFonts(ctx);
+  const page = await ctx.newPage();
+  await page.goto("index.html");
+  for (const k of WINGS) await expect(page.locator(`#dm-${k}`)).toBeVisible();
+  await expect(page.locator("#dm-a audio")).toBeVisible();
+  await expect(page.locator("#dm-g details").first()).toBeVisible();
+  await expect(page.locator("#dm-k dt").first()).toBeVisible();
+  await expect(page.locator(".hw-ac:visible")).toHaveCount(35);
+  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(28);
+  await expect(page.locator(".hw-q")).toHaveAttribute("action", "academies.html");
+  await ctx.close();
+});
+
+test("футер: төрт баған, телефонда жиналады; ешбір бет қолжетімсіз қалмады", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await page.goto("index.html");
+  await expect(page.locator(".footer .ft-col h4")).toHaveText(["Академиялар", "Оқу", "Жаттығу", "Көмек"]);
+  expect((await page.locator(".footer").boundingBox()).height).toBeLessThanOrEqual(540);
+  const foot = await page.locator(".footer a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  for (const h of foot.filter((x) => !/^(#|https:)/.test(x))) expect(exists(h), h).toBe(true);
+  for (const h of ["courses.html", "team.html", "partners.html", "copyright.html", "privacy.html", "accessibility.html", "terms.html", "schools.html", "programs.html", "login.html", "international.html", "formats.html", "world.html", "platform.html"]) expect(foot, h).toContain(h);
+  // бұрын футерде тұрған қалған беттер: «Платформа туралы», «Менің кабинетім» немесе «Зертхана» арқылы
+  const next = ["platform.html", "profile.html", "lab.html", "academies.html"].flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
+  for (const h of ["posters.html", "metrics.html", "about.html", "alash.html", "certificate.html", "map.html", "viz.html", "debug.html", "detective.html", "flask.html", "projects.html", "academy/pro/index.html", "academy/study.html"]) expect(next, h).toContain(h);
+  // телефон
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(0);
+  const b = page.locator(".footer .ft-col button", { hasText: "Көмек" });
+  await expect(b).toHaveAttribute("aria-expanded", "false");
+  expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await b.click();
+  await expect(b).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator('.footer a[href="schools.html"]')).toBeVisible();
+  await expect(page.locator(".footer .fb-open")).toBeVisible();
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(28);
 });
 
 test("ештеңе жоғалмады: көшкен бөлімдер өз беттерінде", async ({ page }) => {
@@ -75,8 +223,9 @@ test("ештеңе жоғалмады: көшкен бөлімдер өз бет
   const links = await page.locator(".pl-links a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   for (const h of ["#story", "alash.html", "team.html", "partners.html", "metrics.html"]) expect(links).toContain(h);
   for (const h of links) expect(exists(h) || h.startsWith("#"), h).toBe(true);
-  await expect(page.locator(".hh-plat .hh-dir")).toHaveCount(6);
-  await expect(page.locator(".hh-plat .hh-card")).toHaveCount(6);
+  // каталогты қайталамайды: бағыттар мен ұсынылатын академиялар басты бетте
+  await expect(page.locator(".hh-plat .hh-dir, .hh-plat .hh-card")).toHaveCount(0);
+  await expect(page.locator('.hh-plat a[href="index.html#academies-all"]')).toHaveCount(1);
   const news = await page.locator(".hh-plat .hh-news:not(.hh-show)").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.querySelector("time").getAttribute("datetime")]));
   expect(news.length).toBeGreaterThanOrEqual(4);
   for (const [h] of news) expect(exists(h), h).toBe(true);
@@ -118,16 +267,20 @@ test("ескі index.html#… сілтемелері жаңа орнына ап�
   await expect(page).toHaveURL(/index\.html#main$/);
 });
 
-test("бағыт карточкасы каталогты сол бағытпен ашады", async ({ page }) => {
+test("бағыт чипі басты беттегі бөлімге, футердегі бағыт сүзілген каталогқа апарады", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("platform.html");
-  await page.locator('.hh-plat .hh-dir[href="academies.html?g=uni"]').click();
+  await page.goto("index.html");
+  await page.click('.hw-chips a[href="#dir-uni"]');
+  await expect(page.locator("#dir-uni h3")).toBeInViewport();
+  const ids = ["automation", "mobile", "qa", "codeexam", "session", "se", "is"];
+  expect(await page.locator("#dir-uni .hw-ac").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(ids);
+  await page.click('.footer a[href="academies.html?g=uni"]');
   await expect(page).toHaveURL(/academies\.html\?g=uni$/);
   await expect(page.locator('.acat-dir[data-g="uni"]')).toHaveAttribute("aria-current", "true");
-  expect(await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(["automation", "mobile", "qa", "codeexam", "session", "se", "is"]);
+  expect(await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(ids);
 });
 
-test("тұрақты оқушы: «Қайта қош келдің», соңғы сабақ, прогресс және «Жалғастыру»", async ({ page }) => {
+test("тұрақты оқушы: «Қайта қош келдің», басталған сабақ, прогресс және «Жалғастыру»", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.goto("index.html");
@@ -136,70 +289,89 @@ test("тұрақты оқушы: «Қайта қош келдің», соңғы 
     localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1 }, quiz: {}, last: null, name: "Айгерім Серікқызы" }));
   });
   await page.reload();
-  const hub = page.locator("#today");
+  const hub = page.locator("#today"), r = hub.locator("[data-back]");
   await expect(page.locator("main#main")).toHaveAttribute("data-state", "back");
-  await expect(hub.locator(".hh-hi")).toHaveText("Қайта қош келдің, Айгерім!");
-  await expect(hub.locator(".hh-q")).toHaveText("Бүгінгі оқуыңды жалғастыр.");
-  await expect(hub.locator(".hh-for-new")).toBeHidden();
-  await expect(hub.locator(".hh-for-back a")).toHaveText(["Соңғы сабақ", "Менің прогресім"]);
-  await expect(hub.locator(".hh-for-back a").nth(1)).toHaveAttribute("href", "academy/study.html");
-  await expect(hub.locator(".st-start")).toBeHidden();
-  const r = hub.locator(".hh-resume");
   await expect(r).toBeVisible();
+  await expect(r).toContainText("Қайта қош келдің, Айгерім!");
   await expect(r).toContainText("Басталған сабақ");
   await expect(r).toContainText("1 / 12 сабақ аяқталды");
-  await expect(r.locator("a.hh-rgo")).toHaveAttribute("href", /academy\/career\/c02\.html$/);
-  await expect(hub.locator(".hh-last")).toHaveAttribute("href", /academy\/career\/c02\.html$/);
+  await expect(r.locator('a[href$="academy/study.html"]')).toHaveText("Менің прогресім");
+  await expect(r.locator("a.btn")).toHaveAttribute("href", /academy\/career\/c02\.html$/);
+  await expect(hub.locator("[data-main]")).toHaveText("Жалғастыру");
+  await expect(hub.locator("[data-main]")).toHaveAttribute("href", /academy\/career\/c02\.html$/);
+  await expect(hub.locator('.hw-ac[data-id="career"] .hw-ap')).toHaveText("1 / 12 сабақ аяқталды");
+  await expect(hub.locator(".hw-ap")).toHaveCount(1);
   await expect(hub.locator(".my-courses .mc-card")).toHaveCount(1);   // CS50x: 1 лекция оқылды
   await expect(hub.locator(".my-courses .mc-btn")).toHaveAttribute("href", /lectures\/week-1\.html$/);
-  await hub.locator(".hh-last").click();
+  await hub.locator("[data-main]").click();
   await expect(page).toHaveURL(/academy\/career\/c02\.html$/);
   expect(errs).toEqual([]);
 });
 
-test("тұрақты оқушы тек лекцияда: «Соңғы сабақ» сол лекцияға апарады, жаңа қолданушы атымен сәлемдеседі", async ({ page }) => {
+test("форматпен оқыған оқушы: көтерілген қанаттар киіз үйде жанады, бүгінгі карточкалар мен келесі қадам көрінеді", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  await page.goto("index.html");
+  await page.evaluate(() => {
+    const t = Date.now();
+    localStorage.setItem("ao17:business", JSON.stringify({ lessons: {}, fmt: { w: { b01: { r: t - 3000, f: t - 2000, k: t - 1000 } }, srs: { "b01-x": { box: 1, due: "2026-01-01", n: 1 }, "b01-y": { box: 2, due: "2999-01-01", n: 1 } } } }));
+  });
+  await page.reload();
+  const r = page.locator("[data-back]");
+  await expect(r).toBeVisible();
+  await expect(r.locator("h2")).toHaveText("Мәселеден бастау");
+  await expect(r).toContainText("3 / 8 қанат");
+  await expect(r.locator(".hw-bw i.on")).toHaveCount(3);
+  await expect(r.locator('a[href$="academy/business/b01.html#wp-k"]')).toHaveText("Бүгін қайталайтын 1 карточка");
+  await expect(r).toContainText("Келесі қадам: Комикс");
+  await expect(r.locator("a.btn")).toHaveAttribute("href", /academy\/business\/b01\.html#wp-c$/);
+  expect(await page.locator(".yurt .yw.on").evaluateAll((as) => as.map((a) => a.dataset.w).sort())).toEqual(["f", "k", "r"]);
+  await expect(page.locator(".yurt .ys")).not.toHaveClass(/\bon\b/);
+  await expect(page.locator("[data-cap]")).toContainText("3 / 8 қанат");
+  expect(await axeOn(page, "#main")).toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+test("тұрақты оқушы тек лекцияда: «Жалғастыру» сол лекцияға апарады; аты ғана бар қолданушы - жаңа", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("index.html");
   await page.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: {}, quiz: {}, last: null, name: "Дана" })));
   await page.reload();
-  await expect(page.locator(".hh-hi")).toHaveText("Қош келдің, Дана!");
   await expect(page.locator("main#main")).toHaveAttribute("data-state", "new");
+  await expect(page.locator("[data-main]")).toHaveText("Бірінші сабақты бастау");
   await page.evaluate(() => localStorage.setItem("cs50kz:last:python", JSON.stringify({ id: "week-3", title: "x", num: "3", y: 10 })));
   await page.reload();
-  await expect(page.locator(".hh-hi")).toHaveText("Қайта қош келдің, Дана!");
-  await expect(page.locator(".hh-last")).toHaveAttribute("href", /python\/lectures\/week-3\.html$/);
+  await expect(page.locator("main#main")).toHaveAttribute("data-state", "back");
+  await expect(page.locator("[data-main]")).toHaveText("Жалғастыру");
+  await expect(page.locator("[data-main]")).toHaveAttribute("href", /python\/lectures\/week-3\.html$/);
   expect(exists("python/lectures/week-3.html")).toBe(true);
 });
 
-test("телефон: бренд, сәлем, батырмалар мен жылдам кіру бірінші экранда, көлденең айналу жоқ", async ({ browser }) => {
-  for (const theme of ["light", "dark"]) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, hasTouch: true, isMobile: true });
+test("телефон: ұран, киіз үй, іздеу мен негізгі батырма бірінші экранда, көлденең айналу жоқ", async ({ browser }) => {
+  for (const [width, height, theme] of [[390, 844, "light"], [390, 844, "dark"], [360, 740, "light"]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: true, isMobile: true });
     await blockFonts(ctx);
     const page = await ctx.newPage();
     const errs = collectErrors(page);
     await page.goto("index.html");
     const hub = page.locator("#today");
-    for (const sel of [".hh-hero", ".hh-greet", ".hh-tiles"]) {
+    for (const sel of ["h1", ".yurt", ".hw-q", "[data-main]"]) {
       const b = await hub.locator(sel).boundingBox();
-      expect(b.y + b.height, `${sel} бірінші экранда (${theme})`).toBeLessThanOrEqual(844 - 64);
+      expect(b.y + b.height, `${sel} бірінші экранда (${width}, ${theme})`).toBeLessThanOrEqual(height - 64);
     }
     const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
     expect(m.sw, theme).toBeLessThanOrEqual(m.cw);
-    // экран шеті 16px
-    expect((await hub.locator(".hh-hero").boundingBox()).x).toBe(16);
-    expect(await hub.locator(".hh-tiles").evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBe(3);
-    for (const a of await hub.locator(".hh-for-new a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(48);
-    for (const a of await hub.locator(".hh-bell, .hh-tile, .st-quick a, .hh-about").all()) {
-      const b = await a.boundingBox();
-      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
-    }
+    expect((await hub.locator(".hw-hero").boundingBox()).x).toBe(16);   // экран шеті 16px
+    expect(await hub.locator(".hw-acs").first().evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBe(2);
+    for (const a of await hub.locator(".hw-acts a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(48);
+    for (const a of await hub.locator(".hw-tabs a, .hw-chips a, .hw-ac, .hw-prac a, .hw-who a, .hw-open a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await axeOn(page, "#main")).toEqual([]);
     expect(errs).toEqual([]);
     await ctx.close();
   }
 });
 
-test("дизайн стандарты: батырма 48px, карта бұрышы 16px, бөлімдер арасы 24px (телефон)", async ({ browser }) => {
+test("дизайн стандарты: батырма 48px, карта бұрышы 16px, бөлімдер арасы 32px (телефон)", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await blockFonts(ctx);
   const page = await ctx.newPage();
@@ -215,6 +387,6 @@ test("дизайн стандарты: батырма 48px, карта бұры�
     if (s.n) expect(s.min, u).toBeGreaterThanOrEqual(48);
   }
   await page.goto("index.html");
-  expect(await page.locator("#today").evaluate((e) => getComputedStyle(e).rowGap)).toBe("24px");
+  expect(await page.locator("#today").evaluate((e) => getComputedStyle(e).rowGap)).toBe("32px");
   await ctx.close();
 });

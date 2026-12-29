@@ -165,9 +165,25 @@ test("мәзір мен витрина: курстар үш академия б�
   await expect(page.locator(".course-menu .cm-sep")).toHaveCount(3);
   expect(await page.locator(".course-menu .cm-sep").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["programming.html", "en/", "math/"]);
   await expect(page.locator(".course-menu .cm-row")).toHaveCount(9);
-  // мәзірдің басында біздің курс: AO17 CS, 3D зертханалар, 3D қолданба, комикстер
-  expect(await page.locator(".course-menu .cm-ao .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/course.html", "academy/3d/index.html", "academy/3d/app/index.html", "academy/comics.html", "academy/methods.html", "academy/oyu.html", "academy/bota.html", "academy/xray.html", "academy/morph.html"]);
-  await expect(page.locator(".course-menu .cm-head").first()).toHaveText("Біздің курс");
-  expect(await page.locator(".course-menu .cm-acad:not(.cm-ao):not(.cm-tech):not(.cm-career):not(.cm-future) .cm-ac").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/index.html", "academy/labs/index.html", "academy/ielts/index.html", "academy/sat/index.html", "academy/study.html"]);
+  // мәзірдің басында алты бағыт, содан кейін ғана курстар; бағытты басқанда оның академиялары ашылады
+  await expect(page.locator(".course-menu .cm-head").first()).toHaveText("Академиялар");
+  await expect(page.locator(".course-menu .cm-dir b")).toHaveText(["Білім", "Технология", "Кәсіп", "Университет", "Болашақ", "Қаржы"]);
+  expect(await page.evaluate(() => !!(document.querySelector(".cm-dirs").compareDocumentPosition(document.querySelector(".cm-row")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(page.locator(".course-menu .cm-list .cm-ac")).toHaveCount(35);
+  await expect(page.locator(".course-menu .cm-list:visible")).toHaveCount(0);
+  await page.click('.cm-dir[data-g="money"]');
+  await expect(page.locator('.cm-dir[data-g="money"]')).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".course-menu .cm-list:visible .cm-ac b")).toHaveText(["Қаржылық сауаттылық академиясы", "Трейдинг академиясы", "Акциялар академиясы"]);
+  await page.click('.cm-dir[data-g="edu"]');
+  await expect(page.locator(".course-menu .cm-list:visible .cm-ac")).toHaveCount(9);
+  await expect(page.locator('.cm-dir[data-g="money"]')).toHaveAttribute("aria-expanded", "false");
+  // біздің курс, зертханалар және жобалар бұрынғыдай қолжетімді
+  expect(await page.locator(".course-menu .cm-more a").evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^https?:\/\/[^/]+\//, "")))).toEqual(["academy/course.html", "academy/3d/index.html", "academy/3d/app/index.html", "academy/labs/index.html", "academy/pro/index.html", "academy/comics.html", "academy/methods.html", "academy/oyu.html", "academy/bota.html", "academy/xray.html", "academy/morph.html", "academy/study.html"]);
+  // академия бетінде мәзір сол академияның бағытымен ашылады
+  await page.goto("academy/business/index.html");
+  await page.click(".course-pill");
+  await expect(page.locator('.cm-dir[data-g="prof"]')).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator('.course-menu .cm-ac[aria-current="true"]')).toContainText("Бизнес мектебі");
+  await page.goto("courses.html");
   await expect(page.locator('.footer .ft-col h4:text-is("Академиялар")')).toHaveCount(1);
 });

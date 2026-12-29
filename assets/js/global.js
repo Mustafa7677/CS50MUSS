@@ -98,7 +98,7 @@
   const MAIL = {
     request: (f) => [`Request: ${f.topic}`, `Hi ${f.name},\n\n${f.detail}\n\nCould you ${f.ask}${f.date ? ` by ${f.date}` : ""}?\n\nThank you in advance,\n${f.me}`],
     followup: (f) => [`Following up: ${f.topic}`, `Hi ${f.name},\n\nI wanted to follow up on ${f.topic}. ${f.detail}\n\nCould you ${f.ask}${f.date ? ` by ${f.date}` : ""}?\n\nThank you,\n${f.me}`],
-    intro: (f) => [`Introduction: ${f.me} - ${f.topic}`, `Hi ${f.name},\n\nMy name is ${f.me}. ${f.detail}\n\nWould you be open to ${f.ask}${f.date ? ` ${f.date}` : ""}?\n\nBest regards,\n${f.me}`],
+    intro: (f) => [`Introduction: ${f.me} - ${f.topic}`, `Hi ${f.name},\n\nMy name is ${f.me}. ${f.detail}\n\nWould you be able to ${f.ask}${f.date ? ` by ${f.date}` : ""}?\n\nBest regards,\n${f.me}`],
     update: (f) => [`Update: ${f.topic}`, `Hi ${f.name},\n\nA quick update on ${f.topic}:\n\n${f.detail}\n\nNext step: ${f.ask}${f.date ? ` (by ${f.date})` : ""}.\n\nBest,\n${f.me}`],
     decline: (f) => [`Re: ${f.topic}`, `Hi ${f.name},\n\nThank you for ${f.topic}. ${f.detail}\n\nUnfortunately, I won't be able to ${f.ask} this time.${f.date ? ` I would be glad to reconnect after ${f.date}.` : " I hope we can work together in the future."}\n\nBest regards,\n${f.me}`],
   };
@@ -177,7 +177,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
         ["Кемінде 4 тармақ", bl.length >= 4, "Жетістікті «- » таңбасымен басталатын тармақпен жаз."],
         ["Тармақтардың көбі етістікпен басталады", bl.length > 0 && verb / bl.length >= 0.6, "Built, Reduced, Automated сияқты етістіктен баста."],
         ["Тармақтардың кемінде 40%-ында сан бар", bl.length > 0 && nums / bl.length >= 0.4, "Нәтижені санмен көрсет: уақыт, пайыз, адам саны."],
-        ["Тармақтарда I / my жоқ", bl.length > 0 && first === 0, "Тармақта жіктеу есімдігі жазылмайды."],
+        ["Тармақтарда I / my жоқ", bl.length > 0 && first === 0, "Тармақта есімдік жазылмайды."],
       ];
       const n = list.filter((x) => x[1]).length;
       root.querySelector("[data-s]").innerHTML = `<b>${n} / ${list.length}</b> ${n >= 7 ? "Түйіндеме халықаралық стандартқа сай." : "Белгіленген тармақтарды түзет."}`;

@@ -59,7 +59,7 @@ def extra_html(pre):
     titles = json.dumps({L["id"]: L["kk"] for L in CC.LESSONS}, ensure_ascii=False).replace("</", "<\\/")
     return f"""      <section class="acx-more w8-what" id="what8d" aria-labelledby="h-what8d"><h2 id="h-what8d">8D деген не?</h2>
         <p class="acx-gi">Бұл - кеңістіктің сегіз өлшемі емес, оқудың сегіз өлшемі. 3D зертханада ұғымды көресің және тест тапсырасың. Мұнда әр ұғымға
-        сегіз түрлі жолмен келесің: әр жол мидың басқа бөлігін іске қосады, ал бәрі бірге ұғымды берік етеді.</p>
+        сегіз түрлі жолмен келесің: әр жол оның бір қырын ашады, ал бәрі бірге есте берік қалдырады.</p>
         <div class="w8-tw"><table class="mk-tab w8-dims"><caption>Әр сабақтың сегіз өлшемі</caption><thead><tr><th scope="col">Өлшем</th><th scope="col">Атауы</th><th scope="col">Не береді</th></tr></thead><tbody>{rows}</tbody></table></div>
       </section>
       <section class="acx-more" id="map8d" aria-labelledby="h-map8d"><h2 id="h-map8d">Сенің 8D картаң</h2>
@@ -67,8 +67,8 @@ def extra_html(pre):
         <div class="mk-app" data-tool="map8d"><p class="mk-nojs">Карта JavaScript қосулы болғанда көрінеді.</p></div>
       </section>
       <section class="acx-more" id="review" aria-labelledby="h-review"><h2 id="h-review">8D жады: бүгінгі қайталау</h2>
-        <p class="acx-gi">Сабақтың 8D өлшемінде түсіндірме жазсаң, ұғым осында түседі. Дұрыс жауап картаны келесі қорапқа көшіреді: қайталау арасы 1, 3, 7, 14, 30 күнге дейін өседі.
-        Қате жауап картаны бірінші қорапқа қайтарады. Есептің сандары әр жолы жаңа.</p>
+        <p class="acx-gi">Сабақтың 8D өлшемінде түсіндірме жазсаң, ұғым осында түседі. Дұрыс жауап картаны келесі қорапқа көшіреді: қайталау аралығы 1, 3, 7, 14, 30 күн болып ұзарады.
+        Қате жауап картаны бірінші қорапқа қайтарады. Есептің сандары ауысып отырады.</p>
         <div class="mk-app" data-tool="review"><p class="mk-nojs">Қайталау JavaScript қосулы болғанда жұмыс істейді.</p></div>
       </section>
       <section class="acx-more w8-honest" aria-labelledby="h-honest"><h2 id="h-honest">Адал шекара</h2>

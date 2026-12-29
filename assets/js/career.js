@@ -57,7 +57,39 @@
   }
   const field = (name, label, ph, type) => type === "area"
     ? `<label class="mk-f"><span>${esc(label)}</span><textarea name="${name}" rows="3" placeholder="${esc(ph || "")}"></textarea></label>`
-    : `<label class="mk-f"><span>${esc(label)}</span><input name="${name}" type="${type || "text"}" placeholder="${esc(ph || "")}" autocomplete="off"></label>`;
+    // сан өрісі type="number" емес: ағылшынша интерфейсте браузер «2,2»-ні «22» деп оқиды. Үтірді де, нүктені де num() түсінеді
+    : `<label class="mk-f"><span>${esc(label)}</span><input name="${name}" ${type === "number" ? 'type="text" inputmode="decimal"' : `type="${type || "text"}"`} placeholder="${esc(ph || "")}" autocomplete="off"></label>`;
+
+  const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[\s\u00a0₸$%]/g, "")); return isFinite(x) ? x : d; };
+  const dec = (x, d) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d === undefined ? 1 : d }).format(x);   // 1234.56 -> «1 234,6»
+  const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+
+  /* «Сынап көр»: құралдың шағын сынақтары. list = [[тапсырма, (күй) => орындалды ма, түйіні], ...]. Қайтарған функцияны құрал әр есептен кейін
+     өз күйімен шақырады. Оқушы құралға тимейінше ештеңе белгіленбейді; орындалғаны «tries» өрісінде тек 1/0 болып сақталады. */
+  function tries(root, id, list) {
+    const old = (get("tries", {}) || {})[id], done = list.map((_, i) => (Array.isArray(old) && old[i] ? 1 : 0));
+    const nb = (t) => esc(t).replace(/(\d) (?=\d{3}(?!\d)|[₸%])/g, "$1\u00a0");   // «400 000 ₸» жол соңында бөлінбейді
+    const box = el(`<section class="mk-try" aria-label="Сынап көр"><p class="mk-try-h"><b>Сынап көр</b> <span></span></p>
+      <ol>${list.map(([t, , why]) => `<li><span>${nb(t)}</span><small hidden>${nb(why)}</small></li>`).join("")}</ol><p class="mk-try-s" role="status"></p></section>`);
+    const li = [...box.querySelectorAll("li")];
+    let touched = false;
+    const paint = () => {
+      li.forEach((x, i) => { x.classList.toggle("is-ok", !!done[i]); x.querySelector("small").hidden = !done[i]; });
+      box.querySelector(".mk-try-h span").textContent = `${done.filter(Boolean).length} / ${list.length}`;
+    };
+    ["input", "change", "click", "keydown", "pointerdown"].forEach((t) => root.addEventListener(t, () => { touched = true; }, true));
+    paint();
+    root.after(box);
+    return (state) => {
+      if (!touched) return;
+      const now = [];
+      list.forEach(([, f], i) => { let ok = false; if (!done[i]) try { ok = !!f(state); } catch (e) { ok = false; } if (ok) { done[i] = 1; now.push(i); } });
+      if (!now.length) return;
+      put("tries", { ...(get("tries", {}) || {}), [id]: done });
+      paint();
+      box.querySelector(".mk-try-s").textContent = done.every(Boolean) ? "Барлық сынақ орындалды ✓" : `${now[0] + 1}-сынақ орындалды ✓`;
+    };
+  }
 
   // ================================================================ 1. Дағдылар
   function toolSkills(root) {
@@ -486,10 +518,10 @@
     };
     (saved.tasks && saved.tasks.length ? saved.tasks : [["Құрылым мен мәтінді келісу", 3], ["Бет жасау", 6], ["Телефонға бейімдеу", 4]]).forEach(([t, h]) => addRow(t, h));
     fillForm(root.querySelector(".mk-grid2 > div"), saved);
-    const num = (n, d) => { const v = parseFloat(root.querySelector(`[name=${n}]`).value); return isFinite(v) && v >= 0 ? v : d; };
+    const val = (n, d) => { const v = num(root.querySelector(`[name=${n}]`).value, d); return v >= 0 ? v : d; };
     let summary = "";
     const draw = () => {
-      const inc = num("inc", 0), exp = num("exp", 0), hw = num("hw", 20) || 20, tax = Math.min(num("tax", 0), 90), buf = num("buf", 25), pre = Math.min(num("pre", 50), 100);
+      const inc = val("inc", 0), exp = val("exp", 0), hw = val("hw", 20) || 20, tax = Math.min(val("tax", 0), 90), buf = val("buf", 25), pre = Math.min(val("pre", 50), 100);
       const monthH = hw * 52 / 12;
       const rate = inc > 0 ? (inc + exp) / (1 - tax / 100) / monthH : 0;
       const tasks = [...rows.querySelectorAll(".mk-task")].map((r) => [r.querySelector("[data-tt]").value.trim(), parseFloat(r.querySelector("[data-th]").value) || 0]).filter(([t, h]) => t || h);
@@ -643,7 +675,7 @@
   }
 
   // Басқа академиялардың құралдарына ортақ көмекшілер (business.js: (root, h) => ...)
-  const H = { get, put, esc, field, readForm, fillForm, copyBtn, printOnly, words, fmt, today, ROOT, DATA, KEY };
+  const H = { get, put, esc, field, readForm, fillForm, copyBtn, printOnly, words, fmt, num, dec, tries, today, ROOT, DATA, KEY };
   function init() {
     Object.assign(TOOLS, window.AO17SkillTools || {});
     document.querySelectorAll(".mk-app[data-tool]").forEach((root) => {

@@ -250,9 +250,10 @@ test("басты бет, мәзір, футер және бағдарламал�
   await expect(card.locator(".ac-name")).toHaveText("Бизнес мектебі");
   await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
   await expect(page.locator(".ac-soon-l li", { hasText: "Business School" })).toHaveCount(0);
-  await expect(page.locator('.footer a[href="academy/business/index.html"]')).toHaveText("Бизнес мектебі");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/business\/index\.html"[^\n]*<span class="hw-an">Бизнес мектебі<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/business/index.html"]')).toContainText("Бизнес мектебі");
+  await expect(page.locator('.course-menu .cm-prof .cm-ac[href$="academy/business/index.html"]')).toContainText("Бизнес мектебі");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Бизнес мектебі" }) });
   await expect(sec.locator('a[href="academy/business/index.html"]')).toHaveCount(1);

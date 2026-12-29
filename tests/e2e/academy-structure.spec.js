@@ -1,6 +1,6 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
 // Академиялардың бірыңғай құрылымы (tools/academy/structure.py, docs/ACADEMY_STRUCTURE.md): ортақ қозғалтқышпен жасалған (skillacad.py)
-// 19 академияда hero-дан кейін бір үлгідегі жолақ: Курс → Модуль → Сабақ → Практика → Тест → Нәтиже. Сандар беттің өз тізімінен,
+// 19 академияда «Толығырақ» бөлігінде (маршруттан кейін, #path зәкірі ашады) бір үлгідегі жолақ: Курс → Модуль → Сабақ → Практика → Тест → Нәтиже. Сандар беттің өз тізімінен,
 // «Практика» мен «Тест» бірінші сабақтың құралы мен тестіне апарады, «Академиялар» жол сілтемесі академияның бағытын ашады.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
@@ -23,8 +23,9 @@ test("ортақ қозғалтқыштың 19 академиясы: жолақ 
     const main = html.slice(html.indexOf("<article"), html.indexOf("</article>"));
     expect(main, f).toContain(`<p class="ac-crumb"><a href="../../academies.html?g=${g}">Академиялар</a>`);
     const at = main.indexOf('id="path"');
-    expect(at, f).toBeGreaterThan(main.indexOf("</header>"));
-    expect(at, f).toBeLessThan(main.indexOf('id="route"'));
+    expect(main.match(/id="path"/g), f).toHaveLength(1);
+    expect(at, f).toBeGreaterThan(main.indexOf('id="route"'));   // алдымен маршрут, жолақ - анықтама ретінде «Толығырақ» бөлігінде
+    expect(at, f).toBeGreaterThan(main.indexOf('id="more"'));
     const strip = main.slice(at, main.indexOf("</nav>", at));
     expect([...strip.matchAll(/<span class="ap-k">([^<]+)<\/span>/g)].map((m) => m[1]), f).toEqual(KEYS);
     const num = (k) => +(strip.match(new RegExp(`class="ap-${k}"><a [^>]*><span class="ap-k">[^<]*</span><b>(\\d+)</b>`)) || [])[1];
@@ -52,7 +53,7 @@ test("жолақ телефонда: 360px-те сыяды, әр қадам ке
   // axe түсті тексереді: айналдыру анимациясы (.content h2 біртіндеп көрінеді) тақырыпты жартылай мөлдір ұстап тұрмасын
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("academy/career/index.html");
+  await page.goto("academy/career/index.html#path");
   const steps = page.locator(".ac-path ol > li");
   await expect(steps.locator(".ap-k")).toHaveText(KEYS);
   for (const a of await steps.locator("a").all()) {

@@ -58,6 +58,7 @@ test("басты бет пен мәзір: «Болашақ академияла
   await expect(cards).toHaveCount(5);
   expect(await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(Object.keys(ACAD).map((id) => `academy/${id}/index.html`));
   await page.click(".course-pill");
+  await expect(page.locator(".course-menu .cm-future .cm-ac")).toHaveCount(5);
   expect(await page.locator(".course-menu .cm-future .cm-ac").evaluateAll((as) => as.map((a) => new URL(a.href).pathname.replace(/^\//, ""))))
     .toEqual(Object.keys(ACAD).map((id) => `academy/${id}/index.html`));
   await page.keyboard.press("Escape");   // мәзір ашық тұрса, ол беттегі карточкаларды жабады

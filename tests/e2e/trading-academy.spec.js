@@ -115,8 +115,10 @@ test("басты бет, мәзір мен футер екі академияғ�
   await expect(page.locator('a#trading-academy[data-skill="trading"]')).toHaveAttribute("href", "academy/trading/index.html");
   await expect(page.locator("a#trading-academy .ac-name")).toHaveText("Трейдинг академиясы");
   await expect(page.locator("a#stocks-academy .ac-name")).toHaveText("Акциялар академиясы");
-  await expect(page.locator('.footer a[href="academy/trading/index.html"]')).toHaveText("Трейдинг академиясы");
-  await expect(page.locator('.footer a[href="academy/stocks/index.html"]')).toHaveText("Акциялар академиясы (бонус)");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/trading\/index\.html"[^\n]*<span class="hw-an">Трейдинг<\/span>/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/stocks\/index\.html"[^\n]*<span class="hw-an">Акциялар<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/trading/index.html"]')).toContainText("Трейдинг");
 });

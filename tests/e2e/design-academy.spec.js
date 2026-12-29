@@ -255,9 +255,10 @@ test("басты бет, мәзір, футер және бағдарламал�
   await expect(card.locator(".ac-en")).toHaveText("Design Academy");
   await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
   await expect(page.locator(".ac-soon-l li", { hasText: "Design Academy" })).toHaveCount(0);
-  await expect(page.locator('.footer a[href="academy/design/index.html"]')).toHaveText("Дизайн академиясы");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/design\/index\.html"[^\n]*<span class="hw-an">Дизайн<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/design/index.html"]')).toContainText("Дизайн академиясы");
+  await expect(page.locator('.course-menu .cm-prof .cm-ac[href$="academy/design/index.html"]')).toContainText("Дизайн академиясы");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Дизайн академиясы" }) });
   await expect(sec.locator('a[href="academy/design/index.html"]')).toHaveCount(1);

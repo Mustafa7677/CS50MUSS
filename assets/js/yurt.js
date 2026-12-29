@@ -1,6 +1,7 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* AO17: «Менің шаңырағым» - оқу прогресі қазақ үйіне айналады.
-   Әр оқылған лекция, орындалған жаттығу мен сөздік жаттығуы шаңырақты өсіреді; күн қатарынан оқу шаңырақтың жарығын күшейтеді.
+   Әр оқылған лекция, орындалған жаттығу, академияда көтерілген қанат пен тапсырылған сабақ шаңырақты өсіреді; күн қатарынан оқу шаңырақтың жарығын күшейтеді.
+   Академиялардың ізін (ao17:<id>) assets/js/ao-wings-me.js есептейді: ол бұл файлдан бұрын жүктеледі, жүктелмесе академия үлесі 0 болып тұрады.
    Деректің бәрі осы құрылғының localStorage-інен оқылады, ешқайда жіберілмейді. 3D қолданба (AO17 3D) осы origin-де тұрғандықтан,
    оның «inside-tech:activity» күнделігі де есептеледі: 3D зертханадағы оқу да шаңырақты өсіреді. Сурет (canvas) осы құрылғыда салынады.
    Басқа бет те қолдана алуы үшін window.AO17Yurt ашық: read(), stage(), draw(), shareText(). */
@@ -13,10 +14,10 @@
     [3, "Кереге тұрғызылды", "Үйдің қабырғасы өсіп жатыр: әр әрекет бір тор көз қосады."],
     [30, "Уықтар көтерілді", "Қабырға бітті, енді төбеге уықтар қойылады."],
     [70, "Шаңырақ тұтанды", "Төбенің тұтқасы орнында. Есік ашылды, оқ жарық шығады."],
-    [140, "Киіз жабылды", "Үй киізбен жабылды. Енді оны оюлап әшекейлейсіз."],
+    [140, "Киіз жабылды", "Үй киізбен жабылды. Енді оны оюлап әшекейлейсің."],
     [280, "Ақ үй", "Толық Ақ үй: ою, киіз, жарқыраған шаңырақ."]
   ];
-  var PAL = { prog: "#2b9fbd", eng: "#c4506a", math: "#d9a826", lab: "#8b6fe0", gold: "#bfa276", ivory: "#ece8df" };
+  var PAL = { prog: "#2b9fbd", eng: "#c4506a", math: "#d9a826", lab: "#8b6fe0", acad: "#5aa86b", gold: "#bfa276", ivory: "#ece8df" };
 
   // ---------- деректі оқу (қате болса да бет құламайды) ----------
   function J(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -28,7 +29,7 @@
   function readStats() {
     var prog = obj(J("cs50kz:progress", {}));
     var read = obj(prog.read), quiz = obj(prog.quiz);
-    var u = { prog: 0, eng: 0, math: 0, lab: 0 };
+    var u = { prog: 0, eng: 0, math: 0, lab: 0, acad: 0 };
     function kind(id) { return /^en:/.test(id) ? "eng" : /^math:/.test(id) ? "math" : "prog"; }
     Object.keys(read).forEach(function (id) { if (read[id]) u[kind(id)]++; });
     Object.keys(quiz).forEach(function (id) { if (quiz[id]) u[kind(id)]++; });
@@ -64,6 +65,9 @@
       u.lab += Math.floor(Math.min(k, 9999));
       if (k || n(x.focus)) act[d] = 1;
     });
+    // академиялар: тапсырылған сабақ тесті мен көтерілген әр қанат - бір әрекет. 3D зертхананың сабағы жоғарыда саналған, мұнда қайталанбайды
+    var me = window.AO17Me && window.AO17Me.stream(function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } });
+    if (me) { u.acad = me.n; me.times.forEach(function (t) { act[dayKey(new Date(t))] = 1; }); }
     var d0 = new Date(), streak = 0, best = 0, run = 0;
     if (!act[dayKey(d0)]) d0.setDate(d0.getDate() - 1);
     while (act[dayKey(d0)]) { streak++; d0.setDate(d0.getDate() - 1); }
@@ -75,8 +79,8 @@
     var plays = 0, g = obj(J("cs50kz:games", {}));
     Object.keys(g).forEach(function (id) { plays += n(obj(g[id]).plays); });
 
-    var total = u.prog + u.eng + u.math + u.lab;
-    return { total: total, prog: u.prog, eng: u.eng, math: u.math, lab: u.lab, streak: streak, best: Math.max(best, streak), plays: plays, activeDays: Object.keys(act).length };
+    var total = u.prog + u.eng + u.math + u.lab + u.acad;
+    return { total: total, prog: u.prog, eng: u.eng, math: u.math, lab: u.lab, acad: u.acad, streak: streak, best: Math.max(best, streak), plays: plays, activeDays: Object.keys(act).length };
   }
 
   function stageOf(total) {
@@ -92,9 +96,9 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function mix(a, b, k) { return a + (b - a) * k; }
 
-  // Академия бөліктері: кереге панельдерінің түсі (бағдарламалау - көк, ағылшын - қызғылт, математика - алтын)
+  // Академия бөліктері: кереге панельдерінің түсі (бағдарламалау - көк, ағылшын - қызғылт, математика - алтын, 3D зертхана - күлгін, академиялар - жасыл)
   function panelColors(st, count) {
-    var parts = [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0]].filter(function (p) { return p[1] > 0; });
+    var parts = [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].filter(function (p) { return p[1] > 0; });
     if (!parts.length) return [];
     var sum = parts.reduce(function (s, p) { return s + p[1]; }, 0), out = [];
     parts.forEach(function (p) { p.q = p[1] / sum * count; p.c = Math.floor(p.q); });
@@ -240,7 +244,7 @@
 
   function shareText(st) {
     var sg = stageOf(st.total);
-    return "Менің шаңырағым: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық 🔥 Сенікі қандай? " + SITE;
+    return "Менің шаңырағым: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық. Сенікі қандай? " + SITE;
   }
 
   window.AO17Yurt = { read: readStats, stage: stageOf, draw: draw, shareText: shareText, STAGES: STAGES, SITE: SITE };
@@ -251,15 +255,15 @@
     var $ = function (id) { return document.getElementById(id); };
     // көрсетілім: #demo=120&streak=9 - нақты прогресс емес, бөлісу өшіріледі
     var m = /[#&]demo=(\d+)/.exec(location.hash), ms = /[#&]streak=(\d+)/.exec(location.hash), demo = !!m;
-    var st = demo ? { total: +m[1], prog: Math.ceil(+m[1] * .5), eng: Math.floor(+m[1] * .3), math: Math.floor(+m[1] * .1), lab: Math.floor(+m[1] * .1), streak: ms ? +ms[1] : 0, best: ms ? +ms[1] : 0, plays: Math.floor(+m[1] / 8), activeDays: Math.floor(+m[1] / 4) } : readStats();
+    var st = demo ? { total: +m[1], acad: Math.ceil(+m[1] * .4), prog: Math.floor(+m[1] * .3), eng: Math.floor(+m[1] * .1), math: Math.floor(+m[1] * .1), lab: Math.floor(+m[1] * .1), streak: ms ? +ms[1] : 0, best: ms ? +ms[1] : 0, plays: Math.floor(+m[1] / 8), activeDays: Math.floor(+m[1] / 4) } : readStats();
     var sg = stageOf(st.total);
     $("yurt-stage").textContent = sg.name; $("yurt-stage-t").textContent = sg.text;
     $("yurt-total").textContent = st.total; $("yurt-streak").textContent = st.streak; $("yurt-best").textContent = st.best; $("yurt-days").textContent = st.activeDays;
-    $("yurt-next").textContent = sg.next ? "Келесі кезеңге («" + sg.nextName + "») " + sg.left + " әрекет қалды" : "Ең жоғарғы кезеңге жеттіңіз. Енді жарықты сөндірмеңіз: күн сайын бір әрекет.";
+    $("yurt-next").textContent = sg.next ? "Келесі кезеңге («" + sg.nextName + "») " + sg.left + " әрекет қалды" : "Ең жоғарғы кезеңге жеттің. Енді жарықты сөндірме: күн сайын бір әрекет.";
     var bar = $("yurt-bar"); bar.style.width = sg.pct + "%"; bar.parentNode.setAttribute("aria-valuenow", sg.pct);
-    $("yurt-light").textContent = st.streak > 0 ? st.streak + " күн қатарынан: шаңырақ жарқырап тұр" : "Шаңырақ тыныш. Бүгін бір әрекет жасасаңыз, от тұтанады";
+    $("yurt-light").textContent = st.streak > 0 ? st.streak + " күн қатарынан: шаңырақ жарқырап тұр" : "Шаңырақ тыныш. Бүгін бір әрекет жасасаң, от тұтанады";
     cv.setAttribute("aria-label", "Қазақ үйі: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық");
-    [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
+    [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
     var dn = $("yurt-demo"); if (dn) dn.hidden = !demo;
     document.querySelectorAll("#yurt-ladder li").forEach(function (li, i) { li.classList.toggle("is-on", i <= sg.i); li.classList.toggle("is-now", i === sg.i); });
 
@@ -283,13 +287,13 @@
     var sh = $("yurt-share"), dl = $("yurt-dl"), msg = $("yurt-msg");
     if (demo) { [sh, dl, wa, tg].forEach(function (b) { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.style.pointerEvents = "none"; b.style.opacity = ".45"; }); return; }
     function save(blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ao17-shanyrak.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-    dl.addEventListener("click", function () { cardBlob(function (b) { if (b) { save(b); msg.textContent = "Сурет жүктелді. Оны Instagram не WhatsApp-қа қоса аласыз."; } }); });
+    dl.addEventListener("click", function () { cardBlob(function (b) { if (b) { save(b); msg.textContent = "Сурет жүктелді. Оны Instagram не WhatsApp-қа қоса аласың."; } }); });
     sh.addEventListener("click", function () {
       cardBlob(function (b) {
         if (!b) return;
         var f = new File([b], "ao17-shanyrak.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: text }).catch(function () { /* пайдаланушы жапты */ });
-        else { save(b); msg.textContent = "Бұл браузер суретпен бөлісуді қолдамайды: сурет жүктелді, оны өзіңіз жіберіңіз."; }
+        else { save(b); msg.textContent = "Бұл браузер суретпен бөлісуді қолдамайды: сурет жүктелді, оны өзің жібер."; }
       });
     });
     if (!(navigator.canShare && window.File)) sh.textContent = "Суретті жүктеу";

@@ -207,8 +207,9 @@ test("басты бет, мәзір, футер кәсіби академияғ�
   await expect(card).toHaveAttribute("href", "academy/automation/index.html");
   await expect(card.locator(".ac-name")).toHaveText("AI және бизнес автоматтандыру академиясы");
   await expect(page.locator('#pro-academies a[href="academy/pro/index.html"]')).toHaveCount(1);
-  await expect(page.locator('.footer a[href="academy/automation/index.html"]')).toHaveText("AI және бизнес автоматтандыру");
-  await expect(page.locator('.footer a[href="academy/pro/index.html"]')).toHaveText("Кәсіби IT бағдарламалары");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/automation\/index\.html"[^\n]*<span class="hw-an">AI және бизнес автоматтандыру<\/span>/);
+  await expect(page.locator('#pro-academies a[href="academy/pro/index.html"]')).toBeVisible();
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/automation/index.html"]')).toHaveCount(1);
   await expect(page.locator('.course-menu .cm-ac[href$="academy/pro/index.html"]')).toHaveCount(1);

@@ -8,6 +8,7 @@
 # Сабақтың басты атауы - қазақша (lab3d_kk.TITLE_KK), ағылшынша атауы астында (lang="en").
 # 3D симуляцияның өзі academy/3d/app/ ішінде (бір origin: прогресс «inside-tech:*» кілттерінде ортақ).
 # Бұл - AO17 CS курсының 2-бөлімі «AO17 3D зертханалары»: зертханалардың реті мен сабақтардың қазақша атаулары lab3d_kk.py-да.
+import hashlib
 import html
 import json
 import pathlib
@@ -20,6 +21,7 @@ import inside_catalog as IC
 import inside_comics as IX
 import inside_films as IF
 import lab3d_kk as KK
+import winglite as WL
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 DATA = pathlib.Path(__file__).resolve().parent / "data" / "inside_lessons.json"
@@ -46,9 +48,35 @@ def rebrand(text):
 HASH_V1 = ("f01e4fbfcb61cd495e757a5e17dca40f0b9e7f4f7a739db4d8450e2e3ed5f8b0", "a9f05dd1ddb106adaca5065a6b8f6f6005e4d150c34d85af9b55308f6e16daab")
 
 
+LAST = re.compile(r"^(бәрі|барлығы|екеуі|екеуін|үшеуі|үшеуіне|ешқайсысы|ешқайсысын|ешқайсысына|екеу|бірдей)\b", re.I)   # басқа нұсқаларға сүйенетін нұсқа тізімнің соңында қалады
+
+
+def shuffle(q, key):
+    """Нұсқалардың реті: дерекқорда дұрыс жауап көбіне бірінші тұр (67%), сондықтан рет build кезінде сұрақтың id-і бойынша араластырылады.
+    Рет тұрақты (бір сұрақ - әрқашан бір рет), id мен түсіндірме өзгермейді, сондықтан сақталған прогресс те өзгеріссіз. Таза сандар өсу ретімен тұрады."""
+    opts = q["options"]
+    num = lambda o: float(re.sub(r"[^\d.-]", "", o.replace(",", ".").replace("−", "-")))  # noqa: E731
+    h = lambda i: hashlib.sha256(f"{key}|{opts[i]}".encode("utf-8")).hexdigest()  # noqa: E731
+    idx = list(range(len(opts)))
+    if all(re.fullmatch(r"\s*[−-]?\d+(?:[.,]\d+)?\s*", o) for o in opts):
+        idx.sort(key=lambda i: num(opts[i]))
+    else:
+        idx.sort(key=lambda i: (bool(LAST.match(opts[i])) and len(opts[i]) < 24, h(i)))
+    q["answer"], q["options"] = idx.index(q["answer"]), [opts[i] for i in idx]
+
+
+def shuffle_lesson(L):
+    for s in L.get("steps", []):
+        for q, qid in [(q, q["id"]) for q in s.get("quiz", [])] + [(s[k], k) for k in ("predict", "contrast") if s.get(k)]:
+            if 0 <= q.get("answer", -1) < len(q.get("options", [])):   # қате индексті validate ұстайды
+                shuffle(q, f"{L['id']}:{s['id']}:{qid}")
+
+
 def data():
     if "d" not in _cache:
         d = json.loads(rebrand(DATA.read_text(encoding="utf-8")))
+        for x in d["lessons"]:
+            shuffle_lesson(x["lesson"])
         labs = [l for l in d["labs"] if any(x["labId"] == l["id"] for x in d["lessons"])]
         labs.sort(key=lambda l: KK.ORDER.index(l["id"]) if l["id"] in KK.ORDER else len(KK.ORDER))   # курстағы ұсынылатын рет
         by_lab = {l["id"]: sorted([x["lesson"] for x in d["lessons"] if x["labId"] == l["id"]], key=lambda s: s["order"]) for l in labs}
@@ -249,6 +277,23 @@ def step_html(L, i, s, comic="", film=""):
     return "".join(parts)
 
 
+def lite_of(lab, L, cx, bf, tz):
+    """Сегіз қанаттың жеңіл нұсқасы (winglite.py): (соңғы бөлім, жолақ, емтиханға сілтеме)."""
+    import techexam as TX   # academies.py lab3d-ні жүктейді, сондықтан осында
+    steps, a, D = L.get("steps", []), TX.home_of(lab["id"]), WL.lab_lessons()[lab["id"]][L["id"]]
+    aid = a["id"] if a else {"algo": "cs", "math": "math"}[lab["id"]]
+    sty = WL.style_of(aid, (a["a"], a["a2"]) if a else None)
+    nq = quiz_total(L)
+    qi = next((i for i, s in enumerate(steps, 1) if s.get("quiz")), 0)
+    fm = [("r", "Мәтін", "#s1", f"{len(steps)} қадам"), ("f", "Фильм", "#s-film", ""), ("x", "3D модель", f"../app/index.html#{L['id']}", "")]
+    fm += ([("c", "Комикс", "#s-comic", "")] if cx else []) + ([("c", "Әңгіме-комикс", "#s-story", "")] if tz else [])
+    fm += ([("v", "Шешім фильмі", "#s-board", "")] if bf else []) + ([("q", "Тест", f"#s{qi}", f"{nq} сұрақ")] if qi else [])
+    own = sum(1 for s in steps for _ in s.get("quiz", []))
+    note = "Екі топтық ойынға алдыңғы сабақтардың сұрақтары да қосылды." if D and "arqan" in WL.games(D) and len(D["quiz"]) > own else ""
+    link = (f'<p class="l3-exam"><a href="../../{a["id"]}/exam.html">Академия емтиханы</a>: {E(a["kk"])}, {TX.size(TX.bank(a))} сұрақтық қор.</p>') if a else ""
+    return WL.section(D, WL.data_rel("lab", lab["id"]), sty, note), WL.strip(D, fm, aid, L["id"], sty, f"lab|{nq}"), link
+
+
 def lesson_page(lab, L, idx, prev_l, next_l, page):
     steps = L.get("steps", [])
     nq = sum(len(s.get("quiz", [])) for s in steps)
@@ -268,9 +313,10 @@ def lesson_page(lab, L, idx, prev_l, next_l, page):
     film_tr = "".join(f"<li><b>{E(c)}.</b> {E(t)}</li>" for c, t in CN.transcript(st))
     film_json = json.dumps({"cine": st}, ensure_ascii=False).replace("</", "<\\/")
     film_html = (f'<section class="ac-cine l3-cine" id="s-film" data-cine data-title="{E(kk(L))}" data-img="../../../assets/img/" aria-label="Кино-түсіндіру: {E(kk(L))}">'
-                 f'<p class="ac-note">Кино-түсіндіру: сабақтың өзегі бір минуттық мультфильмде. Мәтіні төменде.</p></section>'
+                 f'<p class="ac-note">Кино-түсіндіру: сабақтың өзегі қысқа мультфильмде. Мәтіні төменде.</p></section>'
                  f'<details class="cn-tr"><summary>Фильмнің мәтіні (сабақтың қадамдарынан құрастырылған)</summary><ol>{film_tr}</ol></details>'
                  f'<script type="application/json" id="cn-data">{film_json}</script>')
+    lite, strip_html, exam = lite_of(lab, L, cx, bf, tz)
     cv = cover(lab["id"], "../../../")
     lab_kk = LAB_KK.get(lab["id"], lab["title"])
     cv_html = (f'<a class="l3-cov" href="../../../posters.html#cs-3d-{lab["id"]}" aria-label="«{E(lab_kk)}» зертханасының комикс-мұқабасы (афиша)">'
@@ -285,18 +331,21 @@ def lesson_page(lab, L, idx, prev_l, next_l, page):
         <p class="l3-cta"><a class="btn gold" href="../app/index.html#{E(L['id'])}">3D симуляцияны ашу</a> <a class="btn secondary" href="#s1">Дәрісті оқу</a></p>
         <p class="l3-prog" id="l3-progress" aria-live="polite"></p>
       </header>
+      {strip_html}
       {film_html}
       <nav class="l3-toc" aria-label="Сабақтың қадамдары"><ol>{toc}</ol>{(f'<p class="l3-toc-x">Сабақтан кейін - «Тірі заттар» комиксі: <a href="#s-story">{E(tz["comic"]["title"])}</a></p>') if tz else ""}</nav>
       {"".join(step_html(L, i, s, IX.section(cx, lab["id"]) if s["id"] == cx_step else "", IF.section(bf) if s["id"] == bf_step else "")
                for i, s in enumerate(steps, 1))}
       {IX.story_section(tz) if tz else ""}
+      {lite}
+      {exam}
       <p class="l3-src">Дәріс, тест және 3D симуляция - бір сабақтың бөліктері (AO17 командасының 3D платформасы). Симуляция осы сайттың ішінде ашылады, прогресі «Менің шаңырағым» бетіне қосылады.</p>
       {nav}
     </article>
   </div>"""
     rel = f"academy/3d/{lab['id']}/{L['id']}.html"
     return rel, page(rel, f"{kk(L)} · {LAB_KK.get(lab['id'], lab['title'])}", f"{AC.LAB_HOME[lab['id']][1]}, 3D зертхана: {L.get('summary', '')}"[:300], body,
-                     scripts=("assets/js/lab3d.js",) + (("assets/js/board-film.js",) if bf else ()), styles=("assets/css/lab3d.css",))
+                     scripts=("assets/js/lab3d.js", WL.JS) + (("assets/js/board-film.js",) if bf else ()), styles=("assets/css/lab3d.css", WL.CSS))
 
 
 POSTERS = pathlib.Path(__file__).resolve().parents[2] / "assets" / "img" / "posters"   # tools/make_lab_posters.py

@@ -1,5 +1,5 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Robotics & Autonomous Systems академиясының 6 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
+/* AO17 Robotics & Autonomous Systems академиясының 8 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
    (window.AO17SkillTools, window.AO17SkillPack). Барлық есеп браузерде және robotics_content.py-дағы Python есебімен бірдей:
    сенсор сүзгісі, PID, кері кинематика, BFS / A* / ашкөз іздеу. Деректер ойдан алынған, бетке #mk-data ішінде келеді.
    Дерек тек осы құрылғыда (localStorage «ao17:robotics»): sensor, pid, arm, plan.
@@ -367,7 +367,7 @@
     S.tasks(root.querySelector("[data-tasks]"), h, "kalman", h.DATA.tasks || [], { hint: "болжам мен түзету қадамының ретін тексер", done: "Сүзгі бапталды" });
   };
 
-  // ================================================================ 3-модуль (robotics_m3.py): свертка және объектіні табу
+  // ================================================================ 3-модуль (robotics_m3.py): конволюция және объектіні табу
   const kvs = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
   // robotics_m3.conv: толтырусыз, қадамы 1 корреляция
   const conv3 = (img, k) => {

@@ -160,7 +160,8 @@ test("басты бет, мәзір мен футер 8D академиясын�
   await expect(block.locator("a.ac-card")).toHaveCount(3);   // толқын мен дыбыс + 8D университеті: SE, IS
   await expect(page.locator('a#waves-academy[data-skill="waves"]')).toHaveAttribute("href", "academy/waves/index.html");
   await expect(page.locator("a#waves-academy .ac-name")).toHaveText("8D академиясы: толқын мен дыбыс");
-  await expect(page.locator('.footer a[href="academy/waves/index.html"]')).toHaveText("8D академиясы: толқын мен дыбыс");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/waves\/index\.html"[^\n]*<span class="hw-an">8D: толқын мен дыбыс<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/waves/index.html"]')).toContainText("8D академиясы");
 });

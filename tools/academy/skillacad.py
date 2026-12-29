@@ -192,23 +192,109 @@ def lesson_html(S, L, page):
     return rel, page(rel, f"{L['kk']} · {S.KK}", desc, body, scripts=_scripts(S) + WK.scripts(w), styles=_styles(S) + WK.styles(w))
 
 
-# ---------------------------------------------------------------- академияның беті
+# ---------------------------------------------------------------- академияның беті (ортақ бөліктері: structure.py)
+FOLD = {"h-honest", "h-safety", "h-systems", "h-what8d"}   # академияның өз түсіндірмелері: «Толығырақ» бөліміне
+TAIL = {"h-next", "h-proj", "h-career"}                     # басқа академияларға жол: соңғы бөлімге
+
+
+def _extras(S, pre):
+    """S.extra_html бөлімдерін орнына тарату: (бетте тұратыны, жиналатыны [(атауы, html)], соңғы бөлімге, кәсіби бағдарламалар)."""
+    show, folded, tail, pro = [], [], [], []
+    for sec in re.split(r"(?=<section\b)", S.extra_html(pre)):
+        if not sec.strip():
+            continue
+        m = re.search(r'aria-labelledby="([^"]+)"', sec)
+        h = m.group(1) if m else ""
+        if h.startswith("h-pro-"):   # жоспарланған бағдарламаның ұзын тізімі бетте қайталанбайды: өз бетіне сілтеме
+            pro.append(h[6:])
+            continue
+        # ашылмаған нәрсе көрсетілмейді (World Simulator картасындағы жоспардағы мекемелер)
+        sec = re.sub(r'<li class="[^"]*\bwc-plan\b.*?</li>', "", sec, flags=re.S)
+        sec = re.sub(r"\s*Қалған мекемелер жоспарда:[^.<]*\.", "", sec)
+        if h in FOLD:
+            t = re.search(rf'<h2 id="{h}">(.*?)</h2>', sec, re.S)
+            folded.append((html.unescape(t.group(1)), sec))
+        elif h in TAIL:
+            tail.append(sec)
+        else:
+            show.append(sec)
+    return "".join(show), folded, "".join(tail), pro
+
+
+def _wall(S, ST, st):
+    """«Сегіз қанат» қатары: форматтардың саны дайын мазмұннан (wingkit.counts). Мазмұны жоқ академияда бос."""
+    c = WK.counts(S)
+    if not c:
+        return ""
+    first = next(L for L in S.CC.LESSONS if WK.of(S, L))
+    read = "#theory" if "mission" in first else "#s1"
+    n = {"r": (c["fig"], "сызба"), "f": (c["film"], "фильм"), "a": (c["min"], "минут"), "c": (c["panels"], "кадр"), "t": (st["tools"], "құрал"),
+         "s": (c["case"], "оқиға"), "g": (c["game"], "тапсырма"), "k": (c["cards"], "ұғым")}
+    cells = [(k, ic, name, *n[k], first["id"] + ".html" + {"r": read, "t": "#tool"}.get(k, f"#wp-{k}")) for k, name, ic, _ in WK.WINGS if k != "a" or c["aud"]]
+    lead = "Бір тақырыпты оқып та, көріп те, тыңдап та, ойнап та үйренуге болады. Форматты таңда: ол кезекті сабағыңнан ашылады."
+    if c["n"] < st["lessons"]:
+        lead += f" Қазір {c['n']} сабақта дайын."
+    return ST.wall_html("Бір сабақ - сегіз қанат", lead, cells)
+
+
+def _wings_of(S, L):
+    """Сабақтағы форматтардың кодтары: дауысы жоқ сабақта «a» болмайды."""
+    w = WK.of(S, L)
+    if not w:
+        return ""
+    au = WK.audio_of(S.ID, L["id"], w)
+    return "".join(k for k, *_ in WK.WINGS if k != "a" or au["f"] or au["q"])
+
+
+def _practice(S, ST, pre):
+    """«Бекіту»: емтихан, қайталау және аудио тізім. Мазмұны жоқ академияда бөлім жоқ."""
+    b = WK.bank(S)
+    if not b:
+        return ""
+    pool = sum(len(x[k]) for x in b["lessons"] for k in ("quiz", "facts", "terms", "num", "base"))
+    tracks = []
+    for L in S.CC.LESSONS:
+        w = WK.of(S, L)
+        au = WK.audio_of(S.ID, L["id"], w) if w else {}
+        tracks += [(f"{L['id']}.{k}", lesson_no(S, L), L["kk"], name, au[k]["d"], pre + au[k]["src"]) for k, name in (("f", "әңгіме"), ("q", "сұрақ-жауап")) if au.get(k)]
+    return f"""      <section class="hb-pr" id="practice" aria-labelledby="h-practice">
+        <h2 id="h-practice">Бекіту</h2>
+        <ul class="hb-doors">{ST.bank_html(sum(len(x["terms"]) for x in b["lessons"]), pool)}</ul>
+{ST.player_html(tracks, WK.CREDIT)}      </section>
+"""
+
+
+def _class(S, ST, pre):
+    """«Сыныпта қолдану»: жоспардың бес бөлігі - бірінші дайын сабақтың форматтары."""
+    L = next((x for x in S.CC.LESSONS if WK.of(S, x)), None)
+    if not L:
+        return ""
+    p = L["id"] + ".html"
+    steps = [("Сабақ-фильм", "Тақтада, «Слайд» режимінде. Ортасындағы сұрақта сынып қол көтеріп болжайды.", p + "#wp-f"),
+             ("Комиксті талдау", "Жұппен: кейіпкер қай жерде қателесті, дұрысы қандай еді?", p + "#wp-c"),
+             ("Топтық жағдаят", "Үш-төрт адамнан. Әр қадамда ортақ шешім, соңында салдарын салыстыру.", p + "#wp-s"),
+             ("Командалық ойын", "Екі команда кезекпен жауап береді. Сұрақтары осы сабақтан.", p + "#wp-g"),
+             ("Шығу тесті", f"Әркім өзі: {len(L['quiz'])} сұрақ, қатесінің түсіндірмесі бірден шығады.", p + "#quiz")]
+    return ST.class_html(f"Сабақтың форматтарынан құралған дайын жоспар. Мысалы - {lesson_no(S, L)}-сабақ, «{E(L['kk'])}».", steps, ST.CLASS_WINGS,
+                         f'Үйге: <a href="{p}#after">сабақтың бір беттік конспектісі</a>, оны басып шығаруға болады. Сыныптың прогресі <a href="{pre}teacher.html">мұғалім кабинетінде</a>.')
+
+
 def index_html(S, page, siblings=()):
+    import structure as ST
     ls = S.CC.LESSONS
     rel = f"academy/{S.ID}/index.html"
     pre = "../../"
     st = stats(S)
-    stages = []
+    ws = {L["id"]: _wings_of(S, L) for L in ls}
+    stages, groups = [], []
     for sid, name, desc in S.CC.STAGES:
-        items = "".join(f'<li class="acx-item"><a href="{L["id"]}.html" data-mk-lid="{L["id"]}"><b>{lesson_no(S, L)}. {E(L["kk"])}</b>'
-                        f'<small>{E(S.CC.KINDS[L["kind"]]) + " · " if "kind" in L else ""}≈{L["min"]} мин · Құрал: {E(L["tool_title"])}<span class="mk-done" aria-hidden="true"></span></small></a></li>'
-                        for L in ls if L["stage"] == sid)
-        stages.append(f'<li class="acx-stage" id="st-{sid}"><h3>{E(name)}</h3><p>{E(desc)}</p><ul class="acx-list">{items}</ul></li>')
+        mine = [L for L in ls if L["stage"] == sid]
+        items = "".join(f'<li class="acx-item"><a href="{L["id"]}.html" data-mk-lid="{L["id"]}" data-w="{ws[L["id"]]}"><span class="hb-no">{lesson_no(S, L)}</span><b>{E(L["kk"])}</b>'
+                        f'<small>{E(S.CC.KINDS[L["kind"]]) + " · " if "kind" in L else ""}≈{L["min"]} мин · Құрал: {E(L["tool_title"])}<span class="mk-done"></span></small>{ST.ring_mini(ws[L["id"]])}</a></li>'
+                        for L in mine)
+        groups.append([(L["id"], ws[L["id"]]) for L in mine])
+        stages.append(ST.stage_html(f"st-{sid}", name, re.sub(r"\s+\d+ сабақ\.$", "", desc), f"{len(mine)} сабақ", f'<ol class="acx-list">{items}</ol>'))
     pack = "".join(f'<li data-pack="{k}"><a href="{lid}.html#tool"><span class="mk-pk" aria-hidden="true"></span>{E(t)}</a></li>' for k, t, lid in S.PACK)
-    planned = "".join(f"<li>{E(p)}</li>" for p in S.PLANNED)
-    sib = "".join(f'<li><a href="{pre}academy/{o.ID}/index.html" style="--a:{o.A1};--a2:{o.A2}">{E(o.KK)}</a></li>' for o in siblings if o is not S)
-    others = sib + "".join(f'<li><a href="{pre}academy/{o["id"]}/index.html" style="--a:{o["a"]};--a2:{o["a2"]}">{E(o["kk"])}</a></li>' for o in AC.ACADEMIES)
-    import structure as ST   # бірыңғай құрылым жолағы (tools/academy/structure.py): барлық академияда бір үлгі
     first = f"academy/{S.ID}/{ls[0]['id']}.html"
     path = ST.path_html({
         "course": (1, "курс", f"≈{st['hours']} сағаттық маршрут", "#route"),
@@ -218,47 +304,43 @@ def index_html(S, page, siblings=()):
         "test": (st["quiz"], "сұрақ", "әр сабақтың соңында тест", first + "#quiz"),
         "result": (len(S.PACK), "бөлімді пакет", S.PACK_TITLE, "#pack"),
     }, pre)
+    show, folded, tail, pro = _extras(S, pre)
+    cells = sum(map(len, ws.values()))
+    side = (f'        <figure class="hb-fig">{ST.rose_svg(groups)}<figcaption data-rose>{st["lessons"]} сабақ' + (f", {cells} қанат" if cells else "") + "</figcaption></figure>")
+    hero = ST.hero_html(S.KK, S.EN, ST.lede(S.ID, S.LEDE), S.ICON, f"{ls[0]['id']}.html",
+                        [(st["lessons"], "сабақ"), (st["quiz"], "тест сұрағы"), (st["tools"], "интерактив құрал"), (f"≈{st['hours']}", "сағат")], "data-mk-prog", AC._film(S.ID, pre), side)
+    if pro:
+        import programs as PR
+        by = {p["id"]: p for p in PR.PROGRAMS}
+        tail += "".join(f'<p class="acx-gi" id="pro-{x}">Осы бағыттың толық картасы: <a href="{pre}academy/pro/{x}.html"><span lang="en">{E(by[x]["en"])}</span> кәсіби бағдарламасы</a>.</p>' for x in pro)
+    method = AC._method(S.ID, pre)
+    reel = S.ID in RL.SCENES   # кино-скрол: assets/js/reel.js, assets/css/reel.css
+    folds = [ST.fold("Академия не туралы", f"<p>{E(S.LEDE)}</p><p>{E(S.ROUTE_NOTE)}</p>", "about"),
+             *[ST.fold(t, sec) for t, sec in folded],
+             *([ST.fold("Қалай үйренеміз: әдіс пен техника", method)] if method else []),
+             *([ST.fold("Академия бес тарауда: анимациялы қысқаша шолу", RL.section_html(S))] if reel else []),
+             ST.fold("Құрылымы: курстан нәтижеге дейін", path),
+             ST.fold("Не сақталады және қайда", "<p>Прогресс пен құралдардың деректері осы құрылғыда сақталады. Мектеп аккаунтымен кірсең, сынып мұғалімі тек қай сабақты бастағаныңды, "
+                     "қайсысының тестін өткеніңді және қашан өткеніңді көреді: құралдағы жазбаларың жіберілмейді.</p>", "data")]
+    sr = " sr-hb" if any(x.endswith("showroom.css") for x in _styles(S)) else ""   # палитрасы бөлек үш академия
     body = f"""  <div class="layout single">
-    <article class="content acx mk mk-home" id="main" data-academy="{S.ID}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2};--lc:{S.A2}">
+    <article class="content acx mk mk-home hb{sr}" id="main" data-academy="{S.ID}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2};--lc:{S.A2}">
       <p class="ac-crumb"><a href="{pre}{_catalog(S)}">Академиялар</a> / {E(S.KK)}</p>
-      <header class="acx-hero">
-        <div class="acx-hx">
-          <svg class="acx-ico" viewBox="0 0 48 48" aria-hidden="true">{S.ICON}</svg>
-          <h1>{E(S.KK)}</h1>
-          <p class="acx-en" lang="en">{E(S.EN)}</p>
-          <p class="acx-lede">{E(S.LEDE)}</p>
-          <p class="acx-out"><b>Академияның соңында:</b> {E(S.OUTCOME)}</p>
-          <ul class="acx-stats"><li><b>{st['lessons']}</b><span>сабақ</span></li><li><b>{st['quiz']}</b><span>тест сұрағы</span></li><li><b>{st['tools']}</b><span>интерактив құрал</span></li><li><b>≈{st['hours']}</b><span>сағат</span></li></ul>
-          <p class="acx-cta"><a class="btn gold" href="{ls[0]['id']}.html">Бірінші сабақтан бастау</a> <a class="btn secondary" href="#route">Маршрутты көру</a></p>
-          {AC._film(S.ID, pre)}
-          <p class="acx-prog" data-mk-prog aria-live="polite"></p>
-        </div>
-        <section class="mk-pack" id="pack" aria-labelledby="h-pack">
-          <h2 id="h-pack">{E(S.PACK_TITLE)}</h2>
-          <p>{E(S.PACK_LEAD)}</p>
-          <ol class="mk-pack-l">{pack}</ol>
-          <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p>
-        </section>
-      </header>
-{path}{AC._method(S.ID, pre)}
-{RL.section_html(S)}      <section class="acx-route" id="route" aria-labelledby="h-route">
-        <h2 id="h-route">Маршрут</h2>
-        <p class="acx-gi">{E(S.ROUTE_NOTE)} Прогресс пен құралдардың деректері осы құрылғыда сақталады. Мектеп аккаунтымен кірсең, сынып мұғалімі тек қай сабақты бастағаныңды, қайсысының тестін өткеніңді және қашан өткеніңді көреді: құралдағы жазбаларың жіберілмейді.</p>
-        <ol class="acx-stages">{"".join(stages)}</ol>
+{ST.ring_defs()}
+{hero}{_wall(S, ST, st)}{ST.route_html(f"{len(S.CC.STAGES)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{show}{_practice(S, ST, pre)}      <section class="mk-pack" id="pack" aria-labelledby="h-pack">
+        <div><p class="hb-k">Қорытынды жоба</p><h2 id="h-pack">{E(S.PACK_TITLE)}</h2>
+          <p>{E(S.OUTCOME)}</p>
+          <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p></div>
+        <div><ol class="mk-pack-l">{pack}</ol><p class="hb-foot">{E(S.PACK_LEAD)}</p></div>
       </section>
-{S.extra_html(pre)}
-      <section class="acx-plan" aria-labelledby="h-plan"><h2 id="h-plan">Жоспарда</h2>
-        <p>Бұл мүмкіндіктер академияға әлі қосылған жоқ. Дайын болмайынша сілтемесі де болмайды.</p><ul>{planned}</ul>
-        <p><a href="{pre}programs.html#early">Ашылғанда хабар алу</a></p></section>
-      <nav class="acx-others" aria-labelledby="h-others"><h2 id="h-others">Басқа академиялар</h2><ul>{others}</ul>
-        <p><a href="{pre}academies.html">Барлық академиялар</a></p></nav>
-    </article>
+{_class(S, ST, pre)}{ST.folds_html(folds)}{ST.related_html(S.ID, pre, tail)}    </article>
   </div>
   <script type="application/ld+json">{course_ld(S)}</script>"""
     desc = f"{S.KK} ({S.EN}): {st['lessons']} сабақ, {st['quiz']} тест сұрағы, {st['tools']} интерактив құрал. {S.OUTCOME}"[:300]
-    reel = S.ID in RL.SCENES   # кино-скрол: assets/js/reel.js, assets/css/reel.css
-    return rel, page(rel, S.KK, desc, body, intro=AC._intro(S.ID), scripts=_scripts(S) + (("assets/js/reel.js",) if reel else ()),
-                     styles=_styles(S) + ("assets/css/amt.css",) + (("assets/css/reel.css",) if reel else ()))
+    # showroom-motion.js (waves, se, is) сабақ бетінде ғана: басты бет барлық академияда бірдей әрі тыныш
+    js = tuple(x for x in _scripts(S) if not x.endswith("showroom-motion.js"))
+    return rel, page(rel, S.KK, desc, body, scripts=js + (("assets/js/reel.js",) if reel else ()) + (ST.HUB_JS,),
+                     styles=_styles(S) + ("assets/css/amt.css",) + (("assets/css/reel.css",) if reel else ()) + (ST.HUB_CSS,))
 
 
 # ---------------------------------------------------------------- басты беттің карточкасы

@@ -145,11 +145,15 @@ test("телефон: тігінен композиция, көлденең жы
   await ctx.close();
 });
 
-test("сайтқа кірер алдында фильм: бірінші рет басты бет фильмге апарады, «Өткізу» сайтқа қайтарады, екінші рет фильм жоқ", async ({ page }) => {
+test("кіріспе фильм өз еркіңмен: басты бет фильмге мәжбүрлеп апармайды, фильмге сілтеме бар, «Өткізу» сайтқа қайтарады", async ({ page }) => {
   await blockFonts(page.context());
   await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   await page.goto("index.html");
-  await page.waitForURL(/film\/\?intro=1/);
+  await page.waitForTimeout(800);
+  expect(page.url()).toMatch(/\/index\.html$/);
+  await page.goto("platform.html");
+  await expect(page.locator('a[href="film/"]').first()).toBeAttached();
+  await page.goto("film/?intro=1");
   await page.waitForFunction(() => window.AO17Film);
   await page.click("#skip");
   await page.waitForURL(/\/index\.html$/);

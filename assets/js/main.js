@@ -261,7 +261,7 @@
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("reduce-motion");
     if (!still && "IntersectionObserver" in window) {
       // Тапсырма мен сұрақ ешқашан жасырылмайды: оқушы оларды бірден көруі керек
-      const items = document.querySelectorAll(".week-card, .feature, .tool, .content h2, .callout, .ft-col");
+      const items = document.querySelectorAll(".week-card, .feature, .tool, .content h2, .callout");
       // Өлшемді өзіміз оқымаймыз (layout мәжбүрлемейміз): бірінші есепте экраннан тыс тұрғандарын ғана жасырамыз
       const seen = new WeakSet();
       const io = new IntersectionObserver((ents) => {
@@ -363,6 +363,7 @@
     initConstellation();
     initFilm();
     initCinema();
+    initFooter();
     initAcademyCode();
     initBeginnerPath();
     initCourseMenu();
@@ -680,107 +681,329 @@
     setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 2600);
   }
 
-  // ---------- Іздеу (Ctrl+K) ----------
+  // ---------- Академиялар мен сабақтардың тізімі (assets/js/ao-catalog.js, tools/academy/platform_catalog.py) ----------
+  // Іздеу, курс мәзірі және компас ортақ қолданады; тек керек болғанда жүктеледі.
+  const catalog = () => (window.AO_CATALOG && window.AO_CATALOG.site ? Promise.resolve(window.AO_CATALOG) : loadScript("assets/js/ao-catalog.js").then(() => window.AO_CATALOG));
+  const styled = {};
+  function loadCss(rel) {
+    const href = ROOT_URL + rel;
+    return (styled[rel] = styled[rel] || new Promise((ok) => {
+      if ([...document.styleSheets].some((s) => s.href === href)) return ok();
+      const l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = href; l.onload = l.onerror = () => ok();
+      document.head.appendChild(l);
+    }));
+  }
+  // Қазақ әрпін орысша пернетақтамен терсе де табылады: қ/к, ғ/г, ү ұ/у, ң/н, ө/о, ә/а, і/и, һ/х, ё/е. Ұзындығы өзгермейді (белгілеуге керек).
+  const FOLD = { "қ": "к", "ғ": "г", "ү": "у", "ұ": "у", "ң": "н", "ө": "о", "ә": "а", "і": "и", "һ": "х", "ё": "е" };
+  const fold = (s) => String(s ?? "").toLowerCase().replace(/[қғүұңөәіһё]/g, (c) => FOLD[c]);
+  const catLessons = (cat, id) => {
+    const a = cat.academies.find((x) => x.id === id);
+    return a ? a.lessons.map((L) => ({ t: L.t, u: a.type === "lab" ? `academy/3d/${L.lab}/${L.id}.html` : `academy/${id}/${L.id}.html` })) : (cat.more[id] || []).map(([t, u]) => ({ t, u }));
+  };
+  // Академиядағы прогресс: {done, started, total} не null. dg - AOAcad.fromLocal() (бар болса), қалғаны лекциялар мен CS Universe кілттерінен.
+  function academyState(id, dg) {
+    const cat = window.AO_CATALOG, X = window.AOAcad;
+    if (!cat || !cat.site) return null;
+    const a = cat.academies.find((x) => x.id === id);
+    if (a) return X && dg ? X.academyStats(a, dg) : null;
+    const ls = catLessons(cat, id);
+    if (id === "cs") {
+      const L = readJson("cs50kz:academy", {}).lessons || {};
+      const keys = ls.map((x) => Object.keys(L).find((k) => k.endsWith("." + x.u.slice(8, -5).replace("/", ".")))).filter(Boolean);
+      const done = keys.filter((k) => L[k] && L[k].mastered).length;
+      return { done, started: keys.length - done, total: ls.length };
+    }
+    if (!/^(programming|en|math)$/.test(id)) return null;   // IELTS, SAT, Сессия: прогресі сабақпен өлшенбейді
+    const read = Progress.load().read;
+    return { done: ls.filter((x) => read[x.u.replace(/^(?:(\w+)\/)?lectures\/([\w-]+)\.html$/, (m, c, w) => (c ? c + ":" : "") + w)]).length, started: 0, total: ls.length };
+  }
+  const localDigest = () => { try { return window.AOAcad ? window.AOAcad.fromLocal(window.localStorage) : null; } catch (e) { return null; } };
+  const hasAcadProgress = () => { try { return Object.keys(localStorage).some((k) => k.startsWith("ao17:")); } catch (e) { return false; } };
+  const withProgress = () => catalog().then((cat) => (hasAcadProgress() && !window.AOAcad ? loadScript("assets/js/ao-acad.js").catch(() => {}) : Promise.resolve()).then(() => cat));
+
+  // ---------- Іздеу (Ctrl+K, «/», AO17Search.open("мәтін"), мекенжайдағы ?search=мәтін) ----------
+  // Реті: академиялар, сабақтар, лекциялар, ұғымдар. Академиялар мен сабақтар тізімі іздеу ашылғанда, лекциялардың үлкен
+  // индексі (search-index.js) тек бірдеңе жазылғанда жүктеледі. Соңғы іздеулер осы құрылғыда ғана (aosearch:recent), синхрондалмайды.
+  let openSearch = null, searchWish = null;
+  window.AO17Search = { fold, progress: academyState, open: (text) => (openSearch ? openSearch(text) : (searchWish = String(text ?? ""))) };
   function initSearch() {
-    const openers = document.querySelectorAll(".search-open");
-    let modal, input, list, items = [], active = 0, loaded = null;
+    const RECENT = "aosearch:recent", IX = "assets/data/search-index.js";
+    const CR = { python: "CS50P", sql: "CS50 SQL", ai: "CS50 AI", web: "CS50 Web", cpp: "C++", java: "Java", en: "English", math: "Math", x: "CS50x" };
+    const CAP = { a: 5, l: 6, i: 6, g: 4 }, NAMES = { a: "Академиялар", l: "Сабақтар", i: "Лекциялар", g: "Ұғымдар" };
+    // Орысша жиі жазылатын сөздер: каталогта тура табылмаса ғана қолданылады
+    const ALIAS = { "кредит": "несие", "резюме": "түйіндеме", "собеседование": "сұхбат", "программирование": "бағдарламалау", "безопасность": "қауіпсіздік", "облако": "бұлт", "игра": "ойын", "игры": "ойын", "данные": "дерек",
+      "английский": "ағылшын", "финансы": "қаржы", "деньги": "ақша", "дизайн": "дизайн", "робот": "robotics", "исследование": "зерттеу", "тестирование": "тестілеу", "ии": "жасанды интеллект", "карьера": "мансап" };
+    const SVG = (p, cls = "sr-ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
+    const P = { search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', go: '<path d="M5 12h14M12 5l7 7-7 7"/>' };
+    let modal, box, input, list, live, back = null, items = [], active = -1, scope = "all", DB = null, big = null, job = 0, wide = new Set(), fixed = "";
+    const recent = () => readJson(RECENT, []).filter((x) => typeof x === "string").slice(0, 5);
+    const remember = () => {
+      const q = input.value.trim().slice(0, 60);
+      if (q.length < 2) return;
+      try { localStorage.setItem(RECENT, JSON.stringify([q, ...recent().filter((x) => fold(x) !== fold(q))].slice(0, 5))); } catch (e) { /* жеке режим */ }
+    };
+    const courseOf = (u) => (/^(python|sql|ai|web|cpp|java|en|math)\//.exec(u) || [])[1] || (/^lectures\//.test(u) ? "x" : "");
 
     const build = () => {
       modal = document.createElement("div");
       modal.className = "search-modal";
       modal.innerHTML = `
         <div class="search-box" role="dialog" aria-modal="true" aria-label="Іздеу">
-          <div class="search-input"><span>⌕</span><input type="search" placeholder="Лекциялардан іздеу: рекурсия, malloc, SQL JOIN..." autocomplete="off"><kbd>Esc</kbd></div>
-          <div class="search-scope" role="group" aria-label="Курс бойынша сүзу">${[["all", "Барлығы"], ["x", "CS50x"], ["python", "CS50P"], ["sql", "SQL"], ["ai", "AI"], ["web", "Web"], ["cpp", "C++"], ["java", "Java"], ["en", "English"], ["math", "Math"]].map(([c, n]) => `<button type="button" data-s="${c}" class="${c === "all" ? "on" : ""}">${n}</button>`).join("")}</div>
-          <ul class="search-results"></ul>
-          <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> таңдау</span><span><kbd>Enter</kbd> ашу</span></div>
+          <div class="search-input">${SVG(P.search)}<input type="search" role="combobox" aria-expanded="true" aria-controls="sr-list" aria-autocomplete="list" aria-label="Академия, сабақ не ұғым іздеу" placeholder="Академия, сабақ не ұғым" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button type="button" class="sr-x" aria-label="Іздеуді жабу">${SVG(P.x)}</button></div>
+          <div class="search-scope" role="group" aria-label="Қайдан іздеу">${[["all", "Барлығы"], ["ac", "Академиялар"], ["x", "CS50x"], ["python", "CS50P"], ["sql", "SQL"], ["ai", "AI"], ["web", "Web"], ["cpp", "C++"], ["java", "Java"], ["en", "English"], ["math", "Math"]].map(([c, n]) => `<button type="button" data-s="${c}" class="${c === "all" ? "on" : ""}" aria-pressed="${c === "all"}">${n}</button>`).join("")}</div>
+          <div class="search-results" id="sr-list" role="listbox" aria-label="Нәтижелер"></div>
+          <div class="search-foot"><p class="sr-live" role="status"></p><span class="sr-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> таңдау <kbd>Enter</kbd> ашу <kbd>Esc</kbd> жабу</span></div>
         </div>`;
       document.body.appendChild(modal);
+      box = modal.firstElementChild;
       input = modal.querySelector("input");
       list = modal.querySelector(".search-results");
+      live = modal.querySelector(".sr-live");
       modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-      input.addEventListener("input", run);
+      modal.querySelector(".sr-x").addEventListener("click", close);
+      let t = 0;
+      input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { wide.clear(); run(); }, 90); });
       modal.querySelector(".search-scope").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-s]");
         if (!b) return;
         scope = b.dataset.s;
-        modal.querySelectorAll(".search-scope button").forEach((x) => x.classList.toggle("on", x === b));
-        run(); input.focus();
+        modal.querySelectorAll(".search-scope button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+        wide.clear();
+        run();
+        input.focus();
       });
-      input.addEventListener("keydown", (e) => {
+      list.addEventListener("click", (e) => {
+        const o = e.target.closest("[role=option]");
+        if (!o) return;
+        if (o.dataset.act) { e.preventDefault(); act(o); return; }
+        remember();
+        if (o.pathname === location.pathname && o.hash) close();   // осы беттің бөлімі: терезе жабылады
+      });
+      modal.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+        if (e.key === "Tab") {   // фокус терезеден шықпайды
+          const f = [...box.querySelectorAll("input, button:not([role=option])")].filter((x) => x.offsetParent), i = f.indexOf(document.activeElement);
+          if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+          return;
+        }
+        if (e.target !== input || e.isComposing) return;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
-          active = Math.max(0, Math.min(items.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
-          paint();
-        } else if (e.key === "Enter" && items[active]) {
-          location.href = ROOT_URL + items[active].u;
-        } else if (e.key === "Escape") close();
+          if (items.length) point((active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(t);
+          if (active < 0 && input.value.trim().length > 1) run();   // жылдам теріп Enter басса да, бірінші нәтиже ашылады
+          if (items[active]) items[active].click();
+        }
       });
     };
+    const act = (o) => {
+      const { act: a, v } = o.dataset;
+      if (a === "q") { input.value = v; run(); input.focus(); }
+      else if (a === "clear") { try { localStorage.removeItem(RECENT); } catch (e) { /* жоқ */ } run(); input.focus(); }
+      else if (a === "more") { const i = active; wide.add(v); run(); if (i >= 0) point(Math.min(i, items.length - 1)); }
+      else if (a === "big") { lectures(); run(); }
+    };
+    const point = (i) => {
+      if (items[active]) { items[active].classList.remove("active"); items[active].setAttribute("aria-selected", "false"); }
+      active = i;
+      const o = items[i];
+      if (!o) { input.removeAttribute("aria-activedescendant"); return; }
+      o.classList.add("active");
+      o.setAttribute("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", o.id);
+      o.scrollIntoView({ block: "nearest" });
+    };
 
-    const open = () => {
-      mark("search");
+    const open = (text, quiet) => {
+      if (!quiet) mark("search");
       if (!modal) build();
+      if (!modal.classList.contains("open")) back = document.activeElement;
+      box.style.opacity = "0";   // стиль келгенше жыпылықтамайды; фокус бірден (телефонда пернетақта ашылуы үшін)
+      const show = () => { box.style.opacity = ""; };
+      loadCss("assets/css/academies.css").then(show);
+      setTimeout(show, 500);
       modal.classList.add("open");
       document.body.classList.add("no-scroll");
-      input.value = "";
-      list.innerHTML = '<li class="search-hint">Іздеу үшін кемінде 2 әріп жазыңыз</li>';
-      setTimeout(() => input.focus(), 30);
-      loaded = loaded || loadScript("assets/data/search-index.js").catch(() => {});
+      input.value = typeof text === "string" ? text.trim().slice(0, 80) : "";
+      input.focus();
+      run();
+      withProgress().then((cat) => { DB = DB || index(cat); if (modal.classList.contains("open")) run(); }).catch(() => { DB = { A: [], L: [], cat: null }; run(); });
     };
     const close = () => {
+      job++;
       modal.classList.remove("open");
       document.body.classList.remove("no-scroll");
+      if (back && back.focus && document.contains(back)) back.focus();
     };
 
-    const courseOfHit = (s) => (/^(python|sql|ai|web|cpp|java|en|math)\//.exec(s.u) || [])[1] || "x";
-    let scope = "all";
-    function run() {
-      const q = input.value.trim().toLowerCase();
-      if (q.length < 2) { items = []; list.innerHTML = '<li class="search-hint">Іздеу үшін кемінде 2 әріп жазыңыз</li>'; return; }
-      loaded.then(() => {
-        const words = q.split(/\s+/);
-        const scored = [];
-        for (const s of window.CS50KZ_INDEX || []) {
-          if (scope !== "all" && courseOfHit(s) !== scope) continue;
-          const h = s.h.toLowerCase(), t = s.t.toLowerCase();
-          if (!words.every((w) => h.includes(w) || t.includes(w))) continue;
-          let score = 0;
-          for (const w of words) score += (h.includes(w) ? 10 : 0) + Math.min(5, t.split(w).length - 1);
-          scored.push([score, s]);
-        }
-        scored.sort((a, b) => b[0] - a[0]);
-        items = scored.slice(0, 30).map((x) => x[1]);
-        active = 0;
-        paint(words);
+    // Каталогтан іздеуге дайын тізім: академия (атауы, сипаттамасы) және әр сабақ (атауы, академиясы)
+    function index(cat) {
+      const dir = Object.fromEntries(cat.dirs.map((d) => [d[0], d[1]]));
+      const A = cat.site.map((s) => ({ s, n: fold(s.kk + " " + s.en), d: fold(s.d + " " + dir[s.g]) })), L = [];
+      cat.site.forEach((s) => catLessons(cat, s.id).forEach((x, k) => {
+        const c = s.id === "programming" ? courseOf(x.u) : "", m = COURSE_META.find((z) => z.id === c);
+        L.push({ t: x.t, u: x.u, s, q: fold(x.t), ctx: fold(s.kk + " " + s.en + (m ? ` ${m.name} ${m.title}` : "")), sub: m ? m.name : `${s.kk}${s.id === "math" || s.id === "cs" || s.h.endsWith("/") ? "" : ` · ${k + 1}-сабақ`}` });
+      }));
+      return { A, L, cat };
+    }
+    const at = (hay, w) => { const i = hay.indexOf(w); return i < 0 ? 0 : i === 0 || /[^\p{L}\p{N}]/u.test(hay[i - 1]) ? 2 : hay.search(new RegExp("[^\\p{L}\\p{N}]" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u")) >= 0 ? 2 : 1; };
+    const byScore = (r) => r.sort((x, y) => y[0] - x[0]).map((x) => x[1]);
+    function lookup(ws) {
+      const les = [], per = {};
+      for (const x of DB.L) {
+        let sc = 0, own = 0, ok = true;
+        for (const w of ws) { const t = at(x.q, w); if (t) { own++; sc += t * 10 + (x.q.startsWith(w) ? 5 : 0); } else if (at(x.ctx, w)) sc += 1; else { ok = false; break; } }
+        if (!ok) continue;
+        if (scope !== "all" && scope !== "ac" && courseOf(x.u) !== scope) continue;
+        les.push([own ? sc : 0, x]);   // атауында жоқ, бірақ академиясы не курсы сәйкес сабақ - тізімнің соңында
+        if (own) per[x.s.id] = (per[x.s.id] || 0) + 1;
+      }
+      const ac = [];
+      if (scope === "all" || scope === "ac") for (const x of DB.A) {
+        const sc = ws.map((w) => at(x.n, w) * 20 + at(x.d, w) * 6);
+        if (sc.every(Boolean)) ac.push([1000 + sc.reduce((m, v) => m + v, 0), { s: x.s }]);
+        else if (per[x.s.id]) ac.push([Math.min(per[x.s.id], 99), { s: x.s, n: per[x.s.id] }]);
+      }
+      return { a: byScore(ac), l: byScore(les) };
+    }
+    // Бір әріптік қате: ұзындығы бірдей не бір әріпке артық-кем
+    const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const c = a.slice(i), d = b.slice(i);
+      return c.slice(1) === d.slice(1) || c === d.slice(1) || c.slice(1) === d || (c[0] === d[1] && c[1] === d[0] && c.slice(2) === d.slice(2)); };
+    function find(q) {
+      const ws = fold(q).split(/\s+/).filter(Boolean);
+      fixed = "";
+      let r = lookup(ws);
+      if (r.a.length || r.l.length) return { ...r, ws };
+      const tries = [];
+      const al = ws.map((w) => fold(ALIAS[w] || Object.entries(ALIAS).find(([k]) => fold(k) === w)?.[1] || w)).join(" ").split(" ");
+      if (al.join() !== ws.join()) tries.push(al);
+      for (let k = 1; k <= 3; k++) tries.push(ws.map((w) => (w.length - k >= 4 ? w.slice(0, -k) : w)));   // жалғау: «несиені», «роботтар»
+      for (const t of tries) { r = lookup(t); if (r.a.length || r.l.length) { if (t === al) fixed = t.join(" "); return { ...r, ws: t }; } }
+      DB.V = DB.V || [...new Set(DB.A.map((x) => x.n + " " + x.d).concat(DB.L.map((x) => x.q)).join(" ").split(/[^\p{L}\p{N}]+/u))].filter((w) => w.length > 3);
+      const t = ws.map((w) => (w.length < 5 ? w : DB.V.find((v) => near(w, v)) || w));
+      if (t.join() !== ws.join()) { r = lookup(t); if (r.a.length || r.l.length) { fixed = t.join(" "); return { ...r, ws: t }; } }
+      return { a: [], l: [], ws };
+    }
+
+    // Лекциялар мен ұғымдар: үлкен индекс бір рет жүктеледі, іздеу бөліп жүреді - терезе қатып қалмайды
+    function lectures() {
+      big = big || Promise.all([loadScript(IX).catch(() => {}), loadScript("assets/data/glossary.js").catch(() => {})]).then(() => {
+        big.ready = true;
+        big.I = (window.CS50KZ_INDEX || []).map((s) => ({ s, h: fold(s.h), t: null }));
+        big.G = (window.CS50KZ_GLOSSARY || []).map((s) => ({ s, q: fold(s.kz + " " + s.en) }));
+      });
+      return big;
+    }
+    function scan(ws, me) {
+      const B = big, hit = [];
+      const G = byScore(B.G.filter((x) => (scope === "all" || courseOf(x.s.url) === scope) && ws.every((w) => x.q.includes(w)))
+        .map((x) => [ws.reduce((m, w) => m + at(x.q, w) * 10 + (x.q.startsWith(w) ? 5 : 0), 0) - x.q.length / 100, x.s]));
+      return new Promise((done) => {
+        let i = 0;
+        const step = () => {
+          if (me !== job) return;
+          const end = performance.now() + 14;
+          for (; i < B.I.length && performance.now() < end; i++) {
+            const x = B.I[i];
+            if (scope !== "all" && courseOf(x.s.u) !== scope) continue;
+            if (x.t == null) x.t = fold(x.s.t);
+            if (!ws.every((w) => x.h.includes(w) || x.t.includes(w))) continue;
+            hit.push([ws.reduce((m, w) => m + (x.h.includes(w) ? 10 : 0) + Math.min(5, x.t.split(w).length - 1), 0), x.s]);
+          }
+          if (i < B.I.length) setTimeout(step, 0); else done({ i: byScore(hit), g: G });
+        };
+        step();
       });
     }
 
-    function snippet(t, words) {
-      const low = t.toLowerCase();
-      let i = Math.max(0, low.indexOf(words[0]));
-      const start = Math.max(0, i - 50);
-      let s = escapeHtml((start ? "…" : "") + t.slice(start, start + 170) + "…");
-      for (const w of words) {
-        if (w.length < 2) continue;
-        s = s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), (m) => `<mark>${m}</mark>`);
-      }
-      return s;
+    // Табылған сөзді белгілеу: салыстыру fold() мәтінінде, көрсету түпнұсқасында (ұзындығы бірдей)
+    function hl(text, ws) {
+      const f = fold(text);
+      if (f.length !== text.length) return escapeHtml(text);
+      const on = new Uint8Array(text.length);
+      ws.forEach((w) => { if (w.length < 2) return; for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + w.length)) on.fill(1, i, i + w.length); });
+      let out = "", i = 0;
+      while (i < text.length) { let j = i; while (j < text.length && on[j] === on[i]) j++; const s = escapeHtml(text.slice(i, j)); out += on[i] ? `<mark>${s}</mark>` : s; i = j; }
+      return out;
+    }
+    const snippet = (t, ws) => { const k = Math.max(0, Math.min(...ws.map((w) => fold(t).indexOf(w)).filter((x) => x >= 0).concat(1e9))) % 1e9, a = Math.max(0, k - 40); return (a ? "…" : "") + hl(t.slice(a, a + 130), ws) + (t.length > a + 130 ? "…" : ""); };
+    const tile = (s) => `<span class="sr-av" style="--a:${s.a};--a2:${s.a2}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${s.i}</svg></span>`;
+    const opt = (o, inner, cls = "") => (o.u != null ? `<li role="presentation"><a role="option" aria-selected="false" tabindex="-1" class="sr-a ${cls}" href="${escapeHtml(ROOT_URL + o.u)}">${inner}</a></li>`
+      : `<li role="presentation"><button type="button" role="option" aria-selected="false" tabindex="-1" class="sr-a ${cls}" data-act="${o.act}" data-v="${escapeHtml(o.v ?? "")}">${inner}</button></li>`);
+    const group = (key, title, rows, cls = "") => (rows.length ? `<ul class="sr-g ${cls}" role="group" aria-label="${title}"><li class="sr-gt" role="presentation">${title}</li>${rows.join("")}</ul>` : "");
+    const ROW = {
+      a: (x, ws) => opt({ u: x.s.h }, `${tile(x.s)}<span class="sr-b"><b class="sr-h">${hl(x.s.kk, ws)}</b><span class="sr-t">${x.n ? `${x.n} сабағы сәйкес келеді` : escapeHtml(x.s.f)}</span></span>`),
+      l: (x, ws) => opt({ u: x.u }, `<i class="sr-dot" style="--a:${x.s.a};--a2:${x.s.a2}" aria-hidden="true"></i><span class="sr-b"><b class="sr-h">${hl(x.t, ws)}</b><span class="sr-t">${escapeHtml(x.sub)}</span></span>`),
+      i: (s, ws) => opt({ u: s.u }, `<span class="sr-b"><b class="sr-h">${hl(s.h, ws)}</b><span class="sr-lec">${escapeHtml(CR[courseOf(s.u)] === "CS50x" ? "CS50x · " + s.l : s.l)}</span><span class="sr-t">${snippet(s.t, ws)}</span></span>`),
+      g: (s, ws) => opt({ u: s.url }, `<span class="sr-b"><b class="sr-h">${hl(s.kz, ws)} <span class="sr-en" lang="en">${hl(s.en, ws)}</span></b><span class="sr-t">${escapeHtml(s.src)}</span></span>`),
+    };
+    function paint(html, keep) {
+      const top = list.scrollTop, i = active;
+      list.innerHTML = html;
+      items = [...list.querySelectorAll("[role=option]")];
+      items.forEach((o, k) => { o.id = "sr-o" + k; });
+      active = -1;
+      point(keep === false ? -1 : items.length ? Math.max(0, Math.min(i, items.length - 1)) : -1);
+      if (i > 0) list.scrollTop = top;
+    }
+    const dirRows = () => DB.cat.dirs.map(([k, n, , ic]) => opt({ u: "academies.html?g=" + k }, `${SVG(ic)}<span class="sr-b"><b class="sr-h">${n}</b><span class="sr-t">${DB.cat.site.filter((s) => s.g === k).length} академия</span></span>`));
+
+    function start() {   // бос іздеу: жалғастыру, соңғы іздеулер, алты бағыт
+      if (!DB || !DB.cat) { paint(DB ? '<p class="search-hint">Не іздейсің? Кемінде екі әріп жаз.</p>' : "", false); live.textContent = ""; return; }
+      const cat = DB.cat, dg = localDigest(), go = [];
+      cat.academies.forEach((a) => {
+        const st = academyState(a.id, dg);
+        if (!st || !(st.done || st.started) || st.done === st.total) return;
+        const X = window.AOAcad, state = (L) => X.lessonState(a, L, dg).state, L = a.lessons.find((x) => state(x) === "started") || a.lessons.find((x) => state(x) === "none"), s = cat.site.find((x) => x.id === a.id);
+        if (L) go.push([st.last || (st.started ? 1 : 0), opt({ u: X.href(a, L) }, `${tile(s)}<span class="sr-b"><b class="sr-h">${escapeHtml(L.t)}</b><span class="sr-t">${escapeHtml(s.kk)} · ${st.done} / ${st.total}</span></span>`)]);
+      });
+      courseRows().filter((r) => r.started && !r.done && r.href).forEach((r) => {
+        const id = r.c.id === "en" || r.c.id === "math" ? r.c.id : "programming", L = (cat.more[id] || []).find((x) => x[1] === r.href), s = cat.site.find((x) => x.id === id);
+        if (L) go.push([0, opt({ u: r.href }, `${tile(s)}<span class="sr-b"><b class="sr-h">${escapeHtml(L[0])}</b><span class="sr-t">${escapeHtml(r.c.name)} · ${r.read} / ${r.c.total}</span></span>`)]);
+      });
+      const rq = recent(), chips = (rq.length ? rq : ["бизнес", "несие", "кубит", "Python", "сұхбат"]).map((q) => opt({ act: "q", v: q }, (rq.length ? SVG(P.clock) : "") + escapeHtml(q), "sr-chip"));
+      if (rq.length) chips.push(opt({ act: "clear" }, "Тізімді тазалау", "sr-chip sr-quiet"));
+      paint(group("go", "Жалғастыру", byScore(go).slice(0, 3)) + group("rq", rq.length ? "Соңғы іздеулер" : "Мысалы", chips, "sr-chips") + group("d", "Алты бағыт", dirRows(), "sr-dirs"), false);
+      live.textContent = rq.length ? "Соңғы іздеулер осы құрылғыда ғана сақталады" : "";
     }
 
-    function paint(words = input.value.trim().toLowerCase().split(/\s+/)) {
-      if (!items.length) { list.innerHTML = '<li class="search-hint">Ештеңе табылмады 🤔</li>'; return; }
-      list.innerHTML = items.map((s, i) => `
-        <li class="${i === active ? "active" : ""}"><a href="${ROOT_URL + s.u}">
-          <span class="sr-lec">${escapeHtml(s.l)}</span>
-          <span class="sr-h">${escapeHtml(s.h)}</span>
-          <span class="sr-t">${snippet(s.t, words)}</span>
-        </a></li>`).join("");
-      const el = list.querySelector(".active");
-      if (el) el.scrollIntoView({ block: "nearest" });
+    function run() {
+      const q = input.value.trim(), me = ++job;
+      box.classList.toggle("has-q", q.length > 1);
+      if (q.length < 2) { start(); return; }
+      if (!DB) { live.textContent = "Ізделіп жатыр"; return; }
+      const r = DB.cat ? find(q) : { a: [], l: [], ws: fold(q).split(/\s+/).filter(Boolean) };
+      const ask = navigator.connection && navigator.connection.saveData && !big && scope !== "ac";   // трафик үнемдеу режимі: үлкен индекс сұраумен
+      const qx = r.a.length || r.l.length ? r.ws : fold(q).split(/\s+/).filter(Boolean);   // түзетілген сөз лекцияларға да жүреді
+      const draw = (x, busy) => {
+        const all = { ...r, i: x ? x.i : [], g: x ? x.g : [] };
+        const total = Object.keys(CAP).reduce((n, k) => n + all[k].length, 0);
+        let html = Object.keys(CAP).map((k) => {
+          const cap = wide.has(k) ? 40 : CAP[k], rows = all[k].slice(0, cap).map((y) => ROW[k](y, k === "a" || k === "l" ? r.ws : qx));
+          if (!wide.has(k) && all[k].length > cap) rows.push(opt({ act: "more", v: k }, `Тағы ${Math.min(all[k].length, 40) - cap} нәтиже`, "sr-more"));
+          return group(k, NAMES[k], rows);
+        }).join("");
+        if (ask) html += group("big", NAMES.i, [opt({ act: "big" }, "Лекциялар мен ұғымдардан да іздеу", "sr-more")]);
+        if (busy && !total) html = '<p class="search-hint">Лекциялардан ізделіп жатыр</p>';
+        else if (!total && !ask) html = `<div class="search-hint"><b>«${escapeHtml(q)}» табылмады</b><span>Қысқарақ не басқа сөзбен жазып көр, болмаса бағыттан таңда.</span></div>` + (DB.cat ? group("d", "Алты бағыт", dirRows(), "sr-dirs") : "");
+        paint(html, !!total);
+        const parts = [["a", "академия"], ["l", "сабақ"], ["i", "лекция бөлімі"], ["g", "ұғым"]].filter(([k]) => all[k].length).map(([k, n]) => `${all[k].length} ${n}`);
+        live.textContent = (fixed ? `«${fixed}» бойынша: ` : "") + (total ? parts.join(", ") + (busy ? ", лекциялар ізделіп жатыр" : "") : busy ? "Лекциялардан ізделіп жатыр" : "Ештеңе табылмады");
+      };
+      if (scope === "ac" || ask) { draw(null, false); return; }
+      draw(null, true);
+      const next = () => { if (me === job) scan(qx, me).then((x) => { if (me === job) draw(x, false); }); };
+      if (big && big.ready) next(); else setTimeout(() => { if (me === job) lectures().then(next); }, 250);
     }
 
-    openers.forEach((b) => b.addEventListener("click", open));
+    openSearch = (t) => open(t);
+    document.querySelectorAll(".search-open").forEach((b) => {
+      b.addEventListener("click", () => open());
+      b.addEventListener("pointerenter", () => { loadCss("assets/css/academies.css"); catalog().catch(() => {}); }, { once: true });
+    });
     // Код редакторларындағы Tab (шегініс) пернетақта тұзағы болмасын (WCAG 2.1.2): Esc басқан соң Tab фокусты шығарады
     document.addEventListener("keydown", (e) => {
       const t = e.target;
@@ -790,10 +1013,12 @@
       else if (e.key !== "Shift") delete t.dataset.tabfree;
     }, true);
     document.addEventListener("keydown", (e) => {
-      const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-      if ((e.key === "k" || e.key === "K" || e.key === "қ") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); open(); }
+      const el = document.activeElement, typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable;
+      if ((e.key === "k" || e.key === "K" || e.key === "қ" || e.key === "л") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); open(); }
       else if (e.key === "/" && !typing) { e.preventDefault(); open(); }
     });
+    const wish = searchWish ?? new URLSearchParams(location.search).get("search");
+    if (wish != null) open(wish, searchWish == null);   // сілтемемен ашылса, бет ашылғанда ештеңе сақталмайды
   }
 
   // ---------- Лекция беті: оқу жолағы, уақыт, «Оқыдым», пернетақта ----------
@@ -1464,6 +1689,18 @@
     if (!pill) return;
     let menu = null;
     const close = () => { if (menu) menu.hidden = true; pill.setAttribute("aria-expanded", "false"); };
+    // Алты бағыт (каталогтан): бағытты басқанда оның академиялары сол жерде ашылады
+    const directions = (box) => catalog().then((cat) => {
+      const rel = location.href.startsWith(ROOT_URL) ? location.href.slice(ROOT_URL.length).split(/[?#]/)[0] : "";
+      const here = catalogHere(cat, rel);
+      box.innerHTML = `<div class="cm-dirs">${cat.dirs.map(([k, n, , ic]) => `<button type="button" class="cm-dir" data-g="${k}" aria-expanded="false" aria-controls="cm-g-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><b>${n}</b><span>${cat.site.filter((s) => s.g === k).length}</span></button>`).join("")}</div>` +
+        cat.dirs.map(([k, n]) => `<div class="cm-acad cm-list cm-${k}" id="cm-g-${k}" data-g="${k}" role="group" aria-label="${n}" hidden>${cat.site.filter((s) => s.g === k).map((s) =>
+          `<a class="cm-ac" href="${ROOT_URL + s.h}" style="--a:${s.a};--a2:${s.a2}"${here && here.id === s.id ? ' aria-current="true"' : ""}><svg viewBox="0 0 48 48" aria-hidden="true">${s.i}</svg><span class="cm-txt"><b>${escapeHtml(s.kk)}</b><small>${escapeHtml(s.f)}</small></span></a>`).join("")}</div>`).join("") +
+        `<a class="cm-all" href="${ROOT_URL}academies.html">Барлық ${cat.site.length} академия</a>`;
+      const pick = (g) => box.querySelectorAll(".cm-dir").forEach((b) => { const on = b.dataset.g === g && b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(on)); box.querySelector("#cm-g-" + b.dataset.g).hidden = !on; });
+      box.addEventListener("click", (e) => { const b = e.target.closest(".cm-dir"); if (b) pick(b.dataset.g); });
+      if (here) pick(here.g);
+    }).catch(() => { box.innerHTML = `<a class="cm-all" href="${ROOT_URL}academies.html">Барлық академия</a>`; });
     const build = () => {
       const p = Progress.load();
       const cur = pill.dataset.course;
@@ -1471,8 +1708,9 @@
       menu.className = "course-menu";
       menu.id = "course-menu";
       menu.setAttribute("role", "dialog");
-      menu.setAttribute("aria-label", "Курстар");
-      // үш академия: әр топтың басында академия бетіне сілтеме
+      menu.setAttribute("aria-label", "Академиялар мен курстар");
+      menu.tabIndex = -1;
+      // лекция курстары үш академияға бөлінген: әр топтың басында академия бетіне сілтеме
       const ACAD = { x: ["Бағдарламалау академиясы", "programming.html"], en: ["English Academy", "en/"], math: ["Математика академиясы", "math/"] };
       const rows = COURSE_META.map((c) => {
         const read = courseReadCount(p, c.id), pct = Math.round((read / c.total) * 100);
@@ -1482,50 +1720,48 @@
           <span class="cm-txt"><b>${c.name}</b><small>${escapeHtml(c.title)}</small></span>
           <span class="cm-prog"><i style="width:${pct}%"></i></span><span class="cm-n">${read}/${c.total}</span></a>`;
       }).join("");
-      // біздің курс бірінші: AO17 CS (екі бөлім), 3D зертханалар, 3D қолданба, комикстер, оқу тактикалары, ою студиясы, Бота әлемі
-      const ao = [["academy/course.html", "AO17 CS курсы", "Екі бөлім: 12 апта және 3D", "#b3262e"], ["academy/3d/index.html", "3D зертханалар", "11 зертхана, 160 сабақ", "#1d6ea6"],
-        ["academy/3d/app/index.html", "3D қолданба", "Архипелаг, ойындар, құралдар", "#4a67c8"], ["academy/comics.html", "Комикстер", "Төлеген мен Қызжібек", "#8a1f17"],
-        ["academy/methods.html", "Оқу тактикалары", "Қалай оқыған дұрыс", "#1f7a4d"], ["academy/oyu.html", "Ою студиясы", "Python-мен қазақ оюы", "#c99a2e"],
-        ["academy/bota.html", "Бота әлемі", "Python-мен Ботаны жүргіз", "#a8662a"], ["academy/xray.html", "AO17 X-RAY", "Кодтың рентгені", "#1d6ea6"],
-        ["academy/morph.html", "AO17 MORPH", "Математиканың пішінге айналуы", "#7a3aa6"]]
-        .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("");
-      menu.innerHTML = `<div class="cm-head">Біздің курс</div><div class="cm-acad cm-ao">${ao}</div>
-        <div class="cm-head cm-head2">Академиялар</div>${rows}
-        <div class="cm-head cm-head2">Технология академиялары</div>
-        <div class="cm-acad cm-tech">${[["ai", "Жасанды интеллект", "Нейрон, оқыту, MLOps", "#6d28d9"], ["software", "Бағдарламалық инженерия", "Веб, тест, архитектура", "#0369a1"],
-          ["security", "Киберқауіпсіздік", "Шифрлау, шабуыл, желі", "#b91c1c"], ["data", "Деректер", "SQL, индекс, статистика", "#1e40af"],
-          ["cloud", "Бұлт және DevOps", "Контейнер, CI/CD, SRE", "#0e7490"], ["gamedev", "Ойын әзірлеу", "Цикл, физика, жол табу", "#be185d"],
-          ["engineering", "Инженерия", "Процессор, датчик, робот", "#c2410c"]]
-          .map(([id, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL}academy/${id}/index.html" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
-        <div class="cm-head cm-head2">Дағды академиялары</div>
-        <div class="cm-acad cm-career"><a class="cm-ac" href="${ROOT_URL}academy/career/index.html" style="--c:#047857"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Мансап академиясы</b><small>Түйіндеме, портфолио, сұхбат</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/business/index.html" style="--c:#b45309"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Бизнес мектебі</b><small>Идея, Lean Canvas, қаржы, питч</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/global/index.html" style="--c:#0369a1"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Әлемдік нарық</b><small>Resume, фриланс, шетелде оқу</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/design/index.html" style="--c:#be185d"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Дизайн академиясы</b><small>UI/UX, түс, тор, юзабилити</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/research/index.html" style="--c:#6d28d9"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Ғылыми зерттеу</b><small>Гипотеза, статистика, аннотация</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/finance/index.html" style="--c:#4d7c0f"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Қаржылық сауаттылық</b><small>Бюджет, пайыз, несие, алаяқтық</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/trading/index.html" style="--c:#0f766e"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Трейдинг академиясы</b><small>Нөлден, ойын ақшасымен нарық ойыны</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/stocks/index.html" style="--c:#1d4ed8"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Акциялар академиясы</b><small>Бонус: акция, дивиденд, ұзақ мерзім</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/waves/index.html" style="--c:#6d28d9"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>8D академиясы</b><small>Толқын мен дыбыс: 8 өлшемде оқу</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/se/index.html" style="--c:#1d4ed8"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>8D университеті: SE</b><small>Big-O, тест, Scrum, COCOMO, 3D</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/is/index.html" style="--c:#0f766e"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>8D университеті: IS</b><small>SQL, индекс, желі, кезек, 3D</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/automation/index.html" style="--c:#a16207"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>AI және бизнес автоматтандыру</b><small>Процесс, ROI, жұмыс процесі</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/mobile/index.html" style="--c:#4338ca"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Мобильді қосымша инженериясы</b><small>Dart, Flutter, Virtual Phone</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/qa/index.html" style="--c:#3f3f46"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>QA және тестілеуді автоматтандыру</b><small>Тест жобалау, Bug Arena, тәуекел</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/codeexam/index.html" style="--c:#4338ca" lang="en"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Code Exam Academy</b><small>C++ and Java from zero, in English</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/session/index.html" style="--c:#0f766e"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Сессия академиясы</b><small>Рубежка мен сессия: код пен математика</small></span></a><a class="cm-ac" href="${ROOT_URL}academy/pro/index.html" style="--c:#345e96"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>Кәсіби IT бағдарламалары</b><small>10 мамандық, Foundation</small></span></a></div>
-        <div class="cm-head cm-head2">Болашақ академиялары</div>
-        <div class="cm-acad cm-future">${[["world", "AO17 World Simulator", "Банк, валюта, алаяқтық, іске қосу", "#0f766e"], ["agi", "AI Research және AGI", "Градиент, нейрон, attention, адал баға", "#5b21b6"],
-          ["robotics", "Robotics", "Датчик, PID, манипулятор, жол табу", "#c2410c"], ["quantum", "Quantum Computing", "Кубит, схема, Гровер, BB84", "#1d4ed8"],
-          ["future", "Future Systems", "Қала, энергия, орбита, экология", "#15803d"]]
-          .map(([id, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL}academy/${id}/index.html" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
-        <div class="cm-head cm-head2">Терең информатика және емтихан дайындығы</div>
-        <div class="cm-acad">${[["academy/index.html", "CS Universe", "Информатика: Негізден Senior-ға", "#2f7d68"], ["academy/labs/index.html", "CS зертханалары", "BFS, Дейкстра, Python, желі, ДҚ", "#173e35"], ["academy/ielts/index.html", "IELTS", "Төрт дағды, толық сынақтар", "#733c3c"], ["academy/sat/index.html", "Digital SAT", "Math, R&W, емтихан тренажері", "#8a6a2f"], ["academy/study.html", "Менің оқуым", "Меңгеру, қателер, қайталау", "#56627a"]]
-          .map(([h, n, d, c]) => `<a class="cm-ac" href="${ROOT_URL + h}" style="--c:${c}"><span class="cm-dot" aria-hidden="true"></span><span class="cm-txt"><b>${n}</b><small>${d}</small></span></a>`).join("")}</div>
-        <a class="cm-all" href="${ROOT_URL}courses.html">Барлық курстар және оқу жолы →</a>
-        <div class="cm-site"><a href="${ROOT_URL}lectures.html#main">Лекциялар</a><a href="${ROOT_URL}practice.html">Жаттығу</a><a href="${ROOT_URL}games.html">Ойындар</a><a href="${ROOT_URL}playground.html">Сынақ алаңы</a><a href="${ROOT_URL}glossary.html">Сөздік</a><a href="${ROOT_URL}map.html">CS50x картасы</a><a href="${ROOT_URL}cheatsheet.html">Шпаргалка</a><a href="${ROOT_URL}profile.html">Профиль</a></div>`;
+      const links = (list) => list.map(([h, n]) => `<a href="${ROOT_URL + h}">${n}</a>`).join("");
+      menu.innerHTML = `<div class="cm-head">Академиялар</div><div class="cm-top"></div>
+        <div class="cm-head cm-head2">Курстар</div>${rows}
+        <a class="cm-all" href="${ROOT_URL}courses.html">Барлық курстар және оқу жолы</a>
+        <div class="cm-head cm-head2">Зертханалар мен жобалар</div>
+        <div class="cm-more">${links([["academy/course.html", "AO17 CS курсы"], ["academy/3d/index.html", "3D зертханалар"], ["academy/3d/app/index.html", "3D қолданба"], ["academy/labs/index.html", "CS зертханалары"],
+          ["academy/pro/index.html", "Кәсіби IT бағдарламалары"], ["academy/comics.html", "Комикстер"], ["academy/methods.html", "Оқу тактикалары"], ["academy/oyu.html", "Ою студиясы"], ["academy/bota.html", "Бота әлемі"],
+          ["academy/xray.html", "AO17 X-RAY"], ["academy/morph.html", "AO17 MORPH"], ["academy/study.html", "Менің оқуым"]])}</div>
+        <div class="cm-site">${links([["lectures.html#main", "Лекциялар"], ["practice.html", "Жаттығу"], ["games.html", "Ойындар"], ["playground.html", "Сынақ алаңы"], ["glossary.html", "Сөздік"], ["map.html", "CS50x картасы"], ["cheatsheet.html", "Шпаргалка"], ["profile.html", "Профиль"]])}</div>`;
       document.body.appendChild(menu);
+      return directions(menu.querySelector(".cm-top"));
     };
+    const warm = () => { loadCss("assets/css/academies.css"); catalog().catch(() => {}); };
+    pill.addEventListener("pointerenter", warm, { once: true });
+    pill.addEventListener("focus", warm, { once: true });
     pill.addEventListener("click", (e) => {
       e.stopPropagation();
-      const opening = !menu || menu.hidden;
-      if (!menu) build();
-      if (opening) {
-        const r = pill.getBoundingClientRect();
-        menu.style.top = Math.round(r.bottom + 8) + "px";
-        menu.hidden = false;
-        pill.setAttribute("aria-expanded", "true");
-        menu.querySelector(".cm-row")?.focus();
-      } else close();
+      if (menu && !menu.hidden) { close(); return; }
+      const ready = Promise.all([loadCss("assets/css/academies.css"), menu ? null : build()]);
+      const r = pill.getBoundingClientRect();
+      menu.style.top = Math.round(r.bottom + 8) + "px";
+      menu.hidden = false;
+      // кең экранда мәзір батырманың астынан ашылады, телефонда экран енімен (academies.css)
+      const w = Math.min(440, innerWidth - 24), big = innerWidth > 640;
+      menu.style.left = big ? Math.max(12, Math.min(r.left, innerWidth - w - 16)) + "px" : "";
+      menu.style.right = big ? "auto" : "";
+      menu.style.opacity = "0";
+      pill.setAttribute("aria-expanded", "true");
+      const show = () => { if (menu.style.opacity === "") return; menu.style.opacity = ""; if (!menu.hidden && !menu.contains(document.activeElement)) (menu.querySelector(".cm-dir") || menu).focus({ preventScroll: true }); };
+      ready.then(show);
+      setTimeout(show, 600);   // желі баяу болса да мәзір ашылады
     });
     document.addEventListener("click", (e) => { if (menu && !menu.hidden && !menu.contains(e.target)) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu && !menu.hidden) { close(); pill.focus(); } });
     window.addEventListener("resize", () => { if (menu && !menu.hidden) close(); });
+  }
+  // Беттің академиясы: түбірге қатысты жол бойынша каталогтағы жолы не undefined
+  function catalogHere(cat, rel) {
+    const lab = (rel.match(/^academy\/3d\/([^/]+)\//) || [])[1];
+    const id = lab ? (cat.academies.find((a) => (a.labs || []).some((x) => x[0] === lab)) || {}).id
+      : /^academy\/[msc]\d\d\//.test(rel) ? "cs" : (rel.match(/^academy\/([^/]+)\//) || [])[1] || (rel.match(/^(en|math)\//) || [])[1] || (/^(lectures|python|sql|ai|web|cpp|java)\/|^programming\.html$/.test(rel) ? "programming" : /^academy\/(index\.html)?$/.test(rel) ? "cs" : "");
+    return cat.site.find((s) => s.id === id);
   }
 
   // ---------- Әр беттің тақырып тақтасы: «Бота саяхаты» мультфильмі ----------
@@ -1693,17 +1929,15 @@
   // ---------- «Кино» қабаты: сабақтан басқа беттің бәрі бір фильм сияқты ашылады ----------
   // 1) Бөлім тақырыбы экранға кіргенде астында алтын керуен ізі сызылады.
   // 2) Карточкалар керуендей бірінен соң бірі келеді (бір қатардағылар кезекпен).
-  // 3) Беттің соңы - финал сахнасы: түн, киіз үйде от жанады, Бота жолдан үйге жетеді.
   // Тек экраннан төмен тұрғандар жасырылады (бірінші экран жыпылықтамайды); JS кейін салған карточкалар да қамтылады.
   function initCinema() {
     if (PAGE || document.querySelector(".st-scene")) return;  // сабақ пен басты бет (өз оқиғасы бар)
     const still = root.classList.contains("reduce-motion") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    filmFinale(still);
     if (still || !("IntersectionObserver" in window)) return;
     const CARD = /(^|-)(card|tile|step|feature|tool)$/;
     // Ойын алаңы, тест, форма - интерактивті: олар ешқашан «ашылмайды», бірден тұрады.
     // .reel - дағды академияларының кино-скролы (reel.js): өз қозғалысы бар, екінші қабат керек емес
-    const skip = ".topbar, .footer, .has-film, .fm-finale, .toc, nav, dialog, .course-menu, .bota-pop, .game-stage, .gx-play, .quiz, form, .tb, .axc-studio, [data-math-app] .mx-loading, .reel";
+    const skip = ".topbar, .footer, .has-film, .toc, nav, dialog, .course-menu, .bota-pop, .game-stage, .gx-play, .quiz, form, .tb, .axc-studio, [data-math-app] .mx-loading, .reel";
     const seen = new WeakSet();
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const el = e.target;
@@ -1747,33 +1981,27 @@
     mo.observe(document.body, { childList: true, subtree: true });
     setTimeout(() => mo.disconnect(), 2000);
   }
-  function filmFinale(still) {
-    const foot = document.querySelector(".footer");
-    if (!foot || document.querySelector(".fm-finale")) return;
-    const box = document.createElement("div");
-    box.className = "fm-finale has-film";
-    box.dataset.phase = "night";
-    box.setAttribute("aria-hidden", "true");
-    const info = { p: 1, phase: "night", con: "sky", done: 0, total: 0, seed: 4242 };
-    box.innerHTML = '<div class="fm">' + filmSky(info) + '<div class="fm-floor"></div></div>';
-    foot.before(box);
-    const floor = box.querySelector(".fm-floor");
-    let w = 0;
-    const draw = () => {
-      const nw = Math.round(box.clientWidth);
-      if (!nw || nw === w) return;
-      w = nw;
-      // Бота киіз үйдің алдында; оттың жалыны - үйдің сол жағында
-      floor.innerHTML = filmGround(info, w);
-    };
-    draw();
-    if (window.ResizeObserver) new ResizeObserver(draw).observe(box);
-    if (still || !("IntersectionObserver" in window)) return;
-    box.classList.add("fm-anim");
-    new IntersectionObserver((es) => es.forEach((e) => {
-      box.classList.toggle("fm-vis", e.isIntersecting);
-      if (e.isIntersecting) box.classList.add("fm-play");
-    }), { rootMargin: "0px 0px -10% 0px" }).observe(box);
+  // ---------- Төменгі бөлім (tools/build.py footer_block): телефонда төрт баған жиналады ----------
+  // Тақырып батырмаға айналады; кең экранда бәрі ашық, JavaScript-сіз де ашық тұрады.
+  function initFooter() {
+    const cols = [...document.querySelectorAll(".footer .ft-col")], mq = matchMedia("(max-width: 640px)");
+    if (!cols.length) return;
+    const set = () => cols.forEach((c, i) => {
+      const h = c.querySelector("h4"), ul = c.querySelector("ul");
+      if (mq.matches === !!h.querySelector("button")) return;
+      const t = h.textContent;
+      h.textContent = "";
+      ul.hidden = mq.matches;
+      if (!mq.matches) { h.textContent = t; return; }
+      const b = document.createElement("button");
+      ul.id = ul.id || "ft-" + i;
+      b.type = "button"; b.textContent = t;
+      b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", ul.id);
+      b.addEventListener("click", () => { ul.hidden = !ul.hidden; b.setAttribute("aria-expanded", String(!ul.hidden)); });
+      h.append(b);
+    });
+    set();
+    mq.addEventListener("change", set);
   }
 
   // ---------- «Үш әлем»: академиялар ортақ деректері ----------
@@ -2097,15 +2325,14 @@
     }
   }
 
+  // Компас: қай академияда тұрғаның және басталған академияларың (каталогтан). Сабақ пен лекция бетінде және 1024px-тен тар
+  // экранда жоқ: онда мәтінді жабатын еді, ал орныңды сабақ жолағы мен төменгі мәзір көрсетеді.
   function initCompass() {
-    if (document.querySelector(".st-scene, main.hh") || !document.querySelector(".topbar")) return;   // басты бетте (main.hh) компас жоқ
-    const path = location.pathname;
-    const own = (path.match(/\/(python|sql|ai|web|cpp|java|en|math)\//) || [])[1] || (/\/lectures\//.test(path) ? "x" : "");
-    const ac = ACADEMIES.find((a) => a.courses.includes(own)) || (/programming\.html$/.test(path) ? ACADEMIES[0] : null);
-    const meta = COURSE_META.find((m) => m.id === own);
+    if (PAGE || document.querySelector(".st-scene, main.hh, main.acat") || !document.querySelector(".topbar")) return;   // басты бет пен каталогтың өзі - карта
+    if (/\/academy\//.test(location.pathname) && document.querySelector(".ac-crumb") && document.querySelector(".ac-pager, .ce-pager, .mk-next, .mk-prev")) return;
+    const wide = matchMedia("(min-width: 1024px)");
+    const rel = location.href.startsWith(ROOT_URL) ? location.href.slice(ROOT_URL.length).split(/[?#]/)[0] : "";
     const h1 = document.querySelector("h1");
-    const crumbs = [ac && ac.name, meta && own !== "en" && own !== "math" && meta.name, PAGE && h1 && h1.textContent.trim()].filter(Boolean);
-    const up = ROOT_URL;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "compass";
@@ -2119,28 +2346,33 @@
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Компас");
-    const fill = () => {
-      const p = Progress.load();
+    const fill = () => withProgress().catch(() => null).then((cat) => {
+      const here = cat && catalogHere(cat, rel), dg = localDigest();
+      const crumbs = [here && here.kk, h1 && h1.textContent.replace(/\s+/g, " ").trim()].filter((x, i) => x && !(i && here && x.startsWith(here.kk)));
+      const rows = cat ? cat.site.map((s) => ({ s, st: academyState(s.id, dg) })).filter((x) => x.s === here || (x.st && x.st.done + x.st.started > 0))
+        .sort((x, y) => (y.s === here) - (x.s === here)).slice(0, 5) : [];
+      const item = ({ s, st }) => `<li style="--a:${s.a};--p:${st && st.total ? Math.round(100 * st.done / st.total) : 0}%"${s === here ? ' class="is-here"' : ""}><a href="${ROOT_URL + s.h}"><span>${escapeHtml(s.kk)}</span>${st && st.total ? `<em>${st.done}/${st.total}</em><i aria-hidden="true"></i>` : ""}</a></li>`;
       panel.innerHTML =
-        `<p class="cp-here"><span>Сен қазір</span>${crumbs.length ? crumbs.map((c) => `<b>${c.replace(/</g, "&lt;")}</b>`).join('<i aria-hidden="true">›</i>') : "<b>Жалпы бет</b>"}</p>` +
-        '<ul class="cp-acs">' + ACADEMIES.map((a) => {
-          const pr = academyProgress(a, p);
-          return `<li style="--a:${a.color};--p:${pr.total ? Math.round(100 * pr.done / pr.total) : 0}%"${ac === a ? ' class="is-here"' : ""}><a href="${up}${a.href}"><span>${a.name}</span><em>${pr.done}/${pr.total}</em><i aria-hidden="true"></i></a></li>`;
-        }).join("") + "</ul>" +
-        `<p class="cp-go"><a href="${up}index.html">Басты бет</a><a href="${up}map.html">Курс картасы</a><a href="${up}profile.html">Менің жолым</a></p>`;
-    };
+        `<p class="cp-here"><span>Сен қазір</span>${crumbs.length ? crumbs.map((c) => `<b>${escapeHtml(c)}</b>`).join('<i aria-hidden="true">›</i>') : "<b>Жалпы бет</b>"}</p>` +
+        (rows.length ? `<ul class="cp-acs">${rows.map(item).join("")}</ul>` : "") +
+        `<p class="cp-go">${cat && rows.length < 2 ? cat.dirs.map(([k, n]) => `<a href="${ROOT_URL}academies.html?g=${k}">${n}</a>`).join("") : `<a href="${ROOT_URL}academies.html">Барлық академия</a>`}<a href="${ROOT_URL}academy/study.html">Менің оқуым</a></p>`;
+    });
     const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
     btn.addEventListener("click", () => {
       if (!panel.hidden) { close(); return; }
-      fill();
-      panel.hidden = false;
       btn.setAttribute("aria-expanded", "true");
-      const f = panel.querySelector("a");
-      if (f) f.focus();
+      fill().then(() => {
+        if (btn.getAttribute("aria-expanded") !== "true") return;
+        panel.hidden = false;
+        const f = panel.querySelector("a");
+        if (f) f.focus();
+      });
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { close(); btn.focus(); } });
     document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close(); });
-    document.body.append(btn, panel);
+    const place = () => { if (wide.matches) document.body.append(btn, panel); else { close(); btn.remove(); panel.remove(); } };
+    wide.addEventListener("change", place);
+    place();
   }
 
   // ---------- Knowledge Constellation: бағдарламалау курстарының жұлдыздар жүйесі ----------

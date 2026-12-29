@@ -394,7 +394,7 @@ HARVARD_URL = "https://cs50.harvard.edu/"
 #   M - аралас бет (интерфейс - B, Harvard бейімдеулері мен тексерілетін материал - A/R)
 B_PAGES = {"detective.html", "projects.html", "flask.html", "alash.html", "viz.html", "playground.html", "games.html", "profile.html", "yurt.html",
            "teacher.html", "login.html", "admin.html", "control.html", "student.html", "certificate.html", "404.html", "copyright.html", "partners.html", "metrics.html", "posters.html", "team.html",
-           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "lab.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"}
+           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "lab.html", "formats.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"}
 
 # Негізгі мазмұны ағылшынша беттер: schema.org inLanguage "en" (сайттың навигациясы қазақша қалады, мазмұн блогы lang="en")
 EN_PAGES = {"international.html"}
@@ -549,12 +549,11 @@ def nav_block(prefix, active, course=None):
             f'<span class="cp-dot" aria-hidden="true"></span><span class="cp-label">{label}</span><span class="cp-chev" aria-hidden="true">▾</span></button>')
     return f"""<nav class="nav">
         {pill}
-        {item("academies.html", "Академиялар", "academies")}
-        <a href="{home}"{' class="active"' if active == "index" else ''}>Лекциялар</a>
+        {item("academies.html", "Академиялар", "academies", "nv-r")}
+        {item("formats.html", "Форматтар", "formats")}
+        {item("lab.html", "Зертхана", "lab", "nv-r")}
         {item("practice.html", "Жаттығу", "practice")}
-        {item("games.html", "Ойындар", "games", "hide-sm")}
-        {item("playground.html", "Сынақ алаңы", "playground", "hide-sm")}
-        {item("glossary.html", "Сөздік", "glossary", "hide-sm")}
+        <a href="{home}"{' class="active"' if active == "index" else ''}>Лекциялар</a>
         <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
         <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
         <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
@@ -563,20 +562,30 @@ def nav_block(prefix, active, course=None):
 
 
 def footer_block(p):
+    """Беттің соңы: төрт баған (телефонда main.js initFooter әр бағанды жиналатын етеді), сосын құқықтық мәтін.
+    Мұнда жоқ беттер (команда, афиша, метрикалар, карта, визуализациялар ...) platform.html, profile.html және lab.html арқылы ашылады."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools" / "academy"))
+    import registry
     def col(title, items):
         lis = "".join(f'<li><a href="{p}{h}">{t}</a></li>' for h, t in items)
-        return f'<div class="ft-col"><h4>{title}</h4><ul>{lis}</ul></div>'
+        return f'      <div class="ft-col"><h4>{title}</h4><ul>{lis}</ul></div>\n'
     return (
         '<footer class="footer">\n    <div class="footer-inner">\n'
-        f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="52" height="52">'
+        f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="44" height="44">'
         '<span><b>AO</b>17</span></a>'
-        '<p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
-        + "      " + col("Академиялар", [("academies.html", "Барлық академиялар"), ("academy/index.html", "CS Universe"), ("academies.html?g=tech", "Технология академиялары"), ("academy/career/index.html", "Мансап академиясы"), ("academy/business/index.html", "Бизнес мектебі"), ("academy/global/index.html", "Әлемдік нарық академиясы"), ("academy/design/index.html", "Дизайн академиясы"), ("academy/research/index.html", "Ғылыми зерттеу академиясы"), ("academy/finance/index.html", "Қаржылық сауаттылық академиясы"), ("academy/ailit/index.html", "ЖИ сауаттылығы академиясы (1-11 сынып)"), ("academy/trading/index.html", "Трейдинг академиясы"), ("academy/stocks/index.html", "Акциялар академиясы (бонус)"), ("academy/waves/index.html", "8D академиясы: толқын мен дыбыс"), ("academy/se/index.html", "8D университеті: SE"), ("academy/is/index.html", "8D университеті: IS"), ("academy/automation/index.html", "AI және бизнес автоматтандыру"), ("academy/mobile/index.html", "Мобильді қосымша инженериясы"), ("academy/qa/index.html", "QA және тестілеуді автоматтандыру"), ("academy/pro/index.html", "Кәсіби IT бағдарламалары"), ("academy/3d/index.html", "3D зертханалар"), ("programming.html", "Бағдарламалау"), ("academy/session/index.html", "Сессия академиясы: рубежка"), ("academy/examlab/index.html", "Exam Lab: C++/Java емтихан"), ("academy/codeexam/index.html", "Code Exam Academy (English)"), ("academy/bank/index.html", "Build a Bank миссиясы"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
-        + col("Оқу", [("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("map.html", "Курс картасы"), ("cheatsheet.html", "Шпаргалка"), ("glossary.html", "Сөздік"), ("exam.html", "Қорытынды емтихан"), ("yurt.html", "Менің шаңырағым")])
-        + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("playground.html", "Сынақ алаңы"), ("viz.html", "Визуализациялар"), ("flashcards.html", "Флэш-карточкалар"), ("games.html", "Ойындар"), ("debug.html", "Қатені тап"), ("detective.html", "SQL детектив"), ("flask.html", "Flask зертханасы"), ("projects.html", "Жобалар шеберханасы")])
-        + col("Жоба", [("about.html", "Курс туралы"), ("team.html", "Команда"), ("alash.html", "Алаш тұлғалары"), ("posters.html", "Афиша: постер мен фильм"), ("certificate.html", "Сертификат"), ("login.html", "Кіру: оқушы мен мұғалім"), ("teacher.html", "Мұғалім беті"), ("profile.html", "Менің кабинетім"), ("programs.html", "Бағдарламалар"), ("schools.html", "Мектептерге"), ("partners.html", "Серіктестерге"), ("international.html", "AO17 in English"), ("metrics.html", "Ашық метрикалар")])
-        + '\n      <div class="ft-legal">'
+        '<p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
+        + col("Академиялар", [("academies.html", "Барлық академиялар")] + [(f"academies.html?g={k}", name) for k, name, _ in registry.DIRECTIONS])
+        + col("Оқу", [("profile.html", "Менің кабинетім"), ("formats.html", "Сегіз формат"), ("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("glossary.html", "Сөздік"), ("cheatsheet.html", "Шпаргалка"), ("yurt.html", "Менің шаңырағым")])
+        + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("games.html", "Ойындар"), ("flashcards.html", "Карточкалар"), ("exam.html", "Қорытынды емтихан"), ("playground.html", "Сынақ алаңы"), ("world.html", "Комикс пен фильмдер")])
+        + col("Көмек", [("platform.html", "Платформа туралы"), ("teacher.html", "Мұғалімге"), ("schools.html", "Мектептерге"), ("programs.html", "Бағдарламалар"), ("partners.html", "Серіктестерге"), ("login.html", "Кіру"), ("international.html", "AO17 in English")])
+        + '      <div class="ft-legal">'
         '<p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p>'
+        f'<p class="ft-links"><a href="{p}copyright.html">Авторлық құқық және лицензиялар</a> <a href="{p}privacy.html">Құпиялылық</a> <a href="{p}accessibility.html">Қолжетімділік</a> '
+        f'<a href="{p}terms.html">Пайдалану шарттары</a> '
+        '<a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> '
+        '<a href="#" class="fb-open">Пікір қалдыру</a></p>'
+        '<div class="ft-lic">'
         f'<p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: {TEAM_NAMES}. <a href="{p}team.html">Команда</a></p>'
         '<p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. '
         'Қазақша аудармалардың авторы: Sagid Mustafa.</p>'
@@ -588,10 +597,7 @@ def footer_block(p):
         '<a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · '
         '<a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p>'
         f'<p class="ft-own">Авторлық курстар (AO17 командасы): <a href="{p}cpp/">C++</a> · <a href="{p}java/">Java</a> · <a href="{p}en/">Ағылшын тілі</a> · <a href="{p}math/">Математика</a></p>'
-        f'<p class="ft-links"><a href="{p}copyright.html">Авторлық құқық және лицензиялар</a> · <a href="{p}privacy.html">Құпиялылық</a> · <a href="{p}accessibility.html">Қолжетімділік</a> · '
-        f'<a href="{p}terms.html">Пайдалану шарттары</a> · '
-        '<a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · '
-        '<a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>\n'
+        '</div></div>\n'
         '    </div>\n  </footer>')
 
 
@@ -672,6 +678,10 @@ def process_page(path, prefix, active):
     if "<!-- build:lab-hub -->" in s:   # «Зертхана» беті: интерактив құралдар бір орталықта (tools/lab_hub.py)
         import lab_hub
         s = re.sub(r"<!-- build:lab-hub -->.*?<!-- /build:lab-hub -->", lambda _: lab_hub.hub_html(prefix), s, flags=re.S)
+    if "<!-- build:wing-library -->" in s:   # «Форматтар» кітапханасы: барлық формат бір бетте (tools/academy/winglib.py)
+        import academy_build  # noqa: F401  (tools/academy жолын қосады)
+        import winglib
+        s = re.sub(r"<!-- build:wing-library -->.*?<!-- /build:wing-library -->", lambda _: winglib.build(prefix), s, flags=re.S)
     if "<!-- build:profile-hub -->" in s:   # «Профиль»: жеке және жоба беттеріне бір жерден кіру (tools/profile_hub.py)
         import profile_hub
         s = re.sub(r"<!-- build:profile-hub -->.*?<!-- /build:profile-hub -->", lambda _: profile_hub.hub_html(prefix), s, flags=re.S)
@@ -1186,7 +1196,7 @@ def main():
                          ("debug.html", "practice"), ("map.html", "practice"),
                          ("detective.html", "practice"), ("flask.html", "practice"), ("projects.html", "practice"), ("exam.html", "practice"), ("profile.html", "profile"), ("yurt.html", "profile"), ("games.html", "games"), ("copyright.html", "about"), ("team.html", "about"), ("alash.html", "about"), ("courses.html", "courses"), ("programming.html", "courses"), ("partners.html", "about"), ("metrics.html", "about"), ("posters.html", "courses"),
                          ("schools.html", "about"), ("privacy.html", "about"), ("accessibility.html", "about"), ("terms.html", "about"), ("programs.html", "about"), ("international.html", "about"),
-                         ("academies.html", "academies"), ("lab.html", ""), ("bota2.html", "practice"), ("ata-ana.html", "profile"), ("olimp.html", "practice"), ("komekshi.html", ""), ("kodpen.html", "practice"), ("auyl.html", ""), ("robot.html", "")]:
+                         ("academies.html", "academies"), ("lab.html", ""), ("formats.html", "formats"), ("bota2.html", "practice"), ("ata-ana.html", "profile"), ("olimp.html", "practice"), ("komekshi.html", ""), ("kodpen.html", "practice"), ("auyl.html", ""), ("robot.html", "")]:
         if (ROOT / page).exists():
             process_page(ROOT / page, "", active)
     for tp in TEAM_PAGES:
@@ -1212,7 +1222,7 @@ def main():
     (ROOT / "assets/data/quiz.js").write_text(
         "window.CS50KZ_QUIZ = " + json.dumps(quiz, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     pages = ["", "practice.html", "playground.html", "viz.html", "flashcards.html", "glossary.html",
-             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "academies.html", "lab.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
+             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "academies.html", "lab.html", "formats.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in pages) + "</urlset>\n", encoding="utf-8")

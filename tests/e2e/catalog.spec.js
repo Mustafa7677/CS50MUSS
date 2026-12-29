@@ -17,9 +17,14 @@ test("каталог: барлық академия басты беттегід�
   const cards = page.locator(".acat-card");
   await expect(cards).toHaveCount(homeCards);
   await expect(page.locator("#acat-shown")).toHaveText(String(homeCards));
-  // алғашқы көрініс: тек алты бағыт, академиялар бағытты басқанда ашылады
-  await expect(page.locator(".acat-card:visible")).toHaveCount(0);
+  // алғашқы көрініс: барлық академия алты бағыт бойынша бірден көрінеді, ештеңе басудың керегі жоқ
+  await expect(page.locator(".acat-card:visible")).toHaveCount(homeCards);
+  await expect(page.locator(".acat-sec:visible")).toHaveCount(6);
   await expect(page.locator(".acat-dir")).toHaveCount(6);
+  await expect(page.locator(".acat-all")).toHaveAttribute("aria-pressed", "true");
+  // әр картада нақты дерек бар, ал жабысқақ жолақ 64 px-тен биік емес
+  for (const t of await page.locator(".acat-card .acat-facts").allInnerTexts()) expect(t).toMatch(/\d+\s\S+/);
+  expect((await page.locator(".acat-tools").boundingBox()).height).toBeLessThanOrEqual(64.5);
   const hrefs = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(new Set(hrefs).size).toBe(hrefs.length);
   for (const h of hrefs) expect(fs.existsSync(path.join(ROOT, h.endsWith("/") ? h + "index.html" : h)), h).toBe(true);
@@ -33,7 +38,7 @@ test("каталог: іздеу, санат және «кімге арналғ�
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.goto("academies.html");
-  const visible = page.locator(".acat-card:visible");
+  const visible = page.locator(".acat-card:visible"), all = await page.locator(".acat-card").count();
   await page.fill("#acat-q", "трейдинг");
   await expect(visible).toHaveCount(1);
   await expect(visible.first()).toHaveAttribute("data-id", "trading");
@@ -43,15 +48,17 @@ test("каталог: іздеу, санат және «кімге арналғ�
   await expect(page.locator(".acat-empty")).toBeVisible();
   await page.locator("#acat-q").press("Escape");
   await expect(page.locator(".acat-empty")).toBeHidden();
-  await expect(visible).toHaveCount(0);   // іздеу бос - қайтадан тек бағыттар
+  await expect(visible).toHaveCount(all);   // іздеу бос - қайтадан барлық академия
   await page.click('.acat-dir[data-g="money"]');
   await expect(visible).toHaveCount(3);
   await expect(page.locator('.acat-dir[data-g="money"]')).toHaveAttribute("aria-current", "true");
   await expect(page.locator(".acat-sec:visible")).toHaveCount(1);
   await expect(page).toHaveURL(/g=money/);
-  await page.click('.acat-dir[data-g="money"]');   // қайта басса - жабылады
-  await expect(visible).toHaveCount(0);
-  await page.click('.acat-chip[data-for="s"]');
+  await page.click('.acat-dir[data-g="money"]');   // қайта басса - барлық бағыт
+  await expect(visible).toHaveCount(all);
+  await expect(page).not.toHaveURL(/g=/);
+  await page.selectOption("#acat-for", "s");
+  await expect(page).toHaveURL(/for=s/);
   const n = await visible.count();
   expect(n).toBeGreaterThan(3);
   expect(n).toBeLessThan(await page.locator(".acat-card").count());
@@ -59,16 +66,20 @@ test("каталог: іздеу, санат және «кімге арналғ�
   // сүзгі мекенжайда: қайта ашқанда сол күй
   await page.goto("academies.html?g=tech&for=c");
   await expect(page.locator('.acat-dir[data-g="tech"]')).toHaveClass(/on/);
-  await expect(page.locator('.acat-chip[data-for="c"]')).toHaveClass(/on/);
+  await expect(page.locator("#acat-for")).toHaveValue("c");
+  expect(await visible.count()).toBeGreaterThan(0);
   for (const g of await visible.evaluateAll((as) => as.map((a) => a.dataset.g))) expect(g).toBe("tech");
   // жарамсыз параметр елемейді
   await page.goto("academies.html?g=%3Cx%3E&for=zz");
   await expect(page.locator(".acat-dir.on")).toHaveCount(0);
-  await expect(visible).toHaveCount(0);
+  await expect(page.locator("#acat-for")).toHaveValue("");
+  await expect(visible).toHaveCount(all);
+  await page.click('.acat-dir[data-g="tech"]');
+  await expect(page.locator(".acat-all")).toHaveAttribute("aria-pressed", "false");
   await page.click(".acat-all");
-  await expect(visible).toHaveCount(await page.locator(".acat-card").count());
+  await expect(visible).toHaveCount(all);
   await expect(page.locator(".acat-all")).toHaveAttribute("aria-pressed", "true");
-  // бағыт таңдалғанда бағыт карталары қысқарады, карталар жабысқақ іздеу жолағының астына түседі: axe беттің басынан тексереді
+  // карталар жабысқақ жолақтың астына түседі: axe беттің басынан тексереді
   await page.mouse.move(0, 0);
   await page.evaluate(() => window.scrollTo(0, 0));
   await addAxe(page);
@@ -78,18 +89,23 @@ test("каталог: іздеу, санат және «кімге арналғ�
   expect(errs).toEqual([]);
 });
 
-test("басты бет пен «Платформа туралы»: каталогқа апаратын батырмалар мен «Қайдан бастаймын?» сүзгісі", async ({ page }) => {
+test("басты бет пен «Платформа туралы»: каталогқа апаратын сілтемелер сүзгіні ашады, академия саны бірдей", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("platform.html");
   await expect(page.locator('.st-acts a.btn.gold')).toHaveAttribute("href", "academies.html");
   await page.goto("index.html");
-  await expect(page.locator('.hh-for-new a[href="academies.html?g=all"]')).toBeVisible();
-  const quick = page.locator(".st-start .st-quick a");
-  await expect(quick).toHaveCount(4);
-  await quick.nth(1).click();
-  await expect(page).toHaveURL(/academies\.html\?for=u/);
-  await expect(page.locator('.acat-chip[data-for="u"]')).toHaveAttribute("aria-pressed", "true");
-  for (const f of await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.for))) expect(f).toContain("u");
+  await expect(page.locator('main a[href="academies.html"]').first()).toBeAttached();
+  for (const g of ["edu", "tech", "prof", "uni", "future", "money"]) await expect(page.locator(`a[href="academies.html?g=${g}"]`).first(), g).toBeAttached();
+  // «кімге» сілтемелері: сүзгі ашылады, көрінген карта саны сілтемеде жазылған санмен бірдей
+  for (const f of ["s", "u"]) {
+    await page.goto("index.html");
+    const link = page.locator(`main a[href="academies.html?for=${f}"]`).first(), n = parseInt((await link.innerText()).match(/\d+/)[0], 10);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`academies\\.html\\?for=${f}`));
+    await expect(page.locator("#acat-for")).toHaveValue(f);
+    await expect(page.locator(".acat-card:visible")).toHaveCount(n);
+    for (const x of await page.locator(".acat-card:visible").evaluateAll((as) => as.map((a) => a.dataset.for))) expect(x).toContain(f);
+  }
 });
 
 test("каталог: алты бағыт, 35 академия бәрі бір бағытта, ескі сілтемелер жаңа бағытқа", async ({ page }) => {
@@ -110,7 +126,7 @@ test("каталог: алты бағыт, 35 академия бәрі бір �
   for (const [g, list] of Object.entries(want)) {
     await page.click(`.acat-dir[data-g="${g}"]`);
     expect((await ids()).sort(), g).toEqual([...list].sort());
-    await expect(page.locator(`.acat-dir[data-g="${g}"] .acat-dn`)).toHaveText(`${list.length} академия`);
+    await expect(page.locator(`#acat-${g} .acat-n`)).toHaveText(`${list.length} академия`);
     sum += list.length;
   }
   expect(sum).toBe(await page.locator(".acat-card").count());
@@ -122,16 +138,56 @@ test("каталог: алты бағыт, 35 академия бәрі бір �
   }
 });
 
-test("каталог: іздеу кез келген академияға тікелей апарады", async ({ page }) => {
+test("каталог: сүзгілер бірге жұмыс істейді, бос нәтижеден шығу жолы бар, Enter академияға тікелей апарады", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("academies.html?g=edu");
-  await page.fill("#acat-q", "кванттық");   // «Білім» бағыты ашық тұрса да, іздеу бәрінен табады
+  await page.fill("#acat-q", "кванттық");   // «Білім» бағытында жоқ: бос нәтиже басқа бағытта бар екенін айтады
+  await expect(page).toHaveURL(/g=edu&q=/);
+  await expect(page.locator(".acat-card:visible")).toHaveCount(0);
+  await expect(page.locator("#acat-shown")).toHaveText("0");
+  await page.locator(".acat-empty button", { hasText: "Барлық бағыттан көрсету: 1" }).click();
   await expect(page.locator(".acat-card:visible")).toHaveCount(1);
   await expect(page.locator(".acat-card:visible")).toHaveAttribute("data-id", "quantum");
   await expect(page.locator(".acat-dir.on")).toHaveCount(0);
   const href = await page.locator(".acat-card:visible").getAttribute("href");
   await page.locator("#acat-q").press("Enter");
   await page.waitForURL("**/" + href);
+});
+
+test("каталог: орысша пернетақтамен терілген сөз табылады, сабақ іздеуіне өтуге болады", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("academies.html");
+  const visible = page.locator(".acat-card:visible");
+  for (const [q, id] of [["каржылык сауаттылык", "finance"], ["киберкауипсиздик", "security"], ["гылыми зерттеу", "research"], ["КВАНТТЫК", "quantum"]]) {
+    await page.fill("#acat-q", q);
+    await expect(visible, q).toHaveCount(1);
+    await expect(visible.first(), q).toHaveAttribute("data-id", id);
+  }
+  // академия атауында жоқ сөз: сол сөзбен сайт іздеуі ашылады
+  await page.fill("#acat-q", "рекурсия");
+  await expect(visible).toHaveCount(0);
+  await page.locator(".acat-empty button", { hasText: "сабақтардан іздеу" }).click();
+  await expect(page.locator(".search-modal input")).toHaveValue("рекурсия");
+  await expect(page.locator(".search-results [role=option]").first()).toBeVisible();
+});
+
+test("каталог: ?g= бағыттың басына апарады, телефонда қатарында екі карта, жолақ жабысып тұрады", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("academies.html?g=uni");
+  await expect(page.locator(".acat-card:visible")).toHaveCount(7);
+  const head = page.locator("#acat-uni h2");
+  await expect(head).toBeInViewport();
+  const bar = await page.locator(".acat-tools").boundingBox();
+  expect(bar.height).toBeLessThanOrEqual(64.5);
+  await expect.poll(async () => (await head.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);   // тақырып жолақтың астында қалмайды
+  await page.click(".acat-all");
+  await page.evaluate(() => document.querySelector("#acat-future").scrollIntoView());
+  await expect.poll(async () => Math.round((await page.locator(".acat-tools").boundingBox()).y)).toBeLessThanOrEqual(62);
+  const xs = await page.locator("#acat-future .acat-card").evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.width)]));
+  expect(new Set(xs.map((x) => x[0])).size).toBe(2);
+  expect(new Set(xs.map((x) => x[1])).size).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
 test("каталог: оқу прогресі тек басталған академияда, нақты сандармен", async ({ page }) => {
@@ -239,8 +295,12 @@ test.describe("негізгі навигация: компьютер", () => {
     expect(main.x).toBeGreaterThanOrEqual(box.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await expect(page.locator(".topbar .nav > a[href$='academies.html']")).toBeHidden();
-    // шапкада ескі мәтінді сілтемелер жоқ: тек курс ауыстырғышы, іздеу, баптаулар және түс
-    for (const a of await page.locator(".topbar .nav > a").all()) await expect(a).toBeHidden();
+    // шапка панельді қайталамайды: онда панельде жоқ үш бөлім ғана, курс ауыстырғышы, іздеу, баптаулар және түс
+    await expect(page.locator(".topbar .nav > a:visible")).toHaveText(["Форматтар", "Жаттығу", "Лекциялар"]);
+    expect(await page.locator(".topbar .nav > a:visible").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["formats.html", "practice.html", "lectures.html#main"]);
+    await expect(page.locator(".topbar .nav > a.nv-r")).toHaveCount(2);
+    // панельдегі атау 84px-ке сыяды
+    for (const a of await bn.locator("a").all()) expect(await a.evaluate((e) => e.scrollWidth <= e.clientWidth), await a.textContent()).toBe(true);
     for (const sel of [".course-pill", ".search-open", ".prefs-open", ".theme-toggle"]) await expect(page.locator(`.topbar .nav ${sel}`)).toBeVisible();
     // жасырылған беттер жойылған жоқ: курс мәзірінде тұр
     await page.locator(".topbar .course-pill").click();

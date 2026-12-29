@@ -53,11 +53,11 @@ test("алтын жіп: басты бетте жеті түйін, скролл
   await expect(page.locator(".gt")).toBeHidden();
 });
 
-test("компас: қайда тұрғаныңды көрсетеді, үш академияның прогресі, Esc жабады; басты бетте жоқ", async ({ page }) => {
+test("компас: қайда тұрғаныңды көрсетеді, басталған академиялардың прогресі, Esc жабады; сабақ бетінде, тар экранда және басты бетте жоқ", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
-  await page.addInitScript(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "math:week-0": 1, "math:week-1": 1 } })));
-  await page.goto("math/lectures/week-41.html");
+  await page.addInitScript(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "math:week-0": 1, "math:week-1": 1, "python:week-0": 1 } })));
+  await page.goto("math/index.html");
   const btn = page.locator(".compass");
   await expect(btn).toHaveAttribute("aria-expanded", "false");
   await btn.click();
@@ -65,14 +65,24 @@ test("компас: қайда тұрғаныңды көрсетеді, үш а�
   const panel = page.locator("#compass-panel");
   await expect(panel).toBeVisible();
   await expect(panel.locator(".cp-here")).toContainText("Математика академиясы");
-  await expect(panel.locator(".cp-here")).toContainText("Екі еселі интеграл");
-  await expect(panel.locator(".cp-acs li")).toHaveCount(3);
+  // тізім каталогтан: осы бет академиясы, содан кейін тек басталғандары
+  await expect(panel.locator(".cp-acs li")).toHaveCount(2);
+  await expect(panel.locator(".cp-acs li").nth(1)).toContainText("Бағдарламалау академиясы");
+  await expect(panel.locator(".cp-acs li").nth(1)).toContainText("1/61");
   await expect(panel.locator(".cp-acs li.is-here")).toContainText("2/162");
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(btn).toBeFocused();
-  await page.goto("index.html");
+  // 1024 px-тен тар экранда мәтінді жаппас үшін мүлде жоқ, кеңейтсе қайтады
+  await page.setViewportSize({ width: 1000, height: 800 });
   await expect(page.locator(".compass")).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator(".compass")).toHaveCount(1);
+  for (const url of ["math/lectures/week-41.html", "academy/business/b01.html", "academy/m01/l01.html", "index.html", "academies.html"]) {
+    await page.goto(url);
+    await expect(page.locator(".topbar")).toBeVisible();
+    await expect(page.locator(".compass"), url).toHaveCount(0);
+  }
   expect(errs).toEqual([]);
 });
 

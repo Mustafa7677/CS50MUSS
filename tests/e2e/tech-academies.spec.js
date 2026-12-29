@@ -44,16 +44,18 @@ test("жеті академия беті: сілтемелер бар файлғ
   expect(Object.keys(owner).sort()).toEqual(all);
 });
 
-test("академия беті: маршрут төрт кезең, прогресс ортақ кілттен жиналады, жоба қадамдары сабаққа сілтейді", async ({ page }) => {
+test("академия беті: маршрут: негіз, зертхана, тереңдету, соңында жоба, прогресс ортақ кілттен жиналады, жоба қадамдары сабаққа сілтейді", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.goto("academy/ai/index.html");
   await expect(page.locator("h1")).toHaveText("Жасанды интеллект академиясы");
   await expect(page.locator(".ac-crumb a")).toHaveAttribute("href", "../../academies.html?g=tech");
-  expect(await page.locator(".acx-stage > h3").allTextContents()).toEqual(["Негіз", "3D зертхана", "Тереңдету", "Жоба: Өз классификаторың: деректен адал есепке дейін"]);
+  expect(await page.locator(".acx-stage summary h3").allTextContents()).toEqual(["Негіз", "Жасанды интеллект", "Тереңдету"]);
+  await expect(page.locator("#project h2")).toHaveText("Өз классификаторың: деректен адал есепке дейін");
   await expect(page.locator(".acx-steps > li")).toHaveCount(4);
-  await expect(page.locator('section:not(.pro-sec) .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
-  await expect(page.locator('#pro-ai-llm .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);   // кәсіби бағдарламаның модулі де осы сабаққа сүйенеді (programs.py)
+  await expect(page.locator('#project .acx-refs a[href$="ai-1-data.html"]')).toHaveCount(1);
+  await expect(page.locator('#pro-ai-llm a[href="../../academy/pro/ai-llm.html"]')).toHaveCount(1);   // кәсіби бағдарламаның ұзын жоспары бетте қайталанбайды: өз бетіне сілтеме
+  await expect(page.locator(".pro-sec, .acx-plan")).toHaveCount(0);
   await expect(page.locator("[data-acx-prog]")).toBeHidden();   // прогресс жоқ - жол жасырын
   const a1 = page.locator('.l3-lessons a[data-lid="ai-1-data"]');
   const q = +(await a1.getAttribute("data-q"));
@@ -92,9 +94,10 @@ test("басты бет пен мәзір: 13 қақпа, жеті технол�
   await expect(page.locator(".ac-soon-l")).toHaveCount(0);
   await expect(page.locator('.ac-soon-f a[href="programs.html#early"]')).toHaveText("Келесі академияны ұсыну");
   await page.click(".course-pill");
+  await expect(page.locator(".course-menu .cm-tech .cm-ac")).toHaveCount(7);
   expect(await page.locator(".course-menu .cm-tech .cm-ac").evaluateAll((as) => as.map((a) => new URL(a.href).pathname.replace(/^\//, ""))))
     .toEqual(IDS.map((id) => `academy/${id}/index.html`));
-  await expect(page.locator('.footer a[href="academies.html?g=tech"]')).toHaveText("Технология академиялары");
+  await expect(page.locator('.footer a[href="academies.html?g=tech"]')).toHaveText("Технология");
 });
 
 test("3D хаб пен сабақ: әр зертхана өз академиясына сілтейді", async ({ page }) => {
@@ -154,16 +157,17 @@ test("360px: академия беті көлденең жылжымайды; ax
   await ctx.close();
 });
 
-// Бірыңғай құрылым (tools/academy/structure.py): әр технология академиясында бір орында (hero-дан кейін) бір үлгідегі алты қадам.
+// Бірыңғай құрылым (tools/academy/structure.py): әр технология академиясында бір орында («Толығырақ» бөлігінде) бір үлгідегі алты қадам.
 test("бірыңғай құрылым: Курс → Модуль → Сабақ → Практика → Тест → Нәтиже, сандар беттің өз тізімінен, сілтемелер жұмыс істейді", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
   for (const id of IDS) {
     const f = `academy/${id}/index.html`, html = read(f);
     const main = html.slice(html.indexOf("<article"), html.indexOf("</article>"));
-    // жолақ hero-дан кейін, «Әдіс пен техника» мен маршруттан бұрын
-    expect(main.indexOf('id="path"'), f).toBeGreaterThan(main.indexOf("</header>"));
-    expect(main.indexOf('id="path"'), f).toBeLessThan(main.indexOf('id="route"'));
+    // алдымен маршрут; жолақ - «Толығырақ» бөлігінде, біреу ғана
+    expect(main.match(/id="path"/g), f).toHaveLength(1);
+    expect(main.indexOf('id="path"'), f).toBeGreaterThan(main.indexOf('id="route"'));
+    expect(main.indexOf('id="path"'), f).toBeGreaterThan(main.indexOf('id="more"'));
     const lessons = [...main.matchAll(/data-lid="([^"]+)" data-q="(\d+)"/g)];
     const num = (k) => +(main.match(new RegExp(`class="ap-${k}"><a [^>]*><span class="ap-k">[^<]*</span><b>(\\d+)</b>`)) || [])[1];
     expect(num("lesson"), f).toBe(lessons.length);
@@ -174,7 +178,7 @@ test("бірыңғай құрылым: Курс → Модуль → Сабақ 
     expect(num("result"), f).toBe([...main.matchAll(/<ol class="acx-steps">/g)].length && (main.split('<ol class="acx-steps">')[1].split("</ol>")[0].match(/<li><p>/g) || []).length);
   }
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("academy/data/index.html");
+  await page.goto("academy/data/index.html#path");
   const steps = page.locator(".ac-path ol > li");
   await expect(steps.locator(".ap-k")).toHaveText(["Курс", "Модуль", "Сабақ", "Практика", "Тест", "Нәтиже"]);
   for (const a of await steps.locator("a").all()) {
@@ -189,7 +193,7 @@ test("бірыңғай құрылым: Курс → Модуль → Сабақ 
   await expect(page).toHaveURL(/academy\/3d\/[a-z]+\/[a-z0-9-]+\.html$/);
   // axe түсті тексереді: айналдыру анимациясы (.content h2 біртіндеп көрінеді) тақырыпты жартылай мөлдір ұстап тұрмасын
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("academy/data/index.html");
+  await page.goto("academy/data/index.html#path");
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async () => (await window.axe.run(".ac-path", { runOnly: ["wcag2a", "wcag2aa"] })).violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target).join(" ")));
   expect(res).toEqual([]);

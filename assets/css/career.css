@@ -125,6 +125,14 @@
 .mk .mk-res li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
 .mk .mk-res li:last-child { border-bottom: 0; }
 .mk .mk-res small { display: block; margin-top: 2px; color: var(--muted); line-height: 1.45; }
+/* құралдың «Сынап көр» сынақтары (career.js: h.tries) */
+.mk .mk-try { margin: 14px 0 0; padding: 14px 18px 16px; border: 1.5px dashed color-mix(in srgb, var(--a2) 45%, var(--border)); border-radius: 16px; background: var(--surface); }
+.mk .mk-try-h { margin: 0 0 8px; } .mk-try-h b { font-size: 1.05rem; } .mk-try-h span { margin-left: 8px; color: var(--muted); font-weight: 700; }
+.mk .mk-try ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: tr; }
+.mk .mk-try li { position: relative; margin: 0; padding: 3px 0 3px 40px; line-height: 1.5; counter-increment: tr; }
+.mk-try li::before { content: counter(tr); position: absolute; left: 0; top: 1px; width: 27px; height: 27px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--a2); border-radius: 50%; color: var(--mk-ink); font: 800 .85rem/1 Inter, sans-serif; }
+.mk-try li.is-ok::before { content: "✓"; border-color: var(--ok); background: var(--ok); color: var(--surface); } .mk-try small { display: block; color: var(--muted); font-size: .93rem; } .mk .mk-try-s { margin: 8px 0 0; color: var(--ok); font-weight: 700; } .mk-try-s:empty { display: none; }
+@media print { .mk-try { display: none; } }
 .mk .mk-app textarea[name=t] { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88rem; }
 
 /* 6. Түйіндеме: пішін және A4 парақтың алдын ала көрінісі */
@@ -203,22 +211,7 @@
 .mk .mk-next { text-align: right; border-right: 4px solid var(--a2) !important; }
 .mk .mk-prev { border-left: 4px solid var(--a2) !important; }
 
-/* ================================================================ академияның беті */
-.mk.mk-home .acx-hero { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); align-items: start; }
-.mk.mk-home .acx-stats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-.mk .mk-pack { min-width: 0; padding: 16px 18px; border-radius: 14px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .18); }
-.mk .mk-pack h2 { margin: 0 0 6px; color: #fff; font-size: 1.12rem; }
-.mk .mk-pack > p { margin: 0 0 10px; color: rgb(255 255 255 / .8); font-size: .88rem; line-height: 1.45; }
-.mk .mk-pack-l { list-style: none; margin: 0 0 10px; padding: 0; counter-reset: pk; }
-.mk .mk-pack-l a { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 8px; color: #f3f4f1; text-decoration: none; font-size: .93rem; line-height: 1.35; }
-.mk .mk-pack-l a:hover { background: rgb(255 255 255 / .08); }
-.mk .mk-pack-l a:focus-visible { outline: 3px solid #f2d36b; outline-offset: 1px; }
-.mk .mk-pk { flex: none; width: 18px; height: 18px; border: 2px solid rgb(255 255 255 / .55); border-radius: 5px; }
-.mk .mk-pack-l .is-done .mk-pk { border-color: var(--a); background: var(--a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%231b1f24' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
-.mk .mk-pack-l .is-done a { color: #fff; font-weight: 600; }
-.mk .mk-pack-n { margin: 0; color: var(--a); font-weight: 700; }
-.mk.mk-home .acx-list a.is-done { border-left-color: var(--ok); background: var(--ok-soft); }
-.mk.mk-home .acx-list a.is-started { border-left-style: dashed; }
+/* ================================================================ академияның беті: негізгі стилі ao-wings-hub.css-те */
 .mk .mk-done { color: var(--ok); font-weight: 700; }
 .mk .mk-pj { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
 .mk .mk-pj a { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 11px 14px; border: 1px solid var(--border); border-top: 4px solid var(--a2); border-radius: 10px; color: var(--text); text-decoration: none; }
@@ -233,7 +226,6 @@
   .mk .mk-cvp { position: static; }
 }
 @media (max-width: 720px) {
-  .mk.mk-home .acx-hero { grid-template-columns: minmax(0, 1fr); }
   .mk .mk-toc { top: 56px; }
   .mk .mk-pn { grid-template-columns: minmax(0, 1fr); }
   .mk .mk-rng { grid-template-columns: minmax(0, 1fr) 96px 1.4em; }
@@ -256,7 +248,7 @@
 .mk .mk-script { margin: 0 0 10px; padding-left: 1.4em; line-height: 1.55; }
 .mk .mk-script li + li { margin-top: 5px; }
 .mk .mk-tab input { width: 100%; min-width: 3.5rem; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .9rem; }
-.mk .mk-tab input[type=number] { max-width: 6.5rem; }
+.mk .mk-tab input:is([type=number], [inputmode=decimal]) { max-width: 6.5rem; }
 .mk .mk-tab td:first-child input { min-width: 9rem; }
 .mk .mk-tab input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .mk .mk-tab td[data-ice], .mk .mk-tab td[data-p] { font-weight: 700; color: var(--mk-ink); white-space: nowrap; }

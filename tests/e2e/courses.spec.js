@@ -176,9 +176,11 @@ test("құрылым: курс таңдағыш, іздеу/сөздік/кар�
   // Іздеу курс бойынша сүзіледі
   await page.keyboard.press("Control+k");
   await expect(page.locator(".search-modal input")).toBeFocused();
-  await page.click('.search-scope button[data-s="ai"]');
+  await expect(page.locator(".search-scope")).toBeHidden();   // бос іздеуде сүзгі жоқ, сөз жазылғанда шығады
   await page.keyboard.type("іздеу");
-  await expect(page.locator(".search-results li a").first()).toBeVisible();
+  await page.click('.search-scope button[data-s="ai"]');
+  await expect(page.locator('.search-scope button[data-s="ai"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.search-results [role=group][aria-label="Лекциялар"] a').first()).toBeVisible();
   const hrefs = await page.locator(".search-results li a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   expect(hrefs.length).toBeGreaterThan(0);
   expect(hrefs.every((h) => /ai\/lectures\//.test(h))).toBe(true);

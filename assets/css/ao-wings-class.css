@@ -1,0 +1,198 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17 «Тақта режимі» (assets/js/ao-wings-class.js): сабақтың проекторға арналған слайдтары.
+   --u - негізгі өлшем: 1366×768-де 28 px, 4:3 проекторда да сол, үлкен экранда өседі; --k - орын болса, мәтінді тағы үлкейтетін еселік (1-1,4). */
+html.wt-on, html.wt-on body { overflow: hidden; }
+.wt { --u: clamp(18px, min(3.65vh, 2.75vw), 64px); --k: 1; --in: color-mix(in srgb, var(--a2) 78%, var(--text)); --ln: color-mix(in srgb, var(--a2) 26%, var(--border)); --tint: color-mix(in srgb, var(--a2) 9%, var(--surface));
+  position: fixed; inset: 0; z-index: 2000; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg); color: var(--text); font: 500 var(--u)/1.42 Inter, system-ui, sans-serif; }
+:root[data-theme="dark"] .wt { --in: color-mix(in srgb, var(--a) 80%, var(--text)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wt { --in: color-mix(in srgb, var(--a) 80%, var(--text)); } }
+.wt :is(p, h2, h3, ul, ol, li, blockquote, figure, dl, dd) { margin: 0; }
+.wt :is(ul, ol) { padding: 0; list-style: none; }
+:where(.wt) button { font: inherit; color: inherit; cursor: pointer; }
+:is(.wt-i, .wt-b) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wt .mk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wt :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wt :is(.wt-h, .wt-m):focus { outline: none; }
+
+/* ---------------------------------------------------------------- жоғарғы жолақ: жоспар мен уақыт */
+.wt-top { display: flex; align-items: center; gap: 6px; padding: 6px 14px 4px 20px; }
+.wt-top nav { flex: 1 1 auto; min-width: 0; }
+.wt-rail { display: flex; gap: 5px; }
+.wt-rail li { flex: 1 1 auto; min-width: 0; }
+.wt-rail button { display: grid; gap: 5px; align-content: center; width: 100%; min-height: 46px; padding: 0; border: 0; border-radius: 6px; background: none; text-align: left; }
+.wt-rail i { display: block; height: 6px; border-radius: 4px; background: color-mix(in srgb, var(--text) 16%, transparent); overflow: hidden; }
+.wt-rail u { display: block; height: 100%; background: var(--in); transform: scaleX(0); transform-origin: 0 50%; }
+.wt-rail span { overflow: hidden; color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+.wt-rail small { font-size: 13px; font-weight: 500; }
+.wt-rail .is-on span { color: var(--text); font-weight: 800; }
+.wt-rail button:hover span { color: var(--in); }
+.wt-ck { flex: none; display: grid; justify-items: end; min-width: 74px; padding: 0 8px 0 10px; line-height: 1.1; }
+.wt-ck b { font-size: 24px; font-variant-numeric: tabular-nums; } .wt-ck small { color: var(--muted); font-size: 13px; }
+.wt-ck.is-over b { color: var(--bad); }
+.wt-i { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 10px; background: none; }
+.wt-i:hover { background: color-mix(in srgb, var(--text) 9%, transparent); } .wt-i svg { width: 24px; height: 24px; }
+.wt.is-prep .wt-top { justify-content: flex-end; } .wt.is-prep :is(.wt-top nav, .wt-ck, .wt-ft) { display: none; } .wt.is-prep { grid-template-rows: auto minmax(0, 1fr); }
+
+/* ---------------------------------------------------------------- төменгі жолақ: мұғалімге ескерту, бағыт */
+.wt-ft { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 6px 20px 10px 12px; }
+.wt-ft .wt-i[aria-pressed=false] { color: var(--muted); opacity: .75; }
+.wt-note { flex: 1 1 auto; color: var(--muted); font-size: 18px; line-height: 1.35; max-width: 92ch; }
+.wt.no-note .wt-note { visibility: hidden; }
+.wt-c { flex: none; margin-left: auto !important; color: var(--muted); font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wt-b { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 56px; min-height: 52px; padding: 6px 14px; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 20px !important; font-weight: 700 !important; }
+.wt-b svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.wt-b:hover { border-color: var(--in); }
+.wt-b:disabled { opacity: .35; cursor: default; border-color: var(--border); }
+.wt-b.is-go { padding: 6px 22px; border-color: var(--accent); background: var(--accent); color: var(--on-accent, #fff); }
+.wt-b.is-go:hover { filter: brightness(1.1); }
+
+/* ---------------------------------------------------------------- слайд */
+.wt-m { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 clamp(16px, 4.4vw, 90px); }
+.wt-s { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * .9); padding: 10px 0; font-size: calc(var(--u) * var(--k)); }
+.wt-s > * { animation: wt-in .32s ease-out; }
+@keyframes wt-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .wt-s > * { animation: none; } .wt * { transition: none !important; } }
+html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { transition: none !important; }
+.wt .wt-h { color: var(--text); font: 700 1.42em/1.2 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+.wt .wt-h.is-xl { font-size: 2.1em; line-height: 1.1; }
+.wt .wt-h.is-q { font: 700 1.16em/1.34 Inter, system-ui, sans-serif; letter-spacing: 0; text-wrap: pretty; max-width: 58ch; }
+.wt-rv { padding: .1em 0 .1em .7em; border-left: 5px solid var(--in); max-width: 72ch; }
+
+/* мақсат */
+.wt-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2em; align-items: center; }
+.wt-ac { margin-bottom: .5em !important; color: var(--in); font-weight: 700; }
+.wt-goal .wt-gl { margin-top: 1.1em; padding-top: .9em; border-top: 3px solid var(--in); max-width: 34em; font-size: 1.16em; }
+.wt-gl b { display: block; color: var(--muted); font-size: .82em; font-weight: 600; }
+.wt-ring { width: clamp(150px, 34vh, 420px); }
+.wt-ring .wg-ring { display: block; width: 100%; height: auto; }
+.wt-ring .wg-ring .wg-q { fill: var(--tint); stroke: var(--in); }
+.wt-ring .wg-ring .wg-top { stroke: var(--in); }
+
+/* сөйлем: келісесің бе */
+.wt-claim { display: grid; gap: .7em; }
+.wt-claim .wt-h { font: 600 1em/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; color: var(--muted); }
+.wt blockquote { padding: 0; border: 0; background: none; color: var(--text); font: 700 1.75em/1.26 var(--display); max-width: 26em; text-wrap: balance; }
+
+/* нұсқалар мен қол санау */
+.wt-o { display: grid; gap: 10px; }
+.wt-o.is-2 { grid-template-columns: 1fr 1fr; gap: 16px; }
+.wt-o li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7em; min-height: 2.5em; padding: .3em .5em .3em .7em; border: 2px solid var(--ln); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.wt-bar { position: absolute; inset: 0; background: color-mix(in srgb, var(--a2) 20%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s; }
+.wt-o li > :not(.wt-bar) { position: relative; }
+.wt-l { color: var(--in); font-weight: 800; }
+.wt-tx { padding: .2em 0; line-height: 1.32; text-align: left; }
+.wt-o button.wt-tx { min-height: 44px; border: 0; background: none; border-radius: 8px; }
+.wt-o.is-pick li:hover { border-color: var(--in); }
+.wt-o button.wt-tx:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.wt-n { display: flex; align-items: center; gap: 2px; }
+.wt-n button { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 30px; line-height: 1; }
+.wt-n button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+.wt-n input { box-sizing: border-box; width: 2.1em; min-height: 46px; padding: 0; border: 0; border-bottom: 3px solid var(--ln); border-radius: 6px 6px 0 0; background: none; color: var(--text); font: 800 1em/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+.wt-o.is-done .wt-n button { display: none; } .wt-o.is-done li:not(.is-ok) > :not(.wt-bar) { opacity: .62; }
+.wt-o li.is-ok { border-color: var(--ok); border-width: 4px; } .wt-o li.is-ok .wt-l { color: var(--ok); } .wt-o li.is-ok .wt-bar { background: color-mix(in srgb, var(--ok) 26%, transparent); }
+
+/* фильм: беттің өз ойнатқышы */
+.wt-s.is-film { padding: 0; }
+.wt-s:is(.is-film, .is-fig, .is-game) { height: 100%; }
+.wt-film, .wt-film .wg-p { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.wt-film.mk .wg-p { padding: 0; border: 0; background: none; }
+.wt .wv { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; border-radius: 14px; }
+.wt .wv-stage { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 0; }
+.wt .wv [data-fs] { display: none; }
+
+/* комикс */
+.wt-cx { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 1.6em; align-items: center; }
+.wt-cx.is-wide { grid-template-columns: minmax(0, 1fr); gap: .8em; }
+.wt-pic { overflow: hidden; border: 4px solid #1b1510; border-radius: 6px; background: #f7f1e3; }
+.wt-pic { --ph: calc(100vh - 250px); box-sizing: border-box; justify-self: center; width: min(100%, calc(var(--ph) * var(--r, 1.6))); }
+.wt-pic svg { display: block !important; width: 100%; height: auto; border: 0; }
+.wt-say { display: grid; gap: .7em; align-content: center; } .wt-say > div { display: grid; gap: .6em; }
+.wt-cx.is-wide .wt-say > div { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.4em; }
+.wt-say p { font-size: 1.04em; line-height: 1.34; } .wt-say b { display: block; color: var(--in); }
+.wt-say .wt-cap { color: var(--muted); font-weight: 700; } .wt-say .wt-alt { color: var(--muted); font-size: 1em; }
+.wt-cx.is-ask p { margin-top: .7em; font-size: 1.1em; }
+
+/* сызба */
+.wt-s.is-fig { justify-content: stretch; }
+.wt-fig { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .8em; }
+.wt-box { min-height: 0; display: grid; align-content: center; overflow: hidden; }
+.wt-box .wg-box { width: 100%; max-width: none; }
+.wt-box .wf svg:not(.wf-ic) { stroke-width: inherit; }
+
+/* жағдаят */
+.wt-role { display: grid; gap: .8em; } .wt-role p { max-width: 34em; font-size: 1.16em; }
+.wt-r { display: grid; gap: .6em; --c: var(--bad); } .wt-r.p1 { --c: var(--warn, #8a5a00); } .wt-r.p2 { --c: var(--ok); }
+.wt .wt-r .wt-h { color: var(--c); }
+.wt-ch { color: var(--muted); max-width: 62ch; } .wt-cq { padding-left: .7em; border-left: 6px solid var(--c); font-size: 1.16em; max-width: 52ch; }
+.wt-e { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: .8em 2em; align-items: start; }
+.wt-e > div { display: grid; gap: .6em; }
+.wt-log { display: grid; gap: .5em; counter-reset: c; } .wt-log li { position: relative; padding-left: 1.5em; line-height: 1.32; counter-increment: c; }
+.wt-log li::before { content: ""; position: absolute; left: 0; top: .34em; width: .74em; height: .74em; box-sizing: border-box; border: .16em solid var(--c); border-radius: 50%; --c: var(--bad); }
+.wt-log .p1::before { --c: var(--warn, #8a5a00); } .wt-log .p2::before { --c: var(--ok); background: var(--c); }
+.wt-sc { color: var(--muted); font-weight: 700; }
+
+/* үлгі, құрал, ойын */
+.wt-md { display: grid; gap: .8em; }
+.wt-st { display: flex; gap: 6px; } .wt-st i { flex: 0 1 44px; height: 6px; border-radius: 4px; background: color-mix(in srgb, var(--text) 16%, transparent); } .wt-st .on { background: var(--in); }
+.wt-fx { padding: .8em 1em; border: 2px solid var(--ln); border-radius: 14px; background: var(--surface); font: 600 1.16em/1.45 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: break-word; }
+.wt-fx.is-code { font: 500 1em/1.5 var(--mono, monospace); background: var(--code-bg); color: var(--code-text); }
+.wt-s.is-tool { justify-content: flex-start; }
+.wt-tool { display: grid; gap: .5em; } .wt-tool > .mk { font-size: 1rem; min-width: 0; }
+.wt-tool.wt-tool .mk-tool { margin: 0; padding: 0; border: 0; background: none; transform: none; box-shadow: none; }
+.wt-tool .mk-app { font-size: 1rem; line-height: 1.5; }
+@media (min-width: 900px) and (min-height: 600px) { .wt-tool .mk-app { zoom: 1.6; } }
+.wt-s.is-game { justify-content: stretch; } .wt-game { width: 100%; } .wt-game .ug { max-width: none; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .wt-game .ug { zoom: 1.6; font-size: 1.08rem; }
+  .wt-game .ug:has(.g-arqan) .ug-bar, .wt-game .g-arqan .ug-how { display: none; }
+  .wt-game .g-arqan { grid-template: "tm tm" auto "q q" auto "st o" auto "r nx" auto / minmax(0, 1fr) minmax(0, 1.12fr); gap: 10px 14px; }
+  .g-arqan > .ug-tm { grid-area: tm; } .g-arqan > .ug-q { grid-area: q; } .g-arqan > .ug-r { grid-area: r; } .g-arqan > .ug-nx { grid-area: nx; }
+  .wt-game .g-arqan > .ug-st { grid-area: st; height: auto; min-height: 148px; } .wt-game .g-arqan > .ug-o { grid-area: o; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .wt-game .g-arqan > .ug-nx { justify-self: end; align-self: end; } .wt-game .g-arqan > .ug-r { grid-column: 1 / -1; padding-right: 0; } .wt-game .g-arqan > .ug-nx { grid-row: 5; grid-column: 1 / -1; }
+}
+
+/* нәтиже мен қорытынды */
+.wt-res { display: grid; gap: .9em; } .wt-res ol { display: grid; gap: .6em; }
+.wt-res li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: .2em 1em; align-items: center; }
+.wt-res span { line-height: 1.32; } .wt-res i { height: 1.1em; border-radius: 6px; background: color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; }
+.wt-res i b { display: block; width: 100%; height: 100%; background: var(--ok); transform: scaleX(var(--v)); transform-origin: 0 50%; } .wt-res .is-low i b { background: var(--bad); }
+.wt-res em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wt-ba { display: grid; gap: .4em; margin-top: .7em !important; } .wt-ba div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 1em; align-items: center; } .wt-ba dt { color: var(--muted); }
+.wt-ba dd { position: relative; padding: .2em .6em; border-radius: 8px; background: color-mix(in srgb, var(--text) 10%, transparent); font-weight: 700; overflow: hidden; isolation: isolate; }
+.wt-ba i { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--ok) 34%, transparent); transform: scaleX(var(--v)); transform-origin: 0 50%; }
+.wt-sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2em 2.4em; align-items: center; }
+.wt-sum ul { display: grid; gap: .6em; margin-top: .8em; } .wt-sum li { position: relative; padding-left: 1em; line-height: 1.4; }
+.wt-sum li::before { content: ""; position: absolute; left: 0; top: .52em; width: .42em; height: .42em; border-radius: 50%; background: var(--in); }
+.wt-qr { width: min(46vh, 34vw); } .wt-qi { padding: 10px; border-radius: 12px; background: #fff; } .wt-qi svg { display: block; width: 100%; height: auto; stroke: none; }
+.wt-qr figcaption { margin-top: .5em; font-size: .92em; line-height: 1.36; } .wt-qr b { display: block; } .wt-qr small { display: block; margin-top: .3em; color: var(--muted); font-size: max(15px, .62em); overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- дайындық */
+.wt-s.is-prep { font-size: clamp(17px, min(2.7vh, 2vw), 34px); }
+.wt-pp { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.4em 3em; align-items: center; }
+.wt-pa { display: grid; gap: .9em; } .wt-pa .wt-ac { margin: 0 !important; }
+.wt-seg { display: inline-flex; justify-self: start; padding: 4px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); }
+.wt-seg button { min-height: 46px; padding: 4px 22px; border: 0; border-radius: 9px; background: none; font-weight: 700; } .wt-seg [aria-pressed=true] { background: var(--in); color: var(--bg); }
+.wt-keys { color: var(--muted); font-size: 15px; line-height: 2; } .wt-keys kbd { padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: 600 14px Inter, sans-serif; }
+.wt-pb h3 { margin: 0 0 .3em; font: 700 1.1em/1.2 var(--display); }
+.wt-pb li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); } .wt-pb li:last-child { border-bottom: 1px solid var(--border); }
+.wt-pb label { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 5px 0; font-weight: 700; line-height: 1.25; cursor: pointer; } .wt-pb small { display: block; color: var(--muted); font-size: 15px; font-weight: 500; }
+.wt-pb input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); } .wt-pb b { flex: none; font-variant-numeric: tabular-nums; } .wt-pb .is-off span { color: var(--muted); }
+
+/* ---------------------------------------------------------------- 4:3 және телефон */
+@media (max-width: 1100px) { .wt-rail span { font-size: 13px; } .wt-rail small { display: none; } .wt-goal, .wt-pp { gap: 1.4em; } }
+@media (min-width: 701px) {
+  .wt .wv-fig { zoom: 1.5; } .wt .wv-cap { font-size: calc(var(--u) * 1.02); line-height: 1.34; } .wt .wv.no-fig .wv-cap { font-size: calc(var(--u) * 1.2); }
+  .wt .wg-p .wv-h { font-size: calc(var(--u) * 1.3); } .wt .wg-p .wv[data-st=poster] .wv-h { font-size: calc(var(--u) * 2.2); margin-top: 9cqh; }
+  .wt .wv-k, .wt .wv-t { font-size: 18px; } .wt .wv-ask .wv-ak { font-size: calc(var(--u) * .8); } .wt .wv-ask .wv-aq { font-size: calc(var(--u) * 1.4); } .wt .wv-ao button, .wt .wv-af { font-size: var(--u); } .wt .wv-big { font-size: calc(var(--u) * .95); } .wt .wv-big small { font-size: 18px; }
+}
+@media (max-width: 700px) {
+  .wt-top { padding: 4px 8px; flex-wrap: wrap; } .wt-top nav { order: 5; flex: 1 0 100%; } .wt-ck { margin-right: auto !important; justify-items: start; }
+  .wt-rail { gap: 3px; } .wt-rail button { min-height: 44px; } .wt-rail span { display: none; }
+  .wt-m { padding: 0 16px; } .wt .wt-h.is-xl { font-size: 1.7em; } .wt blockquote { font-size: 1.4em; }
+  .wt-goal, .wt-pp, .wt-cx, .wt-e, .wt-sum, .wt-o.is-2 { grid-template-columns: minmax(0, 1fr); } .wt-ring { width: 120px; grid-row: 1; }
+  .wt-cx.is-wide .wt-say > div { grid-auto-flow: row; gap: .6em; }
+  .wt-o li { grid-template-columns: auto minmax(0, 1fr); } .wt-n { grid-column: 1 / -1; justify-self: end; }
+  .wt-res li { grid-template-columns: minmax(0, 1fr) auto; } .wt-res span { grid-column: 1 / -1; } .wt-ba div { grid-template-columns: minmax(0, 1fr); gap: .1em; }
+  .wt-ft { flex-wrap: wrap; padding: 4px 10px 10px; gap: 6px 8px; } .wt-note { flex: 1 1 70%; font-size: 15px; min-height: 2.7em; } .wt-qr { width: min(100%, 300px); }
+  .wt-ft [data-wta=next] { flex: 1 1 auto; } .wt-s:is(.is-fig, .is-game) { height: auto; } .wt-box { overflow: visible; }
+}

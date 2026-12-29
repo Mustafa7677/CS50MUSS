@@ -77,7 +77,7 @@ def extra_html(pre):
         проблема тудыруы мүмкін. Бұл академияның әр сабағында модель бар, ал әр модельдің жорамалы мен шегі ашық айтылады. Модель шешімді
         өзі қабылдамайды: ол адамға таңдаудың салдарын алдын ала көруге көмектеседі.</p>
         <p class="acx-gi">Негізді толықтыратын AO17 бөлімдері: <a href="{pre}academy/engineering/index.html">Инженерия академиясы</a>,
-        <a href="{pre}academy/research/index.html">Ғылыми жоба академиясы</a>, <a href="{pre}academy/world/index.html">AO17 World Simulator</a>.</p>
+        <a href="{pre}academy/research/index.html">Ғылыми зерттеу академиясы</a>, <a href="{pre}academy/world/index.html">AO17 World Simulator</a>.</p>
       </section>"""
 
 

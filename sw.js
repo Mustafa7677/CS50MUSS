@@ -33,6 +33,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   // Бейнені (промо-ролик) браузер бөліп сұрайды (Range): оны кэштемей, тікелей желіге жібереміз
   if (/\.mp4$/.test(new URL(req.url).pathname)) return;
+  // Дыбыс та бөліп сұралады. «Жолда тыңда» үшін сақталған файл болса, соның керек бөлігін береміз (интернет те, трафик те керек емес); болмаса желіден
+  if (/\.mp3$/.test(new URL(req.url).pathname)) { e.respondWith(savedAudio(req).then((r) => r || fetch(req))); return; }
   // Желі бірінші, сосын кэш: сайт жаңарғанда оқушы бірден жаңа нұсқаны көреді
   // Сайттың өз файлдары (JS, деректер, суреттер) серверден тексеріліп алынады: браузердің 10 минуттық
   // HTTP кэші ескі нұсқаны бермесін. Бет навигациясын өзгертпейміз (redirect-пен қате бермесін).
@@ -57,3 +59,14 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === "navigate" ? caches.match("index.html") : Response.error())))
   );
 });
+
+// Сақталған дыбыс (ao17-pack-audio): мекенжайындағы ?нұсқа да сәйкес келуі керек, сондықтан мәтіні жаңарған сабақтың ескі дауысы берілмейді
+async function savedAudio(req) {
+  const hit = await caches.match(req.url).catch(() => null);
+  if (!hit) return null;
+  const m = /bytes=(\d+)-(\d*)/.exec(req.headers.get("range") || "");
+  if (!m) return hit;
+  const b = await hit.arrayBuffer(), n = b.byteLength, from = +m[1], to = m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  if (from >= n) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${n}` } });
+  return new Response(b.slice(from, to + 1), { status: 206, headers: { "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Content-Range": `bytes ${from}-${to}/${n}`, "Content-Length": String(to - from + 1) } });
+}

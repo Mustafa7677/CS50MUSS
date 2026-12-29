@@ -101,12 +101,11 @@ test("«Әріптен кодқа»: Ә әрпінің коды мен байт�
   expect((await page.locator("#c1 .bits").textContent()).replace(/\s/g, "")).toBe(bytes.replace(/ /g, ""));
 });
 
-test("бүкіл жол: сайт → «Шақыру» → академия → оның прологы → біткен соң академия өзі ашылады; екінші рет фильм жоқ", async ({ page }) => {
+test("бүкіл жол: «Шақыру» → академия → оның прологы → біткен соң академия өзі ашылады; екінші рет фильм жоқ", async ({ page }) => {
   test.setTimeout(90000);
   await blockFonts(page.context());
   await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
-  await page.goto("index.html");
-  await page.waitForURL(/film\/\?intro=1/);
+  await page.goto("film/?intro=1");   // басты бет фильмге мәжбүрлеп апармайды: «Шақыру» фильмі сілтемемен ашылады
   await page.waitForFunction(() => window.AO17Film);
   await page.evaluate(() => window.AO17Film.seek(window.AO17Film.END - .01));
   await page.click("#s8 .w-math");

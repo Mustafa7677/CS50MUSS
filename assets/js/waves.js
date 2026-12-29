@@ -327,7 +327,7 @@
       id: "w05",
       params: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ k: "a" + n, t: `${n}-гармоника`, min: 0, max: 1, step: 0.01, v: n === 1 ? 1 : 0, u: "" })),
       presets: [["Таза синус (сыбызғыға жақын)", [1, 0, 0, 0, 0, 0, 0, 0]], ["Тік бұрышты", [1, 2, 3, 4, 5, 6, 7, 8].map(P.squareA)], ["Домбыраға ұқсас (модель)", [1, 0.62, 0.48, 0.3, 0.22, 0.12, 0.08, 0.05]]],
-      read: (p) => `Гармоникалар: ${harm(p).map((a, i) => `${i + 1}: ${dec(a, 2)}`).join(", ")}. Ара тәрізді мақсаттан ауытқу ${dec(LESSONS.timbre.err(p), 3)}.`,
+      read: (p) => `Гармоникалар: ${harm(p).map((a, i) => `${i + 1}: ${dec(a, 2)}`).join(", ")}. Ара тісті мақсаттан ауытқу ${dec(LESSONS.timbre.err(p), 3)}.`,
       err: (p) => { const a = harm(p), m = Math.max(1e-9, a[0]); return Math.sqrt(a.reduce((s, x, i) => s + (x / m - P.sawA(i + 1)) ** 2, 0) / 8); },
       goal(p) { return this.err(p) <= 0.06; },
       draw(ctx, W, H, p, t, C) {
@@ -341,7 +341,7 @@
           ctx.strokeStyle = C.fg; ctx.setLineDash([3, 3]); ctx.strokeRect(x + 4, base - tg, bw - 10, tg); ctx.setLineDash([]);
           label(ctx, String(i + 1), x + bw / 2 - 2, base + 13, C.fg, "center");
         }
-        label(ctx, "үзік сызық: ара тәрізді толқынның спектрі (мақсат)", W - 10, 14, C.fg, "right");
+        label(ctx, "үзік сызық: ара тісті толқынның спектрі (мақсат)", W - 10, 14, C.fg, "right");
       },
       sound: (ac, p) => {
         const g = master(ac, 0.1), o = ac.createOscillator();

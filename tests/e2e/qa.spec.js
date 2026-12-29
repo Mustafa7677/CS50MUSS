@@ -304,7 +304,8 @@ test("басты бет, мәзір, футер QA академиясына ап
   const card = page.locator('#pro-academies a#qa-academy[data-skill="qa"]');
   await expect(card).toHaveAttribute("href", "academy/qa/index.html");
   await expect(card.locator(".ac-name")).toHaveText("QA және тестілеуді автоматтандыру академиясы");
-  await expect(page.locator('.footer a[href="academy/qa/index.html"]')).toHaveText("QA және тестілеуді автоматтандыру");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/qa\/index\.html"[^\n]*<span class="hw-an">QA және тестілеуді автоматтандыру<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/qa/index.html"]')).toHaveCount(1);
   await page.goto("academy/qa/q01.html");

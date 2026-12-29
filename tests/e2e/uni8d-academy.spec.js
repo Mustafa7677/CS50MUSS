@@ -188,8 +188,10 @@ test("басты бет, мәзір мен футер 8D университет�
   await expect(page.locator('a#is-academy[data-skill="is"]')).toHaveAttribute("href", "academy/is/index.html");
   await expect(block.locator("a#se-academy .ac-name")).toHaveText("8D университеті: бағдарламалық инженерия (SE)");
   await expect(block.locator("a#is-academy .ac-name")).toHaveText("8D университеті: ақпараттық жүйелер (IS)");
-  await expect(page.locator('.footer a[href="academy/se/index.html"]')).toHaveText("8D университеті: SE");
-  await expect(page.locator('.footer a[href="academy/is/index.html"]')).toHaveText("8D университеті: IS");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/se\/index\.html"[^\n]*<span class="hw-an">8D университеті: бағдарламалық инженерия \(SE\)<\/span>/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/is\/index\.html"[^\n]*<span class="hw-an">8D университеті: ақпараттық жүйелер \(IS\)<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/se/index.html"]')).toContainText("SE");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/is/index.html"]')).toContainText("IS");

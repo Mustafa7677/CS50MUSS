@@ -16,7 +16,13 @@
   const list = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
 
   // ---------------------------------------------------------------- статистика
-  const parseNums = (s) => String(s || "").split(/[\s,;]+/).map((x) => x.trim()).filter((x) => /^[-+]?\d+(\.\d+)?$/.test(x)).map(Number);
+  // Үтірдің екі мағынасы: «16,7 14,2» - ондық бөлшек (сандарды бос орын, «;» не жаңа жол бөледі), «12, 15, 18» мен «12,15,18» - тізім.
+  function parseNums(s) {
+    const t = String(s || "").replace(/^[\s,;]+|[\s,;]+$/g, ""), dec = /[\s;]/.test(t);
+    return t.split(/[\s;]+/).map((x) => x.replace(/^,+|,+$/g, ""))
+      .flatMap((x) => (dec && /^[-+]?\d+,\d+$/.test(x) ? [x.replace(",", ".")] : x.split(",")))
+      .filter((x) => /^[-+]?\d+(\.\d+)?$/.test(x)).map(Number);
+  }
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   const variance = (a) => { const m = mean(a); return a.reduce((s, x) => s + (x - m) * (x - m), 0) / (a.length - 1); };
   function quant(sorted, p) {   // 7-түр (Excel, R әдепкі): h = (n - 1) p
@@ -234,8 +240,8 @@
     const ETH = h.DATA.ethics || [];
     root.innerHTML = `<div class="mk-grid2"><div>${h.field("ids", "Қатысушылардың коды (әр жолға біреу)", "Қ1\nҚ2\nҚ3", "area")}
       <div class="mk-row"><label class="mk-f mk-f-s"><span>Топ саны</span><select name="k"><option>2</option><option>3</option><option>4</option></select></label>
-      <label class="mk-f mk-f-s"><span>Тұқым (seed)</span><input type="number" name="seed" min="1" max="999999" value="2024"></label></div>
-      <div class="mk-row"><button type="button" class="btn secondary" data-ex>Мысал: 24 код</button><button type="button" class="btn secondary" data-new>Жаңа тұқым</button></div>
+      <label class="mk-f mk-f-s"><span>Бастапқы сан (seed)</span><input type="number" name="seed" min="1" max="999999" value="2024"></label></div>
+      <div class="mk-row"><button type="button" class="btn secondary" data-ex>Мысал: 24 код</button><button type="button" class="btn secondary" data-new>Жаңа бастапқы сан</button></div>
       <fieldset class="mk-hq"><legend>Этика: алты талап</legend>${ETH.map(([k, t]) => `<label class="mk-chk"><input type="checkbox" name="e_${k}"> ${h.esc(t)}</label>`).join("")}</fieldset></div>
       <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><div class="mk-grp" data-g></div><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("groups", null));
@@ -243,7 +249,7 @@
       const v = h.readForm(root), ids = [...new Set(lines(v.ids))].slice(0, 200), k = clamp(Math.round(num(v.k, 2)), 2, 4), seed = clamp(Math.round(num(v.seed, 2024)), 1, 999999);
       const G = Array.from({ length: k }, () => []);
       shuffle(ids, seed).forEach((x, i) => G[i % k].push(x));
-      root.querySelector("[data-s]").innerHTML = ids.length ? `<b>${ids.length}</b> қатысушы, <b>${k}</b> топ, тұқым <b>${seed}</b>` : "Қатысушылардың кодын жаз.";
+      root.querySelector("[data-s]").innerHTML = ids.length ? `<b>${ids.length}</b> қатысушы, <b>${k}</b> топ, бастапқы сан <b>${seed}</b>` : "Қатысушылардың кодын жаз.";
       root.querySelector("[data-g]").innerHTML = ids.length ? G.map((g, i) => `<section><h3>${i + 1}-топ (${g.length})</h3><ol>${g.map((x) => `<li>${h.esc(x)}</li>`).join("")}</ol></section>`).join("") : "";
       const eth = ETH.filter(([key]) => v["e_" + key]).length;
       const res = [
@@ -370,7 +376,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(`Гистограмма: ${k} аралық, жиіліктері ${bins.join(", ")}`)}">${g}</svg>`;
   }
   T.stats = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div>${h.field("x", "Сандар (бос орын, үтір не жаңа жол арқылы; бөлшекті нүктемен)", "12 14 15 15 16 17 17 18 19 20 21 35", "area")}
+    root.innerHTML = `<div class="mk-grid2"><div>${h.field("x", "Сандар (бос орын не жаңа жол арқылы; бөлшек: 16,7 не 16.7)", "12 14 15 15 16 17 17 18 19 20 21 35", "area")}
       <label class="mk-chk"><input type="checkbox" name="rm"> Шеткі мәндерсіз есепте (себебін есепте жаз)</label></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><div class="mk-tw" tabindex="0" role="region" aria-label="Статистика кестесі" data-t></div>
       <div class="mk-hist" data-hg></div><ul class="mk-res" data-r></ul></div></div>`;
@@ -433,7 +439,7 @@
 
   // ================================================================ 10. График
   function parseRows(s) {
-    return lines(s).map((l) => l.match(/^(.*?)[,;\t]\s*([-+]?\d+(?:\.\d+)?)\s*$/)).filter(Boolean).map((m) => [m[1].trim(), +m[2]]).slice(0, 24);
+    return lines(s).map((l) => l.match(/^(.*?)[,;\t]\s*([-+]?\d+(?:[.,]\d+)?)\s*$/)).filter(Boolean).map((m) => [m[1].trim(), +m[2].replace(",", ".")]).slice(0, 24);   // «Желдетілген, 16,7» - 16,7
   }
   function chartSvg(rows, o, esc) {
     const W = 480, H = 280, L = 52, R = 12, TP = 14, B = 52, vals = rows.map((r) => r[1]);
@@ -622,5 +628,5 @@
     cite: (s) => ((s.cite || {}).list || []).length >= 3,
     abstract: (s) => !!(s.abstract || {}).ok,
   });
-  window.AO17Research = { describe, welch, pT, tCrit, sampleSize, shuffle, apa, surveyFlags };   // тесттер үшін
+  window.AO17Research = { describe, welch, pT, tCrit, sampleSize, shuffle, apa, surveyFlags, parseNums, parseRows };   // тесттер үшін
 })();

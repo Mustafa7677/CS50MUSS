@@ -125,11 +125,11 @@
   const procCap = (s) => (s.length ? Math.min(...s.map(cap)) : 0);
   T.bottleneck = (root, h) => {
     let st = h.get("bn", null);
-    if (!st || !Array.isArray(st.as)) st = { arrival: 37.5, as: AS_IS.map(([t, min, n]) => ({ t, min, n })), to: [], tab: "as", wip: 120 };
+    if (!st || !Array.isArray(st.as)) st = { arrival: 37.5, as: AS_IS.map(([t, min, n]) => ({ t, min, n })), to: [], tab: "as", wip: 180 };
     if (lessonId() === "a07") { if (!st.to.length) st.to = st.as.map((x) => Object.assign({}, x)); st.tab = "to"; }
     root.innerHTML = `<div class="au-tabs" role="tablist" aria-label="Процестің нұсқасы"><button type="button" role="tab" data-tab="as">Қазір (as-is)</button><button type="button" role="tab" data-tab="to">Жаңа (to-be)</button></div>
       <div class="mk-row"><label class="mk-f mk-f-s"><span>Келетін өтінім, сағатына</span><input name="arrival" inputmode="decimal"></label>
-        <label class="mk-f mk-f-s"><span>Кезектегі өтінім (Литтл заңы үшін)</span><input name="wip" inputmode="decimal"></label></div>
+        <label class="mk-f mk-f-s"><span>Кезекте тұрған өтінім</span><input name="wip" inputmode="decimal"></label></div>
       <div class="mk-tw" tabindex="0" role="region" aria-label="Қадамдар"><table class="mk-tab au-bt"><thead><tr><th scope="col">Қадам</th><th scope="col">Минут</th><th scope="col">Адам не жүйе ағыны</th><th scope="col">Қабілеті, өтінім/сағ</th><th scope="col"><span class="sr-only">Өшіру</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-addrow>Қадам қосу</button></p>
       <div class="mk-out" aria-live="polite" data-out></div>`;
@@ -162,7 +162,7 @@
         out += `<p class="mk-big">Процестің қабілеті: <b>${r1(cur.cap)}</b> өтінім/сағ · тар жер: <b>${h.esc(cur.bn)}</b></p>`;
         out += cur.grow > 0 ? `<p class="is-no">Сағатына ${r1(st.arrival)} өтінім келеді: кезек сағатына ${r1(cur.grow)}-ке, 8 сағатта ${Math.round(cur.grow * 8)}-ге өседі.</p>`
           : `<p class="is-ok">Кезек өспейді: тар жердің жүктемесі ${Math.round(cur.util * 100)}%.</p>`;
-        out += `<p>Литтл заңы: кезекте ${r1(st.wip)} өтінім болса, жаңа өтінім шамамен <b>${r1(st.wip / cur.cap)}</b> сағат күтеді. Бір өтінімге жұмсалатын жұмыс уақыты: ${r1(cur.touch)} мин.</p>`;
+        out += `<p>Кезекті босату уақыты: кезекте ${r1(st.wip)} өтінім болса, жаңа өтінім шамамен <b>${r1(st.wip / cur.cap)}</b> сағат күтеді. Бір өтінімге жұмсалатын жұмыс уақыты: ${r1(cur.touch)} мин.</p>`;
       }
       if (a && b) out += `<h3>Қазір мен жаңаның айырмасы</h3><ul class="mk-tips"><li>Қабілеті: ${r1(a.cap)} → <b>${r1(b.cap)}</b> өтінім/сағ (${b.cap > a.cap ? "өсті" : "өскен жоқ"})</li><li>Тар жер: ${h.esc(a.bn)} → <b>${h.esc(b.bn)}</b>${a.bn !== b.bn ? " (тар жер көшті)" : ""}</li><li>Кезектің өсуі, сағатына: ${r1(a.grow)} → <b>${r1(b.grow)}</b></li></ul>`;
       else if (a && !b) out += `<p class="mk-note">«Жаңа (to-be)» қойындысына жаңа процесті енгізсең, екеуі салыстырылады.</p>`;
@@ -186,7 +186,7 @@
   };
 
   // ================================================================ 4. Автоматтандыру матрицасы
-  const CRIT = [["vol", "Көлем"], ["rule", "Ережелілік"], ["data", "Дерек құрылымы"], ["stab", "Тұрақтылық"], ["risk", "Қате бағасы"]];
+  const CRIT = [["vol", "Көлем"], ["rule", "Ереженің айқындығы"], ["data", "Дерек құрылымы"], ["stab", "Тұрақтылық"], ["risk", "Қатенің құны"]];
   function decide(x) {
     if (x.rule <= 2 || x.stab <= 2) return ["std", "Автоматтандырма: алдымен процесті стандартта"];
     if (x.data <= 2) return ["assist", "Көмекші: AI не ереже ұсынады, адам шешеді"];
@@ -197,7 +197,7 @@
   T.matrix = (root, h) => {
     let st = h.get("matrix", null);
     if (!st || !Array.isArray(st.rows)) st = { rows: [{ t: "Жұмыс уақытын сұраған хатқа жауап", vol: 5, rule: 5, data: 4, stab: 5, risk: 1 }, { t: "60 000 ₸-ден асатын ақшаны қайтару", vol: 3, rule: 4, data: 4, stab: 4, risk: 5 }] };
-    root.innerHTML = `<p class="mk-ti">Баға: 1 - өте төмен, 5 - өте жоғары. «Қате бағасы» жоғары болса, бағдарламаның қатесі қымбатқа түседі.</p>
+    root.innerHTML = `<p class="mk-ti">Баға: 1 - өте төмен, 5 - өте жоғары. «Қатенің құны» жоғары болса, бағдарламаның қатесі қымбатқа түседі.</p>
       <div class="mk-tw" tabindex="0" role="region" aria-label="Автоматтандыру матрицасы"><table class="mk-tab au-mx"><thead><tr><th scope="col">Тапсырма</th>${CRIT.map(([, t]) => `<th scope="col">${t}</th>`).join("")}<th scope="col">Ұсыныс</th><th scope="col"><span class="sr-only">Өшіру</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <form class="mk-row" data-add><label class="mk-f"><span>Жаңа тапсырма</span><input name="t" autocomplete="off" placeholder="Тапсырысты үш жүйеден іздеу"></label><button class="btn secondary" type="submit">Қосу</button></form>
       <p class="mk-note" data-n aria-live="polite"></p>`;
@@ -374,7 +374,7 @@
     const own = s("proposal", {});
     root.innerHTML = `<div class="au-prop" data-doc>
       <h3>Автоматтандыру ұсынысы: «Сапар Логистика», клиент өтінімдері</h3>
-      <label class="mk-f"><span>Мәселе: бір сөйлем және бір сан</span><textarea name="problem" rows="2" placeholder="Клиент өтінімі орта есеппен 8 сағат күтеді, себебі ..."></textarea></label>
+      <label class="mk-f"><span>Мәселе: бір сөйлем және бір сан</span><textarea name="problem" rows="2" placeholder="Кешке түскен өтінім 12 сағат күтеді, себебі ..."></textarea></label>
       <ol class="au-parts">${parts.map(([t, ok, txt, lid]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b><p>${h.esc(txt) || "Әзірге бос."}</p>${ok ? "" : `<a href="${lid}.html#tool">Сабаққа оралу</a>`}</li>`).join("")}</ol>
       <label class="mk-f"><span>Нені автоматтандырмаймыз және неге</span><textarea name="not" rows="2" placeholder="Ашулы клиентпен сөйлесу адамда қалады, себебі ..."></textarea></label>
       <label class="mk-f"><span>Үш тәуекел және қарсы шара</span><textarea name="risks" rows="3" placeholder="1) Өтінімнің аз бөлігі ғана автоматты шешіледі - нашар сценарий бөлек есептелді ..."></textarea></label>

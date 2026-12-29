@@ -40,6 +40,8 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guide_film as GF  # noqa: E402
+import winglite as WL  # noqa: E402  формат жолағы, ойын мен карточка
+import cine3d as C3  # noqa: E402  (academy/ жолын guide_film қосады)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "guides"
@@ -154,10 +156,15 @@ def validate(lessons):
         if L.get("lab") and not (ROOT / "academy" / L["acad"] / L["lab"]["href"].split("#")[0]).exists():
             errs.append(f"{w}: lab.href жоқ бетке сілтейді: {L['lab']['href']}")
         try:
-            errs += GF.check(GF.film(L), w)
+            errs += GF.check(film_of(L), w)
         except Exception as e:  # noqa: BLE001
             errs.append(f"{w}: фильм құрылмады: {e!r}")
     return errs
+
+
+def film_of(L):
+    """Авторлық сценарийі бар сабақ - guide_film.py, қалғаны - сабақтың өз мазмұнынан (cine3d.guide)."""
+    return GF.film(L) if L.get("film") else C3.guide(L)
 
 
 def head_from(page):
@@ -194,11 +201,15 @@ def lesson_html(L, prev_l, next_l, tmpl):
            + '<a href="index.html#guide">Оқулық мазмұны</a>' + (f'<a href="lesson-{next_l["slug"]}.html">{E(next_l["title"])} →</a>' if next_l else "<span></span>") + "</nav>")
     lab = f'<p class="lab-row"><a class="btn gold" href="{E(L["lab"]["href"])}">Зертханада бекіту: {E(L["lab"]["title"])}</a></p>' if L.get("lab") else ""
     src = f'<section class="gd-sec gd-src"><h2>Дереккөз және ескерту</h2><ul>{li(L["sources"])}</ul></section>' if L.get("sources") else ""
-    film = GF.film(L)
+    film = film_of(L)
     film_tr = "".join(f"<li><b>{E(c)}.</b> {E(t)}</li>" for c, t in GF.CN.transcript(film))
     film_html = (f'<section class="ac-cine gd-cine" id="s-film" data-cine data-title="{E(L["title"])}" data-img="../../assets/img/" aria-label="Кино-түсіндіру: {E(L["title"])}">'
-                 f'<p class="ac-note">Кино-түсіндіру: сабақтың өзегі бір минуттық фильмде. Мәтіні төменде.</p></section>'
+                 f'<p class="ac-note">Кино-түсіндіру: сабақтың өзегі қысқа фильмде. Мәтіні төменде.</p></section>'
                  f'<details class="cn-tr"><summary>Фильмнің мәтіні</summary><ol>{film_tr}</ol></details>')
+    D8, sty, n8 = WL.guide_lesson(L), WL.style_of(L["acad"]), len(L["practice"])
+    lite = WL.section(D8, WL.data_rel(L["acad"], ""), sty)
+    strip8 = WL.strip(D8, [("r", "Мәтін", "#gd-text", ""), ("f", "Фильм", "#s-film", ""), ("w", "Шешілген мысал", "#gd-worked", f"{len(L['worked'])} мысал"),
+                           ("e", "Жаттығу", "#gd-practice", f"{n8} есеп"), ("q", "Тексеру", "#gd-mastery", f"{len(L['mastery'])} есеп")], L["acad"], L["slug"], sty, f"gd|{L['id']}")
     desc = f"AO17 {name} оқулығы: {L['title']}. {L['goals'][0]}"
     body = f"""{hdr}<main class="content gd" id="main" data-guide="{E(L['id'])}">
     <header class="lab-hero gd-head">
@@ -207,19 +218,21 @@ def lesson_html(L, prev_l, next_l, tmpl):
       <h1>{E(L['title'])}</h1>
       <ul class="ac-chips"><li>{E(L['level'])}</li><li>≈ {L['minutes']} мин</li><li>{len(L['practice']) + len(L['mastery'])} жаттығу</li><li><span data-gd-badge></span></li></ul>
     </header>
+    {strip8}
     <section class="gd-sec"><h2>Не үйренесіз</h2><ul class="ac-obj">{li(L['goals'])}</ul></section>
     {film_html}
     <section class="gd-sec gd-hook"><h2>Алдымен ойланыңыз</h2>{L['hook']['text']}
       <div class="gd-predict" data-gd-predict><p class="gd-q">{E(pr['q'])}</p><ol type="A">{li(pr['options'])}</ol></div></section>
-    <section class="gd-sec"><h2>Түсіндірме</h2>{explain}</section>
+    <section class="gd-sec" id="gd-text"><h2>Түсіндірме</h2>{explain}</section>
     <section class="gd-sec gd-method"><h2>{E(L['method']['title'])}</h2><ol class="gd-steps">{method}</ol></section>
-    <section class="gd-sec"><h2>Қадамдық мысалдар</h2><p class="ac-note">Әр қадамды кезекпен ашыңыз: алдымен келесі қадамды өзіңіз болжап көріңіз.</p>{worked}</section>
+    <section class="gd-sec" id="gd-worked"><h2>Қадамдық мысалдар</h2><p class="ac-note">Әр қадамды кезекпен ашыңыз: алдымен келесі қадамды өзіңіз болжап көріңіз.</p>{worked}</section>
     <section class="gd-sec"><h2>Жиі қателер</h2><ul class="gd-traps">{traps}</ul></section>
-    <section class="gd-sec"><h2>Жаттығу</h2><p class="ac-note">Қате жауапқа себебі түсіндіріледі. Көмек үш деңгейлі: бағыт, ұқсас мысал, қадамдық шешім.</p>
+    <section class="gd-sec" id="gd-practice"><h2>Жаттығу</h2><p class="ac-note">Қате жауапқа себебі түсіндіріледі. Көмек үш деңгейлі: бағыт, ұқсас мысал, қадамдық шешім.</p>
       <ol class="gd-exs" data-gd-set="practice">{"".join(ex_static(x, i) for i, x in enumerate(L['practice']))}</ol></section>
-    <section class="gd-sec"><h2>Меңгеруді тексеру</h2><p class="ac-note">Жаңа есептер, көмексіз. Бәрін дұрыс шешсеңіз, сабақ «меңгерілді» деп белгіленеді (AO17 ережесі, ресми емтихан бағасы емес).</p>
+    <section class="gd-sec" id="gd-mastery"><h2>Меңгеруді тексеру</h2><p class="ac-note">Жаңа есептер, көмексіз. Бәрін дұрыс шешсеңіз, сабақ «меңгерілді» деп белгіленеді (AO17 ережесі, ресми емтихан бағасы емес).</p>
       <ol class="gd-exs" data-gd-set="mastery">{"".join(ex_static(x, i) for i, x in enumerate(L['mastery']))}</ol><div data-gd-result role="status"></div></section>
     <section class="gd-sec gd-sum"><h2>Түйін</h2><ul>{li(L['summary'])}</ul>{lab}</section>
+    {lite}
     {src}
     {nav}
   </main>
@@ -230,8 +243,10 @@ def lesson_html(L, prev_l, next_l, tmpl):
             f'  <meta name="description" content="{E(desc[:300])}">\n  <meta name="author" content="AO17 командасы">\n'
             '  <link rel="stylesheet" href="../../assets/fonts/fonts.css">\n  <link rel="stylesheet" href="../../assets/css/style.css">\n'
             '  <link rel="stylesheet" href="../../assets/css/academy.css">\n  <link rel="stylesheet" href="../../assets/css/ao-labs.css">\n'
+            f'  <link rel="stylesheet" href="../../{WL.CSS}">\n'
             '  <script src="../../assets/js/main.js"></script>\n  <script src="../../assets/js/ao-tutor.js" defer></script>\n  <script src="../../assets/js/ao-guide.js" defer></script>\n'
-            '  <script src="../../assets/js/academy-cine.js" defer></script>\n</head>\n')
+            '  <script src="../../assets/js/academy-cine.js" defer></script>\n'
+            f'  <script src="../../{WL.JS}" defer></script>\n</head>\n')
     return rel, head + body
 
 
