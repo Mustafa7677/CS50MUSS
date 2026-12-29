@@ -2,13 +2,18 @@
 /* AO17 дағды академияларының ортақ стилі (tools/academy/skillacad.py, assets/js/career.js): Мансап академиясы мен Бизнес мектебі. Сабақ беті, құралдар, академия беті және дайын пакет.
    Академия бетінің кіріспесі мен маршруты academies.css-тен (.acx); мұнда тек мансапқа тән бөліктер. Түс: --a (ашық жасыл), --a2 (терең жасыл). */
 .mk { --a: #6ee7b7; --a2: #047857; --mk-ink: color-mix(in srgb, var(--a2) 78%, var(--text)); --mk-tint: color-mix(in srgb, var(--a2) 8%, var(--surface)); }
+/* түнгі тақырыпта терең түс оқылмайды: екпін ашық түстен алынады */
+:root[data-theme="dark"] .mk { --mk-ink: color-mix(in srgb, var(--a) 80%, var(--text)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk { --mk-ink: color-mix(in srgb, var(--a) 80%, var(--text)); } }
 .mk h2 { scroll-margin-top: 80px; }
+/* телефонда шет екі рет қосылмайды: .layout-тың өз 16px шеті бар (academy.css оған тағы 16px қосатын) */
+@media (max-width: 900px) { .ao-acad .layout.single > #main.content.mk:not(.aov-gallery) { padding-inline: 0; } }
 
 /* ================================================================ сабақтың кіріспесі */
 .mk .mk-hero { margin: 8px 0 18px; padding: clamp(20px, 4vw, 36px); border-radius: 18px; color: #f3f4f1;
   background: radial-gradient(130% 150% at 100% 0%, var(--a2) 0%, color-mix(in srgb, var(--a2) 14%, #090c10) 70%); box-shadow: 0 24px 50px -32px rgb(0 0 0 / .7); }
 .mk .mk-hero .mk-k { margin: 0 0 10px; color: var(--a); font-weight: 700; font-size: .92rem; }
-.mk .mk-hero h1 { margin: 0; color: #fff; font: 800 clamp(1.6rem, 4vw, 2.4rem)/1.12 Unbounded, Inter, system-ui, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.mk .mk-hero h1 { margin: 0; color: #fff; font: 700 clamp(1.7rem, 4.2vw, 2.6rem)/1.14 var(--display); letter-spacing: -.01em; text-wrap: balance; }
 .mk .mk-hero .mk-en { margin: 6px 0 14px; color: color-mix(in srgb, var(--a) 45%, #fff); font-weight: 600; }
 .mk .mk-hero .mk-goal { margin: 0 0 14px; max-width: 64ch; padding: 10px 14px; border-left: 4px solid var(--a); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .07); line-height: 1.55; }
 .mk .mk-hero .mk-goal b { color: #fff; }
@@ -19,7 +24,7 @@
 .mk .mk-state.is-done { color: var(--a); }
 
 /* ================================================================ мазмұн, мысал, байланыстар */
-.mk .mk-toc { position: sticky; top: 62px; z-index: 5; display: flex; gap: 6px; margin: 0 0 22px; padding: 8px; overflow-x: auto; scrollbar-width: thin;
+.mk .mk-toc { display: flex; gap: 6px; margin: 0 0 22px; padding: 8px; overflow-x: auto; scrollbar-width: thin;
   border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(6px); }
 .mk .mk-toc a { flex: none; padding: 5px 12px; border-radius: 99px; color: var(--text); font-size: .88rem; font-weight: 600; text-decoration: none; }
 .mk .mk-toc a:hover { background: var(--mk-tint); color: var(--mk-ink); }
@@ -62,7 +67,7 @@
 .mk .mk-score { margin: 0 0 10px; line-height: 1.5; }
 .mk .mk-score b { color: var(--mk-ink); font-size: 1.12rem; }
 .mk .mk-big { margin: 0 0 6px; font-size: 1.05rem; }
-.mk .mk-big b { color: var(--mk-ink); font: 800 1.4rem/1.2 Unbounded, Inter, sans-serif; }
+.mk .mk-big b { color: var(--mk-ink); font: 800 1.4rem/1.2 Inter, system-ui, sans-serif; }
 .mk .mk-big:empty, .mk .mk-note:empty { display: none; }
 .mk .mk-note { margin: 8px 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .mk .mk-tips { margin: 6px 0 0; padding-left: 1.2em; line-height: 1.5; }
@@ -274,7 +279,7 @@
 .mk .mk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 8px; }
 .mk .mk-kpis p { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--surface); }
 .mk .mk-kpis span { display: block; color: var(--muted); font-size: .8rem; }
-.mk .mk-kpis b { color: var(--mk-ink); font: 800 1.08rem/1.3 Unbounded, Inter, sans-serif; }
+.mk .mk-kpis b { color: var(--mk-ink); font: 800 1.08rem/1.3 Inter, system-ui, sans-serif; }
 /* Воронка: әр кезеңнің жолағы бірінші кезеңге қатысты, ең тар жер қызылмен */
 .mk .mk-fun { list-style: none; margin: 0 0 8px; padding: 0; }
 .mk .mk-fun li { position: relative; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; overflow: hidden; background: var(--surface); }

@@ -10,12 +10,14 @@ PACK (қорытынды пакет), PLANNED, TOOLS, KEY (localStorage кілт
 болса, бет 7 кезеңнен тұрады (programs.LESSON_FLOW): миссия, терең теория, визуал зертхана, қадамдық практика, дербес тапсырма,
 debugging, бағалау. Спецификацияда EXTRA_STYLES (қосымша CSS) пен HOME_ANCHOR (басты беттегі блок) болуы мүмкін.
 """
+import hashlib
 import html
 import json
 import re
 
 import academies as AC
 import reels as RL  # noqa: E402  (дағды академияларының кино-скролы)
+import wingkit as WK  # noqa: E402  («Бір сабақ - сегіз қанат»: сабақтың форматтары)
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 SITE = "https://mustafa7677.github.io/CS50MUSS/"
@@ -80,7 +82,8 @@ def _flow_html(S, L):
     h2 = lambda k, x="": f'{k + 1}. {E(fl[names[k]][0])}{x} <small>{fl[names[k]][1]} мин</small>'  # noqa: E731
     steps = "".join(f'<li><a href="#{i}"><b>{k + 1}</b><span lang="en">{E(n)}</span><small>{fl[n][1]} мин</small></a></li>' for k, (i, n) in enumerate(zip(ids, names)))
     toc = "".join(f'<a href="#{i}">{E(fl[n][0])}</a>' for i, n in zip(ids, names))
-    theory = "\n".join(f'        <h3 id="h-s{i}">{E(h)}</h3>\n{b}' for i, (h, b) in enumerate(L["body"], 1))
+    w = WK.of(S, L)
+    theory = "\n".join(f'        <h3 id="h-s{i}">{E(h)}</h3>\n{b}{WK.fig_html(L, w, f"s{i}")}' for i, (h, b) in enumerate(L["body"], 1)) + WK.more_html(L, w, 3)
     task, crit = L["challenge"]
     d_intro, d_code, d_ans = L["debug"]
     practice = "".join(f"<li>{x}</li>" for x in L["practice"])
@@ -98,14 +101,22 @@ def _flow_html(S, L):
       <section class="mk-sec pro-challenge" id="challenge" aria-labelledby="h-challenge"><h2 id="h-challenge">{h2(4)}</h2>
 {task}
         <h3>Қабылдау критерийлері</h3><ul class="pro-crit">{crit_html}</ul>
-        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>
+        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>{WK.challenge_html(L, w)}
       </section>
       <section class="mk-sec pro-debug" id="debug" aria-labelledby="h-debug"><h2 id="h-debug">{h2(5)}</h2>
         <p>{E(d_intro)}</p>
-        <pre class="pro-code"><code>{E(d_code)}</code></pre>
+        <pre class="pro-code"><code>{E(d_code)}</code></pre>{WK.debug_box(L, w)}
         <details class="pro-ans"><summary>Алдымен өзің тап, сосын жауабын аш</summary>{d_ans}</details>
       </section>"""
     return toc, before, after, f'<ol class="pro-lflow" aria-label="Сабақтың 7 кезеңі">{steps}</ol>', (h2(2, ": " + E(L["tool_title"])), h2(6, ": өзіңді тексер"))
+
+
+def mixed(key, opts, ok):
+    """Тест нұсқаларының реті: мазмұн файлындағы орнына байланбайды, әр құрастыруда бірдей. Бәрі сан болса, өз ретімен қалады."""
+    if all(re.fullmatch(r"[\d\s\u00a0.,:%₸+−-]+", o) for o in opts):
+        return opts, ok
+    ix = sorted(range(len(opts)), key=lambda j: hashlib.md5(f"{key}.{j}".encode()).hexdigest())
+    return [opts[j] for j in ix], ix.index(ok)
 
 
 # ---------------------------------------------------------------- сабақ беті
@@ -118,8 +129,9 @@ def lesson_html(S, L, page):
     prev = ls[n - 2] if n > 1 else None
     nxt = ls[n] if n < len(ls) else None
     toc = "".join(f'<a href="#s{i}">{E(h)}</a>' for i, (h, _) in enumerate(L["body"], 1)) + '<a href="#tool">Құрал</a><a href="#quiz">Тест</a>'
-    secs = "\n".join(f'      <section class="mk-sec" id="s{i}" aria-labelledby="h-s{i}"><h2 id="h-s{i}">{E(h)}</h2>\n{b}\n      </section>'
-                     for i, (h, b) in enumerate(L["body"], 1))
+    w = WK.of(S, L)
+    secs = "\n".join(f'      <section class="mk-sec" id="s{i}" aria-labelledby="h-s{i}"><h2 id="h-s{i}">{E(h)}</h2>\n{b}\n      </section>{WK.fig_html(L, w, f"s{i}")}'
+                     for i, (h, b) in enumerate(L["body"], 1)) + WK.more_html(L, w)
     flow = "mission" in L
     after, lflow, kind = "", "", ""
     tool_h, quiz_h = f"Құрал: {E(L['tool_title'])}", "Өзіңді тексер"
@@ -128,6 +140,7 @@ def lesson_html(S, L, page):
         kind = f"{E(S.CC.KINDS[L['kind']])} · {L.get('module', 1)}-модуль · "
     qs = []
     for k, (q, opts, ok, why) in enumerate(L["quiz"]):
+        opts, ok = mixed(f"{S.ID}.{L['id']}.{k}", opts, ok)
         o = "".join(f'<label class="mk-opt"><input type="radio" name="q{k}" value="{j}"> <span>{E(t)}</span></label>' for j, t in enumerate(opts))
         qs.append(f'<fieldset class="mk-q" data-a="{ok}"><legend><span class="mk-qn">{k + 1}</span> {E(q)}</legend>{o}'
                   f'<p class="mk-why" hidden>{E(why)}</p></fieldset>')
@@ -145,38 +158,38 @@ def lesson_html(S, L, page):
     body = f"""  <div class="layout single">
     <article class="content mk mk-lesson" id="main" data-mk-lesson="{L['id']}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2}">
       <p class="ac-crumb"><a href="{pre}{_catalog(S)}">Академиялар</a> / <a href="index.html">{E(S.KK)}</a> / {E(stage[1])}</p>
-      <header class="mk-hero">
+      <header class="mk-hero{" has-wg" if w else ""}">{WK.hero_html(w)}
         <p class="mk-k">{kind}{n}-сабақ, {len(ls)} сабақтың ішінде · {E(stage[1])}</p>
         <h1>{E(L['kk'])}</h1>
         <p class="mk-en" lang="en">{E(L['en'])}</p>
         <p class="mk-goal"><b>Мақсат:</b> {E(L['goal'])}</p>
         <ul class="mk-meta"><li>≈{L['min']} мин</li><li>{len(L['quiz'])} тест сұрағы</li><li>Құрал: {E(L['tool_title'])}</li></ul>
         <p class="mk-state" data-mk-state aria-live="polite"></p>{lflow}
-      </header>
+      </header>{WK.stage_html(S, L, pre, "#theory" if flow else "#s1")}
       <nav class="mk-toc" aria-label="Сабақтың бөлімдері">{toc}</nav>
 {secs}
       <aside class="mk-ex" aria-labelledby="h-ex"><h2 id="h-ex">{E(L['example'][0])}</h2>
 {L['example'][1]}
-      </aside>
+      </aside>{WK.model_html(L, w)}{WK.bug_html(L, w)}
       <section class="mk-tool" id="tool" aria-labelledby="h-tool"><h2 id="h-tool">{tool_h}</h2>
         <p class="mk-ti">{E(L['tool_intro'])}</p>
         <div class="mk-app" data-tool="{L['tool']}"><p class="mk-nojs">Құрал JavaScript қосулы болғанда жұмыс істейді.</p></div>
-      </section>{after}
+      </section>{WK.lab_html(L, w)}{after}
       <section class="mk-quiz" id="quiz" aria-labelledby="h-quiz"><h2 id="h-quiz">{quiz_h}</h2>
         <form class="mk-qf" data-mk-quiz novalidate>{"".join(qs)}
           <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-mk-qres aria-live="polite"></span></p>
         </form>
-      </section>
+      </section>{WK.after_quiz_html(S, L)}
       <section class="mk-check" id="check" aria-labelledby="h-check"><h2 id="h-check">Сабақтан кейін</h2>
         <p class="mk-ti">Өзің белгіле: бұл тізім ешкімге жіберілмейді, тек өзіңе бағдар.</p>
         <ul class="mk-cl">{checks}</ul>
       </section>
-      {f'<section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul>{links}</ul></section>' if links else ""}
+      {f'<section class="mk-rel" aria-labelledby="h-rel"><h2 id="h-rel">AO17-де жалғасы</h2><ul>{links}</ul></section>' if links else ""}{WK.src_html(L, w)}
       <nav class="mk-pn" aria-label="Сабақтар">{pn}</nav>
     </article>
-  </div>{data_js}"""
+  </div>{data_js}{WK.data_json(S, L)}"""
     desc = f"{S.KK}, {n}-сабақ: {L['kk']}. {L['goal']}"[:300]
-    return rel, page(rel, f"{L['kk']} · {S.KK}", desc, body, scripts=_scripts(S), styles=_styles(S))
+    return rel, page(rel, f"{L['kk']} · {S.KK}", desc, body, scripts=_scripts(S) + WK.scripts(w), styles=_styles(S) + WK.styles(w))
 
 
 # ---------------------------------------------------------------- академияның беті
@@ -297,6 +310,7 @@ def validate(S):
                 errs.append(f"{w}: мәтіннің HTML-і тексеруден өтпеді")
             if re.search(r"INSIDE TECH|Ұстаз", b):
                 errs.append(f"{w}: AO17 нұсқасында жоқ атау")
+    errs += WK.validate(S)
     if {L["tool"] for L in ls} != set(S.TOOLS):
         errs.append(f"{w0}: құралдар жиыны өзгерді (JS-пен сәйкестендір)")
     for k, _, lid in S.PACK:

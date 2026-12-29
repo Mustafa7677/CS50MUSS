@@ -17,6 +17,7 @@
 | ItsDangerous 2.2.0 | сол архив | BSD-3-Clause | Pallets | `licenses/itsdangerous-LICENSE.txt` |
 | MarkupSafe 3.0.2 | сол архив | BSD-3-Clause | Pallets | `licenses/markupsafe-LICENSE.txt` |
 | Blinker 1.9.0 | сол архив | MIT | Jason Kirtland және авторлар | `licenses/blinker-LICENSE.txt` |
+| Lucide белгішелері (337 белгіше) | `tools/academy/data/wing_icons.json`, сабақ беттерінің HTML-і | ISC (бір бөлігі Feather - MIT) | Lucide Contributors (2022), Cole Bemis (2013-2022) | Лицензия: `tools/academy/data/wing_icons.LICENSE.txt`. Сабақ форматтарының сызбаларында қолданылады |
 
 Flask пакеті `tools/make_flask_bundle.py` арқылы PyPI-дегі ресми пакеттерден жиналған; бағдарламаның өзі өзгертілмеген.
 
@@ -29,6 +30,8 @@ Flask пакеті `tools/make_flask_bundle.py` арқылы PyPI-дегі ре�
 | Pyodide 0.26.4 (CPython WebAssembly-де) | cdn.jsdelivr.net, unpkg.com | MPL-2.0 (Pyodide); ішіндегі CPython - PSF License және басқа кітапханалар өз лицензияларымен | Браузерде Python орындау |
 | highlight.js 11.9.0 және github-dark стилі | cdnjs.cloudflare.com | BSD-3-Clause | Код түстері |
 | Қаріптер: Unbounded, Inter, JetBrains Mono, PT Serif, Bodoni Moda | `assets/fonts/` | SIL Open Font License 1.1 | Интерфейс қаріптері, сайттың өзінде (офлайн, сыртқы серверге сұраныс жоқ). Лицензия мәтіндері: `assets/fonts/OFL-*.txt` |
+
+Репозиторийге кірмейтін құрал: сабақ-фильмдердің дауысы (`assets/audio/**`) **Piper kk_KZ-issai-high** моделімен жасалған. Модель ISSAI KazakhTTS деректеріне үйретілген (Institute of Smart Systems and Artificial Intelligence, Nazarbayev University), лицензиясы CC BY 4.0. Дауыстың жасанды екені және дереккөзі әр сабақтың «Тыңдау» бөлімінде жазылған.
 
 ## 3. Қызметтер
 

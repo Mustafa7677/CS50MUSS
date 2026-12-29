@@ -1059,7 +1059,7 @@
   function initCrumbs() {
     const main = document.getElementById("main");
     const r = routeOf(location.href);
-    if (!main || !r || r.lv === 0 || main.querySelector(".crumbs") || document.querySelector(".nf")) return;
+    if (!main || !r || r.lv === 0 || main.querySelector(".crumbs, .ac-crumb") || document.querySelector(".nf")) return;   // академия беттерінің өз жолы бар (.ac-crumb)
     const ACAD = { code: ["Бағдарламалау", "programming.html"], en: ["English Academy", "en/index.html"], math: ["Математика", "math/index.html"] };
     const short = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
     const h1 = document.querySelector("#main h1");
@@ -2051,10 +2051,13 @@
       const a = X.academies().find((x) => (lab ? x.type === "lab" && (x.lessons || []).some((L) => L.lab === lab && L.id === lid) : x.id === aid));
       const i = a ? (a.lessons || []).findIndex((L) => L.id === lid && (!lab || L.lab === lab)) : -1;
       if (i < 0) return;
-      const st = X.academyStats(a, X.fromLocal(window.localStorage));
-      const pct = st.total ? Math.round((100 * st.done) / st.total) : 0;
-      const pos = bar.querySelector(".lb-pos");
-      pos.innerHTML = `<b>${i + 1} / ${st.total}</b><span class="lb-done">${st.done} аяқталды</span><span class="lb-bar" role="progressbar" aria-label="Академиядағы прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
+      const paint = () => {
+        const st = X.academyStats(a, X.fromLocal(window.localStorage));
+        const pct = st.total ? Math.round((100 * st.done) / st.total) : 0;
+        bar.querySelector(".lb-pos").innerHTML = `<b>${i + 1} / ${st.total}</b><span class="lb-done">${st.done} аяқталды</span><span class="lb-bar" role="progressbar" aria-label="Академиядағы прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>`;
+      };
+      paint();
+      document.addEventListener("ao17:lesson", paint);   // тест тапсырылғанда бірден жаңарады (assets/js/career.js)
     }).catch(() => { /* каталог жүктелмеді - жолақ прогрессіз қалады */ });
   }
 

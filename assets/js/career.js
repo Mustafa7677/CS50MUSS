@@ -201,7 +201,7 @@
       `**Нәтиже.** ${v.result || "..."}`, "", `**Не үйрендім.** ${v.learned || "..."}`, ...(v.link ? ["", `Жоба: ${v.link}`] : [])].join("\n");
     const draw = () => {
       const v = readForm(root);
-      const filled = CASE.filter(([k]) => (v[k] || "").trim().length >= 15).length;
+      const filled = CASE.filter(([k]) => (v[k] || "").trim().length >= (k === "title" ? 3 : 15)).length;   // атауы қысқа бола береді
       const notes = [];
       if (v.result && !/\d/.test(v.result)) notes.push("Нәтижеде сан жоқ: уақыт, саны не көлемі - тек өлшегеніңді жаз.");
       root.querySelector("[data-s]").innerHTML = `<b>${filled} / ${CASE.length}</b> бөлім толтырылды. ${esc(notes.join(" "))}`;
@@ -563,7 +563,11 @@
 
   // ================================================================ сабақ: тест пен тізім
   function lessonState(id) { return (get("lessons", {})[id]) || {}; }
-  function setLesson(id, patch) { const ls = get("lessons", {}); ls[id] = { ...(ls[id] || {}), ...patch }; put("lessons", ls); }
+  function setLesson(id, patch) {
+    const ls = get("lessons", {});
+    ls[id] = { ...(ls[id] || {}), ...patch }; put("lessons", ls);
+    document.dispatchEvent(new CustomEvent("ao17:lesson", { detail: { id } }));   // сабақ жолағы (main.js) мен киіз үй сақинасы (ao-wings.js) жаңарады
+  }
   function initLesson(art) {
     const id = art.getAttribute("data-mk-lesson");
     const stEl = art.querySelector("[data-mk-state]");
@@ -580,17 +584,20 @@
       showState();
     });
     const form = art.querySelector("[data-mk-quiz]");
+    let tries = 0;
     form && form.addEventListener("submit", (e) => {
       e.preventDefault();
       const qs = [...form.querySelectorAll(".mk-q")];
       let ok = 0, empty = 0;
+      if (qs.every((q) => q.querySelector("input:checked"))) tries++;
       qs.forEach((q) => {
         const pick = q.querySelector("input:checked");
         const good = pick && pick.value === q.getAttribute("data-a");
         q.classList.toggle("is-ok", !!good);
         q.classList.toggle("is-bad", !!pick && !good);
         q.querySelector(".mk-why").hidden = !pick;
-        q.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", !!pick && o.querySelector("input").value === q.getAttribute("data-a")));
+        // дұрыс нұсқа бірінші қатеде ашылмайды: түсіндірмені оқып, өзің табасың; екінші толық әрекеттен кейін көрсетіледі
+        q.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", !!pick && (!!good || tries > 1) && o.querySelector("input").value === q.getAttribute("data-a")));
         if (good) ok++;
         if (!pick) empty++;
       });
