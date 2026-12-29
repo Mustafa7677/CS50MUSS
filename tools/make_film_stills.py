@@ -6,13 +6,15 @@
 (CH[k] + 0.55 · ұзақтығы), қозғалыс азайтылған режимде (өтпелі әсерсіз) және фильмнің интерфейсінсіз (батырмалар,
 шкала, логотип). Фильмдердің қозғалтқышы window.AO17Film.seek(t) береді (film/src/engine.js).
 
-    python3 tools/make_film_stills.py
+    python3 tools/make_film_stills.py              # бәрі
+    python3 tools/make_film_stills.py ailit waves  # тек аталған фильмдер
       assets/img/posters/films/<фильм>.jpg   (640×360)
 Chromium басқа жерде болса: PW_CHROMIUM=/path/to/chrome python3 tools/make_film_stills.py
 """
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -51,13 +53,18 @@ const { chromium } = require("playwright");
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    jobs = [{"src": (ROOT / page).as_uri(), "out": str(OUT / f"{fid}.jpg"), "scene": k} for fid, page, k in FILMS]
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]
+    bad = [a for a in only if a not in [f[0] for f in FILMS]]
+    if bad:
+        sys.exit("мұндай фильм жоқ: " + ", ".join(bad))
+    films = [f for f in FILMS if not only or f[0] in only]
+    jobs = [{"src": (ROOT / page).as_uri(), "out": str(OUT / f"{fid}.jpg"), "scene": k} for fid, page, k in films]
     with tempfile.TemporaryDirectory() as tmp:
         jf, js = Path(tmp) / "jobs.json", Path(tmp) / "render.js"
         jf.write_text(json.dumps(jobs), encoding="utf8")
         js.write_text(RENDER, encoding="utf8")
-        subprocess.run(["node", str(js), str(jf)], check=True, cwd=ROOT / "tests", env={**os.environ})
-    for fid, _, _ in FILMS:
+        subprocess.run(["node", str(js), str(jf)], check=True, cwd=ROOT / "tests", env={"NODE_PATH": str(ROOT / "tests/node_modules"), **os.environ})
+    for fid, _, _ in films:
         print(fid, f'{(OUT / f"{fid}.jpg").stat().st_size // 1024} КБ')
 
 

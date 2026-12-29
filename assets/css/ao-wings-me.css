@@ -148,8 +148,9 @@
 .pf-qnote:empty { display: none; }
 .profile .pf-small { font-size: .875rem; }
 .pf-upload { position: relative; }
-.pf-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.pf-upload:focus-within, .pf-code:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pf-cloud :is(input, summary) { min-height: 44px; box-sizing: border-box; }
+.pf-upload input { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); opacity: 0; cursor: pointer; }
+.pf-upload:focus-within, .pf-code:focus-visible, .cal-wrap:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .content .aa-cta { margin: 0 0 40px; }
 .aa-cta a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -165,7 +166,7 @@
 
 @media (max-width: 960px) {
   .content .me-a { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr); }
-  .me-go { grid-column: 2 / -1; flex-flow: row-reverse wrap; justify-content: flex-end; }
+  .me-go { grid-column: 2 / -1; margin-top: 6px !important; flex-flow: row-reverse wrap; justify-content: flex-end; }
   .cab-top { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
@@ -185,3 +186,15 @@
 @media (prefers-reduced-motion: reduce) { .me-more > summary::before, .cab-more > summary::before { transition: none; } }
 html.reduce-motion :is(.me-more, .cab-more) > summary::before { transition: none; }
 @media (forced-colors: active) { .me-w i.on, .me-w b.on, .me-bar i, .me-cb i { background: CanvasText; } }
+
+/* ---------- «Менің оқуым» (academy/study.html): кабинетпен бір стиль ---------- */
+.ml .ml-resume, .ml .ml-resume.ml-on { border: 1px solid var(--border); box-shadow: none; padding: 20px 24px; gap: 6px 20px; }
+.ml .ml-rk { text-transform: none; letter-spacing: 0; font-size: .9rem; }
+.content .ml .ml-resume :is(p, h3) { margin: 0 !important; }
+.content .ml .ml-rt { font-size: 1.35rem; }
+.ml .ml-streak { border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: none; }
+.ml .ml-sn { color: var(--accent); }
+.ml .ml-sb { color: var(--muted); }
+.ml .ml-streak em { color: var(--gold-text); }
+.ml .mc-card { border-left: 1px solid var(--border); box-shadow: none; }
+.content .ml .ml-acads h3 { margin: 18px 0 10px; }

@@ -1,0 +1,78 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* Ауыл режимі (auyl.html, assets/js/ao-auyl.js): тапсырма беру, менің тапсырмаларым, интернетсіз жүктеу. */
+.auyl { --in: color-mix(in srgb, var(--accent) 80%, var(--text)); }
+.auyl [hidden] { display: none !important; }
+.auyl .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.au-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 18px 0 0; border-bottom: 1px solid var(--border); }
+.au-nav a { display: inline-flex; align-items: center; min-height: 46px; color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
+.au-nav a:hover { color: var(--in); border-color: var(--in); }
+.auyl .au-sec { margin: 0; padding: 34px 0 36px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; scroll-margin-top: 80px; }
+.auyl .au-sec:last-child { border-bottom: 0; }
+.auyl .au-sec h2 { margin: 0 0 6px; font: 700 clamp(1.45rem, 3.4vw, 1.9rem)/1.2 var(--display); } .auyl h2:focus, .auyl h3:focus { outline: none; }
+.au-lead { max-width: 66ch; margin: 0 0 18px; color: var(--muted); }
+.au-empty { margin: 6px 0 0; color: var(--muted); } .au-info:empty { display: none; } .au-info { font-weight: 600; } .au-err { color: var(--bad); font-weight: 600; }
+.auyl :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* өрістер */
+.au-f { display: grid; gap: 5px; font-weight: 600; font-size: .95rem; }
+.au-f :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: 400 1rem Inter, system-ui, sans-serif; }
+.au-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.au-ch { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; } .au-ch input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* тапсырма беру: сол жақта таңдау, оң жақта парақ */
+.au-give { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.au-pick { display: grid; gap: 14px; min-width: 0; }
+.au-list { min-width: 0; margin: 0; padding: 0; border: 0; } .au-list legend { padding: 0 0 5px; font-weight: 600; font-size: .95rem; }
+.au-list > div { max-height: 430px; overflow: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overscroll-behavior: contain; }
+.au-list label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--border); line-height: 1.35; cursor: pointer; } .au-list label:last-child { border-bottom: 0; }
+.au-list label:hover { background: var(--surface); } .au-list label:has(:checked) { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.au-list input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); } .au-list b { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.au-list small { display: block; margin-top: 2px; color: var(--muted); font-size: .86rem; }
+.au-sheet { display: grid; gap: 14px; min-width: 0; padding: 20px 22px 22px; border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: 4px 4px 14px 14px; background: var(--surface); }
+.au-sheet h3, .au-qrt h3, .au-plan h3 { margin: 0; font: 700 1.25rem/1.25 var(--display); } .au-sheet .btn { justify-self: start; min-height: 48px; }
+.auyl .au-chips { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.au-chips li { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 0; border-bottom: 1px solid var(--border); } .au-chips span { flex: 1; min-width: 0; padding: 6px 0; font-weight: 600; line-height: 1.3; } .au-chips small { display: block; color: var(--muted); font-weight: 400; font-size: .86rem; }
+.au-chips button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; } .au-chips button:hover { color: var(--bad); background: var(--bg); }
+.auyl :is(.au-chips button, .au-st) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* QR */
+.auyl .au-qrbox { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--border); }
+.auyl .au-qrimg { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: #1b1510; }
+.auyl .au-qrt { min-width: 0; } .au-qrt h3 { font-size: 1.5rem; overflow-wrap: break-word; } .au-qm { margin: 4px 0 8px; color: var(--muted); } .au-qrt ul { margin: 0 0 10px; padding-left: 1.2em; } .au-how { max-width: 52ch; }
+.auyl .au-link { font-family: var(--mono, monospace); font-size: .85rem; } .au-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* менің тапсырмаларым */
+.auyl .au-task { margin: 0; padding: 20px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; } .auyl .au-task:last-child { border-bottom: 0; padding-bottom: 0; } .auyl .au-task header { display: block; }
+.au-task h3 { margin: 0; font: 700 1.35rem/1.25 var(--display); } .au-task header p { margin: 3px 0 0; color: var(--muted); } .au-late { margin-left: 10px; color: var(--bad); font-style: normal; font-weight: 700; }
+.au-msg { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--gold); max-width: 66ch; }
+.au-task ol { margin: 12px 0 0; padding: 0; list-style: none; } .au-task ol > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; margin: 0; padding: 10px 0; }
+.au-st { display: grid; place-items: center; box-sizing: border-box; width: 26px; height: 26px; margin-top: 1px; border: 2px solid var(--border); border-radius: 50%; } .ok > .au-st { border-color: var(--ok); background: var(--ok); color: var(--bg); } .auyl .au-st svg { width: 15px; height: 15px; stroke-width: 3; }
+.auyl .au-task ol > li > div > a { color: var(--text); font-weight: 700; font-size: 1.05rem; line-height: 1.35; text-decoration-color: color-mix(in srgb, var(--in) 50%, transparent); text-underline-offset: .22em; } .au-task ol small { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; }
+.auyl .au-fm { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0; list-style: none; } .au-fm li { margin: 0; } .auyl .au-task .au-fm a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .95rem; font-weight: 600; text-decoration: none; border-bottom: 0; } .auyl .au-task .au-fm a:hover { color: var(--in); text-decoration: underline; } .auyl .au-task .au-fm .on { color: var(--ok); } .au-fm .on::before { content: ""; width: .32em; height: .62em; margin: -.16em .42em 0 .1em; border: solid currentColor; border-width: 0 .15em .15em 0; transform: rotate(42deg); }
+.au-task footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; } .au-bar { flex: 0 1 180px; height: 8px; border-radius: 8px; background: color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; } .au-bar i { display: block; height: 100%; background: var(--ok); transform-origin: 0 50%; }
+.auyl .au-progress { margin: 0 auto 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.auyl .au-del, .au-link-b { min-height: 44px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .95rem Inter, system-ui, sans-serif; cursor: pointer; } .auyl .au-del:hover { color: var(--bad); background: var(--surface); } .au-link-b { color: var(--in); text-decoration: underline; text-underline-offset: .2em; }
+.au-undo { margin: 0; color: var(--muted); }
+
+/* интернетсіз жүктеу */
+.au-get { display: grid; grid-template-columns: minmax(0, 420px) auto; justify-content: start; gap: 12px; align-items: end; } .au-get .btn { min-height: 46px; }
+.au-plan { max-width: 620px; margin: 20px 0 0; padding: 18px 22px 20px; border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: 4px 4px 14px 14px; background: var(--surface); }
+.au-plan dl { margin: 8px 0 16px; } .au-plan dl div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--border); } .au-plan dt { line-height: 1.35; } .au-plan dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; } .au-plan .btn { min-height: 48px; }
+.au-run { display: flex; align-items: center; gap: 14px; max-width: 620px; margin: 18px 0 0; } .auyl .au-run progress { flex: 1; min-width: 0; height: 12px; margin: 0; accent-color: var(--accent); }
+[data-au-saved] h3 { margin: 24px 0 4px; font: 700 1.15rem/1.3 var(--display); } .auyl .au-have { max-width: 760px; margin: 0; padding: 0; list-style: none; } .au-have li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--border); } .au-have li > div { flex: 1 1 240px; min-width: 0; } .au-have a { font-weight: 700; } .au-have small { display: block; color: var(--muted); font-size: .9rem; }
+.au-all { margin: 18px 0 0; } .au-all summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--in); font-weight: 600; cursor: pointer; } .au-all summary::before { content: ""; width: .45em; height: .45em; margin-right: .7em; border: solid currentColor; border-width: 0 .16em .16em 0; transform: rotate(-45deg); transition: transform .15s; } .au-all[open] summary::before { transform: rotate(45deg); } .au-all p { max-width: 62ch; }
+.auyl .au-note { max-width: 66ch; font-size: .95rem; } .au-video { width: min(100%, 520px); border-radius: 14px; }
+.reduce-motion .auyl * { transition: none !important; } @media (prefers-reduced-motion: reduce) { .auyl * { transition: none !important; } }
+
+@media (max-width: 860px) { .au-give { grid-template-columns: minmax(0, 1fr); gap: 20px; } .au-list > div { max-height: 340px; } }
+@media (max-width: 620px) {
+  .au-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .au-nav a { border: 0; }
+  .auyl .au-sec { padding: 26px 0 28px; } .au-get, .auyl .au-qrbox { grid-template-columns: minmax(0, 1fr); gap: 14px; } .auyl .au-qrimg { width: min(100%, 300px); } .au-sheet, .au-plan { padding: 16px; } .au-two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* баспаға: тек QR-парақ */
+@media print {
+  body.au-printing > :not(.layout), body.au-printing .auyl > :not(#give), body.au-printing #give > :not([data-au-qr]), body.au-printing .au-noprint { display: none !important; }
+  body.au-printing .layout, body.au-printing .auyl, body.au-printing #give { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; max-width: none !important; background: #fff !important; color: #000 !important; }
+  body.au-printing .au-qrbox { grid-template-columns: 8cm 1fr; border: 0; margin: 0; padding: 0; } body.au-printing .au-qrbox * { color: #000 !important; }
+}

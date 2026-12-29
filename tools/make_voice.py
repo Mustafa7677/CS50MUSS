@@ -1,15 +1,19 @@
 # © 2026 AO17 командасы. All Rights Reserved.
 """Сабақ-фильмдердің қазақша дауысы: tools/academy/wings/<академия>/<сабақ>.py мәтінінен assets/audio/<академия>/<сабақ>.mp3 және <сабақ>-q.mp3.
 
-    python3 tools/make_voice.py --model <kk_KZ-issai-high.onnx> [академия[/сабақ] ...] [--jobs 3] [--force]
+    python3 tools/make_voice.py --model <kk_KZ-issai-high.onnx> [академия[/сабақ] ...] [--jobs 3] [--force] [--cache <бума>]
     python3 tools/make_voice.py --check      # мәтіні өзгерген не дауысы жоқ сабақтар (модель керек емес)
 
 Модель: Piper «kk_KZ-issai-high» (ISSAI KazakhTTS деректері, CC BY 4.0; алты дауыс), репозиторийге кірмейді. Керегі: pip install piper-tts, ffmpeg.
-Мәтіні өзгермеген жол қайта жазылмайды: әр роликтің мәтінінен алынған із (wingkit.digest) tools/academy/data/wing_audio.json ішінде тұр,
+--cache: айтылған әр реплика сол бумада сақталады, сондықтан мәтіннің бір сөйлемі өзгерсе, тек сол сөйлем қайта айтылады.
+--warm: mp3 жазбай, репликаларды сол бумаға алдын ала айтқызып қояды.
+Мәтіні өзгермеген ролик қайта жазылмайды: әр роликтің мәтінінен алынған із (wingkit.digest) tools/academy/data/wing_audio.json ішінде тұр,
 бет сол із сәйкес келгенде ғана дауысты көрсетеді. Дауыс жасанды екені сабақ бетінде жазылады.
 """
 import argparse
+import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -44,7 +48,24 @@ def _voice(model):
     return _V
 
 
-def say(model, who, text):
+def say(model, who, text, cache=None):
+    """Бір реплика: сақталған дыбысы болса, сол алынады."""
+    import numpy as np
+    if not cache:
+        return _say(model, who, text)
+    key = hashlib.sha256(json.dumps([Path(model).name, who, VOICE[who], text], ensure_ascii=False).encode()).hexdigest()[:32]
+    fp = Path(cache) / key[:2] / f"{key}.npy"
+    if fp.exists():
+        return np.load(fp).astype("float32") / 32000
+    x = _say(model, who, text)
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    tmp = fp.with_suffix(f".{os.getpid()}.tmp.npy")
+    np.save(tmp, np.rint(np.clip(x, -1, 1) * 32000).astype("<i2"))
+    tmp.replace(fp)
+    return np.load(fp).astype("float32") / 32000
+
+
+def _say(model, who, text):
     """Бір репликаның дыбысы: float32 массив, шеттеріндегі үнсіздігі кесілген, қаттылығы теңестірілген."""
     import numpy as np
     from piper import SynthesisConfig
@@ -65,12 +86,12 @@ def say(model, who, text):
     return x
 
 
-def track(model, lines, gaps):
+def track(model, lines, gaps, cache=None):
     """Репликалар мен үнсіздіктерден бір жол. Қайтарады (дыбыс, [[басы, соңы], ...])."""
     import numpy as np
     out, at, u = [np.zeros(int(.35 * RATE), "float32")], .35, []
     for (who, text), gap in zip(lines, gaps):
-        x = say(model, who, text)
+        x = say(model, who, text, cache)
         u.append([round(at, 2), round(at + len(x) / RATE, 2)])
         out += [x, np.zeros(int(gap * RATE), "float32")]
         at += (len(x) + int(gap * RATE)) / RATE
@@ -94,12 +115,12 @@ def write_mp3(x, fp):
             w.setnchannels(1)
             w.setsampwidth(2)
             w.setframerate(RATE)
-            w.writeframes((np.clip(x, -1, 1) * 32000).astype("<i2").tobytes())
+            w.writeframes(np.rint(np.clip(x, -1, 1) * 32000).astype("<i2").tobytes())
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", t.name, "-codec:a", "libmp3lame", "-b:a", "24k", "-ac", "1", "-ar", str(RATE), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(fp)], check=True)
 
 
 def make(job):
-    model, key, want = job
+    model, key, want, cache = job
     aid, lid = key.split("/")
     w = WK.load(aid)[lid]
     res = {}
@@ -112,11 +133,21 @@ def make(job):
         else:
             script = WK.recall_script(w)
             lines, gaps = [(a, b) for a, b, *_ in script], [g for _, _, g, _ in script]
-        x, u = track(model, lines, gaps)
+        x, u = track(model, lines, gaps, cache)
         fp = ROOT / f"assets/audio/{aid}/{lid}{'' if k == 'f' else '-q'}.mp3"
         write_mp3(x, fp)
         res[k] = {"h": WK.digest(script), "d": round(len(x) / RATE, 2), "u": u, "pk": peaks(x)}
     return key, res
+
+
+def warm(job):
+    """Репликаны кэшке айтқызу (mp3 жазылмайды)."""
+    say(*job)
+
+
+def lines_of(w):
+    """Сабақтағы барлық реплика: фильм мен 90 секунд."""
+    return [tuple(x) for x in WK.film_script(w)] + [(a, b) for a, b, *_ in WK.recall_script(w)]
 
 
 def todo(only=()):
@@ -140,6 +171,8 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--cache")
+    ap.add_argument("--warm", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     need = todo(set(a.only))
@@ -152,9 +185,18 @@ def main():
         need = {f"{aid}/{lid}": ["f", "q"] for aid in WK.ids() for lid in WK.load(aid) if not a.only or aid in a.only or f"{aid}/{lid}" in a.only}
     if not a.model:
         sys.exit("--model керек (kk_KZ-issai-high.onnx)")
+    if a.warm:
+        if not a.cache:
+            sys.exit("--warm үшін --cache керек")
+        say_ = list(dict.fromkeys(x for k in need for x in lines_of(WK.load(k.split("/")[0])[k.split("/")[1]])))
+        with ProcessPoolExecutor(a.jobs) as ex:
+            for _ in ex.map(warm, [(a.model, who, t, a.cache) for who, t in say_], chunksize=4):
+                pass
+        print(f"кэште: {len(say_)} реплика")
+        return 0
     db = json.loads(WK.AUDIO_JSON.read_text(encoding="utf-8")) if WK.AUDIO_JSON.exists() else {}
     with ProcessPoolExecutor(a.jobs) as ex:
-        for i, (key, res) in enumerate(ex.map(make, [(a.model, k, v) for k, v in need.items()]), 1):
+        for i, (key, res) in enumerate(ex.map(make, [(a.model, k, v, a.cache) for k, v in need.items()]), 1):
             db.setdefault(key, {}).update(res)
             WK.AUDIO_JSON.write_text(json.dumps(db, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace('},"', '},\n"') + "\n", encoding="utf-8")
             print(f"{i}/{len(need)} {key}: " + ", ".join(f"{k} {v['d']} с" for k, v in res.items()), flush=True)

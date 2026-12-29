@@ -76,7 +76,8 @@ test("үлгі сабақ: сегіз қойындының әрқайсысын�
   page.on("request", (r) => { if (/\.mp3$/.test(r.url())) audio.push(r.url()); });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("index.html");
-  const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /^(ao17|cs50kz):/.test(k)).sort());
+  // cs50kz:first мен ach-seen - main.js-тің сайт бойынша ортақ белгілері (алғашқы кіру), оқу прогресі емес
+  const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /^(ao17|cs50kz):/.test(k) && k !== "cs50kz:first" && k !== "cs50kz:ach-seen").sort());
   const before = await keys();
   const lesson = fs.readFileSync(path.join(ROOT, "academy/business/b01.html"), "utf8").replace(/<!--.*?-->/g, "");
   await expect(page.locator(".hw-p:visible")).toHaveCount(1);
@@ -191,7 +192,7 @@ test("футер: төрт баған, телефонда жиналады; еш
   await page.setViewportSize({ width: 1366, height: 800 });
   await page.goto("index.html");
   await expect(page.locator(".footer .ft-col h4")).toHaveText(["Академиялар", "Оқу", "Жаттығу", "Көмек"]);
-  expect((await page.locator(".footer").boundingBox()).height).toBeLessThanOrEqual(540);
+  expect((await page.locator(".footer").boundingBox()).height).toBeLessThanOrEqual(500);
   const foot = await page.locator(".footer a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   for (const h of foot.filter((x) => !/^(#|https:)/.test(x))) expect(exists(h), h).toBe(true);
   for (const h of ["courses.html", "team.html", "partners.html", "copyright.html", "privacy.html", "accessibility.html", "terms.html", "schools.html", "programs.html", "login.html", "international.html", "formats.html", "world.html", "platform.html"]) expect(foot, h).toContain(h);
@@ -364,7 +365,7 @@ test("телефон: ұран, киіз үй, іздеу мен негізгі 
     expect((await hub.locator(".hw-hero").boundingBox()).x).toBe(16);   // экран шеті 16px
     expect(await hub.locator(".hw-acs").first().evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBe(2);
     for (const a of await hub.locator(".hw-acts a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(48);
-    for (const a of await hub.locator(".hw-tabs a, .hw-chips a, .hw-ac, .hw-prac a, .hw-who a, .hw-open a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for (const a of await hub.locator(".hw-tabs a, .hw-chips a, .hw-ac, .hw-prac a, .hw-who a, .hw-open a:visible").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await axeOn(page, "#main")).toEqual([]);
     expect(errs).toEqual([]);
     await ctx.close();

@@ -3,7 +3,6 @@
 const { test, expect } = require("@playwright/test");
 const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 
-const KEY = "ao17:business";
 test.setTimeout(120000);
 
 async function openGames(page, context, url = "academy/business/b01.html") {
@@ -36,7 +35,8 @@ test("бастапқы экран: алты ойын, саны сабақтың 
   await expect(page.locator('[data-game="qoi"] small')).toHaveText(`${D.sort.items.length} қой`);
   await expect(page.locator('[data-tg="s"]')).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator('[data-tg="t"]')).toHaveAttribute("aria-pressed", "false");
-  expect(await page.evaluate((k) => [localStorage.getItem(k), localStorage.getItem("ao17:games")], KEY)).toEqual([null, null]);
+  expect(await fmt(page)).toEqual({});
+  expect(await page.evaluate(() => localStorage.getItem("ao17:games"))).toBeNull();
   expect(errs).toEqual([]);
 });
 
@@ -190,7 +190,7 @@ test("пернелер ойыннан шықпайды: бет айналмай�
   await page.waitForTimeout(900);
   const y = await page.evaluate(() => scrollY), film = await page.evaluate(() => AO17Wings.film.__b ? document.querySelectorAll(".wv-s.on").length : 0);
   for (const k of ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowUp", "9"]) await page.keyboard.press(k);
-  await expect(page.locator('.ug [data-j]').first()).toBeFocused();
+  await expect(page.locator('.ug [data-j]').nth(1)).toBeFocused();
   expect(await page.evaluate(() => [scrollY, window.__keys])).toEqual([y, 0]);
   expect(await page.evaluate(() => AO17Wings.film.__b ? document.querySelectorAll(".wv-s.on").length : 0)).toBe(film);
   await expect(page.locator("[data-clk]")).toHaveText(/0:0[1-9]/, { timeout: 8000 });

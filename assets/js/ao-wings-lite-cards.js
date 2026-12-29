@@ -20,7 +20,7 @@
       if (!q.length) return end(focus);
       const c = D.cards[q[0]], s = srs()[id(c)];
       host.innerHTML = `<div class="wl-c"><p class="wl-n"><span>${done} / ${total} карточка</span>${s ? `<span>${box(s)}-қорап</span>` : "<span>жаңа</span>"}</p>
-        <div class="wl-f" tabindex="-1" data-front><b>${esc(c[1])}</b>${c[2] ? `<span>${esc(c[2])}</span>` : ""}</div>
+        <div class="wl-f" tabindex="-1" data-front><b${D.aid === "en" ? ' lang="en"' : ""}>${esc(c[1])}</b>${c[2] ? `<span>${esc(c[2])}</span>` : ""}</div>
         <button type="button" class="btn gold" data-open>Жауабын ашу</button>
         <div class="wl-bk" data-back hidden><p>${esc(c[3])}</p>${c[4] ? `<small>${esc(c[4])}</small>` : ""}</div>
         <p class="wl-g" data-grade hidden>${["Білмедім", "Қиналдым", "Білдім"].map((t, g) => `<button type="button" data-g="${g}">${t}<small>${when(DAYS[step(s, g)])}</small></button>`).join("")}</p></div>`;

@@ -6,7 +6,7 @@
    Пернелер тек ойынның өз элементінде тыңдалады, бөлім жабылса сағат пен дыбыс тоқтайды. Таза логика (LOGIC) браузерсіз тексеріледі: tests/academy/wings-games.test.js. */
 (function (root, make) {
   "use strict";
-  if (typeof module === "object" && module.exports) module.exports = make(null);
+  if (typeof module === "object" && module.exports) module.exports = make(null);   // бірлік тест
   else root.AO17Games = make(root);
 })(typeof window === "object" ? window : this, function (win) {
   "use strict";
@@ -287,7 +287,7 @@
         A = G.ask(id, again); A.id = id; busy = false;
         q.innerHTML = (again ? `<small class="ug-ag">${ic(I.repeat)}Қайта келді</small>` : A.lab ? `<small>${A.lab}</small>` : "") + A.q;
         o.className = "ug-o " + (A.cls || "");
-        o.innerHTML = A.o.map((h, j) => `<button type="button" data-j="${j}"${A.oc ? ` class="${A.oc(j)}"` : ""}><i aria-hidden="true">${j + 1}</i>${h}</button>`).join("");
+        o.innerHTML = A.o.map((h, j) => `<button type="button" data-j="${j}"><i aria-hidden="true">${j + 1}</i>${h}</button>`).join("");
         r.textContent = ""; nx.hidden = true;
         if (R.state) progress(R);
         if (G.fresh) G.fresh(A);
@@ -325,13 +325,13 @@
       const up = S.pass && api.raise(), rec = store(g, S.pct, false, S.pass), extra = G.end ? G.end(S) : {};
       key = "end"; clock();
       const good = R.all.filter((id) => R.first[id] === true).map(G.known), bad = R.all.filter((id) => R.first[id] !== true).map(G.learn), S2 = bad.some((b) => !b.card) ? DEEP() : [];
-      const short = good.every((x) => x.length <= 44), T = secs;
+      const short = good.every((x) => x.length <= 44), spent = secs;
       const link = (b) => { const s = b.card ? null : nearest(b.t + " " + b.d, S2) || S2[0]; return s ? `<a href="#${esc(s.id)}">Сабақтан оқы: ${esc(s.h)}</a>` : ""; };
       ug.removeAttribute("data-team");
       ug.innerHTML = `<div class="ug-bar"><button type="button" class="ug-b" data-menu aria-label="Ойындар тізіміне">${ic(I.back)}</button><h4>${GAMES[g].t}: қорытынды</h4>${isFull() ? `<button type="button" class="ug-b" data-full aria-pressed="true" aria-label="Толық экран">${ic(I.full)}</button>` : ""}</div>
         <div class="ug-end"><div class="ug-sum" data-sum tabindex="-1" role="status"><p class="ug-big"><b>${S.ok} / ${S.total}</b><span>${extra.t || "бірінші реттен дұрыс"}</span></p>
           <ul class="ug-facts">${extra.li ? extra.li.map((x) => `<li>${x}</li>`).join("") : ""}<li>${rec === "new" ? `Жаңа үздік нәтиже: <b>${S.pct}%</b>, бұрын ${old}% еді.` : `Үздік нәтижең: <b>${bestOf(g)}%</b>${rec ? "" : `, бұл раундта ${S.pct}%`}.`}</li>
-          ${up ? "<li><b>«Ойын» қанаты көтерілді.</b></li>" : !S.pass && !had ? `<li>«Ойын» қанаты бірінші реттен 70% болғанда көтеріледі: бұл раундта тағы ${S.need} дұрыс жауап жетпеді.</li>` : ""}${pref.t ? `<li>Уақыт: ${mmss(T)}. Ол ұпайға әсер етпейді.</li>` : ""}</ul></div>
+          ${up ? "<li><b>«Ойын» қанаты көтерілді.</b></li>" : !S.pass && !had ? `<li>«Ойын» қанаты бірінші реттен 70% болғанда көтеріледі: бұл раундта тағы ${S.need} дұрыс жауап жетпеді.</li>` : ""}${pref.t ? `<li>Уақыт: ${mmss(spent)}. Ол ұпайға әсер етпейді.</li>` : ""}</ul></div>
         ${bad.length ? `<section class="ug-bad"><h5>Қайтала</h5><ul>${bad.map((b) => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span>${link(b)}</li>`).join("")}</ul>${bad.some((b) => b.card) ? '<p><a class="btn secondary" href="#wp-k">Карточкадан қайталау</a></p>' : ""}</section>` : ""}
         ${good.length ? `<section class="ug-good"><h5>Білесің${bad.length ? "" : ": бәрін"}</h5>${short ? `<ul class="ug-ch">${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<details><summary>${good.length} жауабың бірінші реттен дұрыс</summary><ul>${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`}</section>` : ""}
         <p class="ug-act"><button type="button" class="btn gold" data-game="${g}" data-go>${ic(I.again)}<span>Қайта ойнау</span></button><button type="button" class="btn secondary" data-menu>Басқа ойын</button></p></div>`;
@@ -347,7 +347,7 @@
     const RUN = {
       // 1. Асық ату: анықтама → төрт асықтың бірі
       asyq() {
-        shell("asyq", "Сипаттаманы оқы да, ұғымы жазылған асықты ат.", mid(ART.land(225) + '<div class="ug-row" data-row></div><span class="ug-saka" data-saka>' + ART.saka() + "</span>"));
+        shell("asyq", "Сипаттаманы оқы да, ұғымы жазылған асықты ат.", mid(ART.land(0) + '<div class="ug-row" data-row></div><span class="ug-saka" data-saka>' + ART.saka() + "</span>"));
         const row = $("[data-row]", ug), saka = $("[data-saka]", ug);
         quiz("asyq", round(shuffle(T.map((_, i) => i))), {
           ask(id) { const c = choices(T.length, id, 4), long = c.some((i) => T[i][0].length > 28 || T[i][0].split(/[\s-]/).some((w) => w.length > 14)); return { lab: "Қай ұғым?", q: `<p>${esc(T[id][2])}</p>`, c, o: c.map((i) => `<span>${esc(T[i][0])}</span>`), a: c.indexOf(id), cls: "o-4" + (long ? " is-long" : "") }; },
@@ -436,9 +436,9 @@
         const S = D.order.s, n = S.length, slot = Array(n).fill(null), lock = new Set();
         let pile = shuffle(S.map((_, i) => i)), aim = -1, first = null, over = false;
         for (let k = 0; k < 5 && checkOrder(pile).keep.length > Math.ceil(n / 2); k++) pile = shuffle(pile);
-        const long = n > 5 || S.some((x) => x.length > 50 || x.split(/[\s-]/).some((w) => w.replace(/[.,]/g, "").length > 12));
+        const wide = Math.max(...S.join(" ").split(/[\s-]+/).map((w) => w.replace(/[.,:;]/g, "").length)), cls = wide > (n > 5 ? 12 : 15) || n > 6 ? " is-xl" : n > 5 || wide > 12 || S.some((x) => x.length > 50) ? " is-long" : "";
         shell("keruen", "Жүкті басып, түйеге арт: бірінші қадам керуеннің басында. Қайта түсіру үшін артылған жүкті бас.",
-          `<div class="ug-q" data-q tabindex="-1"><p>${esc(D.order.q)}</p></div><ol class="ug-car${long ? " is-long" : ""}" data-car style="--n:${n}"></ol><div class="ug-r" data-r role="status"></div><div class="ug-pile" data-pile role="group" aria-label="Жердегі жүктер"></div><button type="button" class="btn gold ug-nx" data-nx data-go hidden><span>Тексеру</span>${ic(I.next)}</button><p class="sr-only" role="status" data-say></p>`);
+          `<div class="ug-q" data-q tabindex="-1"><p>${esc(D.order.q)}</p></div><ol class="ug-car${cls}" data-car style="--n:${n}"></ol><div class="ug-r" data-r role="status"></div><div class="ug-pile" data-pile role="group" aria-label="Жердегі жүктер"></div><button type="button" class="btn gold ug-nx" data-nx data-go hidden><span>Тексеру</span>${ic(I.next)}</button><p class="sr-only" role="status" data-say></p>`);
         const car = $("[data-car]", ug), pl = $("[data-pile]", ug), nx = $("[data-nx]", ug), r = $("[data-r]", ug), say = $("[data-say]", ug);
         const free = () => (aim >= 0 && slot[aim] === null ? aim : slot.indexOf(null));
         function draw(at) {

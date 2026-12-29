@@ -62,7 +62,7 @@ test("белсенділік күнтізбесі: тест күнді белг�
   await page.locator(".quiz-check").first().click();
   await page.goto("profile.html");
   await expect(page.locator(".cal-kpi")).toContainText("3 күн қатарынан");
-  await expect(page.locator(".cal-foot p")).toContainText("Бүгін де оқыдыңыз");
+  await expect(page.locator(".cal-foot p")).toContainText("Бүгін де оқыдың");
   await page.locator(".pf-cal").screenshot({ path: test.info().outputPath("cal.png") });
 
   // Біріктіру ережесі: бір күн — көбі сақталады

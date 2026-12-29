@@ -241,7 +241,7 @@
       : days[key(today)] ? "Бүгін де оқыдың." : streak ? `Бүгін бір әрекет жасасаң, ${streak + 1} күн қатарынан болады.` : "Бүгінгі бір әрекет жаңа серия бастайды.";
     return `<div class="cal-head"><h3>Белсенділік</h3>
         <div class="cal-kpi"><span><b>${streak}</b> күн қатарынан</span><span><b>${best}</b> ең ұзақ серия</span><span><b>${active}</b> белсенді күн</span><span><b>${total}</b> әрекет</span></div></div>
-      <div class="cal-wrap"><div class="cal">
+      <div class="cal-wrap" tabindex="0" role="group" aria-label="Белсенділік торы"><div class="cal">
         <div class="cal-m" style="grid-template-columns:repeat(${WEEKS},var(--c))">${months}</div>
         <div class="cal-d"><span>Дс</span><span></span><span>Ср</span><span></span><span>Жм</span><span></span><span></span></div>
         <div class="cal-g" role="img" aria-label="Соңғы ${WEEKS} аптада ${active} белсенді күн">${cells}</div>

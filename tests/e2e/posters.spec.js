@@ -1,7 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved.
 // Афиша (posters.html): тоғыз курс постері, жүктеу сілтемесі, фильмдер; курс беттерін бөліскенде курс постерінің баннері.
 // AO17 CS: 25 комикс-мұқаба: негізгі, 2-бөлім, 12 апта (tools/make_course_posters.py) және 2-бөлімнің 11 зертханасы (tools/make_lab_posters.py);
-// курс бетіндегі апта мен зертхана карточкаларында, 3D хабы мен сабақтың басында кішірейтілген нұсқасы. Афишада AO17-нің 25 фильмі (7 + академиялардың 18 фильмі).
+// курс бетіндегі апта мен зертхана карточкаларында, 3D хабы мен сабақтың басында кішірейтілген нұсқасы. Афишада AO17-нің 37 фильмі (7 + академиялардың 30 фильмі).
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -11,7 +11,8 @@ const ROOT = path.join(__dirname, "..", "..");
 const IDS = ["x", "python", "sql", "ai", "web", "cpp", "java", "en", "math"];
 // Афишаның фильмдері: жеті алғашқы фильм, сосын академия фильмдері топ-топ бойынша (tools/film_kit.py FILMS ретімен)
 const FILM_IDS = ["alash", "cs", "code", "math", "en", "ielts", "sat", "ai", "software", "security", "data", "cloud", "gamedev", "engineering",
-  "career", "business", "global", "design", "research", "finance", "automation", "mobile", "qa", "examlab", "codeexam"];
+  "career", "business", "global", "design", "research", "finance", "ailit", "automation", "mobile", "qa", "examlab", "codeexam", "session",
+  "world", "agi", "robotics", "quantum", "future", "trading", "stocks", "waves", "se", "is"];
 
 test("афиша: 9 постер жүктеледі, әрқайсысы курсқа апарады және жүктеп алуға болады", async ({ page }) => {
   await blockFonts(page.context());

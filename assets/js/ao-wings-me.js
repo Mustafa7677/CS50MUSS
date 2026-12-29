@@ -264,7 +264,7 @@
   function exam(a, b) {
     a = obj(a); b = obj(b);
     const late = (num(b.at) || 0) > (num(a.at) || 0) ? b : a, old = late === a ? b : a, c = [obj(a.c), obj(b.c)].sort((x, y) => (num(y.p) || 0) - (num(x.p) || 0))[0];
-    const o = Object.assign({}, old, late, { best: top(a.best, b.best), n: top(a.n, b.n), by: Object.assign({}, obj(old.by), obj(late.by)) });
+    const o = Object.assign({}, late, both(late, old, (x) => x), { best: top(a.best, b.best), n: top(a.n, b.n), by: both(late.by, old.by, (x) => x) });
     if (some(c)) o.c = c;
     return o;
   }
@@ -409,7 +409,9 @@
   };
   API.icon = ico;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", API.render); else API.render();
-  // басқа қойындыда сабақ өтілсе не көшірме қосылса, бет өзі жаңарады
-  root.addEventListener("storage", (e) => { if (!e.key || /^ao17:/.test(e.key)) API.render(); });
+  // басқа қойындыда сабақ өтілсе не «Артқа» басып қайтса, бет өзі жаңарады
+  const again = () => document.dispatchEvent(new CustomEvent("ao17:me"));
+  root.addEventListener("storage", (e) => { if (!e.key || /^ao17:/.test(e.key)) again(); });
+  root.addEventListener("pageshow", (e) => { if (e.persisted) again(); });
   document.addEventListener("ao17:me", API.render);
 })(typeof window !== "undefined" ? window : globalThis);

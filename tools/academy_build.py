@@ -535,7 +535,11 @@ SECTIONS = [("a", "Оқу мақсаттары"), ("b", "Алғышарттар"
             ("m", "Рефлексия"), ("n", "Тереңірек")]
 
 
-def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", styles=()):
+# CS Universe сабағының өз скрипттері: формула, дәлелдеу, псевдокод, кино, визуализация. Дағды академиялары мен емтиханға керек емес (lean=True).
+CORE_JS = ("academy-logic", "academy-arith", "academy-disc", "academy-pseudo", "academy-bits", "academy", "academy-cine", "ao-viz", "ao-viz2")
+
+
+def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", styles=(), lean=False):
     pre = "../" * rel.count("/")
     intro_js = ("\n  <script>/* Академияға кірер алдында - оның фильм-прологы: әр келушіге бір рет (localStorage). Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */\n"
                 "  (function () { try {\n"
@@ -544,8 +548,8 @@ def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", style
                 "    sessionStorage.setItem(k, \"1\"); localStorage.setItem(k, \"1\");\n"
                 f'    location.replace("{pre}film/{intro}/?intro=1");\n'
                 "  } catch (e) {} })();\n  </script>") if intro else ""
-    sc = "".join(f'\n  <script src="{pre}{s}" defer></script>' for s in scripts)
-    css = "".join(f'\n  <link rel="stylesheet" href="{pre}{s}">' for s in styles)
+    sc = "".join(f'\n  <script src="{pre}{s}" defer></script>' for s in (*(() if lean else (f"assets/js/{x}.js" for x in CORE_JS)), *scripts))
+    css = "".join(f'\n  <link rel="stylesheet" href="{pre}{s}">' for s in (*(() if lean else ("assets/css/ao-viz.css", "assets/css/ao-labs.css")), "assets/css/comic.css", *styles))
     return f"""<!DOCTYPE html>
 <html lang="kk">
 <head>
@@ -558,20 +562,8 @@ def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", style
   <meta name="author" content="AO17 командасы">
   <link rel="stylesheet" href="{pre}assets/fonts/fonts.css">
   <link rel="stylesheet" href="{pre}assets/css/style.css">
-  <link rel="stylesheet" href="{pre}assets/css/academy.css">
-  <link rel="stylesheet" href="{pre}assets/css/ao-viz.css">
-  <link rel="stylesheet" href="{pre}assets/css/ao-labs.css">
-  <link rel="stylesheet" href="{pre}assets/css/comic.css">{css}
-  <script src="{pre}assets/js/main.js"></script>
-  <script src="{pre}assets/js/academy-logic.js" defer></script>
-  <script src="{pre}assets/js/academy-arith.js" defer></script>
-  <script src="{pre}assets/js/academy-disc.js" defer></script>
-  <script src="{pre}assets/js/academy-pseudo.js" defer></script>
-  <script src="{pre}assets/js/academy-bits.js" defer></script>
-  <script src="{pre}assets/js/academy.js" defer></script>
-  <script src="{pre}assets/js/academy-cine.js" defer></script>
-  <script src="{pre}assets/js/ao-viz.js" defer></script>
-  <script src="{pre}assets/js/ao-viz2.js" defer></script>{sc}
+  <link rel="stylesheet" href="{pre}assets/css/academy.css">{css}
+  <script src="{pre}assets/js/main.js"></script>{sc}
 </head>
 <body class="{body_cls}">
   <a class="skip-link" href="#main">Мазмұнға өту</a>

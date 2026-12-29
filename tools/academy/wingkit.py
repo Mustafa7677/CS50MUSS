@@ -19,9 +19,11 @@
 Браузерде: assets/js/ao-wings.js, assets/css/ao-wings.css. Прогресс - академияның өз кілтінде, «fmt» өрісінде (ao17:<id>.fmt):
 {"w": {"b01": {"f": уақыты}}, "g": {"b01": {ойын: үздік}}, "srs": {"b01-<ұғым кілті>": {box, due, n}}, "x": емтихан}. Мәтін сақталса да, құрылғыдан шықпайды.
 """
+import contextlib
 import hashlib
 import html
 import importlib.util
+import io
 import json
 import re
 from pathlib import Path
@@ -340,8 +342,9 @@ def lab_tests(w):
         cur = db.execute(lb["ref"])
         return {"cols": len(cur.description), "rows": [list(r) for r in cur.fetchall()], "ord": bool(re.search(r"\border\s+by\b", lb["ref"], re.I))}
     env = {"__name__": "lab"}
-    exec(compile(lb["ref"], "ref.py", "exec"), env)  # noqa: S102  (өз мазмұнымыз, сыртқы код емес)
-    return [[ex, repr(eval(ex, env)), t] for ex, t in lb["tests"]]  # noqa: S307
+    with contextlib.redirect_stdout(io.StringIO()):   # кодтың print жолдары құрастыру журналына шықпайды
+        exec(compile(lb["ref"], "ref.py", "exec"), env)  # noqa: S102  (өз мазмұнымыз, сыртқы код емес)
+        return [[ex, repr(eval(ex, env)), t] for ex, t in lb["tests"]]  # noqa: S307
 
 
 def lab_html(L, w):
@@ -511,7 +514,9 @@ CODE_AIDS = ("agi", "robotics", "quantum", "future", "se", "is")   # тақыр�
 
 
 def _norm(t):
-    return re.sub(r"[ \u00a0]", "", str(t))
+    """«87,30» мен «87,3» - бір сан."""
+    t = re.sub(r"[ \u00a0]", "", str(t))
+    return t.rstrip("0").rstrip(",") if "," in t else t
 
 
 def _fmt(v):
@@ -669,14 +674,14 @@ def _lab(p, w):
         if re.search(r" at 0x|<function|<object", want):
             errs.append(f"{p}: lab: {ex[:50]}: мәні салыстыруға келмейді: {want[:40]}")
     try:   # бастапқы код тесттен өтіп кетпеуі керек
-        env = {"__name__": "lab"}
-        exec(compile(lb["starter"], "starter.py", "exec"), env)  # noqa: S102
-        same = 0
-        for ex, want, _ in good:
-            try:
-                same += repr(eval(ex, env)) == want  # noqa: S307
-            except Exception:  # noqa: BLE001
-                pass
+        env, same = {"__name__": "lab"}, 0
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(lb["starter"], "starter.py", "exec"), env)  # noqa: S102
+            for ex, want, _ in good:
+                try:
+                    same += repr(eval(ex, env)) == want  # noqa: S307
+                except Exception:  # noqa: BLE001
+                    pass
         if same == len(good):
             errs.append(f"{p}: lab.starter барлық тесттен өтіп тұр: оқушыға жұмыс қалмаған")
     except SyntaxError as ex:

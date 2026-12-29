@@ -38,9 +38,9 @@ test("27 академия: бөлімдер бір ретпен, сабақ пе
     const ls = [...main.matchAll(/data-(?:mk-)?lid="([^"]+)"/g)].map((m) => m[1]);
     expect(uniq(ls), id).toEqual(ls);
     expect(ls.length, id).toBe(+hero.match(/<li><b>(\d+)<\/b><span>(?:3D )?сабақ</)[1]);
-    // ұқсас академиялар: үштен төртке дейін (бағытында аз болса - бары), өзі жоқ, файлы бар
-    const oth = [...main.slice(at[5]).matchAll(/<li><a href="([^"]+)" style=/g)].map((m) => m[1]);
-    expect(oth.length, id).toBeGreaterThanOrEqual(2);
+    // ұқсас академиялар: үштен төртке дейін, өзі жоқ, файлы бар
+    const oth = [...main.slice(at[5], main.indexOf("</ul>", at[5])).matchAll(/<li><a href="([^"]+)" style=/g)].map((m) => m[1]);
+    expect(oth.length, id).toBeGreaterThanOrEqual(3);
     expect(oth.length, id).toBeLessThanOrEqual(4);
     expect(oth.some((h) => h.includes(`/${id}/`)), id).toBe(false);
     for (const h of oth) expect(fs.existsSync(path.join(ROOT, "academy", id, h.split("#")[0])), `${id} ${h}`).toBe(true);
@@ -61,10 +61,11 @@ test("сегіз қанат: қатар мазмұны бар академияд
     seen++;
     expect(uniq(wall.map((m) => m[3])).length, id).toBe(wall.length);
     for (const [, f, a, k] of wall) {
-      expect(ready[0][2] + "a", `${id} ${k}`).toContain(k);
       const p = path.join(ROOT, "academy", id, f);
       expect(fs.existsSync(p), `${id} ${f}`).toBe(true);
-      if (fs.readFileSync(p, "utf8").includes('id="wp-')) expect(fs.readFileSync(p, "utf8"), `${id} ${f}#${a}`).toContain(`id="${a}"`);
+      expect(rows.find((r) => r[1] + ".html" === f)[2], `${id} ${f} ${k}`).toContain(k);
+      const les = fs.readFileSync(p, "utf8");
+      expect(les.includes(`id="${a}"`), `${id} ${f}#${a}`).toBe(true);
     }
     // аудио: әр бөлімнің файлы бар, ұзақтықтың қосындысы айтылған минутқа тең
     const tr = [...main.matchAll(/<a href="([^"]+)" data-tr="([^"]+)" data-d="([\d.]+)"/g)];

@@ -242,12 +242,14 @@ def related(aid, k=4):
     g = RG.DIRECTION_OF_ID.get(aid)
     same = [e for e in _ENTRIES if RG.DIRECTION_OF_ID.get(e["id"]) == g]
     i = next((j for j, e in enumerate(same) if e["id"] == aid), -1)
-    return (same[i + 1:] + same[:max(i, 0)])[:k], dict((d[0], d[1]) for d in RG.DIRECTIONS).get(g, "")
+    out = (same[i + 1:] + same[:max(i, 0)])[:k]
+    # бағытында екеу ғана қалатын «Қаржы» академияларына ең жақыны қосылады: бизнес те ақшаны есептейді
+    return out + [e for e in _ENTRIES if len(out) < 3 and g == "money" and e["id"] == "business"]
 
 
 def related_html(aid, pre, tail=""):
     import re
-    es, name = related(aid)
+    es = related(aid)
     li = "".join(f'<li><a href="{pre}{E(e["href"] + "index.html" if e["href"].endswith("/") else e["href"])}" style="--a:{e["a"]};--a2:{e["a2"]}"><svg viewBox="0 0 48 48" aria-hidden="true">{e["icon"]}</svg>'
                  f'<b>{E(e["kk"])}</b><span>{re.sub(r"(?<=[^\s>]) (?=<b>)", ", ", re.sub(r"<!--.*?-->", "", e["facts"]))}</span></a></li>' for e in es)
     return f"""      <nav class="acx-others" aria-labelledby="h-others"><h2 id="h-others">Ұқсас академиялар</h2>

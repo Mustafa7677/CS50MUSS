@@ -390,7 +390,7 @@
     line("академия емтиханының нәтижесі", 464, 500, 27, "", MUTE);
     line(name || "Аты-жөнің", 580, 700, 66, "d", name ? INK : "#a3957f", CW - 420);
     g.strokeStyle = GOLD; g.lineWidth = 2; g.beginPath(); g.moveTo(X - 380, 608); g.lineTo(X + 380, 608); g.stroke();
-    line(`AO17 платформасындағы «${bank.kk}» академиясының емтиханын тапсырды`, 664, 500, 29, "", INK, CW - 300);
+    line(`AO17 платформасында академия емтиханын тапсырды: «${bank.kk}»`, 664, 500, 29, "", INK, CW - 300);
     const facts = [["Нәтиже", `${c.p}%`], ["Дұрыс жауап", `${c.r} / ${c.n}`], ["Қамтылған сабақ", `${c.l} / ${TOTAL}`]], w = 330;
     facts.forEach(([t, v], i) => { const x = X + (i - 1) * w; g.fillStyle = RED; font(700, 62, "d"); g.fillText(v, x, 768); g.fillStyle = MUTE; font(500, 23, ""); g.fillText(t, x, 806); if (i) { g.strokeStyle = "#dccfb4"; g.beginPath(); g.moveTo(x - w / 2, 716); g.lineTo(x - w / 2, 808); g.stroke(); } });
     const mods = (c.m || []).map((m) => P.stage[m]).filter(Boolean);
@@ -399,7 +399,7 @@
     line("Бұл - AO17 курсының нәтижесі. Мемлекеттік үлгідегі білім туралы құжат емес,", 992, 500, 23, "", MUTE);
     line("біліктілікті растамайды. Емтихан бақылаусыз тапсырылды, атын оқушының өзі жазды.", 1024, 500, 23, "", MUTE);
   }
-  const certText = (c, name) => `Сертификат: ${name || "аты жазылмаған"}. AO17 платформасындағы «${bank.kk}» академиясының емтиханы, нәтиже ${c.p}%, дұрыс жауап ${c.r} / ${c.n}, қамтылған сабақ ${c.l} / ${TOTAL}, ${dateKk(c.d)}. Бұл - AO17 курсының нәтижесі, мемлекеттік үлгідегі құжат емес.`;
+  const certText = (c, name) => `Сертификат: ${name || "аты жазылмаған"}. AO17 платформасындағы академия емтиханы: «${bank.kk}», нәтиже ${c.p}%, дұрыс жауап ${c.r} / ${c.n}, қамтылған сабақ ${c.l} / ${TOTAL}, ${dateKk(c.d)}. Бұл - AO17 курсының нәтижесі, мемлекеттік үлгідегі құжат емес.`;
   function Certificate(c, back) {
     let name = "";
     try { name = local().getItem(NAMEKEY) || ""; } catch (e) { /* жеке режим */ }

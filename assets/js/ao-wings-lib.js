@@ -209,7 +209,7 @@
   // тізімдегі барлық аудио, көрініп тұрған ретімен: «келесі» осыдан алады
   const queue = () => $$('[data-f="a"] .wlb-pl', wrap).filter((b) => !b.closest("li").hidden);
   const info = (b) => { const li = b.closest("li"); return { src: b.dataset.src, k: b.dataset.k, d: +b.dataset.d, a: li.dataset.a, l: li.dataset.l, t: $(".wlb-tx b", li).textContent, u: $(".wlb-tx", li).getAttribute("href"), n: $("span", b).textContent, an: D.ac[li.dataset.a][0] }; };
-  function light() { $$('[data-f="a"] .wlb-pl', wrap).forEach((b) => { const on = !!cur && b.dataset.src === cur.src; b.classList.toggle("is-on", on); if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", String(on && au && !au.paused)); }); }
+  function light() { $$('[data-f="a"] .wlb-pl', wrap).forEach((b) => { const on = !!cur && b.dataset.src === cur.src; b.classList.toggle("is-on", on); if (b.tagName === "BUTTON") { const run = !!(on && au && !au.paused); b.setAttribute("aria-pressed", String(run)); $("svg", b).innerHTML = run ? P.pause : P.play; } }); }
   function mount() {
     ui = el(`<section class="wlb-play" aria-label="Ойнатқыш"><div>
       <button type="button" class="is-pp" data-pp></button><p><a data-tt></a><span data-ta></span></p>

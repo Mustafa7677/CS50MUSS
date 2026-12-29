@@ -211,11 +211,12 @@ def _tree(d):
 
 def _net(d):
     n = len(d["nodes"])
-    pts = [(300 + 200 * math.cos(-math.pi / 2 + 2 * math.pi * i / n), 150 + 112 * math.sin(-math.pi / 2 + 2 * math.pi * i / n)) for i in range(n)]
+    rx = 218 if n > 5 else 200   # көп түйін: төменгі екеуі бір-біріне тимесін
+    pts = [(300 + rx * math.cos(-math.pi / 2 + 2 * math.pi * i / n), 150 + 112 * math.sin(-math.pi / 2 + 2 * math.pi * i / n)) for i in range(n)]
     hi = set(d.get("hi", ()))
     ed = "".join(f'<line class="wf-k{" is-hi" if a in hi and b in hi else ""}" style="--k:{j // 2 + 1}" x1="{pts[a][0]:.0f}" y1="{pts[a][1]:.0f}" x2="{pts[b][0]:.0f}" y2="{pts[b][1]:.0f}"/>' for j, (a, b) in enumerate(d["edges"]))
     nd = "".join(f'<li class="wf-k{" is-hi" if i in hi else ""}" style="--k:{i // 2};left:{pts[i][0] / 6:.1f}%;top:{pts[i][1] / 3:.1f}%">{E(t)}</li>' for i, t in enumerate(d["nodes"]))
-    return f'<div class="wf-netb"><svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">{ed}</svg><ul>{nd}</ul></div>'
+    return f'<div class="wf-netb" data-n="{n}"><svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">{ed}</svg><ul>{nd}</ul></div>'
 
 
 def _check(d):
@@ -264,8 +265,9 @@ def _table(d):
 
 
 def _candles(d):
-    W, H, L, T, B, R = 600, 300, 10, 16, 16, 118 if d.get("lines") else 10
-    lv = [v for v, _ in d.get("lines", ())]
+    ls = list(d.get("lines", ()))
+    W, H, L, T, B, R = 600, 300, 10, 16, 16, min(236, 24 + 14 * max(len(str(t)) for _, t in ls)) if ls else 10
+    lv = [v for v, _ in ls]
     lo, hi = min([c[2] for c in d["c"]] + lv), max([c[1] for c in d["c"]] + lv)
     hi = hi if hi > lo else lo + 1
     n = len(d["c"])
@@ -279,8 +281,12 @@ def _candles(d):
         up = c >= o
         out.append(f'<g class="wf-k {"is-up" if up else "is-dn"}{" is-hi" if i in mark else ""}" style="--k:{i * 5 // n}"><line x1="{x:.1f}" x2="{x:.1f}" y1="{Y(h):.1f}" y2="{Y(l):.1f}"/>'
                    f'<rect x="{x - bw / 2:.1f}" y="{Y(max(o, c)):.1f}" width="{bw:.1f}" height="{max(2.5, abs(Y(o) - Y(c))):.1f}"/></g>')
-    for j, (v, t) in enumerate(d.get("lines", ())):
-        out.append(f'<g class="wf-lv s{j} wf-k" style="--k:{5 + j}"><line x1="{L}" x2="{W - R + 4}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text x="{W - R + 10}" y="{Y(v) + 6:.1f}">{E(t)}</text></g>')
+    ty, low = {}, -99   # жақын деңгейлердің жазуы бір-біріне мінбейді
+    for j in sorted(range(len(ls)), key=lambda j: Y(ls[j][0])):
+        ty[j] = low = max(Y(ls[j][0]) + 8, low + 29)
+    up = max(0, low - (H - 6))
+    for j, (v, t) in enumerate(ls):
+        out.append(f'<g class="wf-lv s{j} wf-k" style="--k:{5 + j}"><line x1="{L}" x2="{W - R + 4}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text x="{W - R + 12}" y="{ty[j] - up:.1f}">{E(t)}</text></g>')
     return f'<svg class="wf-cnd" viewBox="0 0 {W} {H}" aria-hidden="true">{"".join(out)}</svg>'
 
 

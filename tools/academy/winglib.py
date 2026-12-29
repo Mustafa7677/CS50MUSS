@@ -251,10 +251,11 @@ def _ic(name, x, y, s, cls="w"):
     return f'<g class="{cls}" transform="translate({x - s / 2:g} {y - s / 2:g}) scale({s / 24:.3g})">⟦{name}⟧</g>'
 
 
-def _row(items, y=60, s=34, gap=0):
+def _row(items, y=60, s=0, gap=0):
     """Бірнеше белгіше бір қатарда; белгішесі жоғы - нүкте."""
     n = len(items)
-    st = gap or min(62, 210 / n)
+    st = gap or min(72, 232 / n)
+    s = s or min(48, st * .74)
     x0 = 120 - st * (n - 1) / 2
     return "".join(_ic(FG._pair(it)[1], x0 + i * st, y, s) if FG._pair(it)[1] else f'<circle class="a f" cx="{x0 + i * st:g}" cy="{y}" r="7"/>' for i, it in enumerate(items)), x0, st
 
@@ -270,13 +271,14 @@ def art(spec):
         return C(120, 60, 52, "d") + _ic(d["i"], 120, 60, 62)
     if k in ("flow", "tree"):
         its = d["items"] if k == "flow" else d["kids"]
-        g, x0, st = _row(its, 60 if k == "flow" else 84)
+        g, x0, st = _row(its, 60, min(44, 138 / len(its)), min(92, 236 / len(its))) if k == "flow" else _row(its, 86)
         n = len(its)
         if k == "flow":
-            return g + "".join(P(f"M{x0 + st * i + 21:g} 60h{st - 42:g}m-5-5 5 5-5 5", "a") for i in range(n - 1))
-        return C(120, 18, 11, "a f") + g + "".join(P(f"M120 29v14H{x0 + st * i:g}v18", "a") for i in range(n)) + ""
+            sz = min(44, 138 / n)
+            return g + "".join(P(f"M{x0 + st * i + sz / 2 + 4:.0f} 60h{st - sz - 8:.0f}m-5-5 5 5-5 5", "a") for i in range(n - 1))
+        return C(120, 18, 11, "a f") + g + "".join(P(f"M120 29v14H{x0 + st * i:g}v18", "a") for i in range(n))
     if k == "cards":
-        g, _, _ = _row([(c[0], c[2] if len(c) > 2 else None) for c in d["items"]], 60, 38)
+        g, _, _ = _row([(c[0], c[2] if len(c) > 2 else None) for c in d["items"]])
         return g
     if k == "cycle":
         n = len(d["items"])
@@ -414,6 +416,8 @@ def cover(aid, lid, w):
     s = CM.cover_svg({"panels": [pn]}, CM.uid_of(f"{aid}{lid}cv"))
     s = re.sub(r"\d+\.\d{2,}", lambda m: f"{float(m.group(0)):.1f}".rstrip("0").rstrip("."), s)
     s = re.sub(r' (?:class="[^"]*"|aria-hidden="true"|aria-label="[^"]*")', "", s[:s.index(">")]) + s[s.index(">"):]
+    x, y, vw, vh = map(float, re.search(r'viewBox="([^"]+)"', s).group(1).split())   # кадрдың дөңгелек жиегі қиылады: жиегін бет өзі салады
+    s = re.sub(r'viewBox="[^"]+"', f'viewBox="{x + 5:g} {y + 5:g} {vw - 10:g} {vh - 10:g}"', s, count=1)
     return s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
 
 
@@ -423,7 +427,7 @@ MARK = '<i class="wlb-ok" hidden>⟦check⟧<span>өттің</span></i>'
 TPL = {
     "f": LI + '<a class="wlb-film" href="{u}"><span class="wlb-ps">{p}<span class="wlb-d">{dt}</span></span><span class="wlb-tx"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an}</span></span>' + MARK + "</a></li>",
     "a": LI + '<div class="wlb-aud"><a class="wlb-tx" href="{u}"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an}</span></a>' + MARK + '<span class="wlb-pls">{b}</span></div></li>',
-    "c": LI + '<a class="wlb-com" href="{u}"><span class="wlb-cv"><span class="wlb-bub is-{s}"><span class="wlb-sr">{who}: </span>{x}</span><img src="assets/img/wings/covers/{aid}-{lid}.svg" alt="" width="400" height="230" loading="lazy" decoding="async"></span>'
+    "c": LI + '<a class="wlb-com" href="{u}"><span class="wlb-cv"><span class="wlb-bub is-{s}"><span class="wlb-sr">{who}: </span>{x}</span><img src="assets/img/wings/covers/{aid}-{lid}.svg" alt="" width="390" height="220" loading="lazy" decoding="async"></span>'
          '<span class="wlb-tx"><b>{t}</b><span class="wlb-m">{m}</span><span class="wlb-an">{an} · {n}\u00a0кадр</span></span>' + MARK + "</a></li>",
     "s": LI + '<details class="wlb-case"><summary><b>{t}</b><span class="wlb-an">{an} · {n}\u00a0шешім</span><span class="wlb-role">{r}</span><span class="wlb-fq">{q}</span>' + MARK + '</summary><div><p class="wlb-k">Бірінші таңдауың</p><ul>{o}</ul>'
          '<p class="wlb-go"><a class="btn" href="{u}">Осы оқиғаны бастау</a> <span class="wlb-m">{m}</span></p></div></details></li>',

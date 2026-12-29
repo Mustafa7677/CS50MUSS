@@ -189,7 +189,7 @@ def lesson_html(S, L, page):
     </article>
   </div>{data_js}{WK.data_json(S, L)}"""
     desc = f"{S.KK}, {n}-сабақ: {L['kk']}. {L['goal']}"[:300]
-    return rel, page(rel, f"{L['kk']} · {S.KK}", desc, body, scripts=_scripts(S) + WK.scripts(w), styles=_styles(S) + WK.styles(w))
+    return rel, page(rel, f"{L['kk']} · {S.KK}", desc, body, scripts=_scripts(S) + WK.scripts(w), styles=_styles(S) + WK.styles(w), lean=True)
 
 
 # ---------------------------------------------------------------- академияның беті (ортақ бөліктері: structure.py)
@@ -221,20 +221,20 @@ def _extras(S, pre):
     return "".join(show), folded, "".join(tail), pro
 
 
-def _wall(S, ST, st):
+def _wall(S, ST, st, ws):
     """«Сегіз қанат» қатары: форматтардың саны дайын мазмұннан (wingkit.counts). Мазмұны жоқ академияда бос."""
     c = WK.counts(S)
     if not c:
         return ""
-    first = next(L for L in S.CC.LESSONS if WK.of(S, L))
-    read = "#theory" if "mission" in first else "#s1"
+    first = lambda k: next(L for L in S.CC.LESSONS if k in ws[L["id"]])  # noqa: E731
+    href = lambda k: first(k)["id"] + ".html" + {"r": "#theory" if "mission" in first(k) else "#s1", "t": "#tool"}.get(k, f"#wp-{k}")  # noqa: E731
     n = {"r": (c["fig"], "сызба"), "f": (c["film"], "фильм"), "a": (c["min"], "минут"), "c": (c["panels"], "кадр"), "t": (st["tools"], "құрал"),
          "s": (c["case"], "оқиға"), "g": (c["game"], "тапсырма"), "k": (c["cards"], "ұғым")}
-    cells = [(k, ic, name, *n[k], first["id"] + ".html" + {"r": read, "t": "#tool"}.get(k, f"#wp-{k}")) for k, name, ic, _ in WK.WINGS if k != "a" or c["aud"]]
+    cells = [(k, ic, name, *n[k], href(k)) for k, name, ic, _ in WK.WINGS if k != "a" or c["aud"]]
     lead = "Бір тақырыпты оқып та, көріп те, тыңдап та, ойнап та үйренуге болады. Форматты таңда: ол кезекті сабағыңнан ашылады."
     if c["n"] < st["lessons"]:
         lead += f" Қазір {c['n']} сабақта дайын."
-    return ST.wall_html("Бір сабақ - сегіз қанат", lead, cells)
+    return ST.wall_html("Бір сабақ - сегіз қанат" if len(cells) == 8 else "Бір сабақ, жеті формат", lead, cells)   # дауысы әлі жазылмаған академияда аудио саналмайды
 
 
 def _wings_of(S, L):
@@ -327,7 +327,7 @@ def index_html(S, page, siblings=()):
     <article class="content acx mk mk-home hb{sr}" id="main" data-academy="{S.ID}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2};--lc:{S.A2}">
       <p class="ac-crumb"><a href="{pre}{_catalog(S)}">Академиялар</a> / {E(S.KK)}</p>
 {ST.ring_defs()}
-{hero}{_wall(S, ST, st)}{ST.route_html(f"{len(S.CC.STAGES)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{show}{_practice(S, ST, pre)}      <section class="mk-pack" id="pack" aria-labelledby="h-pack">
+{hero}{_wall(S, ST, st, ws)}{ST.route_html(f"{len(S.CC.STAGES)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{show}{_practice(S, ST, pre)}      <section class="mk-pack" id="pack" aria-labelledby="h-pack">
         <div><p class="hb-k">Қорытынды жоба</p><h2 id="h-pack">{E(S.PACK_TITLE)}</h2>
           <p>{E(S.OUTCOME)}</p>
           <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p></div>

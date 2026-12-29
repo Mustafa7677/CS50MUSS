@@ -222,6 +222,7 @@ test.describe("Форматтар: ойнатқыш", () => {
     await play.first().click();
     await expect(box).toBeVisible();
     await expect(play.first()).toHaveClass(/is-on/);
+    await expect(play.first()).toHaveAttribute("aria-pressed", "true");
     const src1 = await play.first().getAttribute("data-src");
     expect(await page.evaluate(() => AO17FormatLib.audio.preload)).toBe("none");
     await box.getByRole("button", { name: /Жылдамдығы/ }).click();
@@ -278,6 +279,7 @@ test.describe("Форматтар: көрініс пен қолжетімділ�
         if (f.s === "jagdaiat") await panel(page).locator("summary").first().click();
         if (f.s === "tyndau") await panel(page).locator("button.wlb-pl").first().click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), f.s).toBeLessThanOrEqual(0);
+        expect(await panel(page).locator("[data-list]").evaluate((u) => [...u.querySelectorAll(":scope > li")].filter((li) => [...li.children].some((c) => [c, ...c.children].some((x) => x.getBoundingClientRect().right > li.getBoundingClientRect().right + 1))).length), `${f.s}: элемент ұяшығынан шықпайды`).toBe(0);
         const v = await page.evaluate(() => axe.run(document.body, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] }).then((r) => r.violations.filter((x) => /serious|critical/.test(x.impact)).map((x) => x.id + ": " + x.nodes.slice(0, 3).map((n) => n.target).join(" | "))));
         expect(v, f.s).toEqual([]);
       }

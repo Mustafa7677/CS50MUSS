@@ -67,3 +67,43 @@ test("банктің HTML-і: code қалады, скрипт пен атриб�
     assert.ok(h.includes("km-key"), kind);
   }
 });
+
+// ---------------------------------------------------------------- академия сабағының жоспары
+const fs = require("fs");
+const C = require(path.join(ROOT, "assets/js/ao-wings-class.js"));
+const IDS = fs.readdirSync(path.join(ROOT, "academy")).filter((d) => fs.existsSync(path.join(ROOT, "academy", d, "plan.js")));
+IDS.forEach((d) => require(path.join(ROOT, "academy", d, "plan.js")));
+const PLAN = globalThis.AO17Plan;
+
+test("сабақ жоспары: әр академияның әр сабағына 45 және 20 минут, бос орын мен «undefined» жоқ", () => {
+  let wings = 0, plain = 0;
+  for (const aid of IDS) for (const L of PLAN[aid].lessons) for (const min of [45, 20]) {
+    const P = K.wingPlan(aid, L, min, C), at = `${aid}/${L.id} ${min}`;
+    assert.strictEqual(P.rows.reduce((s, r) => s + r[1], 0), min, at);
+    assert.ok(P.rows.length >= (min === 45 ? 5 : 4) && P.rows.every((r) => r.every((x) => x !== "" && x !== undefined)), at);
+    assert.ok(P.goal && P.mat.length && P.easy.length && P.hard.length && P.home.length, at);
+    assert.ok(fs.existsSync(path.join(ROOT, P.url)), at + ": " + P.url);
+    assert.ok(P.exit.length <= 3 && P.exit.every((q) => q[1][q[2]]), at);
+    const h = K.sheetHtml(P, {}, PLAN[aid].kk);
+    assert.ok(!/undefined|\[object|[—–]/.test(h), at + ": " + (h.match(/.{30}(?:undefined|\[object|[—–]).{30}/) || [""])[0]);
+    if (L.w) wings++; else plain++;
+  }
+  assert.ok(wings > 0 && plain > 0);
+});
+
+test("жоспар қадамдары «Тақта режимімен» бір: аты, реті, минуты; форматы жоқ сабақта фильм де, комикс те аталмайды", () => {
+  const L = PLAN.business.lessons[0], P = K.wingPlan("business", L, 45, C), have = C.ORDER.filter((k) => k !== "fig" || L.w.fig);
+  assert.deepStrictEqual(P.rows.map((r) => [r[0], r[1]]), C.schedule(C.picks(have, 45), 45, L.w.f[1]).map(([k, m]) => [C.STEPS[k][0], m]));
+  assert.ok(P.rows.some((r) => r[2].includes(L.w.f[0])) && P.rows.some((r) => r[4] === L.w.s[3]));
+  const N = PLAN.security.lessons[0], S = K.wingPlan("security", N, 45, C);
+  assert.ok(!/фильм|комикс|жағдаят/i.test(JSON.stringify(S.rows)));
+});
+
+test("академия тесті жұмыс парағына жарайды: дұрыс жауабы сақталады, HTML мәтінге айналады", () => {
+  const L = PLAN.business.lessons[0], b = K.bankOf(L, "b01").map((q) => Object.assign(q, { c: "x" })), qs = K.pick(b, "x", ["b01"], 30, 5);
+  assert.strictEqual(qs.length, L.q.length + L.w.q.length);
+  for (const q of qs) { const s = b.find((x) => x.q === q.q); assert.strictEqual(q.o[q.a], s.o[s.a]); }
+  assert.strictEqual(K.bankOf({ t: "x", q: [["<b>a</b>", ["<i>1", "2"], 0, ""]] }, "u")[0].q, "&lt;b&gt;a&lt;/b&gt;");
+  assert.ok(!K.sheetHtml(K.wingPlan("business", L, 20, C), { school: "<b>М</b>" }, "x").includes("<b>М</b>"));
+  assert.deepStrictEqual(K.split([["a", 1], ["b", 1], ["c", 1]], 20).reduce((s, x) => s + x[1], 0), 20);
+});

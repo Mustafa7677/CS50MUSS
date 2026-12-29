@@ -146,14 +146,23 @@ label(name: 'Су ішу', done: 4);</code></pre><p>Атаулы парамет�
     counts.update(v, (n) =&gt; n + 1, ifAbsent: () =&gt; 1);
   }
   return counts;
-}</div><p class="wm-n">Санайтынымыз атау бойынша, сондықтан Map. ifAbsent бірінші дауысты өзі ашады, null тексерудің керегі жоқ.</p></li><li><div class="wm-f is-code" translate="no">int _byVotes(MapEntry&lt;String, int&gt; a, MapEntry&lt;String, int&gt; b) {
+}</div><p class="wm-n">Санайтынымыз атау бойынша, сондықтан Map. ifAbsent бірінші дауысты өзі ашады, null тексерудің керегі жоқ.</p></li><li><div class="wm-f is-code" translate="no">int _byVotes(
+  MapEntry&lt;String, int&gt; a,
+  MapEntry&lt;String, int&gt; b,
+) {
   final diff = b.value.compareTo(a.value);
   return diff != 0 ? diff : a.key.compareTo(b.key);
-}</div><p class="wm-n">Тең дауысқа да ереже бар: онсыз sort тең элементтердің ретіне уәде бермейді.</p></li><li><div class="wm-f is-code" translate="no">List&lt;String&gt; top(Map&lt;String, int&gt; counts, {int limit = 3}) =&gt;
-    (counts.entries.toList()..sort(_byVotes))
-        .take(limit)
-        .map((e) =&gt; &#x27;${e.key}: ${e.value}&#x27;)
-        .toList();</div><p class="wm-n">Жұптардың көшірмесі сұрыпталады, counts бүтін қалады. Мәтінге айналдыру соңында: оған дейін сан керек.</p></li><li><div class="wm-f is-code" translate="no">void main() {
+}</div><p class="wm-n">Тең дауысқа да ереже бар: онсыз sort тең элементтердің ретіне уәде бермейді.</p></li><li><div class="wm-f is-code" translate="no">List&lt;String&gt; top(
+  Map&lt;String, int&gt; counts, {
+  int limit = 3,
+}) {
+  final rows = counts.entries.toList();
+  rows.sort(_byVotes);
+  return rows
+      .take(limit)
+      .map((e) =&gt; &#x27;${e.key}: ${e.value}&#x27;)
+      .toList();
+}</div><p class="wm-n">Жұптардың көшірмесі сұрыпталады, counts бүтін қалады. Мәтінге айналдыру соңында: оған дейін сан керек.</p></li><li><div class="wm-f is-code" translate="no">void main() {
   final raw = [&#x27;Футбол&#x27;, &#x27; шахмат&#x27;, &#x27;футбол&#x27;, &#x27;&#x27;, &#x27;тоғызқұмалақ&#x27;,
     &#x27;Шахмат &#x27;, &#x27;футбол&#x27;, &#x27;Тоғызқұмалақ&#x27;, &#x27;волейбол&#x27;];</div><p class="wm-n">Сынақ дерегі әдейі лас. Таза дерекпен тексерсең, clean жұмыс істей ме, білмей қаласың.</p></li><li><div class="wm-f is-code" translate="no">  print(top(tally(clean(raw))));
 }</div><p class="wm-n">Шығатыны: [футбол: 3, тоғызқұмалақ: 2, шахмат: 2]. Үш функцияны бөлек-бөлек те тексере аласың.</p></li></ol>

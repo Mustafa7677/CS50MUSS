@@ -1,9 +1,11 @@
 // © 2026 AO17 командасы. All Rights Reserved.
-// Академия фильмдері (film/code/, film/math/, film/en/, film/cs/, film/ielts/, film/sat/ және tools/film_kit.py жинайтын 18 фильм): ортақ қозғалтқыш, финалдағы академияға кіру, телефон композициясы,
+// Академия фильмдері (film/code/, film/math/, film/en/, film/cs/, film/ielts/, film/sat/ және tools/film_kit.py жинайтын 30 фильм): ортақ қозғалтқыш, финалдағы академияға кіру, телефон композициясы,
 // қозғалыс азайту, академия бетінен фильмге сілтеме.
 const { test, expect } = require("@playwright/test");
 const { blockFonts, collectErrors } = require("../support/helpers");
 
+// соңғы 12 фильм (tools/academy/film_more.py): жазуларының телефондағы өлшемі мен шеті де тексеріледі
+const MORE = ["ailit", "session", "world", "agi", "robotics", "quantum", "future", "trading", "stocks", "waves", "se", "is"];
 const FILMS = [
   { dir: "code", page: "programming.html", go: "../../programming.html", fin: "#c4" },
   { dir: "math", page: "math/index.html", go: "../../math/", fin: "#m4" },
@@ -11,9 +13,9 @@ const FILMS = [
   { dir: "cs", page: "academy/index.html", go: "../../academy/index.html", fin: "#u4" },
   { dir: "ielts", page: "academy/ielts/index.html", go: "../../academy/ielts/index.html", fin: "#i4" },
   { dir: "sat", page: "academy/sat/index.html", go: "../../academy/sat/index.html", fin: "#t4" },
-  // фильмі деректі жинақпен жиналатын 18 академия (tools/film_kit.py): бәрінің финалы #f4
+  // фильмі деректі жинақпен жиналатын 30 академия (tools/film_kit.py): бәрінің финалы #f4
   ...["ai", "software", "security", "data", "cloud", "gamedev", "engineering", "career", "business", "global", "design", "research", "finance",
-    "automation", "mobile", "qa", "examlab", "codeexam"].map((d) => ({ dir: d, page: `academy/${d}/index.html`, go: `../../academy/${d}/index.html`, fin: "#f4" })),
+    "automation", "mobile", "qa", "examlab", "codeexam", ...MORE].map((d) => ({ dir: d, page: `academy/${d}/index.html`, go: `../../academy/${d}/index.html`, fin: "#f4" })),
 ];
 const T = (page) => page.evaluate(() => window.AO17Film.t);
 
@@ -73,6 +75,53 @@ for (const f of FILMS) {
     expect(page.url()).toContain(`/film/${f.dir}/`);
   });
 }
+
+test("35 академияның бәрінің өз фильмі бар (тізім «Платформа туралы» бетінен)", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("platform.html");
+  const pages = (await page.locator("#academies a.ac-card").evaluateAll((a) => a.map((n) => n.getAttribute("href")))).map((h) => h.replace(/\/$/, "/index.html"));
+  expect(pages).toHaveLength(35);
+  const own = FILMS.filter((f) => f.dir !== "examlab");   // Exam Lab академия емес, емтихан зертханасы, бірақ оның да фильмі бар
+  expect(own.map((f) => f.page).sort()).toEqual([...pages].sort());
+});
+
+for (const d of MORE) test(`${d}: 360 px телефонда әр сахнаның жазуы экранға сыяды, 12 px-тен ірі, бірін-бірі баспайды`, async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  await blockFonts(ctx);
+  const page = await ctx.newPage();
+  await page.goto(`film/${d}/index.html`);
+  await page.waitForFunction(() => window.AO17Film);
+  await page.evaluate(() => document.fonts.ready);
+  for (let k = 0; k < 4; k++) {
+    await page.evaluate((i) => { const F = window.AO17Film; F.seek(F.CH[i] + .82 * (F.CH[i + 1] - F.CH[i])); }, k);
+    await page.waitForTimeout(150);
+    const bad = await page.evaluate((i) => {
+      const out = [], T = [...document.querySelectorAll("#stage .sc")][i].querySelectorAll("svg text"), seen = [];
+      for (const n of T) {
+        let o = 1;
+        for (let e = n; e && e.id !== "stage"; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+        if (o < .3 || !n.textContent.trim()) continue;
+        const r = n.getBoundingClientRect(), px = parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().a, s = n.textContent.trim();
+        if (px < 12) out.push(`ұсақ ${px.toFixed(1)}: ${s}`);
+        if (r.left < 0 || r.right > innerWidth) out.push(`шеттен шықты: ${s}`);
+        for (const q of seen) if (Math.min(r.right, q.r.right) - Math.max(r.left, q.r.left) > 4 && Math.min(r.bottom, q.r.bottom) - Math.max(r.top, q.r.top) > .45 * Math.min(r.height, q.r.height)) out.push(`басып тұр: ${s} / ${q.s}`);
+        seen.push({ r, s });
+      }
+      return out;
+    }, k);
+    expect(bad, `${k}-сахна`).toEqual([]);
+  }
+  await ctx.close();
+});
+
+test("трейдинг пен акция фильмдері: ақша шартты екені мен тәуекел ашық айтылады", async ({ page }) => {
+  await blockFonts(page.context());
+  for (const [d, words] of [["trading", ["Нақты ақша мен нақты сауда жоқ", "қаржылық кеңес емес", "жоғалтуға болады"]], ["stocks", ["нақты ақша керек емес", "қаржылық кеңес емес", "түсуі мүмкін"]]]) {
+    await page.goto(`film/${d}/index.html`);
+    const s = (await page.locator("#stage").textContent()).replace(/\s+/g, " ");
+    for (const w of words) expect(s, d).toContain(w);
+  }
+});
 
 test("қозғалыс азайтылса: академия фильмі өзі жүрмейді, камера қозғалмайды", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });

@@ -382,7 +382,7 @@ def page_html(a, page):
              ("t", "box", "3D симуляция", len(ls), "сабақта", f"{app}#{first['id']}"),
              ("q", "list-checks", "Тест", st["quiz"], "сұрақ", url(first, "#s1"))]
     wall = ST.wall_html("Бір тақырып, бірнеше жол", "Алдымен көріп түсін, сосын оқы, модельді өзің бапта, соңында өзіңді тексер. Кезекті сабағыңнан ашылады.", cells)
-    facts = [(st["lessons"], "3D сабақ"), (st["quiz"], "тест сұрағы"), (f"≈{st['hours']}", "сағат 3D зертханада")] + ([(st["senior"], "Senior модуль")] if st["senior"] else [])
+    facts = [(st["lessons"], "3D сабақ"), (st["quiz"], "тест сұрағы"), (f"≈{st['hours']}", "сағат")] + ([(st["senior"], "Senior модуль")] if st["senior"] else [])
     hero = ST.hero_html(a["kk"], a["en"], ST.lede(a["id"], a["lede"]), a["icon"], url(first), facts, "data-acx-prog", _film(a["id"], pre), "        " + _covers(a, pre))
     plan = ST.class_html(f"Бір 3D сабақтың дайын жоспары. Мысалы - «{E(L3.kk(first))}».", [
         ("Кино-түсіндіру", "Тақтада бірге көресіңдер. Әр көріністен кейін бір оқушы өз сөзімен айтады.", url(first, "#s-film")),

@@ -44,7 +44,7 @@ def text(t):
     t = re.sub(r"<sup>([^<]{1,4})</sup>", lambda m: m.group(1).translate(SUP) if all(ord(c) in SUP for c in m.group(1)) else m.group(0), t)
     t = re.sub(r"</?(?:b|i|em|strong|code|p|u|small|span)(?:\s[^>]*)?>|<br\s*/?>", " ", t)
     t = html.unescape(re.sub(r"\*\*(.+?)\*\*", r"\1", t).replace("`", ""))
-    t = re.sub(r"\s+([.,;:!?»)])", r"\1", re.sub(r"([(«])\s+", r"\1", re.sub(r"\s+", " ", t)))
+    t = re.sub(r"(?<!\\)\s+([.,;?»)])", r"\1", re.sub(r"([(«])\s+", r"\1", re.sub(r"\s+", " ", t)))
     return t.strip()
 
 
@@ -196,7 +196,7 @@ def math_lessons():
             terms.append((nm, en, mask(nm, en, cut(d, 200)), ""))
             cards.append((nm, nm, en, cut(d, 330), ""))
         for f in fr:
-            cards.append(("f:" + f["name"], f["name"], "Формуласы қандай?", f"${f['tex']}$", text(" ".join(x for x in (f.get("cond"), f.get("note")) if x))))
+            cards.append(("f:" + f["name"], f["name"], "Формуласы қандай?", f"${f['tex']}$", text(". ".join(x.strip().rstrip(".") if i == 0 and f.get("note") and f.get("cond") else x for i, x in enumerate(y for y in (f.get("cond"), f.get("note")) if y)))))
         facts, quiz, order = [], [], None
         for t, _i, d in blocks(s, "math-ex"):
             for x in d.get("items", []):

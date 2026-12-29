@@ -67,3 +67,46 @@ test("collect: бүлінген дерек құламайды", () => {
   assert.strictEqual(s.active, false);
   assert.deepStrictEqual(N.plan(s).map((x) => x.id), ["start", "lecture"]);
 });
+
+test("академия карточкалары: қайталау қатарында, көбі бірінші, екіншісі жалғастырудан кейін", () => {
+  const s = { cards: { n: 7, name: "Бизнес мектебі", href: "academy/business/review.html", more: 1 }, reviews: { n: 2, title: "Шаршы теңдеу" },
+    courses: [{ name: "CS50x", label: "3-апта", href: "lectures/week-3.html", pct: 25 }], active: true, today: 9 };
+  assert.deepStrictEqual(ids(s), ["cards", "continue", "review"]);
+  assert.deepStrictEqual(ids(Object.assign({}, s, { cards: { n: 1, href: "x.html" } })), ["review", "continue", "cards"]);
+  const c = N.plan(Object.assign({ now: NOW }, s))[0];
+  assert.strictEqual(c.href, "academy/business/review.html");
+  assert.match(c.title, /^7 карточка/);
+  assert.match(c.why, /Тағы 1 академияда/);
+  assert.deepStrictEqual(ids(Object.assign({}, s, { assignments: [{ title: "Т", due: NOW + DAY }] })), ["assign", "cards", "continue"]);
+});
+
+test("басталған сабақ: 3 қанаттан кейін тестке, аз болса сабаққа апарады; курстан қайсысы жаңа, сол бірінші", () => {
+  const L = { id: "b03", t: "Құндылық ұсынысы", kk: "Бизнес мектебі", wings: 5, begun: true, href: "academy/business/b03.html", at: 200 };
+  const c = [{ name: "CS50x", label: "3-апта", href: "lectures/week-3.html", pct: 25, at: 100 }];
+  let p = N.plan({ now: NOW, lesson: L, courses: c, active: true, today: 1 });
+  assert.deepStrictEqual(p.map((x) => x.id), ["test", "goal", "continue"]);
+  assert.strictEqual(p[0].href, "academy/business/b03.html#quiz");
+  assert.match(p[0].title, /5 қанат көтерілді, шаңырақ қалды/);
+  p = N.plan({ now: NOW, lesson: Object.assign({}, L, { at: 50, wings: 2 }), courses: c, active: true, today: 1 });
+  assert.deepStrictEqual(p.map((x) => x.id), ["continue", "goal", "lesson"]);
+  assert.strictEqual(p[2].href, "academy/business/b03.html");
+  assert.match(p[2].why, /2 қанат көтерілді/);
+  p = N.plan({ now: NOW, lesson: Object.assign({}, L, { begun: false, wings: 0 }), active: true, today: 9 });
+  assert.match(p[0].title, /^Келесі сабақ/);
+});
+
+test("collect: AO17Me нәтижесінен карточка мен соңғы академияның сабағы алынады", () => {
+  const M = require(path.join(__dirname, "../..", "assets/js/ao-wings-me.js"));
+  global.window = global.window || {}; require(path.join(__dirname, "../..", "assets/js/ao-catalog.js"));
+  const st = { "ao17:business": JSON.stringify({ lessons: { b01: { quiz: true, t: NOW - DAY } }, fmt: { srs: { "b01-aaaaaa": { box: 1, due: "2026-12-26", n: 1 } } } }),
+    "ao17:finance": JSON.stringify({ fmt: { w: { f02: { r: NOW - 10, f: NOW - 20, c: NOW - 30 } } } }) };
+  const get = (k) => (k in st ? st[k] : null), me = M.read(get, { catalog: global.window.AO_CATALOG, now: NOW });
+  const s = N.collect(get, { now: NOW, me });
+  assert.strictEqual(s.active, true);
+  assert.deepStrictEqual(s.cards, { n: 1, name: "Бизнес мектебі", href: "academy/business/review.html", more: 0 });
+  assert.strictEqual(s.lesson.id, "f02");
+  const p = N.plan(s);
+  assert.deepStrictEqual(p.map((x) => x.id), ["cards", "test", "goal"]);
+  assert.strictEqual(p[1].href, "academy/finance/f02.html#quiz");
+  assert.deepStrictEqual(N.plan(N.collect(() => "{бұзық", { now: NOW, me: M.read(() => "{бұзық", { catalog: global.window.AO_CATALOG, now: NOW }) })).map((x) => x.id), ["start", "lecture"]);
+});

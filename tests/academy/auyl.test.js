@@ -61,3 +61,69 @@ test("интернетсіз жүктеу: sitemap жолдары және бе�
   assert.deepStrictEqual(A.assetsOf(html, "https://s.kz/CS/academy/a.html", "https://s.kz/CS/"),
     ["https://s.kz/CS/assets/js/main.js", "https://s.kz/CS/assets/css/style.css", "https://s.kz/CS/assets/img/bota.svg"]);
 });
+
+// ---------------------------------------------------------------- академия сабақтары
+const CAT = (() => { const W = {}; new Function("window", fs.readFileSync(path.join(__dirname, "../..", "assets/js/ao-catalog.js"), "utf8"))(W); return W.AO_CATALOG; })();
+const make = (o) => "KZT1." + Buffer.from(JSON.stringify(o)).toString("base64url");
+const withCat = (fn) => { A.setCatalog(CAT); try { fn(); } finally { A.setCatalog(null); } };
+
+test("академия кілті тек каталогпен қабылданады: онда жоқ сабақ, бөтен мекенжай, артық белгі өтпейді", () => {
+  const code = A.encodeTask({ t: "Идея", k: ["business:b01", "python:week-2"], f: 1 });
+  assert.strictEqual(A.needsCatalog(code), true);
+  assert.strictEqual(A.needsCatalog(A.encodeTask({ t: "A", k: ["ai:week-1", "x:ai"] })), false);   // CS50 AI курсы, академия емес
+  assert.deepStrictEqual(A.decodeTask(code).k, ["python:week-2"]);   // каталог жүктелмей тұрып сенбейміз
+  withCat(() => {
+    assert.deepStrictEqual(A.decodeTask(code), { v: 1, c: "", t: "Идея", d: "", m: "", k: ["business:b01", "python:week-2"], f: 1 });
+    assert.strictEqual(A.decodeTask(make({ v: 1, t: "x", k: ["business:b99", "nope:b01", "business:../../x", "business:b01/x", "constructor:name", "__proto__:x", ["business:b01"], { a: 1 }] })), null);
+    assert.strictEqual(A.decodeTask(make({ v: 2, k: ["business:b01"] })), null);
+    assert.strictEqual(A.decodeTask(make({ v: 1, k: "business:b01" })), null);
+    assert.strictEqual(A.encodeTask({ k: ["business:b99"] }), null);
+    assert.strictEqual(A.decodeTask(A.encodeTask({ t: "a", k: ["x:week-1"], f: 1 })).f, undefined);   // лекцияда фильм шарты жоқ
+    assert.strictEqual(A.decodeTask(make({ v: 1, k: CAT.academies.flatMap((a) => a.lessons.map((L) => a.id + ":" + L.id)).slice(0, 60) })).k.length, 40);
+  });
+});
+
+test("ескі код сол күйі оқылады, жаңа код қысқа; бірдей тапсырма екі пішінде де бір рет жазылады", () => {
+  const old = make({ v: 1, c: "", t: "A", d: "", m: "", k: ["x:week-1"] }), now = A.encodeTask({ t: "A", k: ["x:week-1"] });
+  assert.ok(now.length < old.length);
+  assert.deepStrictEqual(A.decodeTask(old), A.decodeTask(now));
+  assert.strictEqual(A.addTask([{ code: old, at: 1 }], now).list.length, 1);
+});
+
+test("каталогтағы әр сабақтың кілті мен беті бар", () => withCat(() => {
+  for (const a of CAT.academies) for (const L of a.lessons) {
+    const k = a.id + ":" + L.id;
+    assert.ok(A.validKey(k), k);
+    assert.ok(fs.existsSync(path.join(__dirname, "../..", A.itemHref(k))), k + ": " + A.itemHref(k));
+  }
+}));
+
+test("академия сабағының орындалуы: тест, «фильм + тест», 3D зертхана, Code Exam", () => withCat(() => {
+  const lab = CAT.academies.find((a) => a.type === "lab"), L = lab.lessons[0], sec = lab.id + ":" + L.id, qs = Array.from({ length: L.q }, (_, i) => "s:" + i);
+  const store = { "ao17:business": { lessons: { b01: { quiz: true }, b02: { quiz: "иә" } }, fmt: { w: { b01: { k: 1 } } } }, "ao17:lab3d": { [L.id]: qs.concat("s:predict", "s:contrast") }, "ao17:codeexam": { lessons: { c01: { done_at: 1 } } } };
+  const get = (k) => (k in store ? JSON.stringify(store[k]) : null), st = (k, f, films) => A.status(A.decodeTask(A.encodeTask({ k, f })), {}, "", get, films);
+  assert.deepStrictEqual(st(["business:b01", "business:b02", sec, "codeexam:c01"]).items.map((x) => x.done), [true, false, true, true]);
+  assert.strictEqual(st(["business:b01"], 1).done, 0);                    // фильмі көрілмеген
+  assert.strictEqual(st(["business:b01"], 1, () => false).done, 1);       // фильмі жоқ сабақтан фильм талап етілмейді
+  store["ao17:business"].fmt.w.b01.f = 1;
+  assert.strictEqual(st(["business:b01"], 1).complete, true);
+  store["ao17:lab3d"][L.id].splice(0, 1);
+  assert.strictEqual(st([sec]).done, 0);
+  store["ao17:business"] = "бұзылған";
+  assert.strictEqual(st(["business:b01"]).done, 0);
+}));
+
+test("академия бумасы: беттері, дауысының дәл мекенжайы, талаппен жүктелетін файлдары, кэштің аты", () => withCat(() => {
+  const xml = fs.readFileSync(path.join(__dirname, "../..", "sitemap.xml"), "utf8"), B = "https://s.kz/CS/";
+  const pages = A.academyPages("business", xml);
+  assert.ok(pages.includes("academy/business/index.html") && pages.includes("academy/business/b12.html") && pages.every((u) => u.startsWith("academy/business/")));
+  assert.ok(A.academyPages("security", xml).filter((u) => u.startsWith("academy/3d/")).length >= 30);
+  for (const s of CAT.site || []) assert.ok(A.academyPages(s.id, xml).every((u) => fs.existsSync(path.join(__dirname, "../..", u))), s.id);
+  const html = '<audio src="../../assets/audio/business/b01.mp3"></audio><script>{"src":"assets/audio/business/b01.mp3?v=3"}</script><p data-src="assets/js/a.js" data-x="lite.js">';
+  assert.deepStrictEqual(A.audioOf(html, B), [B + "assets/audio/business/b01.mp3", B + "assets/audio/business/b01.mp3?v=3"]);
+  assert.deepStrictEqual(A.lateOf(html, B + "academy/x/a.html", B), [B + "assets/js/a.js", B + "academy/x/lite.js"]);
+  assert.deepStrictEqual(A.lateOf('a{background:url("../img/a.svg")} b{src:url(data:x)} c{background:url(https://z.com/a.png)}', B + "assets/css/a.css", B), [B + "assets/img/a.svg"]);
+  assert.deepStrictEqual(A.lateOf('s.src = ROOT + "assets/js/ao-wings-games.js"; x("https://z.com/assets/js/q.js")', B + "assets/js/a.js", B), [B + "assets/js/ao-wings-games.js"]);
+  assert.deepStrictEqual(["academy/business/b01.html", "assets/js/a.js", "assets/audio/business/b01.mp3?v=3"].map((u) => A.cacheOf("business", u)), ["ao17-pack-a-business", "ao17-pack-base", "ao17-pack-au-business"]);
+  assert.deepStrictEqual([900, 421 * 1024, 3.7 * 1048576, 352 * 1048576].map(A.size), ["1 КБ", "421 КБ", "3,7 МБ", "352 МБ"]);
+}));

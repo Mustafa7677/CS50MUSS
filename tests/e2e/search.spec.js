@@ -7,7 +7,7 @@ const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
 
 const groups = (page) => page.locator(".search-results [role=group]").evaluateAll((gs) => gs.map((g) => g.getAttribute("aria-label")));
 const first = (page, g) => page.locator(`.search-results [role=group][aria-label="${g}"] [role=option]`).first();
-const settled = (page) => expect(page.locator(".sr-live")).not.toContainText("жатыр", { timeout: 20_000 });
+const settled = (page) => expect(page.locator(".sr-live")).toHaveText(/^(?!.*жатыр).*(\d+ (академия|сабақ|лекция бөлімі|ұғым)|табылмады)/, { timeout: 20_000 });   // лекциялар да ізделіп болды
 async function start(page, url = "about.html") {
   await blockFonts(page.context());
   await page.goto(url);

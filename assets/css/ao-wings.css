@@ -167,10 +167,11 @@ circle.wf-mk { stroke-dasharray: none; }
 
 /* желі */
 .wf-netb { position: relative; width: 100%; aspect-ratio: 2 / 1; min-height: 15em; }
-.wf-netb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wf.wf-net .wf-netb > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
 .wf-netb line { stroke: var(--f-line); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .wf-netb line.is-hi { stroke: var(--f-acc); stroke-width: 4; }
 .wf-netb li { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 9.2em; padding: .5em .8em; text-align: center; border: 2px solid var(--f-line); border-radius: 2em; background: var(--f-bg); font-size: .94em; line-height: 1.2; }
+@container (max-width: 480px) { .wf-netb:is([data-n="6"], [data-n="7"]) li { font-size: .82em; padding: .42em .62em; } }
 .wf-netb li.is-hi { background: var(--f-acc); border-color: var(--f-acc); color: var(--f-on); }
 
 /* дұрыс пен бұрыс */
@@ -228,18 +229,18 @@ circle.wf-mk { stroke-dasharray: none; }
 
 /* шағын кесте */
 .wf table.wf-tab { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; border: 2px solid var(--f-line); border-radius: .9em; overflow: hidden; background: var(--f-box); font-size: 1em; box-shadow: none; display: table; table-layout: auto; }
-.wf table.wf-tab :is(th, td) { padding: .5em .7em; border: 0; border-top: 1px solid var(--f-line); text-align: left; vertical-align: top; font-weight: 500; font-size: 1em; line-height: 1.3; color: var(--f-ink); background: none; overflow-wrap: anywhere; position: static; }
-.wf table.wf-tab thead th { border-top: 0; font-weight: 800; background: color-mix(in srgb, var(--f-acc) 14%, var(--f-bg)); }
-.wf table.wf-tab tbody th { font-weight: 700; }
-.wf table.wf-tab .is-hi { font-weight: 800; background: color-mix(in srgb, var(--f-acc) 20%, var(--f-bg)); }
-@container (max-width: 420px) { .wf table.wf-tab { font-size: .9em; } .wf table.wf-tab :is(th, td) { padding: .45em .5em; } }
+.wf table.wf-tab.wf-tab.wf-tab :is(th, td) { padding: .5em .7em; border: 0; border-top: 1px solid var(--f-line); text-align: left; vertical-align: top; font-weight: 500; font-size: 1em; line-height: 1.3; color: var(--f-ink); background: none; overflow-wrap: anywhere; position: static; }
+.wf table.wf-tab.wf-tab.wf-tab thead th { border-top: 0; font-weight: 800; background: color-mix(in srgb, var(--f-acc) 14%, var(--f-bg)); }
+.wf table.wf-tab.wf-tab.wf-tab tbody th { font-weight: 700; }
+.wf table.wf-tab.wf-tab.wf-tab .is-hi.is-hi { font-weight: 800; background: color-mix(in srgb, var(--f-acc) 20%, var(--f-bg)); }
+@container (max-width: 420px) { .wf table.wf-tab { font-size: .9em; } .wf table.wf-tab.wf-tab.wf-tab :is(th, td) { padding: .45em .5em; } }
 
 /* шам графигі */
 .wf-cnd { display: block; width: 100%; height: auto; }
 .wf-cnd line { stroke-width: 2.5; } .wf-cnd rect { rx: 2px; stroke-width: 2; }
 .wf-cnd .is-up { stroke: var(--f-ok, var(--ok)); fill: var(--f-bg); } .wf-cnd .is-dn { stroke: var(--f-no, var(--bad)); fill: var(--f-no, var(--bad)); }
 .wf-cnd .is-hi rect { stroke: var(--f-ink); stroke-width: 4; }
-.wf-lv line { stroke: var(--sc); stroke-width: 3; stroke-dasharray: 9 6; } .wf-lv text { fill: var(--f-ink); font: 700 19px Inter, sans-serif; }
+.wf-lv line { stroke: var(--sc); stroke-width: 3; stroke-dasharray: 9 6; } .wf-lv text { fill: var(--f-ink); font: 700 24px Inter, sans-serif; }
 .wf-candles { font-size: 1em; }
 
 /* түс жұптары, екі экран, ою симметриясы */
@@ -334,12 +335,12 @@ circle.wf-mk { stroke-dasharray: none; }
   --f-s0: var(--a); --f-s1: #fff; --f-s2: #a9b4c6; width: 100%; padding: .9em .3em .3em; }
 .wv .wf-chart, .wv .wf-bars, .wv div.wf-ring, .wv .wf-q, .wv .wf-rg, .wv .wf-steps, .wv .wf-icon, .wv .wf-bal { background: rgb(9 13 21 / .66); border-radius: 1em; }
 .wv svg.wf-chart, .wv ul.wf-bars, .wv svg.wf-ring, .wv ol.wf-steps { background: none; }
-.wv div.wf-chart, .wv div.wf-bars, .wv div.wf-ring, .wv div.wf-steps, .wv div.wf-icon, .wv div.wf-range, .wv div.wf-grid { padding: 1em 1.2em; background: rgb(9 13 21 / .66); border-radius: 1em; }
+.wv div.wf-chart, .wv div.wf-bars, .wv div.wf-ring, .wv div.wf-steps, .wv div.wf-icon, .wv div.wf-range, .wv div.wf-grid, .wv div.wf-candles { padding: 1em 1.2em; background: rgb(9 13 21 / .66); border-radius: 1em; }
 .wv .wf-q, .wv .wf-rg, .wv .wf-bal { background: none; }
-.wv svg.wf-chart { max-height: 11em; }
+.wv svg.wf-chart { max-height: 11em; } .wv svg.wf-cnd { max-height: 12em; }
 .wv svg.wf-ring { max-height: 11em; }
 .wv .wf-orb { width: min(100%, 17em); }
-.wv .wf-netb { min-height: 0; aspect-ratio: 5 / 2; }
+.wv .wf-netb { min-height: 9.4em; aspect-ratio: 5 / 2; } .wv .wf-netb li { max-width: 8.4em; padding: .38em .7em; }
 .wv .wf-hero { background: rgb(255 255 255 / .1); }
 .wv .wf-side.is-lose { opacity: 1; } .wv .wf-side.is-lose b, .wv .wf-side.is-lose li { color: var(--f-mut); }
 .wv .wf-chk .is-no span { color: var(--f-mut); }
