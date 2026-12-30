@@ -36,7 +36,7 @@
     }
     // қайталау: дағдылар (IELTS, SAT) мен академия карточкалары; көбі бірінші тұрады, екіншісі «жалғастырудан» кейін
     var rv = obj(s.reviews), cd = obj(s.cards), ms = obj(s.miss), again = [], one = cd.n > 0 && ms.n > 0 && cd.href === ms.href;
-    if (rv.n > 0) again.push({ n: rv.n, id: "review", title: rv.n === 1 ? "Бір дағдыны қайталау" : plural(rv.n, "дағдыны қайталау"), why: "Аралықпен қайталау уақыты келді" + (rv.title ? ": " + rv.title : "") + ". Қайталау есте ұзақ сақтайды.", href: rv.href || "academy/study.html#st-review", cta: "Қайталау" });
+    if (rv.n > 0) again.push({ n: rv.n, id: "review", title: rv.n === 1 ? "Бір дағдыны қайталау" : plural(rv.n, "дағдыны қайталау"), why: "Аралықпен қайталау уақыты келді" + (rv.title ? ": " + rv.title : "") + ". Қайталаған нәрсе есте ұзақ сақталады.", href: rv.href || "academy/study.html#st-review", cta: "Қайталау" });
     if (cd.n > 0) again.push({ n: cd.n, id: "cards", title: plural(cd.n, "карточканы қайталау"), why: (cd.name ? cd.name + ": " : "") + "қайталайтын күні келді." + (cd.more > 0 ? " Басқа сабақтарда тағы " + cd.more + " карточка күтіп тұр." : "") + (one ? " Қате кеткен " + ms.n + " сұрақ та сол бетте." : ""), href: cd.href || "academies.html", cta: "Карточкаларды ашу" });
     if (ms.n > 0 && !one) again.push({ n: ms.n, id: "miss", title: "Қателер дәптері: " + ms.n + " сұрақ", why: (ms.name ? ms.name + ": " : "") + "тестте қателескен сұрағыңды қайта шешетін күн келді.", href: ms.href, cta: "Қайта шешу" });
     again.sort(function (a, b) { return b.n - a.n; });
@@ -45,7 +45,7 @@
     var cs = arr(s.courses).filter(function (c) { return c && c.href; }), go = [];
     if (cs.length) {
       var c = cs[0];
-      go.push({ at: +c.at || 0, id: "continue", title: c.name + ": " + c.label, why: "Курстың " + (c.pct || 0) + "%-ы өтілді. Тоқтаған жеріңнен жалғастыр.", href: c.href, cta: "Жалғастыру" });
+      go.push({ at: +c.at || 0, id: "continue", title: c.name + ": " + c.label, why: (c.pct > 0 ? "Курстың " + c.pct + "%-ы өтілді. " : "Лекция ашылған, бірақ әлі аяқталмаған. ") + "Тоқтаған жеріңнен жалғастыр.", href: c.href, cta: "Жалғастыру" });
     }
     [obj(s.lesson), obj(s.other)].forEach(function (L) {
       if (!L.href) return;
@@ -61,7 +61,7 @@
     var goal = s.goal || 3, today = s.today || 0;
     if (s.active && !s.goalShown && today < goal) {
       var left = goal - today;
-      out.push({ id: "goal", title: "Бүгінгі мақсат: тағы " + left + " әрекет", why: s.streak > 0 ? (today ? s.streak + " күн қатарынан оқып келесің. Мақсатқа аз қалды." : "Бүгін бір әрекет жасасаң, " + (s.streak + 1) + " күн қатарынан болады.") : "Күн сайын аз-аздан оқысаң, білім берік қалады.", href: "practice.html", cta: "Жылдам жаттығу" });
+      out.push({ id: "goal", title: "Бүгінгі мақсат: тағы " + left + " әрекет", why: s.streak > 0 ? (today ? s.streak + " күн қатарынан оқып келесің." + (left < 3 ? " Мақсатқа аз қалды." : " Аз-аздан жалғастыра бер.") : "Бүгін бір әрекет жасасаң, " + (s.streak + 1) + " күн қатарынан болады.") : "Күн сайын аз-аздан оқысаң, білім берік қалады.", href: "practice.html", cta: "Жылдам жаттығу" });
     }
     if (go[1]) out.push(go[1]);
     if (s.mistakes > 0) out.push({ id: "mistakes", title: "Қателер дәптері: " + s.mistakes, why: "Соңғы аптадағы қателерді қайта қарасаң, олар қайталанбайды.", href: "academy/study.html#st-notebook", cta: "Қарау" });
@@ -69,7 +69,8 @@
       out.push({ id: "start", title: "Бірінші сабақ: «Мәселеден бастау»", why: "Бизнес мектебінің алғашқы сабағы. Фильмнен, комикстен не ойыннан баста: реті өз еркіңде.", href: "academy/business/b01.html", cta: "Сабақты бастау" });
       out.push({ id: "lecture", title: "Немесе бағдарламалаудан баста", why: "CS50x-тің бірінші лекциясы: екілік жүйе мен Scratch.", href: "lectures/week-0.html", cta: "0-апта" });
     }
-    return out.slice(0, 3).map(function (x) { return { id: x.id, title: x.title, why: x.why, href: x.href, cta: x.cta }; });
+    // бір бетке екі рет шақырмаймыз (қайталайтын дағды мен басталған сабақ бір бетте болуы мүмкін)
+    return out.filter(function (x, i) { return out.findIndex(function (y) { return y.href === x.href; }) === i; }).slice(0, 3).map(function (x) { return { id: x.id, title: x.title, why: x.why, href: x.href, cta: x.cta }; });
   }
 
   // ------------------------------------------------------------------ осы құрылғыдағы дерек
@@ -172,6 +173,9 @@
         }).join("") + "</ul>" : "") + "</section>";
     }
     (at || el).innerHTML = html;
+    // «Бір сабақ оқып, үйді өсіру» (yurt.html) каталогқа емес, бірден сабаққа апарады
+    var go = at && document.getElementById("yurt-go"), L = steps.filter(function (s) { return /^(start|lesson|test|continue|review)$/.test(s.id); })[0];
+    if (go && L) go.href = rootUrl + L.href;
   }
   /** Осы құрылғыдағы деректен: {signals, me, steps}. Кабинет беттері де, басты бет те осыны ғана шақырады; extra - signals-ке қосымша (goalShown). */
   function local(extra) {

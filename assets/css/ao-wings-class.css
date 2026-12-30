@@ -12,7 +12,7 @@ html.wt-on, html.wt-on body { overflow: hidden; }
 :is(.wt-i, .wt-b) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .wt .mk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wt :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.wt :is(.wt-h, .wt-m):focus { outline: none; }
+.wt :is(.wt-h, .wt-m, .wv-aq):focus { outline: none; }
 
 /* ---------------------------------------------------------------- жоғарғы жолақ: жоспар мен уақыт */
 .wt-top { display: flex; align-items: center; gap: 6px; padding: 6px 14px 4px 20px; }
@@ -98,6 +98,8 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 .wt .wv { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; border-radius: 14px; }
 .wt .wv-stage { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 0; }
 .wt .wv [data-fs] { display: none; }
+/* фильмнің сұрағы: 1-3 пернелері қай нұсқаны таңдайтыны көрініп тұрады */
+.wt .wv-ao { counter-reset: n; } .wt .wv-ao button { counter-increment: n; } .wt .wv-ao button::before { content: counter(n) "."; margin-right: .45em; opacity: .8; }
 
 /* комикс */
 .wt-cx { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 1.6em; align-items: center; }
@@ -200,7 +202,7 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 @media (min-width: 701px) {
   .wt .wv-fig { zoom: 1.5; } .wt .wv-cap { font-size: calc(var(--u) * 1.02); line-height: 1.34; } .wt .wv.no-fig .wv-cap { font-size: calc(var(--u) * 1.2); }
   .wt .wg-p .wv-h { font-size: calc(var(--u) * 1.3); } .wt .wg-p .wv[data-st=poster] .wv-h { font-size: calc(var(--u) * 2.2); margin-top: 9cqh; }
-  .wt .wv-k, .wt .wv-t { font-size: 18px; } .wt .wv-ask .wv-ak { font-size: calc(var(--u) * .8); } .wt .wv-ask .wv-aq { font-size: calc(var(--u) * 1.4); } .wt .wv-ao button, .wt .wv-af { font-size: var(--u); } .wt .wv-big { font-size: calc(var(--u) * .95); } .wt .wv-big small { font-size: 18px; }
+  .wt .wv-k, .wt .wv-t { font-size: 18px; } .wt .wv-ask .wv-ak { font-size: calc(var(--u) * .8); } .wt .wv-ask .wv-aq { font-size: calc(var(--u) * 1.4); } .wt .wv-ao button, .wt .wv-af { font-size: var(--u); } .wt .wv-go { font-size: max(16px, calc(var(--u) * .8)); } .wt .wv-big { font-size: calc(var(--u) * .95); } .wt .wv-big small { font-size: 18px; }
 }
 @media (max-width: 700px) {
   .wt-top { padding: 4px 8px; flex-wrap: wrap; } .wt-top nav { order: 5; flex: 1 0 100%; } .wt-ck { margin-right: auto !important; justify-items: start; }

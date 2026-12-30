@@ -161,7 +161,7 @@
       else {
         msg.textContent = "";
         TG.forEach((t) => { if (t.n === n && samePhase(r.s, t.s)) st.got[t.k] = true; });
-        root.querySelector("[data-state]").innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Күй векторы</caption><thead><tr><th scope="col">Базис</th><th scope="col">Амплитуда</th><th scope="col">Ықтималдық</th></tr></thead><tbody>${
+        root.querySelector("[data-state]").innerHTML = `<div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="mk-tab fs-tab"><caption>Күй векторы</caption><thead><tr><th scope="col">Базис</th><th scope="col">Амплитуда</th><th scope="col">Ықтималдық</th></tr></thead><tbody>${
           r.s.map((z, i) => `<tr${ab2(z) > 1e-9 ? ' class="is-ok"' : ""}><td>${ket(i, n)}</td><td>${cstr(z)}</td><td>${dec(ab2(z) * 100, 1)}%</td></tr>`).join("")}</tbody></table></div>`;
       }
       const ok = TG.every((t) => st.got[t.k]); st.ok = !!st.ok || ok;
@@ -268,7 +268,7 @@
     const run = () => {
       st.eve = eveEl.checked; cur = session(st.seed, st.eve);
       root.querySelector("[data-st]").textContent = `${st.seed}-сеанс: електен ${cur.sifted} бит өтті, ${cur.tested} бит тексерілді, қате ${cur.err}, QBER ${dec(cur.qber * 100, 1)}%, кілт ${cur.key} бит`;
-      root.querySelector("[data-tab]").innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Алғашқы 16 фотон</caption><thead><tr><th scope="col">№</th><th scope="col">Алиса: бит, базис</th>${st.eve ? '<th scope="col">Ева: базис</th>' : ""}<th scope="col">Боб: базис, бит</th><th scope="col">Тағдыры</th></tr></thead><tbody>${
+      root.querySelector("[data-tab]").innerHTML = `<div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="mk-tab fs-tab"><caption>Алғашқы 16 фотон</caption><thead><tr><th scope="col">№</th><th scope="col">Алиса: бит, базис</th>${st.eve ? '<th scope="col">Ева: базис</th>' : ""}<th scope="col">Боб: базис, бит</th><th scope="col">Тағдыры</th></tr></thead><tbody>${
         cur.rows.slice(0, 16).map((x, i) => `<tr class="${x.kept && x.test && x.ab !== x.bb ? "is-no" : x.kept ? "is-ok" : ""}"><td>${i + 1}</td><td>${bit(x.ab)}, ${B(x.aB)}</td>${st.eve ? `<td>${B(x.eB)}</td>` : ""}<td>${B(x.bB)}, ${bit(x.bb)}</td><td>${
           !x.kept ? "базис басқа: тасталды" : x.test ? (x.ab === x.bb ? "тексерілді: сәйкес" : "тексерілді: қате") : "кілтке"}</td></tr>`).join("")}</tbody></table></div>`;
       root.querySelector("[data-msg]").textContent = "Енді шешім таңда: кілтті қолдану не тастау.";
@@ -304,7 +304,7 @@
         <ul class="fs-kv" data-psi></ul>
         <p><b>Алисаның өлшемі m₁m₂</b></p><div class="fs-btns" role="group" aria-label="Өлшем">${[0, 1, 2, 3].map((i) => `<button type="button" data-m="${i}">${i.toString(2).padStart(2, "0")}</button>`).join("")}</div>
         <p><b>Бобтың түзетуі</b></p><div class="fs-btns" role="group" aria-label="Түзету">${Object.keys(FN).map((k) => `<button type="button" data-f="${k}">${FN[k]}</button>`).join("")}</div></div>
-      <div><ul class="fs-kv" data-kv aria-live="polite"></ul><div class="fs-scroll"><table class="fs-tab"><caption>Төрт нәтиже: Бобтың кубиті түзетуге дейін</caption>
+      <div><ul class="fs-kv" data-kv aria-live="polite"></ul><div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="fs-tab"><caption>Төрт нәтиже: Бобтың кубиті түзетуге дейін</caption>
         <thead><tr><th scope="col">m₁m₂</th><th scope="col">Ықтималдық</th><th scope="col">Бобтың кубиті</th></tr></thead><tbody data-tb></tbody></table></div></div></div>
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
@@ -415,7 +415,7 @@
         <p><b>Шифрланатын бит</b></p><div class="fs-btns" role="group" aria-label="Бит"><button type="button" data-b="0">0</button><button type="button" data-b="1">1</button></div>
         <p><b>Ашық кілттің жолдары</b> (кемінде біреуін таңда)</p><div class="fs-btns" role="group" aria-label="Жолдар">${A.map((_, i) => `<button type="button" data-r="${i}">${i + 1}</button>`).join("")}</div>
         <p class="mk-note">Құпия кілт s = (${SK.join(", ")}), q = ${Q}. Шынайы жүйеде s жасырын, ал ашық кілт тек (A, b).</p></div>
-      <div><div class="fs-scroll"><table class="fs-tab"><caption>Ашық кілт: A жолдары және b = ⟨A, s⟩ + k·e mod ${Q}</caption>
+      <div><div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="fs-tab"><caption>Ашық кілт: A жолдары және b = ⟨A, s⟩ + k·e mod ${Q}</caption>
         <thead><tr><th scope="col">Жол</th><th scope="col">A</th><th scope="col">e</th><th scope="col">b</th></tr></thead><tbody data-tb></tbody></table></div>
         <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;

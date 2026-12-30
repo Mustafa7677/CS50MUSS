@@ -120,8 +120,8 @@
 
   // Қанша уақытың бар: қысқа маршрут
   const PATHS = [["3 минут", ["c", "k"]], ["10 минут", ["f", "g", "k"]], ["Толық", ["f", "r", "c", "t", "s", "g", "k", "a"]]].map((p) => [p[0], p[1].filter((k) => HAVE.includes(k))]);
-  const pt = el(`<p class="wg-time"><span>Қанша уақытың бар?</span>${PATHS.map((p, i) => `<button type="button" aria-pressed="false" data-path="${i}">${p[0]}</button>`).join("")}</p>`);
-  $(".wg-h", sec).append(pt);
+  const pt = $(".wg-h .wg-time", sec) || el(`<p class="wg-time"><span>Қанша уақытың бар?</span>${PATHS.map((p, i) => `<button type="button" aria-pressed="false" data-path="${i}">${p[0]}</button>`).join("")}</p>`);
+  if (!sec.contains(pt)) $(".wg-h", sec).append(pt);
   let way = [];
   pt.addEventListener("click", (e) => {
     const b = e.target.closest("[data-path]");
@@ -480,11 +480,12 @@
   }
   function Case(box) {
     const C = D.case, N = C.steps.length;
+    const left = (k) => { const o = k >= 0 && k < N && C.steps[k].o.find((x) => x[1] === 2); return o ? 1 + left(o.length > 3 ? o[3] : k + 1) : 0; };   // үздік жолда қалған шешім: тармақтың қадамы оған түскенде ғана қосылады
     let i = 0, log = [];
     function start(focus) { i = 0; log = []; drop("s"); step(focus); }
     function step(focus) {
       const s = C.steps[i];
-      box.innerHTML = `<div class="wc"><p class="wc-n">${log.length + 1}-қадам${C.steps.some((x) => x.o.some((o) => o.length > 3)) ? "" : `, барлығы ${N}`}</p><div class="wc-pr" aria-hidden="true">${C.steps.map((_, j) => `<i class="${j < log.length ? "p" + log[j][2] : j === log.length ? "on" : ""}"></i>`).join("")}</div>
+      box.innerHTML = `<div class="wc"><p class="wc-n">${log.length + 1}-қадам${C.steps.some((x) => x.o.some((o) => o.length > 3)) ? "" : `, барлығы ${N}`}</p><div class="wc-pr" aria-hidden="true">${Array.from({ length: log.length + left(i) }, (_, j) => `<i class="${j < log.length ? "p" + log[j][2] : j === log.length ? "on" : ""}"></i>`).join("")}</div>
         <p class="wc-q" tabindex="-1">${esc(s.q)}</p><div class="wc-o">${order(s.o.map((o) => o[0]), "case" + i).map((j) => `<button type="button" data-j="${j}">${esc(s.o[j][0])}</button>`).join("")}</div><div class="wc-f" aria-live="polite"></div></div>`;
       if (focus) { $(".wc-q", box).focus({ preventScroll: true }); keep(box); }
     }
@@ -781,9 +782,9 @@
 
   // ---------------------------------------------------------------- дербес тапсырманы өзің бағалау
   function Rubric(t) {
-    const say = $("[data-rub-s]"), v = ((fmt().r || {})[LID] || []).slice(0, 4), R = $$("tbody tr", t), H = $$("thead th", t).map((x) => x.textContent);   // телефонда тақырып жолы жасырылады: деңгейдің аты батырманың ішінде тұрады
+    const say = $("[data-rub-s]"), v = [].concat((fmt().r || {})[LID] || []).slice(0, 4), R = $$("tbody tr", t), H = $$("thead th", t).map((x) => x.textContent);   // телефонда тақырып жолы жасырылады: деңгейдің аты батырманың ішінде тұрады
     const paint = () => { R.forEach((r, i) => $$("button", r).forEach((b, j) => b.setAttribute("aria-pressed", String(v[i] === j)))); const n = R.filter((_, i) => v[i] >= 0).length, s = v.reduce((a, x) => a + (x >= 0 ? x : 0), 0); say.textContent = n ? `Бағаланғаны ${n} / ${R.length}, ұпайы ${s} / ${R.length * 2}.` + (n === R.length && s < R.length * 2 ? " Ең төмен жолдан бастап жақсарт." : "") : ""; };
-    R.forEach((r, i) => $$("td", r).forEach((c, j) => { const b = el(`<button type="button" aria-pressed="false"><small>${esc(H[j + 1])}</small> ${esc(c.textContent)}</button>`); b.addEventListener("click", () => { v[i] = j; for (let k = 0; k < R.length; k++) if (v[k] === undefined) v[k] = -1; put((f) => { sub(f, "r")[LID] = v; }); paint(); }); c.textContent = ""; c.append(b); }));
+    R.forEach((r, i) => $$("td", r).forEach((c, j) => { const b = el(`<button type="button" aria-pressed="false" aria-label="${esc(`${$("th", r).textContent}. ${H[j + 1]} ${c.textContent}`)}"><small>${esc(H[j + 1])}</small> ${esc(c.textContent)}</button>`); b.addEventListener("click", () => { v[i] = j; for (let k = 0; k < R.length; k++) if (v[k] === undefined) v[k] = -1; put((f) => { sub(f, "r")[LID] = v; }); paint(); }); c.textContent = ""; c.append(b); }));
     paint();
   }
 

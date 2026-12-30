@@ -44,7 +44,7 @@ def wings(S, L, w):
     last = w["comic"]["panels"][-1]
     d = {"f": [F["t"], sec, 1 if au["f"] else 0] + ([sh(ask[0])] if ask else []),
          "c": [w["comic"]["t"], len(w["comic"]["panels"]), sh(last["say"][-1][1]) if last.get("say") else ""],
-         "s": [C["t"], C["role"], len(C["steps"]), C["steps"][0]["q"]],
+         "s": [C["t"], C["role"], WK.case_way(C), C["steps"][0]["q"]],
          "m": [w["model"].get("t", ""), len(w["model"]["parts"])], "b": [w["bug"].get("t", ""), len(w["bug"]["bad"])],
          "x": [[a, 1 if b else 0] for a, b, _c in w["facts"]], "k": [[sh(t[0]), t[1]] for t in w["terms"][:5]],
          "q": [[q[0], q[1], q[2], q[3][q[2]]] for q in w["quiz"]], "t": [w["teach"][0]],

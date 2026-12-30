@@ -268,9 +268,9 @@
       if (days[k]) best = Math.max(best, run);
     });
     const tip = !active ? "Бір сабақтың кез келген форматын өтсең, бүгінгі күн боялады."
-      : days[key(today)] ? "Бүгін де оқыдың." : streak ? `Бүгін бір әрекет жасасаң, ${streak + 1} күн қатарынан болады.` : "Бүгінгі бір әрекет жаңа серия бастайды.";
+      : days[key(today)] ? "Бүгін де оқыдың." : streak ? `Бүгін бір әрекет жасасаң, ${streak + 1} күн қатарынан болады.` : "Бүгінгі бір әрекеттен жаңа қатар басталады.";
     return `<div class="cal-head"><h3>Белсенділік</h3>
-        <div class="cal-kpi"><span><b>${streak}</b> күн қатарынан</span><span><b>${best}</b> ең ұзақ серия</span><span><b>${active}</b> белсенді күн</span><span><b>${total}</b> әрекет</span></div></div>
+        <div class="cal-kpi"><span><b>${streak}</b> күн қатарынан</span><span><b>${best}</b> күн ең ұзағы</span><span><b>${active}</b> белсенді күн</span><span><b>${total}</b> әрекет</span></div></div>
       <div class="cal-wrap" tabindex="0" role="group" aria-label="Белсенділік торы"><div class="cal">
         <div class="cal-m" style="grid-template-columns:repeat(${WEEKS},var(--c))">${months}</div>
         <div class="cal-d"><span>Дс</span><span></span><span>Ср</span><span></span><span>Жм</span><span></span><span></span></div>
@@ -426,7 +426,7 @@
       const done = (t) => { q.hidden = true; q.innerHTML = ""; el.querySelector(".pf-result").insertAdjacentHTML("beforeend", `<br><small>${esc(t)}</small>`); render(); el.querySelector(".pf-in").focus({ preventScroll: true }); };
       q.querySelector(".pf-no").addEventListener("click", () => done(`ID-ің өзгерген жоқ: ${ask.mine}.` + (ask.s ? " Бұлт баптауы да бұрынғыдай." : "")));
       q.querySelector(".pf-yes").addEventListener("click", () => {
-        if (onYes) { q.hidden = true; q.innerHTML = ""; onYes(); return; }
+        if (onYes) { q.hidden = true; q.innerHTML = ""; el.querySelector(".pf-in").focus({ preventScroll: true }); onYes(); return; }
         adopt(ask); done(`Енді ID-ің: ${ask.id}.` + (ask.s ? " Бұлт қосылды." : ""));
       });
       q.querySelector(".pf-no").focus();

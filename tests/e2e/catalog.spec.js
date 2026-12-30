@@ -197,13 +197,25 @@ test("каталог: ?g= бағыттың басына апарады, теле
   const bar = await page.locator(".acat-tools").boundingBox();
   expect(bar.height).toBeLessThanOrEqual(64.5);
   await expect.poll(async () => (await head.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);   // тақырып жолақтың астында қалмайды
-  await expect.poll(async () => { const b = await page.locator(".acat-tools").boundingBox(), c = await page.locator(".acat-count").boundingBox(); return Math.abs(c.y - b.y - b.height); }).toBeLessThanOrEqual(12);   // нәтиже жолақтың тура астынан басталады
+  await expect.poll(async () => { const b = await page.locator(".acat-tools").boundingBox(), c = await page.locator(".acat-more").boundingBox(); return Math.abs(c.y - b.y - b.height); }).toBeLessThanOrEqual(12);   // нәтиже жолақтың тура астынан басталады
   await expect.poll(async () => Math.round((await page.locator(".acat-tools").boundingBox()).y)).toBeLessThanOrEqual(62);
   await page.click(".acat-all");
   await page.evaluate(() => document.querySelector("#acat-future").scrollIntoView());
   await expect.poll(async () => Math.round((await page.locator(".acat-tools").boundingBox()).y)).toBeLessThanOrEqual(62);
   const xs = await page.locator("#acat-future .acat-card").evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.width)]));
   expect(new Set(xs.map(String)).size).toBe(1);   // бәрі бірдей енде: жарты жолдық жалғыз карта қалмайды
+  // сүзгі басылғанда батырма саусақ астынан жылжымайды (телефон мен планшет)
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto("academies.html");
+    const at = () => page.locator(".acat-full").boundingBox(), was = await at();
+    await page.click(".acat-full");
+    await expect(page.locator("#acat-lbl")).toContainText("барлық форматы бар");
+    const now = await at();
+    expect([Math.round(now.x), Math.round(now.y)], `${width}`).toEqual([Math.round(was.x), Math.round(was.y)]);
+  }
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("academies.html");
   // телефонда сүзгілердің атауы жазылған, бір қатарда тұр
   await page.evaluate(() => window.scrollTo(0, 0));
   const f = [await page.locator(".acat-aud").boundingBox(), await page.locator(".acat-full").boundingBox()];
@@ -211,6 +223,16 @@ test("каталог: ?g= бағыттың басына апарады, теле
   expect(Math.abs(f[0].y - f[1].y)).toBeLessThanOrEqual(1);
   for (const b of f) expect(b.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("каталог JavaScript-сіз: барлық академия көрінеді, жұмыс істемейтін сүзгі көрсетілмейді", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("academies.html");
+  expect(await page.locator(".acat-card:visible").count()).toBeGreaterThan(30);
+  await expect(page.locator(".acat-dir:visible")).toHaveCount(6);
+  for (const s of [".acat-search", ".acat-all", ".acat-more"]) await expect(page.locator(s)).toBeHidden();
+  await ctx.close();
 });
 
 test("каталог: әр картада «не істей аласың» мен кімге; «кіру керек» қақпаның ережесінен; форматы түгел сүзгісі", async ({ page }) => {

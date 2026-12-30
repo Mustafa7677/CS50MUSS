@@ -23,6 +23,9 @@ test("промо беті: бейне, постер, MP4 файл, жүктеу 
   expect(body.subarray(4, 8).toString("latin1")).toBe("ftyp");
   await expect(page.locator('a[download="AO17-promo.mp4"]')).toHaveAttribute("href", "../../assets/video/ao17-promo.mp4");
   await expect(page.locator(".pr-acts a.gold")).toHaveAttribute("href", "../../academies.html");
+  // роликтегі сандар түсірілген күнге тиесілі: бет күнін айтады, өзі ескі санды қайталамайды
+  await expect(page.locator(".pr-date")).toContainText("2026 жылғы 17 желтоқсанда");
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /34 академия/);
 });
 
 test("«Қосу» батырмасы: басқанда жасырылады, ойнатылмаса қайта шығады", async ({ page }) => {

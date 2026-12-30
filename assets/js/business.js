@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const num = (v, d) => { const x = parseFloat(String(v).replace(",", ".").replace(/\s/g, "")); return isFinite(x) ? x : d; };
-  const pct = (x) => `${Math.round(x * 1000) / 10}%`;
+  const pct = (x) => `${Math.round(x * 1000) / 10}%`.replace(".", ",");
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
 
   // ================================================================ 1. Мәселенің сипаттамасы

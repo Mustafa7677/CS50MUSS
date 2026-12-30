@@ -106,6 +106,14 @@ test("жағдаяттың қорытындысы: ұпайға сай соңы,
   }
 });
 
+test("тармақталған жағдаят: ауыр қателіктің қадамы үздік жолдағы шешім санына кірмейді", () => {
+  const s = (...o) => ({ o: o.map(([p, n]) => (n === undefined ? ["x", p, "y"] : ["x", p, "y", n])) });
+  assert.strictEqual(C.way({ steps: [s([0], [2]), s([1], [2]), s([2], [0])] }), 3);
+  assert.strictEqual(C.way({ steps: [s([0], [2, 2]), s([0], [2]), s([1], [2])] }), 2);            // ортадағы тармақ
+  assert.strictEqual(C.way({ steps: [s([0], [2]), s([0], [2, 3]), s([1], [2])] }), 2);            // соңғы қадамнан кейінгі тармақ
+  assert.strictEqual(C.way({ steps: [s([0, -1], [2]), s([1], [2])] }), 2);
+});
+
 test("форматтар индексі мен жоспар дерегі каталогтағы әр академия мен сабаққа бар, реті бірдей", () => {
   const cat = read("assets/js/ao-catalog.js").AO_CATALOG, idx = read("academy/plan-index.js").AO17Formats;
   assert.deepStrictEqual(Object.keys(idx), cat.academies.map((a) => a.id));

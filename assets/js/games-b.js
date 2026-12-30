@@ -692,7 +692,7 @@ INSERT INTO exam VALUES (1,'Асхат',72),(2,'Балнұр',88),(3,'Дәуре
         props.appendChild(h("div", { class: "gy-grp", text: "Түстер" }));
         props.append(col("Мәтін түсі", "color"), col("Фон түсі", "bg", true));
         props.appendChild(h("div", { class: "gy-grp", text: "Өлшем және пішін" }));
-        props.appendChild(range("Шрифт өлшемі", "fontSize", 10, 64, "px"));
+        props.appendChild(range("Қаріп өлшемі", "fontSize", 10, 64, "px"));
         const al = h("select", null, [["left", "Сол жақ"], ["center", "Ортасы"], ["right", "Оң жақ"]].map(([v, t]) => h("option", { value: v, selected: n.align === v, text: t })));
         al.addEventListener("change", () => { n.align = al.value; refreshPreview(); });
         props.appendChild(field("Туралау", al));
@@ -836,11 +836,11 @@ INSERT INTO exam VALUES (1,'Асхат',72),(2,'Балнұр',88),(3,'Дәуре
   let binCurrent = null;
   G.register({
     id: "binary", title: "Binary Challenge", icon: "🔢", color: "#16a34a",
-    blurb: "60 секунд: екілік, ондық, он алтылық және биттік амалдар. Серия жина!",
+    blurb: "60 секунд: екілік, ондық, он алтылық және биттік амалдар. Қатарынан дұрыс жауап бер!",
     start(stage, ctx) {
       ctx.intro({
         lead: "<b>60 секунд</b>: екілік, ондық және он алтылық сандар, биттік амалдар.",
-        rules: [["💡", "Биттер сұрағында лампаларды басып санды жина"], ["⌨️", "Басқа сұрақтарда жауапты жазып, Enter бас"], ["🔥", "Қатарынан дұрыс жауап = серия бонусы, деңгей өседі"]],
+        rules: [["💡", "Биттер сұрағында лампаларды басып санды жина"], ["⌨️", "Басқа сұрақтарда жауапты жазып, Enter бас"], ["🔥", "Қатарынан дұрыс жауап қосымша ұпай береді, деңгей өседі"]],
       }).onclick = () => { ctx.sfx("tick"); play(stage, ctx); };
     },
   });
@@ -851,7 +851,7 @@ INSERT INTO exam VALUES (1,'Асхат',72),(2,'Балнұр',88),(3,'Дәуре
       const t0 = Date.now();
       stage.textContent = "";
       const hud = h("div", { class: "g-hud" });
-      const sc = h("span", { text: "Ұпай: 0" }), st = h("span", { text: "Серия: 0" }), lv = h("span", { text: "Деңгей 1" }), tm = h("span", { class: "g-time", text: "60 с" });
+      const sc = h("span", { text: "Ұпай: 0" }), st = h("span", { text: "Қатарынан: 0" }), lv = h("span", { text: "Деңгей 1" }), tm = h("span", { class: "g-time", text: "60 с" });
       hud.append(sc, st, lv, tm);
       const barI = h("i"), bar = h("div", { class: "g-bar", "aria-hidden": "true" }, barI);
       const fb = h("div", { class: "g-fb", role: "status", "aria-live": "polite" });
@@ -896,12 +896,12 @@ INSERT INTO exam VALUES (1,'Асхат',72),(2,'Балнұр',88),(3,'Дәуре
         if (q.check(given)) {
           const gain = 10 * lvl + Math.min(streak, 10) * 2;
           correct++; streak++; score += gain; bestStreak = Math.max(bestStreak, streak);
-          fb.className = "g-fb gb-ok"; fb.textContent = `✓ Дұрыс! +${gain}` + (streak >= 3 ? ` (серия ×${streak})` : ""); ctx.sfx("ok");
+          fb.className = "g-fb gb-ok"; fb.textContent = `✓ Дұрыс! +${gain}` + (streak >= 3 ? ` (қатарынан ${streak})` : ""); ctx.sfx("ok");
         } else {
           streak = 0;
           fb.className = "g-fb gb-no"; fb.textContent = `✗ Дұрыс жауап: ${q.ans}`; ctx.sfx("bad");
         }
-        sc.textContent = "Ұпай: " + score; st.textContent = "Серия: " + streak; lv.textContent = "Деңгей " + level();
+        sc.textContent = "Ұпай: " + score; st.textContent = "Қатарынан: " + streak; lv.textContent = "Деңгей " + level();
         next();
       });
       form.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("gb-bit")) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } });
@@ -913,7 +913,7 @@ INSERT INTO exam VALUES (1,'Асхат',72),(2,'Балнұр',88),(3,'Дәуре
         tm.textContent = Math.ceil(left / 1000) + " с";
         if (left <= 0) {
           clearInterval(timer); over = true;
-          ctx.finish({ score, max: 350, xp: Math.min(100, Math.round(score / 3)), title: "Уақыт бітті! ⏱", lines: [`Дұрыс жауап: ${correct} / ${total}`, `Ең ұзақ серия: ${bestStreak}`, `Жеткен деңгей: ${level()}`] });
+          ctx.finish({ score, max: 350, xp: Math.min(100, Math.round(score / 3)), title: "Уақыт бітті! ⏱", lines: [`Дұрыс жауап: ${correct} / ${total}`, `Қатарынан ең көбі: ${bestStreak}`, `Жеткен деңгей: ${level()}`] });
         }
       }, 200);
 

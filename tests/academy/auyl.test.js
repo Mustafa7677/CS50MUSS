@@ -140,3 +140,15 @@ test("бүлінген дерек: жоқ күн мерзім болмайды, 
   for (const bad of [null, {}, "x", 5]) assert.strictEqual(A.addTask(bad, code).list.length, 1);
   assert.deepStrictEqual(A.addTask([null, 1, {}, "a"], code).list.map((x) => x.code), [code]);
 });
+
+const ROOT = path.join(__dirname, "../.."), read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+test("офлайн тізім (sw.js): CORE беттері қолданатын әр css пен js файлы да тізімде", () => {
+  const core = new Set([...read("sw.js").split("// Офлайн беті алдымен")[0].matchAll(/"([\w./-]+\.\w+)"/g)].map((m) => m[1])), miss = new Set();
+  const pages = [...core].filter((u) => u.endsWith(".html") && fs.existsSync(path.join(ROOT, u)));
+  assert.ok(pages.length > 100, "бет саны " + pages.length);
+  for (const u of pages) for (const m of read(u).replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="(?![a-z]+:|\/\/)([^"#?]+\.(?:js|css))[^"]*"/g)) {
+    const f = path.posix.normalize(path.posix.join(path.posix.dirname(u), m[1]));
+    if (!core.has(f)) miss.add(`${f} (${u})`);
+  }
+  assert.deepStrictEqual([...miss], []);
+});

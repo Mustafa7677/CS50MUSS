@@ -119,6 +119,41 @@ test("тест: жауабы ашылған сұрақ есептелмейді,
   expect(errors).toEqual([]);
 });
 
+test("тест: бетті жаңартқанда жауабы ашылған сұрақ қайта берілмейді, орнында бірден жаңасы тұрады; бүлінген жазба тестті тоқтатпайды", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("academy/career/c01.html");
+  const live = page.locator(".mk-q:not([disabled])"), btn = page.getByRole("button", { name: "Тексеру", exact: true });
+  const fill = async (bad) => { for (let i = 0, n = await live.count(); i < n; i++) { const a = await live.nth(i).getAttribute("data-a"); await live.nth(i).locator(bad.includes(i) ? `input:not([value="${a}"])` : `input[value="${a}"]`).first().check(); } };
+  const seen = await page.locator(".mk-q legend").nth(1).textContent();
+  await fill([1]);
+  await btn.click();
+  await expect(page.locator(".mk-again")).toContainText("3 / 4 дұрыс.");
+  await fill([0]);   // жаңасы да қате: оның да жауабы ашылды
+  const second = await page.locator(".mk-q.is-new legend").first().textContent();
+  await btn.click();
+  await expect(page.locator(".mk-q.is-new")).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator(".mk-again")).toHaveText("Өткен жолы қате кеткен сұрақтың орнына жаңа сұрақ берілді.");
+  await expect(live).toHaveCount(4);
+  await expect(page.locator(".mk-q:visible")).toHaveCount(4);
+  await expect(live.nth(1)).toHaveClass(/is-new/);
+  expect([seen, second]).not.toContain(await live.nth(1).locator("legend").textContent());
+  await fill([]);
+  await btn.click();
+  await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
+  // тест тапсырылған соң сол төрт сұрақ бұрынғы орнында
+  await page.reload();
+  await expect(page.locator(".mk-q.is-new")).toHaveCount(0);
+  for (const v of ['{"lessons":null,"fmt":7}', '{"lessons":{"c01":{"ck":{"a":1}}},"fmt":{"m":[1]}}']) {
+    await page.evaluate((x) => localStorage.setItem("ao17:career", x), v);
+    await page.reload();
+    await fill([]);
+    await btn.click();
+    await expect(page.locator("[data-mk-state]")).toHaveText("Сабақтың тесті тапсырылды ✓ · Тізім: 0 / 3");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("тест телефонда: себебі, қате сұрақ пен «Шаңырақ көтерілді» хабары жабысқақ жолақтардың арасында көрініп тұрады", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("academy/robotics/r01.html");
@@ -130,7 +165,10 @@ test("тест телефонда: себебі, қате сұрақ пен «Ш
   await btn.click();
   await expect(page.locator(".mk-again")).toHaveText("Жауапсыз сұрақ: 3. Бәріне жауап берсең, бірге тексереміз.");
   await seen(".mk-again");
+  await live.nth(1).locator("input").first().check();                       // хабар ескірмейді: жауап берген сайын саны азаяды
+  await expect(page.locator(".mk-again")).toContainText("Жауапсыз сұрақ: 2.");
   await fill([2]);
+  await expect(page.locator("[data-mk-qres]")).toHaveText("Бәріне жауап бердің. Енді «Тексеру» батырмасын бас.");
   await btn.click();
   await expect(page.locator(".mk-again")).toContainText("3 / 4 дұрыс.");
   await seen(".mk-again");

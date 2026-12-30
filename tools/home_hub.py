@@ -56,7 +56,7 @@ MONTHS = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамы�
 AUDIENCE = [
     ("Оқушыға", "Мектеп пәндері, ағылшын тілі және алғашқы бағдарламаң.", "{n} академияны көру", "academies.html?for=s", "book-open"),
     ("Студентке", "Сессия, код емтиханы және мамандыққа керек дағдылар.", "{n} академияны көру", "academies.html?for=u", "graduation-cap"),
-    ("Мұғалімге", "Сыныпқа тапсырма бер, кімнің қай жерде қиналғанын көр.", "Мұғалім бөлімі", "platform.html#teachers", "presentation"),
+    ("Мұғалімге", "Сыныпқа тапсырма беріп, кімнің қай жерде қиналғанын көресіз.", "Мұғалім бөлімі", "platform.html#teachers", "presentation"),
     ("Мектепке", "Информатика сабағына курс, тәжірибе және жабық платформа.", "Мектептерге арналған бет", "schools.html", "school"),
 ]
 
@@ -361,6 +361,8 @@ def _demo(prefix):
 def _facts(e):
     """Академияның нақты сандары (registry): «12 сабақ · 12 интерактив құрал». Барлық сабағы сегіз форматта дайын болса, сол айтылады."""
     f = [x.strip() for x in re.split(r"(?=<b>)", e["facts"]) if x.strip()]
+    if e["id"] == "programming":   # каталогтағыдай «7 CS курс»: сайттың жалпы курс санымен шатаспайды
+        f[0] = re.sub(r"\s*курс$", " CS курс", f[0])
     m = re.match(r"<b>(\d+)</b>\s*сабақ$", f[0])
     if m and e["id"] in WK.ids() and _full(e["id"]) >= int(m.group(1)):
         f = [f[0], "<b>8</b> формат"]
@@ -417,7 +419,7 @@ def hub_html(prefix=""):
       <nav class="hw-chips" aria-label="Академия бағыттары"><p><b>{total}</b> академия, {len(dirs)} бағыт</p><ul>{"".join(chips)}</ul></nav>
 {_demo(prefix)}
       <section class="hw-all" id="academies-all" aria-labelledby="hw-all-t">
-        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогта іздеп, сүзу</a>. «Кіру керек» белгісі бар академияның сабақтары мұғалім ашқан аккаунтпен ашылады.</p></header>
+        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогтан іздеу</a>. «Кіру керек» белгісі бар академияның сабақтары мұғалім ашқан аккаунтпен ашылады.</p></header>
 {chr(10).join(dirs)}
       </section>
       <section class="hw-who" aria-labelledby="hw-who-t">

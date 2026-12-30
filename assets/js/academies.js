@@ -81,7 +81,7 @@
       const on = $(".acat-dir.on", row) || all;
       row.scrollTo({ left: on.offsetLeft - row.offsetLeft - 40, behavior: smooth ? "smooth" : "auto" });
       // бағыт таңдалса ғана жылжиды: нәтиже жабысқақ жолақтың астынан басталады; «Бәрі» басылғанда бет орнында қалады
-      if (st.g) count.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      if (st.g) count.parentElement.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
     };
     const pick = (g) => { st.g = st.g === g ? "" : g; apply(); show(!still()); };
     dirs.forEach((d) => d.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); pick(d.dataset.g); }));

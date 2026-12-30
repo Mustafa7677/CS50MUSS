@@ -62,25 +62,28 @@
     return { A: qs, B: shuffle(qs, R).map((q) => mixOptions(q, R)) };
   }
   const keyOf = (qs) => qs.map((q, i) => `${i + 1}${LET[q.a]}`).join("  ");
+  // Лекцияның тұрақты бөлімдері: әр сабақта бар, ұғым емес, сондықтан жоспардың мақсаты мен терминдеріне кірмейді
+  const SERVICE = /^(Кіріспе|Қорытынды сөз|Сабақ мақсаттары|Алғышарттар|Белгілерді оқу|Сызбамен түсіндіру|Анықтамалар мен теоремалар|Қадамдық шешілген мысалдар|Тоқта, ойлан|Қорытып шығару|Визуализация|Интерактивті есептер|Қолданыс және мини-жоба|Қайталау тізімі|Қысқаша еске салу|Интуиция|Жиі қателер|Жаттығулар|Аралық қайталау|Қазақ тілді оқушылардың жиі қателері|Оқу мәтіндері|Жаңа сөздер|Қосымша тақырыптық сөздік|Өз компьютеріңде іске қос|Бір ұғым, бес түсіндіру|Шығу тегі: .*|Зертхана: .*|Қолданыс: .*|Шеберлік: .*)$/;
   // ҚМЖ: Қазақстан мектебінің қысқа мерзімді жоспарының бөлімдері; уақыт 45 минутқа келтіріледі
   function lessonPlan(meta, qs, minutes) {
     const T = Math.max(30, Math.min(90, minutes || 45));
     const parts = [["Ұйымдастыру, мақсатпен таныстыру", 0.07], ["Алдыңғы білімді еске түсіру", 0.11], ["Жаңа тақырып", 0.33], ["Практикалық жұмыс", 0.27], ["Бағалау", 0.13], ["Рефлексия", 0.09]];
     let left = T;
     const time = parts.map(([, p], i) => { const m = i === parts.length - 1 ? left : Math.max(2, Math.round(T * p)); left -= m; return m; });
-    const topicsList = (meta.topics || []).map((t) => t.t || t).filter(Boolean);
-    const first = qs.slice(0, 2), rest = qs.slice(2);
+    const topicsList = (meta.topics || []).map((t) => t.t || t).filter((t) => t && !SERVICE.test(t));
+    const ideas = topicsList.filter((t) => !/^\d+-қадам|^Алдымен қолмен|^Интуиция|\?$/.test(t));   // «ұғым» деп аталатыны ғана: қадам мен сұрақ емес
+    const first = qs.slice(0, 2);
     return {
       title: meta.title || meta.label || "", minutes: T,
-      goals: [`«${meta.title || meta.label}» тақырыбының негізгі ұғымдарын түсіндіре алады`, topicsList.length ? `${topicsList.slice(0, 3).join(", ")} ұғымдарын мысалмен қолданады` : "Жаңа ұғымдарды мысалмен қолданады", "Өз білімін тест арқылы тексеріп, қатесін түсіндіреді"],
+      goals: [`«${meta.title || meta.label}» тақырыбының негізгі ұғымдарын түсіндіре алады`, ideas.length ? `Мысалмен қолданады: ${ideas.slice(0, 3).join(", ")}` : "Жаңа ұғымдарды мысалмен қолданады", "Өз білімін тест арқылы тексеріп, қатесін түсіндіреді"],
       criteria: ["Ұғымды өз сөзімен анықтайды", "Мысал келтіреді не есепті шығарады", `Кемінде ${Math.max(1, Math.ceil(qs.length * 0.7))} тест сұрағына дұрыс жауап береді`],
-      terms: topicsList.slice(0, 6),
+      terms: ideas.slice(0, 6),
       stages: [
         [parts[0][0], time[0], "Сәлемдесу, сабақтың мақсаты мен бағалау критерийлерін тақтаға жазу.", "Мақсатты оқып, дәптерге жазады.", "Ауызша кері байланыс", "Тақта"],
-        [parts[1][0], time[1], "Алдыңғы сабақ бойынша 2 сұрақ қою" + (first.length ? `: ${first.map((q) => strip(q.q)).join(" / ")}` : "."), "Жұппен талқылап, жауап береді.", "Ауызша кері байланыс", "AO17 сұрақтары"],
-        [parts[2][0], time[2], topicsList.length ? `Тақырып бойынша түсіндіру: ${topicsList.join("; ")}.` : "Жаңа тақырыпты мысалмен түсіндіру.", "Тыңдайды, сұрақ қояды, мысалдарды дәптерге түсіреді.", "Сұрақ-жауап", meta.url ? `AO17 лекциясы, ${meta.url}` : ""],
+        [parts[1][0], time[1], "Оқушылардың не білетінін анықтау үшін 2 сұрақ қою" + (first.length ? `: ${first.map((q) => strip(q.q)).join(" / ")}` : "."), "Жұппен талқылап, жауап береді.", "Ауызша кері байланыс", "AO17 сұрақтары"],
+        [parts[2][0], time[2], topicsList.length ? `Тақырып бойынша түсіндіру: ${topicsList.join("; ")}.` : "Жаңа тақырыпты мысалмен түсіндіру.", "Тыңдайды, сұрақ қояды, мысалдарды дәптерге түсіреді.", "Сұрақ-жауап", "AO17 лекциясы", meta.url || ""],
         [parts[3][0], time[3], "Жұмыс парағын таратып, топпен не жеке орындауды ұйымдастыру; қиналған оқушыға көмектесу.", "Тапсырманы орындап, нәтижесін жұбымен салыстырады.", "Өзара бағалау", "AO17 жұмыс парағы"],
-        [parts[4][0], time[4], `${rest.length || qs.length} сұрақты тест; жауап кілтімен тексеру.`, "Тестті орындап, қателерін талдайды.", "Критерий бойынша бағалау", "AO17 тесті"],
+        [parts[4][0], time[4], `${qs.length} сұрақтан тұратын тест, жауап кілтімен тексеру.`, "Тестті орындап, қателерін талдайды.", "Критерий бойынша бағалау", "AO17 тесті"],
         [parts[5][0], time[5], "«Бүгін не үйрендім, не қиын болды?» сұрағы, шығу парағы.", "Шығу парағын толтырады.", "Өзін-өзі бағалау", "AO17 шығу парағы"],
       ],
       diff: ["Қолдау: қиналған оқушыға жұмыс парағының алғашқы 3 сұрағы және түсіндірмесі бар мысал.", "Қосымша тапсырма: тез орындаған оқушы өз сұрағын құрастырып, жұбына береді."],
@@ -118,10 +121,10 @@
       // [мұғалім, оқушы, сұрақ, бағалау, ресурс, беттегі орны]; қадамның аты - тақтадағымен бір (C.STEPS)
       const D = {
         start: () => [`Мақсатты оқытыңыз. ${claim ? `Мына сөйлемді тақтаға шығарыңыз: «${claim[0]}» Келісетіндер мен келіспейтіндерді санап, жазып қойыңыз. Дұрысын айтпаңыз.` : "Тақырып туралы не білетінін сұраңыз."}`, "Қол көтереді, екі-үш оқушы себебін айтады.", claim ? "Неге келісесің? Өміріңнен мысал бар ма?" : "Бұл тақырып саған қай жерде кездесті?", "Қол санау, ауызша кері байланыс", "Сабақ беті", ""],
-        film: () => [`«${w.f[0]}»${w.f[2] ? "" : ", дыбыссыз, мәтінімен"}. ${w.f[3] ? "Ортасында фильм өзі тоқтап сұрақ қояды: жауабын алдымен сыныптан алыңыз." : "Көріп болған соң бір сөйлеммен қорытыңыз."}`, "Болжам айтады, сосын фильмнің жауабымен салыстырады.", w.f[3] || "Фильмнің басты ойын бір сөйлеммен айтшы.", "Ауызша кері байланыс", `Фильм, ${mmss(w.f[1])}`, "#wp-f"],
-        comic: () => [`«${up(w.c[0])}». Рөлге бөліп оқытыңыз, соңғы кадрдың алдында тоқтаңыз.`, "Рөлмен оқиды, соңғы кадрдағы сөзді өздері ойлап табады.", "Осы жерде не дер едің?", "Өзара бағалау", `Комикс, ${w.c[1]} кадр`, "#wp-c"],
+        film: () => [`${dot(`«${w.f[0]}»${w.f[2] ? "" : ", дыбыссыз, мәтінімен"}`)} ${w.f[3] ? "Ортасында фильм өзі тоқтап сұрақ қояды: жауабын алдымен сыныптан алыңыз." : "Көріп болған соң бір сөйлеммен қорытыңыз."}`, "Болжам айтады, сосын фильмнің жауабымен салыстырады.", w.f[3] || "Фильмнің басты ойын бір сөйлеммен айтшы.", "Ауызша кері байланыс", `Фильм, ${mmss(w.f[1])}`, "#wp-f"],
+        comic: () => [`${dot(`«${up(w.c[0])}»`)} Рөлге бөліп оқытыңыз, соңғы кадрдың алдында тоқтаңыз.`, "Рөлмен оқиды, соңғы кадрдағы сөзді өздері ойлап табады.", "Осы жерде не дер едің?", "Өзара бағалау", `Комикс, ${w.c[1]} кадр`, "#wp-c"],
         fig: () => ["Сабақтың басты сызбасын көрсетіңіз, түсіндірмесін бірден ашпаңыз.", "Сызбаны бір сөйлеммен оқиды.", "Сызбадан не байқадың?", "Сұрақ-жауап", "Сызба", ""],
-        case: () => [`«${up(w.s[0])}». Сыныпты 4-5 адамнан бөліңіз. Рөлі: ${w.s[1]}`, "Топпен талқылап, әр шешімге қол көтереді, салдарын бірге оқиды.", w.s[3], "Топтардың өзара бағалауы", `Жағдаят, ${w.s[2]} шешім`, "#wp-s"],
+        case: () => [`${dot(`«${up(w.s[0])}»`)} Сыныпты 4-5 адамнан бөліңіз. Рөлі: ${w.s[1]}`, "Топпен талқылап, әр шешімге қол көтереді, салдарын бірге оқиды.", w.s[3], "Топтардың өзара бағалауы", `Жағдаят, ${w.s[2]} шешім`, "#wp-s"],
         model: () => [`${dot(up(w.m[0]))} ${w.m[1]} үзіндісін кезекпен көрсетіңіз, түсіндірмесін кейін ашыңыз.`, "Әр үзіндінің неге солай жазылғанын айтады.", "Мұны алып тастасақ, не жоғалады?", "Сұрақ-жауап", "Талданған үлгі", "#model"],
         tool: () => [tell(tool, L.tool[1]), "Өз дерегін айтып, нәтижесін болжайды.", "Қай санды өзгертсек, нәтиже бәрінен қатты өзгереді?", "Өзін-өзі бағалау: болжамы мен нәтижесі", "Интерактив құрал", "#tool"],
         game: () => ["«Арқан тарту»: екі топ бір экранда кезек-кезек жауап береді.", "Топ ақылдасады, жауабын бір адам айтады.", "Қай сұрақ екі топты да қинады?", "Топтың ұпайы", "Топтық ойын", "#wp-g"],
@@ -181,8 +184,8 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
   // ---------------------------------------------------------------- құжаттың HTML-і
-  const headHtml = (m, title, extra) => `<header class="km-dh"><p class="km-school">${esc(m.school || "Мектеп")}${m.cls ? ` · ${esc(m.cls)} сыныбы` : ""}${m.date ? ` · ${esc(day(m.date))}` : ""}</p>
-    <h2>${esc(title)}</h2>${extra || ""}<p class="km-name">Оқушының аты-жөні: <span class="km-line"></span></p></header>`;
+  const headHtml = (m, title, extra) => `<header class="km-dh"><p class="km-school">${[m.school, m.cls && `${m.cls} сыныбы`, day(m.date)].filter(Boolean).map(esc).join(" · ")}</p>
+    <h2>${esc(title)}</h2>${extra || ""}<p class="km-name">Оқушының аты-жөні: <span class="km-line"></span>${m.cls ? "" : ` Сыныбы: <span class="km-line is-s"></span>`}</p></header>`;
   const qsHtml = (qs) => `<ol class="km-qs">${qs.map((q) => `<li><p class="km-q">${safe(q.q)}</p><ol class="km-o" type="A">${q.o.map((o) => `<li>${safe(o)}</li>`).join("")}</ol></li>`).join("")}</ol>`;
   const keyHtml = (qs, title) => `<section class="km-page km-key"><h3>${esc(title)}</h3><p class="km-k">${esc(keyOf(qs))}</p>
     <ol class="km-ex">${qs.map((q) => `<li><b>${LET[q.a]}</b> ${safe(q.e)}</li>`).join("")}</ol></section>`;
@@ -193,7 +196,7 @@
       const one = `<div class="km-exit">${headHtml(m, "Шығу парағы", `<p class="km-sub">${topic}</p>`)}${qsHtml(qs.slice(0, 3))}
         <p class="km-open">Бүгін не түсіндім? <span class="km-line"></span><span class="km-line"></span></p>
         <p class="km-open">Не әлі қиын? <span class="km-line"></span></p><p class="km-conf">Өзіме баға: ☐ 1 ☐ 2 ☐ 3 ☐ 4 ☐ 5</p></div>`;
-      return `<section class="km-page km-two${strip(qsHtml(qs.slice(0, 3))).length < 600 ? " is-short" : ""}">${one}<p class="km-cut" aria-hidden="true">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>${one}</section>${keyHtml(qs.slice(0, 3), `Жауап кілті (мұғалімге) · №${seed}`)}`;
+      return `<section class="km-page km-two${strip(qsHtml(qs.slice(0, 3))).length < 600 ? " is-short" : ""}">${one}<p class="km-cut" aria-hidden="true">✂</p>${one}</section>${keyHtml(qs.slice(0, 3), `Жауап кілті (мұғалімге) · №${seed}`)}`;
     }
     if (kind === "test") {
       const v = variants(qs, seed);
@@ -201,7 +204,7 @@
         + keyHtml(v.A, `A нұсқасының кілті · №${seed}`) + keyHtml(v.B, `B нұсқасының кілті · №${seed}`);
     }
     const P = lessonPlan(meta, qs, m.minutes);
-    const rows = P.stages.map(([s, t, te, st, ev, res]) => `<tr><th scope="row">${esc(s)}<small>${t} мин</small></th><td data-l="Педагогтің әрекеті">${esc(te)}</td><td data-l="Оқушының әрекеті">${esc(st)}</td><td data-l="Бағалау">${esc(ev)}</td><td data-l="Ресурстар">${esc(res)}</td></tr>`).join("");
+    const rows = P.stages.map(([s, t, te, st, ev, res, u]) => `<tr><th scope="row">${esc(s)}<small>${t} мин</small></th><td data-l="Педагогтің әрекеті">${esc(te)}</td><td data-l="Оқушының әрекеті">${esc(st)}</td><td data-l="Бағалау">${esc(ev)}</td><td data-l="Ресурстар">${u ? `<a href="${esc(u)}">${esc(res)}</a>` : esc(res)}</td></tr>`).join("");
     return `<section class="km-page km-plan"><h2>Қысқа мерзімді жоспар</h2>
       <table class="km-meta"><tbody><tr><th>Мектеп</th><td>${blank("Мектеп", m.school)}</td><th>Бөлім</th><td>${blank("Бөлім")}</td></tr>
       <tr><th>Педагог</th><td>${blank("Педагог", m.teacher)}</td><th>Күні</th><td>${blank("Күні", day(m.date))}</td></tr>
@@ -210,11 +213,11 @@
       <tr><th>${GOAL}</th><td colspan="3">${blank(GOAL)}</td></tr>
       <tr><th>Сабақтың мақсаты</th><td colspan="3"><ul>${P.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></td></tr>
       <tr><th>Бағалау критерийі</th><td colspan="3"><ul>${P.criteria.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></td></tr>
-      <tr><th>Негізгі терминдер</th><td colspan="3">${esc(P.terms.join(", ") || "-")}</td></tr></tbody></table>
+      ${P.terms.length ? `<tr><th>Негізгі ұғымдар</th><td colspan="3">${esc(P.terms.join(", "))}</td></tr>` : ""}</tbody></table>
       <h3>Сабақтың барысы (${P.minutes} минут)</h3>
       <table class="km-steps"><thead><tr><th scope="col">Кезең, уақыт</th><th scope="col">Педагогтің әрекеті</th><th scope="col">Оқушының әрекеті</th><th scope="col">Бағалау</th><th scope="col">Ресурстар</th></tr></thead><tbody>${rows}</tbody></table>
       <h3>Саралау</h3><ul>${P.diff.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
-      <h3>Рефлексия (сабақтан кейін мұғалім толтырады)</h3><p>Мақсатқа жеттік пе? Не жақсы өтті? Келесі сабақта нені өзгертемін? <span class="km-line"></span><span class="km-line"></span></p></section>`
+      <h3>Рефлексия (сабақтан кейін мұғалім толтырады)</h3><p class="km-open">Мақсатқа жеттік пе? Не жақсы өтті? Келесі сабақта нені өзгертемін? <span class="km-line"></span><span class="km-line"></span></p></section>`
       + `<section class="km-page">${headHtml(m, "Сабақтағы тест", `<p class="km-sub">${topic}</p>`)}${qsHtml(qs)}</section>${keyHtml(qs, `Жауап кілті · №${seed}`)}`;
   }
 
@@ -237,7 +240,8 @@
     ["school", "cls", "teacher", "course", "kind", "n", "minutes", "len"].forEach((k) => {
       if (st[k] == null) return;
       const f = form.querySelectorAll(`[name=${k}]`);
-      f.forEach((x) => { if (x.type === "radio") x.checked = x.value === st[k]; else x.value = st[k]; });
+      if (f[0].type !== "radio") f[0].value = typeof st[k] === "object" ? "" : st[k];
+      else f.forEach((x) => { if (x.value === st[k]) x.checked = true; });   // бүлінген жазба таңдауды бос қалдырмайды
     });
     if (want && ACS.some((a) => a.id === want[1] && a.lessons.some((L) => L.id === want[2]))) {
       cs.value = "a:" + want[1]; st.course = cs.value; st.topic = want[2];
@@ -297,20 +301,22 @@
       const v = Object.fromEntries(new FormData(form).entries());
       const kind = v.kind || "work", course = v.course, url = v.topic, seed = Math.max(1, parseInt(v.seed, 10) || 1);
       const aid = aidOf(), save = () => put({ school: v.school, cls: v.cls, teacher: v.teacher, course, topic: url, kind, n: v.n, minutes: v.minutes, len: v.len });
+      const back = typed(`${course}/${url}/${kind}`);
       edit(false);
       if (aid) {
         const P = await loadPlan(aid).catch(() => null), L = P && P.lessons.find((x) => x.id === url);
-        if (!L) { msg.textContent = "Сабақтың дерегі жүктелмеді. Интернетті тексеріңіз."; return; }
+        if (!L) { none("Сабақтың дерегі жүктелмеді. Интернетті тексеріңіз."); return; }
         const m = { school: v.school, cls: v.cls, teacher: v.teacher, date: v.date, minutes: 45 };
         if (kind === "plan") {
           if (L.w && !W.AO17Class) await K.loadScript("assets/js/ao-wings-class.js").catch(() => {});
           const D = wingPlan(aid, L, v.len === "20" ? 20 : 45, W.AO17Class);
           out.innerHTML = `<p class="km-links"><a href="${esc((K.ROOT_URL || "") + D.url)}">Сабақты ашу</a>${L.w ? `<a href="${esc((K.ROOT_URL || "") + D.url)}?taqta=${D.minutes}">Тақта режимінде өткізу</a>` : ""}<a href="${esc(K.ROOT_URL || "")}auyl.html?lesson=${esc(aid)}/${esc(L.id)}#give">Үй тапсырмасын беру</a></p>` + sheetHtml(D, m, P.kk);
+          back();
           done(`Жоспар дайын: ${D.minutes} минут, ${D.rows.length} қадам. Керек жерін түзетіп, басып шығарыңыз.`, true);
           qrInto(out.querySelector("[data-km-qr]"), aid, L, D.url);
         } else {
           const b = bankOf(L, url).map((q) => Object.assign(q, { c: "x" })), want2 = kind === "exit" ? 3 : Math.max(3, Math.min(30, parseInt(v.n, 10) || 10)), qs2 = b.length ? pick(b, "x", [url], want2, seed) : [];
-          if (!qs2.length) { msg.textContent = "Бұл сабақтың дайын тест сұрағы жоқ: сабақ жоспарын таңдаңыз."; return; }
+          if (!qs2.length) { none("Бұл сабақтың дайын тест сұрағы жоқ: сабақ жоспарын таңдаңыз."); return; }
           out.innerHTML = render(kind, m, qs2, { label: `${P.kk}: ${L.t}`, title: L.t, url }, seed);
           done(`${KINDS.find((k) => k[0] === kind)[1]} дайын: ${qs2.length} сұрақ${qs2.length < want2 ? ` (сабақта бар болғаны ${qs2.length})` : ""}, №${seed}.`);
         }
@@ -319,12 +325,13 @@
       }
       const n = kind === "exit" ? 3 : Math.max(3, Math.min(30, parseInt(v.n, 10) || 10));
       const qs = pick(bank, course, [url], n, seed);
-      if (!qs.length) { msg.textContent = "Бұл тақырыпта сұрақ жоқ. Басқа лекцияны таңдаңыз."; return; }
+      if (!qs.length) { none("Бұл тақырыпта сұрақ жоқ. Басқа лекцияны таңдаңыз."); return; }
       const label = (topics(bank, course).find((t) => t.url === url) || {}).label || "";
       const lm = (await loadMeta(course)).find((l) => l.url && url.endsWith(l.url)) || {};
       const meta = Object.assign({ label, title: lm.title ? `${lm.num ? lm.num + ": " : ""}${lm.title}` : label, url, topics: lm.topics || [] });
       const m = { school: v.school, cls: v.cls, teacher: v.teacher, date: v.date, minutes: parseInt(v.minutes, 10) || 45 };
       out.innerHTML = render(kind, m, qs, meta, seed);
+      back();
       done(`${KINDS.find((k) => k[0] === kind)[1]} дайын: ${qs.length} сұрақ${qs.length < n ? ` (тақырыпта бар болғаны ${qs.length})` : ""}, №${seed}.`);
       save();
     };
@@ -333,6 +340,14 @@
     const edit = (on) => { editB.setAttribute("aria-pressed", String(on)); editB.textContent = on ? "Түзетіп болдым" : "Мәтінін түзету"; out.classList.toggle("is-edit", on); out.querySelectorAll(".km-page").forEach((x) => { if (on) { x.setAttribute("contenteditable", "true"); x.setAttribute("spellcheck", "false"); } else x.removeAttribute("contenteditable"); }); };
     editB.addEventListener("click", () => { const on = editB.getAttribute("aria-pressed") !== "true"; edit(on); if (on) { const x = out.querySelector(".km-page"); if (x) x.focus({ preventScroll: true }); } });
     out.addEventListener("paste", (e) => { if (!e.target.closest("[contenteditable=true]")) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
+    // Сол сабақ қайта құрылса (45 -> 20 минут), мұғалім бос жолдарға жазғаны қалады; басқа сабақта жолдар таза басталады
+    const typed = (key) => {
+      const old = {};
+      if (out.dataset.km === key) out.querySelectorAll(".km-blank").forEach((x) => { const t = x.textContent.trim(); if (t && t !== x.dataset.v) old[x.getAttribute("aria-label")] = t; });
+      return () => { out.dataset.km = key; out.querySelectorAll(".km-blank").forEach((x) => { x.dataset.v = x.textContent; const t = old[x.getAttribute("aria-label")]; if (t) x.textContent = t; }); };
+    };
+    // Құжат шықпады: алдыңғысы экранда да, баспада да қалмайды, әйтпесе мұғалім басқа сабақтың парағын басып шығарады
+    const none = (t) => { out.hidden = true; out.textContent = ""; root.querySelector(".km-print").hidden = true; editB.hidden = true; msg.textContent = t; };
     const done = (t) => { out.hidden = false; root.querySelector(".km-print").hidden = false; editB.hidden = false; msg.textContent = t; };
     /** Үй тапсырмасының QR-коды: сабақ ашылады, тапсырма оқушының құрылғысына жазылады (ao-auyl.js, KZT1). */
     const qrInto = async (box, aid, L, url) => {

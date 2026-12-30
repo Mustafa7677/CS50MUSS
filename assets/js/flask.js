@@ -179,7 +179,7 @@ def __flask_req(method, url, pairs=None, body=None, ctype=None, mode="view"):
         err = _tb(e)
         status, mimetype, loc = 500, "text/html", None
         data = ("<!doctype html><title>500 Internal Server Error</title><body style='font-family:system-ui;padding:24px'>"
-                "<h1>Internal Server Error</h1><p>Серверде қате шықты. Толығын төмендегі логтан қараңыз.</p></body>").encode()
+                "<h1>Internal Server Error</h1><p>Серверде қате шықты. Толығын төмендегі логтан қара.</p></body>").encode()
     text = mimetype.startswith("text/") or mimetype in ("application/json", "application/javascript")
     out = data.decode("utf-8", "replace") if text else base64.b64encode(data).decode()
     if mode == "view" and mimetype == "text/html" and status < 300:
@@ -508,7 +508,7 @@ def search():
   const TASKS = [
     {
       id: "hello", t: "Сәлем, есім!", lvl: "Оңай",
-      d: "<code>/</code> маршруты <code>?name=</code> параметрін оқып, «Сәлем, Аружан!» деп шығарсын. Есім берілмесе - «Сәлем, әлем!». Есімді шаблон арқылы шығарыңыз: Jinja HTML-ді өзі экрандайды.",
+      d: "<code>/</code> маршруты <code>?name=</code> параметрін оқып, «Сәлем, Аружан!» деп шығарсын. Есім берілмесе - «Сәлем, әлем!». Есімді шаблон арқылы шығар: Jinja HTML-ді өзі экрандайды.",
       start: {
         "app.py": `from flask import Flask, render_template, request
 
@@ -517,7 +517,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def index():
-    # TODO: request.args ішінен name алыңыз (әдепкі мәні "әлем")
+    # TODO: request.args ішінен name ал (әдепкі мәні "әлем")
     return render_template("index.html")
 `,
         "templates/index.html": `<!DOCTYPE html>
@@ -539,7 +539,7 @@ def index():
     },
     {
       id: "add", t: "Калькулятор", lvl: "Оңай",
-      d: "<code>/add?a=2&amp;b=3</code> сұрауына жауап ретінде қосындыны (<code>5</code>) қайтарыңыз. a не b бүтін сан болмаса, <code>abort(400)</code> арқылы 400 қатесін қайтарыңыз.",
+      d: "<code>/add?a=2&amp;b=3</code> сұрауына жауап ретінде қосындыны (<code>5</code>) қайтар. a не b бүтін сан болмаса, <code>abort(400)</code> арқылы 400 қатесін қайтар.",
       start: {
         "app.py": `from flask import Flask, abort, request
 
@@ -548,7 +548,7 @@ app = Flask(__name__)
 
 @app.route("/add")
 def add():
-    # TODO: a мен b-ны оқып, int-ке айналдырыңыз
+    # TODO: a мен b-ны оқып, int-ке айналдыр
     # TODO: сан болмаса - abort(400)
     return "?"
 `,
@@ -563,7 +563,7 @@ def add():
     },
     {
       id: "froshims", t: "Жарысқа тіркелу", lvl: "Орташа",
-      d: "Мысалдағы «🏅 Тіркелу» сияқты қосымша жасаңыз: <code>/</code> бетінде форма, <code>POST /register</code> есім мен спортты тексеріп, дұрыс болса <code>/registrants</code>-ке бағыттайды (redirect). Қате болса бетте «Қате» сөзі тұрсын. Спорттар: Баскетбол, Футбол, Волейбол, Тоғызқұмалақ.",
+      d: "Мысалдағы «🏅 Тіркелу» сияқты қосымша жаса: <code>/</code> бетінде форма, <code>POST /register</code> есім мен спортты тексеріп, дұрыс болса <code>/registrants</code>-ке бағыттайды (redirect). Қате болса бетте «Қате» сөзі тұрсын. Спорттар: Баскетбол, Футбол, Волейбол, Тоғызқұмалақ.",
       start: {
         "app.py": `from flask import Flask, redirect, render_template, request
 
@@ -581,7 +581,7 @@ def index():
 
 @app.route("/register", methods=["POST"])
 def register():
-    # TODO: есім мен спортты тексеріңіз, қате болса failure.html
+    # TODO: есім мен спортты тексер, қате болса failure.html
     # TODO: REGISTRANTS-ке қосып, /registrants-ке redirect
     return "TODO"
 
@@ -648,7 +648,7 @@ def registrants():
     },
     {
       id: "counter", t: "Санағыш (сессия)", lvl: "Қиын",
-      d: "<code>/</code> бетін әр ашқан сайын санағыш өссін: «Сіз бұл бетті 3 рет аштыңыз». Санды <code>session</code>-да сақтаңыз (әр қолданушыға бөлек). <code>/reset</code> санағышты нөлдеп, <code>/</code>-ге бағыттасын.",
+      d: "<code>/</code> бетін әр ашқан сайын санағыш өссін: «Сіз бұл бетті 3 рет аштыңыз». Санды <code>session</code>-да сақта (әр қолданушыға бөлек). <code>/reset</code> санағышты нөлдеп, <code>/</code>-ге бағыттасын.",
       start: {
         "app.py": `from flask import Flask, redirect, session
 from flask_session import Session
@@ -661,7 +661,7 @@ Session(app)
 
 @app.route("/")
 def index():
-    # TODO: session["count"]-ты 1-ге арттырыңыз
+    # TODO: session["count"]-ты 1-ге арттыр
     return "Сіз бұл бетті ? рет аштыңыз"
 
 
@@ -714,7 +714,7 @@ addEventListener("message",function(e){var d=e.data&&e.data.cs50kzFetchRes;if(!d
           </div>
           <div class="fl-screen">
             <iframe class="we-frame fl-frame" sandbox="allow-scripts allow-forms allow-modals" title="Flask қосымшасы"></iframe>
-            <div class="fl-boot"><div><b>Flask қосымшасы әлі іске қосылмаған</b><p>Нағыз Flask браузеріңізде, Python (Pyodide) ішінде жұмыс істейді. Алғашқы іске қосу бірнеше секунд алады.</p><button type="button" class="btn gold fl-run-big">▶ flask run</button></div></div>
+            <div class="fl-boot"><div><b>Flask қосымшасы әлі іске қосылмаған</b><p>Нағыз Flask браузеріңде, Python (Pyodide) ішінде жұмыс істейді. Алғашқы іске қосу бірнеше секунд алады.</p><button type="button" class="btn gold fl-run-big">▶ flask run</button></div></div>
           </div>
         </div>
       </div>
@@ -778,7 +778,7 @@ addEventListener("message",function(e){var d=e.data&&e.data.cs50kzFetchRes;if(!d
         for (;;) {
           const pp = pairs ? py.toPy(pairs) : null;
           try { r = JSON.parse(fn(method, path, pp, opts.body ?? null, opts.ctype ?? null, "view")); } finally { pp && pp.destroy(); }
-          if (r.status === 0) { write("Сервер іске қосылмаған. «▶ flask run» басыңыз.", "l-warn"); return null; }
+          if (r.status === 0) { write("Сервер іске қосылмаған. «▶ flask run» бас.", "l-warn"); return null; }
           write(r.line, stCls(r.status));
           if (r.log) write(r.log.replace(/\n$/, ""), "l-print");
           if (r.error) write(r.error, "l-err");
@@ -838,7 +838,7 @@ addEventListener("message",function(e){var d=e.data&&e.data.cs50kzFetchRes;if(!d
           write(r.error, "l-err");
           $(".fl-routes").innerHTML = "";
           $(".fl-status").textContent = "";
-          frame.srcdoc = `<body style="font-family:system-ui;padding:24px;color:#9b1c1c"><h2>Қосымша іске қосылмады</h2><p>app.py ішіндегі қатені терминалдан қараңыз.</p></body>`;
+          frame.srcdoc = `<body style="font-family:system-ui;padding:24px;color:#9b1c1c"><h2>Қосымша іске қосылмады</h2><p>app.py ішіндегі қатені терминалдан қара.</p></body>`;
         } else {
           if (!quiet) write(" * Serving Flask app 'app'\n * Running on http://127.0.0.1:5000", "l-dim");
           else write(" * Detected change, reloading", "l-dim");
@@ -848,7 +848,7 @@ addEventListener("message",function(e){var d=e.data&&e.data.cs50kzFetchRes;if(!d
           K.mark && K.mark("flask");
         }
       } catch (e) {
-        write("Қате: " + (e.message || e) + "\nИнтернет байланысын тексеріп, қайта көріңіз.", "l-err");
+        write("Қате: " + (e.message || e) + "\nИнтернет байланысын тексеріп, қайта көр.", "l-err");
       } finally {
         running = false;
         btns.forEach((b) => { b.disabled = false; b.textContent = b.classList.contains("fl-run") ? "↻ Қайта іске қосу" : "▶ flask run"; });
@@ -920,7 +920,7 @@ addEventListener("message",function(e){var d=e.data&&e.data.cs50kzFetchRes;if(!d
       list.innerHTML = t.steps.map((s) => `<li class="wait"><span class="ag-ico">○</span>${esc(s.n)}</li>`).join("");
       card.scrollIntoView({ behavior: "smooth", block: "nearest" });
       let py;
-      try { py = await getFlask(); } catch (e) { score.textContent = "Python жүктелмеді - интернетті тексеріңіз"; return; }
+      try { py = await getFlask(); } catch (e) { score.textContent = "Python жүктелмеді: интернетті тексер"; return; }
       if (/\bSQL\s*\(|sqlite3/.test(Object.values(files).join("\n"))) await py.loadPackage("sqlite3");
       const fl = py.toPy(files), load = py.globals.get("__flask_load"), req = py.globals.get("__flask_req");
       const boot = JSON.parse(load(fl, null));
@@ -986,7 +986,7 @@ addEventListener("message",function(e){var d=e.data&&e.data.cs50kzFetchRes;if(!d
           if ($(".fl-boot").hidden) run(true);
         }
         if (e.target.classList.contains("fl-test")) {
-          if (task !== t.id) { K.toast("Алдымен «Зертханада бастау» басыңыз - тексеру зертханадағы кодқа жасалады"); return; }
+          if (task !== t.id) { K.toast("Алдымен «Зертханада бастау» бас: тексеру зертханадағы кодқа жасалады"); return; }
           checkTask(t.id);
         }
       });

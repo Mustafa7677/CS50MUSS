@@ -228,7 +228,7 @@ test("футер: төрт баған, телефонда жиналады; еш
   expect((await more.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await more.click();
   await expect(more).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".footer .ft-lic")).toContainText("Harvard University-ден тәуелсіз жоба");
+  await expect(page.locator(".footer .ft-lic")).toContainText("AO17 - Гарвард университетінен тәуелсіз жоба.");
   await expect(page.locator(".footer .ft-lic")).toBeVisible();
   expect(await axeOn(page, ".footer")).toEqual([]);
   await page.setViewportSize({ width: 1366, height: 800 });
@@ -472,6 +472,7 @@ test("прогресі тек IELTS, SAT, CS Universe-те не толық бі�
     [tutor("ielts/lesson-form-completion-spelling-numbers.html"), /academy\/ielts\/lesson-form-completion-spelling-numbers\.html$/],
     [tutor("sat/lesson-exponents-radicals.html"), /academy\/sat\/lesson-exponents-radicals\.html$/],
     [{ "cs50kz:academy": { lessons: { "academy.m01.l01": { ex: { a: 1 } } } } }, /academy\/m01\/l01\.html$/],
+    [{ "cs50kz:en:vstats": { days: { [new Date(t - 864e5).toISOString().slice(0, 10)]: { n: 12 } } } }, /academies\.html$/],
     [{ "ao17:world": { lessons: Object.fromEntries(world.map((id) => [id, { quiz: true, t: t - 1000 }])) } }, /academies\.html$/],
   ]) {
     const ctx = await browser.newContext(), page = await ctx.newPage();

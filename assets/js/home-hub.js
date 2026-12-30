@@ -204,7 +204,7 @@
   const keys = [];
   try { for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i) || ""); } catch (e) { /* жеке режим */ }
   // «Артқа» басылып, бет жадтан қайта ашылса, жолақ ескі күйінде қалмайды
-  const state = () => keys.filter((k) => /^(ao17:|cs50kz:(progress|last|cloud|days|goal|academy))/.test(k)).concat("cs50kz:progress").map(get).join();
+  const state = () => keys.filter((k) => /^(ao17:|inside-tech:|cs50kz:(progress|last|cloud|days|goal|academy|en:|math:))/.test(k)).concat("cs50kz:progress").map(get).join();
   const seen = state(), count = keys.length;
   if (get("ao17:auth")) hub.classList.add("is-in");   // кірген адамға «кіру керек» белгісі керек емес
   window.addEventListener("pageshow", (e) => { if (e.persisted && (seen !== state() || localStorage.length !== count)) location.reload(); });
@@ -223,7 +223,7 @@
   // Бірдеңе оқыған ба: академия (бетте тұрған 35-тің кілті), лекция, IELTS пен SAT, CS Universe, жаттығу не белсенді күн
   const some = (o) => Object.keys(obj(o)).length > 0, ids = $$(".hw-ac[data-id]").map((a) => a.dataset.id).concat("prog", "tutor:v1", "lab3d");
   const back = read.length > 0 || !!lecture || some(p.quiz) || ids.some((id) => some(J("ao17:" + id))) || some(J("cs50kz:academy").lessons)
-    || ["days", "en:ex", "math:ex"].some((k) => some(J("cs50kz:" + k))) || some(J("inside-tech:activity").days);
+    || ["days", "en:ex", "math:ex"].some((k) => some(J("cs50kz:" + k))) || [J("cs50kz:en:vstats"), J("inside-tech:activity")].some((o) => some(o.days));
   if (!back) { if (!still() && !cur) yurt.classList.add("is-rise"); return; }
 
   // Батырма мен жолақтың орны бірден дайын, сондықтан бет секірмейді; есептейтін файлдар жүктелгенше (не желі жоқта) екеуі соңғы лекцияға не «Менің оқуым» бетіне апарады

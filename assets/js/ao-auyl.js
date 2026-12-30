@@ -6,7 +6,8 @@
         Код сырттан келеді, сондықтан академия кілті каталогпен (assets/js/ao-catalog.js) тексеріледі: онда жоқ сабақ қабылданбайды.
      2) Интернетсіз жүктеу: бір академияның беттері мен файлдары «ao17-pack-a-<id>» кэшіне, дауысы «ao17-pack-au-<id>» кэшіне, ортақ
         скрипт пен стильдер «ao17-pack-base» кэшіне сақталады; бүкіл сайт - «ao17-pack-v2». Офлайнда sw.js кэштен береді (бұл кэштер
-        сайт жаңарғанда өшпейді, .mp3 дәл беттегі мекенжайымен ізделеді). Бұрынғы «ao17-pack-v1» бумасын sw.js өшіреді.
+        сайт жаңарғанда өшпейді, .mp3 дәл беттегі мекенжайымен ізделеді). Бұрынғы «ao17-pack-v1» бумасы ең соңғы қосалқы
+        дереккөз болып қалады: бүкіл сайт қайта сақталғанда не оқушы «Ескісін өшіру» басқанда өшеді.
      3) Оқушы -> мұғалім: KZ1 кодтары (main.js summaryData) камерамен қатарынан сканерленеді, нәтиже «cs50kz:class» кестесіне түседі.
    Сервер де, тіркелу де жоқ. Таза функциялар Node-та тексеріледі (tests/academy/auyl.test.js): module.exports. */
 (function (root) {
@@ -148,7 +149,7 @@
   /** Талап бойынша жүктелетін файлдар: беттің data-* белгілері мен скрипттің ішіндегі «assets/...» жолдары; стильдің url()-дері. */
   function lateOf(text, url, base) {
     const out = [], add = (x, from) => { try { const u = new URL(x, from).href.split("#")[0]; if (u.indexOf(base) === 0) out.push(u); } catch (e) { /* жол емес */ } };
-    if (/\.css$/.test(url)) for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) { if (!/^data:|^#/.test(m[1])) add(m[1], url); }
+    if (/\.css$/.test(url)) for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) { if (!/^data:|^(?:#|%23)/.test(m[1])) add(m[1], url); }
     if (/\.js$/.test(url)) for (const m of text.matchAll(/["'`]((?:assets|academy)\/[\w./-]+\.(?:js|css|svg|webp|jpg|png|woff2|json|wasm))["'`]/g)) add(m[1], base);
     if (/\.html$/.test(url)) for (const m of text.matchAll(/\sdata-[\w-]+="([^"\s]+\.(?:js|css|svg|webp|jpg|png|json))"/g)) add(m[1], /^(?:assets|academy)\//.test(m[1]) ? base : url);
     return [...new Set(out)];
@@ -406,15 +407,19 @@
     const store = () => { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => { if (e.usage) $("[data-au-storage]", box).textContent = `Осы құрылғыда сайт алып тұрған орын: ${size(e.usage)}.`; }).catch(() => {}); };
     const busy = (on) => { run.hidden = !on; bar.value = 0; [sizeB, sel, ...$$("[data-au-go], [data-au-get], [data-del], [data-re]", box)].forEach((b) => { b.disabled = on; }); };
     const siteNote = () => { const m = obj(J(SITE, null)); return /^\d{4}-\d{2}-\d{2}$/.test(m.at) ? { at: m.at, n: +m.n || 0, b: +m.b || 0, ok: m.ok ? 1 : 0, v: String(m.v || "") } : null; };
-    /** Бұрынғы шығарылымның бумасы өшірілген белгісі (sw.js қояды); жаңасы сақталған соң белгі алынады. */
-    const old = async (keepNote) => { const now = await release(), c = now && (await caches.open(now)), u = ROOT + "__old-pack"; return c ? (keepNote === false ? c.delete(u) : !!(await c.match(u))) : false; };
+    /** Бұрынғы шығарылымның бумасы бар ма (белгісін sw.js қояды); old(false) буманы да, белгіні де өшіреді. */
+    const old = async (stay) => {
+      const now = await release(), c = now && (await caches.open(now)), u = ROOT + "__old-pack";
+      if (stay === false) { await caches.delete("ao17-pack-v1"); return c ? c.delete(u) : false; }
+      return !!(c && (await c.match(u)) && (await caches.has("ao17-pack-v1")));
+    };
     const drawSaved = async () => {
       const M = packs(), now = await release(), rows = [], stale = (m) => !!(m.v && now && m.v !== now);
       const row = (id, name, m, au) => `<li><div>${name}<small>${m.ok ? "" : "толық емес, "}${m.n} файл, ${size(m.b)}${au ? ", дауысымен" : ""} · ${esc(day(m.at))}${m.ok && stale(m) ? ". Содан бері сайт жаңарды" : ""}</small></div><button type="button" class="btn secondary" data-re="${esc(id)}">${m.ok ? "Жаңарту" : "Жалғастыру"}</button>`;
       for (const id of Object.keys(M)) if (await caches.has("ao17-pack-a-" + id)) rows.push(row(id, `<a href="${esc(ROOT + homeOf(id))}">${esc(nameOf(id))}</a>`, M[id], M[id].au) + `<button type="button" class="au-del" data-del="${esc(id)}" aria-label="${esc(nameOf(id))}: құрылғыдан өшіру">Өшіру</button></li>`);
       const W = siteNote();
       if (W && (await caches.has(PACK))) rows.push(row("*", "<b>Бүкіл сайт</b>", W) + '<button type="button" class="au-del" data-del="*" aria-label="Бүкіл сайт: құрылғыдан өшіру">Өшіру</button></li>');
-      saved.innerHTML = (await old() ? '<p class="au-note">Сайт жаңарды. Бұрын жүктелген беттер ескіргендіктен өшірілді: керегін қайта жүктеп ал.</p>' : "") + (rows.length ? `<h3>Осы құрылғыда сақталған</h3><ul class="au-have">${rows.join("")}</ul>` : "");
+      saved.innerHTML = (await old() ? '<p class="au-note">Сайт жаңарды. Бұрын жүктелген беттер интернетсіз әлі ашылады, бірақ олар ескі нұсқа: керегін қайта жүктеп ал.</p><button type="button" class="btn secondary" data-del="old">Ескісін өшіру</button>' : "") + (rows.length ? `<h3>Осы құрылғыда сақталған</h3><ul class="au-have">${rows.join("")}</ul>` : "");
     };
     /** Бос орын алдын ала тексеріледі: жарты жолда тоқтағанша, бірден айтқан дұрыс. */
     const room = async (need) => { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate().catch(() => ({})) : {}; const free = (e.quota || 0) - (e.usage || 0); return e.quota && free < need ? free : null; };
@@ -463,7 +468,7 @@
         });
       } finally { mark(!bad && n === list.length); }
       if (bad) { say(`${bad} файл алынбады, қалғаны сақталды. «Жалғастыру» бассаң, тек соларды жүктейді.`); V = null; plan.hidden = true; return; }
-      plan.hidden = true; V = null; await old(false);
+      plan.hidden = true; V = null;
       say(`${nameOf(id)} сақталды: ${n} файл, ${size(b)}. Енді интернетсіз де ашылады.`);
     }
     sizeB.addEventListener("click", () => wrap((s) => look(sel.value, s)));
@@ -475,6 +480,7 @@
       if (b.matches("[data-au-go]")) wrap((s) => save(s));
       else if (b.dataset.re === "*") wrap(whole);
       else if (b.dataset.re) { sel.value = b.dataset.re; wrap(async (s) => { await look(b.dataset.re, s); if (V) await save(s, true); }); }
+      else if (b.dataset.del === "old") (async () => { await old(false); await drawSaved(); store(); say("Ескі беттер құрылғыдан өшірілді."); sel.focus(); })();
       else if (b.dataset.del === "*") (async () => { await caches.delete(PACK); try { localStorage.removeItem(SITE); } catch (e) { /* сақтау қолжетімсіз */ } await drawSaved(); store(); say("Бүкіл сайттың бумасы құрылғыдан өшірілді."); sel.focus(); })();
       else if (b.dataset.del) { const id = b.dataset.del; (async () => { await caches.delete("ao17-pack-a-" + id); await caches.delete("ao17-pack-au-" + id); const M = packs(); delete M[id]; S(PACKS, M); if (!Object.keys(M).length) await caches.delete(BASE); await drawSaved(); store(); say(`${nameOf(id)} құрылғыдан өшірілді.`); sel.focus(); })(); }
       else wrap(whole);

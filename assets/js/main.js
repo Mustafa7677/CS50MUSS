@@ -12,6 +12,9 @@
   // Кадр ауысуын CSS өшіреді (style.css: :root.is-lesson::view-transition-*); skipTransition() қолданбаймыз - ол уәдені қабылдамай, консольге қате шығарады
   if (PAGE) document.documentElement.classList.add("is-lesson");
   document.documentElement.classList.add("has-js");   // скрипт бар: CSS кейін қосылатын бөліктердің (бүйір мәзір, қойындылар, сабақ жолағы, ойнатқыш) орнын алдын ала сақтайды, бет секірмейді
+  // Сертификат жатық A4 парағына жиексіз шығады. Атаулы бетті (@page cert, style.css) ескі браузерлер body-ге қолданбайды, сондықтан басар алдында ереже тікелей қойылады
+  addEventListener("beforeprint", () => { if (document.querySelector(".certificate, .wx-cert, :not([hidden]) > .xm-cert") && !document.getElementById("cert-page")) document.head.insertAdjacentHTML("beforeend", '<style id="cert-page">@page { size: A4 landscape; margin: 0; }</style>'); });
+  addEventListener("afterprint", () => { const r = document.getElementById("cert-page"); if (r) r.remove(); });
   try { if (localStorage.getItem("ao17:auth")) document.documentElement.classList.add("is-in"); } catch (e) {}   // кірген адамға «кіру керек» белгісі керек емес
 
   // Ашық метрикалар (metrics.html): cookie-сіз жалпы санақ. Жіберілетіні тек (түр, академия не бет жолы):
@@ -260,6 +263,7 @@
   } catch (e) { /* қолдамайды */ }
 
   document.addEventListener("DOMContentLoaded", () => {
+    toastStack();
     // Жылжыған кезде блоктардың біртіндеп көрінуі және баннердегі сандар
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("reduce-motion");
     if (!still && "IntersectionObserver" in window) {
@@ -660,7 +664,8 @@
     setTimeout(() => box.remove(), 3200);
   }
 
-  function toast(text, ms) {
+  // Хабарлама аймағы бетпен бірге бос күйінде қосылады: хабармен бірге пайда болған аймақты экран оқитын бағдарлама оқымай кетуі мүмкін
+  function toastStack() {
     let stack = document.querySelector(".toast-stack");
     if (!stack) {
       stack = document.createElement("div");
@@ -668,10 +673,13 @@
       stack.setAttribute("aria-live", "polite");
       document.body.appendChild(stack);
     }
+    return stack;
+  }
+  function toast(text, ms) {
     const t = document.createElement("div");
     t.className = "toast";
     t.textContent = text;
-    stack.appendChild(t);
+    toastStack().appendChild(t);
     requestAnimationFrame(() => t.classList.add("show"));
     setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, ms || 2600);
   }
@@ -1713,7 +1721,7 @@
       const last = readJson("cs50kz:last:" + c, null);
       bar.innerHTML = `<div class="cp2-ring" style="--pct:${pct}"><b>${read}<small>/${ready}</small></b></div>
         <div><b>${read ? "Жарайсың, жалғастыр!" : "Курсты баста"}</b><span>${ready} лекция дайын · ${read} оқылды</span></div>
-        ${last && last.id && last.id.startsWith(c + ":") ? `<a class="btn gold" href="${ROOT_URL}${c}/lectures/${escapeHtml(last.id.split(":")[1])}.html">Жалғастыру: ${escapeHtml(last.num || "")} →</a>` : ""}`;
+        ${last && typeof last.id === "string" && last.id.startsWith(c + ":") ? `<a class="btn gold" href="${ROOT_URL}${c}/lectures/${escapeHtml(last.id.split(":")[1])}.html">Жалғастыру: ${escapeHtml(last.num || "")} →</a>` : ""}`;
     }
   }
 
@@ -3729,7 +3737,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       }
     });
     box.querySelector(".t-csv").addEventListener("click", () => {
-      const head = ["Аты", "ID", ...ORDER, "Тест", "Тапсырма", "Стрик", "Жетістік", "Емтихан", "Расталған", "Күні"];
+      const head = ["Аты", "ID", ...ORDER, "Тест", "Тапсырма", "Қатарынан, күн", "Жетістік", "Емтихан", "Расталған", "Күні"];
       const line = (row) => row.map((v) => SHAPE.cell(v)).join(","); // «=...» деп басталған аты Excel-де формула болып орындалмасын
       const lines = [line(head)].concat(cls.map((d) => line([d.n, d.i || "", ...d.r.split(""), d.q, d.t, d.s, d.a, d.e ?? "", (d.w || []).join(" "), d.d])));
       const a = document.createElement("a");

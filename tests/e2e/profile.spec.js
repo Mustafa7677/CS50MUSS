@@ -129,7 +129,7 @@ test("серия жазғы/қысқы уақыт ауысқан күні үзі
   // 2026-10-25 - Еуропада сағат кері бұралатын күн (25 сағат)
   await page.evaluate(() => localStorage.setItem("cs50kz:days", JSON.stringify({ "2026-10-24": 5, "2026-10-25": 5, "2026-10-26": 5 })));
   await page.goto("profile.html");
-  await expect(page.locator(".cal-kpi")).toContainText("3 ең ұзақ серия");
+  await expect(page.locator(".cal-kpi")).toContainText("3 күн ең ұзағы");
   await c.close();
 });
 

@@ -93,7 +93,7 @@ test("әр HTML бетінде талап етілген footer мәтіні ж�
     expect(s, f).toContain("AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey.");
     expect(s, f).toContain("Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады.");
     expect(s, f).toContain("Қазақша аудармалардың авторы: Sagid Mustafa.");
-    expect(s, f).toContain("AO17 — Harvard University-ден тәуелсіз жоба.");
+    expect(s, f).toContain("AO17 - Гарвард университетінен тәуелсіз жоба.");
     expect(s, f).toMatch(/href="(\.\.\/)*copyright\.html">Авторлық құқық және лицензиялар<\/a>/);
     expect(s, f).toContain("https://cs50.harvard.edu/x/");
     expect(s, f).not.toMatch(/Бұл - AO17 командасының авторлық қазақша аудармасы/); // ескі «бәрі CC» тұжырымы жоқ

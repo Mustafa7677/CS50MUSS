@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LT = "\\u003c"   # JSON-LD ішіндегі «<»: скрипт тегі ерте жабылмасын
 sys.path.insert(0, str(ROOT / "tools" / "academy"))
 sys.path.insert(0, str(ROOT / "tools" / "academy" / "content"))
 import curriculum as C  # noqa: E402
@@ -927,7 +928,7 @@ def course_html(lessons, st):
     </article>
   </div>
   <script type="application/json" id="crs-data">{json.dumps(prog, ensure_ascii=False).replace("</", "<\\/")}</script>
-  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("<", LT)}</script>"""
     return "academy/course.html", page("academy/course.html", "AO17 CS: Компьютерлік ғылымға кіріспе",
                                        f"AO17 CS - екі бөлімді тегін курс қазақ тілінде: 12 апта логикадан жүйеге дейін және {len(LS)} 3D зертхана. {tot_l + n3_l} сабақ, комикстер, 3D симуляциялар.",
                                        body, scripts=("assets/js/ao17-motion.js", "assets/js/course.js"), styles=("assets/css/course.css", "assets/css/ao17-motion.css"))

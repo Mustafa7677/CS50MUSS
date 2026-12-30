@@ -134,7 +134,7 @@
         <label><input type="checkbox" name="n"${c.n ? " checked" : ""}> Түнгі уақыт: ${String(n0).padStart(2, "0")}:00-${String(n1).padStart(2, "0")}:59</label>
         <label><input type="checkbox" name="v"${c.v ? " checked" : ""}> Соңғы сағатта ≥ <select name="vel">${opt(D.vel, c.vel, String)}</select> операция</label></fieldset>
       <div data-out aria-live="polite"></div>
-      <div class="fr-wrap"><table class="mk-tab fr-tx"><caption>24 операция (ойдан алынған). Белгі: қауіпсіздік бөлімінің тексерісі</caption>
+      <div class="mk-tw fr-wrap" tabindex="0" role="region" aria-label="Операциялар кестесі"><table class="mk-tab fr-tx"><caption>24 операция (ойдан алынған). Белгі: қауіпсіздік бөлімінің тексерісі</caption>
         <thead><tr><th scope="col">ID</th><th scope="col">Сома, ₸</th><th scope="col">Ел</th><th scope="col">Сағат</th><th scope="col">Құрылғы</th><th scope="col">1 сағатта</th><th scope="col">Шынында</th><th scope="col">Жүйе</th></tr></thead>
         <tbody>${tx.map((t) => `<tr data-id="${h.esc(t[0])}"><td>${h.esc(t[0])}</td><td>${h.fmt(t[1])}</td><td>${h.esc(t[2])}</td><td>${String(t[3]).padStart(2, "0")}:00</td><td>${t[4] ? "жаңа" : "таныс"}</td><td>${t[5]}</td><td>${t[6] ? "алаяқтық" : "адал"}</td><td data-s></td></tr>`).join("")}</tbody></table></div>`;
     const draw = () => {

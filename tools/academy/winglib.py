@@ -153,9 +153,9 @@ class Lib:
         for a, L, w in self.ready:
             c = w["case"]
             st = c["steps"][0]
-            best = [x for y in c["steps"] for x in [y["q"], *(o[0] for o in y["o"]), y["o"][0][2]]]
+            best = [x for y in WK.case_steps(c) for x in [y["q"], *(o[0] for o in y["o"]), y["o"][0][2]]]
             out.append(dict(aid=a, lid=L["id"], d=read_seconds([c["role"], *best, c["end"][0][2]]), k="", u=f'academy/{a}/{L["id"]}.html#wp-s', t=E(c["t"]), m=E(L["kk"]),
-                            r=T(c["role"]), q=T(st["q"]), n=len(c["steps"]), o="".join(f"<li>{T(o[0])}</li>" for o in st["o"])))
+                            r=T(c["role"]), q=T(st["q"]), n=WK.case_way(c), o="".join(f"<li>{T(o[0])}</li>" for o in st["o"])))
         return out
 
     def _g(self):

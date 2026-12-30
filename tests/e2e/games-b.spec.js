@@ -337,10 +337,10 @@ test("Binary Challenge: жауаптар тексеріледі, уақыт бі
       await page.keyboard.press("Enter");
     }
     right++;
-    await expect(page.locator(".g-hud")).toContainText(`Серия: ${right}`);
+    await expect(page.locator(".g-hud")).toContainText(`Қатарынан: ${right}`);
   }
   // қате жауап → серия үзіледі
-  if (await page.locator(".gb-answer").count()) { await page.fill(".gb-answer", "zzz"); await page.keyboard.press("Enter"); await expect(page.locator(".g-hud")).toContainText("Серия: 0"); }
+  if (await page.locator(".gb-answer").count()) { await page.fill(".gb-answer", "zzz"); await page.keyboard.press("Enter"); await expect(page.locator(".g-hud")).toContainText("Қатарынан: 0"); }
   await page.clock.fastForward(61000);
   await expect(page.locator(".game-result")).toBeVisible();
   const g = (await gamesLog(page)).binary;

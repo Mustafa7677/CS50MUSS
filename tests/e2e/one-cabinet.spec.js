@@ -25,6 +25,12 @@ test("жаңа оқушыға бір нақты бірінші сабақ, ку�
   await expect(page.locator(".nx")).toBeVisible();
   await expect(page.locator(".nx-main a")).toHaveAttribute("href", /academy\/business\/b01\.html$/);
   await page.goto("profile.html");
+  // лекцияны ашып, әлі оқып бітірмеген оқушы да жаңа емес: кабинет сол лекцияға апарады
+  await page.evaluate(() => localStorage.setItem("cs50kz:last:python", JSON.stringify({ id: "python:week-3", y: 40 })));
+  await page.reload();
+  await expect(page.locator(".nx")).toBeVisible();
+  await expect(page.locator(".nx-main a")).toHaveAttribute("href", /python\/lectures\/week-3\.html$/);
+  await page.evaluate(() => localStorage.removeItem("cs50kz:last:python"));
   await page.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": true }, quiz: {}, tasks: {} })));
   await page.reload();
   await expect(page.locator(".nx")).toHaveAttribute("data-ao-next-first", "continue");

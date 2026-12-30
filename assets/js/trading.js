@@ -286,7 +286,7 @@
   const nf = (h, name, label, v, step) => `<label class="mk-f"><span>${h.esc(label)}</span><input name="${name}" type="number" min="0" step="${step || "any"}" value="${v}" autocomplete="off"></label>`;
   const live = (root, f) => { root.addEventListener("input", f); root.addEventListener("change", f); f(); };
   const rngIn = (h, name, label, min, max, st, v, unit) => `<label class="mk-rng"><span>${h.esc(label)}</span><input type="range" name="${name}" min="${min}" max="${max}" step="${st}" value="${v}"><output data-u="${unit || ""}">${v}${unit || ""}</output></label>`;
-  const outs = (root) => root.querySelectorAll(".mk-rng").forEach((r) => { const i = r.querySelector("input"), u = r.querySelector("output").dataset.u || ""; r.querySelector("output").textContent = String(i.value).replace(".", ",") + u; i.setAttribute("aria-valuetext", i.value + u); });
+  const outs = (root) => root.querySelectorAll(".mk-rng").forEach((r) => { const i = r.querySelector("input"), u = r.querySelector("output").dataset.u || ""; const t = String(i.value).replace(".", ",") + u; r.querySelector("output").textContent = t; i.setAttribute("aria-valuetext", t); });
   const bar = (h, t, x, max, fmtx) => `<li><span>${t}</span><b>${fmtx ? fmtx(x) : tg(h, x)}</b><span class="mk-bar" aria-hidden="true"><i style="width:${clamp(x / (max || 1) * 100, 0, 100).toFixed(1)}%"></i></span></li>`;
 
   // ================================================================ 1. Артықшылық

@@ -37,6 +37,9 @@ def og_rel(S):
     return f"assets/img/og/academy-{S.ID}.jpg"
 
 
+LT = "\\u003c"   # JSON-LD ішіндегі «<»: скрипт тегі ерте жабылмасын
+
+
 def course_ld(S):
     st = stats(S)
     ld = {"@context": "https://schema.org", "@type": "Course", "name": f"AO17 {S.KK}", "alternateName": S.EN, "inLanguage": "kk",
@@ -183,7 +186,7 @@ def lesson_html(S, L, page):
       <nav class="mk-pn" aria-label="Сабақтар">{pn}</nav>
     </article>
   </div>{data_js}{WK.data_json(S, L)}"""
-    desc = f"{S.KK}, {n}-сабақ: {L['kk']}. {L['goal']}"[:300]
+    desc = AC.cut(f"{S.KK}, {n}-сабақ: {L['kk']}. {L['goal']}")
     return rel, page(rel, f"{L['kk']} · {S.KK}", desc, body, scripts=_scripts(S) + WK.scripts(w), styles=_styles(S) + WK.styles(w), lean=True)
 
 
@@ -353,8 +356,8 @@ def index_html(S, page, siblings=()):
       </section>
 {_class(S, ST, pre)}{ST.folds_html(folds)}{ST.related_html(S.ID, pre, tail)}    </article>
   </div>
-  <script type="application/ld+json">{course_ld(S)}</script>"""
-    desc = f"{S.KK} ({S.EN}): {st['lessons']} сабақ, {st['quiz']} тест сұрағы, {st['tools']} интерактив құрал. {S.OUTCOME}"[:300]
+  <script type="application/ld+json">{course_ld(S).replace("<", LT)}</script>"""
+    desc = AC.cut(f"{S.KK} ({S.EN}): {st['lessons']} сабақ, {st['quiz']} тест сұрағы, {st['tools']} интерактив құрал. {S.OUTCOME}")
     # showroom-motion.js (waves, se, is) сабақ бетінде ғана: басты бет барлық академияда бірдей әрі тыныш
     js = tuple(x for x in _scripts(S) if not x.endswith("showroom-motion.js"))
     return rel, page(rel, S.KK, desc, body, scripts=js + (("assets/js/reel.js",) if reel else ()) + (ST.HUB_JS,),

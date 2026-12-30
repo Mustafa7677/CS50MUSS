@@ -419,7 +419,7 @@
         ["[data-t]", "[data-p]", "[data-i]", "[data-r]"].forEach((q) => { root.querySelector(q).innerHTML = ""; });
         h.put("ttest", Object.assign({}, v, { p: null })); return;
       }
-      root.querySelector("[data-s]").innerHTML = `t = <b>${f2(R.t)}</b>, ${fp(R.p).replace(/([\d.]+)$/, "<b>$1</b>")}`;
+      root.querySelector("[data-s]").innerHTML = `t = <b>${f2(R.t)}</b>, ${fp(R.p).replace(/([\d,]+)$/, "<b>$1</b>")}`;
       root.querySelector("[data-t]").innerHTML = `<table class="mk-tab"><thead><tr><th scope="col">Топ</th><th scope="col">n</th><th scope="col">Орта</th><th scope="col">SD</th></tr></thead><tbody>
         <tr><th scope="row">${h.esc(la)}</th><td>${R.na}</td><td>${f2(R.ma)}</td><td>${f2(R.sda)}</td></tr><tr><th scope="row">${h.esc(lb)}</th><td>${R.nb}</td><td>${f2(R.mb)}</td><td>${f2(R.sdb)}</td></tr></tbody></table>`;
       const ad = Math.abs(R.d), size = ad < 0.2 ? "өте кіші" : ad < 0.5 ? "кіші" : ad < 0.8 ? "орташа" : "үлкен";

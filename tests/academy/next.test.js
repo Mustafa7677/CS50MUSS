@@ -175,3 +175,13 @@ test("«Қателер дәптері»: қате кеткен сұрақ кез
   assert.deepStrictEqual(c.map((x) => x.id), ["cards", "more"]);
   assert.match(c[0].why, /Қате кеткен 2 сұрақ та сол бетте/);
 });
+
+test("бір бетке екі рет шақырмайды; ашылып, оқылмаған лекция мен алыс мақсат туралы сөз шындыққа сай", () => {
+  const href = "academy/ielts/lesson-how-ielts-works.html";
+  const p = N.plan({ now: NOW, active: true, today: 9, reviews: { n: 1, title: "Дағды", href }, lesson: { id: "l", t: "Т", kk: "IELTS", begun: true, href, quiz: "", at: 1 }, mistakes: 2 });
+  assert.deepStrictEqual(p.map((x) => x.id), ["review", "mistakes"]);
+  const c = N.plan({ now: NOW, active: true, today: 1, goal: 10, streak: 4, courses: [{ name: "CS50P", label: "3-апта", href: "python/lectures/week-3.html", pct: 0 }] });
+  assert.match(c[0].why, /^Лекция ашылған, бірақ әлі аяқталмаған/);
+  assert.match(c[1].why, /4 күн қатарынан/);
+  assert.doesNotMatch(c[1].why, /аз қалды/);
+});

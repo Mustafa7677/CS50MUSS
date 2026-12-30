@@ -134,12 +134,12 @@
       <p><button type="button" class="btn secondary" data-addrow>Қадам қосу</button></p>
       <div class="mk-out" aria-live="polite" data-out></div>`;
     const tabs = root.querySelectorAll("[data-tab]");
-    const fields = () => { root.querySelector("[name=arrival]").value = st.arrival; root.querySelector("[name=wip]").value = st.wip; };
+    const fields = () => { root.querySelector("[name=arrival]").value = r1(st.arrival); root.querySelector("[name=wip]").value = r1(st.wip); };
     const rows = () => {
       const s = st[st.tab];
       tabs.forEach((b) => { b.setAttribute("aria-selected", String(b.dataset.tab === st.tab)); b.classList.toggle("on", b.dataset.tab === st.tab); });
       root.querySelector("[data-rows]").innerHTML = s.map((x, i) => `<tr data-i="${i}"><td><input aria-label="${i + 1}-қадамның атауы" name="t" value="${h.esc(x.t)}"></td>`
-        + `<td><input aria-label="${i + 1}-қадамның минуты" name="min" inputmode="decimal" value="${x.min}"></td><td><input aria-label="${i + 1}-қадамның адам саны" name="n" inputmode="decimal" value="${x.n}"></td>`
+        + `<td><input aria-label="${i + 1}-қадамның минуты" name="min" inputmode="decimal" value="${String(x.min).replace(".", ",")}"></td><td><input aria-label="${i + 1}-қадамның адам саны" name="n" inputmode="decimal" value="${String(x.n).replace(".", ",")}"></td>`
         + `<td data-cap></td><td><button type="button" class="mk-link" data-del="${i}" aria-label="${i + 1}-қадамды өшіру">✕</button></td></tr>`).join("")
         || `<tr><td colspan="5">Қадам жоқ: «Қадам қосу» батырмасын бас.</td></tr>`;
       calc();

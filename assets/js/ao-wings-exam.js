@@ -203,8 +203,9 @@
     const why = (o) => (it.t === "t" ? (o === it.term ? "" : `Бұл - «${P.terms[o].kk}» ұғымының анықтамасы.`) : Array.isArray(it.w) ? it.w[o] : "");
     const T = it.t === "t" ? P.terms[it.term] : null;
     const say = (o) => (it.t === "f" ? (o ? "Тұжырым рас" : "Тұжырым жалған") : optText(it, o));   // «Дұрысы: Жалған» деген шатасу болмасын
-    const mine = !has ? "Жауап берілмеген." : it.t === "n" ? `${String(a).trim()} ${it.unit}`.trim() : say(a);
-    const right = it.t === "n" ? `${dec(it.v)} ${it.unit}`.trim() : it.t === "t" ? T.d : say(it.r);
+    const unit = (v) => `${v}${it.unit === "%" ? "" : " "}${it.unit}`.trim();   // «30%», бірақ «30 ₸»
+    const mine = !has ? "Жауап берілмеген." : it.t === "n" ? unit(String(a).trim()) : say(a);
+    const right = it.t === "n" ? unit(dec(it.v)) : it.t === "t" ? T.d : say(it.r);
     const exp = it.t === "t" ? (T.ex ? `Мысалы: ${T.ex}` : "") : Array.isArray(it.w) ? it.w[it.r] : it.w;
     return `<li class="${ok ? "is-ok" : "is-no"}"><p class="wx-rk">${ic(ok ? "ok" : "no")}<span>${lead}${KIND[it.t]} · <a href="${L.id}.html">${esc(L.kk)}</a></span></p>
         <p class="wx-rq">${esc(ask(it))}</p>

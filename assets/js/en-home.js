@@ -71,7 +71,7 @@
     var words = h("div", { class: "en-tcard en-t-words" },
       h("span", { class: "en-t-k", text: "2 · Қайталауға келген сөздер" }),
       h("b", { class: "en-t-v", text: due ? due + " сөз" : "Бүгін қайталайтын сөз жоқ" }),
-      h("span", { class: "en-t-s", text: "Бүгін: " + D.today + " / " + D.goal + " · серия: 🔥 " + D.streak + " күн" + (D.vocab.learned ? " · жатталған: " + D.vocab.learned : "") }),
+      h("span", { class: "en-t-s", text: "Бүгін: " + D.today + " / " + D.goal + " · 🔥 " + D.streak + " күн қатарынан" + (D.vocab.learned ? " · жатталған: " + D.vocab.learned : "") }),
       h("div", { class: "en-meter", role: "progressbar", "aria-label": "Бүгінгі сөз мақсаты", "aria-valuemin": "0", "aria-valuemax": String(D.goal), "aria-valuenow": String(Math.min(D.today, D.goal)) }, h("i", { style: "width:" + Math.min(100, Math.round(D.today / D.goal * 100)) + "%" })),
       h("a", { class: "btn en-t-go", href: "vocab.html" }, due ? "Қайталауды бастау" : "Жаңа сөздерді үйрену", h("span", { "aria-hidden": "true", text: " →" })));
     var pl = D.placement;

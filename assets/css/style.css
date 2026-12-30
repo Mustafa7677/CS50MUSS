@@ -702,11 +702,11 @@ pre.run-output.err::before { content: "Қате"; color: #ff8a80; }
 @page cert { size: A4 landscape; margin: 0; }
 @media print {
   html::before, html::after, body::before, body::after { display: none !important; }   /* фонның өрнегі (fixed) әр параққа түспесін */
-  html:has(:is(.certificate, .xm-cert, .wx-cert)) { height: 100%; overflow: hidden; }
-  body:has(:is(.certificate, .xm-cert, .wx-cert)) { page: cert; height: 100%; margin: 0; padding: 0; overflow: hidden; }   /* дәл бір парақ */
+  html:has(:is(.certificate, .wx-cert, :not([hidden]) > .xm-cert)) { height: 100%; overflow: hidden; }
+  body:has(:is(.certificate, .wx-cert, :not([hidden]) > .xm-cert)) { page: cert; height: 100%; margin: 0; padding: 0; overflow: hidden; }   /* дәл бір парақ */
   body:has(.certificate) * { visibility: hidden; }
   body:has(.certificate) .certificate, body:has(.certificate) .certificate * { visibility: visible; }
-  body:has(.certificate) .certificate { position: fixed; inset: 0; margin: 0; box-shadow: none; border-radius: 0; aspect-ratio: auto; filter: none; opacity: 1; }
+  body:has(.certificate) .certificate { position: fixed; inset: 0; margin: 0; box-shadow: none; border-radius: 0; aspect-ratio: auto; filter: none; opacity: 1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 @media (max-width: 720px) {
@@ -1090,7 +1090,11 @@ pre[data-lang="sql"]::before { right: 168px; }
   body:not(:has(.certificate)) .content { max-width: none; }
   body:not(:has(.certificate)) .content .lecture-head { background: none !important; color: #000; box-shadow: none; border: 2px solid #0a4c7a; padding-bottom: 18px; }
   body:not(:has(.certificate)) .content .lecture-head :is(h1, p, .num) { color: #000 !important; text-shadow: none; background: none; }
-  body:not(:has(.certificate)) .content .lecture-head::before { display: none; }
+  :is(.lecture-head, .py-hero, .cx-hero, .oc-hero, .mk-hero, .acx-hero)::before, :is(.lecture-head, .py-hero, .cx-hero, .oc-hero, .mk-hero, .acx-hero)::after { display: none !important; }   /* өрнек қабаты қағазда мәтінді жауып қалады */
+  body:not(:has(.certificate)) .content .lecture-head .chap-n { color: #000; -webkit-text-stroke: 0; }
+  /* қараңғы бас бөліктер (академия, сабақ, басты бет): қағазда фоны шықпайды, сондықтан ақ жазуы қара болады */
+  body :is(.mk-hero, .acx-hero, .xm-head, .py-hero, .cx-hero, .oc-hero, .pl-hero, .acat-hero, .hw-lead) :is(h1, h1 *, p, p *, b, small, a, span, li, dt, dd) { color: #000 !important; text-shadow: none !important; }
+  body :is(.mk-hero, .acx-hero, .xm-head, .py-hero, .cx-hero, .oc-hero) { box-shadow: none !important; }
   pre { white-space: pre-wrap; break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   .task, .callout, .question { break-inside: avoid; box-shadow: none; }
@@ -2253,8 +2257,6 @@ pre[data-lang="sql"]::before { right: 168px; }
 @media print { .qt-mini { display: none; } }
 
 /* ================= Курстар ================= */
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 12%, var(--surface)), var(--surface) 60%); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border)); box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; }
-.course-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; padding: 0; margin: 8px 0 24px; }
 .course-progress:empty { display: none; }
 .course-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin: 18px 0; padding: 16px 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .course-progress > div:nth-child(2) { flex: 1; min-width: 180px; display: grid; gap: 2px; }
@@ -4689,8 +4691,9 @@ html.lite :is(.search-modal, .al-doc::backdrop) { backdrop-filter: none; }
 .st-intertitle::before, .st-intertitle::after { content: "—"; margin: 0 .5em; color: #8a6634; }
 
 /* Мұрағат тақтасы (main.js filmSky/filmGround): тақырып блогының артқы жоспары, мультфильм емес */
-.content .lecture-head.has-film, .cx-hero.has-film, .py-hero.has-film { padding-bottom: 58px !important; }
-@media (max-width: 560px) { .content .lecture-head.has-film, .cx-hero.has-film, .py-hero.has-film { padding-bottom: 52px !important; } }
+/* .has-js: тақта скриптпен салынғанша да орны дайын, бет секірмейді (лекция бетінде, .is-lesson, тақта жоқ) */
+.has-js:not(.is-lesson) :is(.content .lecture-head, .cx-hero, .py-hero), .content .lecture-head.has-film, .cx-hero.has-film, .py-hero.has-film { padding-bottom: 58px !important; }
+@media (max-width: 560px) { .has-js:not(.is-lesson) :is(.content .lecture-head, .cx-hero, .py-hero), .content .lecture-head.has-film, .cx-hero.has-film, .py-hero.has-film { padding-bottom: 52px !important; } }
 .fm .fm-beam { position: absolute; top: -10%; right: 4%; width: 46%; height: 130%; pointer-events: none;
   background: linear-gradient(200deg, rgb(243 213 138 / .2), rgb(224 182 100 / .06) 45%, transparent 75%);
   clip-path: polygon(62% 0, 82% 0, 100% 100%, 18% 100%); mix-blend-mode: screen; }
@@ -4914,7 +4917,7 @@ html.lite { --ink-blot: none; }
 .ao-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0 0 18px; }
 .ao-top h1 { margin: 0; }
 .ao-who { margin: 4px 0 0; color: var(--muted); }
-.has-js [data-ao-next]:empty { min-height: 76px; } @media (max-width: 620px) { .has-js [data-ao-next]:empty { min-height: 124px; } }   /* кабинет қойындыларының орны (ao-next.js) */
+.has-js [data-ao-next]:empty { min-height: 54px; } @media (max-width: 620px) { .has-js [data-ao-next]:empty { min-height: 102px; } }   /* кабинет қойындыларының орны (ao-next.js) */
 .ao-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 16px; }
 .ao-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 12px; font: inherit; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
 .ao-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
@@ -5207,15 +5210,16 @@ html.lite { --ink-blot: none; }
 .acat-aud select { height: 44px; padding: 0 4px 0 0; border: 0; border-radius: 8px; background: none; color: var(--text); font: 600 14.5px var(--font); cursor: pointer; box-shadow: none; }
 .acat-aud option { background: var(--surface); color: var(--text); }
 .acat-aud:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); }
-.acat-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 6px; }
+.acat-more { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding-bottom: 6px; scroll-margin-top: 46px; }   /* html-дегі scroll-padding-top 84px-ке қосылады: жолақтың тура астына түседі */
 .acat-aud, .acat-full { flex: none; padding-right: 8px; font: 500 14.5px var(--font); }
 .acat-full { display: inline-flex; align-items: center; gap: 8px; height: 46px; margin: 0; padding: 0 14px 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; }
 .acat-full:hover { border-color: var(--bronze); } .acat-full:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .acat-full .acat-i { color: var(--gold-text); } .acat-full b { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .acat-full[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); } .acat-full[aria-pressed="true"] :is(.acat-i, b) { color: inherit; }
-.acat-count { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 46px; margin: 0; color: var(--muted); font-size: 15px; scroll-margin-top: 46px; }   /* html-дегі scroll-padding-top 84px-ке қосылады: жолақтың тура астына түседі */
+.acat-count { display: flex; flex: 1 1 0; align-items: center; gap: 4px 6px; min-width: 0; min-height: 46px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.35; }   /* мәтіні ұзарса, өз орнында жаңа жолға түседі: сүзгі батырмалары орнынан жылжымайды */
+.acat-count > span { min-width: 0; overflow-wrap: anywhere; }
 .acat-count b { color: var(--text); }
-.acat-count button { min-height: 44px; margin-left: 4px; padding: 0 10px; border: 0; background: none; color: var(--link); font: 600 14.5px var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acat-count button { flex: none; min-height: 44px; margin-left: 4px; padding: 0 10px; border: 0; background: none; color: var(--link); font: 600 14.5px var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .acat-empty { max-width: 640px; margin: 14px 0 60px; }
 .acat-empty h2 { margin: 0 0 6px; font: 700 1.4rem/1.3 var(--display); }
 .acat-empty p { margin: 0 0 16px; color: var(--muted); }
@@ -5276,23 +5280,25 @@ html.lite { --ink-blot: none; }
 }
 @media (max-width: 1279px) { .acat-dir .acat-i { display: none; } }
 @media (min-width: 700px) and (max-width: 1023px) { .acat-grid li:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; } }   /* екі бағанда жалғыз қалған соңғы карта бүкіл жолды алады */
+@media (min-width: 761px) and (max-width: 1023px) { .acat-more { justify-content: flex-end; } .acat:not(.acat-idle) .acat-count { order: 1; flex-basis: 100%; min-height: 40px; } }   /* планшет: сүзгінің сипаттамасы батырмалардың астында бір жолға сыяды */
 /* Телефон: іздеу өрісі басқанда бүкіл жолға кеңейеді; сүзгілер өз қатарында, атауы толық жазылған */
 @media (max-width: 760px) {
   .acat-tools { top: 57px; gap: 6px; }
-  .acat-search { flex: none; width: 104px; padding: 0 10px; }
+  .acat-search { flex: none; width: 122px; padding: 0 10px; }
   .acat-search.is-on { width: 132px; }
   .acat-search:focus-within { width: 100%; }
   .acat-search:focus-within ~ * { position: absolute; right: 0; width: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
-  .acat-dirs { mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); padding-right: 14px; }
+  .acat-dirs { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-right: 30px; }
   .acat-idle .acat-count { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
-  .acat-count { flex: 1 1 100%; flex-wrap: nowrap; } .acat-count > span { flex: 1; min-width: 0; line-height: 1.35; } .acat-count button { flex: none; padding: 0 2px 0 8px; }
+  .acat-count { order: 1; flex: 1 1 100%; } .acat-count > span { flex: 1; } .acat-count button { padding: 0 2px 0 8px; }
   .acat-more { gap: 6px; padding: 8px 0 12px; } .acat-more + .acat-empty + .acat-sec { padding-top: 6px; } .acat-more .acat-i, .acat-full b { display: none; }
   .acat-aud { flex: 1 1 0; min-width: 0; padding: 0 4px 0 12px; gap: 4px; font-size: 14px; } .acat-aud select { flex: 1; min-width: 0; font-size: 14px; text-overflow: ellipsis; } .acat-aud.is-on > span { display: none; }
   .acat-full { padding: 0 11px; font-size: 14px; }
   .acat-card { gap: 8px 12px; padding: 12px 14px; }
 }
 /* 200% үлкейткенде не телефон көлденең тұрғанда жолақ экранның жартысын алып қоймайды */
-@media (max-height: 480px) { .acat-tools { position: static; } .acat-count, .acat-sec { scroll-margin-top: 0; } }
+@media (scripting: none) { .acat :is(.acat-search, .acat-all, .acat-more) { display: none; } }   /* JavaScript жоқ: жұмыс істемейтін сүзгі көрсетілмейді, бағыттар бөлімге сілтеме болып қалады */
+@media (max-height: 480px) { .acat-tools { position: static; } .acat-more, .acat-sec { scroll-margin-top: 0; } }
 /* ---------- Негізгі навигация (main.js initBottomNav): бес бөлім. 1023px-ге дейін - төменгі мәзір, 1024px-тен - сол жақ панель ---------- */
 .bnav { display: none; }
 /* Шапкада панельде жоқ үшеуі ғана тұрады: Форматтар, Жаттығу, Лекциялар (панель: Басты, Академия, Зертхана, Оқуым). Панель JS-пен
@@ -5788,12 +5794,13 @@ nav.ac-path > h2 { margin: 0 0 4px; font-size: 1.3rem; }
 .km-school, .km-sub { margin: 0; color: var(--muted); font-size: .9rem; }
 .km-name { margin: 8px 0 12px; }
 .km-line { display: inline-block; min-width: 14em; border-bottom: 1px solid currentColor; margin: 0 4px; height: 1.1em; vertical-align: bottom; }
+.km-line.is-s { min-width: 5em; }
 .km-qs { padding-left: 1.4em; }
 .km-qs > li { margin: 0 0 12px; break-inside: avoid; }
 .km-q { margin: 0 0 4px; font-weight: 600; }
 .km-o { margin: 0; padding-left: 1.6em; }
 .km-open, .km-conf { margin: 8px 0; }
-.km-cut { text-align: center; color: var(--muted); overflow: hidden; white-space: nowrap; margin: 14px 0; }
+.km-cut { display: flex; align-items: center; gap: 8px; color: var(--muted); margin: 14px 0; } .km-cut::after { content: ""; flex: 1; border-top: 1.5px dashed currentColor; }
 .km-k { font: 600 1rem/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 .km-ex { font-size: .9rem; padding-left: 1.4em; }
 .km-plan table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: .92rem; }

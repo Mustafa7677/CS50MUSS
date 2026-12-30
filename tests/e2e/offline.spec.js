@@ -9,15 +9,16 @@ const { blockFonts } = require("../support/helpers");
 
 const ROOT = path.resolve(__dirname, "../..");
 const MIME = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", svg: "image/svg+xml", json: "application/json", webmanifest: "application/manifest+json", wasm: "application/wasm", xml: "text/xml", mp3: "audio/mpeg", woff2: "font/woff2", png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
-/** Мінезін сынақ басқаратын сервер: off - байланыс үзіледі, delay - әр жауап кешігеді, swap - файлдың орнына басқа мәтін. */
+/** Мінезін сынақ басқаратын сервер: off - байланыс үзіледі, bad - бәріне 502, delay - әр жауап кешігеді, swap - файлдың орнына басқа мәтін. */
 async function site() {
-  const S = { off: false, delay: 0, swap: {}, hits: {} };
+  const S = { off: false, bad: false, delay: 0, swap: {}, hits: {} };
   const srv = http.createServer(async (q, a) => {
     if (S.off) return q.socket.destroy();
     const u = decodeURIComponent(q.url.split("?")[0]).slice(1), f = path.join(ROOT, u.endsWith("/") || !u ? u + "index.html" : u);
     S.hits[u] = (S.hits[u] || 0) + 1;
     if (S.delay) await new Promise((r) => setTimeout(r, S.delay));
     if (S.off) return q.socket.destroy();
+    if (S.bad) { a.writeHead(502, { "Content-Type": "text/html" }); return a.end("Bad Gateway"); }
     const body = u in S.swap ? S.swap[u] : f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null;
     if (body === null) { a.writeHead(404); return a.end(); }
     a.writeHead(200, { "Content-Type": MIME[f.split(".").pop()] || "application/octet-stream", "Content-Length": Buffer.byteLength(body) });
@@ -149,22 +150,55 @@ test("әлсіз байланыс: сақталған бет сервердің 
   } finally { S.stop(); }
 });
 
-test("бұрынғы шығарылымның бумасы: ескі стиль мен ескі сабақ берілмейді, буманы қайта жүктеу ұсынылады", async ({ browser }) => {
+test("бұрынғы шығарылымның бумасы: ескі беттер жоғалмайды, өз стилімен ашылады, жаңа бетке араласпайды; жаңарту не өшіру ұсынылады", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const S = await site();
+  try {
+    const c = await browser.newContext(); await blockFonts(c);
+    const p = await c.newPage(), css = S.B + "assets/css/style.css", now = fs.readFileSync(path.join(ROOT, "assets/css/style.css"), "utf8");
+    await p.goto(S.B + "index.html");
+    await p.evaluate(async ([b, x]) => {
+      const page = (t) => new Response(`<!DOCTYPE html><html lang="kk"><title>Ескі</title><h1>${t}</h1></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      for (const k of ["ao17-pack-v1", "cs50kz-v158"]) {
+        const q = await caches.open(k);
+        await q.put(x, new Response("/*ескі*/")); await q.put(b + "academy/business/b01.html", page("Ескі сабақ"));
+        await q.put(b + "academy/m01/l01.html", new Response('<!DOCTYPE html><script src="../../assets/js/ao-gate.js"></script>', { headers: { "Content-Type": "text/html" } }));
+      }
+    }, [S.B, css]);
+    await worker(p, S.B);
+    await expect.poll(() => p.evaluate(async () => (await caches.keys()).filter((k) => /-v1$|v158/.test(k)))).toEqual(["ao17-pack-v1"]);
+    S.off = true;
+    await p.goto(S.B + "auyl.html#pack");
+    const box = p.locator("[data-au-saved]");
+    await expect(box).toContainText("интернетсіз әлі ашылады");
+    expect(await served(p, css)).toBe(now);                       // жаңа бетке - жаңа стиль
+    await p.goto(S.B + "academy/business/b01.html");
+    await expect(p.locator("h1")).toHaveText("Ескі сабақ");
+    expect(await served(p, css)).toBe("/*ескі*/");                // ескі бетке - өз стилі
+    await p.goto(S.B + "academy/m01/l01.html");              // бумаға түсіп қалған жабық қабық - бет емес
+    await expect(p.locator("h1")).toHaveText("Бұл бет сақталмаған");
+    await p.goto(S.B + "auyl.html#pack");
+    await box.getByRole("button", { name: "Ескісін өшіру" }).click();
+    await expect(box).not.toContainText("ескі нұсқа");
+    expect(await p.evaluate(() => caches.has("ao17-pack-v1"))).toBe(false);
+    await p.goto(S.B + "academy/business/b01.html");
+    await expect(p.locator("h1")).toHaveText("Бұл бет сақталмаған");
+    await c.close();
+  } finally { S.stop(); }
+});
+
+test("сервер қате қайтарса (5xx): бет те, стилі де сақталған көшірмеден ашылады", async ({ browser }) => {
   test.setTimeout(120_000);
   const S = await site();
   try {
     const c = await browser.newContext(); await blockFonts(c);
     const p = await c.newPage(), css = S.B + "assets/css/style.css";
     await p.goto(S.B + "index.html");
-    await p.evaluate(async ([b, x]) => { for (const k of ["ao17-pack-v1", "cs50kz-v158"]) { const q = await caches.open(k); await q.put(x, new Response("/*ескі*/")); await q.put(b + "academy/business/b01.html", new Response("ескі сабақ")); } }, [S.B, css]);
     await worker(p, S.B);
-    await expect.poll(() => p.evaluate(async () => (await caches.keys()).filter((k) => /-v1$|v158/.test(k)))).toEqual([]);
-    S.off = true;
-    await p.goto(S.B + "auyl.html#pack");
-    await expect(p.locator("[data-au-saved]")).toContainText("ескіргендіктен өшірілді");
+    S.bad = true;
+    await p.goto(S.B + "academies.html");
+    await expect(p.locator("h1")).toBeVisible();
     expect(await served(p, css)).toBe(fs.readFileSync(path.join(ROOT, "assets/css/style.css"), "utf8"));
-    await p.goto(S.B + "academy/business/b01.html");
-    await expect(p.locator("h1")).toHaveText("Бұл бет сақталмаған");
     await c.close();
   } finally { S.stop(); }
 });

@@ -80,7 +80,7 @@ test("Super Admin: жеке рұқсат ашады (сұраныс дұрыс),
   await expect.poll(() => calls.filter(([n]) => n === "ao_admin_grant_access").length).toBe(2);
   expect(calls.filter(([n]) => n === "ao_admin_grant_access")[1][1].p_days).toBe(null);
   await rows.nth(0).locator("[data-revoke]").click();   // prompt-ты collectErrors қабылдайды (бос себеп)
-  await expect(page.locator("[data-gmsg]")).toHaveText("Доступ жабылды ✓");
+  await expect(page.locator("[data-gmsg]")).toHaveText("Рұқсат жабылды ✓");
   expect(calls).toContainEqual(["ao_admin_revoke_access", { p_id: 3, p_reason: "" }]);
   await page.locator('[data-form="access-find"] input').fill("aru");
   await page.locator('[data-form="access-find"] button').click();

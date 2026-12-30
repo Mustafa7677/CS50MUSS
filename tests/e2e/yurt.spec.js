@@ -30,6 +30,12 @@ test("бос прогресс: «Орын таңдалды», 0 әрекет, с
   // бос орынды бөлісуге шақырмайды: алтын батырма - сабақ, сурет пен бөлісу бірінші кезеңнен бастап
   await expect(p.locator("#yurt-go")).toHaveClass("btn gold");
   await expect(p.locator("#yurt-go")).toHaveText("Бір сабақ оқып, үйді өсіру");
+  await expect(p.locator("#yurt-go"), "каталогқа емес, бірден сабаққа").toHaveAttribute("href", /academy\/business\/b01\.html$/);
+  // сызба шаршы әрі тақырыпқа сай: қозғалыссыз режимде де тақырыппен бірге ауысады
+  const light = (await fingerprint(p)).hash;
+  expect(await p.locator("#yurt-cv").evaluate((c) => Math.abs(c.width - c.height))).toBeLessThan(3);
+  await p.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await expect.poll(async () => (await fingerprint(p)).hash).not.toBe(light);
   for (const id of ["share", "dl", "wa", "tg"]) await expect(p.locator("#yurt-" + id)).toBeHidden();
   await p.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1, "week-2": 1 }, quiz: {} })));
   await p.reload();

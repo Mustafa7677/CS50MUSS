@@ -330,9 +330,11 @@ const box = (page, q) => page.evaluate((s) => { const r = document.querySelector
 /** Жағдаятты өтеді: at - ұпайы 0 таңдау алынатын қадам (-1 болса, бәрі үздік). check - әр ауысқаннан кейін шақырылады */
 async function walk(page, at, check) {
   const C = (await data(page)).case;
-  for (const [i, s] of C.steps.entries()) {
-    const j = s.o.findIndex((o) => o[1] === (i === at ? 0 : 2));
+  for (let i = 0; i >= 0 && i < C.steps.length;) {
+    const j = C.steps[i].o.findIndex((o) => o[1] === (i === at ? 0 : 2)), o = C.steps[i].o[j];
+    await expect(page.locator("#wp-s .wc-q")).toHaveText(C.steps[i].q);
     await page.locator(`#wp-s [data-j="${j}"]`).click();
+    i = o.length > 3 ? o[3] : i + 1;
     await page.locator("#wp-s [data-n]").click();
     if (check) await check();
   }
@@ -350,6 +352,18 @@ test("сабақ қозғалтқышы: жағдаятта салдары ау�
   await walk(page, -1);
   await expect(page.locator("#wp-s .wc-t")).toHaveText(C.end[0][1]);
   expect((await fmt(page)).s.f09).toBe(C.steps.length * 2);
+  // тармақ: ауыр қателіктің өз қадамы тек сол қателіктен кейін ашылады, үздік жолдағы шешім саны да, нүктелер де өзгермейді
+  const k = C.steps.findIndex((s) => s.o.some((o) => o.length > 3)), run = async (n) => {
+    const seen = [];
+    await page.getByRole("button", { name: "Басқаша шешіп көру" }).click();
+    const dots = await page.locator("#wp-s .wc-pr i").count();
+    await walk(page, n, async () => { const q = page.locator("#wp-s .wc-q"); if (await q.count()) seen.push(await q.textContent()); });
+    return [seen.includes(C.steps[k + 1].q), seen.length + 1, dots];
+  };
+  const calm = await run(-1), hurt = await run(k);
+  expect(calm).toEqual([false, C.steps.length - 1, C.steps.length - 1]);
+  expect(hurt).toEqual([true, C.steps.length, C.steps.length - 1]);
+  await expect(page.locator("#wp-s .wc-t")).toHaveText(C.end[1][1]);
   expect(errs).toEqual([]);
 });
 

@@ -350,6 +350,7 @@ test("сабақ телефонда: бағалау кестесі тізім б
   b.forEach((r, i) => { expect(r[1] - r[0]).toBeGreaterThanOrEqual(44); expect(r[2]).toBeLessThanOrEqual(360); if (i) expect(r[0]).toBeGreaterThan(b[i - 1][1] + 4); });
   await row.locator("button").nth(1).click();
   await expect(row.locator("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(row.locator("button").nth(1)).toHaveAccessibleName(/^Кодтың дұрыстығы\. Жақсы үшеуі де жүреді/);   // кең экранда да, экран оқығышта да деңгейі айтылады
   // карточканың соңы
   await page.locator('.wg-nav [data-wing="k"]').click();
   const k = page.locator("#wp-k"), end = k.locator(".wk-e");
@@ -361,6 +362,17 @@ test("сабақ телефонда: бағалау кестесі тізім б
   const wide = await page.locator(".wg-tb").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => getComputedStyle(e).backgroundAttachment));
   expect(wide.length).toBeGreaterThan(0);
   expect(wide.every((x) => x.startsWith("local, local, scroll, scroll"))).toBe(true);
+  // құрал ішіндегі кестелер де сондай қапта: көлеңкесіз кесілетіні жоқ (әр құралдың өз класы бар)
+  for (const u of ["agi/a08", "quantum/q05", "robotics/r08", "world/w03"]) {
+    await page.goto(`academy/${u}.html`);
+    await expect(page.locator(".mk-app table").first()).toBeVisible();
+    const cut = await page.locator(".mk-app table").evaluateAll((l) => l.map((t) => [t, t.closest(".mk-tw") || t.parentElement]).filter(([t, w]) => Math.max(t.scrollWidth, w.scrollWidth) > w.clientWidth + 1).map(([, w]) => getComputedStyle(w).backgroundAttachment.startsWith("local, local, scroll, scroll")));
+    expect(cut.length, u).toBeGreaterThan(0);
+    expect(cut.every(Boolean), u).toBe(true);
+  }
+  // ұзын кестенің жабысқақ тақырыбы мөлдір емес: астынан сырғыған жолдар көрінбейді
+  await page.goto("academy/finance/f07.html");
+  expect(await page.locator(".fn-sched thead th").first().evaluate((e) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).backgroundColor; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[3]; })).toBe(255);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("academy/robotics/r01.html");
   await expect(row.locator("button small").first()).toBeHidden();

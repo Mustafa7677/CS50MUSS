@@ -261,7 +261,7 @@ test("Ғылыми зерттеу құралдары (сол қозғалтқы�
   a = page.locator('[data-tool="ttest"]');
   await a.locator("[name=a]").fill("16 17 18 16 19 17");
   await a.locator("[name=b]").fill("14 15 13 14 16 15");
-  await expect(a).toContainText(/p (=|<) 0,\d{3}/);
+  await expect(a.locator("[data-s] b").last()).toHaveText(/^0,\d{3}$/);
   await expect(a).not.toContainText(/\d\.\d/);
 });
 

@@ -399,7 +399,7 @@
     academies(box, R) {
       const A = R.started.filter((a) => a.type !== "course");
       if (!A.length) {
-        const h = R.started.length && box.querySelector(".me-start h3");
+        const h = (R.started.length || Object.keys(API.days(ls)).length) && box.querySelector(".me-start h3");
         if (h) h.textContent = "Тағы бір академия ашып көр: «Мәселеден бастау»";   // лекция оқып жүрген оқушыға бұл - бірінші сабақ емес
         return;
       }

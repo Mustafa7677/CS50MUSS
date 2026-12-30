@@ -180,7 +180,7 @@ test("басқару орталығы: шолу, пайдаланушылар (�
   await page.locator('[data-form="audit"] select').selectOption("access.grant");
   await page.locator('[data-form="audit"] button').click();
   await expect(au).toHaveCount(1);
-  await expect(au.nth(0)).toContainText("Доступ ашылды");
+  await expect(au.nth(0)).toContainText("Рұқсат ашылды");
   expect(await axeClean(page)).toEqual([]);
   expect(errs).toEqual([]);
 });

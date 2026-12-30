@@ -337,7 +337,7 @@
       K.check && K.check();
       if (++cur >= deck.length) {
         K.celebrate();
-        el.querySelector(".fc-card").innerHTML = `<span class="fc-face"><b>Жарайсыз! 🎉</b><small>20 карточка қайталанды. Меңгерілген: ${mastered()} / ${cards.length}</small></span><span class="fc-hint">Жаңа жиынтық үшін бас</span>`;
+        el.querySelector(".fc-card").innerHTML = `<span class="fc-face"><b>Жарайсың! 🎉</b><small>20 карточка қайталанды. Меңгерілген: ${mastered()} / ${cards.length}</small></span><span class="fc-hint">Жаңа жиынтық үшін бас</span>`;
         card.onclick = () => { card.innerHTML = '<span class="fc-face"></span><span class="fc-hint">Аудару үшін бас немесе <kbd>Space</kbd></span>'; card.onclick = null; location.reload(); };
         return;
       }
@@ -524,7 +524,7 @@
       el.querySelector(".hex").textContent = "0x" + n.toString(16).toUpperCase().padStart(2, "0");
       el.querySelector(".chr").textContent = n >= 33 && n <= 126 ? String.fromCharCode(n) : n === 32 ? "␣" : "-";
       if (n === target) {
-        el.querySelector(".bin-goal").innerHTML = `<b>${target}</b> = ${bits.join("")} ✓ Жарайсыз!`;
+        el.querySelector(".bin-goal").innerHTML = `<b>${target}</b> = ${bits.join("")} ✓ Жарайсың!`;
         K.celebrate(); target = -1;
         setTimeout(newGoal, 1800);
       }
@@ -1423,9 +1423,9 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
   };
 
   function webAssemble(files, name) {
-    let html = files[name] ?? `<p>${esc(name)} файлы жоқ</p>`;
+    let html = String(files[name] ?? `<p>${esc(name)} файлы жоқ</p>`);
     html = html.replace(/<link\b[^>]*href=["']([^"':]+\.css)["'][^>]*>/gi, (m, f) => (files[f] != null ? `<style>\n${files[f]}\n</style>` : m));
-    html = html.replace(/<script\b[^>]*src=["']([^"':]+\.js)["'][^>]*>\s*<\/script>/gi, (m, f) => (files[f] != null ? `<script>\n${files[f].replace(/<\/script/gi, "<\\/script")}\n<\/script>` : m));
+    html = html.replace(/<script\b[^>]*src=["']([^"':]+\.js)["'][^>]*>\s*<\/script>/gi, (m, f) => (files[f] != null ? `<script>\n${String(files[f]).replace(/<\/script/gi, "<\\/script")}\n<\/script>` : m));
     // Беттер арасындағы сілтемелерді алдын ала қарауда ашу
     const nav = `<script>document.addEventListener("click",function(e){var a=e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(/^[\\w.-]+\\.html$/.test(h)){e.preventDefault();parent.postMessage({cs50kzNav:h},"*");}});<\/script>`;
     return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, nav + "</body>") : html + nav;

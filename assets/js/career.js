@@ -650,10 +650,11 @@
   }
 
   // ================================================================ сабақ: тест пен тізім
-  function lessonState(id) { return (get("lessons", {})[id]) || {}; }
+  const lessons = () => { const l = get("lessons"); return isObj(l) ? l : {}; };   // бүлінген жазба бетті тоқтатпайды
+  function lessonState(id) { const s = lessons()[id]; return isObj(s) ? { ...s, ck: Array.isArray(s.ck) ? s.ck : [] } : {}; }
   function setLesson(id, patch) {
-    const ls = get("lessons", {});
-    ls[id] = { ...(ls[id] || {}), ...patch }; save("lessons", ls);
+    const ls = lessons();
+    ls[id] = { ...(isObj(ls[id]) ? ls[id] : {}), ...patch }; save("lessons", ls);
     document.dispatchEvent(new CustomEvent("ao17:lesson", { detail: { id } }));   // сабақ жолағы (main.js) мен киіз үй сақинасы (ao-wings.js) жаңарады
   }
   function initLesson(art) {
@@ -697,7 +698,7 @@
       q.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", !!pick && (good || !!x || tries > 1) && o === right(q)));
       if (x) {
         const r = +q.getAttribute("data-a"), w = x.o ? x.o[r][2] : why.textContent, mine = x.o && !good ? ` ${esc(x.o[+pick.value][2])}` : "";
-        why.innerHTML = good ? `<b>Дұрыс.</b> ${esc(w)}` : `${mine ? `<b>Бұл нұсқа емес.</b>${mine} ` : ""}<b>Дұрысы: ${esc(dot(right(q).textContent.trim()))}</b> ${esc(w)}`;
+        why.innerHTML = good ? `<b>Дұрыс.</b> ${esc(w)}` : `${mine ? `<b>Бұл нұсқа емес.</b>${mine} <br>` : ""}<b>Дұрысы: ${esc(dot(right(q).textContent.trim()))}</b> ${esc(w)}`;
         note(x.t, x.s, good);
       }
       return good;
@@ -705,7 +706,10 @@
     // Жаңа сұрақ сол қалыпта, қате кеткен сұрақтың дәл астында; одан бұрынғысы жиналады
     function swap(q) {
       let i = next.findIndex((x) => !seen.has(qkey(D.id, x.t, x.s)));
-      if (i < 0) { seen.clear(); next.push(...spares(D)); i = 0; }   // қор түгел өтілді: ең бұрын көргенінен қайта басталады
+      if (i < 0) {   // қор түгел өтілді: қайта басталады, бірақ қазір ғана көргені бірден келмейді
+        const now = live.map((p) => ask.get(p)).map((x) => qkey(D.id, x.t, x.s));
+        seen.clear(); next.push(...spares(D).filter((x) => !now.includes(qkey(D.id, x.t, x.s)))); i = 0;
+      }
       const x = next.splice(i, 1)[0], no = q.querySelector(".mk-qn").textContent, name = `q${no}-${tries}`;
       const f = el(`<fieldset class="mk-q is-new" data-a="${x.o.findIndex((o) => o[1])}"><legend><span class="mk-qn">${no}</span> <span><small>Жаңа сұрақ</small>${esc(x.q)}</span></legend>${x.o.map((o, j) => `<label class="mk-opt"><input type="radio" name="${name}" value="${j}"> <span>${esc(o[0])}</span></label>`).join("")}<p class="mk-why" hidden></p></fieldset>`);
       ask.set(f, x); ask.get(q).f = f;
@@ -714,14 +718,24 @@
       q.after(f);
       return f;
     }
+    // Бетті жаңартса не ертең қайтып келсе де, жауабы ашылған сұрақ (fmt.m-де әлі түзетілмегені) есептелмейді: орнында бірден жаңасы тұрады
+    const M = (load().fmt || {}).m, open = (k) => isObj(M) && isObj(M[k]) && [1, 2].includes(M[k].box);
+    if (next && !lessonState(id).quiz) {
+      Object.keys(isObj(M) ? M : {}).filter((k) => k.startsWith(id + ".") && open(k)).forEach((k) => seen.add(k));
+      live = base.map((q) => { if (!open(qkey(id, "b", ask.get(q).s))) return q; const f = swap(q); q.disabled = q.hidden = true; return f; });
+      const was = live.filter((q) => !base.includes(q));
+      if (was.length) { tell.textContent = `Өткен жолы қате кеткен ${was.length > 1 ? "сұрақтардың" : "сұрақтың"} орнына жаңа сұрақ берілді.`; was[0].before(tell); }
+    }
 
+    // Жауапсыз сұрақ туралы хабар ескірмейді: әр жауаптан кейін саны азаяды, бәрі белгіленсе - батырмаға шақырады
+    const left = (n) => { res.textContent = tell.textContent = n ? `Жауапсыз сұрақ: ${n}. Бәріне жауап берсең, бірге тексереміз.` : "Бәріне жауап бердің. Енді «Тексеру» батырмасын бас."; };
+    form.addEventListener("change", () => { if (/^Жауапсыз/.test(tell.textContent)) left(live.filter((q) => !picked(q)).length); });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (passed) return;
       const empty = live.filter((q) => !picked(q));
       if (next && empty.length) {   // толық емес жауап тексерілмейді: әйтпесе дұрысын бір-бірлеп байқап табуға болады
-        res.textContent = `Жауапсыз сұрақ: ${empty.length}. Бәріне жауап берсең, бірге тексереміз.`;
-        tell.textContent = res.textContent;   // нәтиже жолы телефонда төменгі мәзірдің астында қалады: себебі сұрақтың үстінде де тұрады
+        left(empty.length);   // нәтиже жолы телефонда төменгі мәзірдің астында қалады: себебі сұрақтың үстінде де тұрады
         empty[0].before(tell);
         tell.scrollIntoView({ block: "start" });
         empty[0].querySelector("input").focus({ preventScroll: true });

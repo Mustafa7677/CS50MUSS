@@ -184,7 +184,7 @@ test.describe("Форматтар: сүзгі", () => {
     const hrefs = await items.locator(".wlb-tx").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
     expect(new Set(hrefs).size).toBe(hrefs.length);
     await panel(page).locator('[data-s="a"]').selectOption("a:robotics");
-    await expect(panel(page).locator("[data-n]")).toHaveText(new RegExp(`^${F.c.robotics} құрал$`));
+    await expect(panel(page).locator("[data-n]")).toHaveText(new RegExp(`^${F.c.robotics} сабақ$`));
     await expect(items).toHaveCount(F.c.robotics);
     expect(await items.evaluateAll((l) => l.every((x) => x.dataset.a === "robotics"))).toBe(true);
     await expect(page).toHaveURL(/\?a=robotics#qural$/);
@@ -251,7 +251,7 @@ test.describe("Форматтар: сүзгі", () => {
     await expect(list).toHaveAttribute("aria-busy", "true");
     // жүктеліп жатқанда басылған «Тағы көрсету» ескі тізімге ештеңе қоспайды
     await P.locator("[data-more]").evaluate((b) => { b.disabled = false; b.click(); });
-    await expect(n).toContainText(`${DATA.f.t.c.robotics} құрал`);
+    await expect(n).toContainText(`${DATA.f.t.c.robotics} сабақ`);
     await expect(list).toHaveAttribute("aria-busy", "false");
     expect(await list.locator(":scope > li").evaluateAll((l) => l.every((x) => x.dataset.a === "robotics"))).toBe(true);
     mode = "fail";

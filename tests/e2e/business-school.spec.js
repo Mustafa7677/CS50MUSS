@@ -166,7 +166,7 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   await page.goto("academy/business/b08.html");
   a = page.locator(".mk-app");
   await expect(a.locator(".mk-fun li.is-worst")).toContainText("Бірінші тапсырыс");
-  await expect(a.locator("[data-n]")).toHaveText(/^Тар жер - «Бірінші тапсырыс» \(25%\)\. Жалпы конверсия: 12\.2%\./);
+  await expect(a.locator("[data-n]")).toHaveText(/^Тар жер - «Бірінші тапсырыс» \(25%\)\. Жалпы конверсия: 12,2%\./);
   await a.locator("[data-sc]").nth(2).fill("100");
   await expect(a.locator(".mk-fun li.is-worst")).toContainText("Қайта тапсырыс");
 
@@ -210,12 +210,12 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   // 12. үлес: пайыздардың қосындысы 100, ақша салған адамның үлесі өседі
   await page.goto("academy/business/b12.html");
   a = page.locator(".mk-app");
-  const pcts = async () => (await a.locator("tbody [data-p]").allInnerTexts()).map((x) => parseFloat(x));
+  const pcts = async () => (await a.locator("tbody [data-p]").allInnerTexts()).map((x) => parseFloat(x.replace(",", ".")));
   let p = await pcts();
   expect(Math.abs(p.reduce((s, x) => s + x, 0) - 100)).toBeLessThan(0.3);
   expect(p[0]).toBe(p[2]);
   await a.locator("tbody tr").nth(1).locator("[data-m]").fill("100000");
-  await expect(a.locator("tbody [data-p]").nth(1)).not.toHaveText(`${p[1]}%`);
+  await expect(a.locator("tbody [data-p]").nth(1)).not.toHaveText(`${p[1]}%`.replace(".", ","));
   p = await pcts();
   expect(p[1]).toBeGreaterThan(p[0]);
 

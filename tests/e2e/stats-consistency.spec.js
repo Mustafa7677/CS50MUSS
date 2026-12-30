@@ -104,6 +104,17 @@ test("мета-сипаттамалар (description, og:description, JSON-LD) �
   expect(ld.description).toContain(`${by.x.lect} лекция`);
 });
 
+test("ортақ бөліктер: og мәтіні екі рет экрандалмаған, заңды жол мен тақырып батырмасы таза қазақша", () => {
+  for (const rel of ["index.html", "courses.html", "academy/automation/index.html", "academy/qa/index.html", "academy/robotics/index.html", "academy/pro/index.html"]) {
+    const s = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    for (const m of s.match(/<meta (?:property="og:|name=")[^>]*>/g)) expect(m, rel).not.toMatch(/&amp;(?:quot|amp|lt|gt|#x27|#39);/);
+    expect(s, rel).toContain("AO17 - Гарвард университетінен тәуелсіз жоба.");
+    expect(s, rel).toContain('aria-label="Күндізгі не түнгі режим"');
+  }
+  for (const rel of ["math/index.html", "math/formulas.html"]) expect(fs.readFileSync(path.join(ROOT, rel), "utf8")).toMatch(new RegExp(`<meta name="description" content="[^"]*${F.math_subjects} пән`));
+  expect(fs.readFileSync(path.join(ROOT, "film/cs/index.html"), "utf8")).toContain(`${F.cs_lessons} сабақ`);   // CS фильмінің беті
+});
+
 test("курстар витринасындағы «N лекция · M тапсырма» build-тен", () => {
   const s = fs.readFileSync(path.join(ROOT, "courses.html"), "utf8");
   for (const [code, d] of Object.entries(by)) {

@@ -166,6 +166,11 @@ for _a in ACADEMIES:
         LAB_HOME[_lab] = (f"academy/{_a['id']}/index.html", _a["kk"])
 
 
+def cut(s, n=300):
+    """Мета-сипаттама: ұзын мәтін сөздің ортасынан емес, сөз арасынан қысқарады."""
+    return s if len(s) <= n else s[:n - 3].rsplit(" ", 1)[0].rstrip(" ,;:-(") + "..."
+
+
 def kk_num(n):
     """Санның қазақша жазылуы (1-99): 13 -> «он үш»."""
     ones = ["", "бір", "екі", "үш", "төрт", "бес", "алты", "жеті", "сегіз", "тоғыз"]
@@ -389,7 +394,7 @@ def page_html(a, page):
         {f'<ul class="acx-tracks">{tracks}</ul>' if tracks else ""}{pro}</section>
 {ST.folds_html(folds)}{ST.related_html(a["id"], pre, f'<p class="hb-foot"><a href="{pre}academy/3d/index.html">Барлық 3D зертханалар бір бетте</a></p>')}    </article>
   </div>"""
-    desc = f"{a['kk']} ({a['en']}): {st['lessons']} 3D сабақ, {st['quiz']} тест сұрағы, AO17 CS, математика және жоба. {a['outcome']}"[:300]
+    desc = cut(f"{a['kk']} ({a['en']}): {st['lessons']} 3D сабақ, {st['quiz']} тест сұрағы, AO17 CS, математика және жоба. {a['outcome']}")
     return rel, page(rel, a["kk"], desc, body, scripts=("assets/js/lab3d.js", ST.HUB_JS), styles=("assets/css/lab3d.css", "assets/css/academies.css", "assets/css/amt.css", ST.HUB_CSS))
 
 

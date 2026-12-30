@@ -47,6 +47,8 @@ WHO = {"N": "Қызжібек", "M": "Төлеген", "B": "Бота"}
 MOODS = ("calm", "happy", "think", "wow", "worried", "laugh")
 BGS = ("steppe", "night", "yurt", "city", "class", "lab", "market", "space", "office", "sea")
 CSS, JS = "assets/css/ao-wings.css", "assets/js/ao-wings.js"
+# Маршрут батырмалары (тәртібі ao-wings.js PATHS-пен бірдей) HTML-де дайын тұрады: скрипт кейін қосса, баяу желіде сабақ төмен секіреді. Скриптсіз жасырын (ao-wings.css)
+TIME = '<p class="wg-time"><span>Қанша уақытың бар?</span>' + "".join(f'<button type="button" aria-pressed="false" data-path="{i}">{t}</button>' for i, t in enumerate(("3 минут", "10 минут", "Толық"))) + "</p>"
 AUDIO_JSON = Path(__file__).resolve().parent / "data" / "wing_audio.json"
 AUDIO = json.loads(AUDIO_JSON.read_text(encoding="utf-8")) if AUDIO_JSON.exists() else {}
 # HTML: дереккөз бен лицензияға сілтеме - CC BY 4.0 талабы (сабақ, форматтар, хабтың плеері, басты бет)
@@ -172,6 +174,21 @@ def _mood(t):
     return "think" if t.endswith("?") else "happy" if t.endswith("!") else "calm"
 
 
+def case_steps(c):
+    """Жағдаяттың үздік жолындағы қадамдары. Тармақтың қосымша қадамы (ауыр қателіктен кейін ғана ашылады) бұған кірмейді."""
+    out, i, S = [], 0, c["steps"]
+    while 0 <= i < len(S):
+        out.append(S[i])
+        o = next((o for o in S[i]["o"] if o[1] == 2), ())
+        i = o[3] if len(o) > 3 else i + 1
+    return out
+
+
+def case_way(c):
+    """Сабақ жоспары мен кітапханада айтылатын шешім саны; ao-wings-class.js, way() дәл осылай санайды."""
+    return len(case_steps(c))
+
+
 def _mmss(sec):
     sec = int(round(sec))
     return f"{sec // 60}:{sec % 60:02d}"
@@ -233,7 +250,8 @@ def stage_html(S, L, pre, read="#s1"):
     return f"""
       <section class="wg" id="wings" data-wg="{L['id']}" data-aid="{S.ID}" aria-labelledby="h-wings">
         <header class="wg-h"><h2 id="h-wings">Бір сабақ - сегіз қанат</h2>
-          <p>Кез келген форматтан баста. Әр аяқталған формат киіз үйдің бір қанатын көтереді, ал тест - шаңырағы. Мұғалімге: <a href="#synyp">сыныпта өткізу</a>.</p></header>
+          <p>Кез келген форматтан баста. Әр аяқталған формат киіз үйдің бір қанатын көтереді, ал тест - шаңырағы. Мұғалімге: <a href="#synyp">сыныпта өткізу</a>.</p>
+          {TIME}</header>
         <nav class="wg-nav" aria-label="Сабақтың форматтары"><ul>{nav}</ul></nav>
         <div class="wg-ps">
 {_film_panel(S.ID, L, w, au, pre)}
@@ -905,6 +923,8 @@ def validate_lesson(aid, L, w):
         errs.append(f"{p}: жағдаяттың {sorted(x + 1 for x in set(range(n)) - reach)}-қадамына жол жоқ")
     if long2 > max(1, n / 2):
         errs.append(f"{p}: жағдаят: {n} қадамның {long2}-інде үздік таңдау ең ұзыны")
+    if not 3 <= case_way(cs) <= 5:
+        errs.append(f"{p}: жағдаяттың үздік жолында {case_way(cs)} шешім, 3-5 керек (сынып режимінің уақыты содан шығады)")
     ends = cs["end"]
     if len(ends) != 3 or [e[0] for e in ends] != sorted((e[0] for e in ends), reverse=True) or ends[-1][0] != 0:
         errs.append(f"{p}: жағдаят соңы: [(ең аз ұпай, атауы, мәтіні)] үшеу, кемімелі, соңғысы 0")

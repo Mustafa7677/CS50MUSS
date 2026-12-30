@@ -26,7 +26,7 @@ test("кәсіби бағдарламалар: 10 бағдарлама, 990 са
   const hub = read("academy/pro/index.html");
   expect(hub).toContain("<li><b>10</b><span>бағдарлама</span></li><li><b>990</b><span>сабақ (жоспар)</span></li><li><b>2970</b><span>сағат (жоспар)</span></li><li><b>30</b><span>ашық сабақ</span></li>");
   expect([...hub.matchAll(/<li class="pro-card"[^>]*><a class="pro-cl" href="\.\.\/\.\.\/academy\/pro\/([a-z-]+)\.html"/g)].map((m) => m[1])).toEqual(PROGS);
-  expect(hub).toContain("GitHub Pages");
+  expect(hub.replace(/<\/?span[^>]*>/g, "")).toContain("GitHub Pages");   // «GitHub Pages-та» жолдың соңында бөлінбейді: span.nb
   expect(hub).toMatch(/аккредит/);
   let sum = 0;
   for (const f of ["academy/pro/index.html", ...PROGS.map((p) => `academy/pro/${p}.html`)]) {

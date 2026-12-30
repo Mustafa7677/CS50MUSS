@@ -392,9 +392,14 @@ def license_meta(kind, prefix):
         copy, lic = TEAM_COPY, f"{prefix}copyright.html"
     else:
         copy = (f"{TEAM_COPY} (бағдарлама, дизайн, авторлық материалдар). "
-                "Harvard CS50 материалдарының қазақша бейімдеулері: CC BY-NC-SA 4.0. Қараңыз: Авторлық құқық және лицензиялар.")
+                "Harvard CS50 материалдарының қазақша бейімдеулері: CC BY-NC-SA 4.0. Толығы: Авторлық құқық және лицензиялар.")
         lic = f"{prefix}copyright.html"
     return copy, lic
+
+
+def ld_safe(s):
+    """JSON-LD скрипт тегінің ішінде тұрады: мәтіндегі «<» тегті ерте жаппасын."""
+    return s.replace("<", "\\u003c")
 
 
 def license_ld(kind, title, url, lang="kk"):
@@ -453,7 +458,7 @@ def platform_csp():
 
 def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", extra="", csp="", lang="kk"):
     copy, lic = license_meta(kind, prefix)
-    more = f'\n  <script type="application/ld+json">{extra}</script>' if extra else ""
+    more = f'\n  <script type="application/ld+json">{ld_safe(extra)}</script>' if extra else ""
     pol = f'\n  <meta http-equiv="Content-Security-Policy" content="{csp}">' if csp else ""   # бірінші: одан кейінгі барлық жүктеуге әсер етеді
     return f"""<!-- build:head -->{pol}
   <meta name="theme-color" content="#120d0a">
@@ -474,7 +479,7 @@ def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", ex
   <link rel="canonical" href="{url}">
   <meta name="copyright" content="{html.escape(copy)}">
   <link rel="license" href="{lic}">
-  <script type="application/ld+json">{license_ld(kind, title, url, lang)}</script>{more}
+  <script type="application/ld+json">{ld_safe(license_ld(kind, title, url, lang))}</script>{more}
   <!-- /build:head -->"""
 
 
@@ -1285,6 +1290,13 @@ def main():
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/img/wings").glob("*.svg"))
         own_files = [f for f in own_files if (ROOT / f).exists()]
         sw = swp.read_text(encoding="utf-8")
+        # Кэштегі әр беттің стилі мен скрипті де тізімде болсын: бірі жетпесе, бет офлайнда стильсіз не әрекетсіз ашылады
+        have = set(re.findall(r'"([\w./-]+\.\w+)"', sw.split("/*own-courses:begin*/")[0])) | set(own_files)
+        need = set()
+        for u in (u for u in have if u.endswith(".html") and (ROOT / u).exists()):
+            for a in re.findall(r'<(?:script|link)\b[^>]*?(?:src|href)="(?![a-z]+:|//)([^"#?]+\.(?:js|css))[^"]*"', re.sub(r"<!--.*?-->", "", (ROOT / u).read_text(encoding="utf-8"), flags=re.S)):
+                need.add(os.path.normpath(os.path.join(os.path.dirname(u), a)).replace(os.sep, "/"))
+        own_files += sorted(f for f in need - have if (ROOT / f).exists())
         sw2 = re.sub(r"/\*own-courses:begin\*/.*?/\*own-courses:end\*/",
                      lambda _: "/*own-courses:begin*/" + json.dumps(own_files, ensure_ascii=False) + "/*own-courses:end*/", sw, flags=re.S)
         if sw2 != sw:
