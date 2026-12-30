@@ -139,7 +139,7 @@ def lesson_page(L, have):
         <div class="num">{lab}</div>
         <h1>{E(L.meta["title"])}</h1>
         <p>{L.meta["lead_html"]}</p>
-        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ {L.meta["time"]} минут</span><span>{len(L.tasks)} тапсырма</span><span>{len(L.quiz)} сұрақ</span></p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ {L.meta["time"]} минут</span></p>
       </div>
       {WL.S1[0]}{strip}{WL.S1[1]}
       <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul>{goals}</ul></div>
@@ -274,6 +274,18 @@ def lesson_files(L, have):
     return {f"webdev/lectures/week-{L.n}.html": lesson_page(L, have), f"assets/data/webdev-{L.n}.js": lesson_data(L), lite_rel(L.n): lite_data(L)}
 
 
+MAIN = "assets/js/main.js"
+
+
+def cert_tasks(lessons):
+    """main.js ішіндегі CERT_TASKS.webdev: сертификат деңгейіне керек, әр сабақтағы тапсырма саны (жазылмағанында 0)."""
+    n = {L.n: len(L.tasks) for L in lessons}
+    s, k = re.subn(r"(webdev: \[)[\d, ]*(\], /\* webdev-tasks)", lambda m: m.group(1) + ", ".join(str(n.get(i, 0)) for i in range(P.TOTAL)) + m.group(2), (ROOT / MAIN).read_text(encoding="utf-8"))
+    if k != 1:
+        sys.exit(f"{MAIN}: CERT_TASKS ішінен «webdev: [...], /* webdev-tasks» жолы табылмады")
+    return s
+
+
 def write(rel, text):
     """Бүтін жазады: 58 автор қатар жинағанда бет жартылай оқылмайды."""
     fp = ROOT / rel
@@ -310,18 +322,22 @@ def build(check=False):
     n = report(lessons, across([L for L in lessons if not L.errs]))
     if n:
         sys.exit(f"webdev_build: {n} қате")
-    files = {}
-    for L in lessons:
-        files.update(lesson_files(L, have))
-    files["assets/data/webdev-db.js"] = db_data()
-    files.update(PG.pages(lessons, DB.load()))
+    # Алдымен сабақтар: курс бетіндегі маршрут бірінші сабақтың дискідегі бетін оқиды (build.route_block)
+    files, done, old = {}, 0, [f.relative_to(ROOT).as_posix() for f in stale(have)]
+    for make in (lambda: {r: t for L in lessons for r, t in lesson_files(L, have).items()} | {"assets/data/webdev-db.js": db_data()},
+                 lambda: PG.pages(lessons, DB.load()) | {MAIN: cert_tasks(lessons)}):
+        part = make()
+        files |= part
+        for r, t in part.items():
+            if not check:
+                done += write(r, t)
+            elif not (ROOT / r).exists() or (ROOT / r).read_text(encoding="utf-8") != t:
+                old.append(r)
     if check:
-        old = [r for r, t in files.items() if not (ROOT / r).exists() or (ROOT / r).read_text(encoding="utf-8") != t] + [f.relative_to(ROOT).as_posix() for f in stale(have)]
         if old:
             sys.exit("Ескірген файлдар (python3 tools/webdev_build.py іске қос): " + ", ".join(old[:12]) + (f" және тағы {len(old) - 12}" if len(old) > 12 else ""))
         print(f"webdev_build --check: {len(lessons)} сабақ, {len(files)} файл жаңа, қате жоқ")
         return
-    done = sum(write(r, t) for r, t in files.items())
     for f in stale(have):
         f.unlink()
     print(f"Веб-әзірлеу: {len(lessons)} сабақ, {sum(len(L.tasks) for L in lessons)} тапсырма, {len(files)} файл ({done} өзгерді)")

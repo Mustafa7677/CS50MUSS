@@ -643,7 +643,7 @@ index b882a1ef..f8c68e93 100644
              <div class="map-top"><span class="map-num">${esc(l.num)}</span><span class="map-lang">${esc(langOf(l, k))}</span></div>
              <a class="map-title" href="${K.ROOT_URL + l.url}">${esc(l.title)}</a>
 diff --git a/assets/js/main.js b/assets/js/main.js
-index a8d5905f..20cbc3c2 100644
+index a8d5905f..fe7ea034 100644
 --- a/assets/js/main.js
 +++ b/assets/js/main.js
 @@ -6,7 +6,7 @@
@@ -792,7 +792,20 @@ index a8d5905f..20cbc3c2 100644
      let read = 0;
      cards.forEach((card) => {
        const id = c + ":" + card.dataset.id, st = card.querySelector(".status");
-@@ -1741,7 +1746,7 @@
+@@ -1735,13 +1740,20 @@
+       }
+       if (p.read[id]) { read++; card.classList.add("is-read"); st.textContent = "Оқылды ✓"; }
+     });
++    // Веб-әзірлеу: кезеңнің санауышы, ең бірінші оқылмаған сабақтың кезеңі ашық тұрады
++    const next = read && cards.find((x) => !x.classList.contains("is-read"));
++    document.querySelectorAll(".wd-way .wd-more").forEach((d) => {
++      const all = d.querySelectorAll("li[data-id]").length, got = d.querySelectorAll("li.is-read").length;
++      if (got) d.querySelector(".wd-cnt").textContent = `${got}/${all} сабақ оқылды`;
++      if (next) d.open = d.contains(next);
++    });
+     const ready = cards.filter((x) => !x.classList.contains("soon")).length;
+     const bar = document.querySelector(".course-progress");
+     if (bar) {
        const pct = ready ? Math.round((read / ready) * 100) : 0;
        const last = readJson("cs50kz:last:" + c, null);
        bar.innerHTML = `<div class="cp2-ring" style="--pct:${pct}"><b>${read}<small>/${ready}</small></b></div>
@@ -801,7 +814,7 @@ index a8d5905f..20cbc3c2 100644
          ${last && typeof last.id === "string" && last.id.startsWith(c + ":") ? `<a class="btn gold" href="${ROOT_URL}${c}/lectures/${escapeHtml(last.id.split(":")[1])}.html">Жалғастыру: ${escapeHtml(last.num || "")} →</a>` : ""}`;
      }
    }
-@@ -1753,6 +1758,7 @@
+@@ -1753,6 +1765,7 @@
      { id: "sql", name: "CS50 SQL", title: "Дерекқорлар", color: "#7c3aed", total: 7, href: "sql/index.html" },
      { id: "ai", name: "CS50 AI", title: "Жасанды интеллект", color: "#c42a68", total: 7, href: "ai/index.html" },
      { id: "web", name: "CS50 Web", title: "Веб-бағдарламалау", color: "#c2410c", total: 9, href: "web/index.html" },
@@ -809,7 +822,7 @@ index a8d5905f..20cbc3c2 100644
      { id: "cpp", name: "C++", title: "C++ бағдарламалау", color: "#4f46e5", total: 8, href: "cpp/index.html", own: true },
      { id: "java", name: "Java", title: "Java бағдарламалау", color: "#d97706", total: 8, href: "java/index.html", own: true },
      { id: "en", name: "English", title: "Ағылшын тілі A0-C1", color: "#0f766e", total: 48, href: "en/index.html", own: true, nocert: true, unit: "сабақ" },
-@@ -1765,7 +1771,10 @@
+@@ -1765,7 +1778,10 @@
    const MATH_COUNTS = [7, 8, 6, 8, 7, 7, 6, 6, 7, 5, 6, 6, 7, 6, 7, 6, 6, 7, 7, 6, 6, 5, 6, 6, 8];
    const MATH_NAMES = ["Precalculus", "Linear Algebra", "Analytic Geometry", "Differential Calculus", "Integral Calculus", "Multivariable Calculus", "Vector Calculus", "Sequences and Series", "Ordinary Differential Equations", "Partial Differential Equations", "Complex Analysis", "Fourier & Laplace Transforms", "Probability Theory", "Mathematical Statistics", "Discrete Mathematics", "Numerical Analysis", "Mathematical Optimization", "Real Analysis", "Abstract Algebra", "Number Theory", "Topology", "Differential Geometry", "Functional Analysis", "Stochastic Processes", "Arithmetic"]; // пән атаулары ТЕК ағылшынша (tools/math_plan.py)
    const mathLabel = (n) => { let i = 0; while (i < MATH_COUNTS.length - 1 && n >= MATH_COUNTS[i]) { n -= MATH_COUNTS[i]; i++; } return `${MATH_NAMES[i]} · ${n + 1}-сабақ`; };
@@ -821,7 +834,7 @@ index a8d5905f..20cbc3c2 100644
    function courseReadCount(p, id) {
      return Object.keys(p.read || {}).filter((k) => p.read[k] && (id === "x" ? ORDER.includes(k) : k.startsWith(id + ":"))).length;
    }
-@@ -1846,7 +1855,7 @@
+@@ -1846,7 +1862,7 @@
    function catalogHere(cat, rel) {
      const lab = (rel.match(/^academy\/3d\/([^/]+)\//) || [])[1];
      const id = lab ? (cat.academies.find((a) => (a.labs || []).some((x) => x[0] === lab)) || {}).id
@@ -830,7 +843,7 @@ index a8d5905f..20cbc3c2 100644
      return cat.site.find((s) => s.id === id);
    }
  
-@@ -1869,13 +1878,13 @@
+@@ -1869,13 +1885,13 @@
    // курс бетінде сол курстың оқылған сабақтары, жалпы беттерде барлық курстар бойынша.
    function filmInfo() {
      const path = location.pathname;
@@ -846,7 +859,7 @@ index a8d5905f..20cbc3c2 100644
      // Саяхат басталмаса - таң; жол жүрген сайын түс, кеш; соңына жақын - түн, киіз үйде от жанып тұр
      const phase = p < 0.2 ? "dawn" : p < 0.5 ? "day" : p < 0.8 ? "dusk" : "night";
      return { p, phase, con, done, total, seed: [...path].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) };
-@@ -2108,7 +2117,7 @@
+@@ -2108,7 +2124,7 @@
  
    // ---------- «Үш әлем»: академиялар ортақ деректері ----------
    const ACADEMIES = [
@@ -855,7 +868,7 @@ index a8d5905f..20cbc3c2 100644
      { id: "en", name: "English Academy", href: "en/index.html", courses: ["en"], color: "#fda4af" },
      { id: "math", name: "Математика академиясы", href: "math/index.html", courses: ["math"], color: "#fcd34d" },
    ];
-@@ -2267,7 +2276,7 @@
+@@ -2267,7 +2283,7 @@
        "academy/cards.html", "academy/plan.html", "academy/map.html", "academy/passport.html", "academy/exam.html", "academy/methods.html", "academy/learn.html"])) return "learn";
      if (any(["profile.html", "yurt.html", "certificate.html", "login.html", "team.html", "team/", "alash.html", "about.html", "teacher.html", "admin.html", "control.html",
        "academy/certificate.html", "copyright.html", "privacy.html", "terms.html"])) return "me";
@@ -864,7 +877,7 @@ index a8d5905f..20cbc3c2 100644
      return "";
    }
    // ---------- Академия сабағының жолағы: артқа, орны мен прогресі, келесі (шапканың астында үнемі көрінеді) ----------
-@@ -2413,8 +2422,8 @@
+@@ -2413,8 +2429,8 @@
    // ---------- Knowledge Constellation: бағдарламалау курстарының жұлдыздар жүйесі ----------
    // Курс - жұлдыз, байланыс - бірінен кейін екіншісін оқу қисынды. Жұлдызға апарсаң (не мақсат таңдасаң),
    // байланысты курстар мен жолдар жанады; басқанда сол курстың маршрутына түседі.
@@ -875,7 +888,7 @@ index a8d5905f..20cbc3c2 100644
    function initConstellation() {
      const tracks = [...document.querySelectorAll(".pa-track[data-course]")];
      const anchor = document.getElementById("tracks");
-@@ -2462,9 +2471,16 @@
+@@ -2462,9 +2478,16 @@
          else if (!next) next = li;
        });
        if (next) { next.classList.add("cur"); next.querySelector("a").setAttribute("aria-current", "step"); }
@@ -893,7 +906,7 @@ index a8d5905f..20cbc3c2 100644
        const go = t.querySelector(".pa-next");
        if (!read) return;
        if (next) {
-@@ -2544,10 +2560,11 @@
+@@ -2544,10 +2567,11 @@
        if (!read || !total) return;
        const pct = Math.min(100, Math.round((read / total) * 100));
        const bar = card.querySelector(".cx-bar"), go = card.querySelector(".cx-go");
@@ -907,7 +920,7 @@ index a8d5905f..20cbc3c2 100644
      });
    }
  
-@@ -2577,7 +2594,8 @@
+@@ -2577,7 +2601,8 @@
      const p = Progress.load();
      const st = routeState(c, list, p), { L, next } = st;
      const steps = [...box.querySelectorAll(".route-step")];
@@ -917,7 +930,7 @@ index a8d5905f..20cbc3c2 100644
      const setStep = (i, href, title, small) => {
        const li = steps[i - 1];
        if (!li) return;
-@@ -2588,10 +2606,10 @@
+@@ -2588,10 +2613,10 @@
      };
      const url = (l, hash) => ROOT_URL + l.url + (hash ? "#" + hash : "");
      if (L) {
@@ -931,7 +944,7 @@ index a8d5905f..20cbc3c2 100644
      }
      steps.forEach((li, i) => {
        const done = st.done[i], cur = st.current === i + 1;
-@@ -2612,7 +2630,7 @@
+@@ -2612,7 +2637,7 @@
      box.dataset.current = String(st.current);
      if (!L) {
        go.setAttribute("href", certHref);
@@ -940,7 +953,7 @@ index a8d5905f..20cbc3c2 100644
        note.textContent = c === "math" ? "Курс толық оқылды. Жаттықтырғышта қайталап, формулалар анықтамалығын пайдалан." : c === "en" ? "Курс толық оқылды. Сөздік карточкаларымен қайталап, жобаңды аяқта." : "Курс толық оқылды. Қорытынды емтиханнан өтіп, сертификат ал.";
        return;
      }
-@@ -2621,9 +2639,9 @@
+@@ -2621,9 +2646,9 @@
      const lab = st.current === 5 && next ? next.num : L.num;
      go.innerHTML = `${st.started ? "Жалғастыру" : "Бастау"}: ${escapeHtml(lab)} <span aria-hidden="true">→</span>`;
      if (st.started) {
@@ -953,7 +966,7 @@ index a8d5905f..20cbc3c2 100644
      }
    }
  
-@@ -2949,7 +2967,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -2949,7 +2974,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
      let course = "all";
      // Әр жолдың курсы: сілтемесінен (python/, sql/, ai/, web/ не CS50x)
      const inCourse = (r, c) => (r.dataset.c || "x").split(" ").includes(c);
@@ -962,7 +975,7 @@ index a8d5905f..20cbc3c2 100644
      const present = new Set(rows.flatMap((r) => (r.dataset.c || "x").split(" ")));
      const chips = document.createElement("div");
      chips.className = "seg g-courses";
-@@ -2991,7 +3009,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -2991,7 +3016,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
        bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.c === c));
      };
      bar.addEventListener("click", (e) => { const b = e.target.closest("button[data-c]"); if (b) show(b.dataset.c); });
@@ -971,7 +984,7 @@ index a8d5905f..20cbc3c2 100644
      show(fromHash() || "x");
      window.addEventListener("hashchange", () => { const c = fromHash(); if (c) show(c); });
    }
-@@ -3000,9 +3018,9 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -3000,9 +3025,9 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
    function initCertificate() {
      const cert = document.querySelector(".certificate");
      if (!cert) return;
@@ -983,7 +996,7 @@ index a8d5905f..20cbc3c2 100644
      const note = (c) => `Оқу сертификаты. Түпнұсқа курс: ${c}, Гарвард университеті, David J. Malan (CC BY-NC-SA 4.0). Гарвард университеті берген ресми сертификат емес.`;
      const COURSE_CERT = {
        python: { code: "CS50P", total: 10, what: "«Python бағдарламалау» (CS50P)", topics: "функциялар, шарттар, циклдер, ерекше жағдайлар, кітапханалар, модульдік тесттер, файлдармен жұмыс, тұрақты өрнектер және объектіге бағытталған бағдарламалау" },
-@@ -3010,18 +3028,21 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -3010,18 +3035,21 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
        ai: { code: "CS50 AI", total: 7, what: "«Жасанды интеллект» (CS50 AI)", topics: "іздеу, білім, ықтималдық, оңтайландыру, машиналық оқыту, нейрон желілер және тіл" },
        web: { code: "CS50 Web", total: 9, what: "«Веб-бағдарламалау» (CS50 Web)", topics: "HTML, CSS, Git, Python, Django, SQL, JavaScript, пайдаланушы интерфейстері, тестілеу, CI/CD, масштабтау және қауіпсіздік" },
        // Дербес авторлық курстар: Harvard аудармасы емес, сондықтан Harvard туралы оговорка жоқ
@@ -1007,7 +1020,7 @@ index a8d5905f..20cbc3c2 100644
              : `${CC.what} курсының қазақ тіліндегі нұсқасының барлық ${CC.total} лекциясын оқып шыққанын растайды: ${CC.topics}.`,
            note: CC.own ? "Бұл сертификат платформа ішіндегі оқу прогресін растайды." : note(CC.code),
          };
-@@ -3059,28 +3080,31 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -3059,28 +3087,31 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
        nameInput.addEventListener("input", sync);
        sync();
        const done = lectures.length - left.length;
@@ -1046,7 +1059,7 @@ index a8d5905f..20cbc3c2 100644
      const $ = (sel) => document.querySelector(sel);
      const vc = $(".vcert"), crit = $(".cert-criteria"), reason = $(".cert-reason"), honest = $(".cert-honest"), btn = $(".cert-print"), gate = $(".cert-gate");
      if (!vc) return;
-@@ -3092,10 +3116,10 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -3092,10 +3123,10 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
      const examHref = `${ROOT_URL}exam.html${course === "x" ? "" : "?course=" + course}`;
      const lecHref = `${ROOT_URL}${meta.href}`;
      const rows = [
@@ -1060,7 +1073,7 @@ index a8d5905f..20cbc3c2 100644
      ];
      const missing = rows.filter((r) => !c[r.k].ok);
      const okN = rows.length - missing.length;
-@@ -3120,7 +3144,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+@@ -3120,7 +3151,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
        const set = (sel, v) => { const el = vc.querySelector(sel); if (el) el.textContent = v; };
        const dd = new Date(issued + "T12:00:00");
        set(".vc-code", code);
@@ -1069,15 +1082,15 @@ index a8d5905f..20cbc3c2 100644
        set(".vc-m-exam", e + "%"); set(".vc-m-tasks", `${t}% (${c.tasks.cur}/${c.tasks.total})`); set(".vc-m-quiz", q + "%");
        set(".vc-date", `${dd.getFullYear()} ж. ${dd.getDate()} ${months[dd.getMonth()]}`);
        set(".vc-id", id.slice(0, 5) + "-" + id.slice(5));
-@@ -3436,6 +3460,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
+@@ -3436,6 +3467,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
    const CERT_TASKS = {
      x: [1, 5, 4, 4, 4, 2, 5, 3, 1, 2, 2, 1], // ORDER реті бойынша
      python: [5, 5, 5, 4, 6, 4, 4, 5, 3, 3], sql: [4, 3, 3, 2, 3, 1, 2], ai: [2, 2, 2, 1, 2, 3, 4],
-+    webdev: [], /* webdev-tasks: әр сабақтағы тапсырма саны, tools/webdev_build.py жаңартады */
++    webdev: [7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], /* webdev-tasks: әр сабақтағы тапсырма саны, tools/webdev_build.py жаңартады */
      web: [1, 4, 4, 3, 1, 1, 1, 4, 3], cpp: [3, 3, 3, 3, 3, 3, 3, 4], java: [3, 4, 4, 5, 3, 3, 3, 4],
    };
    const CERT_RULE = { exam: 70, tasks: 0.6, quiz: 60 };
-@@ -3493,9 +3518,10 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
+@@ -3493,9 +3525,10 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
      try {
        for (let i = 0; i < localStorage.length; i++) {
          const k = localStorage.key(i);
@@ -1089,7 +1102,7 @@ index a8d5905f..20cbc3c2 100644
      // AO17 CS: апта сынақтары мен қорытынды емтихан (ao17-exam.js), 3D зертхана (lab3d.js), оқу кестесі (ao17-plan.js)
      const ax = readJson("ao17cs:exam", {});
      const ao17Weeks = Object.keys(ax).filter((k) => /^w\d+$/.test(k) && ax[k] && ax[k].best >= 70).length;
-@@ -3512,7 +3538,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
+@@ -3512,7 +3545,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
        A("streak-7", "🌋", "Бір апта", "7 күн қатарынан", streak, 7),
        A("cards", "🃏", "Сөз шебері", "50 терминді меңгеру", cards, 50),
        A("sniper", "🎯", "Мерген", "Аралас тестте 10/10", mixed, 10),
@@ -1098,7 +1111,7 @@ index a8d5905f..20cbc3c2 100644
        A("python", "🐍", "Питонист", "Python кодын іске қосу", used.python ? 1 : 0, 1),
        A("sql", "🗄", "Дерекқор шебері", "SQL сұрауын іске қосу", used.sql ? 1 : 0, 1),
        A("explorer", "📊", "Зерттеуші", "5 түрлі визуализацияны қолдану", viz, 5),
-@@ -3535,6 +3561,8 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
+@@ -3535,6 +3568,8 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
        A("course-sql", "🗃", "CS50 SQL түлегі", "CS50 SQL курсының барлық 7 лекциясын оқу", readC("sql"), 7),
        A("course-ai", "🤖", "CS50 AI түлегі", "CS50 AI курсының барлық 7 лекциясын оқу", readC("ai"), 7),
        A("course-web", "🕸", "CS50 Web түлегі", "CS50 Web курсының барлық 9 лекциясын оқу", readC("web"), 9),

@@ -1,0 +1,178 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md қараңыз. */
+/* «Веб-әзірлеу»: сабақ бетінің өз бөліктері, курс пен кезең беттері, «Код алаңы» қаңқасы (tools/webdev/pages.py, tools/webdev_build.py).
+   Код өрісі мен нәтиже терезесі - assets/css/ao-weblab.css. */
+body[data-course="webdev"], .content.wd, .wd-alan-page { --oc: #4d7c0f; --oc2: #2c4a08; --ot: #3f6a0b; }
+:root[data-theme="dark"] :is(body[data-course="webdev"], .content.wd, .wd-alan-page) { --ot: #b7d77f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(body[data-course="webdev"], .content.wd, .wd-alan-page) { --ot: #b7d77f; } }
+
+/* ---------- Сабақ: мақсат, терминдер, дерекқор сипаттамасы ---------- */
+.wd-goals { margin: 20px 0 8px; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); }
+.wd-goals > p { margin: 0 0 8px; font-weight: 700; }
+.content .wd-goals ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 6px 28px; margin: 0; padding-left: 1.2em; }
+.wd-goals li { margin: 0; }
+.wd-goals li::marker { color: var(--ot); }
+.wd-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 32px; margin: 12px 0 0; }
+.wd-terms > div { padding: 12px 0; border-top: 1px solid var(--border); }
+.wd-terms dt { margin: 0 0 2px; }
+.wd-terms .term-en { color: var(--muted); }
+.wd-terms dd { margin: 0; font-size: .95rem; line-height: 1.55; }
+.wd-fix { padding: 2px 10px; border: 1px solid color-mix(in srgb, var(--ot) 45%, var(--border)); border-radius: 999px; color: var(--ot); font-size: 12px; font-weight: 700; }
+.wd-schema { margin: 20px 0; padding: 16px 20px 18px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); }
+.wd-schema > p { margin: 0 0 12px; }
+.content .wd-tab { width: 100%; margin: 14px 0 0; font-size: .93rem; }
+.wd-tab caption { padding: 0 0 6px; color: var(--text); font-weight: 600; text-align: left; caption-side: top; }
+.wd-tab th[scope="row"] { font-weight: 500; text-align: left; white-space: nowrap; }
+.wd-pk, .wd-fk { display: inline-block; margin-left: 8px; color: var(--muted); font-size: 12.5px; }
+.wd-pk { color: var(--ot); font-weight: 600; }
+
+/* ---------- Курс және кезең беттері ---------- */
+.wd-home .oc-hero::before { display: none; }
+.wd-home h2 { text-wrap: balance; }
+.wd-motto { margin: 0; color: var(--ot); font-weight: 700; }
+
+/* Терезе: код және сол код берген карточка */
+.wd-win { align-self: center; }
+.wd-win .py-win-code { padding: 16px 18px; font-size: 13px; line-height: 1.6; }
+.wd-win .py-win-code .e { color: #e6edf5; text-decoration: underline wavy #ff8a80 1.5px; text-underline-offset: 4px; }
+.wd-win-out { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 18px; background: #f3ecde; color: #1c1712; }
+.wd-mini { display: grid; gap: 6px; flex: 0 1 210px; min-width: 0; padding: 16px; border-radius: 14px; background: #fff; font: 14px/1.4 var(--font); box-shadow: 0 1px 2px rgb(40 26 12 / .08); }
+.wd-mini b { font-size: 18px; line-height: 1.2; }
+.wd-mini u { font-weight: 800; text-decoration: none; }
+.wd-mini i { margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #4d7c0f; color: #fff; font-style: normal; font-weight: 600; text-align: center; }
+.wd-mini i.on { outline: 3px solid rgb(77 124 15 / .3); }
+.wd-mini + .wd-mini { flex-basis: 150px; }
+.wd-mini:has(+ .wd-mini) { flex-basis: 150px; }
+.wd-mini.plain { flex-basis: 100%; padding: 4px 6px; border-radius: 0; background: none; box-shadow: none; font: 16px/1.35 "Times New Roman", "PT Serif", serif; }
+.wd-mini.plain b { font-size: 24px; }
+.wd-mini.plain i { justify-self: start; margin-top: 4px; padding: 2px 8px; border: 1px solid #767676; border-radius: 3px; background: #efefef; color: #000; font: 13.5px Arial, sans-serif; }
+.wd-mini.err { flex-basis: 100%; border: 1px solid #e3b1ac; }
+.wd-mini.err b { color: #a32017; font-size: 14px; }
+.wd-mini.err code { padding: 0; background: none; color: #1c1712; font-size: 12.5px; overflow-wrap: anywhere; }
+.content .wd-mini.tab { display: table; flex: 1 1 100%; width: 100%; margin: 0; padding: 0; border-collapse: collapse; overflow: hidden; font: 13px var(--mono); }
+.content .wd-mini.tab :is(th, td) { padding: 7px 12px; border: 0; border-top: 1px solid #ece3d0; background: none; color: #1c1712; text-align: left; }
+.content .wd-mini.tab th { border-top: 0; background: #ece3d0; }
+.content .wd-mini.tab :is(th, td):last-child { text-align: right; }
+
+/* Қазір байқап көр */
+.wd-try > p { max-width: 74ch; }
+.content .wd-tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; margin: 16px 0 20px; padding: 0; list-style: none; counter-reset: t; }
+.content .wd-tries li { counter-increment: t; margin: 0; padding-top: 12px; border-top: 2px solid var(--oc); line-height: 1.55; }
+.wd-tries li::before { content: counter(t); display: block; margin-bottom: 2px; color: var(--ot); font: 700 1.25rem/1.2 var(--display); }
+
+/* Жол: алты аялдама және қорытынды */
+.content .wd-way { list-style: none; margin: 24px 0 0; padding: 0; }
+.content.wd-home :is(.oc-steps, .oc-outcomes) { padding: 0; }
+.content.wd-home :is(.oc-steps, .oc-outcomes) li { margin: 0; }
+.content .wd-stop { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 232px; gap: 0 22px; margin: 0; padding-bottom: 36px; }
+.wd-stop::before { content: ""; position: absolute; left: 25px; top: 52px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--oc) 45%, var(--border)); }
+.wd-stop:last-child { padding-bottom: 0; }
+.wd-stop:last-child::before { display: none; }
+.wd-no { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--oc); color: #fff; font: 700 1.35rem/1 var(--display); }
+.wd-no svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wd-body > h3 { margin: 0; font: 700 1.5rem/1.25 var(--display); }
+.wd-body > h3 a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--oc) 60%, transparent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.wd-body > h3 a:hover { text-decoration-color: var(--oc); }
+.wd-body > p { margin: 0 0 12px; max-width: 64ch; }
+.wd-body > .wd-motto { margin: 4px 0 8px; }
+.wd-pic { align-self: start; margin: 0; }
+.wd-art { display: block; width: 100%; height: auto; }
+.wd-pic figcaption { margin: 8px 2px 0; color: var(--text); font-size: .93rem; line-height: 1.4; text-align: left; }
+.wd-pic figcaption span { display: block; color: var(--muted); font-size: .82rem; }
+.wd-more { margin: 0; border-color: var(--border); background: var(--surface); }
+.wd-more > summary { display: flex; align-items: center; gap: 4px 10px; min-height: 48px; }
+.wd-more > summary::before { flex: none; width: 14px; }
+.wd-cnt { margin-left: auto; color: var(--muted); font-size: .9rem; font-weight: 500; }
+.wd-wait { margin: 10px 0 0; color: var(--muted); font-size: .95rem; }
+
+/* Сабақ жолдары */
+.content .wd-ls { list-style: none; margin: 0; padding: 0 8px 8px; }
+.content .wd-ls li { margin: 0; }
+.wd-body > .wd-ls { padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.wd-ls a { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 46px; padding: 8px 10px; border-radius: 8px; color: var(--text); line-height: 1.35; }
+.content .wd-ls a { text-decoration: none; }
+.wd-ls a:hover { background: var(--surface-2); }
+.wd-ls a:hover .wd-lt { text-decoration: underline; text-underline-offset: 3px; }
+.wd-ls a > b { color: var(--ot); font-variant-numeric: tabular-nums; text-align: center; }
+.wd-ls .status { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wd-ls .is-read .status { color: var(--ok); font-weight: 600; }
+.content .wd-full { padding: 0; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.content .wd-full li + li { border-top: 1px solid var(--border); }
+.wd-full a { padding: 14px 18px; border-radius: 0; }
+.wd-full .wd-lt { font-weight: 700; }
+.wd-full small { display: block; margin-top: 3px; color: var(--muted); font-size: .92rem; font-weight: 400; line-height: 1.5; }
+.wd-full a:hover small { text-decoration: none; }
+.wd-exam { margin: 16px 0 0; }
+
+/* Мақсаттар, деректер, жоба */
+.wd-aims li { align-items: center; }
+@media (min-width: 960px) { .wd-aims { grid-template-columns: repeat(6, minmax(0, 1fr)); } .wd-aims li { grid-column: span 2; } .wd-aims li:nth-child(n + 4) { grid-column: span 3; } }
+.wd-aims b { margin: 0; font: 600 1rem/1.4 var(--font); }
+.wd-facts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 44px; margin-top: 18px; }
+.wd-facts dl { margin: 0; }
+.wd-facts dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 0 14px; padding: 12px 0; border-top: 1px solid var(--border); }
+.wd-facts dl > div:first-child { padding-top: 0; border-top: 0; }
+.wd-facts dt { color: var(--ot); font: 700 1.7rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.wd-facts dd { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.wd-facts dd b { display: block; color: var(--text); font-size: 1rem; }
+.wd-facts h3 { margin: 0 0 10px; font-size: 1.1rem; }
+.content .wd-facts ul { margin: 0; padding: 0; list-style: none; }
+.content .wd-facts li { margin: 0; padding: 0 0 12px; line-height: 1.55; }
+.wd-proj { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 24px 36px; margin-top: 44px; }
+.wd-proj h2 { margin: 2px 0 10px; }
+.wd-proj .wd-motto { color: #f5c542; }
+.wd-proj p:last-child { margin-bottom: 0; }
+.wd-faq details { background: var(--surface); }
+.wd-faq summary { display: flex; align-items: center; min-height: 48px; }
+
+/* Жоба нобайлары (tools/webdev/art.py) */
+.wa-f { fill: var(--surface); stroke: var(--border); stroke-width: 1.6; }
+.wa-e { fill: none; stroke: color-mix(in srgb, var(--muted) 34%, var(--border)); stroke-width: 1.2; }
+.wa-d { fill: color-mix(in srgb, var(--muted) 40%, var(--border)); }
+.wa-p { fill: var(--surface-2); }
+.wa-l { fill: color-mix(in srgb, var(--muted) 46%, var(--surface)); }
+.wa-t { fill: color-mix(in srgb, var(--text) 82%, var(--surface)); }
+.wa-i { fill: var(--surface); stroke: color-mix(in srgb, var(--muted) 34%, var(--border)); stroke-width: 1.2; }
+.wa-c { fill: #5b8f16; }
+.wa-o2 { fill: color-mix(in srgb, #5b8f16 42%, var(--surface)); }
+.wa-g { fill: var(--gold); }
+.wa-a { fill: var(--accent); }
+.wa-y { fill: var(--gold-soft); }
+.wa-n { fill: #26324d; }
+.wa-w { fill: #fff; }
+.wa-s { fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; }
+.wa-o { fill: none; stroke: color-mix(in srgb, var(--muted) 70%, var(--surface)); stroke-width: 1.4; }
+.wa-k { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wa-h { fill: none; stroke: color-mix(in srgb, var(--muted) 60%, var(--surface)); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.wa-v { fill: var(--text); stroke: var(--surface); stroke-width: 1.2; }
+.wa-tag { fill: color-mix(in srgb, #5b8f16 24%, var(--surface)); }
+.wa-u { fill: none; stroke: color-mix(in srgb, var(--muted) 80%, var(--surface)); stroke-width: 1.6; stroke-linecap: round; }
+.wa-sh { fill: color-mix(in srgb, var(--gold-text) 60%, var(--surface)); }
+.wa-dash { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3.5 2.5; }
+.wa-r { fill: none; stroke: #5b8f16; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- «Код алаңы» ---------- */
+.wd-alan { min-height: 420px; margin: 20px 0 8px; }
+
+@media (max-width: 860px) {
+  .content .wd-stop { grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; }
+  .wd-stop::before { left: 21px; top: 44px; }
+  .wd-no { width: 44px; height: 44px; font-size: 1.15rem; }
+  .wd-pic { grid-column: 2; display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 14px; }
+  .wd-pic figcaption { margin: 0; }
+  .wd-facts, .wd-proj { grid-template-columns: minmax(0, 1fr); }
+  .wd-proj .wd-art { max-width: 300px; }
+  .content .wd-tries { grid-template-columns: minmax(0, 1fr); }
+  .content .wd-tries li { display: grid; grid-template-columns: 26px minmax(0, 1fr); padding-top: 10px; border-top-width: 1px; border-top-color: var(--border); }
+  .wd-tries li > * { min-width: 0; }
+}
+@media (max-width: 560px) {
+  .wd-goals, .wd-schema { padding: 14px 16px; }
+  .wd-full a { grid-template-columns: 24px minmax(0, 1fr); padding: 12px 14px; }
+  .wd-full .status { grid-column: 2; margin-top: 4px; }
+  .wd-more .wd-ls { padding: 0 4px 6px; }
+  .wd-pic { grid-template-columns: 120px minmax(0, 1fr); }
+  .wd-facts dl > div { grid-template-columns: 64px minmax(0, 1fr); gap: 0 14px; }
+  .wd-facts dt { font-size: 1.4rem; }
+  .wd-win .py-win-code { font-size: 12px; }
+}
+@media print { .wd-win, .wd-try .wd-live, .wd-alan { display: none; } .wd-stop { break-inside: avoid; } }

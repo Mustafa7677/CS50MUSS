@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 8-сабақ: Бейімделгіш бет - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 8-сабақ: Бейімделгіш бет - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 8-сабақ. Бір бет телефонға да, кең экранға да сыяды: медиа сұраулар және икемді өлшем.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-14.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-14.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 8-сабақ: Бейімделгіш бет - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-14.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 8-сабақ. Бір бет телефонға да, кең экранға да сыяды: медиа сұраулар және икемді өлшем.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="8">
+        <div class="num">CSS · 8-сабақ</div>
+        <h1>Бейімделгіш бет</h1>
+        <p>Телефонда карточкалар бірінің астына бірі тізіледі, ноутбукте қатарға жиналады, ал HTML екеуіне бір. Осы сабақта бетті тар экраннан бастап құрып, кеңейген сайын бейімдейсің, сосын бүйірге шығып тұрған элементті тауып түзетесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-14" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-14" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#two-views" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#two-views" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>14 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Телефонға негізгі стильді, кең экранға қосымшасын медиа сұраумен жазу</li><li>Ауысу нүктесін мазмұнға қарап таңдау</li><li>Қаріп пен енді <code>clamp()</code> және <code>min()</code> арқылы икемді ету</li><li>Бетті бүйірге жылжытып тұрған элементті тауып түзету</li><li>Карточканы экранға емес, өзі тұрған қорапқа бейімдеу</li></ul></div>
+
+<h2 id="two-views">Бір HTML, екі көрініс</h2>
+<p>Төменде бір ғана бет тұр. Нәтиженің енін «Телефон» мен «Компьютер» арасында ауыстырып, карточкалардың орнына қара.</p>
+<figure class="wd-live" data-wd="w14-paths" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Шатқалдағы үш соқпақ&lt;/h1&gt;
+&lt;div class="paths"&gt;
+  &lt;article&gt;&lt;h2&gt;Сарқырама&lt;/h2&gt;&lt;p&gt;4 км, оңай&lt;/p&gt;&lt;/article&gt;
+  &lt;article&gt;&lt;h2&gt;Көл жағасы&lt;/h2&gt;&lt;p&gt;6 км, орташа&lt;/p&gt;&lt;/article&gt;
+  &lt;article&gt;&lt;h2&gt;Қарлы жота&lt;/h2&gt;&lt;p&gt;11 км, қиын&lt;/p&gt;&lt;/article&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.paths {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 560px) {
+  .paths { grid-template-columns: repeat(3, 1fr); }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">/* Түс пен қаріп: орналасуға әсері жоқ */
+body { margin: 16px; font-family: system-ui, sans-serif; }
+
+article {
+  padding: 4px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2f6b4f, #1d4d5c);
+  color: white;
+}</code></pre></div>
+<figcaption><code>560px</code> орнына <code>900px</code> жазып, «Планшет» енін тексер. Сосын баған санын 3-тен 2-ге түсір.</figcaption>
+</figure>
+<p>Тар экранда карточкалар бірінің астына бірі тізілді, кеңінде үшеуі қатарға жиналды. HTML өзгерген жоқ, айырманы <code>@media</code> блогы жасап тұр. Оны <strong>медиа сұрау</strong> (<span class="term-en">media query</span>) дейді: жақшада шарт тұрады, ал ішіндегі ережелер шарт орындалғанда ғана күшіне енеді.</p>
+<p><code>(min-width: 560px)</code> деген шарт «көру аймағының ені кемінде 560 пиксель» дегенді білдіреді. Терезені созсаң, браузер шартты өзі қайта тексереді, бетті жаңартудың керегі жоқ. Бетті осылай кез келген енге ыңғайлап құруды <strong>бейімделгіш дизайн</strong> (<span class="term-en">responsive design</span>) дейді.</p>
+<table><thead><tr><th scope="col">Шарт</th><th scope="col">Қашан орындалады</th></tr></thead><tbody><tr><td><code>(min-width: 560px)</code></td><td>ені 560 пиксель не одан кең</td></tr><tr><td><code>(width &gt;= 560px)</code></td><td>дәл сол шарт, басқаша жазылуы</td></tr><tr><td><code>(width &lt; 560px)</code></td><td>ені 560 пиксельден тар</td></tr><tr><td><code>(orientation: landscape)</code></td><td>экранның ені биіктігінен үлкен</td></tr></tbody></table>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Компьютердің тар терезесінде бәрі дұрыс, ал нағыз телефонда бет ұсақ болып, кең экрандағыдай ашылады. Көбіне <code>&lt;head&gt;</code> ішінде <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> жолы ұмытылып қалады. Онсыз телефон өз енін 360 емес, шамамен 980 пиксель деп алады да, кең экранның стилін қолданады.</p>
+</div>
+<h2 id="mobile-first">Алдымен телефон</h2>
+<p>Негізгі стильді қай экранға жазған дұрыс? Тар экранда блоктар онсыз да бірінің астына бірі түседі, яғни көп нәрсе дайын тұр. Сондықтан <code>@media</code> сыртында телефонға керегін жазып, кеңірек экранға керегін блок ішінде қосасың. Бұл тәсілді <strong>алдымен телефон</strong> (<span class="term-en">mobile first</span>) дейді.</p>
+<pre data-lang="css"><code class="language-css">/* Кең экраннан бастадық: телефонға келгенде жазғанымызды бұзамыз */
+.menu { display: flex; }
+@media (max-width: 559px) {
+  .menu { display: block; }
+}
+
+/* Телефоннан бастадық: кең экранға керегін ғана қосамыз */
+@media (min-width: 560px) {
+  .menu { display: flex; }
+}</code></pre>
+<p>Нәтижесі бірдей, бірақ екінші нұсқада ештеңе кері қайтарылмайды. Мына бетте медиа сұрау екеу.</p>
+<figure class="wd-live" data-wd="w14-pool" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Бассейн кестесі&lt;/h1&gt;
+&lt;div class="page"&gt;
+  &lt;ul class="days"&gt;
+    &lt;li&gt;Дүйсенбі, 16:00&lt;/li&gt;
+    &lt;li&gt;Сәрсенбі, 16:00&lt;/li&gt;
+    &lt;li&gt;Жұма, 18:00&lt;/li&gt;
+    &lt;li&gt;Сенбі, 10:00&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;aside&gt;Өзіңмен орамал мен қалпақ ала кел.&lt;/aside&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.page, .days {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 480px) {
+  .days { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 860px) {
+  .page { grid-template-columns: 3fr 1fr; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+.days { margin: 0; padding: 0; list-style: none; }
+li { padding: 20px 12px; border-radius: 10px; background: #dbeafe; }
+aside { padding: 12px; border-left: 4px solid #1d4ed8; }</code></pre></div>
+<figcaption>Енін үш рет ауыстыр: әр шарт көрініске не қосты? Енді 1100 пиксельден бастап күндерді төрт баған қылатын үшінші блок жаз.</figcaption>
+</figure>
+<p>860 пиксельден кең экранда екі шарт та орындалады. Екінші блок біріншісін алмастырмайды, соның үстіне қосылады: күндер екі баған күйінде қалады, ал ескертпе олардың қасына шығады.</p>
+<div class="wd-predict" data-wd="w14-order" data-kind="web" data-view="page" data-w="700">
+<p class="wd-q">Экранның ені 700 пиксель. Карточкалар неше баған болып тұрады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="buses"&gt;
+  &lt;p&gt;12-автобус&lt;/p&gt;
+  &lt;p&gt;37-автобус&lt;/p&gt;
+  &lt;p&gt;79-автобус&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">@media (min-width: 500px) {
+  .buses { grid-template-columns: repeat(3, 1fr); }
+}
+
+.buses {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">p { margin: 0; padding: 16px; background: #fde68a; }</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w14-order" value="0"> <span>Үш баған: 700 саны 500-ден үлкен</span></label><label><input type="radio" name="w14-order" value="1"> <span>Бір баған: негізгі ереже төменде тұр</span></label><label><input type="radio" name="w14-order" value="2"> <span>Екі баған: үшінші карточка сыймайды</span></label><label><input type="radio" name="w14-order" value="3"> <span>Тор мүлде құрылмайды: ережелер қайшы</span></label></fieldset>
+<div class="wd-why" hidden><p>Медиа сұрау ереже қосады, бірақ селектордың салмағын өзгертпейді. Екі жерде де <code>.buses</code> тұр, салмағы тең, сондықтан <a href="week-8.html">каскад</a> бойынша кейін жазылғаны жеңеді. Блокты негізгі ережеден төмен түсірсең, үш баған шығады.</p></div>
+</div>
+<p>Сондықтан реті тұрақты: алдымен негізгі ереже, төменірек медиа сұраулар, кіші саннан үлкеніне қарай.</p>
+<h2 id="points">Ауысу нүктесін мазмұн айтады</h2>
+<p>Беттің орналасуы өзгеретін ен - <strong>ауысу нүктесі</strong> (<span class="term-en">layout breakpoint</span>). Оны телефон моделіне қарап таңдама: модель жыл сайын жаңарады, ал компьютерде терезенің ені кез келген сан бола алады. Бетті ең тар күйінен баяу кеңейт те, көрініс бұзыла бастаған жерді тап. Белгілері мынадай:</p>
+<ul><li>абзацтың жолы 75 таңбадан асып, көз келесі жолды іздеп қалады;</li><li>карточка жалпайып, ішінде бос орын көбейеді;</li><li>бірінің астында бірі тұрған сілтемелер бір қатарға еркін сыяды.</li></ul>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Бетіңді Chrome, Edge не Firefox браузерінде ашып, <code>F12</code> бас. Сосын <code>Ctrl + Shift + M</code> бассаң, бет телефон жақтауына кіреді.</li><li>Енін 320 қылып, бетті бүйірге жылжытып көр. Жылжымауы керек.</li><li>Жақтаудың шетінен ұстап, баяу кеңейт. Көрініс бұзылған жердегі санды жазып ал: ауысу нүктесі - сол.</li></ol>
+</div>
+<p>320 саны кездейсоқ емес. Ені 1280 пиксель экранда бетті 400%-ға үлкейткен адамға да дәл осынша орын қалады. Демек, тар көрініс телефонға ғана емес, ірілетіп оқитын адамға да керек.</p>
+<h2 id="fluid">Нүктесіз икемділік: min() және clamp()</h2>
+<p>Екі нүктенің арасында өлшемдер сол күйі тұрады. Қаріп пен шегініс экранмен бірге баяу өссе, көбіне медиа сұраудың керегі болмайды.</p>
+<figure class="wd-live" data-wd="w14-fluid" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;main class="wrap"&gt;
+  &lt;h1&gt;Күзгі жәрмеңке&lt;/h1&gt;
+  &lt;p&gt;Алма, бал және қолдан тоқылған бұйым сенбіде, сағат 10:00-ден бастап сатылады.&lt;/p&gt;
+&lt;/main&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.wrap {
+  width: min(100% - 2rem, 40rem);
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: clamp(2rem, 1rem + 4vw, 3.5rem);
+  line-height: 1.1;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body {
+  margin: 0;
+  background: #fdf3e1;
+  color: #4a2c0a;
+  font-family: system-ui, sans-serif;
+}</code></pre></div>
+<figcaption>Енін ауыстырып, тақырып пен шеттегі бос орынға қара. <code>4vw</code> орнына <code>8vw</code> жаз: қаріп жоғарғы шегіне ертерек жетеді.</figcaption>
+</figure>
+<p><code>min()</code> екі мәннің кішісін таңдайды. Телефонда <code>40rem</code> сыймайды, сондықтан қораптың ені «бүкіл ен, екі шетінен <code>1rem</code>-нен кем» болады. Кең экранда <code>40rem</code> кішірек, қорап одан әрі созылмайды.</p>
+<p><code>clamp(ең кіші, қалаған, ең үлкен)</code> мәнді екі шектің арасында ұстайды. Ортадағы мән экранмен бірге өседі:</p>
+<table><thead><tr><th scope="col">Экран ені</th><th scope="col"><code>1rem + 4vw</code></th><th scope="col">Тақырыптың қарпі</th></tr></thead><tbody><tr><td>320</td><td>28,8</td><td>32, төменгі шек</td></tr><tr><td>600</td><td>40</td><td>40</td></tr><tr><td>1280</td><td>67,2</td><td>56, жоғарғы шек</td></tr></tbody></table>
+<p>Ортаға <code>4vw</code> ғана жазса болмай ма? Бетті үлкейткенде <code>rem</code> ірілейді, ал <code>vw</code> бұрынғы күйінде қалады. <code>1rem</code> қосылғандықтан, мәтін үлкейтіп оқитын адамға да өседі.</p>
+<div class="wd-predict" data-wd="w14-limit" data-kind="web" data-view="page" data-w="700">
+<p class="wd-q">Экранның ені 700 пиксель. Қызыл жолақ қай белгіге дейін жетеді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="bar"&gt;&lt;/div&gt;
+&lt;div class="mark" style="width: 120px"&gt;120&lt;/div&gt;
+&lt;div class="mark" style="width: 240px"&gt;240&lt;/div&gt;
+&lt;div class="mark" style="width: 350px"&gt;350&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.bar { width: clamp(120px, 50vw, 240px); }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 0; font-family: system-ui, sans-serif; }
+.bar { height: 28px; background: #b91c1c; }
+
+.mark {
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border-right: 3px solid #1f2937;
+  text-align: right;
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w14-limit" value="0"> <span>120, себебі ол бірінші тұр</span></label><label><input type="radio" name="w14-limit" value="1"> <span>350, себебі 700-дің жартысы сонша</span></label><label><input type="radio" name="w14-limit" value="2"> <span>240, себебі жоғарғы шектен аспайды</span></label><label><input type="radio" name="w14-limit" value="3"> <span>700, себебі <code>50vw</code> экранға байланған</span></label></fieldset>
+<div class="wd-why" hidden><p><code>50vw</code> - 350 пиксель, бірақ жоғарғы шек 240, сондықтан жолақ сол жерде тоқтайды. Экран 480 пиксельден тар болса, жолақ <code>50vw</code>-ға тең болады, ал 240-тан тар экранда 120-дан қысқармайды.</p></div>
+</div>
+<p>Grid сабағындағы <code>repeat(auto-fit, minmax(…))</code> да осы топқа жатады: баған санын медиа сұраусыз браузердің өзі таңдайды.</p>
+<h2 id="content">Сурет, ұзын сөз және саусақ</h2>
+<p>Телефонда бет бүйірге жылжып тұрса, бір элемент экраннан кең. Мына беттен соны тап.</p>
+<figure class="wd-live" data-wd="w14-wide" data-kind="web" data-view="page" data-w="360">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Аула футболы&lt;/h1&gt;
+&lt;p class="ad"&gt;Сенбідегі финалға бәрің келіңдер, жеңген команда кубок алады.&lt;/p&gt;
+&lt;p&gt;Ойын 11:00-де басталады.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.ad {
+  width: 560px;
+  padding: 16px;
+  background: #dcfce7;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }</code></pre></div>
+<figcaption><code>style.css</code> басына <code>* { outline: 1px solid red; }</code> деп жаз: шеттен шығып тұрған қорап бірден көрінеді. Сосын <code>width</code> орнына <code>max-width</code> қой.</figcaption>
+</figure>
+<p>Кінәлі көбіне үшеудің бірі: пиксельмен бекітілген ен, үлкен сурет не үзілмейтін ұзын сөз. Әрқайсысының өз емі бар:</p>
+<pre data-lang="css"><code class="language-css">img { max-width: 100%; height: auto; }   /* сурет қорабынан аспайды */
+p { overflow-wrap: anywhere; }           /* сыймаған ұзын сөз бөлінеді */
+.scroll { overflow-x: auto; }            /* кең кесте өз ішінде жылжиды */</code></pre>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>body { overflow-x: hidden; }</code> деп жазсаң, бет жылжымай қалады, бірақ мазмұн жөнделмейді: экраннан шығып тұрған бөлік енді мүлде оқылмайды. Себебін тауып түзет.</p>
+</div>
+<p>Келесі мысалда сурет өз орнына толығып тұр, ал сілтеме саусаққа ыңғайлы.</p>
+<figure class="wd-live" data-wd="w14-photo" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;article&gt;
+  &lt;img src="tau.svg" alt="Қарлы шыңдар мен көл" width="800" height="600"&gt;
+  &lt;h2&gt;Тау көліне сапар&lt;/h2&gt;
+  &lt;a href="#join"&gt;Орын алу&lt;/a&gt;
+&lt;/article&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+a {
+  display: inline-block;
+  padding: 13px 24px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">article { max-width: 420px; font-family: system-ui, sans-serif; }
+img { border-radius: 12px; }
+a { border-radius: 10px; background: #1d4ed8; color: white; }</code></pre><pre data-file="tau.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"
+  viewBox="0 0 800 600" preserveAspectRatio="none"&gt;
+  &lt;rect width="800" height="600" fill="#bfe3f5"/&gt;
+  &lt;circle cx="640" cy="110" r="48" fill="#ffd166"/&gt;
+  &lt;path d="M0 400 190 150 330 330 470 100 800 420V600H0z" fill="#5f7591"/&gt;
+  &lt;path d="M190 150 128 232 176 214 204 244 262 243z" fill="#fff"/&gt;
+  &lt;path d="M470 100 390 231 438 206 478 246 512 196 572 199z" fill="#fff"/&gt;
+  &lt;path d="M0 400h800v60H0z" fill="#4d8f5b"/&gt;
+  &lt;path d="M0 450h800v150H0z" fill="#2a7f9e"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption><code>16 / 9</code> орнына <code>1 / 1</code> жаз. Сосын <code>object-fit</code> жолын өшір: сурет неге қысылып қалды?</figcaption>
+</figure>
+<p><code>aspect-ratio</code> қораптың пішінін береді: ені белгілі болса, биіктігін браузер есептейді. Ен мен биіктіктің осындай байланысын <strong>қабырғалар қатынасы</strong> (<span class="term-en">aspect ratio</span>) дейді. <code>object-fit: cover</code> суретті созбайды, артық шетін қиып толтырады.</p>
+<p>Сілтеменің саусақ тиетін бөлігі - <strong>басу аумағы</strong> (<span class="term-en">touch target</span>). Қолжетімділік нұсқаулығы (WCAG) кемінде 24×24 пиксельді талап етеді, ал саусаққа ыңғайлысы 44 пиксельден басталады. Аумақты <code>padding</code> үлкейтеді, қаріпті өсірудің керегі жоқ.</p>
+<h2 id="container">Экранға емес, қорапқа қарайтын шарт</h2>
+<p>Медиа сұрау экранды ғана көреді. Бір карточка беттің кең бөлігінде де, тар бүйірінде де тұрса, экран екеуіне ортақ, ал орны екі түрлі.</p>
+<figure class="wd-live" data-wd="w14-cards" data-kind="web" data-view="page" data-w="900">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="page"&gt;
+  &lt;main&gt;
+    &lt;article&gt;&lt;b&gt;Дала әні&lt;/b&gt;&lt;span&gt;Концерт, 19:00&lt;/span&gt;&lt;span&gt;1200 теңге&lt;/span&gt;&lt;/article&gt;
+  &lt;/main&gt;
+  &lt;aside&gt;
+    &lt;article&gt;&lt;b&gt;Ай сәулесі&lt;/b&gt;&lt;span&gt;Спектакль, 18:00&lt;/span&gt;&lt;span&gt;1500 теңге&lt;/span&gt;&lt;/article&gt;
+  &lt;/aside&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">main, aside { container-type: inline-size; }
+
+article {
+  display: grid;
+  gap: 6px;
+}
+
+@container (min-width: 320px) {
+  article { grid-template-columns: 2fr 2fr 1fr; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+.page { display: grid; gap: 16px; }
+article { padding: 16px; border-radius: 12px; background: #ede9fe; }
+
+@media (min-width: 640px) {
+  .page { grid-template-columns: 3fr 1fr; }
+}</code></pre></div>
+<figcaption><code>320px</code> орнына <code>150px</code> жазсаң, тар бағандағы карточка да жатады. Сосын <code>container-type</code> жолын өшіріп көр.</figcaption>
+</figure>
+<p><code>container-type: inline-size</code> деген жол «осы қораптың енін өлшеуге болады» дейді. <code>@container</code> карточкадан сыртқа қарай жүріп, сондай ең жақын қорапты табады да, шартты соның енімен тексереді. Бұл - <strong>контейнер сұрауы</strong> (<span class="term-en">container query</span>).</p>
+<div class="wd-predict" data-wd="w14-self" data-kind="web" data-view="page" data-w="700">
+<p class="wd-q">Қораптың ені 668 пиксель. Оның фоны қандай түсті болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="box"&gt;Кітапхана 9:00-де ашылады&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  container-type: inline-size;
+  background: lightgray;
+}
+
+@container (min-width: 300px) {
+  .box { background: gold; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+.box { padding: 24px; }</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w14-self" value="0"> <span>Сұр: қорап өз еніне қарап өзгере алмайды</span></label><label><input type="radio" name="w14-self" value="1"> <span>Алтын түсті: 668 саны 300-ден үлкен</span></label><label><input type="radio" name="w14-self" value="2"> <span>Фоны болмайды: екі ереже бірін-бірі жояды</span></label><label><input type="radio" name="w14-self" value="3"> <span>Жартысы сұр, жартысы алтын түсті</span></label></fieldset>
+<div class="wd-why" hidden><p>Контейнер ішіндегілерді ғана өзгертеді, өзін емес. <code>.box</code> өзіне емес, сыртқы контейнерге қарайды, ал ондай қорап жоқ. Өзгеретін бөлікті бөлек элементке салып, соның сыртын контейнер қылу керек.</p></div>
+</div>
+<details class="wd-deep"><summary>Тереңірек: қашан қайсысы керек</summary><div class="details-body">
+<p>Беттің жалпы сұлбасын медиа сұрау басқарады: бүйірлік баған қашан қасына шығады, мәзір қашан қатарға жиналады. Ал әр жерде қайталанатын бөлікке, мысалы тауар не ойын карточкасына, контейнер сұрауы ыңғайлы: оны қай жерге салсаң да, орнына өзі бейімделеді.</p>
+<p>Тағы бір пайдалы шарт бар: <code>@media (hover: hover)</code>. Ол тінтуірі не тачпады бар құрылғыда ғана орындалады. Телефонда «үстіне апару» деген жоқ, сондықтан маңызды мәліметті <code>:hover</code> артына жасыруға болмайды.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-tram" data-wd="w14-tram" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Трамвай кестесі</h3></div>
+<p>5-трамвайдың уақыттары телефонда екі баған болып тұр, оған тиіспе. Кеңірек экранға екі медиа сұрау қос:</p>
+<ul><li>ені 600 пиксельден бастап - үш баған;</li><li>ені 1000 пиксельден бастап - алты баған, яғни бәрі бір қатарда.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-camp" data-wd="w14-camp" data-kind="web" data-view="page" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Экранға сыймаған сурет</h3></div>
+<p>Лагерь туралы бет телефонда бүйірге жылжып кетеді: сурет экраннан кең. CSS-ті түзет.</p>
+<ul><li>Тар экранда сурет абзацпен бірдей енге дейін кішірейсін, пішіні созылмасын.</li><li>Кең экранда өз өлшемінен (800×600) үлкеймесін.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-menu" data-wd="w14-menu" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Кітапхана мәзірі</h3></div>
+<p>Кітапхана бетінің басында атауы мен үш сілтеме тұр. Екі көрініс жаса.</p>
+<p>Телефонда:</p>
+<ul><li>сілтемелер бірінің астында бірі тұрады, әрқайсысы <code>&lt;nav&gt;</code> енін толық алады;</li><li>әр сілтеменің биіктігі кемінде 44 пиксель.</li></ul>
+<p>Ені 720 пиксельден бастап:</p>
+<ul><li>атауы сол жақта, <code>&lt;nav&gt;</code> оң жақ шетте, екеуі бір қатарда;</li><li>үш сілтеме де бір қатарда, биіктігі бұрынғыдай кемінде 44 пиксель.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-forecast" data-wd="w14-forecast" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Кең экранға көнбеген болжам</h3></div>
+<p>Дәурен үш күндік ауа райы бетін жазды. 640 пиксельден бастап күндер үш баған болуы керек еді, бірақ кең экранда да бірінің астында бірі тұр. Ал нағыз телефонда бет ұсақ болып ашылады.</p>
+<p>Үш қате бар: біреуі HTML-де, екеуі CSS-те. Тауып түзет. Телефонда бір баған болып қалсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-poster" data-wd="w14-poster" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Медиа сұраусыз афиша</h3></div>
+<p>Күй кешінің афишасы бар. Осы тапсырмада <code>@media</code> қолданба, икемділікті <code>min()</code> мен <code>clamp()</code> берсін.</p>
+<ul><li><code>.poster</code> қорабы: тар экранда екі шетінен <code>1rem</code> (16 пиксель) орын қалсын, кең экранда ені <code>45rem</code>-нен (720 пиксель) аспасын және ортада тұрсын.</li><li><code>.poster</code> ішіндегі шегініс (<code>padding</code>): ең кішісі <code>1rem</code>, ең үлкені <code>3rem</code>, арасында <code>5vw</code>.</li><li><code>&lt;h1&gt;</code> қарпі: ең кішісі <code>1.75rem</code> (28 пиксель), ең үлкені <code>3.5rem</code> (56 пиксель), арасында <code>1rem + 3vw</code>.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-match" data-wd="w14-match" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Бір карточка, екі орын</h3></div>
+<p>Сынып волейболының карточкасы беттің негізгі бөлігінде де, бүйіріндегі тар бағанда да тұр. Әр карточка <code>.slot</code> қорабының ішінде. Карточка экранға емес, <code>.slot</code> еніне қарасын:</p>
+<ul><li><code>.slot</code> ені 400 пиксельден кем болса, қазіргідей: үш жазу бірінің астында бірі;</li><li>400 пиксель не одан кең болса, үш жазу бір қатарда: бірінші команда, есеп, екінші команда.</li></ul>
+<p>Медиа сұрау қоспа, контейнер сұрауын қолдан.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-overflow" data-wd="w14-overflow" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Бүйірге жылжитын дүкен</h3></div>
+<p>Ауыл дүкенінің беті ені 320 пиксель экранда бүйірге жылжиды. Бірнеше элемент экраннан кең. Бәрін тауып, <code>style.css</code> файлын түзет.</p>
+<p>Ені 320 пиксель экранда:</p>
+<ul><li>бет бүйірге жылжымайды: <code>.banner</code>, поштаның мекенжайы және <code>.goods</code> ішіндегі төрт тауар толық көрінеді;</li><li>кесте қысылмайды: ені бұрынғыдай кемінде 520 пиксель, ол <code>.scroll</code> қорабының ішінде өзі жылжиды.</li></ul>
+<p>Ені 1000 пиксель экранда баннер бұрынғыдай 640 пиксель, төрт тауар бір қатарда қалады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-museum" data-wd="w14-museum" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Ауыл мұражайының беті</h3></div>
+<p>Мұражайдың HTML-і дайын, ал стилі жоқтың қасы. Бейімделгіш бет құр, тәсілін өзің таңда: медиа сұрау, <code>clamp()</code>, <code>auto-fit</code> не бәрі бірге.</p>
+<p>Кез келген енде:</p>
+<ul><li>320 пиксельден бастап бет бүйірге жылжымайды;</li><li><code>&lt;nav&gt;</code> ішіндегі сілтемелердің биіктігі кемінде 44 пиксель;</li><li><code>.wrap</code> ені 1100 пиксельден аспайды және ортада тұрады, ал телефонда мазмұнның екі шетінен кемінде 12 пиксель орын қалады.</li></ul>
+<p>Телефонда:</p>
+<ul><li><code>&lt;main&gt;</code>, одан кейін <code>&lt;aside&gt;</code>: бірінің астында бірі;</li><li><code>.items</code> ішіндегі жәдігерлер бір баған.</li></ul>
+<p>Кең экранда:</p>
+<ul><li>800 пиксельден бастап <code>&lt;main&gt;</code> пен <code>&lt;aside&gt;</code> қатар тұрады, <code>&lt;main&gt;</code> кемінде екі есе кең;</li><li>1200 пиксельде жәдігерлер кемінде екі баған болады.</li></ul>
+<p><code>&lt;h1&gt;</code> қарпі 320 пиксельде 28-34 пиксель, 1200 пиксельде 44-60 пиксель болсын.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Негізгі стиль тар экранға жазылады, кең экранға керегі <code>@media (min-width: …)</code> ішінде қосылады.</li><li>Медиа сұрау селекторға салмақ қоспайды, сондықтан ол негізгі ережеден төмен тұрады.</li><li>Ауысу нүктесін құрылғы емес, мазмұн айтады. Көрініс қай енде бұзыла бастаса, нүкте сол жерде.</li><li><code>min()</code> екі мәннің кішісін алады, <code>clamp()</code> мәнді екі шектің арасында ұстайды.</li><li>Суретке <code>max-width: 100%</code> пен <code>height: auto</code> бірге жазылады, кең кесте өз қорабының ішінде жылжиды.</li><li>Саусақпен басылатын элементтің биіктігі 44 пиксельден кем болмағаны ыңғайлы.</li><li><code>@container</code> экранға емес, <code>container-type</code> берілген сыртқы қораптың еніне қарайды.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>бейімделгіш дизайн</strong> (<span class="term-en">responsive design</span>)</dt><dd>Бетті тар экранда да, кең экранда да ыңғайлы тұратын етіп құру.</dd></div><div><dt><strong>медиа сұрау</strong> (<span class="term-en">media query</span>)</dt><dd>Шарты бар CSS блогы: ішіндегі ережелер экран сол шартқа сай келгенде ғана күшіне енеді.</dd></div><div><dt><strong>алдымен телефон</strong> (<span class="term-en">mobile first</span>)</dt><dd>Негізгі стильді тар экранға арнап жазып, кең экранға керегін кейін қосу тәсілі.</dd></div><div><dt><strong>ауысу нүктесі</strong> (<span class="term-en">layout breakpoint</span>)</dt><dd>Беттің орналасуы өзгеретін экран ені.</dd></div><div><dt><strong>қабырғалар қатынасы</strong> (<span class="term-en">aspect ratio</span>)</dt><dd>Қорап енінің биіктігіне қатынасы, мысалы 16/9 не 1/1.</dd></div><div><dt><strong>басу аумағы</strong> (<span class="term-en">touch target</span>)</dt><dd>Саусақ тигенде сілтеме не батырма жұмыс істейтін алаң.</dd></div><div><dt><strong>контейнер сұрауы</strong> (<span class="term-en">container query</span>)</dt><dd>Экранның емес, элемент тұрған қораптың еніне қарайтын шарт.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd14-self"><li><input type="checkbox"> <span>Телефонға негізгі стильді, кең экранға қосымшасын медиа сұраумен жазу</span></li><li><input type="checkbox"> <span>Ауысу нүктесін мазмұнға қарап таңдау</span></li><li><input type="checkbox"> <span>Қаріп пен енді <code>clamp()</code> және <code>min()</code> арқылы икемді ету</span></li><li><input type="checkbox"> <span>Бетті бүйірге жылжытып тұрған элементті тауып түзету</span></li><li><input type="checkbox"> <span>Карточканы экранға емес, өзі тұрған қорапқа бейімдеу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Негізгі ережеде карточканың ені 100%. <code>(min-width: 600px)</code> ішінде 50%, одан төмен <code>(min-width: 1000px)</code> ішінде 25% тұр. Ені 800 пиксель экранда карточка қандай болады?</p>
+<label><input type="radio" value="a"> 100%, өйткені негізгі ереже бірінші жазылған</label>
+<label><input type="radio" value="b"> 50%, өйткені үлкен шарт әлі орындалмайды</label>
+<label><input type="radio" value="c"> 25%, өйткені соңғы жазылған ереже жеңеді</label>
+<label><input type="radio" value="d"> 75%, өйткені екі ереже қосылады</label>
+<p class="explain">800 саны 1000-нан кіші, сондықтан соңғы блок есепке кірмейді. Каскадта соңғысы жеңетіні рас, бірақ ол тек күшіне енген ережелердің арасында.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Ені 900 пиксель экранда <code>.list</code> қалай орналасады?</p>
+<pre data-lang="css"><code class="language-css">@media (min-width: 700px) {
+  .list { display: flex; }
+}
+
+.list { display: grid; }</code></pre>
+<label><input type="radio" value="a"> Flex: экран 700-ден кең</label>
+<label><input type="radio" value="b"> Flex: шарты бар ереженің салмағы артық</label>
+<label><input type="radio" value="c"> Ешқайсысы: қайшы ережелер жойылады</label>
+<label><input type="radio" value="d"> Grid: ол ереже төменде тұр</label>
+<p class="explain">Шарт орындалады, бірақ медиа сұрау селекторға салмақ қоспайды. Екі <code>.list</code> тең, сондықтан кейін жазылған <code>grid</code> жеңеді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. Бет компьютердің тар терезесінде дұрыс бейімделеді, ал нағыз телефонда ұсақ болып, кең экрандағыдай ашылады. Алдымен нені қарайсың?</p>
+<label><input type="radio" value="a"> <code>&lt;head&gt;</code> ішінде <code>viewport</code> жолы бар ма</label>
+<label><input type="radio" value="b"> Медиа сұраудың саны жеткілікті ме</label>
+<label><input type="radio" value="c"> Суреттердің балама мәтіні толық па</label>
+<label><input type="radio" value="d"> Қаріптің өлшемі <code>rem</code> арқылы берілген бе</label>
+<p class="explain">Тар терезеде бейімделсе, медиа сұраулар дұрыс жазылған. Ал <code>viewport</code> жолы жоқ болса, телефон өзін 980 пиксельдей кең деп есептейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. <code>font-size: clamp(16px, 4vw, 32px)</code>. Экран ені 1000 пиксель болса, қаріп қанша болады?</p>
+<label><input type="radio" value="a"> 16 пиксель</label>
+<label><input type="radio" value="b"> 40 пиксель</label>
+<label><input type="radio" value="c"> 32 пиксель</label>
+<label><input type="radio" value="d"> 24 пиксель</label>
+<p class="explain"><code>4vw</code> мұнда 40 пиксель, бірақ <code>clamp()</code> оны жоғарғы шекке, 32-ге түсіреді. 40 шығуы үшін жоғарғы шек болмауы керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. Ауысу нүктесін қай жерге қойған дұрыс?</p>
+<label><input type="radio" value="a"> Ең көп сатылған телефонның еніне</label>
+<label><input type="radio" value="b"> Мазмұн сыймай не бос қала бастаған енге</label>
+<label><input type="radio" value="c"> 320-дан бастап әр 100 пиксель сайын</label>
+<label><input type="radio" value="d"> Планшет пен ноутбуктің дәл ортасына</label>
+<p class="explain">Нүктенің міндеті - бұзылған көріністі түзеу. Телефон моделіне байласаң, келесі жылы басқа енде бәрібір бұзылады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. Кітап карточкасы беттің кең бөлігінде жатық, дәл сол беттің тар бағанында тік тұруы керек. Қайсысы көмектеседі?</p>
+<label><input type="radio" value="a"> <code>@media (max-width: 400px)</code></label>
+<label><input type="radio" value="b"> <code>aspect-ratio: 1 / 2</code></label>
+<label><input type="radio" value="c"> <code>font-size: clamp(…)</code></label>
+<label><input type="radio" value="d"> <code>@container (min-width: 400px)</code></label>
+<p class="explain">Екі карточка бір экранда тұр, сондықтан медиа сұрау екеуіне бірдей жауап береді. Ал контейнер сұрауы әрқайсысының өз қорабын өлшейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. HTML-де суреттің <code>width="1200" height="800"</code> атрибуттары бар, CSS-те тек <code>max-width: 100%</code> жазылған. Ені 360 пиксель телефонда сурет қандай болады?</p>
+<label><input type="radio" value="a"> Пішіні сақталып, 360×240 болады</label>
+<label><input type="radio" value="b"> Өз өлшемінде қалып, экраннан шығады</label>
+<label><input type="radio" value="c"> Ені қысқарып, биіктігі 800 күйінде қалады</label>
+<label><input type="radio" value="d"> Биіктігі 0 болып, көрінбей қалады</label>
+<p class="explain"><code>max-width</code> енді ғана шектейді, биіктік атрибуттағы 800 болып қала береді, сондықтан сурет созылып кетеді. <code>height: auto</code> қосылса ғана 360×240 шығады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. Мәтіннің қарпі <code>font-size: 2vw</code> деп қана берілген. Бұл кімге кедергі?</p>
+<label><input type="radio" value="a"> Бетті үлкейтіп оқитын адамға: мәтін ірілемейді</label>
+<label><input type="radio" value="b"> Экран оқу құралы бар адамға: мәтін дауысталмайды</label>
+<label><input type="radio" value="c"> Интернеті баяу адамға: қаріп кеш жүктеледі</label>
+<label><input type="radio" value="d"> Ешкімге: <code>vw</code> кез келген экранға бейімделеді</label>
+<p class="explain"><code>vw</code> экранның еніне ғана байлаулы, сондықтан үлкейткіш оған әсер етпейді. Оның үстіне ені 360 пиксель телефонда қаріп 7 пиксельге түсіп кетеді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-14.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>14 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-11.html"><small>Алдыңғы</small>← CSS · 5-сабақ: Flexbox</a>
+        <a class="next" href="week-17.html"><small>Келесі</small>JavaScript · 1-сабақ: Айнымалылар мен дерек типтері →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

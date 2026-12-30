@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL: дерек қоймасы - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="SQL: дерек қоймасы - AO17">
+  <meta property="og:description" content="Дерекқор мыңдаған жазбаны реттеп сақтайды, ал SQL керегін бір сұраумен табады. Кезең бойы үш оқу дерекқорымен жұмыс істейсің: кітапхана, дүкен, қалааралық автобус. Веб-әзірлеу курсының 6-кезеңі, 8 сабақ.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/sql.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og/course-webdev.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og/course-webdev.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/sql.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQL: дерек қоймасы - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/sql.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Дерекқор мыңдаған жазбаны реттеп сақтайды, ал SQL керегін бір сұраумен табады. Кезең бойы үш оқу дерекқорымен жұмыс істейсің: кітапхана, дүкен, қалааралық автобус. Веб-әзірлеу курсының 6-кезеңі, 8 сабақ.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../assets/css/webdev.css">
+</head>
+<body data-license="B" data-course="webdev">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../academies.html" class="nv-r">Академиялар</a>
+        <a href="../formats.html">Форматтар</a>
+        <a href="../lab.html" class="nv-r">Зертхана</a>
+        <a href="../practice.html">Жаттығу</a>
+        <a href="../webdev/index.html">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout single wide">
+    <article class="content course-home own-course wd-home wd-stage" id="main" role="main">
+      <nav class="crumbs" aria-label="Навигациялық жол"><ol><li><a href="../index.html">AO17</a></li><li><a href="../webdev/index.html">Веб-әзірлеу</a></li><li><span aria-current="page">SQL: дерек қоймасы</span></li></ol></nav>
+      <section class="py-hero oc-hero" data-c="webdev" style="--hc:#4d7c0f;--hc2:#2c4a08;--hglow:rgb(163 230 53 / .28)">
+        <div class="py-hero-text">
+          <span class="cx-eyebrow">Веб-әзірлеу · 6-кезең</span>
+          <h1>SQL: <span>дерек қоймасы</span></h1>
+          <p>Дерекқор мыңдаған жазбаны реттеп сақтайды, ал SQL керегін бір сұраумен табады. Кезең бойы үш оқу дерекқорымен жұмыс істейсің: кітапхана, дүкен, қалааралық автобус.</p>
+          <div class="hero-actions">
+            <a class="btn ghost" href="index.html">Барлық кезең</a>
+          </div>
+          <div class="cx-stats"><div><b>8</b><span>сабақ жоспарда</span></div></div>
+        </div>
+        <div class="py-win wd-win" aria-hidden="true">
+          <div class="py-win-bar"><i></i><i></i><i></i><span>query.sql</span></div>
+<pre class="py-win-code" data-norun><span class="k">SELECT</span> title, <span class="f">COUNT</span>(*) <span class="k">AS</span> people
+<span class="k">FROM</span> trips
+<span class="k">JOIN</span> guests <span class="k">ON</span> guests.trip_id = trips.id
+<span class="k">GROUP BY</span> trips.id
+<span class="k">ORDER BY</span> people <span class="k">DESC</span>;</pre>
+          <div class="wd-win-out"><table class="wd-mini tab"><tr><th>title</th><th>people</th></tr><tr><td>Тау жорығы</td><td>5</td></tr><tr><td>Мұражай</td><td>4</td></tr><tr><td>Велосипед сапары</td><td>2</td></tr></table></div>
+        </div>
+      </section>
+      <div class="callout tip">
+        <span class="callout-title">Бастамас бұрын</span>
+        <p>Алғашқы жеті сабақ басқа кезеңдерге сүйенбейді, SQL-ді бірден бастауға болады. Соңғы жобада аздап JavaScript керек.</p>
+      </div>
+
+      <section class="oc-block" aria-labelledby="outcomes">
+        <h2 id="outcomes">Кезең соңында қолыңнан келеді</h2>
+        <ul class="oc-outcomes wd-aims"><li><span class="oc-n" aria-hidden="true">1</span><div><b>Кестеден керек баған мен жолды таңдап, реттеу</b></div></li><li><span class="oc-n" aria-hidden="true">2</span><div><b>Топтап санау, қосынды мен орташа мән шығару</b></div></li><li><span class="oc-n" aria-hidden="true">3</span><div><b>Екі, үш кестені кілтпен біріктіру</b></div></li><li><span class="oc-n" aria-hidden="true">4</span><div><b>Кестені өзің жобалап, қате деректі кіргізбеу</b></div></li><li><span class="oc-n" aria-hidden="true">5</span><div><b>SQL инъекциядан қорғалған сұрау жазу</b></div></li></ul>
+      </section>
+
+      <section class="oc-block" aria-labelledby="weeks">
+        <h2 id="weeks">Сабақтар</h2>
+        <p class="wd-wait">Осы кезеңнің сабақтары жазылып жатыр.</p>
+      </section>
+
+      <section class="oc-block" aria-labelledby="bases">
+        <h2 id="bases">Үш оқу дерекқоры</h2>
+        <p>Деректерін өзіміз құрадық: адамдардың аты да, сандар да ойдан алынған. Кей жазбада бос мән бар, өйткені нағыз дерекқор да сондай.</p>
+        <div class="oc-cards"><div class="oc-card"><h3>Дүкен</h3><p>Шағын интернет-дүкеннің тауарлары мен тапсырыстары, 2025 жылғы қыркүйектен 2026 жылғы сәуірге дейін. Баға теңгемен.</p><p class="oc-note">5 кесте, 132 жол</p></div><div class="oc-card"><h3>Кітапхана</h3><p>Мектеп кітапханасының 2026 жылғы қаңтар-мамыр жазбасы: қандай кітап бар, кім жазған, кім алды, қашан қайтарды.</p><p class="oc-note">4 кесте, 92 жол</p></div><div class="oc-card"><h3>Сапар</h3><p>Қалааралық автобустың бір апталық кестесі: қалалар, бағыттар, рейстер және сатылған билеттер. Қашықтық шамамен алынған, баға теңгемен.</p><p class="oc-note">4 кесте, 119 жол</p></div></div>
+      </section>
+      <section class="oc-block oc-project wd-proj" id="project" aria-labelledby="project-h">
+        <div><p class="wd-motto">Қорытынды жоба</p><h2 id="project-h">Есеп жобасы</h2><p>Терезе функцияларымен рейтинг пен үдемелі қосынды шығарасың, сосын дерекқор бойынша толық есеп құрасың.</p></div>
+        <svg class="wd-art" viewBox="0 0 240 150" aria-hidden="true" focusable="false"><rect class="wa-f" x="1" y="1" width="238" height="148" rx="10"/><path class="wa-e" d="M1 20h238"/><circle class="wa-d" cx="12" cy="10.5" r="2.6"/><circle class="wa-d" cx="21" cy="10.5" r="2.6"/><circle class="wa-d" cx="30" cy="10.5" r="2.6"/><rect class="wa-p" x="46" y="6" width="110" height="9" rx="4.5"/><rect class="wa-c" x="16" y="30" width="96" height="13" rx="3"/><rect class="wa-w" x="22" y="34.8" width="8" height="3.6" rx="1.8"/><rect class="wa-w" x="38" y="34.8" width="26" height="3.6" rx="1.8"/><rect class="wa-w" x="88" y="34.8" width="18" height="3.6" rx="1.8"/><path class="wa-e" d="M16 60h96"/><rect class="wa-g" x="22" y="49" width="6" height="6" rx="3"/><rect class="wa-l" x="38" y="50" width="34" height="3.6" rx="1.8"/><rect class="wa-t" x="88" y="50" width="20" height="3.6" rx="1.8"/><path class="wa-e" d="M16 77h96"/><rect class="wa-g" x="22" y="66" width="6" height="6" rx="3"/><rect class="wa-l" x="38" y="67" width="28" height="3.6" rx="1.8"/><rect class="wa-t" x="88" y="67" width="17" height="3.6" rx="1.8"/><path class="wa-e" d="M16 94h96"/><rect class="wa-g" x="22" y="83" width="6" height="6" rx="3"/><rect class="wa-l" x="38" y="84" width="38" height="3.6" rx="1.8"/><rect class="wa-t" x="88" y="84" width="15" height="3.6" rx="1.8"/><path class="wa-e" d="M16 111h96"/><rect class="wa-p" x="22" y="100" width="6" height="6" rx="3"/><rect class="wa-l" x="38" y="101" width="30" height="3.6" rx="1.8"/><rect class="wa-t" x="88" y="101" width="12" height="3.6" rx="1.8"/><path class="wa-e" d="M16 128h96"/><rect class="wa-p" x="22" y="117" width="6" height="6" rx="3"/><rect class="wa-l" x="38" y="118" width="34" height="3.6" rx="1.8"/><rect class="wa-t" x="88" y="118" width="9" height="3.6" rx="1.8"/><path class="wa-e" d="M124 28v106h104"/><rect class="wa-o2" x="130" y="116" width="10" height="18" rx="1.5"/><rect class="wa-o2" x="146" y="108" width="10" height="26" rx="1.5"/><rect class="wa-o2" x="162" y="120" width="10" height="14" rx="1.5"/><rect class="wa-o2" x="178" y="104" width="10" height="30" rx="1.5"/><rect class="wa-o2" x="194" y="112" width="10" height="22" rx="1.5"/><rect class="wa-o2" x="210" y="100" width="10" height="34" rx="1.5"/><path class="wa-r" d="M135 118 151 104 167 96 183 76 199 62 215 38"/><circle class="wa-c" cx="135" cy="118" r="2.8"/><circle class="wa-c" cx="151" cy="104" r="2.8"/><circle class="wa-c" cx="167" cy="96" r="2.8"/><circle class="wa-c" cx="183" cy="76" r="2.8"/><circle class="wa-c" cx="199" cy="62" r="2.8"/><circle class="wa-c" cx="215" cy="38" r="2.8"/></svg>
+      </section>
+
+      <nav class="pager" aria-label="Кезеңдер">
+        <a href="react.html"><small>Алдыңғы кезең</small>← React</a>
+        <a class="next" href="index.html#full"><small>Курстың соңы</small>Бәрін біріктіру →</a>
+      </nav>
+      <p class="translator-note">Бұл курс - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../index.html"><img src="../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../academies.html">Барлық академиялар</a></li><li><a href="../academies.html?g=edu">Білім</a></li><li><a href="../academies.html?g=tech">Технология</a></li><li><a href="../academies.html?g=prof">Кәсіп</a></li><li><a href="../academies.html?g=uni">Университет</a></li><li><a href="../academies.html?g=future">Болашақ</a></li><li><a href="../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../profile.html">Менің кабинетім</a></li><li><a href="../formats.html">Форматтар</a></li><li><a href="../lectures.html#main">Лекциялар</a></li><li><a href="../courses.html">Барлық курстар</a></li><li><a href="../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../yurt.html">Менің шаңырағым</a></li><li><a href="../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../lab.html">Зертхана</a></li><li><a href="../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../games.html" class="ft-lk">Ойындар</a></li><li><a href="../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../platform.html">Платформа туралы</a></li><li><a href="../teacher.html">Мұғалімге</a></li><li><a href="../schools.html">Мектептерге</a></li><li><a href="../programs.html">Бағдарламалар</a></li><li><a href="../partners.html">Серіктестерге</a></li><li><a href="../login.html">Кіру</a></li><li><a href="../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../privacy.html">Құпиялылық</a> <a href="../accessibility.html">Қолжетімділік</a> <a href="../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../webdev/">Веб-әзірлеу</a> · <a href="../cpp/">C++</a> · <a href="../java/">Java</a> · <a href="../en/">Ағылшын тілі</a> · <a href="../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

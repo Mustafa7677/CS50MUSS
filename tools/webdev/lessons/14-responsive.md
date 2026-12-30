@@ -310,7 +310,8 @@ article { max-width: 420px; font-family: system-ui, sans-serif; }
 img { border-radius: 12px; }
 a { border-radius: 10px; background: #1d4ed8; color: white; }
 === tau.svg
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"
+  viewBox="0 0 800 600" preserveAspectRatio="none">
   <rect width="800" height="600" fill="#bfe3f5"/>
   <circle cx="640" cy="110" r="48" fill="#ffd166"/>
   <path d="M0 400 190 150 330 330 470 100 800 420V600H0z" fill="#5f7591"/>
@@ -476,7 +477,8 @@ body {
 
 img { border-radius: 12px; }
 === ro tau.svg
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"
+  viewBox="0 0 800 600" preserveAspectRatio="none">
   <rect width="800" height="600" fill="#bfe3f5"/>
   <circle cx="640" cy="110" r="48" fill="#ffd166"/>
   <path d="M0 400 190 150 330 330 470 100 800 420V600H0z" fill="#5f7591"/>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML, 6-сабақ: Семантика және қолжетімділік - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="HTML, 6-сабақ: Семантика және қолжетімділік - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, HTML · 6-сабақ. Беттің бөлігін мағынасына сай тегпен белгілеу, пернетақта мен экран оқу құралына ыңғайлы бет.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-5.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-5.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTML, 6-сабақ: Семантика және қолжетімділік - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-5.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, HTML · 6-сабақ. Беттің бөлігін мағынасына сай тегпен белгілеу, пернетақта мен экран оқу құралына ыңғайлы бет.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="6">
+        <div class="num">HTML · 6-сабақ</div>
+        <h1>Семантика және қолжетімділік</h1>
+        <p>Сырты бірдей екі беттің бірін экран оқу құралы оңай аралайды, екіншісінде адасады. Осы сабақта беттің әр бөлігін мағынасына сай тегпен белгілеп, тінтуірсіз де, көрмей де пайдалануға болатын бет құрасың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 65 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-5" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-5" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#meaning" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#meaning" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>5 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>15 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Беттің аймақтарын мағынасына сай тегпен белгілеу</li><li><code>&lt;article&gt;</code>, <code>&lt;section&gt;</code> және <code>&lt;div&gt;</code> тегтерінің қайсысы керек екенін шешу</li><li>Бетті тек пернетақтамен тексеріп, кедергісін түзету</li><li>Белгіше тұрған батырмаға және екінші мәзірге түсінікті атау беру</li></ul></div>
+
+<h2 id="meaning">Көзге бірдей, мағынасы бөлек</h2>
+<p>Мына беттің бөліктері қоршалып, тегінің аты жазылып тұр. Әдетте бұл шекара көрінбейді: оны осы сабақ үшін <code>aimaq.css</code> деген дайын файл сызып берді.</p>
+<figure class="wd-live" data-wd="w5-xray" data-kind="web" data-view="page" data-h="460">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;header&gt;
+  &lt;h1&gt;«Жас қыран» спорт мектебі&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;a href="#keste"&gt;Жаттығу кестесі&lt;/a&gt;
+    &lt;a href="#jazylu"&gt;Жазылу&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;h2 id="keste"&gt;Жаттығу кестесі&lt;/h2&gt;
+  &lt;p&gt;Күрес - сейсенбі мен бейсенбі, волейбол - дүйсенбі мен жұма.&lt;/p&gt;
+  &lt;h2 id="jazylu"&gt;Жазылу&lt;/h2&gt;
+  &lt;p&gt;Бірінші жаттығуға ата-анаңмен бірге кел.&lt;/p&gt;
+&lt;/main&gt;
+&lt;aside&gt;
+  &lt;p&gt;Осы аптада жүзу бассейні жөндеуде.&lt;/p&gt;
+&lt;/aside&gt;
+&lt;footer&gt;
+  &lt;p&gt;Қазыбек би көшесі, 14&lt;/p&gt;
+&lt;/footer&gt;</code></pre><pre data-file="aimaq.css" data-lang="css"><code class="language-css">/* Дайын файл: аймақ тегтерін қоршап, атын жазады. CSS тілін келесі кезеңде үйренесің */
+header, nav, main, section, article, aside, footer {
+  margin: 8px 0; padding: 8px 12px; border: 2px solid #9b2226; border-radius: 6px;
+}
+header::before { content: "header"; }
+nav::before { content: "nav"; }
+main::before { content: "main"; }
+section::before { content: "section"; }
+article::before { content: "article"; }
+aside::before { content: "aside"; }
+footer::before { content: "footer"; }
+:is(header, nav, main, section, article, aside, footer)::before {
+  display: block; color: #9b2226; font: 14px monospace;
+}</code></pre></div>
+<figcaption><code>&lt;nav&gt;</code> пен <code>&lt;/nav&gt;</code> тегтерін <code>&lt;div&gt;</code> пен <code>&lt;/div&gt;</code> қыл. Сілтемелер сол күйі қалады, ал аймақ жоғалады.</figcaption>
+</figure>
+<p>Мәтін өзгерген жоқ, ал беттің мағынасы өзгерді. <code>&lt;nav&gt;</code> браузерге «мұнда негізгі сілтемелер тұр» дейді, <code>&lt;div&gt;</code> ештеңе айтпайды. Тегтің осындай мағынасын <strong>семантика</strong> (<span class="term-en">semantics</span>) дейді.</p>
+<p>Оны кім пайдаланады? Көрмейтін адам бетті <strong>экран оқу құралы</strong> (<span class="term-en">screen reader</span>) арқылы тыңдайды: бағдарлама мәтінді дауыстап оқиды. Көретін адам мәзірді бір қарап табады, ал тыңдайтын адамға бетті басынан бастап тыңдау керек болады. Аймақтар белгіленсе, ол мәзірге не негізгі мазмұнға бірден секіріп өтеді. Осы белгілерді іздеу жүйелері де оқиды.</p>
+<p>Көрмейтін, нашар еститін не тінтуір ұстай алмайтын адам да бетті еркін пайдалана алса, ол бет қолжетімді. Осы қасиетті <strong>қолжетімділік</strong> (<span class="term-en">accessibility</span>) дейді.</p>
+<div class="wd-predict" data-wd="w5-place" data-kind="web" data-view="page">
+<p class="wd-q">Кодта <code>&lt;footer&gt;</code> <code>&lt;main&gt;</code> тегінен бұрын тұр. «Дерек мектеп станциясынан» деген сөйлем бетте қай жерден шығады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;header&gt;&lt;h1&gt;Ауа райы&lt;/h1&gt;&lt;/header&gt;
+&lt;footer&gt;&lt;p&gt;Дерек мектеп станциясынан&lt;/p&gt;&lt;/footer&gt;
+&lt;main&gt;&lt;p&gt;Бүгін 12 градус, жел солтүстіктен.&lt;/p&gt;&lt;/main&gt;</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w5-place" value="0"> <span>Беттің ең соңынан, тегінің атына сай</span></label><label><input type="radio" name="w5-place" value="1"> <span>Екінші болып, кодтағы орнынан</span></label><label><input type="radio" name="w5-place" value="2"> <span>Экранның төменгі шетіне жабысып тұрады</span></label><label><input type="radio" name="w5-place" value="3"> <span>Мүлде шықпайды, тег дұрыс орында емес</span></label></fieldset>
+<div class="wd-why" hidden><p>Аймақ тегі бөліктің мағынасын айтады, бірақ орнын ауыстырмайды: браузер кодты жоғарыдан төмен салады. Сондықтан кодтағы рет мазмұнның ретіндей болсын, <code>&lt;footer&gt;</code> соңында тұрсын.</p></div>
+</div>
+<h2 id="areas">Беттің аймақтары</h2>
+<p>Экран оқу құралы бірден секіріп бара алатын ірі бөлікті <strong>бет аймағы</strong> (<span class="term-en">landmark</span>) дейді. Көп бетке бес тег жетеді:</p>
+<table><thead><tr><th scope="col">Тег</th><th scope="col">Ішінде не тұрады</th><th scope="col">Есте сақта</th></tr></thead><tbody><tr><td><code>&lt;header&gt;</code></td><td>беттің басы: атауы, логотипі, мәзірі</td><td></td></tr><tr><td><code>&lt;nav&gt;</code></td><td>негізгі сілтемелер</td><td>сілтемелердің әр тобына емес, мәзірге ғана</td></tr><tr><td><code>&lt;main&gt;</code></td><td>осы беттің өз мазмұны</td><td>бір бетте біреу</td></tr><tr><td><code>&lt;aside&gt;</code></td><td>қосымша кеңес, қатысты сілтемелер</td><td>алып тастаса да, негізгі мазмұн түсінікті</td></tr><tr><td><code>&lt;footer&gt;</code></td><td>беттің соңы: мекенжай, автор, жылы</td><td></td></tr></tbody></table>
+<p>Мәзір мен мекенжай сайттың әр бетінде қайталанады, ал <code>&lt;main&gt;</code> ішінде осы бетте ғана бар нәрсе тұрады. <code>&lt;header&gt;</code> пен <code>&lt;footer&gt;</code> жеке мақаланың ішінде де кездеседі, онда олар бүкіл беттің емес, сол мақаланың басы мен соңы болады.</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>NVDA деген тегін экран оқу құралында <code>D</code> пернесі келесі аймаққа, <code>H</code> келесі тақырыпқа, <code>K</code> келесі сілтемеге апарады. Бетте аймақ та, тақырып та белгіленбесе, бұл пернелер ештеңе таппайды.</p>
+</div>
+<h2 id="blocks">Мақала, бөлім, жай қорап</h2>
+<p><code>&lt;main&gt;</code> ішіндегі мазмұн да бөліктерге бөлінеді. Мына бетте екі жаңалық пен бір тізім бар.</p>
+<figure class="wd-live" data-wd="w5-news" data-kind="web" data-view="page" data-h="560">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;main&gt;
+  &lt;h1&gt;Мектеп жаңалықтары&lt;/h1&gt;
+  &lt;article&gt;
+    &lt;h2&gt;Шаңғышылар күміс алды&lt;/h2&gt;
+    &lt;p&gt;&lt;time datetime="2027-02-14"&gt;14 ақпан&lt;/time&gt;&lt;/p&gt;
+    &lt;p&gt;Аудандық жарысқа 11 мектеп қатысты.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;article&gt;
+    &lt;h2&gt;Кітапханаға 40 кітап келді&lt;/h2&gt;
+    &lt;p&gt;&lt;time datetime="2027-02-11"&gt;11 ақпан&lt;/time&gt;&lt;/p&gt;
+    &lt;p&gt;Көбі - ғарыш пен табиғат туралы.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Алда не болады&lt;/h2&gt;
+    &lt;ul&gt;
+      &lt;li&gt;Химия апталығы&lt;/li&gt;
+      &lt;li&gt;Көктемгі кросс&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</code></pre><pre data-file="aimaq.css" data-lang="css"><code class="language-css">/* Дайын файл: аймақ тегтерін қоршап, атын жазады */
+main, section, article {
+  margin: 8px 0; padding: 8px 12px; border: 2px solid #9b2226; border-radius: 6px;
+}
+main::before { content: "main"; }
+section::before { content: "section"; }
+article::before { content: "article"; }
+:is(main, section, article)::before {
+  display: block; color: #9b2226; font: 14px monospace;
+}</code></pre></div>
+<figcaption>Екінші жаңалықтан кейін үшінші <code>&lt;article&gt;</code> қос: өз <code>&lt;h2&gt;</code> тақырыбы, күні және бір абзацы болсын.</figcaption>
+</figure>
+<p>Қай тегті алу керегін үш сұрақпен шешесің:</p>
+<ol><li>Бөлікті қиып алып, басқа бетке қойса да түсінікті ме? Онда - <code>&lt;article&gt;</code>: жаңалық, хабарландыру, рецепт, пікір.</li><li>Өз тақырыбы бар, бірақ осы бетсіз мағынасы толық емес пе? Онда - <code>&lt;section&gt;</code>.</li><li>Мағынасы жоқ, тек топтау керек пе? Онда - <code>&lt;div&gt;</code>, ал сөйлем ішіндегі бірнеше сөзге - <code>&lt;span&gt;</code>. Екеуі CSS пен JavaScript кезеңінде жиі керек болады.</li></ol>
+<p><code>&lt;time&gt;</code> ішіндегі «14 ақпан» адамға арналған, <code>datetime</code> мәні - бағдарламаға. Ол формадағы күн сияқты жыл, ай, күн ретімен жазылады, сондықтан жылын болжаудың керегі жоқ.</p>
+<p><a href="week-1.html#headings">Тақырып деңгейлері</a> осы бөліктерге сай болады: беттің атауы - <code>&lt;h1&gt;</code>, әр мақала мен бөлімнің атауы - <code>&lt;h2&gt;</code>, олардың ішіндегі кіші тақырып - <code>&lt;h3&gt;</code>. Экран оқу құралын қолданатын адам жаңа бетте көбіне алдымен тақырыптарды аралап шығады. <code>&lt;h2&gt;</code>-ден кейін бірден <code>&lt;h5&gt;</code> тұрса, ол арасындағы екі сатыны іздеп қалады.</p>
+<details class="wd-deep"><summary>Тереңірек: <code>&lt;section&gt;</code> қашан бет аймағына айналады</summary><div class="details-body">
+<p><code>&lt;section&gt;</code> өздігінен аймақтар тізіміне кірмейді. Оған атау берсең, кіреді:</p>
+<pre data-lang="html"><code class="language-html">&lt;section aria-labelledby="keste"&gt;
+  &lt;h2 id="keste"&gt;Автобус кестесі&lt;/h2&gt;
+&lt;/section&gt;</code></pre>
+<p><code>aria-labelledby</code> атауды <code>id</code> мәні сәйкес келетін тақырыптан алады. Мұны беттегі ең маңызды бір-екі бөлімге ғана жаса. Аймақ тым көп болса, секірудің пайдасы жоғалады.</p>
+</div></details>
+<h2 id="keyboard">Тінтуірсіз жүру</h2>
+<p>Қолы дірілдейтін не тінтуір ұстай алмайтын адам бетті пернетақтамен аралайды. Пернелері аз:</p>
+<table><thead><tr><th scope="col">Перне</th><th scope="col">Не істейді</th></tr></thead><tbody><tr><td><code>Tab</code></td><td>келесі сілтемеге, батырмаға не өріске өтеді</td></tr><tr><td><code>Shift + Tab</code></td><td>алдыңғысына қайтады</td></tr><tr><td><code>Enter</code></td><td>сілтемені ашады, батырманы басады</td></tr><tr><td>бос орын</td><td>батырманы басады, құсбелгіні қояды</td></tr></tbody></table>
+<p>Қазір тұрған элементің жиекпен қоршалып көрінеді, ол - <strong>фокус</strong> (<span class="term-en">focus</span>).</p>
+<div class="wd-predict" data-wd="w5-tab" data-kind="web" data-view="page">
+<p class="wd-q">Беттің ең басын бір рет басып, <code>Tab</code> пернесін бір рет бассаң, фокус қай жазуға түседі?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div&gt;Билет алу&lt;/div&gt;
+&lt;p&gt;&lt;a&gt;Бағыттар&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;button type="button"&gt;Кестені көру&lt;/button&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href="#komek"&gt;Көмек&lt;/a&gt;&lt;/p&gt;
+&lt;p id="komek"&gt;Кассаның телефоны: 2-14-50&lt;/p&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w5-tab" value="0"> <span>«Билет алу»</span></label><label><input type="radio" name="w5-tab" value="1"> <span>«Бағыттар»</span></label><label><input type="radio" name="w5-tab" value="2"> <span>«Кестені көру»</span></label><label><input type="radio" name="w5-tab" value="3"> <span>«Көмек»</span></label></fieldset>
+<div class="wd-why" hidden><p><code>&lt;div&gt;</code> - жай қорап, пернетақта оған тоқтамайды. <code>&lt;a&gt;</code> тегінде <code>href</code> жоқ болса, ол сілтеме емес, кәдімгі мәтін. Бірінші жеткен жері - батырма.</p></div>
+</div>
+<p>Келесі мысалда екі батырма көзге бірдей. Стиль файлы дайын, екеуіне бір көрініс береді.</p>
+<figure class="wd-live" data-wd="w5-fake" data-kind="web" data-view="page" data-h="190">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Футбол алаңын жалдау&lt;/h2&gt;
+&lt;div class="btn"&gt;Күн таңдау&lt;/div&gt;
+&lt;button type="button" class="btn"&gt;Уақыт таңдау&lt;/button&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.btn {
+  display: inline-block; padding: 12px 18px; border: 0; border-radius: 8px;
+  background: #1f4e79; color: #ffffff; font: 16px sans-serif;
+}</code></pre></div>
+<figcaption>Беттің басын басып, <code>Tab</code> пернесін екі рет бас: фокус біреуіне ғана барады. Сосын бірінші <code>&lt;div&gt;</code> тегін <code>&lt;button&gt;</code> қылып, қайтала. Жабатын тегін де ұмытпа.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Батырманы <code>&lt;div&gt;</code>-тен жасау. Тінтуірмен бәрі дұрыс көрінеді, сондықтан қате байқалмай қалады. Ал оған фокус түспейді, <code>Enter</code> әсер етпейді, экран оқу құралы оны батырма демейді. Бір нәрсе істетсең - <code>&lt;button&gt;</code>, басқа жерге апарсаң - <code>href</code> атрибуты бар <code>&lt;a&gt;</code>.</p>
+</div>
+<p>Фокус кодтағы ретпен жүреді. Мәзірде он сілтеме тұрса, адам негізгі мазмұнға жету үшін <code>Tab</code> пернесін он рет басады, әрі мұны сайттың әр бетінде қайталайды. Одан <strong>мазмұнға өту сілтемесі</strong> (<span class="term-en">skip link</span>) құтқарады.</p>
+<figure class="wd-live" data-wd="w5-skip" data-kind="web" data-view="page" data-h="380">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;a href="#mazmun"&gt;Мазмұнға өту&lt;/a&gt;
+&lt;header&gt;
+  &lt;h1&gt;Қала автобустары&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="#m2"&gt;2-маршрут&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="#m5"&gt;5-маршрут&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="#m9"&gt;9-маршрут&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+&lt;main id="mazmun"&gt;
+  &lt;p&gt;Көпір жөнделіп жатыр. &lt;a href="#m5"&gt;5-маршруттың жаңа жолын&lt;/a&gt; қара.&lt;/p&gt;
+  &lt;h2 id="m2"&gt;2-маршрут&lt;/h2&gt;
+  &lt;p&gt;Вокзал - Орталық базар, 12 минут сайын.&lt;/p&gt;
+  &lt;h2 id="m5"&gt;5-маршрут&lt;/h2&gt;
+  &lt;p&gt;Енді Самал көшесімен жүреді.&lt;/p&gt;
+  &lt;h2 id="m9"&gt;9-маршрут&lt;/h2&gt;
+  &lt;p&gt;Тек жұмыс күндері.&lt;/p&gt;
+&lt;/main&gt;</code></pre></div>
+<figcaption>Беттің басын басып, <code>Tab</code>, сосын <code>Enter</code> бас. Енді тағы бір <code>Tab</code>: фокус мәзірді аттап, бірден мазмұндағы сілтемеге түседі.</figcaption>
+</figure>
+<p>Бұл сілтеме <code>&lt;body&gt;</code> ішінде ең бірінші тұрады және <code>&lt;main&gt;</code> тегінің <code>id</code> мәніне апарады. Көп сайт оны CSS арқылы жасырып, фокус түскенде ғана шығарады. Осы сайтта да бар: бетті жаңартып, <code>Tab</code> пернесін бір рет бас.</p>
+<h2 id="names">Әр элементтің атауы болсын</h2>
+<p>Экран оқу құралы батырмаға жеткенде оның атауы мен түрін айтады: «Іздеу, батырма». Осындағы «Іздеу» - <strong>қолжетімді атау</strong> (<span class="term-en">accessible name</span>). Браузер оны батырма мен сілтеменің ішіндегі мәтіннен, өрістің <code>&lt;label&gt;</code> белгісінен, суреттің <code>alt</code> мәнінен алады.</p>
+<p>Батырмада сөздің орнына белгіше тұрса, атау қайдан шығады? Мына мысалда дайын <code>atau.css</code> әр белгішенің атауын қасына жазып тұр.</p>
+<figure class="wd-live" data-wd="w5-names" data-kind="web" data-view="page" data-h="220">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Күй тыңдау&lt;/h2&gt;
+&lt;button type="button"&gt;
+  &lt;svg width="24" height="24" viewBox="0 0 24 24"&gt;
+    &lt;path d="M6 4 L20 12 L6 20 Z"/&gt;
+  &lt;/svg&gt;
+&lt;/button&gt;
+&lt;button type="button" aria-label="Келесі күй"&gt;
+  &lt;svg width="24" height="24" viewBox="0 0 24 24"&gt;
+    &lt;path d="M4 4 L15 12 L4 20 Z M16 4 H19 V20 H16 Z"/&gt;
+  &lt;/svg&gt;
+&lt;/button&gt;
+&lt;button type="button"&gt;Тізімді тазалау&lt;/button&gt;</code></pre><pre data-file="atau.css" data-lang="css"><code class="language-css">/* Дайын файл: белгіше тұрған батырманың атауын қасына жазады */
+button { min-height: 44px; vertical-align: top; }
+button:has(svg)::after { content: "атауы жоқ"; color: #b00020; }
+button[aria-label]:has(svg)::after { content: attr(aria-label); color: #14532d; }</code></pre></div>
+<figcaption>Бірінші батырмаға <code>aria-label="Ойнату"</code> қос. Қасындағы «атауы жоқ» деген ескерту ауысады.</figcaption>
+</figure>
+<p><code>aria-label</code> экранда көрінбейтін атау береді. Ол екі жағдайда керек:</p>
+<ul><li>батырмада не сілтемеде мәтін жоқ, тек белгіше бар;</li><li>бетте бірдей екі аймақ бар: <code>&lt;nav aria-label="Негізгі мәзір"&gt;</code> және <code>&lt;nav aria-label="Тараулар"&gt;</code>.</li></ul>
+<p>Қалған жерде кәдімгі HTML жеткілікті: мәтін, <code>&lt;label&gt;</code>, <code>alt</code>.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Көрініп тұрған мәтіннің үстіне <code>aria-label</code> жазу:</p>
+<pre data-lang="html"><code class="language-html">&lt;button type="button" aria-label="btn3"&gt;Тізімді тазалау&lt;/button&gt;</code></pre>
+<p>Экран оқу құралы мәтінді тастап, «btn3» деп айтады. Дауыспен басқаратын адам да «Тізімді тазалау» деп айтса, батырма басылмайды: оның атауы енді басқа.</p>
+</div>
+<h2 id="head">Бет ашылмай тұрып</h2>
+<p>Беттің екі мәтінін адам бетті ашпай тұрып оқиды. Екеуі де <code>&lt;head&gt;</code> ішінде тұрады:</p>
+<pre data-lang="html"><code class="language-html">&lt;title&gt;Жаттығу кестесі - «Жас қыран» спорт мектебі&lt;/title&gt;
+&lt;meta name="description"
+  content="Күрес пен волейбол жаттығуларының күні мен уақыты. Бірінші жаттығу тегін."&gt;</code></pre>
+<p><code>&lt;title&gt;</code> - қойындыдағы және іздеу нәтижесіндегі атау. Экран оқу құралы бет ашылғанда алдымен соны айтады. Алға осы беттің өз атауын, соңына сайттың атауын жаз: он қойынды ашық тұрса, тек басы көрінеді.</p>
+<p><code>description</code> - <strong>бет сипаттамасы</strong> (<span class="term-en">meta description</span>). Бетте не барын бір-екі сөйлеммен айт. Іздеу жүйесі оны сілтеменің астына шығаруы мүмкін, бірақ міндетті емес: кейде беттің өз ішінен басқа үзінді таңдайды.</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Дайын бетті бір минутта тексер. Тінтуірді шетке қойып, бәрін <code>Tab</code> пен <code>Enter</code> арқылы істеп көр. Фокус қай жерде тұрғаны әрдайым көріне ме? Әр батырмаға жетті ме? Сосын тек тақырыптарды оқып шық: беттің не туралы екені солардан-ақ түсінікті ме?</p>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-post" data-wd="w5-post" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Аты жоқ қораптар</h3></div>
+<p>Ауылдық пошта бөлімшесінің беті жай <code>&lt;div&gt;</code> қораптарынан құралған. Бес қораптың әрқайсысын мағынасына сай тегке ауыстыр: <code>&lt;main&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;nav&gt;</code>. Қай қорап не екені түсініктемеде жазылған.</p>
+<p>Жазулар мен олардың реті өзгермейді, бетте бір де бір <code>&lt;div&gt;</code> қалмайды. Дайын <code>aimaq.css</code> дұрыс белгіленген аймақты қоршап көрсетеді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bazar" data-wd="w5-bazar" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Сегіз сілтемені аттап өт</h3></div>
+<p>Базар бағасын көрсететін беттің мәзірінде сегіз сілтеме бар. Пернетақтамен жүретін адам бағаға жеткенше <code>Tab</code> пернесін сегіз рет басады. Оған жол қысқарт:</p>
+<ul><li><code>&lt;body&gt;</code> ішіндегі ең бірінші элемент «Мазмұнға өту» деген сілтеме болсын;</li><li>ол <code>&lt;main&gt;</code> аймағына апарсын: <code>&lt;main&gt;</code> тегіне <code>id</code> беріп, сілтеменің <code>href</code> мәнінде соны көрсет.</li></ul>
+<p>Қалғаны өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-league" data-wd="w5-league" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ауыл лигасының нәтижелері</h3></div>
+<p>Ерлан футбол нәтижелерін тек абзацтармен жазып қойған. <code>&lt;main&gt;</code> ішін мағыналы бөліктерге бөл:</p>
+<ol><li>Әр ойын - бөлек <code>&lt;article&gt;</code>: атауы мен есебі <code>&lt;h2&gt;</code> ішінде, күні <code>&lt;time&gt;</code> ішінде, сосын сипаттамасы <code>&lt;p&gt;</code> ішінде.</li><li><code>&lt;time&gt;</code> тегінде бағдарлама оқитын күн болсын: 8 мамыр - <code>2027-05-08</code>, 9 мамыр - <code>2027-05-09</code>.</li><li>«Келесі ойындар» - бөлек <code>&lt;section&gt;</code>: <code>&lt;h2&gt;</code> тақырыбы және екі тармағы бар <code>&lt;ul&gt;</code>.</li></ol>
+<p>Сөздер мен олардың реті өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-kassa" data-wd="w5-kassa" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Кассаға пернетақта жетпейді</h3></div>
+<p>Қуыршақ театрының бетінде <code>Tab</code> пернесі үш жерге тоқтамайды. Үшеуін де дұрыс тегпен қайта жаз:</p>
+<ul><li>«Репертуар» - беттегі <code>id="repertuar"</code> тұрған бөлімге апаратын сілтеме;</li><li>«Залдың сызбасы» - жай батырма, оның әрекетін кейін JavaScript береді, сондықтан ол форманы жібермейді;</li><li>«Билет алу» - форманы жіберетін батырма.</li></ul>
+<p>Жазулар өзгермейді. <code>tabindex</code> қолданба: дұрыс тегке фокус өзі түседі.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-audiobook" data-wd="w5-audiobook" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Белгіше де, мәзір де аталсын</h3></div>
+<p>Аудиоертегі бетінде басқару батырмалары белгішемен салынған, экран оқу құралы олардың бәрін жай ғана «батырма» дейді. Керек атауларды қос:</p>
+<ul><li>белгіше тұрған үш батырма ретімен «30 секунд артқа», «Ойнату», «30 секунд алға» деп аталсын;</li><li>«Тізімді жасыр» батырмасы өз мәтінімен аталсын: үстіндегі қате <code>aria-label</code> атрибутын алып таста;</li><li>екі <code>&lt;nav&gt;</code> екі түрлі аталсын, мысалы «Негізгі мәзір» және «Ертегілер».</li></ul>
+<p>Басқа элементке <code>aria-label</code> қоспа.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-ski" data-wd="w5-ski" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Келушілердің жеті шағымы</h3></div>
+<p>Шаңғы базасының беті ашылған күні жеті хат келді:</p>
+<ol><li>«Экран оқу құралым қазақша мәтінді ағылшынша оқып кетті».</li><li>«Жиырма қойынды ашық тұрғанда осы бетті таба алмадым, атауы - Document».</li><li>«Негізгі мазмұнға бір пернемен секіре алмадым».</li><li>«Сурет туралы IMG_2041 дегенді ғана естідім».</li><li>«Тақырыптар тізімінен «Жалдау бағасы» бөлімін таппадым».</li><li>«Өріске алғашқы цифрды жазған соң, не сұралғанын ұмытып қалдым».</li><li>«<code>Tab</code> пернесімен «Жіберу» батырмасына жете алмадым».</li></ol>
+<p>Әр шағымның себебін тауып түзет. Беттің атауы мен суреттің сипаттамасын өзің ойлап тап, басқа сөздер өзгермейді. Мәзірдегі екі сілтеме бұрынғыдай өз бөліміне апарсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-birds" data-wd="w5-birds" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Мәтін бар, белгі жоқ</h3></div>
+<p>Құс бақылаушылар клубының мәтіні жиналған, бірақ ішінде бір де бір тег жоқ. Мағынасына қарап өзің белгіле, сөздердің реті өзгермейді.</p>
+<ol><li><code>&lt;title&gt;</code> пен <code>&lt;meta name="description"&gt;</code> жолын жаз. Сипаттама 50-160 таңба болсын.</li><li><code>&lt;body&gt;</code> ішінің ең басына «Мазмұнға өту» сілтемесін қос, ол <code>&lt;main&gt;</code> аймағына апарсын.</li><li>Клубтың атауы - <code>&lt;h1&gt;</code>, мәзір - үш сілтеме (<code>&lt;nav&gt;</code>), екеуі бірге беттің басында (<code>&lt;header&gt;</code>) тұрады. Мәзірдің әр сілтемесі беттегі бар <code>id</code> мәніне апарады.</li><li>Екі байқаудың әрқайсысы - бөлек <code>&lt;article&gt;</code>: тақырыбы, <code>&lt;time&gt;</code> ішіндегі күні (2027 жылғы 3 және 10 сәуір) және абзацы бар.</li><li>Ережелер - тақырыбы мен үш тармақты тізімі бар <code>&lt;section&gt;</code>.</li><li>Дүрбі туралы кеңес - қосымша (<code>&lt;aside&gt;</code>), хат жазуға шақыру - беттің соңы (<code>&lt;footer&gt;</code>). Пошта <code>mailto:</code> сілтемесі болады.</li></ol>
+<p>Тақырып деңгейлері аттамасын, тегсіз қалған мәтін болмасын.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;footer&gt;</code> беттің аймақтарын белгілейді. Көрініс өзгермейді, мағына пайда болады.</li><li>Бөлек алса да түсінікті бөлік - <code>&lt;article&gt;</code>, өз тақырыбы бар бөлім - <code>&lt;section&gt;</code>, мағынасыз қорап - <code>&lt;div&gt;</code> пен <code>&lt;span&gt;</code>.</li><li>Бетте бір <code>&lt;main&gt;</code>, бір <code>&lt;h1&gt;</code> болады. Тақырыптар төмен қарай бір сатыдан түседі.</li><li>Әрекет - <code>&lt;button&gt;</code>, басқа жерге өту - <code>href</code> атрибуты бар <code>&lt;a&gt;</code>. Екеуіне де <code>Tab</code> пернесі өзі жетеді.</li><li>Фокус кодтағы ретпен жүреді. Мәзір ұзақ болса, беттің ең басына «Мазмұнға өту» сілтемесі қойылады.</li><li><code>aria-label</code> мәтіні жоқ батырмаға және бірдей аймақ екеу болғанда керек. Көрініп тұрған мәтіннің үстіне жазылмайды.</li><li><code>&lt;title&gt;</code> пен <code>&lt;meta name="description"&gt;</code> мәтінін адам бетті ашпай тұрып оқиды.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>семантика</strong> (<span class="term-en">semantics</span>)</dt><dd>Тегтің мағынасы: бұл мәзір ме, мақала ма, әлде батырма ма, соны білдіреді.</dd></div><div><dt><strong>қолжетімділік</strong> (<span class="term-en">accessibility</span>)</dt><dd>Бетті кез келген адам, соның ішінде көрмейтін не тінтуір ұстай алмайтын адам да пайдалана алуы.</dd></div><div><dt><strong>экран оқу құралы</strong> (<span class="term-en">screen reader</span>)</dt><dd>Беттегі мәтін мен элементтерді дауыстап айтып отыратын бағдарлама.</dd></div><div><dt><strong>бет аймағы</strong> (<span class="term-en">landmark</span>)</dt><dd>Мәзір, негізгі мазмұн, беттің соңы сияқты ірі бөлік, оған бірден секіріп баруға болады.</dd></div><div><dt><strong>фокус</strong> (<span class="term-en">focus</span>)</dt><dd>Пернетақтамен жүргенде қазір қай элементте тұрғаныңды көрсететін белгі.</dd></div><div><dt><strong>мазмұнға өту сілтемесі</strong> (<span class="term-en">skip link</span>)</dt><dd>Мәзірді аттап, бірден негізгі бөлікке апаратын, беттің ең басындағы сілтеме.</dd></div><div><dt><strong>қолжетімді атау</strong> (<span class="term-en">accessible name</span>)</dt><dd>Экран оқу құралы элементті атайтын сөз: батырманың мәтіні, өрістің белгісі, суреттің <code>alt</code> мәні.</dd></div><div><dt><strong>бет сипаттамасы</strong> (<span class="term-en">meta description</span>)</dt><dd>Беттің не туралы екенін айтатын бір-екі сөйлем, іздеу нәтижесінде шығуы мүмкін.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd5-self"><li><input type="checkbox"> <span>Беттің аймақтарын мағынасына сай тегпен белгілеу</span></li><li><input type="checkbox"> <span><code>&lt;article&gt;</code>, <code>&lt;section&gt;</code> және <code>&lt;div&gt;</code> тегтерінің қайсысы керек екенін шешу</span></li><li><input type="checkbox"> <span>Бетті тек пернетақтамен тексеріп, кедергісін түзету</span></li><li><input type="checkbox"> <span>Белгіше тұрған батырмаға және екінші мәзірге түсінікті атау беру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Мәзірді қоршап тұрған <code>&lt;div&gt;</code> тегін <code>&lt;nav&gt;</code> қылдық, басқа ештеңе өзгерген жоқ. Енді не болады?</p>
+<label><input type="radio" value="a"> Сілтемелер көлденең мәзір болып қатарға тізіледі</label>
+<label><input type="radio" value="b"> Экран оқу құралы мәзірді бөлек аймақ деп таниды</label>
+<label><input type="radio" value="c"> Телефонда мәзір бір батырманың ішіне жиналады</label>
+<label><input type="radio" value="d"> Мәзір беттің жоғарғы шетіне жабысып тұрады</label>
+<p class="explain">Тег мағынаны ғана береді, орналасуды да, қозғалысты да өзгертпейді. Көлденең тізу, жинау, жабыстыру - CSS пен JavaScript-тің жұмысы.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Газет бетінде он жаңалық тұр. Әрқайсысын бөлек алып, досыңа жіберсең де түсінікті. Әр жаңалыққа қай тег лайық?</p>
+<label><input type="radio" value="a"> <code>&lt;section&gt;</code></label>
+<label><input type="radio" value="b"> <code>&lt;div&gt;</code></label>
+<label><input type="radio" value="c"> <code>&lt;aside&gt;</code></label>
+<label><input type="radio" value="d"> <code>&lt;article&gt;</code></label>
+<p class="explain">Бөлек алса да толық мағынасы бар бөлік - мақала. <code>&lt;section&gt;</code> бір мазмұнның тарауына, <code>&lt;aside&gt;</code> қосымша кеңеске керек, ал <code>&lt;div&gt;</code> ештеңе айтпайды.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. «Керек зат» деген <code>&lt;h2&gt;</code> бөлімінің ішіне «Қамырға» деген кіші тақырып керек, әрпі ұсақ болсын. Қалай жазасың?</p>
+<label><input type="radio" value="a"> <code>&lt;h3&gt;</code>, ұсақтығын кейін CSS береді</label>
+<label><input type="radio" value="b"> <code>&lt;h5&gt;</code>, ол бірден ұсақ шығады</label>
+<label><input type="radio" value="c"> <code>&lt;strong&gt;</code>, ол да қалың шығады</label>
+<label><input type="radio" value="d"> <code>&lt;h2&gt;</code>, бәрі бір деңгейде тұрсын</label>
+<p class="explain">Деңгей бағыныштылықты білдіреді: <code>&lt;h2&gt;</code> ішіндегі бөлік - <code>&lt;h3&gt;</code>. <code>&lt;h5&gt;</code> екі сатыны аттап кетеді, ал <code>&lt;strong&gt;</code> тақырыптар тізіміне мүлде түспейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. <code>&lt;div&gt;</code>-тен жасалған «Жазылу» батырмасына <code>Tab</code> пернесі жетпейді. Ең дұрыс түзету қайсысы?</p>
+<label><input type="radio" value="a"> Оған <code>aria-label</code> атрибутын қосу</label>
+<label><input type="radio" value="b"> Оны беттің ең басына көшіру</label>
+<label><input type="radio" value="c"> Оны <code>&lt;button&gt;</code> тегімен қайта жазу</label>
+<label><input type="radio" value="d"> Оның ішіне <code>&lt;strong&gt;</code> тегін салу</label>
+<p class="explain"><code>&lt;button&gt;</code> фокусты да, <code>Enter</code> пернесін де, «батырма» деген түрін де өзі алып келеді. <code>aria-label</code> атау ғана береді, ол фокус қоспайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">5. Экран оқу құралы мына батырманы қалай атайды?</p>
+<pre data-lang="html"><code class="language-html">&lt;button type="button" aria-label="ok"&gt;Билет алу&lt;/button&gt;</code></pre>
+<label><input type="radio" value="a"> «Билет алу»</label>
+<label><input type="radio" value="b"> «ok Билет алу»</label>
+<label><input type="radio" value="c"> Атауын айтпайды</label>
+<label><input type="radio" value="d"> «ok»</label>
+<p class="explain"><code>aria-label</code> ішіндегі мәтіннің орнына жүреді, оған қосылмайды. Сондықтан мәтіні көрініп тұрған батырмаға ол керек емес.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Мәзірде он екі сілтеме бар. «Мазмұнға өту» сілтемесін қай жерге қоясың?</p>
+<label><input type="radio" value="a"> <code>&lt;main&gt;</code> ішіндегі бірінші жолға</label>
+<label><input type="radio" value="b"> <code>&lt;body&gt;</code> ішіндегі ең бірінші орынға</label>
+<label><input type="radio" value="c"> Мәзірдің соңғы тармағы қылып</label>
+<label><input type="radio" value="d"> <code>&lt;footer&gt;</code> ішіне, мекенжайдың қасына</label>
+<p class="explain">Фокус кодтағы ретпен жүреді. Сілтеме мәзірден бұрын тұрса ғана, адам он екі тармақты аттап кете алады. <code>&lt;main&gt;</code> ішінде тұрса, оған бәрібір мәзір арқылы жетеді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Бетте екі <code>&lt;nav&gt;</code> бар: негізгі мәзір және тараулар тізімі. Екеуін тыңдап отырған адамға қалай ажыратасың?</p>
+<label><input type="radio" value="a"> Біреуін <code>&lt;div&gt;</code> тегіне ауыстырамын</label>
+<label><input type="radio" value="b"> Екеуіне екі түрлі <code>id</code> беремін</label>
+<label><input type="radio" value="c"> Екеуіне екі түрлі <code>aria-label</code> беремін</label>
+<label><input type="radio" value="d"> Екеуін бір <code>&lt;nav&gt;</code> ішіне біріктіремін</label>
+<p class="explain">Аймақтың атауын <code>aria-label</code> береді. <code>id</code> мәнін экран оқу құралы айтпайды, ол сілтеме мен код үшін керек.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. <code>&lt;meta name="description"&gt;</code> мәтіні қай жерден көрінуі мүмкін?</p>
+<label><input type="radio" value="a"> Іздеу нәтижесінде, сілтеменің астынан</label>
+<label><input type="radio" value="b"> Беттің өзінде, бірінші тақырыптың астынан</label>
+<label><input type="radio" value="c"> Браузер қойындысында, атауының орнына</label>
+<label><input type="radio" value="d"> Еш жерден, ол бағдарламашыға ғана жазылады</label>
+<p class="explain">Ол <code>&lt;head&gt;</code> ішінде тұр, сондықтан беттің өзінде көрінбейді. Қойындыда <code>&lt;title&gt;</code> тұрады. Іздеу жүйесі сипаттаманы нәтижеге шығаруы мүмкін, бірақ кейде басқа үзінді таңдайды.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-5.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>15 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-4.html"><small>Алдыңғы</small>← HTML · 5-сабақ: Форма</a>
+        <a class="next" href="week-7.html"><small>Келесі</small>CSS · 1-сабақ: Селектор, түс және қаріп →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

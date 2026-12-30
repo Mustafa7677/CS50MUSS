@@ -24,7 +24,7 @@ VIEWS = ("page", "console", "both")
 FILE = re.compile(r"[A-Za-z0-9][\w-]*(?:/[\w-]+)*\.(" + "|".join(LANG) + r")")
 LEVEL = {"1": ("easy", "Оңай"), "2": ("medium", "Орта"), "3": ("hard", "Қиын")}
 ID = re.compile(r"[a-z][a-z0-9-]{0,29}")
-RESERVED = {"main", "goals", "exercises", "quiz", "summary", "terms", "wl-play", "wl-h", "wp-k", "exercises-h"}
+RESERVED = {"main", "goals", "exercises", "quiz", "summary", "terms", "wl-play", "wl-h", "wp-k", "exercises-h", "self"}
 
 # Тексеру көмекшілері: құмсалғыштың ішінде бар функциялар (assets/js/ao-weblab-frame.js). Қалғаны - браузердің өзінікі.
 HELPERS = {"$", "$$", "text", "css", "rect", "click", "type", "press", "check", "select", "submit", "wait", "tick", "logs", "out", "eq", "near", "color", "hover", "src", "uses"}

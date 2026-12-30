@@ -338,16 +338,26 @@ console.log(`Кітап: ${title}`);
 console.log(`Оқылғаны: ${read} бет`);
 console.log(`Қалғаны: ${pages - read} бет`);
 === tests
-- Консольде үш жол бар, сандары дұрыс :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Кітап: Дала ертегілері", "Оқылғаны: 120 бет", "Қалғаны: 330 бет"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Кітап өзгерсе, есеп те өзгереді :: const F = Function;
-  for (const [v, want] of [[{ title: "Ақ қайың", pages: 96, read: 31 }, ["Кітап: Ақ қайың", "Оқылғаны: 31 бет", "Қалғаны: 65 бет"]], [{ pages: 200, read: 200 }, ["Оқылғаны: 200 бет", "Қалғаны: 0 бет"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+- Берілген кітаптың үш жолы да дұрыс :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ title: "Дала ертегілері", pages: 450, read: 120 }, ["Кітап: Дала ертегілері", "Оқылғаны: 120 бет", "Қалғаны: 330 бет"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Кітап өзгерсе, есеп те өзгереді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ title: "Ақ қайың", pages: 96, read: 31 }, ["Кітап: Ақ қайың", "Оқылғаны: 31 бет", "Қалғаны: 65 бет"]], [{ title: "Ақ қайың", pages: 200, read: 200 }, ["Оқылғаны: 200 бет", "Қалғаны: 0 бет"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
 === hints
@@ -389,16 +399,26 @@ distance = distance + third;
 
 console.log(`Барлығы: ${distance} км`);
 === tests
-- Код соңына дейін жетеді, консольде «Барлығы: 14 км» тұр :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Барлығы: 14 км"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Басқа қашықтықтарды да қосады :: const F = Function;
+- Код соңына дейін жетеді, 14 км шығады :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ first: 5, second: 3, third: 6 }, ["Барлығы: 14 км"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Басқа қашықтықтарды да қосады :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
   for (const [v, want] of [[{ first: 2, second: 4, third: 1 }, ["Барлығы: 7 км"]], [{ first: 10, second: 0, third: 3.5 }, ["Барлығы: 13.5 км"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
 === hints
@@ -439,16 +459,26 @@ const fare = adults * adultPrice + children * childPrice;
 console.log(`Жол ақысы: ${fare} теңге`);
 console.log(`Қайтарым: ${paid - fare} теңге`);
 === tests
-- Консольде екі жол да дұрыс :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Жол ақысы: 420 теңге", "Қайтарым: 80 теңге"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Басқа отбасыға да дұрыс есептейді :: const F = Function;
-  for (const [v, want] of [[{ adults: 1, children: 0, paid: 200 }, ["Жол ақысы: 120 теңге", "Қайтарым: 80 теңге"]], [{ adults: 3, children: 5, adultPrice: 150, childPrice: 75, paid: 1000 }, ["Жол ақысы: 825 теңге", "Қайтарым: 175 теңге"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+- Екі ересек пен үш балаға дұрыс есептейді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ adults: 2, children: 3, adultPrice: 120, childPrice: 60, paid: 500 }, ["Жол ақысы: 420 теңге", "Қайтарым: 80 теңге"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Басқа отбасыға да дұрыс есептейді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ adults: 1, children: 0, adultPrice: 120, childPrice: 60, paid: 200 }, ["Жол ақысы: 120 теңге", "Қайтарым: 80 теңге"]], [{ adults: 3, children: 5, adultPrice: 150, childPrice: 75, paid: 1000 }, ["Жол ақысы: 825 теңге", "Қайтарым: 175 теңге"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
 === hints
@@ -480,16 +510,26 @@ const pearsInput = "3";
 const total = Number(applesInput) + Number(pearsInput);
 console.log(`Барлығы: ${total} кг`);
 === tests
-- 2 кг мен 3 кг қосылып, 5 кг болады :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Барлығы: 5 кг"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Формадан келген басқа салмақтарды да қосады :: const F = Function;
+- 2 кг мен 3 кг қосылып, 5 кг болады :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ applesInput: "2", pearsInput: "3" }, ["Барлығы: 5 кг"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Формадан келген басқа салмақтарды да қосады :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
   for (const [v, want] of [[{ applesInput: "1.5", pearsInput: "2.25" }, ["Барлығы: 3.75 кг"]], [{ applesInput: "10", pearsInput: "20" }, ["Барлығы: 30 кг"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
 === hints
@@ -531,11 +571,25 @@ right = saved;
 console.log(`Сол жақта: ${left}`);
 console.log(`Оң жақта: ${right}`);
 === tests
-- Санжар сол жақта, Аружан оң жақта :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Сол жақта: Санжар", "Оң жақта: Аружан"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Айнымалылардың өзі ауысады :: const F = Function, c = src("script.js").replace(/\bleft\s*=(?![=>])[^;,\n]*/, 'left = "Дана"').replace(/\bright\s*=(?![=>])[^;,\n]*/, 'right = "Ерлан"');
-  const [a, b] = F("console", c + "\n;return [left, right];")({ log() {} });
-  return (a === "Ерлан" && b === "Дана") || `Сол жақта Дана, оң жақта Ерлан отырған еді. Ауысқаннан кейін left = "${a}", right = "${b}" болып тұр`;
+- Санжар сол жақта, Аружан оң жақта :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ left: "Аружан", right: "Санжар" }, ["Сол жақта: Санжар", "Оң жақта: Аружан"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Басқа екі оқушыны да ауыстырады :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  run({ left: "Дана", right: "Ерлан" }, 'console.log("left = " + left + ", right = " + right)');
+  return L.includes("left = Ерлан, right = Дана") || `Сол жақта Дана, оң жақта Ерлан отырған еді. Код біткенде: ${L[L.length - 1]}`;
 === hints
 - `left = right;` деп жазып көр де, консольге қара. Аружанның аты қайда кетті?
 - Меншіктеген сәтте ескі мән жоғалады. Оны алдымен үшінші айнымалыға сақтап қой.
@@ -568,16 +622,26 @@ const end = startHour * 60 + startMinute + lesson;
 
 console.log(`Бітуі: ${Math.floor(end / 60)} сағат ${end % 60} минут`);
 === tests
-- 9:50-де басталған 45 минуттық сабақ 10:35-те бітеді :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Бітуі: 10 сағат 35 минут"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Басқа уақытта да дұрыс есептейді :: const F = Function;
+- 9:50-де басталған 45 минуттық сабақ 10:35-те бітеді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ startHour: 9, startMinute: 50, lesson: 45 }, ["Бітуі: 10 сағат 35 минут"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Басқа уақытта да дұрыс есептейді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
   for (const [v, want] of [[{ startHour: 8, startMinute: 0, lesson: 40 }, ["Бітуі: 8 сағат 40 минут"]], [{ startHour: 11, startMinute: 15, lesson: 45 }, ["Бітуі: 12 сағат 0 минут"]], [{ startHour: 13, startMinute: 59, lesson: 150 }, ["Бітуі: 16 сағат 29 минут"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
 === hints
@@ -628,26 +692,37 @@ console.log(`Жеңілдік: ${saved} теңге`);
 console.log(`Төлейтінің: ${total} теңге`);
 console.log(`Тегін жеткізу: ${total >= 10000}`);
 === tests
-- Түбіртектің бес жолы да дұрыс :: const L = out.split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = ["Ұн, 3 дана", "Жеңілдіксіз: 14970 теңге", "Жеңілдік: 1796 теңге", "Төлейтінің: 13174 теңге", "Тегін жеткізу: true"].find((x) => !L.includes(x));
-  return !no || (out ? `Консольде «${no}» деген жол жоқ. Қазір онда: «${L.join(" / ")}»` : "Консоль әзірге бос");
-- Басқа тауарға да есептейді :: const F = Function;
-  for (const [v, want] of [[{ item: "Күріш", priceInput: "890", count: 5, discount: 10 }, ["Күріш, 5 дана", "Жеңілдіксіз: 4450 теңге", "Жеңілдік: 445 теңге", "Төлейтінің: 4005 теңге", "Тегін жеткізу: false"]], [{ priceInput: "355", count: 3, discount: 7 }, ["Жеңілдік: 75 теңге", "Төлейтінің: 990 теңге"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+- Ұнның түбіртегінде бес жол да дұрыс :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ item: "Ұн", priceInput: "4990", count: 3, discount: 12 }, ["Ұн, 3 дана", "Жеңілдіксіз: 14970 теңге", "Жеңілдік: 1796 теңге", "Төлейтінің: 13174 теңге", "Тегін жеткізу: true"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
-- Тура 10000 теңгеде де жеткізу тегін :: const F = Function;
-  for (const [v, want] of [[{ priceInput: "1250", count: 8, discount: 0 }, ["Төлейтінің: 10000 теңге", "Тегін жеткізу: true"]]]) {
-    const L = [];
-    let c = src("script.js");
-    for (const k in v) c = c.replace(RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"), () => k + " = " + JSON.stringify(v[k]));
-    F("console", c)({ log: (...a) => L.push(a.map(String).join(" ")) });
-    const got = L.join("\n").split("\n").map((x) => x.replace(/ +/g, " ").trim()), no = want.find((x) => !got.includes(x));
-    if (no) return `${Object.entries(v).map(([k, x]) => k + " = " + JSON.stringify(x)).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${got.join(" / ")}»`;
+- Басқа тауарға да есептейді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ item: "Күріш", priceInput: "890", count: 5, discount: 10 }, ["Күріш, 5 дана", "Жеңілдіксіз: 4450 теңге", "Жеңілдік: 445 теңге", "Төлейтінің: 4005 теңге", "Тегін жеткізу: false"]], [{ item: "Ірімшік", priceInput: "355", count: 3, discount: 7 }, ["Жеңілдік: 75 теңге", "Төлейтінің: 990 теңге"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
+  }
+  return true;
+- Тура 10000 теңгеде де жеткізу тегін :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  for (const [v, want] of [[{ item: "Шай", priceInput: "1250", count: 8, discount: 0 }, ["Төлейтінің: 10000 теңге", "Тегін жеткізу: true"]]]) {
+    const no = want.find((x) => !run(v).includes(x));
+    if (no) return `${Object.entries(v).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(", ")} болғанда «${no}» шығуы керек, ал консольде: «${L.join(" / ").slice(0, 200) || "ештеңе жоқ"}»`;
   }
   return true;
 === hints
@@ -693,9 +768,14 @@ console.log(`Бұл - ${hours} сағат ${week % 60} минут`);
 - Консольде кемінде үш жол бар :: logs.length >= 3 || `Қазір консольде ${logs.length} жол бар, кемінде үшеу керек`
 - Кемінде бір санды код есептеп шығарған :: const given = src("script.js").match(/\d+(?:\.\d+)?/g) || [], shown = logs.join(" ").match(/\d+(?:\.\d+)?/g) || [];
   return shown.some((x) => !given.includes(x)) || "Консольдегі сандардың бәрі кодта қолмен жазылған. Кемінде біреуін есеп шығарсын";
-- Екі сан айнымалы нәтижеге әсер етеді :: const F = Function, code = src("script.js"), all = [...code.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*-?\d+(?:\.\d+)?\s*(?:;|,|\n|$)/g)].map((m) => m[1]);
-  const play = (k) => { const L = []; F("console", k ? code.replace(RegExp("(\\b" + k + "\\s*=\\s*)-?[\\d.]+"), "$1 7919") : code)({ log: (...a) => L.push(a.map(String).join(" ")) }); return L.join("\n"); };
-  const works = all.filter((k) => play(k) !== play());
+- Екі сан айнымалы нәтижеге әсер етеді :: const L = [], tag = document.createElement("script");
+  const run = (v, more = "") => { let n = 0, c = src("script.js"); L.length = 0;
+    for (const k in v) { const r = RegExp("\\b" + k + "\\s*=(?![=>])\\s*(?:\\[[^\\]]*\\]|[^;,\\n]*)"); if (!r.test(c)) throw new Error("Берілген «" + k + "» айнымалысы табылмады: оның атын өзгертпе"); c = c.replace(r, () => k + " = " + JSON.stringify(v[k])); }
+    window.__t = { go: () => { if (++n > 20000) throw new Error("цикл тоқтамайды"); }, log: (...a) => { __t.go(); L.push(...a.map(String).join(" ").split("\n").map((x) => x.replace(/ +/g, " ").trim())); }, end: (e) => L.splice(9, L.length, "Қате: " + e.message) };
+    tag.text = "{ const console = __t; try { " + c.replace(/\bwhile\s*\(/g, "while (__t.go(), ").replace(/\bfor\s*\(((?:[^;(){}]|\([^(){};]*\))*);(?!\s*;)/g, "for ($1; __t.go(), ") + "\n;" + more + "\n} catch (e) { __t.end(e); } }";
+    document.head.append(tag.cloneNode(true)); return L; };
+  const all = [...src("script.js").matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*-?\d+(?:\.\d+)?\s*(?:;|,|\n|$)/g)].map((m) => m[1]);
+  const now = run({}).join("\n"), works = all.filter((k) => run({ [k]: 7919 }).join("\n") !== now);
   return works.length >= 2 || `Мәнін өзгерткенде нәтижесі де өзгеретін сан айнымалы: ${works.length}. Кемінде екеу керек`;
 === hints
 - Алдымен қағазға бір сөйлем жаз: «…-ды …-ға көбейтсем, … шығады». Ондағы сандар - берілген айнымалылар, жауабы - код есептейтін мән.

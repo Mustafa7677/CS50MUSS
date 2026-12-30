@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 2-сабақ: Шарттар мен логика - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 2-сабақ: Шарттар мен логика - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 2-сабақ. Код жағдайға қарай басқа жолмен жүреді: if, салыстыру, логикалық операторлар.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-18.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-18.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 2-сабақ: Шарттар мен логика - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-18.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 2-сабақ. Код жағдайға қарай басқа жолмен жүреді: if, салыстыру, логикалық операторлар.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="2">
+        <div class="num">JavaScript · 2-сабақ</div>
+        <h1>Шарттар мен логика</h1>
+        <p>Алдыңғы сабақта код бір жолмен ғана жүрді. Енді ол жағдайға қарап таңдайды: аязда бір кеңес, жылыда басқа кеңес береді. Шартты дұрыс құруды және шекарадағы мәнде қателеспеуді үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-18" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-18" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#if" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#if" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>12 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Бағдарламаны <code>if</code>, <code>else if</code>, <code>else</code> арқылы бірнеше жолға бөлу</li><li>Шарттарды <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> арқылы біріктіру</li><li>Шартты шекарадағы мәндермен тексеру</li><li>Жоқ мәннің орнына әдепкісін <code>??</code> арқылы қою</li><li>Таңдауға <code>if</code>, <code>switch</code> не <code>? :</code> жазуларының қайсысы ыңғайлы екенін шешу</li></ul></div>
+
+<h2 id="if">Код жағдайға қарап таңдайды</h2>
+<p>Мына бағдарлама далаға шығар алдында кеңес береді. Ол екі сөйлемді де біледі, бірақ біреуін ғана айтады.</p>
+<figure class="wd-live" data-wd="w18-frost" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const temp = -18;
+
+if (temp &lt; -15) {
+  console.log("Қалың киін: тон, бөрік, биялай.");
+} else {
+  console.log("Күртеше жетеді.");
+}
+
+console.log("Жолың болсын!");</code></pre></div>
+<figcaption><code>temp</code> мәнін 4, сосын тура -15 қыл. Дәл -15 болғанда қай кеңес шығады?</figcaption>
+</figure>
+<p>Қай сөйлем шығатынын жақшадағы <strong>шарт</strong> (<span class="term-en">condition</span>) шешеді. <code>temp &lt; -15</code> - салыстыру, оның жауабы не <code>true</code>, не <code>false</code>.</p>
+<ul><li><code>if (…)</code> «егер» дегенді білдіреді. Шарт <code>true</code> болса, одан кейінгі фигуралы жақшаның іші орындалады.</li><li><code>else</code> - «әйтпесе». Оның жақшасы шарт <code>false</code> болғанда ғана орындалады.</li><li><code>{ }</code> бірге орындалатын жолдарды біріктіреді, мұндай бөлікті <strong>блок</strong> (<span class="term-en">block</span>) дейді. Ішіндегі жолдар екі бос орынға шегіндіріледі.</li><li>Соңғы жол блоктардың сыртында тұр, сондықтан екі жағдайда да шығады.</li></ul>
+<p><code>else</code> міндетті емес. Шарт орындалмағанда істейтін ештеңе болмаса, оны жазбайсың.</p>
+<p>Салыстыру белгілері алтау:</p>
+<table><thead><tr><th scope="col">Белгісі</th><th scope="col">Оқылуы</th><th scope="col">Мысалы</th></tr></thead><tbody><tr><td><code>===</code></td><td>тең</td><td><code>7 === 7</code> нәтижесі <code>true</code></td></tr><tr><td><code>!==</code></td><td>тең емес</td><td><code>7 !== 7</code> нәтижесі <code>false</code></td></tr><tr><td><code>&lt;</code></td><td>кіші</td><td><code>-18 &lt; -15</code> нәтижесі <code>true</code></td></tr><tr><td><code>&lt;=</code></td><td>кіші не тең</td><td><code>-15 &lt;= -15</code> нәтижесі <code>true</code></td></tr><tr><td><code>&gt;</code></td><td>үлкен</td><td><code>-15 &gt; -15</code> нәтижесі <code>false</code></td></tr><tr><td><code>&gt;=</code></td><td>үлкен не тең</td><td><code>-15 &gt;= -15</code> нәтижесі <code>true</code></td></tr></tbody></table>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>«-15 градустан суық» пен «-15 градус не одан суық» - екі бөлек ереже: бірінде <code>&lt;</code>, екіншісінде <code>&lt;=</code> тұрады. Шарт жазған сайын дәл шекарадағы санды қойып көр. Шарттағы қатенің көбі сол жерден шығады.</p>
+</div>
+<h2 id="chain">Екіден көп жол: else if</h2>
+<p>Саябақтағы әткеншекке адамды бойына қарап жібереді. Мұнда жауап екеу емес, үшеу.</p>
+<figure class="wd-live" data-wd="w18-ride" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const height = 128;
+
+if (height &lt; 110) {
+  console.log("Бұл әткеншекке әлі ерте.");
+} else if (height &lt; 140) {
+  console.log("Ересек адаммен бірге отыр.");
+} else {
+  console.log("Өзің отыра бер.");
+}</code></pre></div>
+<figcaption><code>height</code> мәнін 109, 110, 139, 140 қылып көр. Жауап қай сандарда ауысады?</figcaption>
+</figure>
+<p>Шарттар жоғарыдан төмен қарай тексеріледі. Бірінші <code>true</code> шыққан блок орындалады да, қалғанына код қарамайды. Сондықтан екінші шартта <code>height &gt;= 110</code> деп қайталаудың керегі жоқ: кезек оған жетсе, бойдың 110-нан кем емес екені белгілі.</p>
+<p>Осыдан тағы бір нәрсе шығады: шарттардың орнын ауыстырсаң, жауап та ауысуы мүмкін.</p>
+<div class="wd-predict" data-wd="w18-medal" data-kind="js" data-view="console">
+<p class="wd-q">Оқушы 95 ұпай жинады. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const points = 95;
+let medal = "жоқ";
+
+if (points &gt;= 50) {
+  medal = "қола";
+} else if (points &gt;= 70) {
+  medal = "күміс";
+} else if (points &gt;= 90) {
+  medal = "алтын";
+}
+console.log(medal);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w18-medal" value="0"> <span><code>алтын</code></span></label><label><input type="radio" name="w18-medal" value="1"> <span><code>күміс</code></span></label><label><input type="radio" name="w18-medal" value="2"> <span><code>қола</code></span></label><label><input type="radio" name="w18-medal" value="3"> <span><code>жоқ</code></span></label></fieldset>
+<div class="wd-why" hidden><p>95 саны 50-ден үлкен, сондықтан бірінші шарт-ақ <code>true</code> болды, қалған екеуі тексерілген жоқ. Мұндай тізбекте ең қатаң шарт бірінші тұруы керек: алдымен 90, сосын 70, соңында 50.</p></div>
+</div>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Алдыңғы сабақта жасаған <code>script.js</code> файлын аш та, ішіндегі кодты өшір.</li><li>Бірінші жолға <code>const height = Number(prompt("Бойың неше сантиметр?"));</code> деп жаз. <code>prompt</code> терезе ашады да, адам терген мәтінді қайтарады.</li><li>Оның астына әткеншек туралы шарттарды көшіріп қой.</li><li>Бетті браузерде аш, сұраққа жауап бер де, консольге қара. <code>console.log</code> орнына <code>alert</code> жазсаң, жауап та терезеде шығады.</li></ol>
+</div>
+<h2 id="logic">Бірнеше шартты біріктіру</h2>
+<p>Тау үйірмесі 10 мен 14 жас аралығындағы балаларды алады, ата-анасының келісімі де керек. Бір салыстыру бұған жетпейді.</p>
+<figure class="wd-live" data-wd="w18-climb" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const age = 12;
+const hasConsent = false;
+
+if (age &gt;= 10 &amp;&amp; age &lt;= 14 &amp;&amp; hasConsent) {
+  console.log("Үйірмеге жазылдың.");
+}
+if (age &lt; 10 || age &gt; 14) {
+  console.log("Жасың сай келмейді.");
+}
+if (!hasConsent) {
+  console.log("Ата-анаңның келісімін ала кел.");
+}</code></pre></div>
+<figcaption><code>hasConsent</code> мәнін <code>true</code> қыл. Сосын <code>age</code> мәнін 15-ке ауыстыр. Әр жолы қай жолдар шығатынын алдын ала айтып көр.</figcaption>
+</figure>
+<p>Шарттарды біріктіретін белгілерді <strong>логикалық оператор</strong> (<span class="term-en">logical operator</span>) дейді:</p>
+<table><thead><tr><th scope="col">Жазылуы</th><th scope="col">Оқылуы</th><th scope="col">Қашан <code>true</code></th></tr></thead><tbody><tr><td><code>a &amp;&amp; b</code></td><td>a және b</td><td>екеуі де <code>true</code> болса</td></tr><tr><td><code>a || b</code></td><td>a немесе b</td><td>кемінде біреуі <code>true</code> болса</td></tr><tr><td><code>!a</code></td><td>a емес</td><td>a <code>false</code> болса</td></tr></tbody></table>
+<p><code>&amp;&amp;</code> белгісі <code>||</code> белгісінен бұрын орындалады, көбейту қосудан бұрын орындалғандай. Екеуі бір шартта тұрса, жақша қой: <code>hasTicket &amp;&amp; (isStudent || isTeacher)</code>. Сонда код та, оны оқыған адам да шатаспайды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Аралықты математикадағыдай <code>10 &lt;= age &lt;= 14</code> деп жазу. Код алдымен <code>10 &lt;= age</code> салыстыруын орындап, <code>true</code> не <code>false</code> алады, сосын сол жауапты 14-пен салыстырады. Нәтиже әрдайым <code>true</code>, 40 жастағы адам да «сай келеді». Аралық екі салыстырудан тұрады: <code>age &gt;= 10 &amp;&amp; age &lt;= 14</code>.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: код екінші шартты кейде қарамайды</summary><div class="details-body">
+<p><code>a &amp;&amp; b</code> ішінде <code>a</code> жалған болса, жауап белгілі: <code>b</code> қандай болса да, <code>false</code>. Сондықтан код <code>b</code> бөлігін мүлде орындамайды. <code>a || b</code> ішінде <code>a</code> шын болса, тура солай тоқтайды. Мұны қысқа тізбек (short-circuit evaluation) дейді.</p>
+<p>Бұл қасиет бөлуде көмектеседі: <code>count &gt; 0 &amp;&amp; total / count &gt; 100</code> шартында <code>count</code> нөл болса, бөлу орындалмайды.</p>
+</div></details>
+<h2 id="truthy">Мәннің өзі шарт болса</h2>
+<p>Мына код сәрсенбіні де демалыс деп жариялады. Қате оң жақтағы шартта.</p>
+<figure class="wd-live" data-wd="w18-weekend" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const day = "сәрсенбі";
+
+if (day === "сенбі" || "жексенбі") {
+  console.log("Бүгін демалыс!");
+} else {
+  console.log("Бүгін сабақ бар.");
+}</code></pre></div>
+<figcaption>Оң жақтағы бөлікті <code>day === "жексенбі"</code> қылып түзет. Сосын <code>day</code> мәніне әр күннің атын қойып тексер.</figcaption>
+</figure>
+<p><code>||</code> белгісінің оң жағында салыстыру емес, жалғыз мәтін тұр. <code>if</code> жақшасында <code>true</code> мен <code>false</code> ғана емес, кез келген мән тұра алады, код оны өзі екінің біріне айналдырады. Мына алтауы <code>false</code> болып саналады, оларды <strong>жалған мән</strong> (<span class="term-en">falsy value</span>) дейді:</p>
+<pre data-lang="js"><code class="language-javascript">false   0   ""   null   undefined   NaN</code></pre>
+<p>Осы курста кездесетін қалған мәндердің бәрі <code>true</code> болып саналады. <code>"жексенбі"</code> - бос емес мәтін, демек әрдайым <code>true</code>, сондықтан бүкіл шарт та <code>true</code> болды.</p>
+<p>Бұл ереже қатеге ғана емес, пайдаға да жарайды: <code>if (nick)</code> деген шарт «лақап аты бос емес пе» деп сұрайды.</p>
+<div class="wd-predict" data-wd="w18-zero" data-kind="js" data-view="console">
+<p class="wd-q">Адам формаға 0 деп терді, ал форма мәнді мәтін қылып береді. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const typed = "0";
+
+if (typed) {
+  console.log("Бір нәрсе терілді");
+} else {
+  console.log("Өріс бос");
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w18-zero" value="0"> <span><code>Өріс бос</code></span></label><label><input type="radio" name="w18-zero" value="1"> <span><code>Бір нәрсе терілді</code></span></label><label><input type="radio" name="w18-zero" value="2"> <span><code>Екі жол да шығады</code></span></label><label><input type="radio" name="w18-zero" value="3"> <span><code>Ештеңе шықпайды</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>0</code> саны жалған болып саналады, бірақ мұнда сан емес, бір таңбадан тұратын <code>"0"</code> мәтіні тұр. Мәтіннің ішінен тек бос мәтін <code>""</code> жалған.</p></div>
+</div>
+<h2 id="short">Қысқа жазулар: <code>? :</code> және <code>??</code></h2>
+<p>Екі мәннің бірін таңдау үшін бес жол <code>if</code> көп. Мұндайда <strong>үштік оператор</strong> (<span class="term-en">ternary operator</span>) ыңғайлы: сұрақ белгісінен кейін шарт орындалғандағы мән, қос нүктеден кейін қалған жағдайдағы мән тұрады.</p>
+<figure class="wd-live" data-wd="w18-short" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const seats = 3;
+const nick = null;
+
+const sign = seats &gt; 0 ? "Орын бар" : "Орын жоқ";
+const shown = nick ?? "Қонақ";
+
+console.log(sign);
+console.log(`Сәлем, ${shown}!`);</code></pre></div>
+<figcaption><code>seats</code> мәнін 0, <code>nick</code> мәнін <code>"Алуа"</code> қыл. Сосын <code>nick</code> мәнін <code>""</code> қылып көр: неге «Қонақ» шықпады?</figcaption>
+</figure>
+<p><code>??</code> белгісі «жоқ болса, мынаны ал» дейді. Сол жағында <code>null</code> не <code>undefined</code> тұрса, оң жағындағы <strong>әдепкі мән</strong> (<span class="term-en">default value</span>) алынады. Бос мәтін мен нөл - берілген мән, сондықтан <code>??</code> оларға тимейді.</p>
+<p>Ескі кодта осы жұмысқа <code>||</code> қолданылады. Ол сол жағы жалған болса-ақ, оң жағын алады. Айырмасы нөлде көрінеді:</p>
+<div class="wd-predict" data-wd="w18-discount" data-kind="js" data-view="console">
+<p class="wd-q">Сатушы жеңілдікті әдейі 0 қылып қойды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const discount = 0;
+console.log(discount || 10, discount ?? 10);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w18-discount" value="0"> <span><code>0 0</code></span></label><label><input type="radio" name="w18-discount" value="1"> <span><code>0 10</code></span></label><label><input type="radio" name="w18-discount" value="2"> <span><code>10 10</code></span></label><label><input type="radio" name="w18-discount" value="3"> <span><code>10 0</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>||</code> үшін 0 - жалған мән, сондықтан ол 10 деген санды алды: дүкен сұрамаған жеңілдік беріп қойды. <code>??</code> нөлді берілген мән деп түсінеді де, өзгертпейді.</p></div>
+</div>
+<h2 id="switch">switch: бір мән, көп нұсқа</h2>
+<p>Апта күніне қарап үйірме таңдау керек болса, бір айнымалы қайта-қайта салыстырылады. Мұндай тізбекті <code>switch</code> ықшамдайды.</p>
+<figure class="wd-live" data-wd="w18-club" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const day = "сәрсенбі";
+
+switch (day) {
+  case "дүйсенбі":
+  case "бейсенбі":
+    console.log("Жүзу");
+    break;
+  case "сәрсенбі":
+    console.log("Шахмат");
+    break;
+  default:
+    console.log("Бүгін үйірме жоқ");
+}</code></pre></div>
+<figcaption>Соңғы <code>break</code> жолын өшіріп көр. Неге енді екі жол шықты? Сосын <code>day</code> мәнін <code>"бейсенбі"</code> қыл.</figcaption>
+</figure>
+<p><code>switch</code> жақшасындағы мәнді әр <code>case</code> жанындағы нұсқамен салыстырады, <code>===</code> сияқты дәл. Сай келген жерден бастап төмен қарай орындайды, <code>break</code> кездескенде шығады. Екі <code>case</code> қатар тұрса, екеуінің жауабы бір. <code>default</code> ешқайсысы сай келмегенде орындалады.</p>
+<p>Енді таңдаудың төрт жолын білесің:</p>
+<table><thead><tr><th scope="col">Жағдай</th><th scope="col">Ыңғайлысы</th></tr></thead><tbody><tr><td>сандар аралығы не бірнеше айнымалы</td><td><code>if … else if</code></td></tr><tr><td>бір айнымалының нақты мәндері</td><td><code>switch</code></td></tr><tr><td>екі мәннің бірін айнымалыға салу</td><td><code>? :</code></td></tr><tr><td>мән жоқ болса, орнына басқасын қою</td><td><code>??</code></td></tr></tbody></table>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-cold" data-wd="w18-cold" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Аязда сабақ қайда өтеді</h3></div>
+<p>Бір мектептің ережесі мынадай: таңертең -25 градус не одан суық болса, сабақ үйде өтеді. Код <code>temp</code> мәніне қарап, бір ғана жол шығарсын: <code>Сабақ үйде</code> не <code>Сабақ мектепте</code>.</p>
+<p>Тексеру <code>temp</code> мәнін ауыстырып көреді, ішінде тура -25 те бар.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-shop" data-wd="w18-shop" data-kind="js" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Дүкен әрдайым жабық</h3></div>
+<p>Есікте «ашық» деп тұр, ал бағдарлама «жабық» дейді. Шарттағы бір қатені тап та, түзет.</p>
+<p><code>sign</code> мәні <code>"ашық"</code> болса, <code>Дүкен ашық, кіре бер.</code> деген жол, <code>"жабық"</code> болса, <code>Дүкен жабық, ертең кел.</code> деген жол шығуы керек. Тексеру екі жазуды да қойып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-parcel" data-wd="w18-parcel" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сәлемдеменің ақысы</h3></div>
+<p>Пошта сәлемдеменің ақысын салмағына қарап алады:</p>
+<table><thead><tr><th scope="col">Салмағы</th><th scope="col">Ақысы</th></tr></thead><tbody><tr><td>1 кг және одан жеңіл</td><td>900 теңге</td></tr><tr><td>1 кг-нан ауыр, 5 кг-нан аспайды</td><td>1600 теңге</td></tr><tr><td>5 кг-нан ауыр, 20 кг-нан аспайды</td><td>3200 теңге</td></tr><tr><td>20 кг-нан ауыр</td><td>қабылданбайды</td></tr></tbody></table>
+<p>Код <code>weight</code> мәніне қарап, бір жол шығарсын: <code>Ақысы: 1600 теңге</code> сияқты не <code>Қабылданбайды</code>. Тексеру салмақты ауыстырып көреді, ішінде тура 1, 5 және 20 кг де бар.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pool" data-wd="w18-pool" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Бассейнге кім кіреді</h3></div>
+<p>Бассейнге кіру үшін арнайы қалпақ міндетті. Оған қоса адам не 12 жасқа толған болуы, не ересек адаммен бірге келуі керек.</p>
+<p>Код <code>age</code>, <code>hasCap</code> (қалпағы бар ма) және <code>withAdult</code> (ересекпен келді ме) мәндеріне қарап, бір жол шығарсын: <code>Кіруге болады</code> не <code>Кіруге болмайды</code>. Тексеру үшеуін де әртүрлі қылып қояды.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-night" data-wd="w18-night" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Кітапхана түнде де ашық</h3></div>
+<p>Кітапхана сағат 10-да ашылып, 18-де жабылады. Ал сайт түнгі 23-те де «ашық» деп көрсетеді. Шартты түзет.</p>
+<p><code>hour</code> - қазіргі сағат, 0 мен 23 арасындағы бүтін сан. Сағат 10-нан бастап <code>Кітапхана ашық</code>, 18-ден бастап <code>Кітапхана жабық</code> шығады. Тексеру бірнеше сағатты қойып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-settings" data-wd="w18-settings" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ойынның баптауы</h3></div>
+<p>Ойын іске қосылғанда сақталған баптауды оқиды. Ойыншы әлі таңдамаған болса, мәннің орнында <code>null</code> тұрады. Код үш жол шығарсын:</p>
+<pre data-lang="text"><code class="language-plaintext">Дыбыс: 0
+Тіл: қазақша
+Деңгей: қиын</code></pre>
+<ul><li>Дыбыс таңдалмаған болса, 50 шығады. Ал 0 - ойыншының өзі таңдаған мәні, оған тиіспе.</li><li>Тіл таңдалмаған болса, «қазақша» шығады.</li><li>Деңгейдің атын <code>switch</code> арқылы тап: 1 - «жеңіл», 2 - «орташа», 3 - «қиын», басқа сан болса - «белгісіз».</li></ul>
+<p>Тексеру үш айнымалының да мәнін ауыстырады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bus" data-wd="w18-bus" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Келесі автобус</h3></div>
+<p>Ауылдан қалаға күніне үш автобус шығады: 8:15, 12:30 және 17:45. <code>hour</code> пен <code>minute</code> - қазіргі уақыт. Код келесі автобусты және оған неше минут қалғанын шығарсын:</p>
+<pre data-lang="text"><code class="language-plaintext">Келесі автобус: 12:30
+Қалған уақыт: 40 минут</code></pre>
+<p>Автобус дәл қазір шығып тұрса, қалған уақыт - 0 минут. Соңғы автобус кетіп қалған болса, бір ғана жол шығады: <code>Бүгін автобус жоқ</code>. Тексеру уақытты бірнеше рет ауыстырады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-advice" data-wd="w18-advice" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз кеңесшің</h3></div>
+<p>Далаға шығар алдында кеңес беретін бағдарлама жаз. Кеңестің сөзін де, шекараларды да өзің таңдайсың. Берілгені екеу: <code>temp</code> - температура, <code>rain</code> - жаңбыр жауып тұр ма (<code>true</code> не <code>false</code>).</p>
+<ul><li>Әр жағдайда дәл бір жол шығады, ол бос болмайды.</li><li>Қатты аязда (-20), жылыда (20) және аптапта (38) кеңес үш түрлі.</li><li>20 градуста жаңбыр жауса, кеңес құрғақ күндегіден басқаша.</li><li>Кемінде бір шартта <code>&amp;&amp;</code> не <code>||</code> бар.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>if</code> жақшасындағы шарт <code>true</code> болса, бірінші блок орындалады, әйтпесе <code>else</code> блогы.</li><li><code>else if</code> тізбегі жоғарыдан төмен тексеріледі, бірінші <code>true</code> шыққан блок қана орындалады. Сондықтан шарттардың реті маңызды.</li><li><code>&amp;&amp;</code> - екеуі де, <code>||</code> - кемінде біреуі, <code>!</code> - керісінше. Аралық екі бөлек салыстырумен жазылады.</li><li>Жалған мәндер: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. <code>"0"</code> мәтіні - жалған емес.</li><li><code>шарт ? a : b</code> екі мәннің бірін береді, <code>a ?? b</code> сол жағы <code>null</code> не <code>undefined</code> болса ғана <code>b</code> алады.</li><li><code>switch</code> бір мәнді нақты нұсқалармен салыстырады. <code>break</code> ұмытылса, келесі нұсқа да орындалып кетеді.</li><li>Шартты жазған соң дәл шекарадағы мәнді қойып тексер.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>шарт</strong> (<span class="term-en">condition</span>)</dt><dd>Жауабы <code>true</code> не <code>false</code> болатын сұрақ. <code>if</code> сөзінен кейінгі жақшада тұрады.</dd></div><div><dt><strong>блок</strong> (<span class="term-en">block</span>)</dt><dd>Фигуралы жақшаға алынған, бірге орындалатын жолдар.</dd></div><div><dt><strong>логикалық оператор</strong> (<span class="term-en">logical operator</span>)</dt><dd>Екі тексеруді біріктіретін не жауапты керісінше қылатын белгі, мысалы <code>&amp;&amp;</code> мен <code>!</code>.</dd></div><div><dt><strong>жалған мән</strong> (<span class="term-en">falsy value</span>)</dt><dd><code>if</code> ішінде <code>false</code> болып саналатын нәрсе: <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>.</dd></div><div><dt><strong>үштік оператор</strong> (<span class="term-en">ternary operator</span>)</dt><dd>Екі мәннің бірін бір жолда таңдайтын жазу: <code>шарт ? мән1 : мән2</code>.</dd></div><div><dt><strong>әдепкі мән</strong> (<span class="term-en">default value</span>)</dt><dd>Адам ештеңе таңдамағанда қолданылатын дайын жауап.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd18-self"><li><input type="checkbox"> <span>Бағдарламаны <code>if</code>, <code>else if</code>, <code>else</code> арқылы бірнеше жолға бөлу</span></li><li><input type="checkbox"> <span>Шарттарды <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> арқылы біріктіру</span></li><li><input type="checkbox"> <span>Шартты шекарадағы мәндермен тексеру</span></li><li><input type="checkbox"> <span>Жоқ мәннің орнына әдепкісін <code>??</code> арқылы қою</span></li><li><input type="checkbox"> <span>Таңдауға <code>if</code>, <code>switch</code> не <code>? :</code> жазуларының қайсысы ыңғайлы екенін шешу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. 50 ұпай алған оқушыға қандай жауап шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const score = 50;
+if (score &gt; 50) {
+  console.log("Өттің");
+} else {
+  console.log("Қайта тапсыр");
+}</code></pre>
+<label><input type="radio" value="a"> Өттің</label>
+<label><input type="radio" value="b"> Қайта тапсыр</label>
+<label><input type="radio" value="c"> Екі жол да шығады</label>
+<label><input type="radio" value="d"> Ештеңе шықпайды</label>
+<p class="explain"><code>50 &gt; 50</code> салыстыруының жауабы - <code>false</code>. 50-дің өзі де өтсін десе, <code>&gt;=</code> жазылуы керек еді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Қай шарт «7-ден 12 жасқа дейін, екеуі де кіреді» дегенді білдіреді?</p>
+<label><input type="radio" value="a"> <code>7 &lt;= age &lt;= 12</code></label>
+<label><input type="radio" value="b"> <code>age &gt;= 7 || age &lt;= 12</code></label>
+<label><input type="radio" value="c"> <code>age &gt;= 7 &amp;&amp; age &lt;= 12</code></label>
+<label><input type="radio" value="d"> <code>age &gt; 7 &amp;&amp; age &lt; 12</code></label>
+<p class="explain">Бірінші жазу математикада дұрыс, ал кодта әрдайым <code>true</code> береді. <code>||</code> жазылса да солай: кез келген жас екі шарттың біріне сай келеді. Соңғысы 7 мен 12-нің өзін кіргізбейді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. <code>let ready = false;</code> деп жазылған, одан кейін <code>if (ready = true)</code> тұр. Не болады?</p>
+<label><input type="radio" value="a"> <code>ready</code> мәні <code>true</code> болып, блок әрдайым орындалады</label>
+<label><input type="radio" value="b"> Екі мән тең емес, блок орындалмайды</label>
+<label><input type="radio" value="c"> Код қате беріп тоқтайды</label>
+<label><input type="radio" value="d"> Блок бір рет өткізіліп, <code>else</code> орындалады</label>
+<p class="explain">Бір теңдік белгісі салыстырмайды, мән береді. Айнымалы <code>let</code> болғандықтан, қате туралы хабар да шықпайды.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. Қоймада қалған тауар саны: <code>const stock = 0;</code>. <code>stock || 5</code> пен <code>stock ?? 5</code> не береді?</p>
+<label><input type="radio" value="a"> 5 пен 0</label>
+<label><input type="radio" value="b"> 0 мен 5</label>
+<label><input type="radio" value="c"> 5 пен 5</label>
+<label><input type="radio" value="d"> 0 мен 0</label>
+<p class="explain"><code>||</code> нөлді жалған мән деп, орнына 5 алады. <code>??</code> тек <code>null</code> мен <code>undefined</code> орнына басқа мән қояды, сондықтан 0 сақталады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. Мына код консольге нені шығарады?</p>
+<pre data-lang="js"><code class="language-javascript">const size = "M";
+switch (size) {
+  case "S":
+    console.log("кіші");
+  case "M":
+    console.log("орташа");
+  case "L":
+    console.log("үлкен");
+}</code></pre>
+<label><input type="radio" value="a"> орташа</label>
+<label><input type="radio" value="b"> кіші, орташа, үлкен</label>
+<label><input type="radio" value="c"> орташа, үлкен</label>
+<label><input type="radio" value="d"> үлкен</label>
+<p class="explain">Орындау <code>case "M"</code> белгісінен басталады. <code>break</code> жоқ болғандықтан, код келесі нұсқаның жолын да орындап кетеді. Жоғарыда қалған «кіші» шықпайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. <code>if (comment)</code> блогы қай мәнде орындалмайды?</p>
+<label><input type="radio" value="a"> <code>" "</code> (бір бос орын)</label>
+<label><input type="radio" value="b"> <code>"0"</code></label>
+<label><input type="radio" value="c"> <code>"жоқ"</code></label>
+<label><input type="radio" value="d"> <code>""</code></label>
+<p class="explain">Мәтіннің ішінен тек бос мәтін жалған. Бір бос орын да - таңба, сондықтан <code>" "</code> орындалады, <code>"0"</code> де солай.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">7. Ұшаққа билет те, төлқұжат та керек: <code>hasTicket &amp;&amp; hasPassport</code>. Қай шарт «ұшаққа отыра алмайды» дегенді дәл білдіреді?</p>
+<label><input type="radio" value="a"> <code>!hasTicket &amp;&amp; !hasPassport</code></label>
+<label><input type="radio" value="b"> <code>!(hasTicket &amp;&amp; hasPassport)</code></label>
+<label><input type="radio" value="c"> <code>hasTicket || hasPassport</code></label>
+<label><input type="radio" value="d"> <code>!hasTicket || hasPassport</code></label>
+<p class="explain">Біреуі жоқ болса да, отыра алмайды. Бірінші нұсқа екеуі де жоқ адамды ғана тоқтатады, билеті бар, төлқұжаты жоқ адам өтіп кетеді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. Қай жерде үштік оператор ең орынды?</p>
+<label><input type="radio" value="a"> Бес түрлі бағаның бірін таңдағанда</label>
+<label><input type="radio" value="b"> Шарт орындалса, үш жол шығару керек болғанда</label>
+<label><input type="radio" value="c"> Ешқандай шарт жоқ болғанда</label>
+<label><input type="radio" value="d"> Айнымалыға екі мәннің бірін бергенде</label>
+<p class="explain">Үштік оператор бір мән қайтарады, сондықтан екі мәннің бірін таңдауға ыңғайлы. Бес нұсқаға тізбек не <code>switch</code>, бірнеше жолға <code>if</code> блогы оқуға жеңіл.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-18.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>12 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-17.html"><small>Алдыңғы</small>← JavaScript · 1-сабақ: Айнымалылар мен дерек типтері</a>
+        <a class="next" href="week-21.html"><small>Келесі</small>JavaScript · 5-сабақ: Массивтер →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>
