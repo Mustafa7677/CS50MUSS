@@ -341,7 +341,7 @@
     const ref = uniq(key.a.map((a) => (Array.isArray(a) ? a : [a]).map((q) => evC(M.parse(q, { vars }), {})))), us = uniq(split(v).map(one)), hit = us.filter((a) => ref.some((b) => eq(a, b))).length;
     if (hit === ref.length && us.length === ref.length) return { ok: true };
     if (hit && hit === us.length) return { ok: false, soft: true, msg: `Жазғаның дұрыс, бірақ толық емес: барлығы ${ref.length} мән бар.` };
-    return { ok: false, msg: us.length !== ref.length ? `Сен ${us.length} мән жаздың, ал жауапта ${ref.length} мән бар. Оларды нүктелі үтірмен (;) ажырат.` : hit ? `${ref.length} мәннің ${hit}-${"уі"[0] === "у" && [6, 9, 10].includes(hit) ? "ы" : "і"} дұрыс.` : undefined };
+    return { ok: false, msg: us.length !== ref.length ? `Сен ${us.length} мән жаздың, ал жауапта ${ref.length} мән бар. Оларды нүктелі үтірмен (;) ажырат.` : hit ? `${ref.length} мәннің ${hit}-${[6, 9, 10].includes(hit) ? "ы" : "і"} дұрыс.` : undefined };
   }
   /** Бүтін n параметрі бар шешімдер: pi/6+2pi*n; 5pi/6+2pi*n. Бір терезеге түсетін мәндер салыстырылады, сондықтан жазылу түрі маңызды емес. */
   function family(key, v) {
@@ -450,4 +450,639 @@
 
   const CORE = { check, preview, fields, norm, parse, split, evC, evJ, jet };
   if (!HAS_DOM) { if (typeof module !== "undefined" && module.exports) module.exports = CORE; return; }
+
+  /* =====================================================================
+   *  4. Бет: ортақ бөліктер (элемент, формула, сақтау, дерек)
+   * ===================================================================== */
+  const KEY = "cs50kz:math:taldau", TEST = "cs50kz:math:taldau-test", VARS = 30, LV = { 1: "Негізгі", 2: "Орта", 3: "Күрделі" };
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s)), K = () => window.CS50KZ || {};
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
+  /** Элемент жасау: h("button", { class: "btn", onclick: f }, "мәтін", бала…). Мәтін әрқашан textContent болып түседі. */
+  function h(tag, at, ...kids) {
+    const e = document.createElement(tag);
+    Object.entries(at || {}).forEach(([k, v]) => {
+      if (v === null || v === undefined || v === false) return;
+      if (typeof v === "function") e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? "" : v);
+    });
+    e.append(...kids.flat(9).filter((c) => c !== null && c !== undefined && c !== false));
+    return e;
+  }
+  /** Ішін ауыстыру; null, false түйін емес. */
+  const fill = (el, ...kids) => { el.replaceChildren(...kids.flat(9).filter((c) => c !== null && c !== undefined && c !== false)); return el; };
+  const btn = (cls, text, on, more) => h("button", { type: "button", class: cls, onclick: on, ...more }, text);
+  const isText = (s) => s.includes("$") || /[а-яәғқңөұүһіё]/i.test(s.replace(/\\text\{[^{}]*\}/g, ""));
+  const isWords = (o) => isText(o) || !/[\\^_=]|^[-+\d]/.test(o), bare = (s) => String(s).replace(/\$/g, "");   // таңдау нұсқасы сөз бе, формула ма; атрибутқа түсетін атау
+  function tex(s, block) {
+    const e = h("span", { class: block ? "mt-tex" : null });
+    try { window.katex.render(s, e, { displayMode: !!block, throwOnError: false, strict: "ignore", errorColor: "currentColor", trust: false }); } catch (x) { e.textContent = s; }   // KaTeX жүктелмесе, TeX мәтіні қалады
+    return e;
+  }
+  /** «мәтін $x^2$ мәтін» -> түйіндер. Қысқа формула жанындағы жақшадан, тыныс белгісінен, жалғаудан ажырап, келесі жолға түспейді: «$n$-ге». */
+  function rich(s) {
+    const p = String(s).split("$"), out = [];
+    for (let i = 1; i < p.length; i += 2) {
+      const pre = p[i].length < 30 ? /\S*$/.exec(p[i - 1])[0] : "", post = p[i].length < 30 ? /^\S*/.exec(p[i + 1] || "")[0] : "";
+      out.push(p[i - 1].slice(0, p[i - 1].length - pre.length), pre || post ? h("span", { class: "mt-nb" }, pre, tex(p[i]), post) : tex(p[i]));
+      p[i + 1] = (p[i + 1] || "").slice(post.length);
+    }
+    out.push(p.length % 2 ? p[p.length - 1] : "");
+    return out.filter((x) => x !== "");
+  }
+  /** Қадамның жолы: сөйлем не жеке тұрған формула. */
+  const line = (s, tag) => (isText(s) ? h(tag || "p", { class: "mt-l" }, rich(s)) : tex(s, true));
+  const settle = (el) => { M.renderMath(el); return el; };   // ұзын формула өз ішінде айналады, пернетақтамен де
+  const say = (t) => { let r = $("#mt-sr"); if (!r) document.body.append(r = h("div", { id: "mt-sr", class: "sr-only", "aria-live": "polite" })); r.textContent = ""; setTimeout(() => { r.textContent = t; }, 60); };
+  const load = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (K().unsaved) K().unsaved(); } };
+  const rec = (id) => { const r = load(KEY)[id] || {}; return { ok: Array.isArray(r.ok) ? r.ok : [], v: +r.v || 0, t: +r.t || 0 }; };
+  function note(id, f) { const all = load(KEY), r = { ...rec(id) }; f(r); all[id] = { ok: r.ok, v: r.v, t: Date.now() }; store(KEY, all); }
+  function solved(id, v) {
+    if (rec(id).ok.includes(v)) return;
+    note(id, (r) => { r.ok = r.ok.concat(v).sort((a, b) => a - b); r.v = v; });
+    if (K().logDay) K().logDay();
+  }
+  const shuffle = (list, seed) => { const r = M.rng(M.hash(String(seed))), a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const range = (n, from) => Array.from({ length: n }, (_, i) => i + (from || 0));
+
+  /** Дерек: жолдың орнында сан - ортақ кестенің нөмірі, тізім - [үлгі, толтырғыштар…]. */
+  function chapter(slug, D) {
+    const un = (v) => (typeof v === "number" ? D.s[v] : Array.isArray(v) ? D.s[v[0]].split("\u0001").reduce((a, p, i) => a + v[i] + p) : v === null || v === undefined ? "" : v);
+    const key = (k) => ({ ...k, l: un(k.l), u: k.u && k.u.map(un), m: k.m && k.m.map(([a, m]) => [a, un(m)]) });
+    const ask = (a) => (a ? { q: un(a[0]), opts: Array.isArray(a[1]) ? a[1].map(un) : null, key: Array.isArray(a[1]) ? null : key(a[1]), why: un(a[2]) } : null);
+    const types = D.t.map((t, i) => ({
+      ...t, i, no: i + 1, key: slug + "." + t.id, count: t.v.length,
+      task(n) {
+        const [q, tx, st, ans, keys] = t.v[n - 1];
+        return { n, q: un(q), tex: un(tx), steps: st.map(([hd, ls, why, a]) => ({ h: un(hd), lines: ls.map(un), why: un(why), ask: ask(a) })), ans: ans.map(un), keys: keys.map(key) };
+      }
+    }));
+    return { slug, title: D.title, types, find: (id) => types.find((t) => t.id === id) };
+  }
+
+  /* =====================================================================
+   *  5. Жауап өрістері: енгізу, алдын ала көру, хабар
+   * ===================================================================== */
+  const NAMES = { num: "Жауабы", cnum: "Жауабы", expr: "Жауабы", anti: "Интегралы", eq: "Теңдеуі", ode: "Жалпы шешімі", set: "Барлық мәндері", cset: "Барлық мәндері", vec: "Координаталары", matrix: "Матрицаның элементтері", interval: "Аралық", choice: "Дұрысын таңда" };
+  const HELP = {
+    base: ["Бөлшек, дәреже, түбір", ["2/3", "x^2", "sqrt(5)", "root(3, 7)"]], pi: ["π саны мен бұрыш", ["pi/6", "-3pi/4"]], cnum: ["Комплекс сан", ["3-2i", "1/2+sqrt(3)/2 i"]], set: ["Бірнеше мән: арасында ;", ["1; -2,5", "-1; 1/2; 3"]],
+    cset: ["Бірнеше сан: арасында ;", ["1+2i; 1-2i", "2; -1+sqrt(3)i; -1-sqrt(3)i"]], fn: ["Функциялар", ["ln(x)", "ln|x+1|", "sin(2x)", "arctan(x)", "e^(-x)"]], anti: ["Интегралдың соңына C қос", ["x^2/2+C"]],
+    ode: ["Тұрақтылар", ["C*e^(2x)", "C1*cos(x)+C2*sin(x)"]], vec: ["Нүкте мен вектор", ["(1; -2; 3)", "(1/2; 0)"]], interval: ["Аралық", ["(-oo; 2]", "[0; 1) U (3; oo)", "x > 2"]], eq: ["Теңдеу", ["2x-y=3", "x^2+y^2=4"]]
+  };
+  const WANT = { num: ["base", "pi"], cnum: ["cnum", "base"], expr: ["base", "fn"], anti: ["anti", "base", "fn"], eq: ["eq", "base"], ode: ["ode", "base", "fn"], set: ["set", "base"], cset: ["cset", "base"], vec: ["vec", "base"], matrix: ["base"], interval: ["interval", "base"], choice: [] };
+  const CAPS = { num: "√ π ^ / ( )", cnum: "i √ ^ / ( )", expr: "x √ ^ / ( ) ln |", anti: "x √ ^ / ( ) ln |", eq: "x y ^ = / ( )", ode: "x C √ ^ / ( ) e", set: "; √ π ^ / ( )", cset: "; i √ / ( )", vec: "( ; ) √ /", matrix: "√ / ^ ( )", interval: "( [ ; ] ) ∞ ∪", choice: "" };
+  const TYPED = { "√": ["sqrt(", ")"], "π": ["pi", ""], "∞": ["oo", ""], "∪": [" U ", ""], "|": ["|", "|"], ln: ["ln(", ")"], ";": ["; ", ""] };
+
+  function helpBox(keys) {
+    const need = [...new Set(keys.flatMap((k) => WANT[k.k]))];
+    if (!need.length) return null;
+    return h("details", { class: "mt-help" }, h("summary", null, "Жауапты қалай жазамын?"), h("dl", null, need.map((n) => [h("dt", null, HELP[n][0]), h("dd", null, HELP[n][1].map((c) => h("code", { class: "no-math" }, c)))])));
+  }
+  /** Телефонға арналған таңбалар: соңғы фокус тұрған өріске жазады. */
+  function palette(keys, form) {
+    const list = [...new Set(keys.flatMap((k) => CAPS[k.k].split(" ").filter(Boolean)))];
+    let last = null;
+    form.addEventListener("focusin", (e) => { if (e.target.matches("input.mt-i")) last = e.target; });
+    return list.length ? h("div", { class: "mt-caps", role: "group", "aria-label": "Таңба енгізу" }, list.map((c) => btn("mt-cap", c, () => {
+      const inp = last || $("input.mt-i", form), [a, b] = TYPED[c] || [c, ""];
+      if (!inp) return;
+      const s = inp.selectionStart, e = inp.selectionEnd, mid = inp.value.slice(s, e);
+      inp.setRangeText(a + mid + b, s, e, "end");
+      inp.focus(); inp.setSelectionRange(s + a.length + mid.length + (mid ? b.length : 0), s + a.length + mid.length + (mid ? b.length : 0));
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    }))) : null;
+  }
+
+  let uid = 0;
+  /** Бір кілттің өрісі: { el, vals(), show(нәтиже), focus(), lock() }. */
+  function field(key, opts) {
+    const id = "mt-k" + (++uid), msg = h("p", { class: "mt-msg", id: id + "-m" }), name = key.l || NAMES[key.k], o = opts || {};
+    let el, inputs = [], first;
+    const reset = () => { el.removeAttribute("data-st"); msg.textContent = ""; inputs.forEach((i) => i.removeAttribute("aria-invalid")); };
+    const input = (label, more) => h("input", { class: "mt-i", type: "text", id: null, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", "aria-describedby": id + "-m", "aria-label": label || null, oninput: reset, ...more });
+    if (key.k === "choice") {
+      const order = shuffle(range(key.u.length), key.u.join() + key.a);
+      el = h("fieldset", { class: "mt-f mt-f-choice" }, h("legend", null, rich(name)), order.map((i) => h("label", { class: "mt-opt" }, h("input", { type: "radio", name: id, value: i, onchange: reset }), h("span", null, isText(key.u[i]) ? rich(key.u[i]) : tex(key.u[i])))), msg);
+      inputs = $$("input", el); first = inputs[0];
+    } else if (key.k === "matrix") {
+      const cols = key.a[0].length;
+      el = h("div", { class: "mt-f mt-f-matrix", role: "group", "aria-labelledby": id + "-n" }, h("p", { class: "mt-n", id: id + "-n" }, rich(name)), h("div", { class: "mt-grid", style: `--n:${cols}` }, key.a.flatMap((r, i) => r.map((_, j) => input(`${i + 1}-жол, ${j + 1}-баған`, { class: "mt-i mt-i-s" })))), msg);
+      inputs = $$("input", el); first = inputs[0];
+    } else {
+      const many = key.k === "ode" && (key.f || ["y"]).length > 1 ? key.f : [null];
+      el = h("div", { class: "mt-f" }, many.map((f, i) => {
+        const pv = h("div", { class: "mt-pv", "aria-hidden": "true" }), inp = input(null, { id: id + "-" + i });
+        inp.addEventListener("input", () => {
+          pv.textContent = ""; pv.removeAttribute("data-bad");
+          if (!inp.value.trim() || /^[-−]?\d*$/.test(inp.value.trim())) return;   // бүтін санның алдын ала көрінісі артық
+          try { pv.append(tex(preview(many.length > 1 ? { ...key, k: "expr", v: [key.x || "x", "C", "C_1", "C_2", "C_3"] } : key, inp.value))); } catch (e) { pv.setAttribute("data-bad", ""); pv.textContent = "…"; }
+        });
+        inputs.push(inp);
+        return [h("label", { for: id + "-" + i, class: "mt-n" }, f ? tex(`${f}(${key.x || "x"})`) : rich(name)), h("div", { class: "mt-row" }, inp, pv)];
+      }), msg);
+      first = inputs[0];
+    }
+    return {
+      el, key,
+      vals: () => (key.k === "choice" ? [(inputs.find((i) => i.checked) || {}).value] : inputs.map((i) => i.value)),
+      fill(v) { inputs.forEach((i, j) => { if (key.k === "choice") i.checked = i.value === String(v[0]); else i.value = v[j] || ""; }); },
+      focus: () => first.focus({ preventScroll: !!o.still }),
+      lock: () => inputs.forEach((i) => { if (i.type === "radio") i.disabled = true; else i.readOnly = true; }),
+      show(r) {
+        el.dataset.st = r.ok ? "ok" : r.soft || r.syntax || r.empty ? "soft" : "bad";
+        fill(msg, ...rich(r.ok ? "Дұрыс." + (r.note ? " " + r.note : "") : r.empty ? "Жауабын жаз." : r.msg || (key.k === "choice" ? "Бұл емес, тағы ойлан." : "Әзірге дұрыс емес.")));
+        if (key.k === "matrix" && r.bad) inputs.forEach((i, j) => i.toggleAttribute("data-bad", r.bad.includes(j)));
+        if (key.k !== "choice") inputs.forEach((i) => i.setAttribute("aria-invalid", r.ok ? "false" : "true"));
+      }
+    };
+  }
+
+  /* =====================================================================
+   *  6. Есептің беті: шарты, өз шешімі, қадамдар
+   * ===================================================================== */
+  /** Көрініп тұрса, бет қозғалмайды. Телефонда астыңғы мәзір мен «Көмекші» батырмасы жаппайтын жерге дейін жылжиды (scroll-margin-bottom). */
+  function goto(el, block) {
+    const r = el.getBoundingClientRect(), below = parseFloat(getComputedStyle(el).scrollMarginBottom) || 12;
+    if (block === "start" || r.bottom > innerHeight - below || r.top < 84) el.scrollIntoView({ block: block || "nearest", behavior: still() ? "auto" : "smooth" });
+  }
+  const askOptions = (a, seed) => shuffle(a.opts.map((o, i) => [o, i]), seed);
+
+  /** Қадам алдындағы сұрақ. Жауап беру міндетті емес: астындағы батырма қадамды бәрібір ашады. */
+  function askCard(a, seed) {
+    const out = h("p", { class: "mt-msg", role: "status" }), card = h("div", { class: "mt-ask" }, h("p", { class: "mt-askq" }, rich(a.q)));
+    const done = () => { card.dataset.st = "ok"; fill(out, "Дұрыс. ", ...rich(a.why)); settle(out); };
+    if (a.key) {
+      const f = field({ ...a.key, l: a.key.l || "Жауабың" });
+      card.append(h("form", { onsubmit: (e) => { e.preventDefault(); const r = check(f.key, f.vals()); f.show(r); settle(f.el); if (r.ok) done(); } }, f.el, h("button", { class: "btn secondary", type: "submit" }, "Тексеру")), out);
+    } else {
+      card.append(h("div", { class: "mt-opts" }, askOptions(a, seed).map(([o, i]) => btn("mt-pick", isWords(o) ? rich(o) : tex(o), (e) => {
+        const b = e.currentTarget;
+        if (card.dataset.st === "ok") return;
+        b.dataset.st = i === 0 ? "ok" : "bad"; b.setAttribute("aria-pressed", "true");
+        if (i === 0) { $$(".mt-pick", card).forEach((x) => { if (x !== b) x.disabled = true; }); done(); } else { b.disabled = true; out.textContent = "Олай емес. Тағы ойланып көр не қадамды аш."; }
+      }, { "aria-pressed": "false" }))), out);
+    }
+    return card;
+  }
+  function stepNode(s, i) {
+    return h("li", { class: "mt-step" + (s.check ? " is-check" : ""), tabindex: "-1" }, h("h4", null, h("span", { class: "sr-only" }, `${i + 1}-қадам. `), rich(s.h)), h("div", { class: "mt-lines" }, s.lines.map((l) => line(l))), s.why ? h("p", { class: "mt-why" }, h("b", null, "Неге? "), rich(s.why)) : null);
+  }
+  const ansNode = (t, tag) => h(tag || "li", { class: "mt-ans" }, h("p", { class: "mt-ans-h" }, "Жауабы"), t.ans.map((l) => line(l)));
+
+  /** Есеп + өз шешімі + талдау. on.next - келесі нұсқа, on.board - тақта, on.solved - дұрыс шешілді. */
+  function solver(ch, type, n, on) {
+    const t = type.task(n), root = h("div", { class: "mt-solve" }), list = h("ol", { class: "mt-steps" }), id = type.key;
+    t.steps[t.steps.length - 1].check = true;
+    let open = 0, asked = -1, fields = [];
+    const nextB = btn("btn", "Келесі қадам", () => step()), allB = btn("mt-quiet", "Барлығын ашу", () => { while (open < t.steps.length) push(); done(); goto(end, "nearest"); }), bar = h("div", { class: "mt-next" }, nextB, allB);
+    const walk = h("section", { class: "mt-walk", "aria-label": "Талдауы", hidden: true }, h("h3", { class: "sr-only" }, "Талдауы"), list, bar);
+    const own = h("form", { class: "mt-own", hidden: true, novalidate: true, onsubmit: (e) => { e.preventDefault(); grade(); } });
+    const say1 = h("div", { class: "mt-verdict", role: "status" });
+    const bWalk = btn("btn", "Қадамдап талдау", () => { walk.hidden = false; bWalk.hidden = true; if (!open && asked < 0) step(); }), bOwn = btn("btn secondary", "Өзім шығарамын", () => openOwn());
+    const acts = h("div", { class: "mt-acts" }, bWalk, bOwn);
+    const end = h("div", { class: "mt-end", hidden: true }, h("p", null, "Енді осындай есепті өзің шығарып көр."), btn("btn", `${n % type.count + 1}-нұсқаны шығару`, () => on.next(true)));
+
+    const push = () => {
+      const i = open++, s = t.steps[i], li = stepNode(s, i);
+      if (s.check) list.append(settle(ansNode(t)));           // жауабы тексеру қадамынан бұрын көрінеді
+      list.append(settle(li));
+      return li;
+    };
+    const done = () => { bar.hidden = true; if (!end.isConnected) walk.append(end); end.hidden = false; };
+    function step() {
+      const s = t.steps[open];
+      if (!s) return;
+      if (s.ask && asked < open) {
+        asked = open;
+        const li = h("li", { class: "mt-askli" }, askCard(s.ask, id + n + open));
+        list.append(settle(li)); nextB.textContent = "Қадамды ашу"; goto(bar); say(bare(s.ask.q));
+        return;
+      }
+      const li = push();
+      say(`${open}-қадам: ${bare(s.h)}`);
+      if (open >= t.steps.length) { done(); goto(end); } else { nextB.textContent = "Келесі қадам"; goto(bar); }
+      if (li.getBoundingClientRect().top < 84) goto(li, "start");
+    }
+    function openOwn() {
+      if (!own.firstChild) {
+        fields = t.keys.map((k) => field(k));
+        own.append(palette(t.keys, own) || "", h("div", { class: "mt-fs" }, fields.map((f) => f.el)), h("div", { class: "mt-acts" }, h("button", { class: "btn", type: "submit" }, "Тексеру"), helpBox(t.keys)), say1);
+      }
+      own.hidden = false; settle(own); bOwn.hidden = true; bWalk.className = "btn secondary";
+      fields[0].focus();
+    }
+    function grade() {
+      const rs = fields.map((f) => check(f.key, f.vals())), ok = rs.every((r) => r.ok), empty = rs.findIndex((r) => r.empty);
+      fields.forEach((f, i) => f.show(rs[i]));
+      settle(own);
+      if (ok) {
+        solved(id, n); on.solved();
+        fill(say1, h("p", { class: "mt-good" }, h("b", null, "Дұрыс шығардың!"), ` ${n}-нұсқа шешілді деп белгіленді.`), h("div", { class: "mt-acts" }, btn("btn", "Келесі нұсқа", () => on.next(true)), walk.hidden ? btn("mt-quiet", "Шешуімен салыстыру", () => bWalk.click()) : null));
+        return;
+      }
+      const bad = fields.filter((_, i) => !rs[i].ok), left = open < t.steps.length;
+      bad[0].focus();
+      if (empty >= 0 && rs.every((r) => r.ok || r.empty)) { say1.textContent = ""; return; }
+      const names = bad.map((f) => f.key.l || NAMES[f.key.k]);
+      fill(say1, bad.length < fields.length ? h("p", null, rich(`Қалғаны дұрыс, мынаны қайта қара: ${names.join(", ")}.`)) : null, left ? btn("mt-quiet", open ? "Келесі қадамын ашып көру" : "Бірінші қадамын ашып көру", () => { walk.hidden = false; bWalk.hidden = true; step(); }) : "");
+      settle(say1);
+    }
+    root.append(h("div", { class: "mt-q" }, line(t.q), t.tex ? tex(t.tex, true) : null), acts, own, walk);
+    settle(root);
+    return { el: root, own: openOwn, walk: () => bWalk.click(), at: () => open };
+  }
+
+  /** «Қатесін тап»: бір жолы қате, одан кейінгілер сол қатені жалғастырады. */
+  function trapBox(type) {
+    const [q, lines, bad, why] = type.trap, out = h("div", { class: "mt-msg", role: "status" });
+    const list = h("ol", { class: "mt-trap" }, lines.map((l, i) => h("li", null, btn("mt-trapl", isText(l) ? rich(l) : tex(l, true), (e) => {
+      const b = e.currentTarget;
+      if (list.dataset.done) return;
+      if (i === bad) {
+        list.dataset.done = "1"; b.dataset.st = "bad"; $$("button", list).forEach((x, j) => { if (j !== bad) x.disabled = true; });
+        fill(out, h("p", null, h("b", null, "Таптың. "), rich(why)));
+      } else { b.dataset.st = "seen"; fill(out, i > bad ? "Бұл жолда жаңа қате жоқ: ол алдыңғы қатені жалғастырып тұр. Қате одан бұрын кеткен." : "Бұл жол дұрыс. Басқасын қара."); }
+      settle(out);
+    }))));
+    return h("section", { class: "mt-trapbox", "aria-labelledby": "mt-trap-h" }, h("h3", { id: "mt-trap-h" }, "Қатесін тап"), h("p", null, rich(q ? q + " " : ""), "Бір жолында қате бар. Сол жолды бас."), list, out);
+  }
+
+  /** Түрдің беті. */
+  function typeView(ch, type, want) {
+    const last = rec(type.key).v, main = h("div", { class: "mt-main" });
+    let n = want.v || last || 1, sv = null;
+    const sel = h("select", { class: "mt-sel", id: "mt-v", onchange: () => go(+sel.value) }), badge = h("span", { class: "mt-badge" }), holder = h("div", null);
+    const paint = () => {
+      const ok = rec(type.key).ok;
+      fill(sel, ...range(type.count, 1).map((v) => h("option", { value: v, selected: v === n }, `${v}-нұсқа${ok.includes(v) ? " (шешілген)" : ""}`)));
+      sel.value = String(n);
+      badge.textContent = ok.length ? `${ok.length} / ${type.count} шешілді` : "";
+      side.update();
+    };
+    const url = () => { try { history.replaceState(history.state, "", `#${type.id}-${n}`); } catch (e) { /* file:// */ } };
+    function go(v, own) {
+      n = v; note(type.key, (r) => { r.v = v; });
+      sv = solver(ch, type, n, { next: (o) => { go(n % type.count + 1, o); goto(task, "start"); }, solved: paint });
+      fill(holder, sv.el); paint(); url();
+      if (own) sv.own();
+    }
+    const random = () => { const ok = rec(type.key).ok, free = range(type.count, 1).filter((v) => v !== n && !ok.includes(v)), pool = free.length ? free : range(type.count, 1).filter((v) => v !== n); go(pool[Math.floor(Math.random() * pool.length)]); say(`${n}-нұсқа`); };
+    const task = h("section", { class: "mt-task", "aria-labelledby": "mt-task-h" },
+      h("h3", { id: "mt-task-h", class: "sr-only" }, "Есептің шарты"),
+      h("div", { class: "mt-bar" }, h("label", { for: "mt-v", class: "sr-only" }, "Нұсқа"), sel, btn("mt-quiet", "Кездейсоқ", random), badge, btn("mt-quiet mt-tob", "Тақтаға", (e) => board(ch, type, n, e.currentTarget, sv.at(), (v) => go(v)))), holder);
+    const side = sideList(ch, type), prev = ch.types[type.i - 1], next = ch.types[type.i + 1];
+    main.append(
+      h("header", { class: "mt-head" }, h("p", { class: "mt-over" }, `${type.no}-түр · ${LV[type.lv]}`), h("h2", { tabindex: "-1" }, rich(type.title)), h("p", { class: "mt-when" }, h("b", { class: "sr-only" }, "Қалай танимыз. "), rich(type.when))),
+      h("details", { class: "mt-method", open: true }, h("summary", null, "Тәсілі"), h("ol", { class: "mt-plan" }, type.plan.map((p) => h("li", null, rich(p)))), h("div", { class: "mt-fm" }, type.fm.map((f) => tex(f, true)))),
+      task, trapBox(type),
+      h("nav", { class: "mt-pn", "aria-label": "Көрші түрлер" }, prev ? h("a", { href: "#" + prev.id, rel: "prev" }, h("small", null, "Алдыңғы түр"), h("span", null, rich(prev.title))) : h("a", { href: "#turler" }, h("small", null, "Тарау"), h("span", null, "Барлық түр")),
+        next ? h("a", { href: "#" + next.id, rel: "next" }, h("small", null, "Келесі түр"), h("span", null, rich(next.title))) : h("a", { href: "#bakylau", rel: "next" }, h("small", null, "Енді"), h("span", null, "Бақылау жұмысы"))));
+    go(Math.min(Math.max(n, 1), type.count));
+    return h("div", { class: "mt-two" }, side.el, main);
+  }
+  function sideList(ch, type) {
+    const marks = ch.types.map((t) => h("span", { class: "mt-cnt" })), el = h("aside", { class: "mt-side", "aria-label": "Тараудың есеп түрлері" }, h("a", { class: "mt-back", href: "#turler" }, "Барлық түр"),
+      h("ol", null, ch.types.map((t, i) => h("li", null, h("a", { href: "#" + t.id, "aria-current": t === type ? "true" : null }, h("span", { class: "mt-no", "aria-hidden": "true" }, String(t.no)), h("span", { class: "mt-st" }, rich(t.title)), marks[i])))));
+    return { el, update: () => ch.types.forEach((t, i) => { const k = rec(t.key).ok.length; marks[i].textContent = k ? String(k) : ""; marks[i].title = k ? `${k} нұсқа шешілді` : ""; }) };
+  }
+
+  /* =====================================================================
+   *  7. Тақта режимі: толық экран, ірі қаріп, бір басқанда бір кадр (сұрақ -> қадам -> «Неге?»)
+   * ===================================================================== */
+  function board(ch, type, n, back, at, turn) {
+    const t = type.task(n), root = document.documentElement, frames = [], done = t.steps.length - 1;
+    const hint = h("p", { class: "mb-hint" }, "Алдымен өздерің ойланыңдар. Келесі қадамды ашу үшін экранды не ", h("kbd", null, "→"), " пернесін бас, артқа қайту - ", h("kbd", null, "←"), ", қара экран - ", h("kbd", null, "B"), ", жабу - ", h("kbd", null, "Esc"), ".");
+    const right = h("ol", { class: "mb-steps" });
+    t.steps.forEach((s, i) => {
+      const li = h("li", { class: "mb-step" }, h("h3", null, h("span", { class: "mb-no", "aria-hidden": "true" }, String(i + 1)), h("span", null, rich(s.h))), s.lines.map((l) => line(l))), why = s.why ? h("p", { class: "mb-why" }, h("b", null, "Неге? "), rich(s.why)) : null;
+      if (s.ask) { const q = h("li", { class: "mb-ask" }, h("p", null, rich(s.ask.q)), s.ask.opts ? h("ul", null, askOptions(s.ask, type.key + n + i).map(([o]) => h("li", null, isWords(o) ? rich(o) : tex(o)))) : null); right.append(q); frames.push({ el: q, step: i, ask: true }); }
+      if (i === done) { const a = ansNode(t); a.className = "mb-ans"; right.append(a); frames.push({ el: a, step: i }); }
+      right.append(li); frames.push({ el: li, step: i, body: true });
+      if (why) { li.append(why); frames.push({ el: why, step: i }); }
+    });
+    let pos = frames.filter((f) => f.step < at).length - 1, dark = false, own = false;
+    const last = frames.length - 1, count = h("span", { class: "mb-count", "aria-live": "polite" }), prevB = btn("mb-b", "Артқа", () => move(-1), { "aria-label": "Артқа (←)" });
+    const nextB = btn("mb-b mb-go", "Келесі", () => (pos < last ? move(1) : again()));
+    const box = h("div", { class: "mt-board", role: "dialog", "aria-modal": "true", "aria-label": `Тақта режимі: ${bare(type.title)}, ${n}-нұсқа` },
+      h("header", { class: "mb-top" }, h("p", null, rich(type.title), h("span", null, ` ${n}-нұсқа`)), h("div", null, btn("mb-q", "Толық экран", () => full()), btn("mb-q", "Жабу", () => close()))),
+      h("div", { class: "mb-main" }, h("section", { class: "mb-left", "aria-label": "Шарты" }, line(t.q), t.tex ? tex(t.tex, true) : null, h("div", { class: "mb-fm" }, type.fm.map((f) => tex(f, true)))),
+        h("section", { class: "mb-right", "aria-label": "Талдауы", tabindex: "-1", onclick: (e) => { if (!e.target.closest("button, a") && !String(getSelection())) move(1); } }, hint, right)),
+      h("footer", { class: "mb-foot" }, prevB, count, nextB), h("button", { type: "button", class: "mb-black", hidden: true, "aria-label": "Экранды қайтару", onclick: () => black() }));
+    const pane = $(".mb-right", box);
+    /** Енінен асқан формула кішірейеді: проекторда айналдыру болмайды. */
+    const fit = () => $$(".katex-display", box).forEach((d) => { d.style.fontSize = ""; if (d.clientWidth && d.scrollWidth > d.clientWidth + 1) d.style.fontSize = Math.max(.5, d.clientWidth / d.scrollWidth * .97).toFixed(3) + "em"; });
+    function draw(first) {
+      const cur = frames[pos];
+      frames.forEach((f, j) => { f.el.hidden = j > pos || (f.ask && pos > j); if (f.body) f.el.toggleAttribute("data-on", !!cur && f.step === cur.step); });
+      hint.hidden = !!cur; prevB.disabled = pos < 0;
+      count.textContent = `${pos + 1} / ${frames.length}`;
+      nextB.textContent = pos < last ? "Келесі" : `${n % type.count + 1}-нұсқа`;
+      fit();
+      if (!cur) { pane.scrollTo(0, 0); return; }
+      const top = pane.getBoundingClientRect().top - pane.scrollTop, r = cur.el.getBoundingClientRect(), s = (cur.el.closest(".mb-step") || cur.el).getBoundingClientRect();
+      pane.scrollTo({ top: Math.max(0, Math.min(r.bottom - top - pane.clientHeight + 28, s.top - top - 16)), behavior: first || still() ? "auto" : "smooth" });
+    }
+    function move(d) { if (dark) { black(); return; } const p = Math.max(-1, Math.min(last, pos + d)); if (p !== pos) { pos = p; draw(); } }
+    function again() { const v = n % type.count + 1; drop(); if (turn) turn(v); board(ch, type, v, back, 0, turn); }
+    function black() { dark = !dark; $(".mb-black", box).hidden = !dark; (dark ? $(".mb-black", box) : nextB).focus(); }
+    function full() { own = true; if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().catch(() => {}); }
+    function onFull() { if (!document.fullscreenElement && !own) close(); own = false; setTimeout(draw, 60, true); }   // Esc толық экраннан шығарса, тақта да жабылады
+    function drop() { document.removeEventListener("keydown", keys, true); document.removeEventListener("fullscreenchange", onFull); removeEventListener("resize", refit); box.remove(); }
+    function close() { drop(); root.classList.remove("mt-lock"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (back && back.isConnected) back.focus(); }
+    const refit = () => draw(true);
+    function keys(e) {
+      const k = e.key, on = e.target.closest && e.target.closest("button");
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const act = k === "Escape" ? close : /^(b|и|\.)$/i.test(k) ? black : /^(f|а)$/i.test(k) ? full : /^(ArrowRight|ArrowDown|PageDown)$/.test(k) || ((k === " " || k === "Enter") && !on) ? () => move(1) : /^(ArrowLeft|ArrowUp|PageUp|Backspace)$/.test(k) ? () => move(-1) : k === "Home" ? () => { pos = -1; draw(); } : k === "End" ? () => { pos = last; draw(); } : null;
+      if (act) { e.preventDefault(); e.stopPropagation(); act(); return; }
+      if (k === "Tab") {
+        const f = $$("button", box).filter((b) => !b.disabled && b.offsetParent), i = f.indexOf(document.activeElement);
+        e.preventDefault(); if (f.length) f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    }
+    document.body.append(box); root.classList.add("mt-lock");
+    document.addEventListener("keydown", keys, true); addEventListener("resize", refit);
+    draw(true); nextB.focus({ preventScroll: true });
+    if (root.requestFullscreen && !document.fullscreenElement && !navigator.webdriver) { own = true; root.requestFullscreen().catch(() => { own = false; }); }
+    document.addEventListener("fullscreenchange", onFull);
+    if (document.fonts) document.fonts.ready.then(() => { if (box.isConnected) draw(true); });
+  }
+
+  /* =====================================================================
+   *  8. «Тәсілді таңда»: шартына қарап шешу жолын тану
+   * ===================================================================== */
+  const toolHead = (title, text) => h("header", { class: "mt-head" }, h("a", { class: "mt-back", href: "#turler" }, "Барлық түр"), h("h2", { tabindex: "-1" }, title), text ? h("p", { class: "mt-when" }, text) : null);
+  const stmt = (t) => h("div", { class: "mt-q" }, line(t.q), t.tex ? tex(t.tex, true) : null);
+
+  function trainer(ch) {
+    const N = 10, root = h("div", { class: "mt-tool" }), holder = h("div", { class: "mt-quizbox" });
+    root.append(toolHead("Тәсілді таңда", "Есепті шығармайсың: шартына қарап, қай тәсіл керегін ғана айтасың. Дұрыс басталған есептің жартысы бітті деуге болады."), holder);
+    const start = () => {
+      const seq = [];
+      while (seq.length < N) { const s = shuffle(ch.types, Math.random()); if (ch.types.length > 1 && seq.length && s[0] === seq[seq.length - 1]) s.push(s.shift()); seq.push(...s); }
+      const items = seq.slice(0, N).map((type) => ({ type, n: 1 + Math.floor(Math.random() * type.count), right: null }));
+      ask(items, 0);
+    };
+    function ask(items, i) {
+      const it = items[i], t = it.type.task(it.n), out = h("div", { class: "mt-msg", role: "status" }), next = btn("btn", i + 1 < N ? "Келесі есеп" : "Нәтижесін көру", () => (i + 1 < N ? ask(items, i + 1) : result(items)));
+      const opts = shuffle(it.type.me.map((m, j) => [m, j]), it.type.key + it.n + i), pick = (b, j) => {
+        if (it.right !== null) return;
+        it.right = j === 0;
+        $$(".mt-pick", list).forEach((x, q) => { if (opts[q][1] === 0) x.dataset.st = "ok"; else if (x === b) x.dataset.st = "bad"; x.disabled = true; });
+        fill(out, h("p", null, h("b", null, it.right ? "Дұрыс. " : "Бұл жолы олай емес. "), rich(it.type.when)), h("p", null, h("a", { href: `#${it.type.id}-${it.n}` }, "Осы есептің талдауын ашу")));
+        next.hidden = false; settle(out); next.focus({ preventScroll: true }); goto(next);
+      };
+      const list = h("div", { class: "mt-opts is-col", role: "group", "aria-label": "Тәсілдер" }, opts.map(([m, j], q) => btn("mt-pick", [h("kbd", { "aria-hidden": "true" }, String(q + 1)), h("span", null, rich(m))], (e) => pick(e.currentTarget, j))));
+      next.hidden = true;
+      fill(holder, h("p", { class: "mt-prog" }, `${i + 1} / ${N}`), h("div", { class: "mt-dots", "aria-hidden": "true" }, items.map((x, q) => h("i", { "data-st": x.right === null ? (q === i ? "on" : null) : x.right ? "ok" : "bad" }))), stmt(t), h("h3", null, "Қай тәсілмен шығарасың?"), list, out, next);
+      settle(holder);
+      holder.onkeydown = (e) => { const q = +e.key - 1; if (!e.ctrlKey && !e.metaKey && !e.altKey && opts[q] && it.right === null) { e.preventDefault(); $$(".mt-pick", list)[q].click(); } };
+      if (i) { list.firstChild.focus({ preventScroll: true }); goto(holder); }
+    }
+    function result(items) {
+      const ok = items.filter((x) => x.right).length, miss = [...new Set(items.filter((x) => !x.right).map((x) => x.type))];
+      holder.onkeydown = null;
+      fill(holder, h("p", { class: "mt-score", tabindex: "-1" }, `${ok} / ${N}`), h("p", null, miss.length ? "Мына түрлердің «қалай танимыз» бөлігін қайта қара:" : "Бәрін дұрыс таныдың. Енді бақылау жұмысын шығарып көр."),
+        miss.length ? h("ul", { class: "mt-links" }, miss.map((t) => h("li", null, h("a", { href: "#" + t.id }, rich(t.title))))) : null, h("div", { class: "mt-acts" }, btn("btn", "Тағы он есеп", start), miss.length ? null : h("a", { class: "btn secondary", href: "#bakylau" }, "Бақылау жұмысы")));
+      settle(holder); $(".mt-score", holder).focus({ preventScroll: true }); if (K().logDay) K().logDay();
+    }
+    start();
+    return root;
+  }
+
+  /* =====================================================================
+   *  9. «Бақылау жұмысы»: жауаптар соңында бір-ақ тексеріледі
+   * ===================================================================== */
+  /** Есеп түрлерін таңдау тізімі. */
+  function typePicker(ch, on, legend) {
+    const boxes = ch.types.map((t) => h("input", { type: "checkbox", value: t.i, checked: on.includes(t.i) })), sync = () => { boxes.forEach((b, i) => { b.checked = on.includes(i); }); };
+    const all = btn("mt-quiet", "Бәрін белгілеу", () => { const full = boxes.every((b) => b.checked); boxes.forEach((b) => { b.checked = !full; }); boxes[0].dispatchEvent(new Event("change", { bubbles: true })); });
+    return { el: h("fieldset", { class: "mt-types" }, h("legend", null, legend), h("div", null, boxes.map((b, i) => h("label", null, b, h("span", null, `${i + 1}. `, rich(ch.types[i].title))))), all), get: () => boxes.filter((b) => b.checked).map((b) => +b.value), sync };
+  }
+  const selField = (label, id, list, val, more) => h("p", { class: "mt-sf" }, h("label", { for: id }, label), h("select", { class: "mt-sel", id, ...more }, list.map(([v, t]) => h("option", { value: v, selected: v === val }, t))));
+
+  function control(ch, arg) {
+    const root = h("div", { class: "mt-tool" }), DRAFT = "taldau-bk:" + ch.slug, first = range(Math.min(6, ch.types.length));
+    const mins = [[0, "Шектеусіз"], [20, "20 минут"], [40, "40 минут"], [60, "60 минут"]];
+    const pre = (() => { const m = /^(\d+)-([\d.]+)$/.exec(arg || ""); if (!m) return null; const ty = [...new Set(m[2].split(".").map((q) => +q - 1))].filter((i) => ch.types[i]); return +m[1] >= 1 && +m[1] <= VARS && ty.length ? { v: +m[1], ty } : null; })();
+    const draft = { get: () => { try { const d = JSON.parse(sessionStorage.getItem(DRAFT)); return d && Array.isArray(d.ty) && d.ty.every((i) => ch.types[i]) ? d : null; } catch (e) { return null; } }, set: (d) => { try { d ? sessionStorage.setItem(DRAFT, JSON.stringify(d)) : sessionStorage.removeItem(DRAFT); } catch (e) { /* жеке режим */ } } };
+    let timer = 0;
+    const stop = () => { clearInterval(timer); timer = 0; };
+
+    function setup() {
+      stop();
+      const hist = (load(TEST)[ch.slug] || []).filter((r) => r && Array.isArray(r.ty)), used = hist.map((r) => r.v), v0 = pre ? pre.v : range(VARS, 1).find((v) => !used.includes(v)) || 1, pick = typePicker(ch, pre ? pre.ty : first, "Есеп түрлері"), msg = h("p", { class: "mt-msg", role: "status" }), d = draft.get();
+      const vs = selField("Нұсқа", "mt-bv", range(VARS, 1).map((v) => [v, `${v}-нұсқа`]), v0), ts = selField("Уақыты", "mt-bt", mins, 0);
+      fill(root, toolHead("Бақылау жұмысы", "Есептерді қағазға шығарып, жауаптарын енгіз. Дұрыс-бұрысы соңында бір-ақ көрінеді."),
+        d ? h("p", { class: "mt-resume" }, `Аяқталмаған жұмысың бар: ${d.v}-нұсқа, ${d.ty.length} есеп. `, btn("mt-quiet", "Жалғастыру", () => work(d))) : null,
+        h("form", { class: "mt-setup", onsubmit: (e) => { e.preventDefault(); const ty = pick.get(); if (!ty.length) { msg.textContent = "Кемінде бір есеп түрін белгіле."; return; } const m = +$("#mt-bt", root).value; work({ v: +$("#mt-bv", root).value, ty, end: m ? Date.now() + m * 6e4 : 0, from: Date.now(), vals: {} }); } },
+          pick.el, h("div", { class: "mt-sfs" }, vs, ts), msg, h("button", { class: "btn", type: "submit" }, "Бастау")),
+        hist.length ? h("section", { class: "mt-hist", "aria-labelledby": "mt-hist-h" }, h("h3", { id: "mt-hist-h" }, "Соңғы нәтижелерің"), h("ul", null, hist.slice(-5).reverse().map((r) => h("li", null, h("b", null, `${r.r} / ${r.n}`), ` ${r.v}-нұсқа, ${new Date(r.t).toLocaleDateString("kk-KZ")}${r.s ? `, ${Math.max(1, Math.round(r.s / 60))} минут` : ""}`)))) : null);
+      settle(root);
+    }
+    function work(d) {
+      stop(); draft.set(d);
+      const tasks = d.ty.map((i) => ({ type: ch.types[i], t: ch.types[i].task(d.v) })), clock = h("span", { class: "mt-clock", role: "timer" }), warn = h("p", { class: "mt-msg", role: "status" });
+      let sure = false;
+      tasks.forEach((x, i) => { x.f = x.t.keys.map((k) => field(k, { still: true })); (d.vals[i] || []).forEach((v, j) => x.f[j] && x.f[j].fill(v)); });
+      const keep = () => { d.vals = tasks.map((x) => x.f.map((f) => f.vals().map((v) => v || ""))); draft.set(d); sure = false; send.textContent = "Тексеру"; warn.textContent = ""; };
+      const send = h("button", { class: "btn", type: "submit" }, "Тексеру");
+      const form = h("form", { class: "mt-work", novalidate: true, oninput: keep, onsubmit: (e) => {
+        e.preventDefault();
+        const miss = tasks.filter((x) => x.f.some((f) => f.vals().some((v) => !String(v || "").trim()))).length;
+        if (miss && !sure) { sure = true; warn.textContent = `${miss} есептің жауабы толық емес. Тексере берсең, олар қате саналады.`; send.textContent = "Бәрібір тексеру"; return; }
+        finish();
+      } }, h("ol", { class: "mt-list" }, tasks.map((x) => h("li", null, stmt(x.t), h("div", { class: "mt-fs" }, x.f.map((f) => f.el))))), helpBox(tasks.flatMap((x) => x.t.keys)), warn, h("div", { class: "mt-acts" }, send, btn("mt-quiet", "Тоқтату", () => { draft.set(null); setup(); goto(root, "start"); })));
+      const finish = () => { stop(); draft.set(null); done(d, tasks); };
+      fill(root, h("div", { class: "mt-strip" }, h("h2", { tabindex: "-1" }, `Бақылау жұмысы, ${d.v}-нұсқа`), h("span", null, `${tasks.length} есеп`), clock), form);
+      settle(root); $("h2", root).focus({ preventScroll: true }); goto(root, "start");
+      if (d.end) {
+        const tick = () => { const s = Math.max(0, Math.round((d.end - Date.now()) / 1000)); clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; clock.toggleAttribute("data-low", s < 180); if (!s) { finish(); if (K().toast) K().toast("Уақыт бітті: жұмыс тексерілді."); } else if (!root.isConnected) stop(); };
+        timer = setInterval(tick, 1000); tick();
+      }
+    }
+    function done(d, tasks) {
+      const res = tasks.map((x) => { const rs = x.f.map((f) => check(f.key, f.vals())); return { x, rs, ok: rs.every((r) => r.ok) }; }), good = res.filter((r) => r.ok).length, all = load(TEST), sec = Math.round((Date.now() - (d.from || Date.now())) / 1000);
+      all[ch.slug] = (Array.isArray(all[ch.slug]) ? all[ch.slug] : []).concat({ v: d.v, r: good, n: res.length, s: Math.min(sec, 86400), t: Date.now(), ty: d.ty }).slice(-10); store(TEST, all);
+      res.forEach((r) => { if (r.ok) solved(r.x.type.key, d.v); });
+      if (K().logDay) K().logDay();
+      const wrote = (f) => { const v = f.vals(); return f.key.k === "choice" ? (v[0] === undefined ? "" : f.key.u[+v[0]]) : v.filter((q) => String(q).trim()).join("; "); };
+      fill(root, h("header", { class: "mt-head" }, h("h2", { tabindex: "-1" }, "Нәтижесі"), h("p", { class: "mt-score" }, `${good} / ${res.length}`), h("p", { class: "mt-when" }, good === res.length ? "Бәрі дұрыс. Келесі нұсқаны алып көр не күрделірек түрлерді қос." : "Қатесі бар есептердің талдауын аш: сол нұсқаның өз сандарымен шығарылған.")),
+        h("ol", { class: "mt-res" }, res.map((r) => h("li", { "data-st": r.ok ? "ok" : "bad" }, h("p", { class: "mt-res-h" }, h("b", null, r.ok ? "Дұрыс" : "Қате"), " ", rich(r.x.type.title)),
+          r.ok ? null : h("div", { class: "mt-res-b" }, h("p", null, "Сенің жауабың: ", r.x.f.map((f, j) => [j ? ", " : "", f.key.l ? [rich(f.key.l), " "] : "", wrote(f) ? (isText(wrote(f)) ? rich(wrote(f)) : h("code", { class: "no-math" }, wrote(f))) : "жазылмаған", r.rs[j].ok ? " (дұрыс)" : ""])), h("div", null, h("span", null, "Дұрысы: "), answers(r.x.t)), h("p", null, h("a", { href: `#${r.x.type.id}-${d.v}` }, "Талдауын ашу")))))),
+        h("div", { class: "mt-acts" }, btn("btn", "Жаңа нұсқа", () => { setup(); goto(root, "start"); }), h("a", { class: "btn secondary", href: "#turler" }, "Барлық түр")));
+      settle(root); $("h2", root).focus({ preventScroll: true }); goto(root, "start");
+    }
+    if (pre && !draft.get()) work({ v: pre.v, ty: pre.ty, end: 0, from: Date.now(), vals: {} }); else setup();
+    root.leave = stop;
+    return root;
+  }
+
+  /* =====================================================================
+   *  10. «Топқа парақ»: әр оқушыға бөлек нұсқа, жауап кестесі, CSV
+   * ===================================================================== */
+  /** «a,\quad b» не «a;\ b» - жақшадан тыс жерінен бөліктерге: кесте ұяшығында қатарға сыймаса, жаңа жолға түседі. */
+  function pieces(s) {
+    const out = [""];
+    let d = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i], sep = d === 0 && (/^,\\quad /.exec(s.slice(i, i + 7)) || /^;\\ /.exec(s.slice(i, i + 3)));
+      if (sep) { out[out.length - 1] += sep[0][0]; out.push(""); i += sep[0].length - 1; continue; }
+      d += c === "{" ? 1 : c === "}" ? -1 : 0; out[out.length - 1] += c;
+    }
+    return out;
+  }
+  const answers = (t) => t.ans.map((l) => (isText(l) ? h("span", { class: "mt-an" }, rich(l)) : pieces(l).map((p) => h("span", { class: "mt-an" }, tex(p)))));
+  /** Кілттің мәні кәдімгі мәтінмен (CSV): 2−3i; √(5)/2. */
+  const nice = (s) => String(s).replace(/sqrt\(([^()]*)\)/g, (_, a) => (/^\d+$/.test(a) ? "√" + a : `√(${a})`)).replace(/\bpi\b/g, "π").replace(/\boo\b/g, "∞").replace(/(\d)\.(\d)/g, "$1,$2").replace(/([\dπ)])\*(?=[a-zπ√(])/g, "$1").replace(/([a-z])\*(?=[a-zπ√(])/g, "$1·").replace(/\*/g, "·").replace(/-/g, "−");
+  const label = (s) => s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2").replace(/\\(alpha|beta|varphi|lambda|vec|operatorname|arg|quad|,|;)/g, (_, w) => ({ alpha: "α", beta: "β", varphi: "φ", lambda: "λ", arg: "arg" }[w] || "")).replace(/[$\\{}]/g, "").trim();
+  function plain(key) {
+    const list = (a) => (Array.isArray(a) ? "(" + a.map(nice).join("; ") + ")" : nice(a));
+    if (key.k === "choice") return label(key.u[key.a]);
+    if (key.k === "anti") return nice(key.a) + "+C";
+    if (key.k === "matrix") return "[" + key.a.map((r) => r.map(nice).join("; ")).join(" | ") + "]";
+    if (key.k === "set" || key.k === "cset") return key.a.map(list).join("; ");
+    if (key.k === "vec") return list(key.a);
+    if (key.k === "num" && key.r != null) return evC(M.parse(key.a, { vars: [] }), {})[0].toFixed(key.r).replace(".", ",").replace("-", "−");
+    return Array.isArray(key.a) ? key.a.map(nice).join("; ") : nice(key.a);
+  }
+  const plainAll = (t) => t.keys.map((k) => (k.l ? label(k.l) + ": " : "") + plain(k)).join(", ");
+
+  function sheet(ch, types, v, room) {
+    return h("article", { class: "ms-sheet", "data-room": room },
+      h("header", null, h("div", null, h("p", { class: "ms-t" }, ch.title), h("p", { class: "ms-name" }, h("span", null, "Аты-жөні"), h("i"), h("span", null, "Сыныбы, тобы"), h("i", { class: "s" }), h("span", null, "Күні"), h("i", { class: "s" }))), h("p", { class: "ms-v" }, h("b", null, String(v)), h("span", null, "нұсқа"))),
+      h("ol", null, types.map((type) => { const t = type.task(v), ch2 = t.keys.filter((k) => k.k === "choice"); return h("li", null, h("div", { class: "ms-q" }, line(t.q), t.tex ? tex(t.tex, true) : null, ch2.map((k) => h("p", { class: "ms-o" }, rich(k.l || "Таңда"), ": ", k.u.map((o, i) => [i ? " / " : "", rich(o)])))), h("p", { class: "ms-a" }, "Жауабы:", h("i"))); })));
+  }
+  function answerTable(ch, types, vs) {
+    return h("div", { class: "ms-key" }, h("p", { class: "ms-t" }, `${ch.title}: жауап кестесі`), h("p", { class: "ms-leg" }, types.map((t, i) => [i ? "; " : "", `${i + 1} - `, rich(t.title)])),
+      h("table", null, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Нұсқа"), types.map((_, i) => h("th", { scope: "col" }, String(i + 1))))), h("tbody", null, vs.map((v) => h("tr", null, h("th", { scope: "row" }, String(v)), types.map((t) => h("td", null, answers(t.task(v)))))))));
+  }
+  function printOut(nodes, kind) {
+    const root = document.documentElement, theme = root.getAttribute("data-theme");
+    let box = $("#mt-print");
+    if (!box) document.body.append(box = h("div", { id: "mt-print" }));
+    box.className = kind; fill(box, ...nodes);
+    root.classList.add("mt-printing"); root.setAttribute("data-theme", "light");   // қараңғы режимде де ақ қағазға қара мәтін
+    const off = () => { removeEventListener("afterprint", off); root.classList.remove("mt-printing"); if (theme === null) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme); };
+    addEventListener("afterprint", off);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => window.print(), 60));
+  }
+  function sheets(ch) {
+    const root = h("div", { class: "mt-tool" }), pick = typePicker(ch, range(Math.min(6, ch.types.length)), "Есеп түрлері"), msg = h("p", { class: "mt-msg", role: "status" }), view = h("div", { class: "mt-paper" }), key = h("div", { class: "mt-keybox" });
+    const num = (id, lab, v) => h("p", { class: "mt-sf" }, h("label", { for: id }, lab), h("input", { class: "mt-i mt-num", id, type: "number", min: 1, max: VARS, value: v, inputmode: "numeric" }));
+    const get = () => {
+      const lim = (id, d) => Math.min(VARS, Math.max(1, Math.round(+$(id, root).value) || d)), a = lim("#mt-pa", 1), b = lim("#mt-pb", 25);
+      return { types: pick.get().map((i) => ch.types[i]), vs: range(Math.abs(b - a) + 1, Math.min(a, b)), room: +$("#mt-pr", root).value, one: $("#mt-po", root).checked };
+    };
+    const ready = (f) => () => { const o = get(); if (!o.types.length) { msg.textContent = "Кемінде бір есеп түрін белгіле."; return; } msg.textContent = ""; f(o); };
+    const draw = () => {
+      const o = get();
+      fill(view, o.types.length ? sheet(ch, o.types, o.vs[0], o.room) : h("p", null, "Есеп түрін белгіле, парақтың үлгісі осында шығады."));
+      const body = h("div", null), det = h("details", null, h("summary", null, `Жауап кестесі (${o.vs[0]}-${o.vs[o.vs.length - 1]} нұсқалар)`), body);
+      det.addEventListener("toggle", () => { if (det.open && !body.firstChild && o.types.length) { body.append(answerTable(ch, o.types, o.vs)); settle(body); } });
+      fill(key, det); settle(view);
+    };
+    const csv = ({ types, vs }) => {
+      const cell = (s) => { const q = /^[=+\-@\t\r]/.test(s) ? "'" + s : s; return /[";\n]/.test(q) ? '"' + q.replace(/"/g, '""') + '"' : q; };   // Excel формула деп оқымасын
+      const rows = [["Нұсқа"].concat(types.map((t, i) => `${i + 1}. ${label(t.title)}`))].concat(vs.map((v) => [String(v)].concat(types.map((t) => plainAll(t.task(v))))));
+      const a = h("a", { href: URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" })), download: `jauaptar-${ch.slug}.csv` });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    root.append(toolHead("Топқа парақ", "Әр оқушыға бөлек нұсқа. Парақтарды басып шығар, жауап кестесі өзіңде қалады."),
+      h("form", { class: "mt-setup", onsubmit: (e) => { e.preventDefault(); ready((o) => printOut(o.vs.map((v) => sheet(ch, o.types, v, o.room)), o.one ? "is-one" : "is-many"))(); }, onchange: draw }, pick.el,
+        h("div", { class: "mt-sfs" }, num("mt-pa", "Бірінші нұсқа", 1), num("mt-pb", "Соңғы нұсқа", 25), selField("Шешуге орын", "mt-pr", [[0, "Дәптерге шығарады"], [1, "Қысқа орын"], [2, "Кең орын"]], 0)),
+        h("label", { class: "mt-chk" }, h("input", { type: "checkbox", id: "mt-po", checked: true }), h("span", null, "Әр нұсқа жаңа беттен басталсын")), msg,
+        h("div", { class: "mt-acts" }, h("button", { class: "btn", type: "submit" }, "Парақтарды басып шығару"), btn("btn secondary", "Жауап кестесін басып шығару", ready((o) => printOut([answerTable(ch, o.types, o.vs)], "is-key"))), btn("mt-quiet", "Жауаптар, CSV", ready(csv)))),
+      h("h3", null, "Парақтың үлгісі"), view, key);
+    draw();
+    return root;
+  }
+
+  /* =====================================================================
+   *  11. Тараудың беті: мазмұны, көріністер, мекенжай (#түр-нұсқа, #tasil, #bakylau-7-1.2.5, #paraq)
+   * ===================================================================== */
+  /** Алдын ала салынған MathML орнына KaTeX: сол формуланың TeX-і annotation ішінде. */
+  function upgrade(root) { $$("math", root).forEach((m) => { const a = $("annotation", m), box = m.closest(".katex-display, .katex"); if (a && box) box.replaceWith(tex(a.textContent, box.classList.contains("katex-display"))); }); }
+
+  function chapterPage(art, ch) {
+    const app = $("#mt-app"), toc = $("#turler"), resume = h("p", { class: "mt-resume" });
+    let now = null;
+    upgrade(toc); $$(".mt-static", art).forEach((e) => e.remove());
+    const marks = {};
+    $$("a[data-type]", toc).forEach((a) => a.append(marks[a.dataset.type] = h("span", { class: "mt-cnt" })));
+    toc.before(resume); app.hidden = false;
+    const tools = () => h("section", { class: "mt-tools", "aria-label": "Тараудың құралдары" }, [["#tasil", "Тәсілді таңда", "Он есептің шешу жолын шартынан ғана таны."], ["#bakylau", "Бақылау жұмысы", "Түрлері мен нұсқаны таңдап шығар, жауаптары соңында тексеріледі."], ["#paraq", "Топқа парақ", "Мұғалімге: әр оқушыға бөлек нұсқа және жауап кестесі."]].map(([u, t, s]) => h("a", { href: u }, h("b", null, t), h("span", null, s))));
+    function home() {
+      const all = ch.types.map((t) => [t, rec(t.key)]), last = all.filter(([, r]) => r.t).sort((a, b) => b[1].t - a[1].t)[0];
+      all.forEach(([t, r]) => { if (marks[t.id]) marks[t.id].textContent = r.ok.length ? `${r.ok.length} / ${t.count}` : ""; });
+      fill(resume, ...(last ? ["Соңғы ашқаның: ", h("a", { href: `#${last[0].id}-${last[1].v || 1}` }, rich(last[0].title), `, ${last[1].v || 1}-нұсқа`)] : []));
+      resume.hidden = !last;
+      return tools();
+    }
+    function route(first) {
+      let raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* бұзық мекенжай */ }
+      const m = /^([a-z][a-z0-9]*)(?:-(.+))?$/.exec(raw), id = m ? m[1] : "", type = ch.find(id);
+      const view = type ? "type" : { tasil: "tool", bakylau: "tool", paraq: "tool" }[id] || "home";
+      if (view === "home" && !first && raw && raw !== "turler" && document.getElementById(raw)) return;   // бөтен зәкір («мазмұнға өту» сілтемесі): ашық көрініс ауыспайды
+      if (now && now.leave) now.leave();
+      now = type ? typeView(ch, type, { v: Math.min(+(m[2] || 0) || 0, type.count) }) : id === "tasil" ? trainer(ch) : id === "bakylau" ? control(ch, m[2]) : id === "paraq" ? sheets(ch) : home();
+      art.dataset.view = view; toc.hidden = resume.hidden = view !== "home"; if (view === "home") home();
+      fill(app, now); settle(app);
+      document.title = (type ? type.title.replace(/\$/g, "") + " - " : "") + title;
+      if (first && view === "home") return;
+      const hd = $("h2", app), at = type && m[2] ? $(".mt-task", app) : app;   // мекенжайда нұсқа тұрса, бірден есебіне
+      scrollTo({ top: view === "home" ? 0 : Math.max(0, at.getBoundingClientRect().top + scrollY - 92), behavior: "auto" });
+      if (!first && hd && view !== "home") hd.focus({ preventScroll: true });
+    }
+    const title = document.title;
+    addEventListener("hashchange", () => route(false));
+    route(true);
+  }
+
+  /* =====================================================================
+   *  12. Хаб: іздеу және ілгерілеу
+   * ===================================================================== */
+  function hubPage() {
+    const cards = $$(".mt-card"), all = load(KEY), box = $("#mt-find"), low = (s) => s.toLowerCase().replace(/ё/g, "е");
+    cards.forEach((c) => {
+      const k = Object.keys(all).filter((id) => id.startsWith(c.dataset.slug + ".")).reduce((s, id) => s + rec(id).ok.length, 0), n = +c.dataset.n;
+      if (k) $(".mt-csub", c).append(" · ", h("b", null, `${k} / ${n} шешілді`));
+      c.dataset.low = low(c.dataset.w || "") + " " + low($(".mt-ct", c).textContent);
+    });
+    const last = Object.keys(all).map((id) => [id, rec(id)]).filter(([, r]) => r.t).sort((a, b) => b[1].t - a[1].t)[0], link = last && $$(".mt-card details a").find((a) => a.getAttribute("href") === "taldau-" + last[0].replace(".", ".html#"));
+    if (!box) return;
+    const inp = h("input", { class: "mt-i", type: "search", id: "mt-s", placeholder: "Мысалы: интеграл, түбір, матрица", autocomplete: "off", spellcheck: "false" }), out = h("div", { class: "mt-found" }), cnt = h("p", { class: "mt-msg", role: "status" }), grid = $(".mt-all");
+    const search = () => {
+      const q = low(inp.value).split(/\s+/).filter((w) => w.length > 1), hits = [];
+      if (q.length) cards.forEach((c) => $$("details a", c).forEach((a) => { const own = low(a.textContent), near2 = low(a.dataset.w || "") + " " + c.dataset.low, score = q.reduce((s, w) => (s < 0 ? s : own.includes(w) ? s + 3 : near2.includes(w) ? s + 1 : -1), 0); if (score > 0) hits.push([score, a, c]); }));
+      hits.sort((a, b) => b[0] - a[0]);
+      grid.hidden = q.length > 0; out.hidden = !q.length;
+      cnt.textContent = !q.length ? "" : hits.length ? `${hits.length} есеп түрі табылды` : "Ештеңе табылмады: қысқарақ жазып көр, мысалы «интеграл».";
+      fill(out, h("ul", null, hits.slice(0, 40).map(([, a, c]) => h("li", null, h("a", { href: a.getAttribute("href") }, [...a.childNodes].map((x) => x.cloneNode(true))), h("span", null, $(".mt-ct", c).textContent)))));
+    };
+    inp.addEventListener("input", search);
+    box.hidden = false; box.append(h("label", { for: "mt-s" }, "Есеп түрін ізде"), inp, cnt);
+    if (link) box.after(h("p", { class: "mt-resume" }, "Соңғы ашқаның: ", h("a", { href: `${link.getAttribute("href")}-${last[1].v || 1}` }, [...link.childNodes].map((x) => x.cloneNode(true)))));
+    grid.before(out); out.hidden = true;
+    const teach = $(".mt-teach-l");   // мұғалімге: тарауын таңдап, бірден парақ бөліміне өтеді
+    if (teach && cards.length) {
+      const sel = h("select", { class: "mt-sel", id: "mt-tc" }, cards.map((c) => h("option", { value: c.dataset.slug }, $(".mt-ct", c).textContent)));
+      fill(teach, h("label", { for: "mt-tc" }, "Тарауы"), sel, btn("btn secondary", "Топқа парақ дайындау", () => { location.href = `taldau-${sel.value}.html#paraq`; }));
+    }
+    const q0 = new URLSearchParams(location.search).get("q"); if (q0) { inp.value = q0; search(); }
+  }
+
+  /* ---------- іске қосу: main.js ортақ жүктегішін DOMContentLoaded кезінде жариялайды ---------- */
+  function boot() {
+    const art = $("article[data-taldau]");
+    if (!art) { if ($("article[data-taldau-hub]")) hubPage(); return; }
+    const slug = art.dataset.taldau, file = `assets/data/math-taldau-${slug}.js`;
+    const ready = K().loadScript ? K().loadScript(file) : Promise.reject(new Error("CS50KZ.loadScript жоқ"));
+    ready.then(() => chapterPage(art, chapter(slug, window.CS50KZ_TALDAU[slug]))).catch((e) => {
+      $$(".mt-static", art).forEach((x) => { x.style.display = "block"; });
+      $("#mt-app").before(h("p", { class: "callout warn" }, "Есептер жүктелмеді: интернетті тексеріп, бетті жаңарт. Әзірге әр түрдің 1-нұсқасы төменде толық шешілген."));
+      if (window.console) console.warn("taldau:", e);
+    });
+  }
+  window.CS50KZ_TALDAU_UI = { check, preview, chapter, board, rich, tex, settle };
+  if (K().loadScript) boot(); else document.addEventListener("DOMContentLoaded", boot);
 })();

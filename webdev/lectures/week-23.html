@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 7-сабақ: Объектілер және JSON - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 7-сабақ: Объектілер және JSON - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 7-сабақ. Аты бар өрістерден тұратын дерек, объектілер тізімі және оны мәтінге айналдыру.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-23.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-23.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 7-сабақ: Объектілер және JSON - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-23.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 7-сабақ. Аты бар өрістерден тұратын дерек, объектілер тізімі және оны мәтінге айналдыру.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="7">
+        <div class="num">JavaScript · 7-сабақ</div>
+        <h1>Объектілер және JSON</h1>
+        <p>Кітаптың атауы, авторы мен бет саны бір мәнде бірге жүреді. Кітапхана сөресін объектілер массивінен құрып, одан іздейсің, кілті бойынша санайсың, бәрін бір мәтінге айналдырасың. Соңында өз топтамаңнан іздейтін бет жасайсың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-23" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-23" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#object" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#object" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>11 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Бір нәрсе туралы мәліметтерді объектіге жинап, оқу, өзгерту және қосу</li><li>Ішкі объектіге <code>?.</code> арқылы жетіп, мәні жоқ жерде кодты тоқтатпау</li><li>Объектіні бөлшектеп алу, бастапқысын бұзбай өзгертілген көшірмесін жасау</li><li>Объектілер массивін сүзу, сұрыптау, кілті бойынша санау</li><li>Деректі JSON мәтініне айналдырып, қайта оқу</li></ul></div>
+
+<h2 id="object">Бір кітап - бір объект</h2>
+<p>Мектеп кітапханасының сөресін бетке шығару керек. Әр кітаптың атауы, авторы, бет саны бар, кейбірі оқырманның қолында.</p>
+<figure class="wd-live" data-wd="w23-shelf" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const books = [
+  { title: "Түнгі пойыз", author: "Сәкен Дүйсен", pages: 276, reader: "Дана" },
+  { title: "Марстағы шай", author: "Камила Сейіт", pages: 288, reader: null },
+  { title: "Күйші бала", author: "Гүлжан Омарова", pages: 224, reader: null },
+];</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;script src="show.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Кітапхана сөресі&lt;/h1&gt;
+&lt;div id="shelf"&gt;&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">h1 { font-size: 22px; }
+#shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.book {
+  padding: 12px;
+  border: 1px solid #b9ad9a;
+  border-top: 6px solid #2c4a08;
+  border-radius: 8px;
+}
+.book.taken { border-top-color: #a03a1c; }
+.book h2 { margin: 0 0 6px; font-size: 18px; }
+.book p { margin: 4px 0; }</code></pre><pre data-file="show.js" data-lang="js"><code class="language-javascript">// Дайын файл: books массивін бетке шығарады
+for (const book of books) {
+  const title = document.createElement("h2");
+  title.textContent = book.title;
+
+  const info = document.createElement("p");
+  info.textContent = `${book.author}, ${book.pages} бет`;
+
+  const state = document.createElement("p");
+  state.textContent = book.reader ? `Оқып жүр: ${book.reader}` : "Сөреде тұр";
+
+  const card = document.createElement("article");
+  card.className = book.reader ? "book taken" : "book";
+  card.append(title, info, state);
+  document.querySelector("#shelf").append(card);
+}</code></pre></div>
+<figcaption>Төртінші кітап қос: жақшасын, үтірін және төрт қасиетін ұмытпа. Сосын бірінші кітаптың <code>reader</code> мәнін <code>null</code> қыл.</figcaption>
+</figure>
+<p>Өткен сабақта массивте уақыттар ғана тұрды да, қайсысы кімдікі екені белгісіз қалды. Бір нәрсе туралы бірнеше мәлімет бірге жүруі керек болса, <strong>объект</strong> (<span class="term-en">object</span>) құрасың.</p>
+<p>Объект фигуралы жақшаға алынады, ішінде үтірмен бөлінген жұптар тұрады. Қос нүктенің сол жағы - <strong>кілт</strong> (<span class="term-en">key</span>), оң жағы - мәні. Осындай бір жұпты <strong>қасиет</strong> (<span class="term-en">property</span>) дейді. <code>pages: 276</code> қасиетінің кілті - <code>pages</code>, мәні - 276. Мәннің орнында сан, мәтін, <code>null</code>, массив, тіпті басқа объект те тұра алады.</p>
+<p>Жазылуы CSS қасиетіне ұқсайды, бірақ мұнда атты өзің қоясың, ал жұптар нүктелі үтірмен емес, үтірмен бөлінеді.</p>
+<figure class="wd-live" data-wd="w23-read" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const book = { title: "Күйші бала", pages: 224, reader: null };
+
+console.log(book.title);
+console.log(`Жартысы: ${book.pages / 2} бет`);
+
+book.reader = "Тимур";
+book.shelf = "Б2";
+console.log(book);
+
+console.log(book.tilte);</code></pre></div>
+<figcaption>Соңғы жолда екі әріптің орны ауысып кеткен. Түзет те, қайта іске қос: <code>undefined</code> орнына не шықты?</figcaption>
+</figure>
+<p>Қасиетті нүкте арқылы оқисың, <code>=</code> арқылы өзгертесің. <code>shelf</code> деген кілт бастапқыда жоқ еді, меншіктеу оны қосты. Керексіз қасиетті <code>delete book.shelf</code> алып тастайды.</p>
+<p><code>const</code> бұған кедергі емес. Ол <code>book</code> атына басқа мән беруге тыйым салады, ал объектінің іші өзгере береді. Массивпен де солай болған.</p>
+<p>Кілт қате жазылса, код тоқтамайды, үндемей <code>undefined</code> береді. Сондықтан беттен «undefined» деген сөзді көрсең, алдымен кілттің жазылуын тексер.</p>
+<div class="wd-predict" data-wd="w23-bracket" data-kind="js" data-view="console">
+<p class="wd-q">Кілттің аты айнымалыда тұр. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const book = { title: "Күйші бала", pages: 224 };
+const field = "pages";
+console.log(book.field, book[field]);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w23-bracket" value="0"> <span><code>224 224</code></span></label><label><input type="radio" name="w23-bracket" value="1"> <span><code>pages 224</code></span></label><label><input type="radio" name="w23-bracket" value="2"> <span><code>undefined 224</code></span></label><label><input type="radio" name="w23-bracket" value="3"> <span><code>undefined pages</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Нүктеден кейінгі сөз - кілттің дәл өзі, ал объектіде <code>field</code> деген кілт жоқ. Тік жақшада алдымен айнымалының мәні алынады, демек <code>book["pages"]</code> оқылды. Кілтте бос орын не дефис болса да тік жақша керек: <code>book["бет саны"]</code>.</p></div>
+</div>
+<h2 id="nested">Ішкі объект және жоқ мән</h2>
+<p>Оқырманның аты ғана емес, сыныбы да керек болды. Онда <code>reader</code> қасиетіне тағы бір объект қоямыз. Мұндайды <strong>ішкі объект</strong> (<span class="term-en">nested object</span>) дейді, оған нүктелер тізбегімен жетесің: <code>book.reader.name</code>.</p>
+<figure class="wd-live" data-wd="w23-reader" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const books = [
+  { title: "Түнгі пойыз", reader: { name: "Дана", grade: "8А" } },
+  { title: "Марстағы шай", reader: null },
+  { title: "Күйші бала", reader: { name: "Тимур", grade: "9Ә" } },
+];
+
+for (const book of books) {
+  console.log(`${book.title}: ${book.reader.name}`);
+}</code></pre></div>
+<figcaption><code>book.reader.name</code> орнына <code>book.reader?.name ?? "сөреде тұр"</code> деп жаз. Үш жол да шықты ма?</figcaption>
+</figure>
+<p>Екінші кітапта код тоқтады. Chrome мұндайда <code>Cannot read properties of null (reading 'name')</code> деп жазады, яғни <code>null</code> мәнінен <code>name</code> қасиетін оқи алмадым. Демек <code>name</code> дұрыс жазылған, бос тұрған - оның сол жағындағы <code>book.reader</code>: кітапты ешкім алмаған.</p>
+<p><code>?.</code> белгісі осындай жерге арналған. Сол жағы <code>null</code> не <code>undefined</code> болса, ол әрі қарай оқымай, <code>undefined</code> қайтарады. Мұны <strong>қауіпсіз тізбек</strong> (<span class="term-en">optional chaining</span>) дейді. Одан кейінгі <code>??</code> сол <code>undefined</code> орнына әдепкі мән қояды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Барлық нүктені <code>?.</code> қыла берме. Ол мәні шынымен болмауы мүмкін жерге ғана керек: кітапты ешкім алмауы мүмкін. Ал <code>book</code> айнымалысының өзі бос қалса, ол - қате. <code>book.title</code> ондайда кодты тоқтатып, қай жолды қарау керегін айтады. <code>book?.title</code> үндемейді, себебін кейін бетте қалған «undefined» сөзінен іздейсің.</p>
+</div>
+<h3 id="methods">Объектінің өз әдісі</h3>
+<p>Қасиеттің мәні функция болса, ол - әдіс. Массивтің <code>push</code> пен <code>map</code> әдістері де осындай.</p>
+<pre data-lang="js"><code class="language-javascript">const book = {
+  title: "Күйші бала",
+  pages: 224,
+  days(perDay) {
+    return Math.ceil(this.pages / perDay);
+  },
+};
+
+console.log(book.days(30)); // 8</code></pre>
+<p><code>Math.ceil</code> санды жоғары қарай дөңгелектейді: соңғы күнге аз бет қалса да, ол - тағы бір күн. <code>this</code> - әдіс шақырылған объект, яғни нүктенің сол жағында тұрған <code>book</code>. Бағдарша функцияның өз <code>this</code> мәні жоқ, сондықтан объектінің әдісін осындай қысқа түрде жаз.</p>
+<h2 id="copy">Бөлшектеп алу және көшірме</h2>
+<p>Дана кітапты қайтарды. Журналдағы ескі жазба сақталуы керек, сондықтан оны өзгертпей, жаңа объект жасаймыз.</p>
+<figure class="wd-live" data-wd="w23-copy" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const book = { title: "Түнгі пойыз", pages: 276, reader: "Дана" };
+
+const { title, pages } = book;
+console.log(title, pages);
+
+const returned = { ...book, reader: null };
+console.log(book);
+console.log(returned);</code></pre></div>
+<figcaption><code>returned</code> жолында ретін ауыстыр: <code>{ reader: null, ...book }</code>. Дана неге қалып қойды?</figcaption>
+</figure>
+<p><code>const { title, pages } = book;</code> жазуын <strong>бөлшектеп алу</strong> (<span class="term-en">destructuring</span>) дейді. Фигуралы жақшада керек кілттер тұр, әрқайсысынан сол атпен бір айнымалы шығады. Керісінше де болады: <code>title</code> пен <code>pages</code> айнымалылары дайын тұрса, <code>{ title, pages }</code> олардан объект құрады. Бұл - <code>{ title: title, pages: pages }</code> дегеннің қысқасы.</p>
+<p>Бөлшектеп алу функцияның параметрінде де жұмыс істейді:</p>
+<pre data-lang="js"><code class="language-javascript">function label({ title, shelf = "белгісіз" }) {
+  return `${title}, сөресі: ${shelf}`;
+}
+
+console.log(label(book));
+// Түнгі пойыз, сөресі: белгісіз</code></pre>
+<p>Мұндағы әдепкі мән қасиет <code>undefined</code> болғанда ғана алынады. Мәні <code>null</code> болса, <code>null</code> күйінде қалады.</p>
+<p><code>{ ...book, reader: null }</code> ішінде үш нүкте <code>book</code> қасиеттерін жаңа объектіге көшіреді, сосын <code>reader</code> жаңа мән алады. Бірдей кілт екі рет кездессе, соңғысы жеңеді. Сол себепті өзгерісті үш нүктеден кейін жазады.</p>
+<div class="wd-predict" data-wd="w23-same" data-kind="js" data-view="console">
+<p class="wd-q">Екі объект бірдей толтырылған. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const a = { city: "Тараз" };
+const b = { city: "Тараз" };
+const c = a;
+console.log(a === b, a === c);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w23-same" value="0"> <span><code>true true</code></span></label><label><input type="radio" name="w23-same" value="1"> <span><code>true false</code></span></label><label><input type="radio" name="w23-same" value="2"> <span><code>false false</code></span></label><label><input type="radio" name="w23-same" value="3"> <span><code>false true</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>===</code> объектінің мазмұнын қарамайды, «бұл сол бір объект пе?» деп сұрайды. <code>a</code> мен <code>b</code> - бірдей толтырылған екі бөлек объект. <code>c</code> - <code>a</code> объектісінің екінші аты: <code>c.city</code> өзгерсе, <code>a.city</code> те өзгереді.</p></div>
+</div>
+<p>Үш нүкте үстірт көшірме жасайды. <code>reader</code> ішінде тағы бір объект тұрса, ол екі кітапқа ортақ болып қалады. Түбіне дейін бөлек көшірме керек болса, <code>structuredClone(book)</code> бар.</p>
+<h2 id="list">Объектілер массиві</h2>
+<p>Өткен сабақтағы жарысқа оралайық. Енді әр уақыттың иесі бар.</p>
+<figure class="wd-live" data-wd="w23-runners" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const runners = [
+  { name: "Ерлан", grade: 8, time: 9.4 },
+  { name: "Айша", grade: 7, time: 8.9 },
+  { name: "Дана", grade: 8, time: 10.2 },
+  { name: "Санжар", grade: 7, time: 9.7 },
+];
+
+const table = runners
+  .toSorted((a, b) =&gt; a.time - b.time)
+  .map(({ name, time }, i) =&gt; `${i + 1}-орын: ${name}, ${time} с`);
+
+for (const line of table) {
+  console.log(line);
+}
+
+const dana = runners.find((runner) =&gt; runner.name === "Дана");
+console.log(dana.grade);</code></pre></div>
+<figcaption><code>runners</code> сөзінен кейін <code>.filter((runner) =&gt; runner.grade === 7)</code> жолын қос. Сосын <code>a.time - b.time</code> орнына <code>a - b</code> жазып көр: тізім реттелді ме?</figcaption>
+</figure>
+<p>Әдістер таныс, тек берілген функцияға енді сан емес, объект келеді. Сондықтан не бойынша салыстыратыныңды айтасың: <code>a.time - b.time</code>. Объектіні объектіден азайтсаң, <code>NaN</code> шығады да, рет өзгермейді, қате хабары да болмайды.</p>
+<p><code>find()</code> объектінің көшірмесін емес, массивте тұрғанның өзін қайтарады. <code>dana.time = 9</code> деп жазсаң, <code>runners</code> ішінде де өзгереді.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>map()</code> әр элементтен жаңа объект жасасын десең, оны дөңгелек жақшаға ал: <code>runners.map((runner) =&gt; ({ name: runner.name }))</code>. Жақшасыз <code>{</code> белгісі функцияның денесі болып оқылады да, нәтижеде <code>undefined</code> тұрады не <code>SyntaxError</code> шығады.</p>
+</div>
+<h2 id="entries">Кілт бойынша санау</h2>
+<p>Сынып саяхатқа қайда баратынын дауыспен шешті. Қай жерге неше дауыс берілді? Кілттер алдын ала белгісіз, олар деректің өзінен шығады.</p>
+<figure class="wd-live" data-wd="w23-votes" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const votes = ["мұражай", "тау", "көл", "тау", "тау", "көл"];
+const count = {};
+
+for (const place of votes) {
+  count[place] = (count[place] ?? 0) + 1;
+}
+console.log(count);
+
+for (const [place, n] of Object.entries(count)) {
+  console.log(`${place}: ${n} дауыс`);
+}</code></pre></div>
+<figcaption><code>(count[place] ?? 0) + 1</code> орнына <code>count[place] + 1</code> деп жаз. Санның орнында не шықты?</figcaption>
+</figure>
+<p>Жер бірінші рет аталғанда оның кілті әлі жоқ, <code>count[place]</code> мәні - <code>undefined</code>. <code>?? 0</code> соның орнына нөл қояды да, бір қосылады. Келесі жолы сол кілт табылады, саны өседі.</p>
+<p><code>for…of</code> циклі объектіні тікелей аралай алмайды. Алдымен одан массив аласың:</p>
+<table><thead><tr><th scope="col">Жазылуы</th><th scope="col"><code>{ тау: 3, көл: 2 }</code> үшін нәтижесі</th></tr></thead><tbody><tr><td><code>Object.keys(count)</code></td><td><code>["тау", "көл"]</code></td></tr><tr><td><code>Object.values(count)</code></td><td><code>[3, 2]</code></td></tr><tr><td><code>Object.entries(count)</code></td><td><code>[["тау", 3], ["көл", 2]]</code></td></tr></tbody></table>
+<p>Цикл басындағы <code>[place, n]</code> - массивті бөлшектеп алу: жұптың бірінші элементі <code>place</code>, екіншісі <code>n</code> атын алады. <code>Object.entries()</code> қайтарғаны - кәдімгі массив, оны сұрыптауға да болады. Жеңген жер: <code>Object.entries(count).toSorted((a, b) =&gt; b[1] - a[1])[0]</code>.</p>
+<details class="wd-deep"><summary>Тереңірек: дайын топтау: Object.groupBy</summary><div class="details-body">
+<p>Санын емес, тізімнің өзін топқа бөлу керек болса, дайын функция бар:</p>
+<pre data-lang="js"><code class="language-javascript">const byGrade = Object.groupBy(
+  runners,
+  (runner) =&gt; runner.grade,
+);
+console.log(byGrade[7].length); // 2</code></pre>
+<p>Екінші аргумент әр элемент үшін топтың кілтін қайтарады. Нәтижеде әр кілттің мәні - сол топтың массиві.</p>
+</div></details>
+<h2 id="json">JSON: объект мәтінге айналады</h2>
+<p>Объект код жұмыс істеп тұрғанда ғана жадта болады. Оны файлға жазу, серверге жіберу не браузерде сақтау үшін мәтінге айналдыру керек. Осыған арналған ортақ пішім - <strong>JSON</strong> (<span class="term-en">JavaScript Object Notation</span>).</p>
+<figure class="wd-live" data-wd="w23-json" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const book = { title: "Түнгі пойыз", pages: 276, reader: null, shelf: undefined };
+
+const text = JSON.stringify(book, null, 2);
+console.log(typeof text);
+console.log(text);
+
+const loaded = JSON.parse(text);
+console.log(loaded.pages + 24);</code></pre></div>
+<figcaption><code>JSON.stringify</code> ішіндегі <code>, null, 2</code> бөлігін өшір: мәтін бір жолға жиналады. <code>shelf</code> қасиеті қайда кетті?</figcaption>
+</figure>
+<p><code>JSON.stringify</code> объектіден мәтін, <code>JSON.parse</code> мәтіннен жаңа объект жасайды. <code>null, 2</code> мәтінді екі бос орынмен шегіндіреді, адам оқитын файлға ғана керек.</p>
+<p>Жазылуы JavaScript-ке ұқсайды, бірақ ережесі қатаң:</p>
+<ul><li>кілт те, мәтін де қос тырнақшада тұрады;</li><li>соңғы элементтен кейін үтір болмайды, түсініктеме жазылмайды;</li><li>мәні - мәтін, сан, <code>true</code>, <code>false</code>, <code>null</code>, массив не объект. Мәні <code>undefined</code> болған қасиет пен әдіс мәтінге түспейді.</li></ul>
+<p>Осының бірі бұзылса, <code>JSON.parse</code> <code>SyntaxError</code> береді. Мысалы, <code>JSON.parse("{ title: 'Күйші бала' }")</code> өтпейді: кілт тырнақшасыз, мәтін жалғыз тырнақшада.</p>
+<div class="wd-predict" data-wd="w23-text" data-kind="js" data-view="console">
+<p class="wd-q">Объект мәтінге айналды, бірақ қайта оқылған жоқ. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const book = { title: "Күйші бала", pages: 224 };
+const text = JSON.stringify(book);
+console.log(text.pages);</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w23-text" value="0"> <span><code>224</code></span></label><label><input type="radio" name="w23-text" value="1"> <span><code>undefined</code></span></label><label><input type="radio" name="w23-text" value="2"> <span><code>pages</code></span></label><label><input type="radio" name="w23-text" value="3"> <span><code>{"pages":224}</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>text</code> ішінде объект емес, <code>{"title":"Күйші бала","pages":224}</code> деген бір мәтін тұр. Мәтінде <code>pages</code> қасиеті жоқ. Қасиеттерге жету үшін алдымен <code>JSON.parse(text)</code> керек.</p></div>
+</div>
+<p>JSON-ды браузерде сақтауды <a href="week-26.html">форма сабағында</a>, серверден алуды одан кейін үйренесің.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-ticket" data-wd="w23-ticket" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Қалааралық билет</h3></div>
+<p>Автовокзал кассасына екі функция керек.</p>
+<ol><li><code>makeTicket(from, to, price)</code> билет объектісін қайтарады. Қасиеттері: <code>from</code>, <code>to</code>, <code>price</code> және <code>paid</code>. Жаңа билет әлі төленбеген, <code>paid</code> мәні - <code>false</code>.</li><li><code>ticketLine(ticket)</code> билеттен бір жол мәтін жасайды: <code>Тараз - Шымкент: 2500 ₸, төленбеген</code>. Билет төленген болса (<code>paid</code> мәні <code>true</code>), соңғы сөз <code>төленген</code> болады.</li></ol>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-levelup" data-wd="w23-levelup" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Келесі деңгей</h3></div>
+<p>Ойыншы деңгейді аяқтады. <code>levelUp(player)</code> функциясын жаз, ол <strong>жаңа</strong> объект қайтарсын:</p>
+<ul><li><code>level</code> мәні бірге өседі;</li><li><code>lives</code> мәні қайтадан 3 болады;</li><li>қалған қасиеттердің бәрі сол күйінде көшіріледі. Олардың қандай болатыны алдын ала белгісіз: біреуде <code>coins</code>, біреуде <code>pet</code> бар.</li></ul>
+<p>Берілген <code>player</code> өзгермейді: ойыншы алдыңғы деңгейге қайтқысы келуі мүмкін.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-weather" data-wd="w23-weather" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Нөл градус жоғалып кетті</h3></div>
+<p>Ауа райы сайты қалалардағы станциялардан дерек алады. Станция үнсіз қалса, оның <code>now</code> мәні <code>null</code> болады не бұл қасиет мүлде жазылмайды.</p>
+<p>Қазір екі қате бар: дәл 0 градус болған қалаға «дерек жоқ» деп жазылады, ал үнсіз станцияға жеткенде код тоқтап қалады. <code>weatherLine(station)</code> функциясын түзет:</p>
+<table><thead><tr><th scope="col"><code>station</code></th><th scope="col">Нәтижесі</th></tr></thead><tbody><tr><td><code>{ city: "Қарағанды", now: { temp: -12 } }</code></td><td><code>Қарағанды: -12°</code></td></tr><tr><td><code>{ city: "Ақтау", now: { temp: 0 } }</code></td><td><code>Ақтау: 0°</code></td></tr><tr><td><code>{ city: "Жезқазған", now: null }</code></td><td><code>Жезқазған: дерек жоқ</code></td></tr><tr><td><code>{ city: "Арқалық" }</code></td><td><code>Арқалық: дерек жоқ</code></td></tr></tbody></table>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-rides" data-wd="w23-rides" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Қалаға кім барады?</h3></div>
+<p>Ауыл чатында көлігі бар адамдар қалаға бос орын ұсынады. Әр жазба - объект, жүргізушісі - ішкі объект:</p>
+<pre data-lang="js"><code class="language-javascript">{
+  driver: { name: "Нұрлан" },
+  to: "Қостанай",
+  seats: 3,
+  price: 2500,
+}</code></pre>
+<p><code>findRides(rides, to, people)</code> функциясын жаз. Ол <code>to</code> қаласына баратын, <code>people</code> адам сыятын көліктерді тауып, мәтіндер массивін қайтарсын:</p>
+<ul><li>алдымен арзаны тұрады, бағасы бірдей болса, бұрынғы реті сақталады;</li><li>әр жол мынадай: <code>Нұрлан: 2500 ₸, 3 бос орын</code>;</li><li>сай көлік жоқ болса, бос массив қайтады;</li><li>берілген <code>rides</code> өзгермейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-birds" data-wd="w23-birds" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Көлдегі құс санағы</h3></div>
+<p>Экология үйірмесі көл басында құс санады. Әр оқушы көргенін жазып отырды, сондықтан бір құс бірнеше рет кездеседі.</p>
+<p><code>birdReport(notes)</code> функциясын жаз. Ол әр құстың санын қосып, көбінен азына қарай реттелген мәтіндер массивін қайтарсын:</p>
+<pre data-lang="js"><code class="language-javascript">birdReport([
+  { bird: "аққу", count: 2 },
+  { bird: "үйрек", count: 12 },
+  { bird: "үйрек", count: 5 },
+])
+// ["үйрек: 17", "аққу: 2"]</code></pre>
+<ul><li>Саны тең болса, бірінші жазылған құс бұрын тұрады.</li><li>Жазба жоқ болса, бос массив қайтады.</li><li>Функция қайта шақырылса, есеп басынан басталады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-settings" data-wd="w23-settings" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Оқу қосымшасының баптаулары</h3></div>
+<p>Кітап оқитын қосымша баптауларын JSON мәтіні қылып сақтайды. Қосымша ашылғанда <code>loadSettings(text)</code> функциясы сол мәтіннен баптау объектісін жасауы керек.</p>
+<ul><li>Мәтінде бар қасиет <code>defaults</code> ішіндегі мәннің орнын басады.</li><li>Мәтінде жоқ қасиет <code>defaults</code> ішінен алынады.</li><li>Адам әлі ештеңе сақтамаған болса, <code>text</code> мәні <code>null</code> болады. Онда <code>defaults</code> көшірмесі қайтады.</li><li><code>defaults</code> объектісінің өзі өзгермейді.</li></ul>
+<p>Мысалы, <code>loadSettings('{"size":20}')</code> нәтижесі - <code>{ size: 20, theme: "жарық", speech: false }</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-league" data-wd="w23-league" data-kind="web" data-view="page" data-h="260" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Аула лигасының кестесі</h3></div>
+<p>Төрт аула футбол ойнап жүр. <code>standings(matches)</code> функциясын жаз, ол ойындардан турнир кестесін шығарсын. Әр ойын мынадай: <code>{ home: "Барыс", away: "Қыран", goals: [2, 1] }</code>. Бірінші сан - <code>home</code>, екіншісі - <code>away</code> командасының голдары.</p>
+<ul><li>Жеңіс - 3 ұпай, тең ойын - 1 ұпай, жеңіліс - 0.</li><li>Функция объектілер массивін қайтарады. Әр объектіде <code>team</code> (аты), <code>games</code> (ойын саны), <code>points</code> (ұпайы) бар.</li><li>Ұпайы көбі жоғары тұрады. Ұпай тең болса, аты әліпби ретімен.</li><li>Ойын болмаса, бос массив қайтады.</li></ul>
+<p>Дайын <code>show.js</code> нәтижені кесте қылып бетке шығарады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-search" data-wd="w23-search" data-kind="web" data-view="page" data-h="330" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз топтамаңнан іздеу</h3></div>
+<p>Өзің білетін тақырыпты таңда: ойындар, өсімдіктер, футболшылар, фильмдер. Деректі <code>items</code> массивіне жаз, ал <code>search(list, query)</code> функциясы одан іздейтін болсын.</p>
+<p><strong>Дерек.</strong> <code>items</code> ішінде кемінде 5 объект бар. Бәрінің кілттері бірдей, саны кемінде 3. Кемінде бір қасиеттің мәні - сан.</p>
+<p><strong>Іздеу.</strong> <code>search(list, query)</code> кемінде бір қасиетінің мәнінде <code>query</code> кездесетін объектілерді қайтарады:</p>
+<ul><li>бас әріп пен кіші әріптің айырмасы жоқ: <code>алма</code> деп іздесе, «Алмалы» да табылады;</li><li>сандардан да іздейді: <code>201</code> деген сұрау <code>2015</code> мәнін табады;</li><li><code>query</code> бос мәтін болса, бәрі қайтады, ештеңе табылмаса, бос массив қайтады;</li><li><code>list</code> өзгермейді. Тексеру оның орнына кілттері басқа тізім де береді.</li></ul>
+<p><code>"Алмалы".toLowerCase()</code> мәтіннің кіші әріпті көшірмесін береді. Дайын <code>show.js</code> кестені салып, іздеу өрісін сенің функцияңа жалғап қойған.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Объект үтірмен бөлінген <code>кілт: мән</code> жұптарынан тұрады. Аты белгілі қасиет нүктемен оқылады, аты айнымалыда тұрса, тік жақшамен: <code>book.title</code>, <code>book[field]</code>.</li><li>Жоқ қасиет <code>undefined</code> береді, қате шықпайды. Ал <code>null</code> мәнінің қасиетін оқысаң, код тоқтайды, ондай жерге <code>?.</code> мен <code>??</code> керек.</li><li><code>const { title, pages } = book;</code> қасиеттерді айнымалыларға шығарады.</li><li><code>{ ...book, reader: null }</code> өзгертілген көшірме береді. Бірдей кілттің соңғысы жеңеді, ішкі объектілер ортақ қалады.</li><li><code>===</code> екі объектінің мазмұнын салыстырмайды, «сол бір объект пе?» деп тексереді.</li><li>Кілт бойынша санау: <code>count[key] = (count[key] ?? 0) + 1</code>. Нәтижені <code>Object.entries(count)</code> аралатады.</li><li><code>JSON.stringify</code> объектіден мәтін, <code>JSON.parse</code> мәтіннен жаңа объект жасайды. JSON ішінде кілт пен мәтін қос тырнақшада тұрады.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>объект</strong> (<span class="term-en">object</span>)</dt><dd>Бір нәрсе туралы бірнеше мәліметті аттарымен бірге ұстайтын мән.</dd></div><div><dt><strong>қасиет</strong> (<span class="term-en">property</span>)</dt><dd>Аты мен мәнінен тұратын жұп, мысалы <code>pages: 276</code>.</dd></div><div><dt><strong>кілт</strong> (<span class="term-en">key</span>)</dt><dd>Жұптың сол жағындағы ат. Мәнді сол арқылы табасың.</dd></div><div><dt><strong>ішкі объект</strong> (<span class="term-en">nested object</span>)</dt><dd>Басқа объектінің қасиеті болып тұрған, өз қасиеттері бар мән.</dd></div><div><dt><strong>қауіпсіз тізбек</strong> (<span class="term-en">optional chaining</span>)</dt><dd><code>?.</code> белгісі: сол жағында <code>null</code> не <code>undefined</code> тұрса, код тоқтамайды, <code>undefined</code> қайтады.</dd></div><div><dt><strong>бөлшектеп алу</strong> (<span class="term-en">destructuring</span>)</dt><dd>Керек мәндерді бір жолда бөлек айнымалыларға шығару: <code>const { title, pages } = book;</code>.</dd></div><div><dt><strong>JSON</strong> (<span class="term-en">JavaScript Object Notation</span>)</dt><dd>Деректі файлда сақтауға, желімен жіберуге арналған мәтін пішімі.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd23-self"><li><input type="checkbox"> <span>Бір нәрсе туралы мәліметтерді объектіге жинап, оқу, өзгерту және қосу</span></li><li><input type="checkbox"> <span>Ішкі объектіге <code>?.</code> арқылы жетіп, мәні жоқ жерде кодты тоқтатпау</span></li><li><input type="checkbox"> <span>Объектіні бөлшектеп алу, бастапқысын бұзбай өзгертілген көшірмесін жасау</span></li><li><input type="checkbox"> <span>Объектілер массивін сүзу, сұрыптау, кілті бойынша санау</span></li><li><input type="checkbox"> <span>Деректі JSON мәтініне айналдырып, қайта оқу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const bus = {
+  route: 12,
+  seats: 40,
+};
+bus.seats = 38;
+console.log(bus.seats);</code></pre>
+<label><input type="radio" value="a"> <code>40</code></label>
+<label><input type="radio" value="b"> <code>38</code></label>
+<label><input type="radio" value="c"> <code>undefined</code></label>
+<label><input type="radio" value="d"> <code>TypeError</code> қатесі</label>
+<p class="explain"><code>const</code> тек <code>bus</code> атын басқа мәнге ауыстырудан қорғайды, объектінің ішін қорғамайды. Қате <code>bus = { seats: 38 }</code> деп жазғанда шығар еді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Тапсырыстың мекенжайы көрсетілмеген. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const order = {
+  id: 7,
+  address: null,
+};
+const city = order.address?.city;
+console.log(city ?? "белгісіз");</code></pre>
+<label><input type="radio" value="a"> <code>null</code></label>
+<label><input type="radio" value="b"> <code>undefined</code></label>
+<label><input type="radio" value="c"> <code>TypeError</code> қатесі</label>
+<label><input type="radio" value="d"> <code>белгісіз</code></label>
+<p class="explain"><code>?.</code> белгісінің сол жағы <code>null</code>, сондықтан <code>city</code> оқылмайды, <code>undefined</code> қайтады. <code>??</code> оның орнына әдепкі мәтінді қояды. Жай нүкте тұрса, шынымен <code>TypeError</code> шығар еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. <code>cap.size</code> мәні қандай?</p>
+<pre data-lang="js"><code class="language-javascript">const base = {
+  color: "көк",
+  size: "M",
+};
+const cap = {
+  size: "S",
+  ...base,
+};</code></pre>
+<label><input type="radio" value="a"> <code>"M"</code></label>
+<label><input type="radio" value="b"> <code>"S"</code></label>
+<label><input type="radio" value="c"> <code>undefined</code></label>
+<label><input type="radio" value="d"> <code>["S", "M"]</code></label>
+<p class="explain">Бірдей кілттің соңғысы жеңеді, ал <code>...base</code> соңында тұр. <code>"S"</code> керек болса, оны үш нүктеден кейін жазу керек еді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. Себеттегі тауардың санын 2 қылып, ескі объектіні өзгеріссіз қалдыру керек. Қайсысы дұрыс?</p>
+<label><input type="radio" value="a"> <code>item.count = 2;</code></label>
+<label><input type="radio" value="b"> <code>const next = item; next.count = 2;</code></label>
+<label><input type="radio" value="c"> <code>const next = { ...item, count: 2 };</code></label>
+<label><input type="radio" value="d"> <code>const next = { count: 2, ...item };</code></label>
+<p class="explain">Екінші нұсқада <code>next</code> - сол объектінің екінші аты, ескісі де өзгереді. Төртіншісінде көшірме бар, бірақ <code>...item</code> ескі санды қайтарып қояды.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>field</code> айнымалысында <code>"price"</code> мәтіні тұр. Тауардың бағасын қайсысы береді?</p>
+<label><input type="radio" value="a"> <code>product.field</code></label>
+<label><input type="radio" value="b"> <code>product[field]</code></label>
+<label><input type="radio" value="c"> <code>product["field"]</code></label>
+<label><input type="radio" value="d"> <code>product.price[field]</code></label>
+<p class="explain">Тік жақшадағы тырнақшасыз <code>field</code> - айнымалы, оның мәні алынады. <code>product.field</code> пен <code>product["field"]</code> екеуі де <code>field</code> деген кілтті іздейді, ал ондай кілт жоқ.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. Қай мәтінді <code>JSON.parse</code> қатесіз оқиды?</p>
+<label><input type="radio" value="a"> <code>{ title: "Тау" }</code></label>
+<label><input type="radio" value="b"> <code>{ 'title': 'Тау' }</code></label>
+<label><input type="radio" value="c"> <code>{ "title": "Тау", }</code></label>
+<label><input type="radio" value="d"> <code>{ "title": "Тау" }</code></label>
+<p class="explain">JSON ішінде кілт те, мәтін де қос тырнақшада тұрады, соңғы үтір болмайды. Алғашқы үшеуі JavaScript кодында объект болып оқылады, сондықтан дұрыс көрінеді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Массивтің көшірмесін алып, соның ішін өзгерттік. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const a = [{ goals: 1 }];
+const b = [...a];
+b[0].goals = 5;
+console.log(a[0].goals);</code></pre>
+<label><input type="radio" value="a"> <code>5</code></label>
+<label><input type="radio" value="b"> <code>1</code></label>
+<label><input type="radio" value="c"> <code>6</code></label>
+<label><input type="radio" value="d"> <code>undefined</code></label>
+<p class="explain"><code>[...a]</code> жаңа массив жасайды, бірақ ішіне сол объектінің нұсқары түседі. Екі массив бір объектіні көрсетіп тұр. <code>1</code> қалуы үшін объектіні де көшіру керек.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. Командада 22 ойыншы бар. Аты, нөмірі, голдары сақталады, тізім голдар бойынша жиі сұрыпталады. Қай құрылым ыңғайлы?</p>
+<label><input type="radio" value="a"> Аттар, нөмірлер және голдар үш бөлек массивте тұрады</label>
+<label><input type="radio" value="b"> Бір объект: кілті - гол саны, мәні - ойыншының аты</label>
+<label><input type="radio" value="c"> Әр ойыншы - бір объект, барлығы бір массивте</label>
+<label><input type="radio" value="d"> Әр ойыншының әр мәліметіне жеке бір айнымалы</label>
+<p class="explain">Үш массивтің бірін сұрыптасаң, қалған екеуімен сәйкестік жоғалады. Кілті гол саны болса, голдары тең екі ойыншының бірі екіншісін өшіріп жібереді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-23.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>11 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-22.html"><small>Алдыңғы</small>← JavaScript · 6-сабақ: Массив әдістері</a>
+        <a class="next" href="week-24.html"><small>Келесі</small>JavaScript · 8-сабақ: DOM: бетті кодпен өзгерту →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

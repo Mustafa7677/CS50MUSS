@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 6-сабақ: Массив әдістері - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 6-сабақ: Массив әдістері - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 6-сабақ. map, filter, reduce және сұрыптау: цикл жазбай-ақ тізімнен керегін алу.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-22.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-22.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 6-сабақ: Массив әдістері - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-22.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 6-сабақ. map, filter, reduce және сұрыптау: цикл жазбай-ақ тізімнен керегін алу.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="6">
+        <div class="num">JavaScript · 6-сабақ</div>
+        <h1>Массив әдістері</h1>
+        <p>Бірнеше қысқа әдіс циклдің жұмысын өзіне алады: тізімнен керегін сүзеді, әр элементін өзгертеді, реттейді, қосындысын шығарады. Сабақ соңында соларды тізбектеп, жарыс нәтижесінен дайын орындар кестесін жасайсың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 65 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-22" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-22" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#map" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#map" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>9 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Функцияны <code>map</code>, <code>filter</code>, <code>find</code> әдістеріне беріп, тізімді циклсіз өңдеу</li><li><code>some</code>, <code>every</code> және <code>reduce</code> арқылы бүкіл тізімнен бір жауап шығару</li><li>Сандар мен есімдерді дұрыс сұрыптау, бастапқы массивті өзгертпеу</li><li>Бірнеше әдісті оқуға жеңіл тізбекке жинау</li></ul></div>
+
+<h2 id="map">Тізім әдістен өтеді</h2>
+<p>60 метрге алты оқушы жүгірді, уақыттары бір массивте тұр. Бетке алғашқы үш орын шығуы керек.</p>
+<figure class="wd-live" data-wd="w22-podium" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = [9.4, 10.2, 8.9, 11.6, 9.7, 10.8];
+
+const winners = times
+  .toSorted((a, b) =&gt; a - b)
+  .slice(0, 3);</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;script src="show.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;60 метрге жүгіру&lt;/h1&gt;
+&lt;ol id="winners"&gt;&lt;/ol&gt;
+&lt;p id="all"&gt;&lt;/p&gt;</code></pre><pre data-file="show.js" data-lang="js"><code class="language-javascript">// Дайын файл: winners массивін бетке шығарады
+for (const time of winners) {
+  const item = document.createElement("li");
+  item.textContent = `${time} секунд`;
+  document.querySelector("#winners").append(item);
+}
+document.querySelector("#all").textContent = `Жүгіргені: ${times.length} оқушы`;</code></pre></div>
+<figcaption><code>times</code> ішіне өз уақытыңды қос, мысалы <code>8.7</code>. Сосын <code>slice(0, 3)</code> ішіндегі 3-ті 5 қыл.</figcaption>
+</figure>
+<p><code>script.js</code> ішінде бірде-бір цикл жоқ. <code>toSorted</code> уақыттарды реттеді, <code>slice</code> алғашқы үшеуін алды. Массивтің осындай әдістері цикл жазуды жиі керексіз қылады.</p>
+<p>Қарапайымынан бастайық. Әр уақыттың қасына «с» деген өлшем бірлігін жазу керек. Циклмен ол былай шығады:</p>
+<pre data-lang="js"><code class="language-javascript">const labels = [];
+for (const time of times) {
+  labels.push(`${time} с`);
+}</code></pre>
+<p>Осы төрт жолда өзіміздікі - <code>${time} с</code> ғана. Бос массив ашу, аралау, қосу әр жолы бірдей. Сол бірдей бөлігін <code>map()</code> өзіне алады:</p>
+<figure class="wd-live" data-wd="w22-map" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = [9.4, 10.2, 8.9];
+
+const labels = times.map((time) =&gt; `${time} с`);
+
+console.log(labels);
+console.log(times);</code></pre></div>
+<figcaption><code>(time)</code> орнына <code>(time, i)</code> жазып, мәтінін <code>${i + 1}-жол: ${time} с</code> қыл. <code>i</code> қай саннан басталады?</figcaption>
+</figure>
+<p><code>map()</code> жақшасына сан да, мәтін де емес, <a href="week-20.html#arrow">бағдарша функция</a> бердік. Функцияны айнымалыға сақтауға болады, демек басқа функцияға аргумент қылып беруге де болады. Өзің жазған, бірақ өзің шақырмайтын мұндай функцияны <strong>кері шақыру</strong> (<span class="term-en">callback</span>) дейді.</p>
+<p><code>map()</code> оны әр элементке бір реттен шақырады. Бірінші параметрге элемент, екіншісіне индексі барады, ал қайтарған мәндерден жаңа массив жиналады:</p>
+<pre data-lang="text"><code class="language-plaintext">times     9.4      10.2      8.9
+           |         |        |
+labels  "9.4 с"  "10.2 с"  "8.9 с"</code></pre>
+<p>Жаңа массивтің ұзындығы әрдайым бастапқысымен бірдей. <code>times</code> өзгерген жоқ.</p>
+<div class="wd-predict" data-wd="w22-braces" data-kind="js" data-view="console">
+<p class="wd-q">Функцияның денесін фигуралы жақшаға алдық. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const prices = [200, 350];
+const half = prices.map((price) =&gt; {
+  price / 2;
+});
+console.log(half);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w22-braces" value="0"> <span><code>[100, 175]</code></span></label><label><input type="radio" name="w22-braces" value="1"> <span><code>[200, 350]</code></span></label><label><input type="radio" name="w22-braces" value="2"> <span><code>[undefined, undefined]</code></span></label><label><input type="radio" name="w22-braces" value="3"> <span><code>[]</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Жақшасыз жазылған бағдарша функция өрнектің мәнін өзі қайтарады. <code>{ }</code> ашылса, қайтаруды <code>return</code> арқылы өзің айтуың керек. Мұнда ол жоқ, сондықтан әр шақырудан <code>undefined</code> шықты, ал массивтің ұзындығы сол күйінде қалды.</p></div>
+</div>
+<h2 id="filter">Керегін сүзу</h2>
+<p>Норматив - 10 секунд. Енді әр элементті өзгерту емес, кейбірін ғана қалдыру керек.</p>
+<figure class="wd-live" data-wd="w22-filter" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = [9.4, 10.2, 8.9, 11.6, 9.7];
+const limit = 10;
+
+const passed = times.filter((time) =&gt; time &lt;= limit);
+console.log(passed);
+console.log("Өткені:", passed.length);
+
+const late = times.find((time) =&gt; time &gt; limit);
+console.log("Нормативтен асқан бірінші уақыт:", late);</code></pre></div>
+<figcaption><code>limit</code> мәнін 12 қыл. <code>passed</code> ұзарады, ал <code>find</code> енді ештеңе таппайды: оның орнына не шықты?</figcaption>
+</figure>
+<p><code>filter()</code> берген функция әр элемент туралы бір сұраққа жауап береді: қалсын ба? <code>true</code> болса, элемент жаңа массивке өтеді, <code>false</code> болса, өтпейді. Мұны <strong>сүзу</strong> (<span class="term-en">filtering</span>) дейді.</p>
+<p><code>find()</code> бірінші сай элементті тапқан бойда тоқтап, соның өзін қайтарады. <code>indexOf()</code> дайын мәнді іздесе, <code>find()</code> шартқа сайын іздейді. Элементтің орны керек болса, <code>findIndex()</code> бар.</p>
+<p>Сай элемент болмаса, <code>filter()</code> бос массив, <code>find()</code> <code>undefined</code>, <code>findIndex()</code> <code>-1</code> қайтарады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>if (times.filter((time) =&gt; time &lt; 8))</code> деген шарт әрдайым орындалады. Бос мәтін мен 0 - жалғанға тең мәндер, ал бос массив олардың қатарында жоқ. Сүзгіден кейін ұзындығын тексер: <code>passed.length &gt; 0</code>. Тек «бар ма?» деп сұрасаң, келесі бөлімдегі <code>some()</code> бар.</p>
+</div>
+<h2 id="some">Иә не жоқ</h2>
+<p>Кейде тізім емес, бір ғана жауап керек: «Біреуі 9 секундтан тез жүгірді ме?», «Бәрі нормативтен өтті ме?»</p>
+<figure class="wd-live" data-wd="w22-some" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = [9.4, 9.9, 8.9];
+
+console.log(times.some((time) =&gt; time &lt; 9));
+console.log(times.every((time) =&gt; time &lt;= 10));</code></pre></div>
+<figcaption><code>times</code> ішіне <code>10.4</code> қос. Екі жауаптың қайсысы өзгереді?</figcaption>
+</figure>
+<p><code>some()</code> «кемінде біреуі сай ма?», <code>every()</code> «бәрі сай ма?» деп сұрайды. Екеуі де жауабы белгілі болған бойда тоқтайды: <code>some()</code> бірінші сай элементте, <code>every()</code> бірінші сай емес элементте.</p>
+<div class="wd-predict" data-wd="w22-empty" data-kind="js" data-view="console">
+<p class="wd-q">Жаңбыр жауып, жарысқа ешкім келмеді. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = [];
+const all = times.every((time) =&gt; time &lt;= 10);
+const any = times.some((time) =&gt; time &lt;= 10);
+console.log(all, any);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w22-empty" value="0"> <span><code>false false</code></span></label><label><input type="radio" name="w22-empty" value="1"> <span><code>true true</code></span></label><label><input type="radio" name="w22-empty" value="2"> <span><code>false true</code></span></label><label><input type="radio" name="w22-empty" value="3"> <span><code>true false</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>every()</code> шартты бұзатын элементті іздейді. Бос массивте ондай элемент жоқ, жауабы - <code>true</code>. <code>some()</code> сай элементті іздейді, оны да таппайды, жауабы - <code>false</code>. Сондықтан «бәрі өтті» деп жазбас бұрын массив бос емес пе, соны тексер.</p></div>
+</div>
+<h2 id="reduce">Бәрінен бір мән</h2>
+<p>Эстафетада төрт оқушы бірінен соң бірі жүгіреді. Команданың уақыты - төртеуінің қосындысы. <code>reduce()</code> элементтерді кезекпен алып, бір мәнге жинайды.</p>
+<figure class="wd-live" data-wd="w22-reduce" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const relay = [9, 11, 10, 8];
+
+const total = relay.reduce((sum, time) =&gt; {
+  console.log(`${sum} + ${time}`);
+  return sum + time;
+}, 0);
+
+console.log(`Команда: ${total} секунд`);</code></pre></div>
+<figcaption><code>return</code> сөзін өшіріп, іске қос. Екінші жолдан бастап <code>sum</code> орнында не тұр?</figcaption>
+</figure>
+<p><code>reduce()</code> екі аргумент алады: функция және бастапқы мән. Мұнда бастапқы мән - 0. Функцияның бірінші параметрі <code>sum</code> - жинақтаушы, ондайды <a href="week-19.html#sum">цикл сабағында</a> <code>let</code> арқылы өзің жүргізгенсің. Екіншісі - кезектегі элемент. Функция не қайтарса, келесі қадамда <code>sum</code> сол болады.</p>
+<p>Бастапқы мәнді ұмытсаң, код көп жағдайда бәрібір жұмыс істейді, ал бос массивте тоқтап қалады: <code>TypeError: Reduce of empty array with no initial value</code>.</p>
+<p>Ең кіші не ең үлкен сан керек болса, <code>reduce()</code> жазудың қажеті жоқ. <code>Math.min(...times)</code> пен <code>Math.max(...times)</code> бар: үш нүкте элементтерді функцияның аргументтеріне жаяды.</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p><code>reduce()</code> қысқа есепке ыңғайлы: қосынды, көбейтінді, санау. Ішінде бірнеше шарт пен қосымша айнымалы пайда болса, <code>for…of</code> циклін жаз. Ол да дұрыс код, әрі оқуға жеңіл.</p>
+</div>
+<h2 id="sort">Сұрыптау</h2>
+<p>Сұрыптаудың бір тосын мінезі бар. Оны алдымен өзің болжап көр.</p>
+<div class="wd-predict" data-wd="w22-numbers" data-kind="js" data-view="console">
+<p class="wd-q">Билет бағаларын реттемек болды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const prices = [500, 40, 1200];
+console.log(prices.toSorted());</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w22-numbers" value="0"> <span><code>[40, 500, 1200]</code></span></label><label><input type="radio" name="w22-numbers" value="1"> <span><code>[1200, 40, 500]</code></span></label><label><input type="radio" name="w22-numbers" value="2"> <span><code>[1200, 500, 40]</code></span></label><label><input type="radio" name="w22-numbers" value="3"> <span><code>[500, 40, 1200]</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Ештеңе берілмесе, <code>toSorted()</code> элементтерді мәтін деп салыстырады. Мәтінде бірінші таңба шешеді: «1», «4», «5». Сондықтан 1200 басына шықты.</p></div>
+</div>
+<p>Қалай салыстыру керегін өзің айтасың:</p>
+<figure class="wd-live" data-wd="w22-sort" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const prices = [500, 40, 1200];
+console.log(prices.toSorted((a, b) =&gt; a - b));
+
+const names = ["Ерлан", "Әлия", "Дана", "Айша"];
+console.log(names.toSorted());
+console.log(names.toSorted((a, b) =&gt; a.localeCompare(b, "kk")));</code></pre></div>
+<figcaption><code>a - b</code> орнына <code>b - a</code> жаз. Сосын <code>names</code> ішіне өз атыңды қосып, соңғы екі жолдағы орнын салыстыр.</figcaption>
+</figure>
+<p><strong>Салыстыру функциясы</strong> (<span class="term-en">compare function</span>) екі элемент алып, бір сан қайтарады. Сан теріс болса, <code>a</code> бұрын тұрады. Оң болса, <code>b</code> бұрын тұрады. 0 болса, екеуінің бұрынғы реті сақталады. Сондықтан <code>a - b</code> кішіден үлкенге, <code>b - a</code> үлкеннен кішіге қояды.</p>
+<p>Есімдердің алғашқы тізімінде «Әлия» соңында қалды. Компьютерде әр әріптің нөмірі бар, ал «Ә» әрпінің нөмірі «Я»-дан да үлкен. <code>localeCompare()</code> екі мәтінді тілдің ережесімен салыстырады, <code>"kk"</code> - қазақ тілінің коды.</p>
+<details class="wd-deep"><summary>Тереңірек: Chrome «І» әрпін қайда қояды</summary><div class="details-body">
+<p>Қазақ әліпбиінде «І» әрпі «Ы»-дан кейін келеді. Ал Chrome осы сұрыптауда «Ілиясты» «Исатайдың» қасына қояды. Бұл браузерге қазақ тілінің сұрыптау ережесі салынбаған, сондықтан ол барлық тілге ортақ ретті алады. Онда «Ә», «Ғ», «Қ», «Ң», «Ө» өз орнында, ал «І» «И»-ден кейін, «Ү» «Ұ»-ның алдында тұр.</p>
+<p>Бағдарлама серверде Node.js арқылы орындалса, дәл сол код әліпбиге толық сай рет береді.</p>
+</div></details>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>sort()</code> деген әдіс те бар, оны ескі кодтан жиі көресің. Ол жаңа массив жасамайды, бастапқысының өзін ауыстырып қояды. <code>const best = scores.sort(…)</code> деп жазсаң, <code>best</code> пен <code>scores</code> - бір массив, тіркелу реті жоғалды. Бастапқы рет керек болса, <code>toSorted()</code> қолдан.</p>
+</div>
+<h2 id="chain">Тізбек</h2>
+<p>Енді бәрін біріктірейік: нормативтен өткендерді қалдыру, реттеу, орнын жазу.</p>
+<figure class="wd-live" data-wd="w22-chain" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = [9.4, 10.2, 8.9, 11.6, 9.7];
+
+const lines = times
+  .filter((time) =&gt; time &lt;= 10)
+  .toSorted((a, b) =&gt; a - b)
+  .map((time, i) =&gt; `${i + 1}-орын: ${time} с`);
+
+for (const line of lines) {
+  console.log(line);
+}</code></pre></div>
+<figcaption><code>.filter(…)</code> жолын өшір. Тізімге қай уақыттар қосылды, нөмірлер дұрыс қалды ма?</figcaption>
+</figure>
+<p>Бұл үш әдістің әрқайсысы массив қайтарады, ал массивке бірден келесі әдісті қолдануға болады. Мұны <strong>әдістер тізбегі</strong> (<span class="term-en">method chaining</span>) дейді. Оны жоғарыдан төмен оқиды:</p>
+<table><thead><tr><th scope="col">Қадам</th><th scope="col">Одан кейінгі массив</th></tr></thead><tbody><tr><td><code>filter</code></td><td><code>[9.4, 8.9, 9.7]</code></td></tr><tr><td><code>toSorted</code></td><td><code>[8.9, 9.4, 9.7]</code></td></tr><tr><td><code>map</code></td><td><code>["1-орын: 8.9 с", "2-орын: 9.4 с", "3-орын: 9.7 с"]</code></td></tr></tbody></table>
+<p>Реті маңызды. <code>map()</code> сандарды мәтінге айналдырды, енді оларды сан қылып салыстыра алмайсың. Сондықтан алдымен сүз, сосын сұрыпта, мәтінді ең соңында жаса. Тізбек ұзарып, оқу қиындаса, ортасынан бөліп, аралық массивке ат бер.</p>
+<p>Бір нәрсе жетіспейді: қай уақыт кімдікі екені белгісіз, массивте сандар ғана бар. Адамның аты мен нәтижесін бірге ұстауды келесі, <a href="week-23.html">объектілер сабағында</a> үйренесің.</p>
+<details class="wd-deep"><summary>Тереңірек: forEach және for…of</summary><div class="details-body">
+<p><code>forEach()</code> те функция алып, оны әр элементке шақырады, бірақ ештеңе қайтармайды. <code>const lines = times.forEach(…)</code> деп жазсаң, <code>lines</code> мәні <code>undefined</code> болады, тізбекті де жалғай алмайсың.</p>
+<p>Массивті тек аралау керек болса, <code>for…of</code> циклі де соны істейді. Оның ішінде <code>break</code> пен <code>continue</code> жұмыс істейді, ал <code>forEach()</code> ішінде олар жоқ.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-tags" data-wd="w22-tags" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Баға белгілері</h3></div>
+<p>Дүкендегі әр тауардың алдына бағасы жазылған қағаз қойылады. <code>priceTags(prices)</code> функциясын жаз: ол сандар массивінен мәтіндер массивін жасасын.</p>
+<ul><li><code>350</code> саны <code>350 ₸</code> болады;</li><li>бағасы 0 болса, <code>тегін</code> деп жазылады.</li></ul>
+<p><code>priceTags([350, 0, 1200])</code> нәтижесі - <code>["350 ₸", "тегін", "1200 ₸"]</code>. Берілген массив өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-invites" data-wd="w22-invites" data-kind="js" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Шақырудың орнында undefined</h3></div>
+<p>Мадина туған күніне қонақ шақырмақ. Ол <code>invites(names)</code> функциясын жазды, бірақ әр шақырудың орнына <code>undefined</code> шықты.</p>
+<p>Қатені тауып түзет. Әр адамға <code>Құрметті Айша, сенбіде туған күніме кел!</code> түрінде бір мәтін шығуы керек. Мәтіннің сөздерін өзгертпе.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-box" data-wd="w22-box" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сыйлыққа қорап</h3></div>
+<p>Сыйлыққа қорап керек. Дүкендегі қораптардың ұзындығы (сантиметр) <code>boxes</code> массивінде ретсіз тұр. <code>chooseBox(boxes, length)</code> функциясын жаз, ол сыйлық сыятын <strong>ең кіші</strong> қорапты тапсын.</p>
+<ul><li>Қорап табылса, <code>35 см қорап</code> түріндегі мәтін қайтар.</li><li>Қораптың ұзындығы сыйлықпен дәл тең болса да, сыйлық сыяды.</li><li>Бірде-бір қорап сай келмесе, <code>Сай қорап жоқ</code> деп қайтар.</li><li><code>boxes</code> массиві өзгермейді.</li></ul>
+<p>Мысалы, <code>chooseBox([50, 20, 100, 35], 30)</code> нәтижесі - <code>35 см қорап</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-verdict" data-wd="w22-verdict" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сынақ қорытындысы</h3></div>
+<p>Мұғалім сынақтан кейін журналға бір сөйлем жазады. <code>verdict(scores, pass)</code> функциясын жаз: <code>scores</code> - ұпайлар, <code>pass</code> - өту ұпайы. Ұпайы <code>pass</code> мәнінен кем емес оқушы өтті деп саналады.</p>
+<table><thead><tr><th scope="col">Жағдай</th><th scope="col">Қайтатын мәтін</th></tr></thead><tbody><tr><td>ұпайлар массиві бос</td><td><code>Нәтиже жоқ</code></td></tr><tr><td>барлығы өтті</td><td><code>Бәрі өтті</code></td></tr><tr><td>бірде-бірі өтпеді</td><td><code>Ешкім өтпеді</code></td></tr><tr><td>кейбірі өтпеді</td><td><code>Қайта тапсырады: 2</code></td></tr></tbody></table>
+<p>Соңғы жолдағы сан - өтпегендердің саны.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pages" data-wd="w22-pages" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Оқу күнделігі</h3></div>
+<p>Санжар күн сайын неше бет оқығанын жазып жүр. <code>averagePages(pages)</code> функциясын жаз, ол күніне орта есеппен неше бет оқылғанын қайтарсын.</p>
+<ul><li>Нәтижесі бүтін сан: <code>Math.round()</code> арқылы дөңгелектенеді.</li><li>Оқымаған күн (0 бет) де есепке кіреді.</li><li>Жазба әлі жоқ болса, яғни массив бос болса, 0 қайтады.</li></ul>
+<p><code>averagePages([20, 35, 0, 50])</code> нәтижесі - 26.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-best" data-wd="w22-best" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>100 ұпай рейтингке кірмей қалды</h3></div>
+<p>Олимпиада сайтында екі тізім бар: үздіктер және тіркелу ретімен барлық ұпай. <code>best(scores, n)</code> функциясы ең жоғары <code>n</code> ұпайды кему ретімен қайтаруы керек, бірақ екі қате бар:</p>
+<ul><li>100 ұпай алған оқушы үздіктердің ішінде жоқ, оның орнында 8 тұр;</li><li>функциядан кейін тіркелу реті де бұзылып кетеді.</li></ul>
+<p>Екеуін де түзет. <code>best([72, 100, 8, 95, 61], 3)</code> нәтижесі <code>[100, 95, 72]</code> болуы керек. Оқушы саны <code>n</code>-нен аз болса, бар ұпайдың бәрі қайтады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-common" data-wd="w22-common" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Бәріміз қай сағатта боспыз?</h3></div>
+<p>Достар бірге тогызқұмалақ ойнағысы келеді. Әрқайсысы бос сағаттарын жазды. <code>commonHours(lists)</code> функциясын жаз, ол бәрі бос болатын сағаттарды өсу ретімен қайтарсын.</p>
+<p><code>lists</code> - массивтердің массиві, әр элементі - бір адамның бос сағаттары:</p>
+<pre data-lang="js"><code class="language-javascript">commonHours([
+  [18, 15, 9],
+  [9, 14, 15, 18],
+  [18, 9],
+])
+// [9, 18]</code></pre>
+<ul><li>Ортақ сағат жоқ болса, бос массив қайтады.</li><li>Бір адам ғана жазса, соның сағаттары өсу ретімен қайтады.</li><li><code>lists</code> бос болса, бос массив қайтады.</li><li>Берілген массивтер өзгермейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-places" data-wd="w22-places" data-kind="web" data-view="page" data-h="260" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Бірдей уақытқа бірдей орын</h3></div>
+<p>Жарыста екі оқушы бірдей уақыт көрсетті. Ереже бойынша екеуі де 2-орын алады, ал келесі оқушы бірден 4-орынға түседі: 1, 2, 2, 4.</p>
+<p><code>places(times)</code> функциясын жаз. Ол уақыттарды ең жылдамынан бастап реттеп, әрқайсысын <code>2-орын: 9.4 с</code> түріндегі мәтінге айналдырсын:</p>
+<pre data-lang="js"><code class="language-javascript">places([9.4, 8.9, 9.4, 10.2])
+// ["1-орын: 8.9 с",
+//  "2-орын: 9.4 с",
+//  "2-орын: 9.4 с",
+//  "4-орын: 10.2 с"]</code></pre>
+<p>Массив бос болса, бос массив қайтады. Берілген массив өзгермейді. Дайын <code>show.js</code> файлы нәтижеңді бетке шығарып, алғашқы үш орынды белгілейді.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>map()</code> әр элементті өзгертіп, ұзындығы сондай жаңа массив береді. <code>filter()</code> шартқа сайларын ғана қалдырады.</li><li><code>find()</code> бірінші сай элементтің өзін қайтарады, таппаса, <code>undefined</code>. «Бар ма?» деген сұраққа <code>some()</code>, «бәрі ме?» дегенге <code>every()</code> жауап береді.</li><li><code>reduce()</code> массивтен бір мән шығарады. Бастапқы мәнін жаз, әйтпесе бос массивте қате шығады.</li><li>Бағдарша функцияда <code>{ }</code> ашсаң, <code>return</code> та керек. Әйтпесе әр қадам <code>undefined</code> қайтарады.</li><li>Салыстыру функциясы берілмесе, сандар мәтін сияқты реттеледі. Өсу реті - <code>(a, b) =&gt; a - b</code>, қазақша есімдерге - <code>localeCompare</code>.</li><li><code>toSorted()</code> жаңа массив береді, <code>sort()</code> бастапқысының өзін ауыстырып қояды.</li><li>Тізбекте алдымен сүз, сосын сұрыпта, көрсетілетін мәтінді ең соңында жаса.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>кері шақыру</strong> (<span class="term-en">callback</span>)</dt><dd>Өзің жазып, аргумент қылып беретін функция. Оны сен емес, қабылдап алған әдіс іске қосады.</dd></div><div><dt><strong>сүзу</strong> (<span class="term-en">filtering</span>)</dt><dd>Тізімнен шартқа сай элементтерді ғана қалдыру.</dd></div><div><dt><strong>сұрыптау</strong> (<span class="term-en">sorting</span>)</dt><dd>Элементтерді белгілі бір ретпен қою: кішіден үлкенге не әліпби бойынша.</dd></div><div><dt><strong>салыстыру функциясы</strong> (<span class="term-en">compare function</span>)</dt><dd>Екі элементтің қайсысы бұрын тұратынын оң не теріс санмен айтатын код.</dd></div><div><dt><strong>әдістер тізбегі</strong> (<span class="term-en">method chaining</span>)</dt><dd>Бір әдіс қайтарған массивке бірден келесі әдісті қолдану.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd22-self"><li><input type="checkbox"> <span>Функцияны <code>map</code>, <code>filter</code>, <code>find</code> әдістеріне беріп, тізімді циклсіз өңдеу</span></li><li><input type="checkbox"> <span><code>some</code>, <code>every</code> және <code>reduce</code> арқылы бүкіл тізімнен бір жауап шығару</span></li><li><input type="checkbox"> <span>Сандар мен есімдерді дұрыс сұрыптау, бастапқы массивті өзгертпеу</span></li><li><input type="checkbox"> <span>Бірнеше әдісті оқуға жеңіл тізбекке жинау</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Билет бағаларының тізімінен әр бағасы 10%-ға арзандаған жаңа тізім керек. Қай әдіс сай?</p>
+<label><input type="radio" value="a"> <code>filter()</code></label>
+<label><input type="radio" value="b"> <code>map()</code></label>
+<label><input type="radio" value="c"> <code>find()</code></label>
+<label><input type="radio" value="d"> <code>every()</code></label>
+<p class="explain">Неше баға болса, сонша жаңа баға шығады, тек әрқайсысы өзгереді. Ол - <code>map()</code> жұмысы. <code>filter()</code> элементті өзгертпейді, қалдырады не алып тастайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const pages = [4, 7, 10];
+const x = pages
+  .find((n) =&gt; n &gt; 5);
+console.log(x);</code></pre>
+<label><input type="radio" value="a"> <code>[7, 10]</code></label>
+<label><input type="radio" value="b"> <code>true</code></label>
+<label><input type="radio" value="c"> <code>1</code></label>
+<label><input type="radio" value="d"> <code>7</code></label>
+<p class="explain"><code>find()</code> бірінші сай элементтің өзін қайтарады. <code>[7, 10]</code> болуы үшін <code>filter()</code>, <code>true</code> болуы үшін <code>some()</code>, <code>1</code> болуы үшін <code>findIndex()</code> керек.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. Код кешіккендер бар-жоғын тексереді. Ол не деп жазады?</p>
+<pre data-lang="js"><code class="language-javascript">const hours = [8, 9];
+const late = hours
+  .filter((h) =&gt; h &gt; 10);
+console.log(late ? "бар" : "жоқ");</code></pre>
+<label><input type="radio" value="a"> <code>бар</code></label>
+<label><input type="radio" value="b"> <code>жоқ</code></label>
+<label><input type="radio" value="c"> <code>undefined</code></label>
+<label><input type="radio" value="d"> <code>[]</code></label>
+<p class="explain"><code>late</code> - бос массив, ал шартта бос массив те <code>true</code> болып есептеледі. Сондықтан жауап қате шықты. <code>late.length &gt; 0</code> деп тексеру керек еді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. Көлемі 6 беттен асқан тарауларды ғана қалдырмақ болды. Нәтижесі қандай?</p>
+<pre data-lang="js"><code class="language-javascript">const result = [5, 12, 8]
+  .map((n) =&gt; `${n} бет`)
+  .filter((n) =&gt; n &gt; 6);
+console.log(result);</code></pre>
+<label><input type="radio" value="a"> <code>["12 бет", "8 бет"]</code></label>
+<label><input type="radio" value="b"> <code>[12, 8]</code></label>
+<label><input type="radio" value="c"> <code>[]</code></label>
+<label><input type="radio" value="d"> <code>["5 бет"]</code></label>
+<p class="explain"><code>map()</code> сандарды мәтінге айналдырды. <code>"12 бет"</code> санға айналмайды, <code>NaN</code> болады, ал <code>NaN &gt; 6</code> - <code>false</code>. Сондықтан ештеңе қалмады. Алдымен сүзіп, мәтінді соңында жасау керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>prices.reduce((sum, p) =&gt; sum + p)</code> апта бойы жұмыс істеді, бүгін таңертең <code>TypeError</code> берді. Ең ықтимал себебі қайсы?</p>
+<label><input type="radio" value="a"> Екі тауардың бағасы бірдей</label>
+<label><input type="radio" value="b"> Себет әлі бос, массивте элемент жоқ</label>
+<label><input type="radio" value="c"> Бағалардың бірі бөлшек сан</label>
+<label><input type="radio" value="d"> Массивте бір ғана тауар қалған</label>
+<p class="explain">Бастапқы мән берілмесе, <code>reduce()</code> бірінші элементті бастама қылып алады. Массив бос болса, алатын ештеңе жоқ, қате шығады. Бір элемент болса, қате шықпайды, соның өзі қайтады. Соңына <code>, 0</code> қосылса, бос себет те 0 береді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. <code>sort()</code> шақырылғаннан кейін екі айнымалының бірінші элементі қандай?</p>
+<pre data-lang="js"><code class="language-javascript">const a = [3, 1, 2];
+const b = a
+  .sort((x, y) =&gt; x - y);
+console.log(a[0], b[0]);</code></pre>
+<label><input type="radio" value="a"> <code>3 1</code></label>
+<label><input type="radio" value="b"> <code>3 3</code></label>
+<label><input type="radio" value="c"> <code>1 1</code></label>
+<label><input type="radio" value="d"> <code>1 3</code></label>
+<p class="explain"><code>sort()</code> <code>a</code> массивінің өзін реттеп, соны қайтарады, <code>b</code> - сол массивтің екінші атауы. <code>3 1</code> шығуы үшін <code>a.toSorted(…)</code> жазу керек еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. <code>sold</code> массивінде 10 000 билет бар: сатылғаны <code>true</code>, сатылмағаны <code>false</code>. Сатылмаған билет қалды ма, соны ғана білу керек. Қай жазу артық жұмыс істемейді?</p>
+<label><input type="radio" value="a"> <code>sold.some((s) =&gt; s === false)</code></label>
+<label><input type="radio" value="b"> <code>sold.filter((s) =&gt; s === false).length &gt; 0</code></label>
+<label><input type="radio" value="c"> <code>sold.map((s) =&gt; s === false).includes(true)</code></label>
+<label><input type="radio" value="d"> <code>sold.reduce((n, s) =&gt; (s ? n : n + 1), 0) &gt; 0</code></label>
+<p class="explain">Төртеуі де дұрыс жауап береді. Бірақ <code>filter()</code>, <code>map()</code> және <code>reduce()</code> әр билетті қарап шығады, ал <code>some()</code> сатылмаған бірінші билетте-ақ тоқтайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. Сынып тізімін қазақ әліпбиімен реттеу керек. Қай жазу дұрыс?</p>
+<label><input type="radio" value="a"> <code>names.toSorted((a, b) =&gt; a - b)</code></label>
+<label><input type="radio" value="b"> <code>names.toSorted()</code></label>
+<label><input type="radio" value="c"> <code>names.filter((a, b) =&gt; a &lt; b)</code></label>
+<label><input type="radio" value="d"> <code>names.toSorted((a, b) =&gt; a.localeCompare(b, "kk"))</code></label>
+<p class="explain"><code>toSorted()</code> функциясыз «Ә», «Қ», «Ө» әріптерін «Я»-дан кейін қояды. <code>a - b</code> сандарға ғана жарайды, есімдерден <code>NaN</code> шығады. <code>filter()</code> мүлде реттемейді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-22.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>9 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-21.html"><small>Алдыңғы</small>← JavaScript · 5-сабақ: Массивтер</a>
+        <a class="next" href="week-23.html"><small>Келесі</small>JavaScript · 7-сабақ: Объектілер және JSON →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -2,6 +2,7 @@
 // «Веб-әзірлеу» зертханасы: SQL (SQLite, assets/vendor/sqljs). Жеке ағында (Worker) жұмыс істейді: тоқтамайтын сұрау бетті қатырмайды,
 // ата бет ағынды тоқтатып, жаңасын ашады. Әр іске қосу дерекқордың жаңа көшірмесінде өтеді.
 //   { id, op: "run", key, db, sql, probe, max } -> { ok, sets: [{ cols, rows, n } | { did, n }], err: { msg, line }, probe: [...] }
+//   { id, op: "ready" } - SQLite файлы жүктелді
 //   { id, op: "open", sess, key, db } · { id, op: "exec", sess, mode: "all" | "get" | "run" | "exec", q, p } · { op: "close", sess }
 (() => {
   "use strict";
@@ -19,7 +20,7 @@
     const id = key + ":" + script.length;
     if (!bytes.has(id)) { const d = new S.Database(); d.run(script); bytes.set(id, d.export()); d.close(); }
     const db = new S.Database(bytes.get(id));
-    db.run("PRAGMA foreign_keys = " + (/^\s*PRAGMA\s+foreign_keys\s*=\s*(?:on|1)/im.test(script) ? "ON" : "OFF"));
+    db.run("PRAGMA foreign_keys = ON");   // сыртқы кілт тексеріледі, генератор да осылай тексереді (tools/webdev/db.py)
     return db;
   }
 
@@ -67,6 +68,7 @@
 
   const live = new Map();
   async function answer(q) {
+    if (q.op === "ready") { await sql(); return {}; }   // сұраудың 5 секундтық шегіне SQLite файлының жүктелуі кірмейді
     if (q.op === "run") {
       const db = await open(q.key, q.db);
       try {

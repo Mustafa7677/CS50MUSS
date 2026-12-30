@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript, 2-сабақ: Функция мен массив типтері - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="TypeScript, 2-сабақ: Функция мен массив типтері - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, TypeScript · 2-сабақ. Функция не қабылдайды, не қайтарады; массив, жұп және белгісіз мән.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-32.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-32.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TypeScript, 2-сабақ: Функция мен массив типтері - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-32.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, TypeScript · 2-сабақ. Функция не қабылдайды, не қайтарады; массив, жұп және белгісіз мән.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="2">
+        <div class="num">TypeScript · 2-сабақ</div>
+        <h1>Функция мен массив типтері</h1>
+        <p>Күндіз дұрыс, кешке «undefined» деп сәлемдесетін бет бар. Осы сабақта функцияға не алып, не қайтаратынын уәде қылып жазасың, сонда ұмытылған тармақ пен ұмытылған аргумент бірден көрінеді. Соңында сырттан келген бейтаныс мәнді қауіпсіз тексеріп үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 85 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-32" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-32" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#return" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#return" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>12 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Функцияның қайтару типін жазып, ұмытылған тармағын табу</li><li>Міндетті емес, әдепкі мәні бар және жинаушы параметрді орнымен қолдану</li><li>Массив пен кортеждің типін жазу</li><li>Басқа функцияны қабылдайтын параметрді типпен сипаттау</li><li>Сырттан келген мәнді <code>any</code> емес, <code>unknown</code> деп алып, тексеру</li></ul></div>
+
+<h2 id="return">Кешке бұзылатын бет</h2>
+<p>Оқу порталы кірген адаммен сәлемдеседі. Әзірлеуші оны таңертең де, түсте де ашып көрді, бәрі дұрыс. Кешкі сегізде беттің түрі мынадай:</p>
+<figure class="wd-live" data-wd="w32-greet" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function greeting(hour) {
+  if (hour &lt; 12) return "Қайырлы таң";
+  if (hour &lt; 18) return "Қайырлы күн";
+}
+
+const input = document.querySelector("#hour");
+
+function show() {
+  const hour = Number(input.value);
+  document.querySelector("#time").textContent = `Сағат ${hour}:00`;
+  document.querySelector("#hello").textContent = `${greeting(hour)}, Айша!`;
+}
+
+input.addEventListener("input", show);
+show();</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;p id="time"&gt;&lt;/p&gt;
+&lt;h2 id="hello"&gt;&lt;/h2&gt;
+&lt;label&gt;Сағатты жылжыт
+  &lt;input id="hour" type="range" min="6" max="22" value="20"&gt;
+&lt;/label&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h2 { margin: 4px 0 18px; font-size: 1.7rem; }
+#time { margin: 0; color: #5a5148; }
+label { display: grid; gap: 6px; }
+input { min-height: 32px; accent-color: #8a1f3d; }</code></pre></div>
+<figcaption>Жылжытқышты 9 бен 15-ке апар: сәлем дұрыс шығады. Бет дәл қай сағаттан бастап бұзылады?</figcaption>
+</figure>
+<p><code>greeting</code> екі шартты ғана біледі. 20 ешқайсысына түспеді, функция <code>return</code> сөзіне жетпей бітті де, <code>undefined</code> қайтарды. Бұл қатені көру үшін біреу бетті дәл кешке ашуы керек еді.</p>
+<p>Кешті күтпеудің жолы бар. Функция не қайтаратынын уәде қылып жазамыз: параметрлер жақшасынан кейін <code>: string</code>.</p>
+<figure class="wd-live" data-wd="w32-promise" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function greeting(hour: number): string {
+  if (hour &lt; 12) return "Қайырлы таң";
+  if (hour &lt; 18) return "Қайырлы күн";
+}
+
+console.log(greeting(9));
+console.log(greeting(15));</code></pre></div>
+<figcaption>Функцияның соңына кешке арналған үшінші <code>return</code> жолын қос. Хабар жоғалды ма?</figcaption>
+</figure>
+<p>Екі шақыру да дұрыс жауап берді, қате сонда да табылды. TypeScript функцияны сынап көрген жоқ, ішіндегі барлық жолды қарап шықты. Хабарын бөліп оқиық:</p>
+<table><thead><tr><th scope="col">Бөлігі</th><th scope="col">Не дейді</th></tr></thead><tbody><tr><td><code>Function lacks ending return statement</code></td><td>функцияның соңында <code>return</code> жетіспейді</td></tr><tr><td><code>return type does not include 'undefined'</code></td><td>қайтару типінде <code>undefined</code> болуы мүмкін деп айтылмаған</td></tr></tbody></table>
+<p>Жақшадан кейін жазылған типті <strong>қайтару типі</strong> (<span class="term-en">return type</span>) дейді. Оны жазбасаң да болады, TypeScript <code>return</code> жолдарына қарап өзі анықтайды. Бірақ онда ол «мәтін не <code>undefined</code>» деп шешеді де, функцияға шағымданбайды. Қате кейін, жауапты қолданған басқа жолдан шығады. Сондықтан тармағы бар функцияға уәдені өзің жазған дұрыс.</p>
+<h2 id="params">Берілмеген аргумент</h2>
+<p><a href="week-20.html">Функциялар сабағындағы</a> шақыру қағазы. Мадинаға уақытын ғана айтқымыз келді, ал орнын аттап кеттік.</p>
+<figure class="wd-live" data-wd="w32-invite" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function invite(name: string, place = "мектеп алаңында", hour = 17) {
+  return `${name}, ${place} кездесеміз, сағат ${hour}:00.`;
+}
+
+console.log(invite("Тимур"));
+console.log(invite("Мадина", 12));
+console.log(invite());</code></pre></div>
+<figcaption>Екінші шақыруды <code>invite("Мадина", undefined, 12)</code> деп, үшіншісіне бір есім жазып түзет.</figcaption>
+</figure>
+<p>JavaScript «Мадина, 12 кездесеміз» деп жаза берді. TypeScript екі шақыруды тоқтатты:</p>
+<ul><li>6-жолда 12 саны мәтін күткен <code>place</code> орнына түскен;</li><li>7-жолда <code>Expected 1-3 arguments, but got 0</code> дейді: бірден үшке дейін аргумент керек, ал берілгені - нөл.</li></ul>
+<p><code>place</code> пен <code>hour</code> параметрлеріне тип жазбадық. Әдепкі мәні бар параметрдің типі сол мәннен анықталады.</p>
+<p>Кейде әдепкі мән де болмайды: кітаптың авторы белгісіз болуы мүмкін. Ондайда аттан кейін сұрау белгісі қойылады.</p>
+<pre data-lang="ts"><code class="language-typescript">function bookLabel(title: string, author?: string): string {
+  return author ? `${title}, ${author}` : title;
+}
+
+bookLabel("Дала ертегілері");
+bookLabel("Күйші бала", "Гүлжан Омарова");</code></pre>
+<p>Бұл - <strong>міндетті емес параметр</strong> (<span class="term-en">optional parameter</span>). Функция ішінде оның типі <code>string | undefined</code>, сондықтан қолданбай тұрып тексересің. Ондай параметрлер міндеттілерден кейін тұрады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Міндетті емес параметрді тексермей, мәтінге қою. <code>${title}, ${author}</code> деген мәтінге TypeScript үндемейді, себебі оған <code>undefined</code> та сыяды. Бетте «Дала ертегілері, undefined» деген жазу шығады. Хабар <code>author.toUpperCase()</code> сияқты әдіс шақырған жерде ғана шығады.</p>
+</div>
+<p>Аргументтің саны алдын ала белгісіз болса ше? Эстафетада төрт кезең де, он кезең де болуы мүмкін. Соңғы параметрдің алдына үш нүкте қойсаң, ол қалған аргументтердің бәрін бір массивке жинайды. Оны <strong>жинаушы параметр</strong> (<span class="term-en">rest parameter</span>) дейді.</p>
+<div class="wd-predict" data-wd="w32-relay" data-kind="ts" data-view="console">
+<p class="wd-q">Функцияға төрт аргумент берілді. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function relay(team: string, ...laps: number[]) {
+  let total = 0;
+  for (const lap of laps) total += lap;
+  return `${team}: ${laps.length} кезең, ${total} секунд`;
+}
+
+console.log(relay("7Ә", 14, 13, 15));</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w32-relay" value="0"> <span><code>7Ә: 4 кезең, 42 секунд</code></span></label><label><input type="radio" name="w32-relay" value="1"> <span><code>7Ә: 3 кезең, 42 секунд</code></span></label><label><input type="radio" name="w32-relay" value="2"> <span><code>7Ә: 1 кезең, 14 секунд</code></span></label><label><input type="radio" name="w32-relay" value="3"> <span><code>TS2554 Expected 2 arguments, but got 4.</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Бірінші аргументті <code>team</code> алды, қалған үшеуі <code>laps</code> массивіне жиналды: <code>[14, 13, 15]</code>. <code>number[]</code> олардың әрқайсысы сан болсын дейді. Массив алдындағы үш нүкте элементтерді жаяды, параметр алдындағысы аргументтерді жинайды.</p></div>
+</div>
+<h2 id="arrays">Массивтің ішіндегі тип</h2>
+<p>Үш баға бар еді, мұғалім төртіншісін формадан қосты. Бес балдық жүйеде орташа баға қандай шықты?</p>
+<figure class="wd-live" data-wd="w32-marks" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const marks = [4, 5, 4];
+marks.push("5");
+
+let sum = 0;
+for (const mark of marks) sum += mark;
+console.log(`Орташа баға: ${sum / marks.length}`);</code></pre></div>
+<figcaption>Екінші жолдағы тырнақшаны алып таста. Сосын кодты аш та, меңзерді <code>marks</code> сөзінің үстіне апар: типі қалай жазылған?</figcaption>
+</figure>
+<p>33.75. <code>push</code> массивке <code>"5"</code> мәтінін қосты, цикл соңында <code>+</code> оны 13-ке жалғап, 135 жасады. TypeScript қатені қосындыдан емес, <code>push</code> жолынан тапты: <code>marks</code> үш саннан құралған, демек оның типі - <code>number[]</code>.</p>
+<p><code>number[]</code> - сандар массиві, <code>string[]</code> - мәтіндер массиві. Кейбір хабарда <code>Array&lt;number&gt;</code> деген түрі кездеседі, ол да сол. Массив әдісінің нәтижесіне де осылай тип табылады:</p>
+<table><thead><tr><th scope="col">Өрнек</th><th scope="col">Нәтижесінің типі</th></tr></thead><tbody><tr><td><code>marks.filter((m) =&gt; m &gt; 3)</code></td><td><code>number[]</code></td></tr><tr><td><code>marks.map((m) =&gt; m + " балл")</code></td><td><code>string[]</code></td></tr><tr><td><code>marks.find((m) =&gt; m === 2)</code></td><td><code>number | undefined</code></td></tr><tr><td><code>marks.join(", ")</code></td><td><code>string</code></td></tr></tbody></table>
+<p><code>m</code> параметріне тип жазылмаған, бірақ хабар шықпайды. Массив не сақтайтыны белгілі болғандықтан, <code>m</code> - сан екенін TypeScript өзі біледі.</p>
+<p>Ал бастапқыда массив бос болса ше?</p>
+<div class="wd-predict" data-wd="w32-empty" data-kind="ts" data-view="console">
+<p class="wd-q">Бос массивке мәтін де, сан да қосылды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const names = [];
+names.push("Айша");
+names.push(7);
+console.log(names);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w32-empty" value="0"> <span><code>TS2322 Type 'number' is not assignable to type 'string'.</code></span></label><label><input type="radio" name="w32-empty" value="1"> <span><code>TS2345 Argument of type 'number' is not assignable to parameter of type 'string'.</code></span></label><label><input type="radio" name="w32-empty" value="2"> <span><code>["Айша", "7"]</code></span></label><label><input type="radio" name="w32-empty" value="3"> <span><code>["Айша", 7]</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Бос массивте қарайтын мән жоқ, сондықтан TypeScript оған кез келген нәрсе қостыра береді. <code>const names: string[] = [];</code> деп жазсаң, <code>push(7)</code> бірден қатеге айналады. Бос массивке типті әрдайым өзің жаз.</p></div>
+</div>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p><code>marks[10]</code> типі де - <code>number</code>, ал ішінде <code>undefined</code> тұр. TypeScript индекстің шегін тексермейді, оны өзің қадағалайсың. Соңғы элементке <code>marks.at(-1)</code> ыңғайлы: оның типі - <code>number | undefined</code>, тексеруді ұмытуға жол бермейді.</p>
+</div>
+<h2 id="tuple">Екі жауап бірден</h2>
+<p>Рецептті екі есе көбейту керек. Ол үшін <code>2.5 кг</code> деген мәтіннен санын да, өлшемін де алу керек. Функция екеуін бірден қайтарады.</p>
+<figure class="wd-live" data-wd="w32-recipe" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function parseSize(text: string): [number, string] {
+  const [amount, unit] = text.split(" ");
+  return [Number(amount), unit];
+}
+
+const [flour, unit] = parseSize("2.5 кг");
+console.log(`Екі есе көп ұн: ${flour * 2} ${unit}`);</code></pre></div>
+<figcaption><code>: [number, string]</code> бөлігін өшіріп, іске қос. <code>flour * 2</code> туралы қандай хабар шықты?</figcaption>
+</figure>
+<p><code>[number, string]</code> - <strong>кортеж</strong> (<span class="term-en">tuple</span>): ұзындығы белгілі, әр орнының өз типі бар массив. Бірінші орында әрдайым сан, екіншісінде мәтін. Типті өшірсең, бұл жай массивке айналады: кез келген элементі сан да, мәтін де болуы мүмкін, ондай мәнді 2-ге көбейтуге болмайды.</p>
+<p>Кортежде жоқ орынды сұрасаң да, хабар шығады:</p>
+<pre data-lang="ts"><code class="language-typescript">const [flour, unit, price] = parseSize("2.5 кг");
+// Tuple type '[number, string]' of length '2' has no element at index '2'.</code></pre>
+<p>Мұндай жұпты бұрын көргенсің: <code>Object.entries(count)</code> әр кілтті мәнімен бірге <code>[string, number]</code> қылып береді. Екі-үш мәнге кортеж ыңғайлы. Одан көп болса, объект құр: <code>[4, 7, 12, true]</code> деген жазудан қайсысы не екенін ешкім таппайды.</p>
+<h2 id="callback">Функция қабылдайтын функция</h2>
+<p><code>filter</code> әдісіне шартты функция қылып бересің. Өз функцияң да солай шарт қабылдай алады, тек оның не алып, не қайтаратынын типпен айту керек.</p>
+<figure class="wd-live" data-wd="w32-count" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function countIf(marks: number[], test: (mark: number) =&gt; boolean): number {
+  let count = 0;
+  for (const mark of marks) {
+    if (test(mark)) count += 1;
+  }
+  return count;
+}
+
+const marks = [5, 3, 4, 5, 2, 4];
+console.log("Төрт пен бес:", countIf(marks, (mark) =&gt; mark &gt;= 4));
+console.log("Екілік:", countIf(marks, (mark) =&gt; mark === 2));</code></pre></div>
+<figcaption>Соңғы жолдағы <code>mark === 2</code> орнына <code>mark + " балл"</code> деп жаз. TypeScript қай сөздің астын сызды?</figcaption>
+</figure>
+<p><code>(mark: number) =&gt; boolean</code> - <strong>функция типі</strong> (<span class="term-en">function type</span>). Оны «сан алып, логикалық мән қайтаратын функция» деп оқы. Мұндағы <code>=&gt;</code> функция жасамайды: сол жағында кіретіні, оң жағында шығатыны тұр.</p>
+<p>Кейбір функцияның жауабы ешкімге керек емес, ол тек бір іс істейді. Оның қайтару типі - <code>void</code>:</p>
+<pre data-lang="ts"><code class="language-typescript">function repeat(times: number, action: (i: number) =&gt; void): void {
+  for (let i = 1; i &lt;= times; i++) action(i);
+}
+
+repeat(3, (i) =&gt; console.log(`${i}-айналым`));</code></pre>
+<p>Дайын функцияны да атымен бере саласың. Бірақ мұнда бір қақпан бар:</p>
+<div class="wd-predict" data-wd="w32-shelf" data-kind="ts" data-view="console">
+<p class="wd-q"><code>label</code> функциясының екінші параметрі міндетті емес. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function label(name: string, shelf?: number) {
+  return shelf ? `${name}, ${shelf}-сөре` : name;
+}
+
+console.log(["Атлас", "Сөздік", "Ертегі"].map(label));</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w32-shelf" value="0"> <span><code>["Атлас", "Сөздік", "Ертегі"]</code></span></label><label><input type="radio" name="w32-shelf" value="1"> <span><code>["Атлас, 1-сөре", "Сөздік, 2-сөре", "Ертегі, 3-сөре"]</code></span></label><label><input type="radio" name="w32-shelf" value="2"> <span><code>["Атлас", "Сөздік, 1-сөре", "Ертегі, 2-сөре"]</code></span></label><label><input type="radio" name="w32-shelf" value="3"> <span><code>TS2554 Expected 2 arguments, but got 1.</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>map</code> функцияға элементтен бөлек оның индексін де береді. Индекс те, <code>shelf</code> те сан, сондықтан TypeScript разы болды. Бірінші индекс - 0, ол жалған мән, сол себепті «Атлас» сөресіз қалды. Дұрысы - <code>.map((name) =&gt; label(name))</code>.</p></div>
+</div>
+<h2 id="any">Тексеруді өшіретін сөз</h2>
+<p><code>localStorage</code> ішінен келген бір мәтінді екі рет оқыдық. Бірінші атқа <code>any</code>, екіншісіне <code>unknown</code> деген тип жаздық.</p>
+<figure class="wd-live" data-wd="w32-saved" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const text = '"41"';
+
+const a: any = JSON.parse(text);
+const b: unknown = JSON.parse(text);
+
+console.log(a.toFixed(1));
+console.log(b.toFixed(1));</code></pre></div>
+<figcaption>Қай жолды TypeScript көрсетті, қай жолда код құлады? Сосын 6-жолды өшір де, 7-жолды <code>if (typeof b === "number") { … }</code> ішіне ал.</figcaption>
+</figure>
+<p>TypeScript 7-жолды көрсетті, ал код 6-жолда құлады. Керісінше болғаны кездейсоқ емес.</p>
+<p><code>any</code> («кез келген») тексеруді өшіреді. <code>a.toFixed(1)</code>, <code>a.abc</code>, <code>a + "?"</code> - бәріне рұқсат, сондықтан қауіпті жол үнсіз өтіп кетті. <code>JSON.parse</code> нәтижесінің типі де - <code>any</code>, ол қайда жетсе, сол жерде тексеру тоқтайды.</p>
+<p><code>unknown</code> («белгісіз») - «ішінде не барын әлі білмеймін» деген сөз. Оған да кез келген мәнді салуға болады, бірақ тексермей тұрып қолдана алмайсың:</p>
+<pre data-lang="ts"><code class="language-typescript">if (typeof b === "number") {
+  console.log(b.toFixed(1)); // мұнда b - сан
+} else {
+  console.log("Рекорд жоқ");
+}</code></pre>
+<table><thead><tr><th scope="col">Сұрақ</th><th scope="col"><code>any</code></th><th scope="col"><code>unknown</code></th></tr></thead><tbody><tr><td>Кез келген мән сала аламын ба</td><td>иә</td><td>иә</td></tr><tr><td>Тексермей қолдансам ше</td><td>үндемейді, код құлауы мүмкін</td><td>қате көрсетеді</td></tr><tr><td>Қашан жазамын</td><td>мүмкін болса, жазба</td><td>сырттан келген мәнге</td></tr></tbody></table>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Хабардан құтылу үшін <code>any</code> жазу. Қызыл сызық жоғалады, бірақ онымен бірге сол мәнге қатысты барлық тексеру де жоғалады. Типін әлі білмесең, <code>unknown</code> жаз: ол да хабарды тоқтатады, бірақ тексеруді ұмыттырмайды.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: as number мәнді тексере ме</summary><div class="details-body">
+<p>Бөтен кодтан <code>JSON.parse(text) as number</code> деген жазуды жиі көресің. Ол мәнді тексермейді де, түрлендірмейді де, TypeScript-ке «сөзіме сен» дейді. Ішінде мәтін тұрса, қате <code>any</code> сияқты жасырынып қалады. Объект пен массивті шынымен тексеруді <a href="week-37.html">кейін үйренесің</a>.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-city" data-wd="w32-city" data-kind="ts" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>«Қала» ойыны</h3></div>
+<p>«Қала» ойынында кезекпен қала атын айтасың, айтылған қала қайталанбайды. <code>canSay</code> функциясы дұрыс жұмыс істейді, тек типі жоқ.</p>
+<ol><li>Үш параметрге тип жаз: <code>city</code> - мәтін, <code>used</code> - мәтіндер массиві, <code>minLetters</code> - сан.</li><li>Қайтару типін жаз: жауап - логикалық мән.</li></ol>
+<p>Функцияның денесіне тиіспе.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-battery" data-wd="w32-battery" data-kind="ts" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Сағат экранындағы undefined</h3></div>
+<p>Смарт-сағат қуатын сөзбен көрсетеді. Күндіз бәрі дұрыс еді, кешке экранда «undefined» деген жазу пайда болды. TypeScript себебін көрсетіп тұр.</p>
+<p>Жетіспейтін тармақты қос: қуаты 20%-дан аз болса, <code>Зарядтау керек</code> деген мәтін қайтсын. Қайтару типі өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-award" data-wd="w32-award" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Мақтау қағазы</h3></div>
+<p>Байқаудан кейін әр қатысушыға қағаз беріледі. <code>award(name, contest, place)</code> функциясы қағаздың бір жолын қайтарады:</p>
+<table><thead><tr><th scope="col">Шақыру</th><th scope="col">Нәтижесі</th></tr></thead><tbody><tr><td><code>award("Аружан", "Шахмат турнирі", 2)</code></td><td><code>Аружан, Шахмат турнирі, 2-орын</code></td></tr><tr><td><code>award("Санжар", "Шахмат турнирі")</code></td><td><code>Санжар, Шахмат турнирі, қатысушы</code></td></tr></tbody></table>
+<p>Алғашқы екі параметр - мәтін. Орын міндетті емес, берілсе, сан болады. Функцияны типтерімен бірге толық жаз.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lift" data-wd="w32-lift" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Лифт көтере ме</h3></div>
+<p>Лифттің қабырғасында «400 кг» деп жазулы тұр. <code>canLift</code> функциясының бірінші аргументі - осы шек, одан кейінгілері - кірген адамдардың салмағы. Олар нешеу болатыны алдын ала белгісіз.</p>
+<p>Салмақтардың қосындысы шектен аспаса, <code>true</code>, асып кетсе, <code>false</code> қайтсын. Ешкім кірмесе де, жауап - <code>true</code>.</p>
+<ul><li><code>canLift(400, 72, 55, 80)</code> нәтижесі - <code>true</code></li><li><code>canLift(150, 72, 55, 80)</code> нәтижесі - <code>false</code></li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-point" data-wd="w32-point" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Картадағы нүкте</h3></div>
+<p>Карта қосымшасы нүктені екі санмен белгілейді: алдымен ендік, сосын бойлық. Пайдаланушы оны көшірген кезде бір мәтін келеді: <code>51.17, 71.45</code>. Сандардың арасында әрдайым үтір мен бос орын тұрады.</p>
+<p><code>parsePoint</code> әзірге екі мәтін қайтарып отыр, сондықтан соңғы жолдағы қосу <code>51.171</code> деген қате жауап береді. Функция екі саннан тұратын кортеж қайтарсын, қайтару типін де соған сай жаз. Шақыратын жолдар өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pulse" data-wd="w32-pulse" data-kind="ts" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Білезік NaN көрсетеді</h3></div>
+<p>Фитнес білезік жүрек соғысын төрт рет өлшеп, орташасын шығаруы керек. Экранда <code>NaN</code> тұр, ал TypeScript үндемейді: параметрдің типі <code>any</code>, сондықтан ол функцияның ішін тексермейді.</p>
+<p><code>any</code> орнына дұрыс типін жаз. Жасырынған қате сол сәтте өзі шығады, оны да түзет. Консольде <code>Орташа соғысы: 81</code> болуы керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pick" data-wd="w32-pick" data-kind="ts" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз filter функцияң</h3></div>
+<p>Массивтің <code>filter</code> әдісі іштей не істейді? Соны өзің құрастыр. <code>pick</code> функциясының екі параметрі бар:</p>
+<ul><li><code>words</code> - мәтіндер массиві;</li><li><code>test</code> - бір мәтін алып, логикалық мән қайтаратын функция.</li></ul>
+<p><code>pick</code> әр сөзге <code>test</code> функциясын бір рет шақырады да, <code>true</code> қайтқан сөздерді бұрынғы ретімен жаңа массивке жинап қайтарады. Берілген массив өзгермейді. Дайын <code>filter</code> әдісін қолданба.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-record" data-wd="w32-record" data-kind="ts" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Сақталған рекорд</h3></div>
+<p>Ойын рекордты браузерде мәтін қылып сақтайды. Ескі нұсқа оған басқа нәрсе жазып кеткен болуы мүмкін, ал кейбіреулер санды қолмен өзгертеді. <code>readRecord</code> функциясы кез келген мәтіннен аман шығуы керек:</p>
+<table><thead><tr><th scope="col"><code>text</code> ішінде</th><th scope="col">Нәтижесі</th></tr></thead><tbody><tr><td><code>4200</code>, <code>0</code></td><td>сол санның өзі</td></tr><tr><td><code>"4200"</code>, <code>null</code>, <code>[4200]</code>, <code>-5</code></td><td>0</td></tr><tr><td><code>{4200</code> сияқты бүлінген JSON не бос мәтін</td><td>0, код құламайды</td></tr></tbody></table>
+<p><code>any</code> тұрған жерге <code>unknown</code> жаз. Сонда TypeScript мәнді тексермей қайтартпайды.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Қайтару типі жақшадан кейін жазылады, мысалы <code>function greeting(hour: number): string</code>. Ұмытылған тармақ сонда функцияның өзінен табылады.</li><li><code>author?: string</code> берілмеуі мүмкін, сондықтан қолданбай тұрып тексер. Әдепкі мәні бар параметрге тип жазбайсың.</li><li><code>...laps: number[]</code> қалған аргументтерді бір массивке жинайды, әрдайым соңында тұрады.</li><li>Массивтің типі - <code>number[]</code> не <code>string[]</code>. Бос массивке оны өзің жаз, мысалы <code>const names: string[] = [];</code>.</li><li><code>[number, string]</code> кортежі әр орынның типін де, ұзындығын да бекітеді.</li><li><code>(mark: number) =&gt; boolean</code> - функцияның типі. Жауабы керек емес функция <code>void</code> қайтарады.</li><li><code>any</code> тексеруді өшіреді. Сырттан келген мәнге <code>unknown</code> жазып, <code>typeof</code> арқылы тексер.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>қайтару типі</strong> (<span class="term-en">return type</span>)</dt><dd>Функция қандай мән беретінін айтатын белгі. Параметрлер жақшасынан кейін тұрады, мысалы <code>(hour: number): string</code>.</dd></div><div><dt><strong>міндетті емес параметр</strong> (<span class="term-en">optional parameter</span>)</dt><dd>Атынан кейін <code>?</code> тұрады. Шақырғанда берілмесе, ішінде <code>undefined</code> болады.</dd></div><div><dt><strong>жинаушы параметр</strong> (<span class="term-en">rest parameter</span>)</dt><dd>Алдында үш нүкте тұрған соңғысы: қалған аргументтердің бәрін бір массивке алады.</dd></div><div><dt><strong>кортеж</strong> (<span class="term-en">tuple</span>)</dt><dd>Ұзындығы белгілі, әр орнының өз типі бар массив, мысалы <code>[number, string]</code>.</dd></div><div><dt><strong>функция типі</strong> (<span class="term-en">function type</span>)</dt><dd>Қандай аргумент алып, не қайтаратынын көрсететін жазу, мысалы <code>(mark: number) =&gt; boolean</code>.</dd></div><div><dt><strong>any типі</strong> (<span class="term-en">any type</span>)</dt><dd>Тексеруді өшіретін жазу. Мұндай мәнмен не істесең де, TypeScript үндемейді.</dd></div><div><dt><strong>unknown типі</strong> (<span class="term-en">unknown type</span>)</dt><dd>«Ішінде не барын әлі білмеймін» деген жазу. Мәнді тексермей тұрып қолдануға болмайды.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd32-self"><li><input type="checkbox"> <span>Функцияның қайтару типін жазып, ұмытылған тармағын табу</span></li><li><input type="checkbox"> <span>Міндетті емес, әдепкі мәні бар және жинаушы параметрді орнымен қолдану</span></li><li><input type="checkbox"> <span>Массив пен кортеждің типін жазу</span></li><li><input type="checkbox"> <span>Басқа функцияны қабылдайтын параметрді типпен сипаттау</span></li><li><input type="checkbox"> <span>Сырттан келген мәнді <code>any</code> емес, <code>unknown</code> деп алып, тексеру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. TypeScript мына функцияда <code>return</code> жетіспейтінін айтты. Қай шақыру <code>undefined</code> қайтарады?</p>
+<pre data-lang="ts"><code class="language-typescript">function size(cm: number): string {
+  if (cm &gt; 40) return "үлкен";
+  if (cm &lt; 36) return "кіші";
+}</code></pre>
+<label><input type="radio" value="a"> <code>size(41)</code></label>
+<label><input type="radio" value="b"> <code>size(35)</code></label>
+<label><input type="radio" value="c"> <code>size(40)</code></label>
+<label><input type="radio" value="d"> <code>size(20)</code></label>
+<p class="explain">40 саны 40-тан үлкен де, 36-дан кіші де емес: екі шарт та өтпейді. 36 мен 40-тың арасындағы өлшемнің бәрі осындай, сондықтан соңында шартсыз <code>return</code> керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">2. Функцияның басы мынадай. Қай шақыру қатесіз өтеді?</p>
+<pre data-lang="ts"><code class="language-typescript">function book(title: string, pages = 100, author?: string)</code></pre>
+<label><input type="radio" value="a"> <code>book()</code></label>
+<label><input type="radio" value="b"> <code>book("Атлас", undefined, "Дана")</code></label>
+<label><input type="radio" value="c"> <code>book("Атлас", "Дана")</code></label>
+<label><input type="radio" value="d"> <code>book(100, "Атлас")</code></label>
+<p class="explain"><code>undefined</code> берілсе, <code>pages</code> әдепкі мәнін алады, автор өз орнында қалады. Үшінші нұсқада «Дана» екінші орынға, сан күткен <code>pages</code> параметріне түсіп қалады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. <code>function pack(limit: number, ...items: string[])</code> функциясы <code>pack(3, "шам", "арқан")</code> деп шақырылды. <code>items</code> ішінде не бар?</p>
+<label><input type="radio" value="a"> <code>["шам", "арқан"]</code></label>
+<label><input type="radio" value="b"> <code>[3, "шам", "арқан"]</code></label>
+<label><input type="radio" value="c"> <code>"шам"</code></label>
+<label><input type="radio" value="d"> <code>"шам, арқан"</code></label>
+<p class="explain">3 саны <code>limit</code> параметріне кетті, жинаушы параметр қалғанын ғана алады. Оның ішінде әрдайым массив болады, тіпті бір ғана аргумент қалса да.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">4. <code>const temps = [3, -2, 5];</code> деп жазылған. <code>temps.map((t) =&gt; t &gt; 0)</code> нәтижесінің типі қандай?</p>
+<label><input type="radio" value="a"> <code>number[]</code></label>
+<label><input type="radio" value="b"> <code>boolean</code></label>
+<label><input type="radio" value="c"> <code>(number | boolean)[]</code></label>
+<label><input type="radio" value="d"> <code>boolean[]</code></label>
+<p class="explain"><code>map</code> әр элементтің орнына функция қайтарған мәнді қояды, ал салыстыру логикалық мән береді. <code>number[]</code> дегенді <code>filter</code> қайтарар еді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. Функция қаланың атын және халқының санын бірге қайтарады. Қайтару типінің қайсысы ең дәл?</p>
+<label><input type="radio" value="a"> <code>string[]</code></label>
+<label><input type="radio" value="b"> <code>[string, number]</code></label>
+<label><input type="radio" value="c"> <code>(string | number)[]</code></label>
+<label><input type="radio" value="d"> <code>[string | number]</code></label>
+<p class="explain">Кортеж бірінші орында мәтін, екіншісінде сан тұрғанын айтады. Үшінші нұсқа кез келген орында екеуінің бірі болады дейді, төртіншісі - бір-ақ орны бар кортеж.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">6. <code>function each(names: string[], action: (name: string) =&gt; void): void</code> деп жазылған. Қай шақыру дұрыс?</p>
+<label><input type="radio" value="a"> <code>each(names, (n) =&gt; console.log(n))</code></label>
+<label><input type="radio" value="b"> <code>each(names, console.log("Айша"))</code></label>
+<label><input type="radio" value="c"> <code>each(names, (n: number) =&gt; n * 2)</code></label>
+<label><input type="radio" value="d"> <code>each("Айша", (n) =&gt; n.length)</code></label>
+<p class="explain">Екінші нұсқада функция берілген жоқ, <code>console.log</code> сол жерде бірден шақырылды да, оның жауабы берілді. Үшіншісі сан күтеді, ал аттар - мәтін.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">7. Мына код туралы қайсысы дұрыс?</p>
+<pre data-lang="ts"><code class="language-typescript">const user: any = JSON.parse('{"name": "Дана"}');
+console.log(user.nmae.toUpperCase());</code></pre>
+<label><input type="radio" value="a"> TypeScript <code>nmae</code> сөзін қызыл сызады</label>
+<label><input type="radio" value="b"> Консольге <code>ДАНА</code> шығады</label>
+<label><input type="radio" value="c"> Консольге <code>undefined</code> шығады</label>
+<label><input type="radio" value="d"> TypeScript үндемейді, код екінші жолда құлайды</label>
+<p class="explain"><code>any</code> қате атты да тексертпейді. <code>user.nmae</code> мәні - <code>undefined</code>, ал <code>undefined</code> ішінен әдіс шақырғанда код тоқтайды, сондықтан консольге ештеңе шығып үлгермейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. <code>data</code> типі - <code>unknown</code>. Оған 1 қосудың қауіпсіз жолы қайсысы?</p>
+<label><input type="radio" value="a"> <code>data + 1</code></label>
+<label><input type="radio" value="b"> <code>(data as number) + 1</code></label>
+<label><input type="radio" value="c"> <code>typeof data === "number" ? data + 1 : 0</code></label>
+<label><input type="radio" value="d"> <code>const n: any = data; n + 1</code></label>
+<p class="explain">Тек <code>typeof</code> ішінде не барын шынымен қарайды. <code>as number</code> пен <code>any</code> хабарды ғана тоқтатады: <code>data</code> мәтін болса, <code>+</code> қоспай, жалғап қояды.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-32.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>12 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-31.html"><small>Алдыңғы</small>← TypeScript · 1-сабақ: Неге TypeScript</a>
+        <a class="next" href="week-34.html"><small>Келесі</small>TypeScript · 4-сабақ: Union және тарылту →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

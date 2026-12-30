@@ -22,7 +22,7 @@ from sympy import (Abs, E, Eq, FiniteSet, Float, I, Integer, Integral, Interval,
 import _lint
 from _lint import kz                                         # noqa: F401
 from _read import Raw                                        # noqa: F401
-from _tex import T, TexError, base_, coef, factor_, ftex, num, signed, src   # noqa: F401
+from _tex import T, TexError, base_, coef, factor_, ftex, num, signed, slash, src   # noqa: F401
 
 Q = Rational                                                 # қысқа бөлшек: Q(3, 2)
 x, y, z, t, u, v = symbols("x y z t u v", real=True)
@@ -107,9 +107,10 @@ class R:
 
 
 # ---------------------------------------------------------------- шаблон: tx(r"\frac{<a>}{<b>}")
-_PH = re.compile(r"<([^<>\n]+?)(?::([+*()^]+|[а-яңі]{2,3}))?>")
+_PH = re.compile(r"<([^<>\n]+?)(?::([+*()^/]+|[а-яңі]{2,3}))?>")
 _CMD = re.compile(r"\\[a-zA-Z]+$")
-_FMT = {None: T, "+": signed, "()": factor_, "^": base_, "*": coef, "+*": lambda e: (lambda s: s if s[:1] == "-" else "+" + s)(coef(e)), "*+": lambda e: _FMT["+*"](e)}
+_FN = {"__builtins__": {f.__name__: f for f in (abs, min, max, sum, len, int, str, range, round, sorted)}}
+_FMT = {None: T, "+": signed, "()": factor_, "^": base_, "*": coef, "/": slash, "+*": lambda e: (lambda s: s if s[:1] == "-" else "+" + s)(coef(e)), "*+": lambda e: _FMT["+*"](e)}
 
 
 class Tx(str):
@@ -120,6 +121,7 @@ class Tx(str):
 def tx(template, **kw):
     """TeX не мәтін үлгісі. <a> - T(a); <a:+> - таңбасымен (+3, -3); <a:()> - көбейткіш (теріс сан мен қосынды жақшада);
     <a:^> - дәреженің негізі; <a:*> - әріп алдындағы коэффициент (1 жазылмайды); <a:+*> - таңбалы коэффициент.
+    <a:/> - сөйлем ішіндегі бөлшек: 5\\pi/6, (x+1)/2.
     <a:ге> - септік жалғауымен, мәтін ішінде: $3$-ке, $6$-ға (ге, ді, ден, де, нің, мен).
     Ішінде Python өрнегі де бола алады: <a*c - b*d>. Айнымалылар шақырған функциядан алынады. Кіші, үлкен белгілері: \\lt, \\gt."""
     if _lint.CTRL.search(template):
@@ -139,9 +141,11 @@ def tx(template, **kw):
         ex, fmt = m.group(1).strip(), m.group(2)
         case = bool(fmt) and fmt.isalpha()
         if not case and fmt not in _FMT:
-            raise KitError(f"tx(): <{ex}:{fmt}> пішімі жоқ; бары: :+  :()  :^  :*  :+*  және септік (:ге, :ді, :ден, :де, :нің, :мен)")
+            raise KitError(f"tx(): <{ex}:{fmt}> пішімі жоқ; бары: :+  :()  :^  :*  :+*  :/  және септік (:ге, :ді, :ден, :де, :нің, :мен)")
         try:
-            val = eval(ex, {"__builtins__": {}}, env)        # автордың өз айнымалылары ғана
+            val = eval(ex, dict(_FN), env)                   # автордың өз айнымалылары және abs, min, max, sum, len …
+        except SyntaxError:
+            raise KitError(f"tx(): <{ex}> оқылмады: <…> ішінде > белгісі мен шартты өрнек болмайды, оны алдымен айнымалыға сал; кіші-үлкен белгісі \\lt, \\gt деп жазылады [{template[:70]}]") from None
         except Exception as e:
             raise KitError(f"tx(): <{ex}> есептелмеді ({e}); кіші-үлкен белгісі болса, \\lt, \\gt деп жаз [{template[:70]}]") from None
         try:

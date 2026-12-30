@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React, 2-сабақ: Props және композиция - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="React, 2-сабақ: Props және композиция - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, React · 2-сабақ. Бір компонентті әр деректе қайта қолдану, компонент ішіне компонент салу.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-40.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-40.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"React, 2-сабақ: Props және композиция - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-40.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, React · 2-сабақ. Бір компонентті әр деректе қайта қолдану, компонент ішіне компонент салу.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="2">
+        <div class="num">React · 2-сабақ</div>
+        <h1>Props және композиция</h1>
+        <p>Бір компоненттен түсі, көлемі мен иесі әртүрлі тұтас ауыл шығады. Сабақ соңында деректі компонентке беріп, бетті бірінің ішіне бірі салынған бөлшектерден құрастырасың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-40" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-40" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#aul" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#aul" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>5 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>14 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Компонентке props арқылы мән беру және оны ішінде қолдану</li><li>Мәнді тырнақшаға не жақшаға дұрыс жазып, әдепкі мән қою</li><li>Кез келген мазмұнды <code>children</code> арқылы қоршайтын компонент жасау</li><li>Массивтен <code>map</code> арқылы карточкалар шығару</li><li>Ата компоненттің дерегін бүлдірмей есептеу</li></ul></div>
+
+<h2 id="aul">Бір компоненттен тұтас ауыл</h2>
+<p>Өткен сабақта киіз үй біреу еді. <code>Yurt.jsx</code> ішінде қазір де бір үй ғана сипатталған, ал бетте үшеуі тұр, әрқайсысы өзінше.</p>
+<figure class="wd-live" data-wd="w40-aul" data-kind="react" data-view="page" data-h="220">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import "./style.css";
+import Yurt from "./Yurt.jsx";
+
+export default function App() {
+  return (
+    &lt;main className="aul"&gt;
+      &lt;Yurt owner="Ерлан" color="#1d5b79" /&gt;
+      &lt;Yurt owner="Әлия апай" size={190} /&gt;
+      &lt;Yurt owner="Дана" color="#5b7a1f" size={120} /&gt;
+    &lt;/main&gt;
+  );
+}</code></pre><pre data-file="Yurt.jsx" data-lang="jsx"><code class="language-jsx">export default function Yurt({ owner, color = "#8a1f3d", size = 150 }) {
+  return (
+    &lt;figure&gt;
+      &lt;svg viewBox="28 20 184 118" width={size} aria-hidden="true"&gt;
+        &lt;path d="M30 86 Q60 42 100 30 H140 Q180 42 210 86 Z" fill="#efe0c4" /&gt;
+        &lt;rect x="30" y="86" width="180" height="50" fill="#fbf5e8" /&gt;
+        &lt;rect x="30" y="82" width="180" height="9" fill={color} /&gt;
+        &lt;ellipse cx="120" cy="30" rx="22" ry="7" fill={color} /&gt;
+        &lt;rect x="104" y="96" width="32" height="40" fill={color} /&gt;
+      &lt;/svg&gt;
+      &lt;figcaption&gt;{owner}&lt;/figcaption&gt;
+    &lt;/figure&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+.aul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; align-items: end; }
+.aul { padding: 24px 16px 12px; border-radius: 14px; }
+.aul { background: linear-gradient(#cfe6f2 100px, #a9c48a 100px); }
+figure { margin: 0; text-align: center; }
+figcaption { font-weight: 600; }</code></pre></div>
+<figcaption>Әлия апайдың үйіне <code>color="#1c6236"</code> қос. Сосын <code>&lt;/main&gt;</code> жолының алдына өз үйіңді тік: <code>&lt;Yurt owner="…" size={170} /&gt;</code>.</figcaption>
+</figure>
+<p><code>&lt;Yurt owner="Ерлан" color="#1d5b79" /&gt;</code> деген жолдағы атрибуттарды React бір объектіге жинап, функцияға береді. Шамамен былай шақырады:</p>
+<pre data-lang="js"><code class="language-javascript">Yurt({ owner: "Ерлан", color: "#1d5b79" })</code></pre>
+<p>Осы объектіні <strong>props</strong> (<span class="term-en">component properties</span>) дейді. Біз оны жақшаның ішінде бірден <a href="week-23.html">бөлшектеп</a> алдық, <code>size = 150</code> - ештеңе берілмегендегі мәні. Бөлшектемей жазсаң, мағынасы сол күйі қалады:</p>
+<pre data-lang="jsx"><code class="language-jsx">function Yurt(props) {
+  return &lt;figcaption&gt;{props.owner}&lt;/figcaption&gt;;
+}</code></pre>
+<p>Мән беретін <code>App</code> - <strong>ата компонент</strong> (<span class="term-en">parent component</span>), алатын <code>Yurt</code> - <strong>бала компонент</strong> (<span class="term-en">child component</span>). Дерек атадан балаға қарай ғана жүреді. Бетте қате мән тұрса, оны балаға кім бергенін жоғарыдан іздейсің.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Жүйелі жақшаны ұмыту: <code>function Yurt(owner, color)</code>. Компонентке бір ғана аргумент келеді, сондықтан <code>owner</code> ішінде ат емес, бүкіл объект тұрады, ал <code>color</code> бос қалады. Бетке шығарсаң, <code>Objects are not valid as a React child</code> деген қате көресің.</p>
+</div>
+<h2 id="values">Тырнақша ма, жақша ма</h2>
+<p>Асхана мәзірінде салмағы жазылмаған тағамға 250 г қойылады, ал <code>spicy</code> біреуінде ғана тұр.</p>
+<figure class="wd-live" data-wd="w40-menu" data-kind="react" data-view="page" data-h="225">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import "./style.css";
+
+function Dish({ name, price, grams = 250, spicy = false }) {
+  return (
+    &lt;li&gt;
+      &lt;b&gt;{name}&lt;/b&gt; {spicy ? "(ащы)" : ""}
+      &lt;br /&gt;
+      {grams} г, {price} ₸
+    &lt;/li&gt;
+  );
+}
+
+export default function App() {
+  return (
+    &lt;ul&gt;
+      &lt;Dish name="Лағман" price={1400} grams={400} spicy /&gt;
+      &lt;Dish name="Бәліш" price={900} /&gt;
+      &lt;Dish name="Балқаймақ" price={650} grams={120} /&gt;
+    &lt;/ul&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+ul { max-width: 320px; margin: 0; padding: 0; list-style: none; }
+li { padding: 10px 14px; border-left: 5px solid #a87b2d; margin-bottom: 8px; background: #fffaf0; }</code></pre></div>
+<figcaption>Бәлішке <code>spicy</code> сөзін қос. Сосын оны <code>spicy="false"</code> деп ауыстыр: тағам әлі ащы. Себебін төмендегі кестеден тап.</figcaption>
+</figure>
+<table><thead><tr><th scope="col">Жазуы</th><th scope="col">Компонентке не келеді</th></tr></thead><tbody><tr><td><code>name="Лағман"</code></td><td>мәтін</td></tr><tr><td><code>price={1400}</code></td><td>сан</td></tr><tr><td><code>spicy</code></td><td><code>true</code></td></tr><tr><td><code>spicy={false}</code></td><td><code>false</code></td></tr><tr><td><code>spicy="false"</code></td><td>мәтін, ал бос емес мәтін шартта ақиқатқа тең</td></tr><tr><td><code>tags={["ет", "кеспе"]}</code></td><td>массив, объектіні де осылай береді</td></tr><tr><td>мүлде жазылмаса</td><td><code>undefined</code>, сонда әдепкі мән қойылады</td></tr></tbody></table>
+<p>Мәтінге тырнақша, қалғанының бәріне жақша керек. Екеуін шатастырсаң, қате хабары шықпайды, тек есеп бұзылады.</p>
+<div class="wd-predict" data-wd="w40-sum" data-kind="react" data-view="page" data-h="90">
+<p class="wd-q">Екі сан да тырнақшада берілді. Бетте не көрінеді?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">function Total({ home, guest }) {
+  return &lt;p&gt;Барлығы {home + guest} гол&lt;/p&gt;;
+}
+
+export default function App() {
+  return &lt;Total home="2" guest="1" /&gt;;
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w40-sum" value="0"> <span>Барлығы 3 гол</span></label><label><input type="radio" name="w40-sum" value="1"> <span>Барлығы 21 гол</span></label><label><input type="radio" name="w40-sum" value="2"> <span>Барлығы NaN гол</span></label><label><input type="radio" name="w40-sum" value="3"> <span>Барлығы home + guest гол</span></label></fieldset>
+<div class="wd-why" hidden><p>Тырнақшадағы 2 мен 1 - мәтін, ал <code>+</code> мәтіндерді жалғайды. <code>home={2} guest={1}</code> деп берсең, 3 шығады. Алу мен көбейту мәтінді санға өзі айналдырады, сондықтан бұл қате көбіне қосуда ғана білінеді.</p></div>
+</div>
+<div class="wd-predict" data-wd="w40-tea" data-kind="react" data-view="page" data-h="120">
+<p class="wd-q"><code>sugar</code> мәнінің әдепкісі - 2. Екі шайда қанша қант бар?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">function Tea({ sugar = 2 }) {
+  return &lt;p&gt;Шай, {sugar} қасық қант&lt;/p&gt;;
+}
+
+export default function App() {
+  return (
+    &lt;&gt;
+      &lt;Tea sugar={0} /&gt;
+      &lt;Tea /&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w40-tea" value="0"> <span>Екеуінде де 2 қасық</span></label><label><input type="radio" name="w40-tea" value="1"> <span>Екеуінде де 0 қасық</span></label><label><input type="radio" name="w40-tea" value="2"> <span>Біріншісінде 0, екіншісінде 2 қасық</span></label><label><input type="radio" name="w40-tea" value="3"> <span>Біріншісінде 2, екіншісінде 0 қасық</span></label></fieldset>
+<div class="wd-why" hidden><p>Әдепкі мән қасиет жазылмағанда не <code>undefined</code> келгенде ғана қойылады. 0 - әдейі берілген мән, оны ештеңе ауыстырмайды. Ал <code>sugar || 2</code> деп жазсаң, қантсыз шайға екі қасық салынар еді: <code>||</code> үшін 0 - жалғанға тең мән.</p></div>
+</div>
+<h2 id="children">Ішіне не салса да болады</h2>
+<p>Екі қораптың жиегі бірдей, іші мүлде бөлек: бірінде абзац, екіншісінде тізім.</p>
+<figure class="wd-live" data-wd="w40-frame" data-kind="react" data-view="page" data-h="390">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import "./style.css";
+import Frame from "./Frame.jsx";
+
+export default function App() {
+  return (
+    &lt;&gt;
+      &lt;Frame title="Тұсаукесер"&gt;
+        &lt;p&gt;Сенбі күні сағат 15:00-де біздің үйге кел!&lt;/p&gt;
+      &lt;/Frame&gt;
+      &lt;Frame title="Дастарқанда не бар"&gt;
+        &lt;ul&gt;
+          &lt;li&gt;Бауырсақ пен қаймақ&lt;/li&gt;
+          &lt;li&gt;Ыстық қуырдақ&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/Frame&gt;
+    &lt;/&gt;
+  );
+}</code></pre><pre data-file="Frame.jsx" data-lang="jsx"><code class="language-jsx">export default function Frame({ title, children }) {
+  return (
+    &lt;section className="frame"&gt;
+      &lt;h2&gt;{title}&lt;/h2&gt;
+      {children}
+    &lt;/section&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+.frame { max-width: 384px; margin: 0 0 14px; padding: 30px 20px; background-color: #fffaf0; }
+.frame { background-image: url("oyu.svg"), url("oyu.svg"); background-repeat: repeat-x; }
+.frame { background-position: top, bottom; background-size: 48px 24px; }</code></pre><pre data-file="oyu.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24"&gt;
+  &lt;rect width="48" height="24" fill="#8a1f3d"/&gt;
+  &lt;g fill="none" stroke="#f6dfae" stroke-width="3"&gt;
+    &lt;path d="M24 24 V13 Q24 4 15 4 Q7 4 7 11 Q7 17 13 17 Q17 17 17 13"/&gt;
+    &lt;path d="M24 13 Q24 4 33 4 Q41 4 41 11 Q41 17 35 17 Q31 17 31 13"/&gt;
+  &lt;/g&gt;
+  &lt;path d="M0 24 L5 19 L0 14 Z M48 24 L43 19 L48 14 Z" fill="#f6dfae"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption>Бірінші <code>&lt;Frame&gt;</code> ішіне <code>&lt;button type="button"&gt;Барамын&lt;/button&gt;</code> қос. Сосын <code>Frame.jsx</code> ішінен <code>{children}</code> жолын өшір: екі қораптың іші де үнсіз жоғалады.</figcaption>
+</figure>
+<p><code>&lt;Frame&gt;</code> пен <code>&lt;/Frame&gt;</code> арасына жазғаныңның бәрі компонентке <code>children</code> деген атпен келеді. <code>Frame</code> оның не екенін білмейді, тек қай жерде тұратынын көрсетеді.</p>
+<p>Бірінің ішіне бірін салып, үлкен бетті осылай құрауды <strong>композиция</strong> (<span class="term-en">composition</span>) дейді. Компонентіңде <code>text</code>, <code>list</code>, <code>image</code>, <code>buttonText</code> деген қасиеттер көбейе бастаса, көбіне олардың бәрінің орнына бір <code>children</code> жетеді.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>{children}</code> жазуды ұмыту. Тегтің арасындағы мазмұн бетке өздігінен шықпайды: компонент оны орналастырмаса, React үндемей тастап кетеді. Бір бөлік жоғалса, алдымен оны қоршап тұрған компонентті аш.</p>
+</div>
+<h2 id="data">Ауылды деректен тігу</h2>
+<p>Нағыз бетте үйлер кодқа бір-бірлеп жазылмайды, тізімі дерекпен бірге келеді. Массивті элементтерге <a href="week-22.html">таныс</a> <code>map</code> айналдырады.</p>
+<figure class="wd-live" data-wd="w40-homes" data-kind="react" data-view="page" data-h="220">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import "./style.css";
+import Yurt from "./Yurt.jsx";
+import { homes } from "./homes.js";
+
+export default function App() {
+  return (
+    &lt;main className="aul"&gt;
+      {homes.map((home) =&gt; (
+        &lt;Yurt key={home.id} owner={home.owner} color={home.color} size={home.size} /&gt;
+      ))}
+    &lt;/main&gt;
+  );
+}</code></pre><pre data-file="homes.js" data-lang="js"><code class="language-javascript">export const homes = [
+  { id: 1, owner: "Тимур", color: "#1d5b79", size: 140 },
+  { id: 2, owner: "Мадина", color: "#8a1f3d", size: 170 },
+  { id: 3, owner: "Санжар", color: "#a65f00", size: 120 },
+];</code></pre><pre data-file="Yurt.jsx" data-lang="jsx"><code class="language-jsx">export default function Yurt({ owner, color = "#8a1f3d", size = 150 }) {
+  return (
+    &lt;figure&gt;
+      &lt;svg viewBox="28 20 184 118" width={size} aria-hidden="true"&gt;
+        &lt;path d="M30 86 Q60 42 100 30 H140 Q180 42 210 86 Z" fill="#efe0c4" /&gt;
+        &lt;rect x="30" y="86" width="180" height="50" fill="#fbf5e8" /&gt;
+        &lt;rect x="30" y="82" width="180" height="9" fill={color} /&gt;
+        &lt;ellipse cx="120" cy="30" rx="22" ry="7" fill={color} /&gt;
+        &lt;rect x="104" y="96" width="32" height="40" fill={color} /&gt;
+      &lt;/svg&gt;
+      &lt;figcaption&gt;{owner}&lt;/figcaption&gt;
+    &lt;/figure&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+.aul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; align-items: end; }
+.aul { padding: 24px 16px 12px; border-radius: 14px; }
+.aul { background: linear-gradient(#cfe6f2 100px, #a9c48a 100px); }
+figure { margin: 0; text-align: center; }
+figcaption { font-weight: 600; }</code></pre></div>
+<figcaption><code>homes.js</code> ішіне төртінші үйді қос, <code>id</code> қайталанбасын. Сосын <code>homes.map</code> орнына <code>homes.filter((home) =&gt; home.size &gt; 130).map</code> деп жаз.</figcaption>
+</figure>
+<p><code>map</code> ішіндегі функция әр үйге бір <code>&lt;Yurt /&gt;</code> қайтарады, ал жүйелі жақша массивтің элементтерін қатарынан шығарады. <code>=&gt;</code> белгісінен кейін кәдімгі жақша тұрғанына қара. <code>{ }</code> ашсаң, <code>return</code> сөзін өзің жазасың, ұмытсаң, бет бос қалады.</p>
+<p><code>key</code> - тізімдегі әр элементтің белгісі. Ол React-тің өзіне керек, компонентке props болып келмейді. Әзірге деректің <code>id</code> мәнін бер, не үшін екенін тізім сабағында көресің.</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Деректегі аттар props аттарымен бірдей болса, жаю жазуды қысқартады: <code>&lt;Yurt key={home.id} {...home} /&gt;</code>. Объектінің бар өрісі, керексізі де, компонентке кетеді. Сондықтан өріс аз болса, атап жазған түсініктірек.</p>
+</div>
+<h2 id="readonly">Алған мәнді бүлдірме</h2>
+<p>Сынып 400 метрге жүгірді. Сөреге Айша, Тимур, Дана деген ретпен шықты. Беттегі тізім неге басқаша?</p>
+<figure class="wd-live" data-wd="w40-run" data-kind="react" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import "./style.css";
+
+const runners = [
+  { id: 1, name: "Айша", time: 82 },
+  { id: 2, name: "Тимур", time: 76 },
+  { id: 3, name: "Дана", time: 71 },
+];
+
+function Winner({ list }) {
+  const best = list.sort((a, b) =&gt; a.time - b.time)[0];
+  return &lt;p className="winner"&gt;Жеңімпаз: {best.name}, {best.time} секунд&lt;/p&gt;;
+}
+
+function StartList({ list }) {
+  return &lt;ol&gt;{list.map((runner) =&gt; &lt;li key={runner.id}&gt;{runner.name}&lt;/li&gt;)}&lt;/ol&gt;;
+}
+
+export default function App() {
+  return (
+    &lt;section&gt;
+      &lt;Winner list={runners} /&gt;
+      &lt;h2&gt;Сөреге шыққан реті&lt;/h2&gt;
+      &lt;StartList list={runners} /&gt;
+    &lt;/section&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+section { max-width: 340px; padding: 10px 18px; border-radius: 12px; background: #f3ead9; }
+.winner { padding: 8px 12px; color: #fffaf0; background: #1c6236; }
+h2 { font-size: 1.1rem; }</code></pre></div>
+<figcaption><code>&lt;Winner list={runners} /&gt;</code> жолын өшіріп көр: тізім дұрысталады. Жолды қайтарып қой да, <code>sort</code> орнына <code>toSorted</code> жаз.</figcaption>
+</figure>
+<p><code>sort</code> массивтің өзін өзгертеді. Екі компонентке массивтің көшірмесі емес, бір массивтің нұсқары барды, сондықтан <code>Winner</code> бүлдірген рет <code>StartList</code> ішінде көрінді. Консоль таза, ал кінәлі компонент басқа файлда жатуы да мүмкін.</p>
+<p>Ереже мынадай: компонент алған мәнін оқиды, одан жаңасын есептейді, бірақ өзін өзгертпейді. Сонда ол - <a href="week-20.html">өзіңе таныс</a> <strong>таза функция</strong> (<span class="term-en">pure function</span>): бірдей props берсең, бірдей сипаттама шығады.</p>
+<table><thead><tr><th scope="col">Бүлдіреді</th><th scope="col">Жаңасын береді</th></tr></thead><tbody><tr><td><code>list.sort(…)</code></td><td><code>list.toSorted(…)</code></td></tr><tr><td><code>list.reverse()</code></td><td><code>list.toReversed()</code></td></tr><tr><td><code>list.shift()</code></td><td><code>list[0]</code>, қалғаны <code>list.slice(1)</code></td></tr><tr><td><code>list.push(item)</code></td><td><code>[...list, item]</code></td></tr><tr><td><code>home.size = 90</code></td><td><code>{ ...home, size: 90 }</code></td></tr></tbody></table>
+<p>Props объектісінің өзін React құлыптап қойған: <code>props.owner = "Дана"</code> деген жол бірден <code>Cannot assign to read only property</code> қатесін береді. Ал оның ішіндегі массив пен объект құлыпталмаған, оларды өзің сақтайсың.</p>
+<details class="wd-deep"><summary>Тереңірек: Компонент неге екі рет шақырылады</summary><div class="details-body">
+<p>Vite жобасындағы <code>&lt;StrictMode&gt;</code> код жазылып жатқанда әр компонентті екі рет шақырып, бір нәтижесін тастайды. Таза компонентке бұл білінбейді. Ішінде <code>list.push(…)</code> тұрса, тізім бірден екі элементке ұзарып, қате сол сәтте көзге түседі. Дайын сайтта бұл қосымша шақыру болмайды.</p>
+<p>Таза болудың тағы бір пайдасы бар: React мәні өзгермеген компонентті қайта шақырмай, бұрынғы нәтижесін ала береді. Бірдей сұраққа бірдей жауап шықпаса, бұлай істеуге болмас еді.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-kui" data-wd="w40-kui" data-kind="react" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Күй кеші</h3></div>
+<p>Мәдениет үйі концерттің бағдарламасын шығарды. <code>App.jsx</code> дайын, ол <code>Piece</code> компонентін үш рет қолданады, ал компоненттің өзі бос.</p>
+<p><code>Piece.jsx</code> ішінде <code>name</code>, <code>author</code> және <code>minutes</code> қасиеттерін ал да, <code>&lt;li&gt;</code> ішіне мына үлгімен шығар: <strong>Адай</strong> - Құрманғазы, 3 минут. Күйдің аты <code>&lt;b&gt;</code> тегінде тұрсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-podium" data-wd="w40-podium" data-kind="react" data-view="page" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Жеңімпаздар тұғыры</h3></div>
+<p>Күрес жарысының тұғыры ашылмай тұр. Екі қатесі бар: біреуі <code>Step.jsx</code> ішінде, біреуі <code>App.jsx</code> ішінде.</p>
+<p>Дұрысталған бетте:</p>
+<ul><li>үш баспалдақтың әрқайсысында балуанның орны мен аты көрінеді;</li><li>бірінші орынның биіктігі ең үлкен, үшіншінікі ең кіші;</li><li><code>gold</code> класы бірінші орында ғана тұр.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-price" data-wd="w40-price" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Дүкеннің баға белгісі</h3></div>
+<p>Спорт дүкенінің бетіне <code>Price</code> компоненті керек. Ол <code>now</code> (қазіргі баға), <code>was</code> (бұрынғы баға, болмауы мүмкін) және <code>unit</code> (ақша белгісі, әдепкісі <code>₸</code>) қасиеттерін алады.</p>
+<p><code>&lt;span className="price"&gt;</code> ішінде:</p>
+<ul><li><code>&lt;strong&gt;</code> - қазіргі баға мен белгісі: «38000 ₸». Баға 0 болса, оның орнына «Тегін»;</li><li><code>was</code> берілсе, <code>&lt;s&gt;</code> ішінде бұрынғы баға: «50000 ₸», <code>&lt;em&gt;</code> ішінде бүтінге дөңгелектелген жеңілдік: «-24%»;</li><li><code>was</code> берілмесе, <code>&lt;s&gt;</code> те, <code>&lt;em&gt;</code> те болмайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-notice" data-wd="w40-notice" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Кіреберістегі хабарландыру</h3></div>
+<p>Көпқабатты үйдің бетінде үш хабарландыру тұр. Іштері әртүрлі: абзац, тізім, сілтеме. Соның бәріне бір <code>Notice</code> компоненті жарайтын болсын. Ол <code>title</code>, <code>tone</code> (әдепкісі <code>info</code>) және <code>children</code> алады.</p>
+<ul><li><code>&lt;section&gt;</code> тегінің екі класы бар: <code>notice</code> және <code>tone</code> мәні, мысалы <code>notice danger</code>;</li><li>тақырыбы <code>&lt;h2&gt;</code> ішінде. <code>tone</code> мәні <code>danger</code> болса, алдына «Маңызды: » деген сөз қосылады, өйткені кейбір адам қызыл түсті айыра алмайды;</li><li>тақырыптан кейін тегтің арасында берілген мазмұн тұрады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-baige" data-wd="w40-baige" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Бәйге барысы</h3></div>
+<p>Аламан бәйгеде 25 шақырым жол бар. <code>horses.js</code> ішінде әр сәйгүліктің жүрген жолы тұр. <code>App</code> массивтен тізім шығарсын, озып келе жатқаны бірінші тұрсын.</p>
+<p>Әр жолды <code>Lane</code> компоненті көрсетеді, <code>&lt;li className="lane"&gt;</code> ішінде:</p>
+<ul><li><code>&lt;b&gt;</code> - орны мен аты: «1. Тайбурыл»;</li><li><code>&lt;progress&gt;</code> - <code>value</code> мәні жүрген жолы, <code>max</code> мәні барлық жол, <code>aria-label</code> мәтіні сәйгүліктің аты;</li><li><code>&lt;span&gt;</code> - «3 км қалды», мәреге жеткені болса, «Мәреде».</li></ul>
+<p><code>App</code> ішіндегі тізім - <code>&lt;ol className="baige"&gt;</code>. <code>horses</code> массивінің өз реті өзгермесін, консольде ескерту болмасын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-timetable" data-wd="w40-timetable" data-kind="react" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Алгебра қайда кетті</h3></div>
+<p>Сабақ кестесінің беті «5 сабақ» дейді, ал тізімде төртеуі ғана бар, реті де кері. <code>First</code> пен <code>Last</code> компоненттері алған массивін бүлдіріп жатыр.</p>
+<ul><li>Екеуін түзет: олар алған <code>list</code> массивін өзгертпесін.</li><li>Тізімде бес сабақ <code>lessons</code> ішіндегі ретімен тұрсын.</li><li>Бірінші және соңғы сабақ туралы екі жол да дұрыс қалсын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-toi" data-wd="w40-toi" data-kind="react" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Той үстелдері</h3></div>
+<p>Той иесі қонақтарды үстелдерге бөліп қойды. <code>guests.js</code> ішінде үстелдер мен қонақтар бар, бетті соған қарап құрастыр. <code>Table.jsx</code> ішінде <code>Table</code> компонентін өзің жаз, оған қандай props керегін өзің шеш.</p>
+<p><code>App</code> ішінде:</p>
+<ul><li><code>&lt;h1&gt;</code> - «Тойға 7 қонақ келеді»;</li><li><code>&lt;section className="hall"&gt;</code> - әр үстелге бір <code>Table</code>;</li><li>класы <code>free</code> болатын <code>&lt;p&gt;</code> - «Бос орын: 8», бүкіл залдағы саны.</li></ul>
+<p>Әр <code>Table</code> - <code>&lt;article className="table"&gt;</code>:</p>
+<ul><li><code>&lt;h2&gt;</code> - «1. Нағашы жұрт»;</li><li><code>&lt;ul&gt;</code> - осы үстелдегі қонақтар, әрқайсысы өз <code>&lt;li&gt;</code> тегінде, қазақ әліпбиінің ретімен;</li><li><code>&lt;p&gt;</code> - «1 орын бос», ал бос орын қалмаса, «Орын толды».</li></ul>
+<p>Сандардың бәрін код есептесін, <code>guests</code> массивінің өзі өзгермесін.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-quilt" data-wd="w40-quilt" data-kind="react" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз құрақ көрпең</h3></div>
+<p>Құрақ көрпе бірдей қиындылардан құралады: әрқайсысының түсі мен бұрылуы ғана басқа. Өз өрнегіңді ойлап тап.</p>
+<ul><li><code>Patch</code> компоненті <code>a</code> (үшбұрыштың түсі), <code>b</code> (фонның түсі) және <code>turn</code> (бұрылу градусы) қасиеттерін алады;</li><li><code>App</code> 16 қиындыны <code>patches</code> массивінен <code>map</code> арқылы шығарады, 4 × 4 торды <code>style.css</code> өзі құрайды;</li><li>көрпеде кемінде үш түрлі <code>a</code> түсі және кемінде үш түрлі бұрылу бар;</li><li><code>aria-label</code> өрнегіңді бір сөйлеммен сипаттайды, «Құрақ көрпе» деген бастапқы жазу қалмайды;</li><li>консольде ескерту жоқ.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Атрибуттар бір объектіге жиналып, компонентке props болып келеді: <code>function Yurt({ owner, size })</code>.</li><li>Мәтін тырнақшаға, қалған мәннің бәрі жақшаға жазылады. Жалғыз тұрған ат <code>true</code> дегенді білдіреді.</li><li>Әдепкі мән қасиет жазылмағанда ғана қойылады, 0 мен бос мәтін сол күйі қалады.</li><li>Тегтің арасындағы мазмұн <code>children</code> болып келеді, оның орнын <code>{children}</code> көрсетеді.</li><li>Массивтен <code>map</code> арқылы компоненттер шығады, әрқайсысына тұрақты <code>key</code> беріледі.</li><li>Дерек атадан балаға жүреді. Бала алған мәнін оқиды, бірақ өзгертпейді: <code>sort</code> емес, <code>toSorted</code>.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>props</strong> (<span class="term-en">component properties</span>)</dt><dd>Компонентке сырттан берілетін мәндер. Функцияға бір объект болып келеді.</dd></div><div><dt><strong>ата компонент</strong> (<span class="term-en">parent component</span>)</dt><dd>Ішінде басқасын қолданып, оған мән беретін компонент.</dd></div><div><dt><strong>бала компонент</strong> (<span class="term-en">child component</span>)</dt><dd>Басқасының ішінде тұрып, мәнді содан алатын компонент.</dd></div><div><dt><strong>композиция</strong> (<span class="term-en">composition</span>)</dt><dd>Үлкен бөлікті кішілерінен құрау: бірінің ішіне екіншісін салу.</dd></div><div><dt><strong>әдепкі мән</strong> (<span class="term-en">default value</span>)</dt><dd>Ештеңе берілмегенде қолданылатын мән, мысалы <code>size = 150</code>.</dd></div><div><dt><strong>таза функция</strong> (<span class="term-en">pure function</span>)</dt><dd>Сырттағы деректі өзгертпейтін, бірдей аргументке бірдей жауап беретін функция.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd40-self"><li><input type="checkbox"> <span>Компонентке props арқылы мән беру және оны ішінде қолдану</span></li><li><input type="checkbox"> <span>Мәнді тырнақшаға не жақшаға дұрыс жазып, әдепкі мән қою</span></li><li><input type="checkbox"> <span>Кез келген мазмұнды <code>children</code> арқылы қоршайтын компонент жасау</span></li><li><input type="checkbox"> <span>Массивтен <code>map</code> арқылы карточкалар шығару</span></li><li><input type="checkbox"> <span>Ата компоненттің дерегін бүлдірмей есептеу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. <code>&lt;Yurt owner="Дана" size={90} /&gt;</code> деп жаздың. <code>Yurt</code> функциясына не келеді?</p>
+<label><input type="radio" value="a"> Екі аргумент: <code>"Дана"</code> және <code>90</code></label>
+<label><input type="radio" value="b"> Бір объект: <code>{ owner: "Дана", size: 90 }</code></label>
+<label><input type="radio" value="c"> Екі элементті массив: <code>["Дана", 90]</code></label>
+<label><input type="radio" value="d"> Бетте құрылған дайын DOM элементі</label>
+<p class="explain">Атрибуттардың бәрі бір объектіге жиналады. Сондықтан жақшада <code>(owner, size)</code> емес, <code>({ owner, size })</code> тұрады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. <code>&lt;Ticket price="500" count={3} /&gt;</code> ішінде <code>{price * count}</code> пен <code>{price + count}</code> не береді?</p>
+<label><input type="radio" value="a"> 1500 және 503</label>
+<label><input type="radio" value="b"> NaN және 5003</label>
+<label><input type="radio" value="c"> 1500 және NaN</label>
+<label><input type="radio" value="d"> 1500 және 5003</label>
+<p class="explain"><code>price</code> - мәтін. Көбейту оны санға айналдырады, ал қосу <code>"500"</code> бен 3-ті жалғап, 5003 шығарады. <code>price={500}</code> деп берсең, екеуі де дұрыс болады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. <code>&lt;Card title="Ереже"&gt;</code> ішіне абзац жаздың. Тақырып бетте бар, абзац жоқ, қате де жоқ. Неден?</p>
+<label><input type="radio" value="a"> <code>Card</code> ішінде <code>{children}</code> жазылмаған</label>
+<label><input type="radio" value="b"> Абзацқа <code>key</code> берілмеген</label>
+<label><input type="radio" value="c"> Абзац <code>&lt;Card&gt;</code> тегінен бұрын тұруы керек</label>
+<label><input type="radio" value="d"> <code>title</code> мен абзацты қатар беруге болмайды</label>
+<p class="explain">Тегтің арасындағы мазмұн <code>children</code> болып келеді, бірақ оны компоненттің өзі орналастырады. <code>key</code> жоқ болса, элемент көрінеді, тек ескерту шығады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">4. <code>function Badge({ text, color = "gray" })</code> берілген. Қай жазуда түс <code>gray</code> болады?</p>
+<label><input type="radio" value="a"> <code>&lt;Badge text="Жаңа" color="" /&gt;</code></label>
+<label><input type="radio" value="b"> <code>&lt;Badge text="Жаңа" color={null} /&gt;</code></label>
+<label><input type="radio" value="c"> <code>&lt;Badge text="Жаңа" color="undefined" /&gt;</code></label>
+<label><input type="radio" value="d"> <code>&lt;Badge text="Жаңа" /&gt;</code></label>
+<p class="explain">Әдепкі мән қасиет берілмегенде ғана қойылады. Бос мәтін мен <code>null</code> - берілген мән, ал тырнақшадағы <code>undefined</code> - жай ғана сөз.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. Компонент алған массивінен ең үлкен санды табуы керек. Қай жазу ата компоненттің дерегін бүлдірмейді?</p>
+<label><input type="radio" value="a"> <code>list.sort((a, b) =&gt; b - a)[0]</code></label>
+<label><input type="radio" value="b"> <code>list.toSorted((a, b) =&gt; b - a)[0]</code></label>
+<label><input type="radio" value="c"> <code>list.reverse()[0]</code></label>
+<label><input type="radio" value="d"> <code>list.splice(0, 1)[0]</code></label>
+<p class="explain"><code>sort</code>, <code>reverse</code> және <code>splice</code> массивтің өзін өзгертеді, көрші компонент те соны көреді. <code>toSorted</code> жаңа массив қайтарады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. <code>&lt;Shop open="false" /&gt;</code> ішінде <code>open ? "Ашық" : "Жабық"</code> тұр. Бетте не шығады?</p>
+<label><input type="radio" value="a"> «Жабық», себебі мән - <code>false</code></label>
+<label><input type="radio" value="b"> Ештеңе, себебі логикалық мән көрінбейді</label>
+<label><input type="radio" value="c"> «Ашық», себебі бұл - бос емес мәтін</label>
+<label><input type="radio" value="d"> Қате, себебі <code>open</code> тек <code>true</code> болады</label>
+<p class="explain">Тырнақшада логикалық мән емес, бес әріптен тұратын мәтін тұр, ал бос емес мәтін ақиқатқа тең. Дұрысы: <code>open={false}</code>.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Бетте <code>Price</code> қате баға көрсетіп тұр, себебі <code>App</code> оған бұрынғы бағаны берген. Қай жерден түзетесің?</p>
+<label><input type="radio" value="a"> <code>App</code> ішінен: мән балаға сол жерден беріледі</label>
+<label><input type="radio" value="b"> <code>Price</code> ішінен: <code>props.value</code> мәнін қайта меншіктеп</label>
+<label><input type="radio" value="c"> Беттен: элементтің мәтінін <code>textContent</code> арқылы</label>
+<label><input type="radio" value="d"> <code>Price</code> ішінен: әдепкі мәнін жаңа бағаға ауыстырып</label>
+<p class="explain">Дерек атадан балаға жүреді. <code>props.value</code> мәнін өзгерту қате береді, ал әдепкі мән берілген мәнді жеңе алмайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. Бірдей жиекті қорапқа бүгін мәтін, ертең сурет, кейін форма салынады. Қай шешім ыңғайлы?</p>
+<label><input type="radio" value="a"> Қорапқа <code>text</code>, <code>image</code> және <code>form</code> қасиеттерін қосу</label>
+<label><input type="radio" value="b"> Әр мазмұнға бөлек қорап компонентін жазу</label>
+<label><input type="radio" value="c"> <code>children</code> алатын бір қорап жасау</label>
+<label><input type="radio" value="d"> Қораптың ішін әр жолы көшіріп, қолмен ауыстыру</label>
+<p class="explain"><code>children</code> кез келген мазмұнды қабылдайды, қораптың өзі өзгермейді. Үш қасиет қоссаң, төртінші түрі шыққанда компонентті тағы ашасың.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-40.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>14 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-39.html"><small>Алдыңғы</small>← React · 1-сабақ: Компонент және JSX</a>
+        <a class="next" href="week-43.html"><small>Келесі</small>React · 5-сабақ: Формалар →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

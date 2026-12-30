@@ -372,7 +372,7 @@ def alan():
         <h1>Код алаңы</h1>
         <p>Мұнда тапсырма да, баға да жоқ. Үлгіні таңда, файлдарды қалағаныңша өзгерт, нәтижесін бірден көр. Жұмысың осы құрылғыда сақталады, оны бір файл не zip етіп жүктеп аласың.</p>
       </div>
-      <div class="wd-alan" id="alan"></div>
+      <div class="wd-alan" id="alan" data-wd-alan></div>
       <noscript><p class="wd-wait">Код алаңы JavaScript қосулы болғанда ғана жұмыс істейді.</p></noscript>
       <section class="oc-block" aria-labelledby="alan-how">
         <h2 id="alan-how">Білген жөн</h2>

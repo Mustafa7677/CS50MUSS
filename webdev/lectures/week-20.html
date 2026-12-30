@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 4-сабақ: Функциялар - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 4-сабақ: Функциялар - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 4-сабақ. Кодты аты бар бөлікке жинау: параметр, қайтарылатын мән, көріну аймағы.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-20.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-20.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 4-сабақ: Функциялар - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-20.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 4-сабақ. Кодты аты бар бөлікке жинау: параметр, қайтарылатын мән, көріну аймағы.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="4">
+        <div class="num">JavaScript · 4-сабақ</div>
+        <h1>Функциялар</h1>
+        <p>Бір есеп үш жерде керек болса, оны үш рет жазбайсың: ат бересің де, шақырасың. Функцияға мән беруді, одан жауап алуды және ұзын кодты бөлек тексерілетін шағын бөліктерге бөлуді үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 80 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-20" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-20" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#start" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#start" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>10 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Қайталанатын есепті функция қылып жазып, әртүрлі мәнмен шақыру</li><li>Нәтижені консольге шығармай, <code>return</code> арқылы қайтару</li><li>Параметрге әдепкі мән қою</li><li>Қысқа функцияны бағдарша арқылы бір жолға жазу</li><li>Функцияның ішіндегі айнымалы сыртқа неге көрінбейтінін түсіндіру</li></ul></div>
+
+<h2 id="start">Бір есеп, көп шақыру</h2>
+<p>Айнымалылар сабағында 135 минутты сағат пен минутқа бөлгенсің. Енді сол есеп үш жерде керек. Оны бір рет жазып, үш рет шақырамыз.</p>
+<figure class="wd-live" data-wd="w20-duration" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function duration(total) {
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  return `${hours} сағат ${minutes} минут`;
+}
+
+console.log("Фильм:", duration(135));
+console.log("Концерт:", duration(80));
+console.log("Футбол:", duration(105));</code></pre></div>
+<figcaption>Тағы бір жол қос: өзің соңғы көрген фильмнің ұзақтығын осы функция есептеп берсін.</figcaption>
+</figure>
+<p>Мұндай ат берілген код бөлігін <strong>функция</strong> (<span class="term-en">function</span>) дейді. Ол екі кезеңнен тұрады.</p>
+<p>Алдымен функцияны жасайсың: <code>function</code> сөзі, аты, жақшада <strong>параметр</strong> (<span class="term-en">parameter</span>), фигуралы жақшада денесі. Бұл жерде ештеңе орындалмайды, браузер тек не істеу керегін есте сақтайды.</p>
+<p>Сосын оны шақырасың: <code>duration(135)</code>. Жақшадағы нақты мәнді <strong>аргумент</strong> (<span class="term-en">argument</span>) дейді. 135 саны <code>total</code> параметріне түседі, дене орындалады, ал <code>return</code> жанындағы нәтиже <code>duration(135)</code> деп жазылған жерге келіп тұрады. Екінші шақыруда <code>total</code> 80 болады, біріншісінен ештеңе қалмайды.</p>
+<p>Функцияның аты әрекетті не нәтижені айтсын: <code>countDays</code>, <code>duration</code>, <code>isOpen</code>. Жақшасыз <code>duration</code> деп жазсаң, шақыру болмайды, ол - функцияның өзі.</p>
+<h2 id="return">Жауап қайтару</h2>
+<p>Келесі функцияда <code>return</code> жоқ, оның орнында <code>console.log</code> тұр. Айырмасы қандай?</p>
+<div class="wd-predict" data-wd="w20-print" data-kind="js" data-view="console">
+<p class="wd-q">Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function double(n) {
+  console.log(n * 2);
+}
+
+const result = double(4);
+console.log(result);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w20-print" value="0"> <span><code>8</code></span></label><label><input type="radio" name="w20-print" value="1"> <span><code>8<br>8</code></span></label><label><input type="radio" name="w20-print" value="2"> <span><code>8<br>undefined</code></span></label><label><input type="radio" name="w20-print" value="3"> <span><code>undefined</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Бірінші жолды функцияның ішіндегі <code>console.log</code> шығарды. Бірақ функция ештеңе қайтармады, сондықтан <code>result</code> ішінде <code>undefined</code> қалды.</p></div>
+</div>
+<p><code>console.log</code> нәтижені адамға көрсетеді, <code>return</code> оны кодқа береді. Қайтарылған мәнді айнымалыға салуға, басқа есепке қосуға, келесі функцияға беруге болады:</p>
+<figure class="wd-live" data-wd="w20-paint" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function area(width, height) {
+  return width * height;
+}
+
+const wall = area(4, 3);
+const door = area(1, 2);
+
+console.log(`Бояйтын жер: ${wall - door} шаршы метр`);
+console.log(`Екі қабат жақсақ: ${(wall - door) * 2} шаршы метр`);</code></pre></div>
+<figcaption>Екінші қабырға қос: ені 5, биіктігі 3 метр, есігі жоқ. Барлығы неше шаршы метр болды?</figcaption>
+</figure>
+<p>Екі параметр үтірмен бөлінеді, аргументтер де сол ретпен беріледі: біріншісі - ені, екіншісі - биіктігі.</p>
+<p><code>return</code> функцияны сол сәтте бітіреді, одан кейінгі жолдар орындалмайды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>return</code> сөзінен кейін жаңа жолға өту. Код сол жолдың соңына өзі <code>;</code> қояды да, функция <code>undefined</code> қайтарады, ал келесі жолдағы есеп орындалмай қалады. Нәтиже ұзын болса, ашылған жақшаны <code>return</code> жанында қалдыр: <code>return (</code>.</p>
+</div>
+<h2 id="params">Параметрдің әдепкі мәні</h2>
+<p>Кездесудің орны мен уақыты көбіне бірдей. Оларды әр шақыруда қайталамау үшін параметрге бірден мән беріп қоямыз.</p>
+<figure class="wd-live" data-wd="w20-invite" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function invite(name, place = "мектеп алаңында", hour = 17) {
+  return `${name}, ${place} кездесеміз, сағат ${hour}:00.`;
+}
+
+console.log(invite("Тимур"));
+console.log(invite("Мадина", "кітапханада"));
+console.log(invite("Ерлан", "саябақта", 12));</code></pre></div>
+<figcaption>Тек сағатын өзгерткің келсе ше? <code>invite("Дана", undefined, 10)</code> деген шақыру қосып көр.</figcaption>
+</figure>
+<p>Аргумент берілмесе не <code>undefined</code> берілсе, теңдіктен кейінгі әдепкі мән алынады. <code>0</code> мен <code>""</code> - берілген мән, олар ауыспайды. Әдепкісі бар параметрлерді соңына қойған ыңғайлы: шақырғанда оларды жазбай-ақ қоясың.</p>
+<p>Ал әдепкі мән де, аргумент те болмаса ше?</p>
+<div class="wd-predict" data-wd="w20-missing" data-kind="js" data-view="console">
+<p class="wd-q">Екінші аргумент ұмытылды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function ticketSum(price, count) {
+  return price * count;
+}
+
+console.log(ticketSum(500));</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w20-missing" value="0"> <span><code>500</code></span></label><label><input type="radio" name="w20-missing" value="1"> <span><code>0</code></span></label><label><input type="radio" name="w20-missing" value="2"> <span><code>undefined</code></span></label><label><input type="radio" name="w20-missing" value="3"> <span><code>NaN</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>count</code> мәні берілмеді, сондықтан ол <code>undefined</code> болды. 500-ді <code>undefined</code>-ке көбейткенде сан шықпайды: <code>NaN</code>. JavaScript аргумент санын тексермейді, қате де көрсетпейді.</p></div>
+</div>
+<h2 id="arrow">Бағдарша функция</h2>
+<p>Қысқа функцияны бір жолға сыйдыруға болады. Жазуындағы <code>=&gt;</code> белгісіне қарап, оны <strong>бағдарша функция</strong> (<span class="term-en">arrow function</span>) дейді.</p>
+<figure class="wd-live" data-wd="w20-arrow" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const double = (n) =&gt; n * 2;
+const fullTitle = (name, year) =&gt; `«${name}», ${year} жыл`;
+
+const fare = (km) =&gt; {
+  const start = 400;
+  return start + km * 120;
+};
+
+console.log(double(21));
+console.log(fullTitle("Дала ертегілері", 2024));
+console.log(fare(5));</code></pre></div>
+<figcaption><code>fare</code> функциясының ішіндегі <code>return</code> сөзін өшір. Үшінші жолда не шықты?</figcaption>
+</figure>
+<p>Функция мұнда да мән сияқты: оны <code>const</code> арқылы атап сақтап қойдық, шақыруы бұрынғыдай. Бағдарша екі таңбамен теріледі: алдымен <code>=</code>, сосын <code>&gt;</code>. Сол жағында параметрлер, оң жағында денесі тұр.</p>
+<ul><li>Дене бір ғана өрнек болса, фигуралы жақша да, <code>return</code> те жазылмайды: өрнектің мәні өзі қайтарылады.</li><li>Бірнеше жол керек болса, фигуралы жақша ашылады. Онда <code>return</code> міндетті.</li></ul>
+<p>Атаулы, ұзындау функцияға <code>function</code> жазуы оқуға ыңғайлы. Бағдарша түрі функцияны басқа функцияға бергенде керек болады, оны <a href="week-22.html">массив әдістері</a> туралы сабақта көресің.</p>
+<details class="wd-deep"><summary>Тереңірек: функцияны жасалған жерінен бұрын шақыруға бола ма</summary><div class="details-body">
+<p><code>function duration(…)</code> түрінде жазылғанын файлдың басында да шақыруға болады: браузер мұндай функцияларды код орындалмай тұрып тауып алады. Бағдарша функция <code>const</code> айнымалысында тұр, ал айнымалы өз жолына жеткенше дайын емес. Оны ерте шақырсаң, қате шығады. Chrome оны <code>Cannot access 'double' before initialization</code> деп жазады.</p>
+</div></details>
+<h2 id="scope">Айнымалы қай жерде көрінеді</h2>
+<p>Функция ішінде <code>sum</code> есептелді. Оны сыртта шығарып көрейік.</p>
+<figure class="wd-live" data-wd="w20-scope" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const price = 900;
+
+function total(count) {
+  const sum = price * count;
+  return sum;
+}
+
+console.log(total(2));
+console.log(sum);</code></pre></div>
+<figcaption>Соңғы жолдағы <code>sum</code> орнына <code>total(3)</code> қойып, қатені түзет.</figcaption>
+</figure>
+<p><code>const</code> пен <code>let</code> арқылы жасалған айнымалы өзі тұрған фигуралы жақшаның ішінде ғана көрінеді. Сол жерді оның <strong>көріну аймағы</strong> (<span class="term-en">scope</span>) дейді. Ереже бір бағытта жүреді: функция сыртындағы <code>price</code> атын көреді, ал сырт жақ функцияның ішін көрмейді. Функциядан мән шығарудың жолы - <code>return</code>.</p>
+<p><code>if</code> пен циклдің жақшасы да осындай аймақ. Сол себепті цикл ішінде жасалған айнымалы одан кейін жоқ болып кетеді.</p>
+<p>Мұның пайдасы бар: әр функцияда <code>sum</code>, <code>count</code>, <code>i</code> деген аттарды қорықпай қолданасың, олар бір-біріне кедергі болмайды.</p>
+<div class="wd-predict" data-wd="w20-inside" data-kind="js" data-view="console">
+<p class="wd-q">Сыртта да, функция ішінде де <code>count</code> бар. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">let count = 10;
+
+function restart() {
+  let count = 0;
+  count++;
+  return count;
+}
+
+console.log(restart(), count);</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w20-inside" value="0"> <span><code>1 10</code></span></label><label><input type="radio" name="w20-inside" value="1"> <span><code>1 1</code></span></label><label><input type="radio" name="w20-inside" value="2"> <span><code>11 11</code></span></label><label><input type="radio" name="w20-inside" value="3"> <span><code>0 10</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>let count = 0</code> функция ішінде жаңа айнымалы жасады, сыртқы <code>count</code> оған қатысы жоқ бөлек айнымалы болып қалды. <code>let</code> сөзі болмаса, функция сыртқы айнымалының өзін өзгертіп, <code>1 1</code> шығар еді.</p></div>
+</div>
+<h2 id="pure">Ерте қайтару және таза функция</h2>
+<p>Кітапты кешіктірген оқырман күніне 50 теңге төлейді, бірақ айыппұл 1500 теңгеден аспайды.</p>
+<figure class="wd-live" data-wd="w20-fine" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function fine(days) {
+  if (days &lt;= 0) return 0;
+  if (days &gt; 30) return 1500;
+  return days * 50;
+}
+
+console.log(fine(-2));
+console.log(fine(4));
+console.log(fine(45));</code></pre></div>
+<figcaption><code>fine(30)</code> пен <code>fine(31)</code> нәтижесін шығар. Бірінші <code>if</code> жолын өшірсең, <code>fine(-2)</code> не береді?</figcaption>
+</figure>
+<p><code>return</code> функцияны бірден бітіретіндіктен, айрықша жағдайларды басында шешіп, шығарып жіберуге болады. <code>else</code> тізбегі де, қабат-қабат жақша да керек болмайды: үшінші жолға тек кәдімгі жағдай жетеді. Мұны <strong>ерте қайтару</strong> (early return) дейді.</p>
+<p>Енді екі функцияны салыстыр:</p>
+<pre data-lang="js"><code class="language-javascript">let total = 0;
+
+// сыртқы айнымалыны өзгертеді
+function addToTotal(price) {
+  total += price;
+  return total;
+}
+
+// тек өз параметрлеріне қарайды
+function add(sum, price) {
+  return sum + price;
+}</code></pre>
+<p><code>addToTotal(100)</code> бірінші шақырғанда 100, екіншісінде 200 қайтарады: жауап бұрын не болғанына байланысты. <code>add(0, 100)</code> қашан шақырсаң да, 100. Екіншісі - <strong>таза функция</strong> (<span class="term-en">pure function</span>): бірдей аргументке әрдайым бірдей жауап береді, сыртқы ештеңеге тимейді.</p>
+<p>Консольге жазу, айнымалыны өзгерту, бетке бірдеңе шығару бәрібір керек, оларды <strong>жанама әсер</strong> (side effect) дейді. Есепті таза функцияға, ал көрсетуді бөлек жолға шығарсаң, кодты түсіну де, тексеру де жеңілдейді.</p>
+<p>Осы сабақтан бастап «Тексеру» функцияңды өзі шақырады: мысалы, <code>cost(300, 4)</code> деп шақырып, 1200 қайтқанын қарайды. Сондықтан функцияның аты шарттағыдай болсын, ал жауап консольге шығарылмай, қайтарылсын.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-cost" data-wd="w20-cost" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Бірінші функцияң</h3></div>
+<p><code>cost</code> деген функция жаз. Ол екі параметр алады: бір заттың бағасы және саны. Қайтаратыны - жалпы баға.</p>
+<p>Файлдағы соңғы жол оны шақырып тұр, функция дайын болғанда консольге 1200 шығады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-delivery" data-wd="w20-delivery" data-kind="js" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Төлейтінің undefined теңге</h3></div>
+<p>Тапсырыс сомасына 700 теңге жеткізу ақысы қосылуы керек. Консольде 6000 саны да бар, бірақ соңғы жолда <code>Төлейтінің: undefined теңге</code> деп тұр. Функцияны түзет, сонда консольде бір ғана жол қалады:</p>
+<pre data-lang="text"><code class="language-plaintext">Төлейтінің: 6000 теңге</code></pre>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-fare" data-wd="w20-fare" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Такси ақысы</h3></div>
+<p><code>fare(km, perKm, start)</code> функциясын жаз. Ақы былай есептеледі: отырғаны үшін <code>start</code> теңге, оған әр километрге <code>perKm</code> теңге қосылады.</p>
+<ul><li>Километр бағасы берілмесе, 120 теңге.</li><li>Отыру ақысы берілмесе, 400 теңге.</li><li>0 да - берілген мән: <code>fare(5, 120, 0)</code> шақыруында отыру тегін.</li></ul>
+<p>Мысалы, <code>fare(5)</code> 1000 қайтарады, <code>fare(5, 200)</code> 1400 қайтарады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-clock" data-wd="w20-clock" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Электрон сағат</h3></div>
+<p>Электрон сағат 7 сағат 5 минутты <code>07:05</code> деп көрсетеді: екі сан да әрдайым екі цифрдан тұрады. <code>clock(hour, minute)</code> функциясы осындай мәтін қайтарсын.</p>
+<table><thead><tr><th scope="col">Шақыру</th><th scope="col">Нәтижесі</th></tr></thead><tbody><tr><td><code>clock(7, 5)</code></td><td><code>"07:05"</code></td></tr><tr><td><code>clock(18, 30)</code></td><td><code>"18:30"</code></td></tr><tr><td><code>clock(0, 0)</code></td><td><code>"00:00"</code></td></tr></tbody></table>
+<p>Аргументтер әрдайым дұрыс келеді: сағат 0-23, минут 0-59.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-basket" data-wd="w20-basket" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Себет өсіп барады</h3></div>
+<p><code>basketTotal</code> себеттегі бағаларды қосып береді. Бірінші шақырғанда дұрыс: 800. Сол себетпен екінші рет шақырсаң, 1600 шығады, ал ол да 800 болуы керек.</p>
+<p>Функция қанша рет шақырылса да, тек өзіне берілген тізімнің қосындысын қайтаратындай қылып түзет.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-river" data-wd="w20-river" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Өзеннің деңгейі</h3></div>
+<p>Өзендегі датчик су деңгейін сантиметрмен жібереді. <code>riverState(cm)</code> функциясы оның күйін мәтін қылып қайтарсын:</p>
+<table><thead><tr><th scope="col">Деңгейі</th><th scope="col">Қайтаратыны</th></tr></thead><tbody><tr><td>0-ден төмен</td><td><code>"датчик қатесі"</code></td></tr><tr><td>0-ден 150-ге дейін</td><td><code>"қалыпты"</code></td></tr><tr><td>150-ден 300-ге дейін</td><td><code>"көтерілді"</code></td></tr><tr><td>300 және одан жоғары</td><td><code>"қауіпті"</code></td></tr></tbody></table>
+<p>150-дің өзі - «көтерілді», 300-дің өзі - «қауіпті». <code>else</code> қолданбай, ерте қайтару арқылы жазып көр.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bar" data-wd="w20-bar" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Прогресс жолағы</h3></div>
+<p>Ойында ойыншының күші жолақпен көрсетіледі. <code>bar(value, max)</code> функциясы <code>max</code> таңбадан тұратын мәтін қайтарады: алдымен <code>value</code> дана <code>■</code>, қалғаны <code>□</code>.</p>
+<ul><li><code>bar(3)</code> нәтижесі - <code>"■■■□□□□□□□"</code>. Екінші аргумент берілмесе, <code>max</code> - 10.</li><li><code>bar(2, 5)</code> нәтижесі - <code>"■■□□□"</code>.</li><li><code>value</code> мәні <code>max</code> санынан асып кетсе, жолақ толық болады, бірақ ұзармайды.</li><li>Теріс <code>value</code> берілсе, жолақ бос болады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-hike" data-wd="w20-hike" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Жорыққа су</h3></div>
+<p>Сынып жорыққа шығады. Бір адамға күніне 2 литр су керек, су 5 литрлік бөтелкемен сатылады, бір бөтелкесі 650 теңге. <code>report(people, days)</code> функциясы осындай мәтін қайтарсын:</p>
+<pre data-lang="text"><code class="language-plaintext">24 литр су, 5 бөтелке, 3250 теңге</code></pre>
+<p>Бұл - <code>report(4, 3)</code> нәтижесі.</p>
+<ul><li>Жарты бөтелке сатылмайды, сан жоғары қарай дөңгелектенеді. Ол үшін <code>Math.ceil</code> бар: <code>Math.ceil(4.8)</code> нәтижесі - 5.</li><li>Адам саны не күн саны 1-ден кіші болса, <code>"Жорық болмайды"</code> қайтады.</li><li><code>report</code> бәрін өзі есептемесін: кемінде екі көмекші функция жазып, соларды шақыр. Аттары мен міндетін өзің таңда.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Функцияны бір рет жасайсың, қанша керек болса, сонша шақырасың. Шақырылмаса, оның денесі орындалмайды.</li><li><code>return</code> жауапты шақырылған жерге береді де, функцияны сол сәтте бітіреді. <code>console.log</code> тек көрсетеді, жауап бермейді.</li><li>Берілмеген аргументтің орнында <code>undefined</code> тұрады. Оған әдепкі мән қоюға болады, мысалы <code>(hour = 17)</code>.</li><li>Бағдарша функцияда фигуралы жақша болмаса, өрнектің мәні өзі қайтарылады. Жақша болса, <code>return</code> керек.</li><li><code>let</code> пен <code>const</code> арқылы жасалған айнымалы тек өз жақшасының ішінде көрінеді.</li><li>Айрықша жағдайларды функцияның басында ерте қайтарып жібер, негізгі есеп соңында тұрсын.</li><li>Таза функция сыртқы айнымалыны өзгертпейді, сондықтан оны тексеру де, қайта қолдану да оңай.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>функция</strong> (<span class="term-en">function</span>)</dt><dd>Ат берілген, керек кезінде шақырылатын код бөлігі.</dd></div><div><dt><strong>параметр</strong> (<span class="term-en">parameter</span>)</dt><dd>Функцияны жасағанда жақшаға жазылатын ат. Шақырғанда берілген мән соған түседі.</dd></div><div><dt><strong>аргумент</strong> (<span class="term-en">argument</span>)</dt><dd>Шақырған кезде жақшаға қойылатын нақты мән.</dd></div><div><dt><strong>қайтарылатын мән</strong> (<span class="term-en">return value</span>)</dt><dd>Функция бітіргенде шақырылған жеріне беретін жауап. Болмаса, орнында <code>undefined</code> тұрады.</dd></div><div><dt><strong>бағдарша функция</strong> (<span class="term-en">arrow function</span>)</dt><dd><code>=&gt;</code> белгісімен жазылатын қысқа түрі, мысалы <code>(n) =&gt; n * 2</code>.</dd></div><div><dt><strong>көріну аймағы</strong> (<span class="term-en">scope</span>)</dt><dd>Айнымалыны қолдануға болатын жер. Көбіне ол жасалған фигуралы жақшаның іші.</dd></div><div><dt><strong>таза функция</strong> (<span class="term-en">pure function</span>)</dt><dd>Бірдей аргументке әрдайым бірдей жауап беретін әрі сыртқы ештеңені өзгертпейтін түрі.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd20-self"><li><input type="checkbox"> <span>Қайталанатын есепті функция қылып жазып, әртүрлі мәнмен шақыру</span></li><li><input type="checkbox"> <span>Нәтижені консольге шығармай, <code>return</code> арқылы қайтару</span></li><li><input type="checkbox"> <span>Параметрге әдепкі мән қою</span></li><li><input type="checkbox"> <span>Қысқа функцияны бағдарша арқылы бір жолға жазу</span></li><li><input type="checkbox"> <span>Функцияның ішіндегі айнымалы сыртқа неге көрінбейтінін түсіндіру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">function hello() {
+  console.log("Сәлем");
+}
+console.log("Басы");</code></pre>
+<label><input type="radio" value="a"> Сәлем, сосын Басы</label>
+<label><input type="radio" value="b"> Тек Басы</label>
+<label><input type="radio" value="c"> Басы, сосын Сәлем</label>
+<label><input type="radio" value="d"> Тек Сәлем</label>
+<p class="explain">Функция жасалды, бірақ шақырылған жоқ. Денесі <code>hello()</code> деген жол болғанда ғана орындалар еді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Функция шығарған қосындыны кейін жеңілдікті есептеуге қолдану керек. Денесінің соңында не тұруы керек?</p>
+<label><input type="radio" value="a"> <code>console.log(sum);</code></label>
+<label><input type="radio" value="b"> <code>sum;</code></label>
+<label><input type="radio" value="c"> <code>let sum;</code></label>
+<label><input type="radio" value="d"> <code>return sum;</code></label>
+<p class="explain">Консольге шыққан санды код кейін ала алмайды, ол тек экранда көрінеді. Жай <code>sum;</code> деген жол да ештеңе қайтармайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">3. <code>check(10)</code> шақырылғанда консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">function check(n) {
+  if (n &gt; 10) return "көп";
+  return "аз";
+  console.log("тексерілді");
+}
+console.log(check(10));</code></pre>
+<label><input type="radio" value="a"> көп</label>
+<label><input type="radio" value="b"> аз, сосын тексерілді</label>
+<label><input type="radio" value="c"> аз</label>
+<label><input type="radio" value="d"> Тек тексерілді</label>
+<p class="explain">10 саны 10-нан үлкен емес, сондықтан екінші <code>return</code> орындалады. Ол функцияны бітіреді, одан кейінгі жолға кезек жетпейді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. Мына шақыру не қайтарады?</p>
+<pre data-lang="js"><code class="language-javascript">function greet(name = "қонақ") {
+  return `Сәлем, ${name}!`;
+}
+greet("");</code></pre>
+<label><input type="radio" value="a"> Сәлем, !</label>
+<label><input type="radio" value="b"> Сәлем, қонақ!</label>
+<label><input type="radio" value="c"> Сәлем, undefined!</label>
+<label><input type="radio" value="d"> Ештеңе, код қате береді</label>
+<p class="explain">Бос мәтін - берілген мән. Әдепкі мән аргумент жоқ не <code>undefined</code> болғанда ғана алынады. Бос атты да ауыстыру үшін функция ішінде бөлек шарт керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">5. Мына функция 10-ның жартысын қайтармайды. Неге?</p>
+<pre data-lang="js"><code class="language-javascript">const half = (n) =&gt; {
+  n / 2;
+};
+console.log(half(10));</code></pre>
+<label><input type="radio" value="a"> Параметр жақшаға алынбаған</label>
+<label><input type="radio" value="b"> Бағдарша функцияны <code>const</code> арқылы жасауға болмайды</label>
+<label><input type="radio" value="c"> Бөлудің нәтижесі айнымалыға салынбаған</label>
+<label><input type="radio" value="d"> Фигуралы жақша бар, ал <code>return</code> жоқ</label>
+<p class="explain">Жақшасыз жазуда <code>(n) =&gt; n / 2</code> мәні өзі қайтарылады. Фигуралы жақша ашылса, жауапты тек <code>return</code> береді. Нәтижені айнымалыға салсаң да, <code>return</code> болмаса, <code>undefined</code> қайтады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. <code>label(15)</code> шақырылса, не болады?</p>
+<pre data-lang="js"><code class="language-javascript">function label(age) {
+  if (age &lt; 18) {
+    const text = "жасөспірім";
+  }
+  return text;
+}</code></pre>
+<label><input type="radio" value="a"> <code>жасөспірім</code> қайтады</label>
+<label><input type="radio" value="b"> Қате шығады: <code>text</code> тек <code>if</code> блогында көрінеді</label>
+<label><input type="radio" value="c"> <code>undefined</code> қайтады</label>
+<label><input type="radio" value="d"> Бос мәтін қайтады</label>
+<p class="explain"><code>const</code> өзі тұрған фигуралы жақшаның ішінде ғана бар. Блок біткен соң <code>text</code> деген ат жоқ, сондықтан <code>ReferenceError</code> шығады. <code>let text;</code> жолын <code>if</code> алдына қою керек еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Қай функция таза?</p>
+<label><input type="radio" value="a"> <code>(a, b) =&gt; a * b</code></label>
+<label><input type="radio" value="b"> <code>(a) =&gt; { sum += a; return sum; }</code></label>
+<label><input type="radio" value="c"> <code>(a) =&gt; { console.log(a); return a; }</code></label>
+<label><input type="radio" value="d"> <code>() =&gt; Math.random()</code></label>
+<p class="explain">Екіншісі сыртқы <code>sum</code> айнымалысын өзгертеді, үшіншісі консольге жазады. <code>Math.random</code> әр шақыруда басқа сан береді, ал таза функцияның жауабы тек аргументтеріне байланысты.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. <code>addOne</code> санға 1 қосады, <code>double</code> екіге көбейтеді, екеуі де нәтижесін қайтарады. <code>double(addOne(3))</code> неге тең?</p>
+<label><input type="radio" value="a"> 6</label>
+<label><input type="radio" value="b"> 7</label>
+<label><input type="radio" value="c"> 8</label>
+<label><input type="radio" value="d"> 4</label>
+<p class="explain">Алдымен ішкі шақыру орындалады: 4. Сол сан <code>double</code> функциясына аргумент болады: 8. 7 шығуы үшін <code>addOne(double(3))</code> деп жазу керек.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-20.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>10 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-19.html"><small>Алдыңғы</small>← JavaScript · 3-сабақ: Циклдер</a>
+        <a class="next" href="week-21.html"><small>Келесі</small>JavaScript · 5-сабақ: Массивтер →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

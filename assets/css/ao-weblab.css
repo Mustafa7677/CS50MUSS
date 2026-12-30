@@ -1,0 +1,278 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* «Веб-әзірлеу» курсының код зертханасы (assets/js/ao-weblab*.js): мысал, болжау, тапсырма, код алаңы.
+   .wd-* - генератор шығарған белгілеу, .wdl-* - қозғалтқыш салған бөліктер, .wt-* - код түсі, .wc-* - консольдегі мән түсі. */
+.wdl, .wd-live, .wd-predict { --lab-r: 14px; --lab-fs: 14.5px; --lab-lh: 1.6; --lab-gut: 42px; --code-line: color-mix(in srgb, var(--code-text) 14%, transparent); --code-dim: #a79d8c; }
+@media (pointer: coarse) { .wdl, .wd-live, .wd-predict { --lab-fs: 16px; --lab-lh: 1.55; } }
+.wdl :is(code, pre, .wdl-lines, .wdl-keys, .wdl-tabs), .wd-src pre { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }   /* <!-- пен => сол қалпында көрінеді */
+.wdl [hidden], .wd-src[hidden], .wd-why[hidden] { display: none !important; }
+
+/* ---------- Беттегі орны: мәтін тар бағанда, зертхана кең экранда қос бағанға сыятындай кеңірек ---------- */
+.content.wd { --cw: 912px; }
+.content.wd > :where(:not(.wd-live, .wd-predict, .wd-task, .lecture-head)) { max-width: 760px; }
+.content .wd-live { margin: 24px 0 28px; max-width: none; overflow: visible; }
+.content .wd-live > figcaption { max-width: 760px; margin: 10px 0 0; color: var(--muted); font-size: .94em; line-height: 1.5; text-align: left; }
+.content .wd-predict { margin: 28px 0; padding: 18px 20px 20px; border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: var(--radius); background: var(--surface); }
+.content .wd-predict .wd-q { margin: 0 0 12px; font-weight: 650; }
+.content .wd-predict fieldset { display: grid; gap: 8px; margin: 14px 0 12px; padding: 0; border: 0; min-width: 0; }
+.wd-predict legend { padding: 0 0 8px; color: var(--muted); font-size: .92em; font-weight: 600; }
+.wd-predict fieldset label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); cursor: pointer; }
+.wd-predict fieldset label:hover { border-color: var(--gold); }
+.wd-predict fieldset label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.wd-predict fieldset input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.wd-predict fieldset label > span { min-width: 0; overflow-wrap: anywhere; }
+.wd-predict fieldset label.ok { border-color: var(--ok); background: var(--ok-soft); box-shadow: inset 0 0 0 1px var(--ok); }
+.wd-predict fieldset label.bad { border-color: var(--bad); background: var(--bad-soft); box-shadow: none; }
+.wd-predict fieldset label.ok::after { content: "✓ дұрыс жауап"; margin-left: auto; color: var(--ok); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.wd-predict fieldset label.bad::after { content: "сенің жауабың"; margin-left: auto; color: var(--bad); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.wd-predict .wd-why { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); }
+.wd-predict .wd-why > :first-child { margin-top: 0; } .wd-predict .wd-why > :last-child { margin-bottom: 0; }
+.wdl-verdict:empty { display: none; }
+.content .wdl-verdict { margin: 12px 0 0; font-weight: 650; }
+.wdl-verdict.ok { color: var(--ok); } .wdl-verdict.bad { color: var(--bad); }
+
+/* JavaScript жоқ кезде: код өз файл атымен тұрады */
+.wd-src > pre[data-file] { margin: 0 0 10px; }
+.wd-src > pre[data-file]::before { content: attr(data-file) !important; display: block; position: static; margin: 0 0 8px; color: #a79d8c; font: 600 12.5px/1.3 var(--mono); text-transform: none; letter-spacing: 0; }
+
+/* ---------- Зертхана ---------- */
+.wdl { position: relative; container: wdl / inline-size; min-width: 0; border: 1px solid var(--border); border-radius: var(--lab-r); background: var(--surface); color: var(--text); font-size: 15px; line-height: 1.5; text-align: left; }
+.wd-task .wdl { margin-top: 18px; }
+.wdl button { font-family: var(--font); cursor: pointer; }
+.wdl-i { width: 18px; height: 18px; flex: none; }
+.content .wdl p { margin: 0; }
+
+/* Файлдар мен құралдар жолағы */
+.wdl-top { display: flex; align-items: stretch; min-height: 44px; border-radius: calc(var(--lab-r) - 1px) calc(var(--lab-r) - 1px) 0 0; background: var(--code-bg); border-bottom: 1px solid var(--code-line); }
+.wdl-tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.wdl-tabs::-webkit-scrollbar { display: none; }
+.wdl-tab { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--code-dim); font: 500 13.5px/1 var(--mono) !important; white-space: nowrap; }
+.wdl-tab small { padding: 2px 6px; border-radius: 6px; background: rgb(255 255 255 / .1); color: var(--code-text); font: 500 12px/1.3 var(--font); }
+button.wdl-tab:hover { color: var(--code-text); }
+.wdl-tab.on { color: var(--code-text); }
+button.wdl-tab.on { border-bottom-color: var(--gold); }
+.wdl-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: 6px; }
+.wdl-tools { display: flex; align-items: center; flex: none; padding-right: 4px; }
+.wdl-ic { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }
+.wdl-top .wdl-ic { color: var(--code-dim); }
+.wdl-top .wdl-ic:hover { color: var(--code-text); background: rgb(255 255 255 / .08); }
+
+/* Екі баған: код пен нәтиже */
+.wdl-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.wdl-sw { display: none; }
+.wdl-code { position: relative; min-width: 0; background: var(--code-bg); color: var(--code-text); }
+.wdl-res { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+@container wdl (min-width: 620px) {
+  .wdl-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .wdl-res { border-left: 1px solid var(--border); }
+  .wdl-code .cm-editor { max-height: 560px; }
+}
+@container wdl (max-width: 619.9px) {
+  .wdl-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .wdl-sw button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .wdl-sw button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(40 26 12 / .16); }
+  .wdl[data-pane="code"] .wdl-res, .wdl[data-pane="res"] .wdl-code { display: none; }
+  .wdl[data-mode="live"]:not(.is-edit) .wdl-sw, .wdl[data-mode="predict"]:not(.is-edit) .wdl-sw { display: none; }
+  .wdl[data-mode="live"]:not(.is-edit) :is(.wdl-res, .wdl-code), .wdl[data-mode="predict"]:not(.is-edit) :is(.wdl-res, .wdl-code) { display: flex; }   /* мысалда код пен нәтиже бірден көрінеді */
+  .wdl[data-mode="live"]:not(.is-edit) .wdl-res, .wdl[data-mode="predict"]:not(.is-edit) .wdl-res { border-top: 1px solid var(--border); }
+  .wdl-code .cm-editor { max-height: 62vh; }
+}
+.wdl.is-closed .wdl-res { display: none !important; }
+.wdl.is-closed .wdl-grid { grid-template-columns: minmax(0, 1fr); }
+.wdl.is-closed .wdl-acts, .wdl.is-closed .wdl-say, .wdl.is-closed .wdl-tools { display: none; }
+
+/* Код: редактор ашылмай тұрғандағы қалпы редактормен бірдей */
+.content .wdl pre.wdl-st, .wdl pre.wdl-st { flex: 1; min-width: 0; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: var(--code-bg); color: var(--code-text); box-shadow: none; font: var(--lab-fs)/var(--lab-lh) var(--mono); overflow: auto; cursor: text; counter-reset: l; tab-size: 2; }
+.wdl pre.wdl-st::before { content: none; }
+.wdl-st code { display: block; padding: 0; background: none; color: inherit; font: inherit; }
+.wdl-l { display: block; position: relative; counter-increment: l; padding: 0 12px 0 calc(var(--lab-gut) + 10px); white-space: pre-wrap; overflow-wrap: anywhere !important; }
+.wdl-l::before { content: counter(l); position: absolute; left: 0; width: var(--lab-gut); padding-right: 8px; box-sizing: border-box; color: var(--code-dim); text-align: right; opacity: .8; user-select: none; }
+.wt-k { color: #ff7b72; } .wt-s { color: #a5d6ff; } .wt-n { color: #79c0ff; } .wt-f { color: #d2a8ff; } .wt-t { color: #7ee787; } .wt-a { color: #79c0ff; } .wt-p { color: #ffc680; } .wt-c { color: #9aa4af; font-style: italic; }
+.wdl-plain { display: block; width: 100%; min-height: 180px; padding: 12px 14px; border: 0; background: var(--code-bg); color: var(--code-text); font: max(16px, var(--lab-fs))/var(--lab-lh) var(--mono); resize: vertical; tab-size: 2; }
+.wdl.is-opening .wdl-code::after { content: "Редактор ашылып жатыр…"; position: absolute; right: 10px; top: 8px; padding: 4px 10px; border-radius: 8px; background: rgb(0 0 0 / .72); color: #fff; font-size: 12.5px; }
+.wdl-code .cm-editor { height: 100%; min-height: 120px; }
+
+/* Нәтиже */
+.wdl-rbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; min-height: 40px; padding: 2px 6px 2px 14px; border-bottom: 1px solid var(--border); }
+.wdl-rl { min-width: 0; color: var(--muted); font-size: 13.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wdl-rl.is-title { color: var(--text); font-weight: 600; }
+.wdl-rl.is-title::before { content: ""; display: inline-block; width: 9px; height: 11px; margin-right: 7px; border: 1.5px solid var(--muted); border-radius: 2px; vertical-align: -1px; }   /* браузер қойындысындағы бет белгісі */
+.wdl-addr { color: var(--muted); font: 12.5px var(--mono); }
+.wdl-sizes { display: flex; margin-left: auto; }
+.wdl-size { min-height: 40px; padding: 0 9px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+.wdl-size:hover { color: var(--text); background: var(--surface-2); }
+.wdl-size[aria-pressed="true"] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.wdl-page { position: relative; flex: 1 1 auto; min-height: 56px; margin: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; overflow: hidden; color-scheme: light; }
+.wdl-page iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light; transform-origin: 0 0; }
+.wdl.is-sized .wdl-page { background: var(--surface-2); }
+.wdl-page iframe.wait { visibility: hidden; }
+.wdl.is-busy .wdl-rl::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 8px; border: 2px solid var(--muted); border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: wdl-spin .7s linear infinite; }
+@keyframes wdl-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .wdl.is-busy .wdl-rl::after { animation: none; } }
+.reduce-motion .wdl.is-busy .wdl-rl::after { animation: none; }
+.wdl-goal { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface)); }
+.wdl-goal .wdl-rl { color: var(--gold-text); }
+
+/* Консоль */
+.wdl-con { display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--border); }
+.wdl-res > .wdl-rbar + .wdl-con, .wdl-goal .wdl-con { border-top: 0; }
+.wdl[data-view="console"] .wdl-con { flex: 1; }
+.wdl-ch { padding: 7px 14px 5px; color: var(--muted); font-size: 13px; font-weight: 650; }
+.wdl-lines { flex: 1; min-height: 40px; max-height: 420px; overflow: auto; font: 14px/1.55 var(--mono); overscroll-behavior-x: contain; }
+.wdl[data-view="console"] .wdl-lines { min-height: 92px; }
+.wdl[data-view="console"] .wdl-lines.empty::before { content: "Консоль бос"; display: block; padding: 10px 14px; color: var(--muted); font: 14px/1.5 var(--font); }
+.wdl-lines:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.wdl-ln { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 10px; padding: 5px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.wdl-ln:last-child { border-bottom: 0; }
+.wdl-tx { flex: 1 1 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wdl-ln.is-error, .wdl-ln.is-err { background: var(--bad-soft); color: var(--bad); }
+.wdl-ln.is-warn { background: var(--warn-soft); color: var(--warn); }
+.wdl-ln.is-note, .wdl-ln.is-net { color: var(--muted); }
+.wdl-ln.is-note .wdl-tx { font-family: var(--font); }
+.wdl-ln.is-group > .wdl-tx { font-weight: 700; }
+.wdl-tx b.ok { margin-right: 8px; color: var(--ok); } .wdl-tx b.bad { margin-right: 8px; color: var(--bad); }
+.wdl-at { min-height: 32px; margin: -4px -8px -4px 0; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 13px/1.2 var(--mono) !important; text-decoration: underline; text-underline-offset: 3px; }
+@media (pointer: coarse) { .wdl-at { min-height: 44px; min-width: 44px; margin: -9px -8px -9px 0; } }
+.wdl-at:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.content .wdl-why, .wdl-why { flex: 1 1 100%; margin: 3px 0 2px !important; color: var(--text); font: 14.5px/1.5 var(--font); overflow-wrap: anywhere; }
+.wc-s { color: var(--ok); } .wc-n { color: var(--note); } .wc-b { color: var(--accent); } .wc-k { color: var(--gold-text); } .wc-p { color: var(--muted); } .wc-f { color: var(--text); font-style: italic; } .wc-t { color: var(--accent); } .wc-e, .wc-wt { color: var(--bad); }
+.wc-wt { font-weight: 700; }
+.wdl-ctab { max-width: 100%; overflow-x: auto; }
+.content .wdl .wdl-ctab table, .content .wdl .wdl-set table, .wdl .wdl-ctab table, .wdl .wdl-set table { display: table; width: auto; min-width: 0; margin: 0; border: 0; border-radius: 0; border-collapse: collapse; font: 13.5px/1.45 var(--mono); }
+.content .wdl .wdl-ctab :is(th, td), .content .wdl .wdl-set :is(th, td), .wdl .wdl-ctab :is(th, td), .wdl .wdl-set :is(th, td) { padding: 6px 12px; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; white-space: nowrap; overflow-wrap: normal; vertical-align: top; }
+.content .wdl :is(.wdl-ctab, .wdl-set) th, .wdl :is(.wdl-ctab, .wdl-set) th { background: var(--surface-2); color: var(--text); font-weight: 650; }
+
+/* SQL нәтижесі */
+.wdl-table { flex: 1; min-width: 0; padding: 10px; }
+.wdl-book { flex: 1; min-width: 0; padding: 6px 10px 10px; }
+.wdl-tb { display: block; width: 100%; min-height: 44px; margin: 4px 0 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: 13.5px/1.5 var(--mono); text-align: left; overflow-wrap: anywhere; }
+.wdl-tb:hover { border-color: var(--muted); }
+.wdl-tb b { display: inline-block; margin-right: 10px; font-weight: 700; }
+.wdl-tb b::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--muted); }
+.wdl-tb[aria-expanded="true"] b::before { content: "▾"; }
+.wdl-tb span { color: var(--muted); }
+.wdl-tb:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wdl-book .wdl-table { padding: 6px 0 4px; }
+.wdl-rbar > .wdl-size { margin-left: auto; }
+.wdl-set { width: fit-content; max-width: 100%; max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.wdl-set:focus-visible, .wdl-ctab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.content .wdl .wdl-set thead th, .wdl .wdl-set thead th { position: sticky; top: 0; }
+.wdl .wdl-set tbody tr:last-child td { border-bottom: 0; }
+.content .wdl .wdl-set .num, .wdl .wdl-set .num { text-align: right; font-variant-numeric: tabular-nums; }
+.wdl-set .null { color: var(--muted); font-style: italic; }
+.content .wdl .wdl-n, .wdl-n { margin: 5px 2px 14px; color: var(--muted); font-size: 13px; }
+.wdl-table > .wdl-n:last-child { margin-bottom: 2px; }
+.content .wdl .wdl-did, .wdl-did { margin: 0 2px 10px; color: var(--ok); font-size: 14px; font-weight: 600; }
+.content .wdl .wdl-sub, .wdl-sub { margin: 6px 2px 8px; font-size: 14px; font-weight: 650; }
+.content .wdl .wdl-note, .wdl-note { padding: 8px 4px; color: var(--muted); font-size: 14.5px; }
+.wdl-table > .wdl-ln { border: 0; border-radius: 8px; }
+
+/* Батырмалар */
+.wdl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+.wdl-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.2; }
+.wdl-b:hover:not(:disabled) { border-color: var(--gold); }
+.wdl-b.check, .wdl[data-mode="live"] .wdl-b.run, .wdl[data-mode="free"] .wdl-b.run { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.wdl[data-mode="live"] .wdl-b.run { border-color: var(--border); background: var(--surface-2); color: var(--text); }
+.wdl-b.check:hover:not(:disabled) { filter: brightness(1.08); border-color: transparent; }
+.wdl-b.check[aria-busy="true"] { opacity: .75; }
+.wdl-b.quiet { border-color: transparent; background: none; color: var(--muted); }
+.wdl-b.quiet:hover { color: var(--text); background: var(--surface-2); border-color: transparent; }
+.wdl-b.quiet[aria-expanded="true"] { background: var(--gold-soft); color: var(--gold-text); }
+.wdl-b:disabled { opacity: .5; cursor: not-allowed; }
+.wdl-b:focus-visible, .wdl-ic:focus-visible, .wdl-size:focus-visible, .wdl-sw button:focus-visible, .wdl-keys button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@container wdl (max-width: 480px) { .wdl-acts { gap: 6px; } .wdl-acts > .run, .wdl-acts > .check { flex: 1 1 calc(50% - 6px); } .wdl-acts > .quiet { padding: 8px 10px; font-size: 14.5px; } }
+.wdl-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 10px 10px; padding: 12px 14px; border-radius: 12px; background: var(--warn-soft); }
+.content .wdl-ask p, .wdl-ask p { flex: 1 1 220px; color: var(--warn); font-weight: 600; }
+.wdl-fail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 10px 10px; padding: 10px 14px; border-radius: 12px; background: var(--bad-soft); }
+.content .wdl-fail p, .wdl-fail p { flex: 1 1 240px; color: var(--bad); }
+.content .wdl .wdl-say, .wdl-say { padding: 0 14px 10px; color: var(--muted); font-size: 14px; }
+.wdl-say:empty { display: none; }
+.wdl:has(.wdl-tests) .wdl-say { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Тексеру тізімі, кеңес, үлгі */
+.wdl-tests { margin: 0 10px 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.wdl-tests.is-ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--border)); background: var(--ok-soft); }
+.content .wdl .wdl-sumup, .wdl-sumup { font-weight: 700; }
+.wdl-tests.is-ok .wdl-sumup { color: var(--ok); }
+.content .wdl-tests ol, .wdl-tests ol { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.content .wdl-tests li, .wdl-tests li { display: grid; grid-template-columns: 26px minmax(0, 1fr); margin: 0; }
+.wdl-m { font-weight: 700; } .wdl-tests li.ok .wdl-m { color: var(--ok); } .wdl-tests li.bad .wdl-m { color: var(--bad); } .wdl-tests li.wait { color: var(--muted); }
+.content .wdl-tests li p, .wdl-tests li p { margin: 3px 0 0; color: var(--bad); font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.content .wdl-tests li p + p, .wdl-tests li p + p { color: var(--text); }
+.wdl-tests code, .wdl-hints code, .wdl-why code, .wdl-sol p code { overflow-wrap: anywhere; }
+.wdl-tests li p code, .wdl-why code { background: color-mix(in srgb, var(--text) 9%, transparent); color: inherit; }
+.wdl-tests > .wdl-ln { margin-top: 10px; border: 0; border-radius: 8px; font: 14px/1.5 var(--mono); }
+.wdl-after { margin-top: 12px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border)); }
+.wdl-help { border-top: 1px solid var(--border); padding: 6px 10px 8px; }
+.wdl-hr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wdl-lock-note { color: var(--muted); font-size: 13.5px; }
+.content .wdl-hints, .wdl-hints { display: grid; gap: 8px; margin: 6px 6px 8px; padding: 0 0 0 1.6em; }
+.wdl-hints:empty { display: none !important; }
+.content .wdl-hints li, .wdl-hints li { margin: 0; padding-left: 4px; } .wdl-hints li::marker { color: var(--gold-text); font-weight: 700; }
+.wdl-sol { padding: 6px 6px 10px; }
+.content .wdl-solf, .wdl-solf { margin: 12px 0 0; border-radius: 10px; background: var(--code-bg); overflow: hidden; }
+.content .wdl-solf figcaption, .wdl-solf figcaption { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 2px 0 16px; border-bottom: 1px solid var(--code-line); color: var(--code-dim); font: 500 13.5px/44px var(--mono); text-align: left; }
+.wdl-solf .wdl-ic:hover { color: var(--code-text); }
+.wdl-done { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: var(--ok); font-size: 14px; font-weight: 700; }
+.wdl-done .wdl-i { width: 16px; height: 16px; stroke-width: 3; }
+.content .wdl-total { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; color: var(--muted); font-size: .95em; font-variant-numeric: tabular-nums; }
+.wdl-meter { flex: 0 1 220px; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.wdl-meter i { display: block; height: 100%; border-radius: 4px; background: var(--ok); transition: width .3s; }
+
+/* Экран пернетақтасының үстіндегі таңбалар қатары */
+.wdl-keys { display: flex; gap: 4px; padding: 5px 6px; overflow-x: auto; background: #2a231b; scrollbar-width: none; overscroll-behavior-x: contain; }
+.wdl-keys::-webkit-scrollbar { display: none; }
+.wdl-keys button { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid rgb(255 255 255 / .12); border-radius: 10px; background: #3a3126; color: #fbf3e4; font: 600 17px/1 var(--mono); touch-action: manipulation; }
+.wdl-keys button.w { font: 600 14px/1 var(--font); }
+.wdl-keys.up { position: fixed; inset: auto; left: 0; z-index: 70; box-sizing: border-box; width: 100%; max-width: 100vw; height: auto; margin: 0; border: 0; border-top: 1px solid rgb(255 255 255 / .14); }   /* popover-дің әдепкі көлемі мен жиегін алып тастайды */
+
+/* Толық экран */
+.wdl-lock, .wdl-lock body { overflow: hidden; }
+.content .wdl.is-full, .wdl.is-full { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: auto; }
+.wdl.is-full .wdl-top { border-radius: 0; }
+.wdl.is-full .wdl-grid { flex: 1 1 auto; min-height: 280px; grid-template-rows: minmax(0, 1fr); }
+.wdl.is-full .wdl-code .cm-editor { max-height: none; }
+.wdl.is-full :is(.wdl-code, .wdl-res) { min-height: 0; overflow: auto; }
+.wdl.is-full .wdl-lines { max-height: none; }
+.wdl.is-full :is(.wdl-tests, .wdl-help) { flex: none; }
+.wdl-state { flex: none; margin: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: var(--surface); }
+.wdl-state > summary { min-height: 44px; padding: 10px 16px; font-weight: 650; cursor: pointer; }
+.wdl-state > div { max-width: 860px; max-height: 34vh; padding: 0 18px 12px; overflow: auto; }
+
+/* Көрінбейтін орындар: тексеру терезелерінің көлемі нағыз болуы керек */
+.wdl-stage { position: fixed; inset: 0; z-index: -1; overflow: hidden; contain: strict; opacity: 0; pointer-events: none; color-scheme: light; }
+.wdl-stage iframe { position: absolute; left: 0; top: 0; border: 0; background: #fff; }
+.wdl-hush { position: absolute; left: 0; top: 0; width: 100%; height: 60px; overflow: hidden; contain: strict; opacity: 0; pointer-events: none; z-index: -1; color-scheme: light; }
+.wdl-hush iframe { position: absolute; border: 0; }
+
+/* Телефон: тапсырманың ішінде зертхана карточканың шетіне дейін жетеді */
+@media (max-width: 700px) {
+  .content .wd-task { padding-left: 16px; padding-right: 16px; }
+  .wd-task .wdl { margin-inline: -16px; border-left: 0; border-right: 0; border-radius: 0; }
+  .wd-task .wdl:last-child { margin-bottom: -18px; border-bottom: 0; border-radius: 0 0 var(--radius) var(--radius); }
+  .wd-task .wdl .wdl-top { border-radius: 0; }
+  .content .wd-predict { padding: 16px 14px; }
+  .wd-predict .wdl { margin-inline: -14px; border-left: 0; border-right: 0; border-radius: 0; }
+  .wd-predict .wdl .wdl-top { border-radius: 0; }
+}
+
+/* ---------- «Код алаңы» ---------- */
+.wdl-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.wdl-kinds button { min-height: 48px; padding: 6px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: 600 15px/1.2 var(--font); text-align: left; cursor: pointer; }
+.wdl-kinds button small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.wdl-kinds button:hover { border-color: var(--gold); }
+.wdl-kinds button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.wdl-kinds button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wdl-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.wdl-files :is(select, input) { min-height: 44px; max-width: 100%; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: 15px/1.3 var(--font); }
+.wdl-files input { width: 190px; font-family: var(--mono); }
+.wdl-files form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wdl-files .bad { flex: 1 1 100%; margin: 0; color: var(--bad); font-size: 14px; }
+.wdl-files .sp { flex: 1; }
+.wdl[data-mode="free"] .wdl-code .cm-editor { min-height: 380px; max-height: 68vh; }
+.wdl[data-mode="free"] .wdl-page { min-height: 240px; }
+
+@media print {
+  .wdl-acts, .wdl-help, .wdl-sw, .wdl-tools, .wdl-say, .wdl-ask, .wdl-sizes, .wdl-page, .wdl-stage, .wdl-hush, .wdl-kinds, .wdl-files, .wdl-goal { display: none !important; }
+  .wdl-res:not(:has(.wdl-lines > *, .wdl-set)) { display: none !important; }
+  .wdl { break-inside: avoid; }
+}

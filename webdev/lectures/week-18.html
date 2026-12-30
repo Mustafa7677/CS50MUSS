@@ -86,16 +86,17 @@ if (temp &lt; -15) {
 }
 
 console.log("Жолың болсын!");</code></pre></div>
-<figcaption><code>temp</code> мәнін 4, сосын тура -15 қыл. Дәл -15 болғанда қай кеңес шығады?</figcaption>
+<figcaption><code>temp</code> мәнін <code>4</code>, сосын тура <code>-15</code> қыл. Дәл сол шекарада қай кеңес шығады?</figcaption>
 </figure>
 <p>Қай сөйлем шығатынын жақшадағы <strong>шарт</strong> (<span class="term-en">condition</span>) шешеді. <code>temp &lt; -15</code> - салыстыру, оның жауабы не <code>true</code>, не <code>false</code>.</p>
 <ul><li><code>if (…)</code> «егер» дегенді білдіреді. Шарт <code>true</code> болса, одан кейінгі фигуралы жақшаның іші орындалады.</li><li><code>else</code> - «әйтпесе». Оның жақшасы шарт <code>false</code> болғанда ғана орындалады.</li><li><code>{ }</code> бірге орындалатын жолдарды біріктіреді, мұндай бөлікті <strong>блок</strong> (<span class="term-en">block</span>) дейді. Ішіндегі жолдар екі бос орынға шегіндіріледі.</li><li>Соңғы жол блоктардың сыртында тұр, сондықтан екі жағдайда да шығады.</li></ul>
 <p><code>else</code> міндетті емес. Шарт орындалмағанда істейтін ештеңе болмаса, оны жазбайсың.</p>
 <p>Салыстыру белгілері алтау:</p>
 <table><thead><tr><th scope="col">Белгісі</th><th scope="col">Оқылуы</th><th scope="col">Мысалы</th></tr></thead><tbody><tr><td><code>===</code></td><td>тең</td><td><code>7 === 7</code> нәтижесі <code>true</code></td></tr><tr><td><code>!==</code></td><td>тең емес</td><td><code>7 !== 7</code> нәтижесі <code>false</code></td></tr><tr><td><code>&lt;</code></td><td>кіші</td><td><code>-18 &lt; -15</code> нәтижесі <code>true</code></td></tr><tr><td><code>&lt;=</code></td><td>кіші не тең</td><td><code>-15 &lt;= -15</code> нәтижесі <code>true</code></td></tr><tr><td><code>&gt;</code></td><td>үлкен</td><td><code>-15 &gt; -15</code> нәтижесі <code>false</code></td></tr><tr><td><code>&gt;=</code></td><td>үлкен не тең</td><td><code>-15 &gt;= -15</code> нәтижесі <code>true</code></td></tr></tbody></table>
+<p><code>===</code> үш теңдік белгісімен, <code>!==</code> леп белгісі мен екі теңдік белгісімен теріледі, араларында бос орын болмайды.</p>
 <div class="callout note">
 <div class="callout-title">Байқа</div>
-<p>«-15 градустан суық» пен «-15 градус не одан суық» - екі бөлек ереже: бірінде <code>&lt;</code>, екіншісінде <code>&lt;=</code> тұрады. Шарт жазған сайын дәл шекарадағы санды қойып көр. Шарттағы қатенің көбі сол жерден шығады.</p>
+<p>«−15 градустан суық» пен «−15 градус не одан суық» - екі бөлек ереже: бірінде <code>&lt;</code>, екіншісінде <code>&lt;=</code> тұрады. Шарт жазған сайын дәл шекарадағы санды қойып көр. Шарттағы қатенің көбі сол жерден шығады.</p>
 </div>
 <h2 id="chain">Екіден көп жол: else if</h2>
 <p>Саябақтағы әткеншекке адамды бойына қарап жібереді. Мұнда жауап екеу емес, үшеу.</p>
@@ -158,7 +159,7 @@ if (!hasConsent) {
 <p>Аралықты математикадағыдай <code>10 &lt;= age &lt;= 14</code> деп жазу. Код алдымен <code>10 &lt;= age</code> салыстыруын орындап, <code>true</code> не <code>false</code> алады, сосын сол жауапты 14-пен салыстырады. Нәтиже әрдайым <code>true</code>, 40 жастағы адам да «сай келеді». Аралық екі салыстырудан тұрады: <code>age &gt;= 10 &amp;&amp; age &lt;= 14</code>.</p>
 </div>
 <details class="wd-deep"><summary>Тереңірек: код екінші шартты кейде қарамайды</summary><div class="details-body">
-<p><code>a &amp;&amp; b</code> ішінде <code>a</code> жалған болса, жауап белгілі: <code>b</code> қандай болса да, <code>false</code>. Сондықтан код <code>b</code> бөлігін мүлде орындамайды. <code>a || b</code> ішінде <code>a</code> шын болса, тура солай тоқтайды. Мұны қысқа тізбек (short-circuit evaluation) дейді.</p>
+<p><code>a &amp;&amp; b</code> ішінде <code>a</code> жалғанға тең болса, жауап белгілі: <code>b</code> қандай болса да, <code>false</code>. Сондықтан код <code>b</code> бөлігін мүлде орындамайды. <code>a || b</code> ішінде <code>a</code> ақиқатқа тең болса, тура солай тоқтайды. Мұны қысқа тізбек (short-circuit evaluation) дейді.</p>
 <p>Бұл қасиет бөлуде көмектеседі: <code>count &gt; 0 &amp;&amp; total / count &gt; 100</code> шартында <code>count</code> нөл болса, бөлу орындалмайды.</p>
 </div></details>
 <h2 id="truthy">Мәннің өзі шарт болса</h2>
@@ -173,9 +174,9 @@ if (day === "сенбі" || "жексенбі") {
 }</code></pre></div>
 <figcaption>Оң жақтағы бөлікті <code>day === "жексенбі"</code> қылып түзет. Сосын <code>day</code> мәніне әр күннің атын қойып тексер.</figcaption>
 </figure>
-<p><code>||</code> белгісінің оң жағында салыстыру емес, жалғыз мәтін тұр. <code>if</code> жақшасында <code>true</code> мен <code>false</code> ғана емес, кез келген мән тұра алады, код оны өзі екінің біріне айналдырады. Мына алтауы <code>false</code> болып саналады, оларды <strong>жалған мән</strong> (<span class="term-en">falsy value</span>) дейді:</p>
+<p><code>||</code> белгісінің оң жағында салыстыру емес, жалғыз мәтін тұр. <code>if</code> жақшасында <code>true</code> мен <code>false</code> ғана емес, кез келген мән тұра алады, код оны өзі екінің біріне айналдырады. Мына алтауы <code>false</code> болып саналады, оларды <strong>жалғанға тең мән</strong> (<span class="term-en">falsy value</span>) дейді:</p>
 <pre data-lang="js"><code class="language-javascript">false   0   ""   null   undefined   NaN</code></pre>
-<p>Осы курста кездесетін қалған мәндердің бәрі <code>true</code> болып саналады. <code>"жексенбі"</code> - бос емес мәтін, демек әрдайым <code>true</code>, сондықтан бүкіл шарт та <code>true</code> болды.</p>
+<p>Осы курста кездесетін қалған мәндердің бәрі - <strong>ақиқатқа тең мән</strong> (truthy value): <code>if</code> оларды <code>true</code> деп қабылдайды. <code>"жексенбі"</code> мәтіні бос емес, демек ол да солай, сондықтан шарт әр күні орындалады.</p>
 <p>Бұл ереже қатеге ғана емес, пайдаға да жарайды: <code>if (nick)</code> деген шарт «лақап аты бос емес пе» деп сұрайды.</p>
 <div class="wd-predict" data-wd="w18-zero" data-kind="js" data-view="console">
 <p class="wd-q">Адам формаға 0 деп терді, ал форма мәнді мәтін қылып береді. Консольге не шығады?</p>
@@ -187,7 +188,7 @@ if (typed) {
   console.log("Өріс бос");
 }</code></pre></div>
 <fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w18-zero" value="0"> <span><code>Өріс бос</code></span></label><label><input type="radio" name="w18-zero" value="1"> <span><code>Бір нәрсе терілді</code></span></label><label><input type="radio" name="w18-zero" value="2"> <span><code>Екі жол да шығады</code></span></label><label><input type="radio" name="w18-zero" value="3"> <span><code>Ештеңе шықпайды</code></span></label></fieldset>
-<div class="wd-why" hidden><p><code>0</code> саны жалған болып саналады, бірақ мұнда сан емес, бір таңбадан тұратын <code>"0"</code> мәтіні тұр. Мәтіннің ішінен тек бос мәтін <code>""</code> жалған.</p></div>
+<div class="wd-why" hidden><p><code>0</code> саны жалғанға тең, бірақ мұнда сан емес, бір таңбадан тұратын <code>"0"</code> мәтіні тұр. Мәтіндердің ішінде тек бос мәтін <code>""</code> жалғанға тең.</p></div>
 </div>
 <h2 id="short">Қысқа жазулар: <code>? :</code> және <code>??</code></h2>
 <p>Екі мәннің бірін таңдау үшін бес жол <code>if</code> көп. Мұндайда <strong>үштік оператор</strong> (<span class="term-en">ternary operator</span>) ыңғайлы: сұрақ белгісінен кейін шарт орындалғандағы мән, қос нүктеден кейін қалған жағдайдағы мән тұрады.</p>
@@ -203,13 +204,13 @@ console.log(`Сәлем, ${shown}!`);</code></pre></div>
 <figcaption><code>seats</code> мәнін 0, <code>nick</code> мәнін <code>"Алуа"</code> қыл. Сосын <code>nick</code> мәнін <code>""</code> қылып көр: неге «Қонақ» шықпады?</figcaption>
 </figure>
 <p><code>??</code> белгісі «жоқ болса, мынаны ал» дейді. Сол жағында <code>null</code> не <code>undefined</code> тұрса, оң жағындағы <strong>әдепкі мән</strong> (<span class="term-en">default value</span>) алынады. Бос мәтін мен нөл - берілген мән, сондықтан <code>??</code> оларға тимейді.</p>
-<p>Ескі кодта осы жұмысқа <code>||</code> қолданылады. Ол сол жағы жалған болса-ақ, оң жағын алады. Айырмасы нөлде көрінеді:</p>
+<p>Ескі кодта осы жұмысқа <code>||</code> қолданылады. Ол сол жағы жалғанға тең болса-ақ, оң жағын алады. Айырмасы нөлде көрінеді:</p>
 <div class="wd-predict" data-wd="w18-discount" data-kind="js" data-view="console">
 <p class="wd-q">Сатушы жеңілдікті әдейі 0 қылып қойды. Консольге не шығады?</p>
 <div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const discount = 0;
 console.log(discount || 10, discount ?? 10);</code></pre></div>
 <fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w18-discount" value="0"> <span><code>0 0</code></span></label><label><input type="radio" name="w18-discount" value="1"> <span><code>0 10</code></span></label><label><input type="radio" name="w18-discount" value="2"> <span><code>10 10</code></span></label><label><input type="radio" name="w18-discount" value="3"> <span><code>10 0</code></span></label></fieldset>
-<div class="wd-why" hidden><p><code>||</code> үшін 0 - жалған мән, сондықтан ол 10 деген санды алды: дүкен сұрамаған жеңілдік беріп қойды. <code>??</code> нөлді берілген мән деп түсінеді де, өзгертпейді.</p></div>
+<div class="wd-why" hidden><p><code>||</code> үшін 0 - жалғанға тең мән, сондықтан ол 10 деген санды алды: дүкен сұрамаған жеңілдік беріп қойды. <code>??</code> нөлді берілген мән деп түсінеді де, өзгертпейді.</p></div>
 </div>
 <h2 id="switch">switch: бір мән, көп нұсқа</h2>
 <p>Апта күніне қарап үйірме таңдау керек болса, бір айнымалы қайта-қайта салыстырылады. Мұндай тізбекті <code>switch</code> ықшамдайды.</p>
@@ -237,8 +238,8 @@ switch (day) {
 <p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
 <section class="task wd-task" id="t-cold" data-wd="w18-cold" data-kind="js" data-view="console" data-level="1" data-type="write">
 <div class="task-head"><span class="badge easy">Оңай</span><h3>Аязда сабақ қайда өтеді</h3></div>
-<p>Бір мектептің ережесі мынадай: таңертең -25 градус не одан суық болса, сабақ үйде өтеді. Код <code>temp</code> мәніне қарап, бір ғана жол шығарсын: <code>Сабақ үйде</code> не <code>Сабақ мектепте</code>.</p>
-<p>Тексеру <code>temp</code> мәнін ауыстырып көреді, ішінде тура -25 те бар.</p>
+<p>Бір мектептің ережесі мынадай: таңертең −25 градус не одан суық болса, сабақ үйде өтеді. Код <code>temp</code> мәніне қарап, бір ғана жол шығарсын: <code>Сабақ үйде</code> не <code>Сабақ мектепте</code>.</p>
+<p>Тексеру <code>temp</code> мәнін ауыстырып көреді, ішінде тура <code>-25</code> те бар.</p>
 <div class="wd-lab"></div>
 </section>
 <section class="task wd-task" id="t-shop" data-wd="w18-shop" data-kind="js" data-view="console" data-level="1" data-type="fix">
@@ -287,14 +288,14 @@ switch (day) {
 <section class="task wd-task" id="t-advice" data-wd="w18-advice" data-kind="js" data-view="console" data-level="3" data-type="write">
 <div class="task-head"><span class="badge hard">Қиын</span><h3>Өз кеңесшің</h3></div>
 <p>Далаға шығар алдында кеңес беретін бағдарлама жаз. Кеңестің сөзін де, шекараларды да өзің таңдайсың. Берілгені екеу: <code>temp</code> - температура, <code>rain</code> - жаңбыр жауып тұр ма (<code>true</code> не <code>false</code>).</p>
-<ul><li>Әр жағдайда дәл бір жол шығады, ол бос болмайды.</li><li>Қатты аязда (-20), жылыда (20) және аптапта (38) кеңес үш түрлі.</li><li>20 градуста жаңбыр жауса, кеңес құрғақ күндегіден басқаша.</li><li>Кемінде бір шартта <code>&amp;&amp;</code> не <code>||</code> бар.</li></ul>
+<ul><li>Әр жағдайда дәл бір жол шығады, ол бос болмайды.</li><li>Қатты аязда (<code>-20</code>), жылыда (<code>20</code>) және аптапта (<code>38</code>) кеңес үш түрлі.</li><li>20 градуста жаңбыр жауса, кеңес құрғақ күндегіден басқаша.</li><li>Кемінде бір шартта <code>&amp;&amp;</code> не <code>||</code> бар.</li></ul>
 <div class="wd-lab"></div>
 </section>
 
 <h2 id="summary">Қысқа конспект</h2>
-<ul><li><code>if</code> жақшасындағы шарт <code>true</code> болса, бірінші блок орындалады, әйтпесе <code>else</code> блогы.</li><li><code>else if</code> тізбегі жоғарыдан төмен тексеріледі, бірінші <code>true</code> шыққан блок қана орындалады. Сондықтан шарттардың реті маңызды.</li><li><code>&amp;&amp;</code> - екеуі де, <code>||</code> - кемінде біреуі, <code>!</code> - керісінше. Аралық екі бөлек салыстырумен жазылады.</li><li>Жалған мәндер: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. <code>"0"</code> мәтіні - жалған емес.</li><li><code>шарт ? a : b</code> екі мәннің бірін береді, <code>a ?? b</code> сол жағы <code>null</code> не <code>undefined</code> болса ғана <code>b</code> алады.</li><li><code>switch</code> бір мәнді нақты нұсқалармен салыстырады. <code>break</code> ұмытылса, келесі нұсқа да орындалып кетеді.</li><li>Шартты жазған соң дәл шекарадағы мәнді қойып тексер.</li></ul>
+<ul><li><code>if</code> жақшасындағы шарт <code>true</code> болса, бірінші блок орындалады, әйтпесе <code>else</code> блогы.</li><li><code>else if</code> тізбегі жоғарыдан төмен тексеріледі, бірінші <code>true</code> шыққан блок қана орындалады. Сондықтан шарттардың реті маңызды.</li><li><code>&amp;&amp;</code> - екеуі де, <code>||</code> - кемінде біреуі, <code>!</code> - керісінше. Аралық екі бөлек салыстырумен жазылады.</li><li>Жалғанға тең мәндер: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. <code>"0"</code> мәтіні бұл тізімде жоқ.</li><li><code>шарт ? a : b</code> екі мәннің бірін береді, <code>a ?? b</code> сол жағы <code>null</code> не <code>undefined</code> болса ғана <code>b</code> алады.</li><li><code>switch</code> бір мәнді нақты нұсқалармен салыстырады. <code>break</code> ұмытылса, келесі нұсқа да орындалып кетеді.</li><li>Шартты жазған соң дәл шекарадағы мәнді қойып тексер.</li></ul>
 <h3 id="terms">Сабақтың терминдері</h3>
-<dl class="wd-terms"><div><dt><strong>шарт</strong> (<span class="term-en">condition</span>)</dt><dd>Жауабы <code>true</code> не <code>false</code> болатын сұрақ. <code>if</code> сөзінен кейінгі жақшада тұрады.</dd></div><div><dt><strong>блок</strong> (<span class="term-en">block</span>)</dt><dd>Фигуралы жақшаға алынған, бірге орындалатын жолдар.</dd></div><div><dt><strong>логикалық оператор</strong> (<span class="term-en">logical operator</span>)</dt><dd>Екі тексеруді біріктіретін не жауапты керісінше қылатын белгі, мысалы <code>&amp;&amp;</code> мен <code>!</code>.</dd></div><div><dt><strong>жалған мән</strong> (<span class="term-en">falsy value</span>)</dt><dd><code>if</code> ішінде <code>false</code> болып саналатын нәрсе: <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>.</dd></div><div><dt><strong>үштік оператор</strong> (<span class="term-en">ternary operator</span>)</dt><dd>Екі мәннің бірін бір жолда таңдайтын жазу: <code>шарт ? мән1 : мән2</code>.</dd></div><div><dt><strong>әдепкі мән</strong> (<span class="term-en">default value</span>)</dt><dd>Адам ештеңе таңдамағанда қолданылатын дайын жауап.</dd></div></dl>
+<dl class="wd-terms"><div><dt><strong>шарт</strong> (<span class="term-en">condition</span>)</dt><dd>Жауабы <code>true</code> не <code>false</code> болатын сұрақ. <code>if</code> сөзінен кейінгі жақшада тұрады.</dd></div><div><dt><strong>блок</strong> (<span class="term-en">block</span>)</dt><dd>Фигуралы жақшаға алынған, бірге орындалатын жолдар.</dd></div><div><dt><strong>логикалық оператор</strong> (<span class="term-en">logical operator</span>)</dt><dd>Екі тексеруді біріктіретін не жауапты керісінше қылатын белгі, мысалы <code>&amp;&amp;</code> мен <code>!</code>.</dd></div><div><dt><strong>жалғанға тең мән</strong> (<span class="term-en">falsy value</span>)</dt><dd><code>if</code> ішінде <code>false</code> болып саналатын нәрсе: <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>.</dd></div><div><dt><strong>үштік оператор</strong> (<span class="term-en">ternary operator</span>)</dt><dd>Екі мәннің бірін бір жолда таңдайтын жазу: <code>шарт ? мән1 : мән2</code>.</dd></div><div><dt><strong>әдепкі мән</strong> (<span class="term-en">default value</span>)</dt><dd>Адам ештеңе таңдамағанда қолданылатын дайын жауап.</dd></div></dl>
 <h3 id="self">Өзіңді тексер</h3>
 <ul class="checklist" data-id="wd18-self"><li><input type="checkbox"> <span>Бағдарламаны <code>if</code>, <code>else if</code>, <code>else</code> арқылы бірнеше жолға бөлу</span></li><li><input type="checkbox"> <span>Шарттарды <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> арқылы біріктіру</span></li><li><input type="checkbox"> <span>Шартты шекарадағы мәндермен тексеру</span></li><li><input type="checkbox"> <span>Жоқ мәннің орнына әдепкісін <code>??</code> арқылы қою</span></li><li><input type="checkbox"> <span>Таңдауға <code>if</code>, <code>switch</code> не <code>? :</code> жазуларының қайсысы ыңғайлы екенін шешу</span></li></ul>
 <p class="progress"></p>
@@ -328,7 +329,7 @@ if (score &gt; 50) {
 <label><input type="radio" value="a"> <code>ready</code> мәні <code>true</code> болып, блок әрдайым орындалады</label>
 <label><input type="radio" value="b"> Екі мән тең емес, блок орындалмайды</label>
 <label><input type="radio" value="c"> Код қате беріп тоқтайды</label>
-<label><input type="radio" value="d"> Блок бір рет өткізіліп, <code>else</code> орындалады</label>
+<label><input type="radio" value="d"> Блок орындалады, бірақ <code>ready</code> мәні <code>false</code> күйінде қалады</label>
 <p class="explain">Бір теңдік белгісі салыстырмайды, мән береді. Айнымалы <code>let</code> болғандықтан, қате туралы хабар да шықпайды.</p>
 </div>
 <div class="question" data-answer="a">
@@ -337,7 +338,7 @@ if (score &gt; 50) {
 <label><input type="radio" value="b"> 0 мен 5</label>
 <label><input type="radio" value="c"> 5 пен 5</label>
 <label><input type="radio" value="d"> 0 мен 0</label>
-<p class="explain"><code>||</code> нөлді жалған мән деп, орнына 5 алады. <code>??</code> тек <code>null</code> мен <code>undefined</code> орнына басқа мән қояды, сондықтан 0 сақталады.</p>
+<p class="explain"><code>||</code> нөлді жалғанға тең мән деп, орнына 5 алады. <code>??</code> тек <code>null</code> мен <code>undefined</code> орнына басқа мән қояды, сондықтан 0 сақталады.</p>
 </div>
 <div class="question" data-answer="c">
 <p class="q-text">5. Мына код консольге нені шығарады?</p>
@@ -362,7 +363,7 @@ switch (size) {
 <label><input type="radio" value="b"> <code>"0"</code></label>
 <label><input type="radio" value="c"> <code>"жоқ"</code></label>
 <label><input type="radio" value="d"> <code>""</code></label>
-<p class="explain">Мәтіннің ішінен тек бос мәтін жалған. Бір бос орын да - таңба, сондықтан <code>" "</code> орындалады, <code>"0"</code> де солай.</p>
+<p class="explain">Мәтіндердің ішінде тек бос мәтін жалғанға тең. Бір бос орын да - таңба, сондықтан <code>" "</code> болғанда блок орындалады, <code>"0"</code> болғанда да солай.</p>
 </div>
 <div class="question" data-answer="b">
 <p class="q-text">7. Ұшаққа билет те, төлқұжат та керек: <code>hasTicket &amp;&amp; hasPassport</code>. Қай шарт «ұшаққа отыра алмайды» дегенді дәл білдіреді?</p>
@@ -376,9 +377,9 @@ switch (size) {
 <p class="q-text">8. Қай жерде үштік оператор ең орынды?</p>
 <label><input type="radio" value="a"> Бес түрлі бағаның бірін таңдағанда</label>
 <label><input type="radio" value="b"> Шарт орындалса, үш жол шығару керек болғанда</label>
-<label><input type="radio" value="c"> Ешқандай шарт жоқ болғанда</label>
+<label><input type="radio" value="c"> Шарттың ішінде тағы бір шарт болғанда</label>
 <label><input type="radio" value="d"> Айнымалыға екі мәннің бірін бергенде</label>
-<p class="explain">Үштік оператор бір мән қайтарады, сондықтан екі мәннің бірін таңдауға ыңғайлы. Бес нұсқаға тізбек не <code>switch</code>, бірнеше жолға <code>if</code> блогы оқуға жеңіл.</p>
+<p class="explain">Үштік оператор бір мән береді, сондықтан екі мәннің бірін таңдауға ыңғайлы. Бес нұсқаға <code>else if</code> не <code>switch</code>, бірнеше жолға не қабат-қабат шартқа <code>if</code> блогы оқуға жеңіл.</p>
 </div>
 <button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
 <p class="result" aria-live="polite"></p>
@@ -388,7 +389,7 @@ switch (size) {
 
       <nav class="pager">
         <a href="week-17.html"><small>Алдыңғы</small>← JavaScript · 1-сабақ: Айнымалылар мен дерек типтері</a>
-        <a class="next" href="week-21.html"><small>Келесі</small>JavaScript · 5-сабақ: Массивтер →</a>
+        <a class="next" href="week-19.html"><small>Келесі</small>JavaScript · 3-сабақ: Циклдер →</a>
       </nav>
 
       <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>

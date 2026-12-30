@@ -2,7 +2,7 @@
 """«Есеп талдау»: экранда көрінетін TeX жолын оқып, теңдіктерін есептеп тексеру.
 
 problems(line) - жолдағы қате теңдіктер тізімі: 2\\cdot3=5, \\int x\\,dx=x^2+C, \\sqrt2\\approx1{,}5, \\det(…)=… .
-Оқылмаған бөлік (f(x), \\vec a, \\lim …) өткізіліп жіберіледі, сондықтан ескерту шықса, ол - шын қате.
+Оқылмаған бөлік (f(x), \\vec a, баяу жинақталатын шек …) өткізіліп жіберіледі, сондықтан ескерту шықса, ол - шын қате.
 Айнымалысы бар екі бөлікті теңдік (2x+3=5) теңдеу де бола алады, ол қате саналмайды; үш бөлікті тізбек пен интеграл тепе-теңдік деп тексеріледі.
 """
 import cmath
@@ -159,10 +159,67 @@ def _gauss(f, a, b):
     return h * sum(w * (f(m + h * p) + f(m - h * p)) for p, w in GL)
 
 
+# ---------------------------------------------------------------- шек: Ричардсон экстраполяциясы
+def lim(f, a, side, whole):
+    """f(q)-дың q -> a кездегі мәні. side: 1 оң, -1 сол жақ, 0 екі жақ; whole - бүтін айнымалы (n). Екі баға сәйкес келмесе, шек оқылмаған болып саналады."""
+    far = abs(a) == math.inf
+
+    def run(s):
+        vs = []
+        for j in range(7):
+            h = 2.0 ** -(j + (5 if far else 4))
+            q = complex(s * (round(1 / h) if whole else 1 / h) if far else a + s * h)
+            try:
+                w = f(q)
+            except (ZeroDivisionError, OverflowError, ValueError):
+                if len(vs) >= 4:
+                    break
+                raise Skip("шекке жақын нүктеде мән жоқ") from None
+            if isinstance(w, Mat) or w != w:
+                raise Skip("шек сан емес")
+            vs.append(w)
+        if len(vs) < 4:
+            raise Skip("шекке жақын нүкте аз")
+        grow = [abs(q) / abs(p) if p else 0 for p, q in zip(vs, vs[1:])]
+        if min(grow) >= 1.4 and grow[-1] >= grow[-2] ** 0.8 and abs(vs[-1]) > 30:   # шексіз өседі: қадам сайынғы өсімі бәсеңдемейді (e^{120}-ға ұмтылатын тізбектен айырмасы осы)
+            if abs(vs[-1].imag) > 1e-9 * abs(vs[-1]):
+                raise Skip("комплекс шексіздік")
+            return complex(math.copysign(math.inf, vs[-1].real))
+
+        def rich(row):
+            p = 1
+            while len(row) > 1:
+                row = [(2 ** p * q - w) / (2 ** p - 1) for w, q in zip(row, row[1:])]
+                p += 1
+            return row[0]
+        u, w = rich(vs[:-1]), rich(vs[1:])
+        if abs(u - w) > 1e-5 * max(1, abs(w)):
+            raise Skip("шек сандық түрде жинақталмады")
+        return w
+    if far:
+        return run(1 if a.real > 0 else -1)
+    if side:
+        return run(side)
+    got = []
+    for s in (1, -1):
+        try:
+            got.append(run(s))
+        except Skip as e:
+            got.append(e)
+    fine = [w for w in got if not isinstance(w, Skip)]
+    if len(fine) == 2 and (abs(fine[0] - fine[1]) <= 1e-4 * max(1, abs(fine[0])) or fine[0] == fine[1]):
+        return fine[0]
+    real = [w for w in fine if abs(w.imag) < 1e-9]           # түбір, логарифм: бір жағында ғана нақты
+    if len(real) == 1 and len(fine) == 2:
+        return real[0]
+    raise got[0] if isinstance(got[0], Skip) else Skip("бір жақты шектері әртүрлі")
+
+
 # ---------------------------------------------------------------- оқу: TeX -> функция(env)
 class P:
     def __init__(self, toks):
         self.t, self.i, self.free, self.anti, self.dvar, self.prime, self.bars = toks, 0, set(), set(), None, False, 0
+        self.loose = self.quad = False                       # шек бар (дәлдігі төмен), анықталған интеграл бар
 
     def peek(self, k=0):
         return self.t[self.i + k] if self.i + k < len(self.t) else None
@@ -470,6 +527,8 @@ class P:
             return self.integral()
         if t == r"\sum":
             return self.series()
+        if t == r"\lim":
+            return self.limes()
         if t == r"\binom":
             a, b = self.group(), self.group()
             return lambda e: complex(math.comb(round(a(e).real), round(b(e).real)))
@@ -563,7 +622,44 @@ class P:
             self.free.add(v)
             return lambda e: _gauss(lambda q: g(q, e), e["@"], e[v])
         self.free = (self.free - {v}) | (keep & {v})
+        self.quad = True
         return lambda e: quad(lambda q: g(q, e), lo(e), hi(e))
+
+    def limes(self):
+        """\\lim_{x\\to 0^+} …: белгіден кейінгі бүкіл қосылғыш шектің астында."""
+        self.eat("_")
+        self.eat("{")
+        v = self.name()
+        self.eat(r"\to")
+        end = next((j for j in range(self.i, len(self.t)) if self.t[j] == "}" and sum((q == "{") - (q == "}") for q in self.t[self.i:j]) == 0), None)
+        if end is None:
+            raise Skip("шек белгісі")
+        to, side = self.t[self.i:end], 0
+        for tail, s in ((["^", "+"], 1), (["^", "-"], -1), (["^", "{", "+", "}"], 1), (["^", "{", "-", "}"], -1), (["+", "0"], 1), (["-", "0"], -1)):
+            if len(to) > len(tail) and to[-len(tail):] == tail:
+                to, side = to[:-len(tail)], s
+                break
+        if [q for q in to if q != "+"] in ([r"\infty"], ["-", r"\infty"]):
+            w = complex(-math.inf if "-" in to else math.inf)
+            point = lambda e: w
+        else:
+            p = P(list(to))
+            point = p.sum()
+            if p.i != len(p.t) or v in p.free:
+                raise Skip("айнымалы ұмтылатын нүкте")
+            self.free |= p.free
+        self.i = end + 1
+        keep = set(self.free)
+        f = self.term()
+        rest = self.t[self.i:]
+        rest = rest[:rest.index(r"\lim")] if r"\lim" in rest else rest
+        if v in rest:                                        # \lim x^2+x: екінші қосылғыш шектің астында ма, белгісіз
+            raise Skip("шектің астындағы қосынды жақшаға алынбаған")
+        if any("_" in q and v in q.split("_", 1)[1] for q in self.free - keep):
+            raise Skip("тізбектің мүшесі")
+        self.free = (self.free - {v}) | (keep & {v})
+        self.loose = True
+        return lambda e: lim(lambda q: self.scalar(f({**e, v: q})), point(e), side, v in ("n", "k", "m"))
 
     def series(self):
         if self.peek() != "_":
@@ -659,6 +755,10 @@ def _compile(toks):
         mod = int("".join(q for q in toks[j + 1:] if q.isdigit()) or 0)
         toks = toks[:j]
     p = P(list(toks))
+    if [q for q in toks if q != "+"] in ([r"\infty"], ["-", r"\infty"]):      # жолдың жеке тұрған ±\infty бөлігі
+        p.sign = "+" in toks or "-" in toks
+        w = complex(-math.inf if "-" in toks else math.inf)
+        return (lambda e: w), p, mod
     f = p.sum()
     if p.i != len(p.t):
         raise Skip(f"{p.peek()} белгісі")
@@ -679,6 +779,8 @@ def _close(a, b, tol):
 def _fmt(v):
     if isinstance(v, Mat):
         return "[" + "; ".join(", ".join(_fmt(c) for c in r) for r in v) + "]"
+    if abs(v) == math.inf:
+        return "-∞" if v.real < 0 else "∞"
     if abs(v.imag) < 1e-9 * max(1, abs(v)):
         return f"{v.real:.7g}"
     return f"{v.real:.6g}{v.imag:+.6g}i"
@@ -726,8 +828,10 @@ def inspect(line):
                 j, w = last
                 rel = {o for o in ops[j:i] if o != "="}      # арасындағы оқылмаған бөліктердің қатынасы да есепке алынады
                 op = "=" if not rel else rel.pop() if len(rel) == 1 else None
-                msg = op and _relation(op, w, v, parts[j], parts[i], cs[-1][2] if cs[-1] else None)
-                if msg:
+                msg = op and _relation(op, w, v, parts[j], parts[i], cs[-1][2] if cs[-1] else None, cs[j][1], cs[i][1])
+                if msg is Skip:
+                    skipped.append(f"{text(j)[:30]}, {text(i)[:30]}: шексіздікпен салыстырылмайды")
+                elif msg:
                     bad.append(f"{text(j)} {op if op != '~' else '≈'} {text(i)}: {msg}")
                 else:
                     good += 1
@@ -765,13 +869,21 @@ def inspect(line):
     return bad, good, skipped
 
 
-def _relation(op, a, b, ta, tb, mod):
+def _relation(op, a, b, ta, tb, mod, pa, pb):
+    if not isinstance(a, Mat) and not isinstance(b, Mat) and math.inf in (abs(a), abs(b)):
+        if op != "=" or pa.quad or pb.quad:                  # жинақсыз интегралдың сандық мәніне сенбейміз
+            return Skip
+        if abs(a) == abs(b):
+            signed = getattr(pa, "sign", False) or getattr(pb, "sign", False)
+            return f"{_fmt(a)} ≠ {_fmt(b)}" if signed and a.real != b.real else None
+        return f"{_fmt(a)} ≠ {_fmt(b)}"
+    near = 1e-4 if pa.loose or pb.loose else 1e-9            # шек Ричардсонмен табылады: дәлдігі төмендеу
     if isinstance(a, Mat) or isinstance(b, Mat):
         if isinstance(a, Mat) != isinstance(b, Mat):
             return "бірі матрица (вектор), бірі сан" if op == "=" else None
-        return None if op != "=" or _close(a, b, 1e-9) else f"{_fmt(a)} ≠ {_fmt(b)}"
+        return None if op != "=" or _close(a, b, near) else f"{_fmt(a)} ≠ {_fmt(b)}"
     if op == "=":
-        return None if _close(a, b, 1e-9) else f"{_fmt(a)} ≠ {_fmt(b)}"
+        return None if _close(a, b, near) else f"{_fmt(a)} ≠ {_fmt(b)}"
     if op == "~":
         d = max(_digits(tb), 0) if any("{,}" in t for t in tb) or not any("{,}" in t for t in ta) else _digits(ta)
         return None if abs(a - b) <= 0.51 * 10 ** -d + 1e-9 else f"{_fmt(a)} және {_fmt(b)}: дөңгелектеу дұрыс емес"
@@ -801,7 +913,7 @@ def _identity(c1, c2, v):
         nan = lambda q: any(c != c or abs(c) == math.inf for r in q for c in r) if isinstance(q, Mat) else q != q or abs(q) == math.inf
         if nan(a) or nan(b):
             continue
-        if _close(a, b, 1e-6 if v or c1[1].prime or c2[1].prime else 1e-9):
+        if _close(a, b, 1e-4 if c1[1].loose or c2[1].loose else 1e-6 if v or c1[1].prime or c2[1].prime else 1e-9):
             same += 1
         else:
             diff = diff or f"{', '.join(f'{n}={_fmt(e[n])}' for n in names)}: {_fmt(a)} және {_fmt(b)}"

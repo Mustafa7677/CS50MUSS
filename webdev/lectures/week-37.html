@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript, 7-сабақ: TypeScript бетте: DOM және сервер дерегі - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="TypeScript, 7-сабақ: TypeScript бетте: DOM және сервер дерегі - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, TypeScript · 7-сабақ. Элемент табылмауы мүмкін, сервер басқа дерек беруі мүмкін: екеуін де типпен қорғау.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-37.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-37.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TypeScript, 7-сабақ: TypeScript бетте: DOM және сервер дерегі - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-37.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, TypeScript · 7-сабақ. Элемент табылмауы мүмкін, сервер басқа дерек беруі мүмкін: екеуін де типпен қорғау.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="7">
+        <div class="num">TypeScript · 7-сабақ</div>
+        <h1>TypeScript бетте: DOM және сервер дерегі</h1>
+        <p>Типтері түзу код та бетте құлауы мүмкін: элемент табылмай қалады, сервер сан орнына мәтін жібереді. Осы сабақта сырттан келген мәнді кіре берісте тексеріп үйренесің, сосын алғашқы TypeScript жобаңды өз компьютеріңде ашасың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 90 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-37" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-37" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#doors" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#doors" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>13 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Табылмауы мүмкін элементпен бетті құлатпай жұмыс істеу</li><li>Оқиғаның типін жазып, белгішесі бар батырманы да дұрыс табу</li><li>Сервердің жауабын <code>unknown</code> деп алып, өз функциясымен тексеру</li><li>Тип пен оның тексеруін бір модульге жинау</li><li>TypeScript жобасын өз компьютеріңде ашу және типтерін тексеру</li></ul></div>
+
+<h2 id="doors">TypeScript көрмейтін екі жер</h2>
+<p>Автобекеттің кассасы рейстерді серверден алады. Бұл жолы сервер - өзің: оның жауабы <code>api.json</code> қойындысында тұр.</p>
+<figure class="wd-live" data-wd="w37-kassa" data-kind="ts" data-view="page">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">import { isTrip } from "./trip.ts";
+
+const list = document.querySelector("#trips");
+const note = document.querySelector("#note");
+if (!list || !note) throw new Error("Бет толық емес");
+
+const response = await fetch("/api/trips");
+const data: unknown = await response.json();
+const rows = Array.isArray(data) ? data : [];
+const trips = rows.filter(isTrip);
+
+for (const trip of trips) {
+  const item = document.createElement("li");
+  item.textContent = `${trip.city}: ${trip.price} теңге`;
+  list.append(item);
+}
+const lost = rows.length - trips.length;
+note.textContent = `Бүлінген жол: ${lost}`;</code></pre><pre data-file="trip.ts" data-lang="ts"><code class="language-typescript">export type Trip = { city: string; price: number };
+
+export function isTrip(value: unknown): value is Trip {
+  if (typeof value !== "object") return false;
+  if (value === null) return false;
+  return "city" in value &amp;&amp; "price" in value
+    &amp;&amp; typeof value.city === "string"
+    &amp;&amp; typeof value.price === "number";
+}</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/trips": [
+    { "city": "Түркістан", "price": 1800 },
+    { "city": "Кентау", "price": 1200 },
+    { "city": "Арыс", "price": 900 }
+  ]
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;h2&gt;Автобекет кассасы&lt;/h2&gt;
+&lt;ul id="trips"&gt;&lt;/ul&gt;
+&lt;p id="note"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body {
+  margin: 0;
+  padding: 16px 20px;
+  background: #14213d;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+h2 { margin: 0 0 10px; font-size: 1.3rem; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding: 8px 0; border-top: 1px solid #45557d; font-size: 1.1rem; }
+#note { margin: 10px 0 0; color: #ffd166; }</code></pre></div>
+<figcaption><code>api.json</code> қойындысын ашып, Кентаудың бағасын тырнақшаға ал: <code>"1200"</code>. «Іске қосу» батырмасын бас. Бет құламайды: бүлінген жолды тізімге кіргізбей, санын айтады.</figcaption>
+</figure>
+<p>Кодта тип қатесі жоқ, сонда да ол бүлінген жолды күтіп тұр. Себебі бетке екі нәрсе сырттан келеді: элементтер <code>index.html</code> файлынан, дерек серверден. TypeScript екеуін де оқымайды. Ол кодты іске қосылмай тұрып тексереді, ал бұл мәндер код орындалғанда ғана белгілі болады.</p>
+<p>Сырттан келген дерек бағдарламаға кіретін жерді <strong>сенім шекарасы</strong> (<span class="term-en">trust boundary</span>) дейді. Мәнді сол жерде бір рет тексересің, содан кейінгі код оның типіне сене береді. Бұл мысалда шекараны <code>isTrip</code> күзетіп тұр. Сабақ соңында мұндай функцияны өзің жазасың, ал әзірге жеңілінен бастайық.</p>
+<h2 id="null">Элемент табылмауы мүмкін</h2>
+<p>Мына кодта екі-ақ жол бар. Бет дұрыс шықты, ал TypeScript қарсы.</p>
+<figure class="wd-live" data-wd="w37-total" data-kind="ts" data-view="both" data-error="expected">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">const total = document.querySelector("#total");
+
+total.textContent = "3600 теңге";</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;div class="ticket"&gt;
+  &lt;h2&gt;Түркістан, екі билет&lt;/h2&gt;
+  &lt;p&gt;Төлейтінің: &lt;strong id="total"&gt;0 теңге&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { margin: 0; padding: 14px; font-family: system-ui, sans-serif; }
+.ticket {
+  max-width: 330px;
+  padding: 14px 18px 14px 30px;
+  border: 2px dashed #14213d;
+  border-radius: 10px;
+  background: #fdf6e3;
+  box-shadow: inset 12px 0 0 #f2b705;
+  color: #14213d;
+}
+.ticket h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.ticket p { margin: 8px 0 0; }
+.ticket strong { font-size: 1.3rem; }</code></pre></div>
+<figcaption>Алдымен хабарды оқы. Сосын <code>index.html</code> ішіндегі <code>id="total"</code> жазуын <code>id="sum"</code> деп өзгертіп, іске қос. Енді код шынымен құлайды.</figcaption>
+</figure>
+<p><code>'total' is possibly 'null'</code> деген хабар «<code>total</code> ішінде <code>null</code> болуы мүмкін» дейді. <code>querySelector</code> элементті таппаса, <code>null</code> қайтаратынын <a href="week-24.html">DOM сабағынан</a> білесің, сондықтан нәтиженің типі - <code>Element | null</code>. <code>#total</code> дәл осы бетте бар-жоғын TypeScript білмейді, өйткені <code>index.html</code> файлын оқымайды.</p>
+<p>Не істейтінің элементтің рөліне байланысты:</p>
+<pre data-lang="ts"><code class="language-typescript">// Бұл элементсіз беттің мәні жоқ: түсінікті хабармен тоқтаймыз
+if (!total) throw new Error("index.html ішінде #total жоқ");
+
+// Хабарландыру кей бетте ғана бар: табылмаса, өтіп кетеміз
+document.querySelector("#banner")?.remove();</code></pre>
+<p>Бірінші жолдан кейін <code>total</code> типі <a href="week-34.html">тарылып</a>, <code>Element</code> болып қалады.</p>
+<p>Өріспен жұмыс істесең, екінші сұрақ шығады. <code>Element</code> типінде <code>value</code> жоқ, өйткені абзацтың да, суреттің де мәні болмайды. Екі сұраққа бірден <code>instanceof</code> жауап береді: элемент бар ма және ол өріс пе.</p>
+<figure class="wd-live" data-wd="w37-seats" data-kind="ts" data-view="both">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">const seats = document.querySelector("#seats");
+const total = document.querySelector("#total");
+const price = 1800;
+
+if (!(seats instanceof HTMLInputElement) || !total) {
+  throw new Error("index.html ішінде #seats өрісі не #total жоқ");
+}
+
+seats.addEventListener("input", () =&gt; {
+  total.textContent = `${Number(seats.value) * price} теңге`;
+});</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;div class="ticket"&gt;
+  &lt;h2&gt;Түркістанға билет&lt;/h2&gt;
+  &lt;label for="seats"&gt;Саны&lt;/label&gt;
+  &lt;input id="seats" type="number" min="1" max="8" value="1"&gt;
+  &lt;p&gt;Төлейтінің: &lt;strong id="total"&gt;1800 теңге&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { margin: 0; padding: 14px; font-family: system-ui, sans-serif; }
+.ticket {
+  max-width: 330px;
+  padding: 14px 18px 14px 30px;
+  border: 2px dashed #14213d;
+  border-radius: 10px;
+  background: #fdf6e3;
+  box-shadow: inset 12px 0 0 #f2b705;
+  color: #14213d;
+}
+.ticket h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.ticket p { margin: 8px 0 0; }
+.ticket strong { font-size: 1.3rem; }
+input { width: 70px; padding: 6px 8px; font: inherit; }</code></pre></div>
+<figcaption>Билет санын өзгертіп көр. Сосын <code>!(seats instanceof HTMLInputElement)</code> орнына <code>!seats</code> деп жазып, іске қос: енді TypeScript <code>value</code> туралы не дейді?</figcaption>
+</figure>
+<p>Әр тегтің өз класы бар: өріс - <code>HTMLInputElement</code>, тізім - <code>HTMLSelectElement</code>, форма - <code>HTMLFormElement</code>, батырма - <code>HTMLButtonElement</code>. <code>p</code>, <code>strong</code>, <code>ul</code> сияқты элементтерге ортақ <code>HTMLElement</code> жетеді.</p>
+<p>Мұндай шартты әр элементке жазбас үшін оны бір рет функция қылып алады:</p>
+<pre data-lang="ts"><code class="language-typescript">export function find&lt;T extends Element&gt;(selector: string, type: new () =&gt; T): T {
+  const element = document.querySelector(selector);
+  if (element instanceof type) return element;
+  throw new Error(`${selector}: ${type.name} табылмады`);
+}
+
+const seats = find("#seats", HTMLInputElement);</code></pre>
+<p><code>new () =&gt; T</code> - кластың өзінің типі. Қай класты берсең, <code>T</code> сол болады, сондықтан <code>seats</code> типін TypeScript өзі табады. <code>find</code> келесі мысалдарда <code>dom.ts</code> файлында дайын тұрады.</p>
+<p>Басқа біреудің кодынан мынадай жазуды да көресің: тип <code>querySelector</code> сөзінен кейін, бұрыштық жақшада тұр.</p>
+<div class="wd-predict" data-wd="w37-promise" data-kind="ts" data-view="console">
+<p class="wd-q">Типтерде қате жоқ. Бетте өріс емес, абзац тұр. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">const seats = document.querySelector&lt;HTMLInputElement&gt;("#seats");
+
+if (seats) {
+  console.log(seats.value);
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;p id="seats"&gt;4&lt;/p&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w37-promise" value="0"> <span><code>4</code></span></label><label><input type="radio" name="w37-promise" value="1"> <span><code>null</code></span></label><label><input type="radio" name="w37-promise" value="2"> <span><code>undefined</code></span></label><label><input type="radio" name="w37-promise" value="3"> <span><code>бос мәтін</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>&lt;HTMLInputElement&gt;</code> - TypeScript-ке берген уәдең, оны ешкім тексермейді. Элемент табылды, бірақ абзацта <code>value</code> деген қасиет жоқ, сондықтан <code>undefined</code>. <code>instanceof HTMLInputElement</code> жазылса, шарт <code>false</code> болып, код бұл жолға жетпес еді.</p></div>
+</div>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Хабардан құтылу үшін <code>total!.textContent</code> деп леп белгісін қою. Бұл - <strong>null жоқ деген уәде</strong> (<span class="term-en">non-null assertion</span>): хабар өшеді, ал <code>null</code> орнында қалады. <code>as HTMLInputElement</code> те сондай уәде. Элементтің аты өзгерсе, бет бәрібір құлайды, енді ескертусіз.</p>
+</div>
+<h2 id="events">Оқиғаның типі</h2>
+<p>Орынға тапсырыс беретін форма. Тыңдаушы бөлек функция болып жазылған, сондықтан <code>event</code> параметрінің типін өзіміз көрсеттік.</p>
+<figure class="wd-live" data-wd="w37-order" data-kind="ts" data-view="both">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">import { find } from "./dom.ts";
+
+const form = find("#order", HTMLFormElement);
+const answer = find("#answer", HTMLElement);
+
+function sendOrder(event: SubmitEvent): void {
+  event.preventDefault();
+  const data = new FormData(form);
+  const city = data.get("city");
+  if (typeof city !== "string") return;
+
+  answer.textContent = city.trim() === ""
+    ? "Алдымен қаланы жаз"
+    : `${city.trim()}: орын сақталды`;
+}
+
+form.addEventListener("submit", sendOrder);</code></pre><pre data-file="dom.ts" data-lang="ts"><code class="language-typescript">export function find&lt;T extends Element&gt;(selector: string, type: new () =&gt; T): T {
+  const element = document.querySelector(selector);
+  if (element instanceof type) return element;
+  throw new Error(`${selector}: ${type.name} табылмады`);
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;form id="order" class="ticket"&gt;
+  &lt;h2&gt;Орын сақтау&lt;/h2&gt;
+  &lt;label for="city"&gt;Қайда барасың?&lt;/label&gt;
+  &lt;input id="city" name="city" autocomplete="off"&gt;
+  &lt;button type="submit"&gt;Сақтау&lt;/button&gt;
+  &lt;p id="answer" role="status"&gt;Қала әлі таңдалмаған&lt;/p&gt;
+&lt;/form&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { margin: 0; padding: 14px; font-family: system-ui, sans-serif; }
+.ticket {
+  max-width: 330px;
+  padding: 14px 18px 14px 30px;
+  border: 2px dashed #14213d;
+  border-radius: 10px;
+  background: #fdf6e3;
+  box-shadow: inset 12px 0 0 #f2b705;
+  color: #14213d;
+}
+.ticket h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.ticket p { margin: 8px 0 0; }
+label { display: block; margin-bottom: 4px; }
+input, button { min-height: 40px; padding: 0 10px; font: inherit; }
+input { box-sizing: border-box; width: 100%; margin-bottom: 8px; }</code></pre></div>
+<figcaption>Қаланы жазып, «Сақтау» батырмасын бас. Сосын <code>event: SubmitEvent</code> ішінен <code>: SubmitEvent</code> бөлігін өшіріп, іске қос. TypeScript нені сұрады?</figcaption>
+</figure>
+<p>Функцияны тыңдаушының ішіне жазсаң, типтің керегі жоқ: <code>form.addEventListener("submit", (event) =&gt; …)</code> ішінде TypeScript оны оқиғаның атынан өзі анықтайды. Ал бөлек функцияның қай оқиғаға керек екені белгісіз, оны сен айтасың.</p>
+<table><thead><tr><th scope="col">Оқиға</th><th scope="col">Типі</th><th scope="col">Өзіне тән мәліметі</th></tr></thead><tbody><tr><td><code>submit</code></td><td><code>SubmitEvent</code></td><td><code>event.submitter</code> - басылған батырма</td></tr><tr><td><code>keydown</code></td><td><code>KeyboardEvent</code></td><td><code>event.key</code> - перненің аты</td></tr><tr><td><code>click</code></td><td><code>PointerEvent</code></td><td><code>event.clientX</code> - басылған жер</td></tr><tr><td><code>input</code></td><td><code>InputEvent</code></td><td><code>event.data</code> - терілген әріп</td></tr><tr><td><code>change</code></td><td><code>Event</code></td><td>ортақ мәліметтер ғана</td></tr></tbody></table>
+<p>Тип есіңде болмаса, функцияны алдымен ішке жазып, меңзерді <code>event</code> сөзінің үстіне апар: типі шығады.</p>
+<p><code>FormData</code> да сақ: <code>get("city")</code> типі - <code>File | string | null</code>. Өрістің аты қате болса, <code>null</code> келеді, файл өрісінен <code>File</code> келеді. Сондықтан алдымен <code>typeof city !== "string"</code> деп тексердік.</p>
+<p>Енді ең жиі шатастыратын жері - <code>event.target</code>.</p>
+<div class="wd-predict" data-wd="w37-icon" data-kind="ts" data-view="console">
+<p class="wd-q">Батырманың ішіндегі <code>span</code> басылды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">const button = document.querySelector("button");
+
+button?.addEventListener("click", (event) =&gt; {
+  console.log(event.target instanceof HTMLButtonElement);
+});
+
+document.querySelector("span")?.click();</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;button type="button"&gt;&lt;span&gt;+&lt;/span&gt; Себетке салу&lt;/button&gt;</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w37-icon" value="0"> <span><code>true</code></span></label><label><input type="radio" name="w37-icon" value="1"> <span><code>false</code></span></label><label><input type="radio" name="w37-icon" value="2"> <span><code>null</code></span></label><label><input type="radio" name="w37-icon" value="3"> <span><code>undefined</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Оқиға <code>span</code> элементінен батырмаға көтерілді, тыңдаушы сондықтан іске қосылды. Бірақ <code>event.target</code> басылған элементтің дәл өзін көрсете береді, ал ол - <code>span</code>. Батырманың өзін басса, <code>true</code> шығар еді.</p></div>
+</div>
+<p>TypeScript мұны біледі, сол себепті <code>event.target</code> типі кең: <code>EventTarget | null</code>. Сенімді жолы екі қадамнан тұрады:</p>
+<pre data-lang="ts"><code class="language-typescript">list.addEventListener("click", (event) =&gt; {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const city = button.dataset.city ?? "қала көрсетілмеген";
+});</code></pre>
+<p>Неге <code>HTMLElement</code> емес, <code>Element</code>? SVG белгіше <code>HTMLElement</code> емес, ал <code>Element</code> екеуіне де ортақ. <code>button.dataset.city</code> типі - <code>string | undefined</code>: <code>data-city</code> атрибутын жазу ұмытылуы мүмкін.</p>
+<h2 id="json">Сервер уәдесінде тұрмаса</h2>
+<p>Мына кодта тип қатесі жоқ, тіпті <code>trip</code> атының типі де жазылған. Сақтандыру 200 теңге, рейс 1200 теңге. Шыққан бағаға қара.</p>
+<figure class="wd-live" data-wd="w37-lie" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Trip = { city: string; price: number };
+
+const response = await fetch("/api/trip");
+const trip: Trip = await response.json();
+
+const insurance = 200;
+const total = trip.price + insurance;
+console.log(`${trip.city}: ${total} теңге`);</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/trip": { "city": "Кентау", "price": "1200" }
+}</code></pre></div>
+<figcaption>Дұрыс жауап - 1400 теңге. Қате <code>main.ts</code> ішінде емес, <code>api.json</code> ішінде: соны тауып түзет.</figcaption>
+</figure>
+<p><code>response.json()</code> нәтижесінің типі - <code>any</code>. Ол кез келген типке сыяды, сондықтан <code>: Trip</code> деген жазу жауапты тексерген жоқ, оған сене салды. Нағыз серверде де солай: бағдарламасы жаңарады, өрістің аты өзгереді, ал сенің кодың бұл туралы білмейді.</p>
+<p><code>any</code> орнына <code>unknown</code> деп алсақ, TypeScript тексермей тұрып бірде-бір өрісін оқытпайды. Тексеруді бөлек функция атқарады. Мына бетте ол қақпада тұр: кім өтті, кім қалды, көріп отырасың.</p>
+<figure class="wd-live" data-wd="w37-gate" data-kind="ts" data-view="page">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Trip = { city: string; price: number };
+
+function isTrip(value: unknown): value is Trip {
+  if (typeof value !== "object") return false;
+  if (value === null) return false;
+  return "city" in value &amp;&amp; "price" in value
+    &amp;&amp; typeof value.city === "string"
+    &amp;&amp; typeof value.price === "number";
+}
+
+const good = document.querySelector("#good");
+const bad = document.querySelector("#bad");
+const response = await fetch("/api/trips");
+const data: unknown = await response.json();
+
+const rows = Array.isArray(data) ? data : [];
+
+for (const row of rows) {
+  const item = document.createElement("li");
+  item.textContent = JSON.stringify(row);
+  const box = isTrip(row) ? good : bad;
+  box?.append(item);
+}</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/trips": [
+    { "city": "Түркістан", "price": 1800 },
+    { "city": "Кентау", "price": "1200" },
+    { "city": "Арыс" },
+    { "city": "Ленгер", "price": 700 },
+    null,
+    "Сарыағаш"
+  ]
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;section class="in"&gt;
+  &lt;h2&gt;Өтті&lt;/h2&gt;
+  &lt;ul id="good"&gt;&lt;/ul&gt;
+&lt;/section&gt;
+&lt;section class="out"&gt;
+  &lt;h2&gt;Тоқтатылды&lt;/h2&gt;
+  &lt;ul id="bad"&gt;&lt;/ul&gt;
+&lt;/section&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 14px;
+  font-family: system-ui, sans-serif;
+}
+section {
+  flex: 1 1 240px;
+  padding: 10px 14px;
+  border-top: 6px solid;
+  border-radius: 6px;
+  color: #1f2933;
+}
+.in { border-color: #2f7d4f; background: #e9f6ee; }
+.out { border-color: #b3412f; background: #fbece8; }
+h2 { margin: 0 0 6px; font-size: 1.1rem; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding: 5px 0; font: 0.9rem ui-monospace, monospace; overflow-wrap: anywhere; }</code></pre></div>
+<figcaption>Сервер - тағы сенсің. <code>api.json</code> тізіміне өз жолыңды қос. Қорғаушыдан өтетін, бірақ мағынасы жоқ жол таба аласың ба? Мысалы, бағасы минус бес теңге.</figcaption>
+</figure>
+<p><code>isTrip</code> - <strong>тип қорғаушысы</strong> (<span class="term-en">type guard</span>). Ол әр сұрақты өз ретімен қояды:</p>
+<table><thead><tr><th scope="col">Шарт</th><th scope="col">Нені тоқтатады</th></tr></thead><tbody><tr><td><code>typeof value !== "object"</code></td><td>сан, мәтін, <code>undefined</code></td></tr><tr><td><code>value === null</code></td><td><code>null</code>: <code>typeof null</code> та <code>"object"</code> береді</td></tr><tr><td><code>"city" in value</code></td><td>өрісі жоқ объект</td></tr><tr><td><code>typeof value.city === "string"</code></td><td>өрісі бар, бірақ типі басқа объект</td></tr></tbody></table>
+<p>Қайтару орнындағы <code>value is Trip</code> - <strong>тип предикаты</strong> (<span class="term-en">type predicate</span>). Функция <code>true</code> қайтарса, TypeScript сол жерден бастап мәнді <code>Trip</code> деп есептейді. <code>boolean</code> деп жазсаң, жауап сол, бірақ тип тарылмайды.</p>
+<p>Қорғаушы пішінді қарайды, мағынаны емес. Теріс баға да - сан. Мағынасы маңызды болса, шартты өзің қосасың: <code>value.price &gt; 0</code>.</p>
+<div class="wd-predict" data-wd="w37-half" data-kind="ts" data-view="console">
+<p class="wd-q">Қорғаушы асығыс жазылған. TypeScript қате таппады. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Book = { title: string; pages: number };
+
+function isBook(value: unknown): value is Book {
+  return typeof value === "object" &amp;&amp; value !== null &amp;&amp; "title" in value;
+}
+
+const data: unknown = JSON.parse(`{ "title": "Дала құстары" }`);
+if (isBook(data)) {
+  console.log(data.pages * 2);
+}</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w37-half" value="0"> <span><code>NaN</code></span></label><label><input type="radio" name="w37-half" value="1"> <span><code>0</code></span></label><label><input type="radio" name="w37-half" value="2"> <span><code>null</code></span></label><label><input type="radio" name="w37-half" value="3"> <span><code>TypeError: data.pages is not a function</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>value is Book</code> деген жазуға TypeScript сенеді, ал функцияның ішінде <code>pages</code> тексерілмегенін айтпайды. Объект өтіп кетті, <code>pages</code> өрісі - <code>undefined</code>, оны екіге көбейтсе, <code>NaN</code> шығады. Қорғаушының әр шартына өзің жауап бересің.</p></div>
+</div>
+<p>Тізім келсе, екі жолдың бірін таңдайсың:</p>
+<pre data-lang="ts"><code class="language-typescript">// Бір жолы бүлінсе, бәрінен бас тартамыз: төлемдер тізімінде қате болмауы керек
+if (!Array.isArray(data) || !data.every(isTrip)) throw new Error("Тізім бүлінген");
+
+// Дұрыс жолдарын ғана аламыз: касса бір қатеге бола жабылмайды
+const trips = Array.isArray(data) ? data.filter(isTrip) : [];</code></pre>
+<p>Екеуінен кейін де нәтиженің типі - <code>Trip[]</code>.</p>
+<details class="wd-deep"><summary>Тереңірек: Қорғаушыны әр типке қолмен жаза ма</summary><div class="details-body">
+<p>Өрісі көп үлкен жобада оны Zod, Valibot сияқты кітапхана жасайды. Дерек бір рет сипатталады, одан тип те, тексеру де шығады. Ішінде дәл осы сұрақтар тұр: объект пе, өрісі бар ма, типі сай ма. Қолмен бір-екі қорғаушы жазған адам ондай кітапхананың хабарын оңай түсінеді.</p>
+</div></details>
+<h2 id="modules">Тип пен қорғаушысы бір файлда</h2>
+<p>Бірінші мысалда <code>isTrip</code> бөлек файлда тұрғанын байқаған шығарсың. Енді сұраудың өзін де сонда көшірдік: <code>main.ts</code> сервер туралы ештеңе білмейді, тексерілген тізімді дайын алады.</p>
+<figure class="wd-live" data-wd="w37-modules" data-kind="ts" data-view="both">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">import { getTrips, type Trip } from "./trip.ts";
+
+const list = document.querySelector("#trips");
+
+function makeItem(trip: Trip): HTMLLIElement {
+  const item = document.createElement("li");
+  item.textContent = `${trip.city}: ${trip.price} теңге`;
+  return item;
+}
+
+try {
+  const trips = await getTrips();
+  const items = trips.map(makeItem);
+  list?.replaceChildren(...items);
+} catch (error) {
+  const reason = error instanceof Error
+    ? error.message
+    : "себебі белгісіз";
+  list?.replaceChildren(`Ашылмады: ${reason}`);
+}</code></pre><pre data-file="trip.ts" data-lang="ts"><code class="language-typescript">export type Trip = { city: string; price: number };
+
+export function isTrip(value: unknown): value is Trip {
+  if (typeof value !== "object") return false;
+  if (value === null) return false;
+  return "city" in value &amp;&amp; "price" in value
+    &amp;&amp; typeof value.city === "string"
+    &amp;&amp; typeof value.price === "number";
+}
+
+export async function getTrips(): Promise&lt;Trip[]&gt; {
+  const response = await fetch("/api/trips");
+  if (!response.ok) {
+    throw new Error(`сервер коды ${response.status}`);
+  }
+  const data: unknown = await response.json();
+  return Array.isArray(data) ? data.filter(isTrip) : [];
+}</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/trips": [
+    { "city": "Түркістан", "price": 1800, "seats": 12 },
+    { "city": "Ленгер", "price": 700 }
+  ]
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;h2&gt;Бүгінгі рейстер&lt;/h2&gt;
+&lt;ul id="trips"&gt;&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body {
+  margin: 0;
+  padding: 16px 20px;
+  background: #14213d;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+h2 { margin: 0 0 10px; font-size: 1.3rem; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding: 8px 0; border-top: 1px solid #45557d; font-size: 1.1rem; }</code></pre></div>
+<figcaption><code>trip.ts</code> ішінде <code>Trip</code> типіне <code>seats: number;</code> өрісін қос, ал <code>main.ts</code> мәтінінің соңына <code>, ${trip.seats} орын</code> деп жаз. TypeScript үндеді ме? Ленгердің жолында не шықты? Қорғаушыны түзет.</figcaption>
+</figure>
+<p>Типке жаңа өріс қосылды, қорғаушы ескі күйінде қалды, ал TypeScript ескертпеді. Сол себепті бетте <code>undefined орын</code> шықты. Екеуі бір файлда, қатар тұрса, бірін өзгерткенде екіншісі де көз алдыңда болады.</p>
+<p>Импорттағы екі нәрсеге назар аудар:</p>
+<ul><li><code>Trip</code> алдындағы <code>type</code> сөзі «бұл ат тек типтерге керек» дейді, сондықтан ол JavaScript-ке жетпей өшеді. Сөзді ұмытсаң, осы бетте код жүре береді, ал Vite пен Node <code>Trip</code> атын нағыз мән деп іздеп, қате береді.</li><li>Файлдың аты кеңейтімімен жазылған: <code>"./trip.ts"</code>. Осылай жазсаң, код бұл бетте де, өз компьютеріңде де ашылады.</li></ul>
+<p><code>catch</code> ұстаған <code>error</code> мәнінің де типі - <code>unknown</code>, өйткені JavaScript-те <code>throw</code> кез келген мәнді лақтыра алады. <code>instanceof Error</code> - оған арналған қорғаушы.</p>
+<h2 id="own">Өз компьютеріңде</h2>
+<p><a href="week-29.html">Live Server</a> мұнда жетпейді: браузер <code>.ts</code> файлын түсінбейді. Осыған дейін типтерді осы беттің өзі тексеріп, өзі өшіріп келді. Өз компьютеріңде бұл жұмысты екі <strong>пакет</strong> (<span class="term-en">package</span>) атқарады: <code>typescript</code> пен <code>vite</code>.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li><a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> сайтынан Node.js бағдарламасының LTS нұсқасын орнат. VS Code терминалында <code>node -v</code> деп тексер: <code>v24</code> не одан жаңа нұсқа шығуы керек.</li><li>Жоба жаса: <code>npm create vite@latest bilet -- --template vanilla-ts --no-interactive</code>. Сұрақ шықса, framework - Vanilla, variant - TypeScript деп жауап бер.</li><li>Бумасына кіріп, пакеттерін жүкте: <code>cd bilet</code>, сосын <code>npm install</code>.</li><li><code>npm run dev</code> деп жаз. Терминал <code>http://localhost:5173/</code> сияқты мекенжай береді, соны браузерде аш.</li><li><code>src/main.ts</code> ішін тазалап, осы сабақтағы бір мысалды сал, <code>index.html</code> ішіне керек элементтерін қос. Файлды сақтасаң, бет өзі жаңарады.</li></ol>
+</div>
+<p><code>npm</code> - пакеттерді жүктейтін құрал, ол Node.js-пен бірге орнайды. Vite - <strong>құрастырушы</strong> (<span class="term-en">build tool</span>): типтерді өшіріп, файлдарды браузер ашатын күйге келтіреді. Жобаның негізгі файлдары:</p>
+<table><thead><tr><th scope="col">Файл</th><th scope="col">Не үшін керек</th></tr></thead><tbody><tr><td><code>index.html</code></td><td>бет, ішінде <code>src/main.ts</code> файлын қосатын <code>script</code> тегі бар</td></tr><tr><td><code>src/main.ts</code></td><td>сенің кодың осыдан басталады</td></tr><tr><td><code>package.json</code></td><td>пакеттердің тізімі мен <code>npm run</code> командалары</td></tr><tr><td><code>tsconfig.json</code></td><td>TypeScript баптауы: қай бума, қандай ережемен тексеріледі</td></tr></tbody></table>
+<p>Типтерді кім тексеретінін шатастырмау керек:</p>
+<table><thead><tr><th scope="col">Кім</th><th scope="col">Не істейді</th></tr></thead><tbody><tr><td>редактор</td><td>қатені жазып отырғанда көрсетеді, бірақ ашық тұрған файлда ғана</td></tr><tr><td><code>npm run dev</code></td><td>типтерді өшіріп, бетті ашады, оларды тексермейді</td></tr><tr><td><code>npx tsc</code></td><td>бүкіл жобаның типтерін тексереді</td></tr><tr><td><code>npm run build</code></td><td>алдымен <code>tsc</code>, қате болмаса, дайын сайтты <code>dist</code> бумасына салады</td></tr></tbody></table>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Бет ашылып тұр, демек типтер дұрыс деп ойлау. Vite <code>const price: number = "1200"</code> жолын да үндемей ашады. Сайтты біреуге көрсетпес бұрын <code>npx tsc</code> жаз: ештеңе шықпаса, тип қатесі жоқ.</p>
+</div>
+<p><code>/api/…</code> мекенжайлары осы курстың оқу серверінде ғана бар. Өз жобаңда <code>public</code> бумасына <code>trips.json</code> файлын салып, <code>fetch("/trips.json")</code> деп оқы. Ескі жобаны ашсаң, <code>tsconfig.json</code> ішінен <code>"strict": true</code> жолын ізде: TypeScript 5 және одан ескі нұсқаларда ол жазылмаса, <code>null</code> туралы хабарлар мүлде шықпайды.</p>
+<details class="wd-deep"><summary>Тереңірек: <code>.ts</code> файлын Node өзі іске қоса ма</summary><div class="details-body">
+<p>Иә, 24-нұсқада <code>node trip.ts</code> деп жаза бересің. Ол да типтерді тексермейді, оқып отырып өшіріп тастайды. Сондықтан екі нәрсе керек: импортта файлдың толық аты мен тип алдындағы <code>type</code> сөзі. Node ішінде бет жоқ, <code>document</code> деген ат та болмайды, демек мұнда есептейтін модульдерді ғана іске қосасың.</p>
+</div></details>
+<p>Енді тапсырмалар. <code>dom.ts</code> ішіндегі <code>find</code> дайын тұрған жерде оны қолдана бер.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-radio" data-wd="w37-radio" data-kind="ts" data-view="both" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Жүргізушінің аты шықпай қалды</h3></div>
+<p>Мектеп радиосының беті ән мен жүргізушіні көрсетеді. <code>show</code> функциясы барлық бетке ортақ, ал <code>#guest</code> элементі қонақ келген күні ғана қосылады. Бүгін қонақ жоқ, сондықтан бағдарлама ортасында құлап, жүргізушінің аты шықпай тұр.</p>
+<p><code>show</code> функциясын түзет:</p>
+<ul><li>элемент табылса, мәтінін жазып, <code>true</code> қайтарады;</li><li>элемент жоқ болса, бетті құлатпай, <code>false</code> қайтарады.</li></ul>
+<p>Төмендегі үш шақыруды өзгертпе.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-photos" data-wd="w37-photos" data-kind="ts" data-view="both" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Он фото қанша тұрады?</h3></div>
+<p>Фотосалонда бір фото 45 теңге. <code>#photos</code> өрісіне сан терілген сайын <code>#total</code> ішінде жалпы баға шықсын: 10 фотоға <code>450 теңге</code>, өріс бос болса, <code>0 теңге</code>.</p>
+<p>Екі элементті де алдымен тексер: <code>#photos</code> өріс болмаса не <code>#total</code> табылмаса, <code>throw</code> арқылы түсінікті хабар бер. <code>!</code>, <code>as</code> және <code>querySelector&lt;…&gt;</code> қолданбай жаз.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-piano" data-wd="w37-piano" data-kind="ts" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Пернетақтадағы күйсандық</h3></div>
+<p>Төрт пернесі бар шағын күйсандық. Нотаны экрандағы батырмамен де, пернетақтаның <code>a</code>, <code>s</code>, <code>d</code>, <code>f</code> пернелерімен де ойнауға болады. Ойналған ноталар <code>#tune</code> ішіне бос орын арқылы тізіледі: <code>до ре ми</code>.</p>
+<p>Үш функция жазып, екі оқиғаға тыңдаушы қос:</p>
+<ul><li><code>play(key)</code> - перненің әрпін алып, <code>notes</code> ішінен нотасын табады, оны <code>#tune</code> соңына қосады. Ондай перне жоқ болса, ештеңе істемейді;</li><li><code>onKey(event)</code> - <code>document</code> тыңдайтын <code>keydown</code> оқиғасына;</li><li><code>onClick(event)</code> - <code>#keys</code> ішіндегі <code>click</code> оқиғасына: басылған батырманың <code>data-key</code> мәнін <code>play</code> функциясына береді.</li></ul>
+<p>Үшеуінің параметріне де типін жаз.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-like" data-wd="w37-like" data-kind="ts" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Жүрекшені басса, ештеңе болмайды</h3></div>
+<p>Мектептегі сурет көрмесінде әр суретке дауыс беруге болады. Оқушылар шағымданды: жүрекшенің не санның дәл үстін басса, дауыс қосылмайды, тек батырманың шетін басса ғана қосылады.</p>
+<p>TypeScript қате көрсетпейді. Себебін тауып, <code>main.ts</code> файлын түзет: батырманың қай жері басылса да, сол суреттің дауысы бірге өсіп, <code>#last</code> ішінде суреттің аты шығуы керек. Суреттің атын басқанда ештеңе өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pets" data-wd="w37-pets" data-kind="ts" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Баспананың тізімі</h3></div>
+<p>Жануарлар баспанасының сервері мынадай жазбалар жібереді:</p>
+<pre data-lang="json"><code class="language-json">{ "name": "Мойнақ", "age": 3, "vaccinated": true, "note": "Балаға үйір" }</code></pre>
+<p><code>note</code> кейбір жазбада болмайды. Тізімді қолмен толтырады, сондықтан қателері көп: бірінде жасы мәтін болып жазылған, бірінде екпе туралы өріс жоқ.</p>
+<p><code>pet.ts</code> ішіндегі <code>isPet</code> қорғаушысын жаз:</p>
+<ul><li><code>name</code> - мәтін, <code>age</code> - сан, <code>vaccinated</code> - логикалық мән;</li><li><code>note</code> болмаса да жарайды, ал болса, мәтін болуы керек;</li><li><code>null</code>, сан, мәтін, <code>undefined</code> берілсе, қате шықпай, <code>false</code> қайтады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-ticket" data-wd="w37-ticket" data-kind="ts" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Қорғаушыны алдап өт</h3></div>
+<p>Концерттің есігінде <code>isTicket</code> қорғаушысы тұр. Ол билетте <code>code</code> мен <code>row</code> өрістері бар-жоғын ғана қарайды. Өз кодыңды мықтаудың ең жақсы жолы - оны өзің алдап көру.</p>
+<ol><li><code>api.json</code> тізімінің соңына жалған билет қос: екі өрісі де бар, бірақ кемінде біреуінің типі қате. Іске қосып, бетте не болғанын көр.</li><li><code>ticket.ts</code> ішіндегі қорғаушыны түзет. Енді жалған билеттің орнында <code>Билет жарамсыз</code> деген жазу тұрады.</li></ol>
+<p>Алғашқы екі билет дұрыс, олар бұрынғыдай өтуі керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-loader" data-wd="w37-loader" data-kind="ts" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Бір функция, екі тізім</h3></div>
+<p>Мектептің бетінде екі тізім бар: үйірмелер мен асхана мәзірі. Екеуі екі мекенжайдан келеді, пішіндері де бөлек, ал жүктеу реті бірдей. Сол ретті бір ғана <code>getList(url, guard)</code> функциясына жина.</p>
+<ul><li><code>url</code> мекенжайына сұрау жібереді.</li><li><code>response.ok</code> жалған болса, <code>Error</code> лақтырады. Хабарында мекенжай мен күй коды тұрады: <code>/api/menu: 500</code>.</li><li>Жауап тізім болмаса, <code>Error</code> лақтырады: <code>/api/menu: тізім келген жоқ</code>.</li><li>Тізімнің <code>guard</code> қорғаушысынан өткен жолдарын ғана қайтарады.</li><li>Нәтиженің типі берілген қорғаушыдан белгілі болады: <code>isClub</code> берілсе, <code>Club[]</code>, ал <code>isDish</code> берілсе, <code>Dish[]</code>.</li></ul>
+<p><code>main.ts</code> пен <code>guards.ts</code> дайын, оларды оқып шық.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-own" data-wd="w37-own" data-kind="ts" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Сервері де, беті де өзіңдікі</h3></div>
+<p>Тақырыпты өзің таңда: ойындар, әндер, кітаптар, саябақтар. Деректі де, оны көрсететін бетті де өзің жасайсың.</p>
+<ul><li><code>api.json</code> ішінде <code>GET /api/items</code> тізімі бар: кемінде 4 дұрыс жол және кемінде 1 әдейі бүлінген жол.</li><li><code>Item</code> типінде кемінде үш өріс бар, олардың ішінде мәтін де, сан да кездеседі.</li><li><code>isItem</code> қорғаушысы <code>Item</code> типінің әр өрісін тексереді.</li><li><code>load</code> функциясы тізімді алып келеді. Күтіп тұрғанда <code>#status</code> ішінде <code>Жүктеліп жатыр…</code>, біткенде <code>Өтпеген жол: 1</code> сияқты сан тұрады.</li><li><code>#list</code> ішінде дұрыс жолдар ғана, әрқайсысы бөлек <code>li</code>. Мәтінді <code>textContent</code> арқылы жаз.</li><li>Сервер қате қайтарса, тізім босап, <code>#status</code> ішінде қате туралы сөйлем шығады.</li><li><code>load</code> бет ашылғанда да, «Жаңарту» батырмасы басылғанда да жұмыс істейді.</li></ul>
+<p>Нағыз адамдардың аты-жөні мен телефонын жазба.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>querySelector</code> элементті таппаса, <code>null</code> қайтарады. Міндетті элемент жоқ болса, түсінікті қате лақтыр, міндетті емесін <code>if</code> не <code>?.</code> арқылы өткізіп жібер.</li><li><code>instanceof HTMLInputElement</code> элементтің барын да, түрін де код орындалып тұрғанда тексереді. <code>!</code>, <code>as</code> және <code>querySelector&lt;…&gt;</code> ештеңені тексермейді.</li><li><code>event.target</code> батырма емес, оның ішіндегі белгіше болуы мүмкін: алдымен <code>instanceof Element</code>, сосын <code>closest("button")</code>.</li><li><code>response.json()</code> типі - <code>any</code>. Жауапты <code>const data: unknown</code> деп ал да, тип қорғаушысынан өткіз.</li><li>Қорғаушының ішін TypeScript тексермейді. Типке өріс қоссаң, қорғаушыға да шарт қос.</li><li>Vite типтерді тексермей өшіреді. Қатені редактор мен <code>npx tsc</code> көрсетеді.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>сенім шекарасы</strong> (<span class="term-en">trust boundary</span>)</dt><dd>Сырттан келген дерек бағдарламаға кіретін жер. Мән дәл осы жерде тексеріледі.</dd></div><div><dt><strong>тип қорғаушысы</strong> (<span class="term-en">type guard</span>)</dt><dd>Мәнді код орындалып тұрғанда тексеріп, пішіні сай болса ғана <code>true</code> қайтаратын функция.</dd></div><div><dt><strong>тип предикаты</strong> (<span class="term-en">type predicate</span>)</dt><dd><code>value is Trip</code> түріндегі қайтару жазбасы: жауап <code>true</code> болса, аргументтің кім екенін айтады.</dd></div><div><dt><strong>null жоқ деген уәде</strong> (<span class="term-en">non-null assertion</span>)</dt><dd>Өрнектің соңындағы леп белгісі. Қате хабарын өшіреді, бірақ мәнді тексермейді.</dd></div><div><dt><strong>пакет</strong> (<span class="term-en">package</span>)</dt><dd>npm арқылы жүктеліп, жобаға қосылатын дайын код.</dd></div><div><dt><strong>құрастырушы</strong> (<span class="term-en">build tool</span>)</dt><dd>Жобаның файлдарын браузер ашатын күйге келтіретін бағдарлама, мысалы Vite.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd37-self"><li><input type="checkbox"> <span>Табылмауы мүмкін элементпен бетті құлатпай жұмыс істеу</span></li><li><input type="checkbox"> <span>Оқиғаның типін жазып, белгішесі бар батырманы да дұрыс табу</span></li><li><input type="checkbox"> <span>Сервердің жауабын <code>unknown</code> деп алып, өз функциясымен тексеру</span></li><li><input type="checkbox"> <span>Тип пен оның тексеруін бір модульге жинау</span></li><li><input type="checkbox"> <span>TypeScript жобасын өз компьютеріңде ашу және типтерін тексеру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. <code>index.html</code> ішінде <code>&lt;p id="total"&gt;</code> анық тұр. Сонда да <code>document.querySelector("#total")</code> типі неге <code>Element | null</code>?</p>
+<label><input type="radio" value="a"> Абзацтың ішіндегі мәтін бос болуы мүмкін</label>
+<label><input type="radio" value="b"> TypeScript <code>index.html</code> файлын оқымайды</label>
+<label><input type="radio" value="c"> Модуль бет дайын болмай тұрып орындалады</label>
+<label><input type="radio" value="d"> <code>id</code> бойынша іздеуде тип табылмайды</label>
+<p class="explain">TypeScript тек кодты көреді, сондықтан элементтің бар-жоғы оған белгісіз. Модуль бет оқылып болған соң орындалады, демек себеп уақытта емес.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Төрт жолдың қайсысы код орындалып тұрғанда элементтің шынымен өріс екенін тексереді?</p>
+<pre data-lang="ts"><code class="language-typescript">const first = document.querySelector&lt;HTMLInputElement&gt;("#age");
+const second = document.querySelector("#age") as HTMLInputElement;
+const third = document.querySelector("#age")!;
+const fourth = find("#age", HTMLInputElement);</code></pre>
+<label><input type="radio" value="a"> <code>first</code></label>
+<label><input type="radio" value="b"> <code>second</code></label>
+<label><input type="radio" value="c"> <code>third</code></label>
+<label><input type="radio" value="d"> <code>fourth</code></label>
+<p class="explain">Алғашқы үшеуі типтерге ғана қатысты, JavaScript-ке айналғанда өшеді. <code>find</code> ішінде <code>instanceof</code> бар, ол орындалып тұрып тексереді, сай келмесе, қате лақтырады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">3. Батырманың ішінде SVG белгіше бар. Белгішенің үстін басқанда да жұмыс істейтін код қайсысы?</p>
+<label><input type="radio" value="a"> <code>event.target instanceof HTMLButtonElement</code> деп тексеріп, <code>event.target</code> қолдану</label>
+<label><input type="radio" value="b"> <code>event.target instanceof HTMLElement</code> деп тексеріп, <code>closest("button")</code> шақыру</label>
+<label><input type="radio" value="c"> <code>event.target instanceof Element</code> деп тексеріп, <code>closest("button")</code> шақыру</label>
+<label><input type="radio" value="d"> <code>event.target</code> мәнін тексермей, <code>dataset</code> өрісін бірден оқу</label>
+<p class="explain">Басылған элемент - <code>svg</code>. Ол <code>Element</code>, бірақ <code>HTMLElement</code> емес, сондықтан екінші нұсқа да шықпай қалады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">4. Сервер <code>price</code> өрісін <code>cost</code> деп атай бастады, ал кодта <code>const trip: Trip = await response.json();</code> тұр. Не болады?</p>
+<label><input type="radio" value="a"> <code>response.json()</code> бірден қате лақтырады</label>
+<label><input type="radio" value="b"> TypeScript осы жолдың астын қызыл сызады</label>
+<label><input type="radio" value="c"> <code>price</code> өрісі өздігінен <code>0</code> болып толады</label>
+<label><input type="radio" value="d"> Бұл жол өтіп кетеді, <code>undefined</code> кейін шығады</label>
+<p class="explain"><code>response.json()</code> типі - <code>any</code>, ол <code>Trip</code> типіне сөзсіз сыяды. Қате пайда болған жерінен емес, <code>trip.price</code> қолданылған алыс жолдан көрінеді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">5. Қорғаушыда <code>typeof value === "object"</code> шартынан кейін неге <code>value !== null</code> тұрады?</p>
+<label><input type="radio" value="a"> <code>typeof null</code> та <code>"object"</code> болып шығады</label>
+<label><input type="radio" value="b"> <code>null</code> мәнін JSON ішінде жіберуге болмайды</label>
+<label><input type="radio" value="c"> Оны жазбаса, массив өтіп кетеді</label>
+<label><input type="radio" value="d"> Бұл шарт кодты жылдамдатады</label>
+<p class="explain">Екінші шарт болмаса, <code>null</code> ары қарай өтіп, <code>"city" in value</code> қате лақтырады. Массивті ол тоқтатпайды: массив те объект, оны өрістерін тексеру ұстайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. <code>Trip</code> типіне <code>seats: number</code> өрісі қосылды, ал <code>isTrip</code> өзгермеді. Не болады?</p>
+<label><input type="radio" value="a"> TypeScript <code>isTrip</code> функциясының астын сызады</label>
+<label><input type="radio" value="b"> Қорғаушы жаңа өрісті өзі тексере бастайды</label>
+<label><input type="radio" value="c"> <code>seats</code> өрісі жоқ жол да өте береді</label>
+<label><input type="radio" value="d"> Тізімнің барлық жолы өтпей қалады</label>
+<p class="explain"><code>value is Trip</code> жазуына TypeScript сенеді, ішіндегі шарттардың толық екенін тексермейді. Сондықтан тип пен қорғаушы қатар тұрады және бірге өзгереді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Мына мәндердің қайсысын код орындалып тұрғанда тексерудің қажеті жоқ?</p>
+<label><input type="radio" value="a"> Кодтың өзінде жазылған <code>const price = 1800</code></label>
+<label><input type="radio" value="b"> <code>localStorage</code> ішінен оқылған себет</label>
+<label><input type="radio" value="c"> Адам формаға терген жасы</label>
+<label><input type="radio" value="d"> Серверден келген рейстер тізімі</label>
+<p class="explain">Бірінші мән бағдарламаның ішінде туған, оны TypeScript көріп тұр. Қалған үшеуі сенім шекарасынан өтеді: оларды адам, ескі нұсқа не басқа бағдарлама өзгерте алады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">8. <code>npm run dev</code> жұмыс істеп тұр, бет ашылды, батырмалар да дұрыс. Типтер туралы не айтуға болады?</p>
+<label><input type="radio" value="a"> Тип қатесі жоқ, әйтпесе бет ашылмас еді</label>
+<label><input type="radio" value="b"> Әзірге ештеңе, оны <code>npx tsc</code> айтады</label>
+<label><input type="radio" value="c"> Тек <code>main.ts</code> файлының типтері тексерілді</label>
+<label><input type="radio" value="d"> Типтерді қазір браузер тексеріп жатыр</label>
+<p class="explain">Vite типтерді тексермей өшіреді, сондықтан бет қатесі бар кодпен де ашыла береді. Браузерге тип мүлде жетпейді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-37.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>13 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-35.html"><small>Алдыңғы</small>← TypeScript · 5-сабақ: Generics</a>
+        <a class="next" href="week-39.html"><small>Келесі</small>React · 1-сабақ: Компонент және JSX →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

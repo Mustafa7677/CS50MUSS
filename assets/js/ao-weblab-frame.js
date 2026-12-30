@@ -177,6 +177,8 @@ window.AO17WebLabFrame = function (cfg) {
     logged.push([v]);
     send("table", [["", ""]], { head: ["(индекс)", ...show, ...(plain ? ["Мәні"] : [])], rows: rows.slice(0, 100).map(([i, r]) => { const o = r && typeof r === "object"; return [cell(i), ...show.map((k) => (o ? cell(r[k]) : "")), ...(plain ? [o ? "" : cell(r)] : [])]; }) });
   };
+  for (const k of ["timeStamp", "profile", "profileEnd"]) C[k] = () => {};
+  C.createTask = () => ({ run: (f) => f() });   // React-тың әзірлеуші нұсқасы осыларды іздейді
   hide(W, "console", C);
 
   // ---------------------------------------------------------------- қателер: хабар, файл, жол
@@ -245,15 +247,18 @@ window.AO17WebLabFrame = function (cfg) {
   W.open = (u) => { note(`window.open: ${str(u || "")} - құмсалғышта жаңа терезе ашылмайды.`); return null; };
   try { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (s) => { note("Алмасу буферіне: " + str(s)); return Promise.resolve(); }, readText: () => Promise.resolve("") } }); } catch (e) { /* ескі браузер */ }
   if (!W.crypto.randomUUID) W.crypto.randomUUID = () => { const b = W.crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join(""); return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5"); };
+  // салыстырмалы жол ашық тұрған беттің бумасынан есептеледі: tagam/qurt.html ішіндегі ../index.html -> index.html
+  const outside = (u) => /^[a-z][a-z0-9+.-]*:|^\/\//i.test(u);
+  const abs = (u) => { const p = u[0] === "/" ? [] : (cfg.page || "").split("/").slice(0, -1); for (const s of u.replace(/[?#].*$/, "").split("/")) { if (s === "..") p.pop(); else if (s && s !== ".") p.push(s); } return p.join("/"); };
+  const pageOf = (u) => { const L = cfg.pages || [], a = abs(u); let d = a; try { d = decodeURIComponent(a); } catch (e) { /* бұзық таңба */ } return [a, d, (d ? d + "/" : "") + "index.html"].find((x) => L.includes(x)) || ""; };
   function go(href, how) {   // href - оқушы жазған мекенжай
     href = str(href).trim();
-    if (href.startsWith("#") || href === "") { const id = decodeURIComponent(href.slice(1)); if (id && !D.getElementById(id) && id !== "top") note(`#${id}: бетте ондай id жоқ.`); location.hash = href.slice(1); if (!href || href === "#") W.scrollTo(0, 0); return; }
+    if (href.startsWith("#") || href === "") { let id = href.slice(1); try { id = decodeURIComponent(id); } catch (e) { /* бұзық таңба */ } if (id && !D.getElementById(id) && id !== "top") note(`#${id}: бетте ондай id жоқ.`); location.hash = href.slice(1); if (!href || href === "#") W.scrollTo(0, 0); return; }
     visited.push(href);
     if (/^(mailto|tel|sms):/i.test(href)) return note(`${href}: құмсалғышта пошта не телефон бағдарламасы ашылмайды, нағыз бетте ашылады.`);
     if (/^javascript:/i.test(href)) { try { (0, eval)(href.slice(11)); } catch (e) { report(e, ""); } return; }
-    const m = /^(?:\.?\/)?([\w][\w./-]*?)(\?[^#]*)?(#.*)?$/.exec(href);
-    if (!/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href) && m && (cfg.pages || []).includes(m[1])) return TEST ? undefined : post({ t: "nav", page: m[1], hash: m[3] || "" });
-    if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) return note(`${how || "Сілтеме"}: ${href}. Құмсалғышта басқа сайт ашылмайды, нағыз бетте осы мекенжайға өтеді.`);
+    if (!outside(href) && pageOf(href)) return TEST ? undefined : post({ t: "nav", page: pageOf(href), hash: (/#.*$/.exec(href) || [""])[0] });
+    if (outside(href)) return note(`${how || "Сілтеме"}: ${href}. Құмсалғышта басқа сайт ашылмайды, нағыз бетте осы мекенжайға өтеді.`);
     note(`${href}: мұндай бет табылмады (404).${(cfg.pages || []).length > 1 ? " Бар беттер: " + cfg.pages.join(", ") + "." : ""}`);
   }
   const setA = Element.prototype.setAttribute, getA = Element.prototype.getAttribute, hasA = Element.prototype.hasAttribute, delA = Element.prototype.removeAttribute;
@@ -277,7 +282,7 @@ window.AO17WebLabFrame = function (cfg) {
     sent.push({ method, action, data: d });
     const q = new URLSearchParams(Object.entries(d).flatMap(([k, v]) => [].concat(v).map((x) => [k, x]))).toString();
     if (method === "DIALOG") return;
-    if (!TEST) post({ t: "sent", method, action, q: decodeURIComponent(q.replace(/\+/g, " ")), page: (cfg.pages || []).includes(action.replace(/^\.?\//, "")) ? action.replace(/^\.?\//, "") : "" });
+    if (!TEST) post({ t: "sent", method, action, q: decodeURIComponent(q.replace(/\+/g, " ")), page: action && !outside(action) ? pageOf(action) : "" });
   }
   W.addEventListener("submit", (e) => {
     const f = e.target, by = e.submitter, m = getA.call(f, "method"), fm = by && getA.call(by, "formmethod");
@@ -292,7 +297,7 @@ window.AO17WebLabFrame = function (cfg) {
   // ---------------------------------------------------------------- суреттер мен дыбыс: оқушының жолы DOM-да сол қалпында көрінеді
   const files = cfg.assets || {};
   const URL_ATTR = { IMG: ["src", "srcset"], SOURCE: ["src", "srcset"], AUDIO: ["src"], VIDEO: ["src", "poster"], TRACK: ["src"], INPUT: ["src"], EMBED: ["src"], IFRAME: ["src"] };
-  const asset = (u) => { u = str(u).trim(); if (/^(data|blob):/i.test(u) || !u) return u; const k = u.replace(/^\.?\//, "").replace(/[?#].*$/, ""); return Object.prototype.hasOwnProperty.call(files, k) ? files[k] : ""; };
+  const asset = (u) => { u = str(u).trim(); if (/^(data|blob):/i.test(u) || !u) return u; const k = outside(u) ? "" : abs(u); return Object.prototype.hasOwnProperty.call(files, k) ? files[k] : ""; };
   const missing = new Set();
   function resolve(name, v, tag) {
     if (tag === "IFRAME") return "about:blank";
@@ -445,7 +450,7 @@ window.AO17WebLabFrame = function (cfg) {
       const abort = () => (signal && signal.reason instanceof Error ? signal.reason : new DOMException("signal is aborted without reason", "AbortError"));
       if (signal && signal.aborted) throw abort();
       const isApi = /^(?:https?:\/\/[^/]+)?\/?api(?:\/|$)/.test(raw) && !/^https?:\/\/(?!(?:localhost|127\.0\.0\.1)(?::\d+)?\/)/.test(raw) || new RegExp("^" + location.ancestorOrigins?.[0] + "/api/").test(raw);
-      const file = raw.replace(/^\.?\//, "").replace(/[?#].*$/, "");
+      const file = outside(raw) ? raw : abs(raw);
       if (!isApi && !(file in (cfg.files || {}))) {
         if (/^([a-z]+:)?\/\//i.test(raw)) { note(`fetch: ${raw}. Құмсалғышта интернет жоқ: сұрау тек оқу серверіне (/api/…) барады.`); throw new TypeError("Failed to fetch"); }
         note(`GET ${raw} 404: мұндай файл да, мекенжай да жоқ.`);

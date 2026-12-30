@@ -8,6 +8,7 @@ num(e, …) - жылдам сандық мәні (комплекс, екі ес�
 """
 import cmath
 import math
+import re
 
 import sympy as sp
 from sympy import Abs, Add, E, Float, I, Integer, Mul, Pow, Rational, Symbol, exp, log, oo, pi, zoo
@@ -385,6 +386,34 @@ def factor_(e):
 def base_(e):
     """Дәреженің негізі ретінде: бөлшек те, көбейтінді де жақшаға алынады."""
     return e if isinstance(e, str) else _tex(sp.sympify(e), X)
+
+
+def _group(s, i):
+    """s[i] = "{" жақшасының жабылатын орны."""
+    d = 0
+    for j in range(i, len(s)):
+        d += (s[j] == "{") - (s[j] == "}")
+        if d == 0:
+            return j
+    raise TexError(f"жақша жабылмаған: {s}")
+
+
+def slash(e):
+    """Сөйлем ішіне арналған жазу: 5\\pi/6, (x+1)/2, 1/(2x). Қатар ішіндегі \\frac индекстей ұсақ шығады."""
+    s = T(e)
+    while (i := s.find(r"\frac{")) >= 0:
+        j = _group(s, i + 5)
+        m = _group(s, j + 1)
+        a, b, head, tail = s[i + 6:j], s[j + 2:m], s[:i], s[m + 1:]
+        if re.search(r"[+-]", re.sub(r"\{[^{}]*\}|\([^()]*\)", "", a)):
+            a = f"({a})"
+        if not re.fullmatch(r"\d+|[a-zA-Z]|\\[a-z]+|[a-zA-Z]\^(?:\d|\{\d+\})|\\sqrt\{[^{}]*\}|\|[^|]*\|", b):
+            b = f"({b})"
+        one = f"{a}/{b}"
+        if re.search(r"\\[a-z]+(?:\^\S)?$", head) and not re.search(r"\\(?:left|cdot|pm|le|ge|lt|gt|ne|in|quad|approx|to)$", head) or not re.match(r"$|[+\-,;)=\]}|\s]|\\(?:right|quad|le|ge|lt|gt|ne|cup|in)\b", tail):
+            one = f"({one})"                                 # \sin(x/2), (1/2)\ln x
+        s = head + one + tail
+    return s if re.search(r"\\(?:int|sum|begin)", s) else re.sub(r"\\(?:left|right)(?=[()|\[\]])", "", s)
 
 
 def coef(e):

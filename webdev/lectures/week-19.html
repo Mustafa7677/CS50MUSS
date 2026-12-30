@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 3-сабақ: Циклдер - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 3-сабақ: Циклдер - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 3-сабақ. Бір әрекетті керегінше қайталау, жинақтау және тоқтамайтын циклден сақтану.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-19.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-19.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 3-сабақ: Циклдер - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-19.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 3-сабақ. Бір әрекетті керегінше қайталау, жинақтау және тоқтамайтын циклден сақтану.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="3">
+        <div class="num">JavaScript · 3-сабақ</div>
+        <h1>Циклдер</h1>
+        <p>Бір жолды жүз рет көшірудің керегі жоқ. Кодқа неше рет қайталау керегін не қашан тоқтау керегін айтасың, қалғанын өзі істейді. Сабақ соңында сан жинап, тізімнен іздеп, кілем өрнегін саласың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 80 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-19" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-19" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#for" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#for" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>9 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Белгілі рет қайталанатын жұмысты <code>for</code> арқылы жазу</li><li>Қашан бітетіні белгісіз жұмысты <code>while</code> арқылы жазу және оны дер кезінде тоқтату</li><li>Цикл ішінде қосынды мен сан жинау</li><li>Тізімнің әр мәнін <code>for…of</code> арқылы қарап шығу</li><li>Артық қадамды <code>continue</code>, бүкіл циклді <code>break</code> арқылы тоқтату</li></ul></div>
+
+<h2 id="for">Он жолдың орнына бір жол</h2>
+<p>Көбейту кестесінің бір бағаны - он ұқсас жол. Оларды қолмен жазбай, кодқа қайталатамыз.</p>
+<figure class="wd-live" data-wd="w19-table" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const number = 7;
+
+for (let i = 1; i &lt;= 10; i++) {
+  console.log(`${number} × ${i} = ${number * i}`);
+}</code></pre></div>
+<figcaption>10 орнына 15 қой. Сосын <code>i = 1</code> бөлігін <code>i = 5</code> қылып өзгерт. Неше жол шығатынын алдын ала айт.</figcaption>
+</figure>
+<p>Қайталанатын құрылымды <strong>цикл</strong> (<span class="term-en">loop</span>) дейді. Фигуралы жақшаның іші - оның денесі, ал <code>for</code> жақшасында нүктелі үтірмен бөлінген үш бөлік тұрады:</p>
+<table><thead><tr><th scope="col">Бөлігі</th><th scope="col">Қашан орындалады</th><th scope="col">Не істейді</th></tr></thead><tbody><tr><td><code>let i = 1</code></td><td>бір рет, ең басында</td><td>санауышты жасайды</td></tr><tr><td><code>i &lt;= 10</code></td><td>әр айналымның алдында</td><td><code>true</code> болса, дене орындалады, <code>false</code> болса, цикл бітеді</td></tr><tr><td><code>i++</code></td><td>әр айналымнан кейін</td><td>санауышты бірге арттырады</td></tr></tbody></table>
+<p>Дененің бір рет орындалуын <strong>итерация</strong> (<span class="term-en">iteration</span>) дейді. <code>i</code> әр итерацияда жаңа мән алады: 1, 2, 3, сосын тағы, 10-ға дейін. 11 болғанда шарт <code>false</code> береді де, код циклден кейінгі жолға өтеді.</p>
+<p><code>i++</code> деген жазу <code>i = i + 1</code> дегенмен бірдей. <code>i--</code> бірге кемітеді, <code>i += 5</code> бірден 5 қосады. Сол сияқты <code>-=</code> пен <code>*=</code> де бар. Кері санау керек болса, үлкен саннан бастап, <code>i--</code> жазасың.</p>
+<div class="wd-predict" data-wd="w19-digits" data-kind="js" data-view="console">
+<p class="wd-q">Бұл жолы санауыш 0-ден басталып, шартта <code>&lt;</code> тұр. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">let line = "";
+
+for (let i = 0; i &lt; 4; i++) {
+  line = line + i;
+}
+console.log(line);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w19-digits" value="0"> <span><code>01234</code></span></label><label><input type="radio" name="w19-digits" value="1"> <span><code>1234</code></span></label><label><input type="radio" name="w19-digits" value="2"> <span><code>0123</code></span></label><label><input type="radio" name="w19-digits" value="3"> <span><code>6</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>i</code> мәні 0, 1, 2, 3 болады. 4 болғанда <code>4 &lt; 4</code> шарты <code>false</code> береді, сондықтан ол жазылмайды. <code>line</code> басынан мәтін болғандықтан, <code>+</code> сандарды қоспай, жалғап отырды.</p></div>
+</div>
+<p>Бағдарлама жазатындар санауышты көбіне 0-ден бастап, <code>&lt;</code> белгісін қояды. Сонда шарттағы сан итерация санына тең: <code>i &lt; 4</code> болса, төрт рет.</p>
+<h2 id="sum">Цикл ішінде жинау</h2>
+<p>Аружан жазға дейін күн сайын оқитын бетін аздап көбейтпек. Аптасына барлығы қанша бет болатынын осы код есептейді.</p>
+<figure class="wd-live" data-wd="w19-pages" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">let total = 0;
+
+for (let day = 1; day &lt;= 7; day++) {
+  const pages = 10 + day * 2;
+  total += pages;
+  console.log(`${day}-күн: ${pages} бет, жиналғаны ${total}`);
+}
+
+console.log(`Аптасына ${total} бет`);</code></pre></div>
+<figcaption>7 орнына 30 қой: бір айда неше бет болады? Сосын <code>total += pages;</code> жолын <code>total = pages;</code> қылып көр.</figcaption>
+</figure>
+<p><code>total</code> - <strong>жинақтаушы</strong> (<span class="term-en">accumulator</span>). Ол циклден бұрын нөлден басталады, әр итерацияда өседі, цикл біткен соң дайын жауап болады. Қосындыны ғана емес, санды да осылай жинайды: шарт орындалған сайын <code>count++</code> жазасың.</p>
+<p>Цикл түсініксіз жүріп тұрса, денесіне <code>console.log(day, total)</code> сияқты жол қосып көр. Әр итерацияда мәндер қалай өзгергені көз алдыңда тұрады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Жинақтаушыны цикл денесінің ішінде жасау. <code>let total = 0;</code> жолы жақшаның ішінде тұрса, әр итерация нөлден басталады да, алдыңғы қосынды жоғалады. Нөлдейтін жол <code>for</code> сөзінен жоғары тұруы керек.</p>
+</div>
+<h2 id="while">Неше рет екені белгісіз болса: while</h2>
+<p>Тимур велосипедке ақша жинап жүр. Неше апта керегін әзірге білмейміз, бірақ қашан тоқтау керегі белгілі: ақша жеткенде.</p>
+<figure class="wd-live" data-wd="w19-save" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const goal = 45000;
+let saved = 12000;
+let weeks = 0;
+
+while (saved &lt; goal) {
+  saved += 3500;
+  weeks++;
+}
+
+console.log(`${weeks} аптадан кейін ${saved} теңге болады.`);</code></pre></div>
+<figcaption>Апта сайын 3500 емес, 5000 теңге жинаса, неше апта керек? Сосын <code>saved</code> мәнін 50000 қылып көр: цикл неше рет айналды?</figcaption>
+</figure>
+<p><code>while</code> жақшасында тек шарт тұрады. Ол әр итерацияның алдында тексеріледі. Шарт бірден <code>false</code> болса, дене бір рет те орындалмайды. Қайталау саны белгілі болса, <code>for</code>, ал тек тоқтайтын сәті белгілі болса, <code>while</code> ыңғайлы.</p>
+<p><code>while</code> ішінде шарттағы мән өзгеріп отыруы керек. Бұл ұмытылса, не болатынын көр:</p>
+<figure class="wd-live" data-wd="w19-water" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">let water = 20;
+
+while (water &gt; 0) {
+  console.log(`Бөтелкеде ${water} литр су бар`);
+}
+
+console.log("Су бітті");</code></pre></div>
+<figcaption>Цикл денесіне <code>water -= 4;</code> жолын қос. Енді неше жол шығады?</figcaption>
+</figure>
+<p><code>water</code> кемімейді, сондықтан <code>water &gt; 0</code> әрдайым <code>true</code>. Мұны <strong>шексіз цикл</strong> (<span class="term-en">infinite loop</span>) дейді. Осы беттегі редактор мұндай кодты өзі тоқтатады, ал сенің жеке бетіңде браузер қойындысы қатып қалады. Ондайда қойындыны жап та, кодты түзетіп, қайта аш.</p>
+<h2 id="of">Тізімнің әр мәні: for…of</h2>
+<p>Бір аптаның температурасы жазылған. Аязды күн нешеу?</p>
+<figure class="wd-live" data-wd="w19-temps" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const temps = [-3, 2, -7, 0, 5];
+let cold = 0;
+
+for (const temp of temps) {
+  if (temp &lt; 0) {
+    cold++;
+  }
+}
+
+console.log(`Аязды күндер саны: ${cold}`);</code></pre></div>
+<figcaption>Тізімге тағы екі сан қос. Циклдің өзіне тимедің, бірақ ол жаңа сандарды да санады.</figcaption>
+</figure>
+<p>Тік жақшаға алынған, үтірмен бөлінген мәндер қатары бір айнымалыда тұра алады. Оны <strong>массив</strong> (array) дейді, <a href="week-21.html">Массивтер сабағында</a> толық үйренесің. Әзірге бір ғана нәрсе керек: <code>for (const temp of temps)</code> массивтің әр мәнін кезекпен <code>temp</code> атына береді де, денені орындайды. Санауыш та, шарт та керек емес, мәндер біткенде цикл өзі тоқтайды.</p>
+<p>Мәтінді де осылай әріптеп қарап шығуға болады:</p>
+<pre data-lang="js"><code class="language-javascript">for (const letter of "Дос") {
+  console.log(letter); // Д, о, с
+}</code></pre>
+<p><code>temp</code> пен <code>letter</code> - өзің таңдайтын ат. Көпше түрдегі тізімге жекеше ат берсең, код сөйлем сияқты оқылады: «<code>temps</code> ішіндегі әр <code>temp</code> үшін».</p>
+<h2 id="break">Өткізіп жіберу және тоқтау</h2>
+<p>Жанельде 3000 теңге бар. Ол сөредегі заттарды ретімен қарайды: қымбатын өткізіп жібереді, ақшасы бітуге жақындағанда тоқтайды.</p>
+<figure class="wd-live" data-wd="w19-shop" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const prices = [1200, 900, 2600, 450, 300];
+let money = 3000;
+
+for (const price of prices) {
+  if (price &gt; money) {
+    console.log(`${price} теңге жетпейді, келесісін қарайды`);
+    continue;
+  }
+  money -= price;
+  console.log(`${price} теңгеге алды, қалғаны ${money}`);
+  if (money &lt; 500) {
+    break;
+  }
+}</code></pre></div>
+<figcaption><code>money</code> мәнін 6000 қыл. Қай заттар алынды? Соңғы бағаға кезек жетті ме?</figcaption>
+</figure>
+<ul><li><code>continue</code> осы итерацияның қалған жолдарын тастап, келесісіне өтеді. 2600 теңгелік зат сондықтан алынбады.</li><li><code>break</code> бүкіл циклді тоқтатады. Қалған ақша 500-ден аз болған соң, 300 теңгелік зат қаралмай қалды.</li></ul>
+<p>Іздегенің табылса, қалғанын қараудың мәні жоқ. <code>break</code> көбіне сол үшін керек.</p>
+<div class="wd-predict" data-wd="w19-skip" data-kind="js" data-view="console">
+<p class="wd-q"><code>if</code> ішінде бір ғана нұсқау болса, фигуралы жақшаны жазбауға болады. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">for (let i = 1; i &lt;= 5; i++) {
+  if (i === 2) continue;
+  if (i === 4) break;
+  console.log(i);
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w19-skip" value="0"> <span><code>1<br>3<br>5</code></span></label><label><input type="radio" name="w19-skip" value="1"> <span><code>1<br>3</code></span></label><label><input type="radio" name="w19-skip" value="2"> <span><code>1</code></span></label><label><input type="radio" name="w19-skip" value="3"> <span><code>1<br>3<br>4</code></span></label></fieldset>
+<div class="wd-why" hidden><p>2 болғанда <code>continue</code> сол итерацияны ғана тастады, цикл 3-ке өтті. 4 болғанда <code>break</code> циклді тоқтатты, сондықтан 4 те, 5 те шықпады.</p></div>
+</div>
+<h2 id="nested">Циклдің ішіндегі цикл</h2>
+<p>Кілемнің өрнегін салайық. Әр қатарда алты белгі, барлығы алты қатар.</p>
+<figure class="wd-live" data-wd="w19-carpet" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const size = 6;
+
+for (let row = 0; row &lt; size; row++) {
+  let line = "";
+  for (let col = 0; col &lt; size; col++) {
+    line += (row + col) % 2 === 0 ? "◆" : "◇";
+  }
+  console.log(line);
+}</code></pre></div>
+<figcaption><code>% 2</code> орнына <code>% 3</code> қой: шахмат тақтасы қиғаш жолаққа айналады. Сосын <code>size</code> мәнін 12 қылып көр.</figcaption>
+</figure>
+<p>Сыртқы цикл қатарларды санайды. Әр қатарда <strong>ішкі цикл</strong> (<span class="term-en">inner loop</span>) басынан аяғына дейін жүріп, алты белгіні <code>line</code> мәтініне жалғайды. Қатар дайын болған соң ғана <code>console.log</code> оны шығарады.</p>
+<p><code>let line = "";</code> бұл жерде сыртқы циклдің ішінде тұр, әрі дұрыс тұр: әр қатар бос мәтіннен басталуы керек. Алдыңғы ескертудегі қосынды мұндай емес еді. Айнымалы қай кезде қайта басталуы керек болса, сол циклдің денесінде жасалады.</p>
+<div class="wd-predict" data-wd="w19-inner" data-kind="js" data-view="console">
+<p class="wd-q">Ішкі циклдің денесі барлығы неше рет орындалады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">let count = 0;
+
+for (let i = 0; i &lt; 3; i++) {
+  for (let j = 0; j &lt; 4; j++) {
+    count++;
+  }
+}
+console.log(count);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w19-inner" value="0"> <span><code>7</code></span></label><label><input type="radio" name="w19-inner" value="1"> <span><code>4</code></span></label><label><input type="radio" name="w19-inner" value="2"> <span><code>3</code></span></label><label><input type="radio" name="w19-inner" value="3"> <span><code>12</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Сыртқы циклдің бір қадамына ішкі циклдің төрт қадамы келеді. Үш қадамға 3 × 4 = 12. Қосу емес, көбейту: сондықтан екі үлкен цикл бірінің ішінде бірі тұрса, жұмыс тез көбейеді.</p></div>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-countdown" data-wd="w19-countdown" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Кері санау</h3></div>
+<p>Зымыран ұшар алдындағы кері санауды шығар. <code>start</code> мәнінен бастап 1-ге дейін әр сан бөлек жолда, ең соңында <code>Ұштық!</code> деген сөз тұрады:</p>
+<pre data-lang="text"><code class="language-plaintext">5
+4
+3
+2
+1
+Ұштық!</code></pre>
+<p>Тексеру <code>start</code> мәнін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-tea" data-wd="w19-tea" data-kind="js" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Бітпейтін шай</h3></div>
+<p>Таймер шай дайын болғанша қалған минутты шығаруы керек еді, бірақ код бітпей, тоқтатылып қалады. Іске қосып көр де, бір жол қосып түзет:</p>
+<pre data-lang="text"><code class="language-plaintext">Қалғаны: 4 минут
+Қалғаны: 3 минут
+Қалғаны: 2 минут
+Қалғаны: 1 минут
+Шай дайын!</code></pre>
+<p>Тексеру <code>minutes</code> мәнін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-steps" data-wd="w19-steps" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Апталық қадам</h3></div>
+<p>Телефон бір аптадағы қадам санын жинап қойған. Код үш жол шығарсын:</p>
+<pre data-lang="text"><code class="language-plaintext">Барлығы: 52290 қадам
+Орташа: 7470 қадам
+Мақсатқа жеткен күн: 3</code></pre>
+<p>Орташа мән жақын бүтін санға дөңгелектеледі. Мақсатқа жеткен күн - қадамы <code>goal</code> санынан кем емес күн. Тексеру тізімді де, <code>goal</code> мәнін де ауыстырады, күн саны да басқа болуы мүмкін.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-letters" data-wd="w19-letters" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Әріп санау</h3></div>
+<p><code>text</code> ішінде <code>letter</code> әрпі неше рет кездесетінін сана:</p>
+<pre data-lang="text"><code class="language-plaintext">а әрпі 6 рет кездеседі</code></pre>
+<p>Мәтін де, әріп те кіші әріппен жазылған. Тексеру екі айнымалыны да ауыстырып көреді. Әріп мәтінде мүлде болмаса, 0 шығады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-paper" data-wd="w19-paper" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Қағазды неше рет бүктеу керек</h3></div>
+<p>Қағаздың қалыңдығы 0,1 миллиметр. Бір рет бүктесең, қалыңдығы екі есе артады. Қалыңдық <code>target</code> миллиметрден асуы үшін оны неше рет бүктеу керек?</p>
+<pre data-lang="text"><code class="language-plaintext">Бүктеу саны: 10
+Қалыңдығы: 102.4 мм</code></pre>
+<p>Тексеру <code>target</code> мәнін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-warm" data-wd="w19-warm" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Ең жылы күн 0 градус па</h3></div>
+<p>Код бір аптадағы ең жоғары температураны табады. Жазда ол дұрыс істеп тұрған, ал қаңтарда <code>Ең жоғарысы: 0 градус</code> деп шығарды, тізімде ондай сан жоқ. Дұрыс жауабы:</p>
+<pre data-lang="text"><code class="language-plaintext">Ең жоғарысы: -4 градус</code></pre>
+<p>Себебін тап та, түзет. Тексеру жазғы да, қысқы да тізімді қойып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-frost" data-wd="w19-frost" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Алғашқы аяз</h3></div>
+<p>Күзгі температуралар 1 қазаннан бастап ретімен жазылған. Алғаш рет 0 градус не одан суық болған күнді тап:</p>
+<pre data-lang="text"><code class="language-plaintext">Алғашқы аяз: 5-күн</code></pre>
+<ul><li>Кей күні аспап істемей қалған, онда тізімде <code>null</code> тұр. Ол күн де саналады, бірақ аяз деп алынбайды.</li><li>Аяз мүлде болмаса, <code>Аяз болған жоқ</code> деген жол шығады.</li><li>Консольде бір ғана жол болады.</li></ul>
+<p>Тексеру тізімді ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-ornament" data-wd="w19-ornament" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз өрнегің</h3></div>
+<p>Екі цикл арқылы өз өрнегіңді сал. Таңбаларды да, ережені де өзің таңдайсың.</p>
+<ul><li>Консольге дәл <code>size</code> қатар шығады, әр қатарда дәл <code>size</code> таңба бар.</li><li>Кемінде екі түрлі таңба қолданылады.</li><li>Қатарлардың бәрі бірдей болмайды.</li><li><code>size</code> өзгерсе, өрнек те соған сай үлкейеді не кішірейеді.</li></ul>
+<p>Идея: шеті бір таңбадан, іші екіншісінен тұратын шаршы, диагональ, баспалдақ, шахмат тақтасы. Эмодзи қолданба: кей эмодзи екі таңба болып есептеледі.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>for (бастау; шарт; қадам)</code>: бастау бір рет, шарт әр итерацияның алдында, қадам әр итерациядан кейін орындалады.</li><li>Санауыш 0-ден басталып, шартта <code>&lt;</code> тұрса, сол сан қанша болса, сонша итерация болады.</li><li>Жинақтаушы циклден бұрын жасалады, ішінде толады, циклден кейін қолданылады.</li><li><code>while</code> шарт <code>false</code> болғанша жүреді. Шарттағы мән цикл ішінде өзгермесе, цикл бітпейді.</li><li><code>for…of</code> тізімнің не мәтіннің әр бөлігін кезекпен береді.</li><li><code>continue</code> келесі итерацияға өтеді, <code>break</code> циклді бүтіндей тоқтатады.</li><li>Ішкі цикл сыртқы циклдің әр қадамында басынан аяғына дейін жүреді.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>цикл</strong> (<span class="term-en">loop</span>)</dt><dd>Бір бөлікті шарт орындалып тұрғанша қайталайтын құрылым.</dd></div><div><dt><strong>итерация</strong> (<span class="term-en">iteration</span>)</dt><dd>Қайталанатын бөліктің бір рет орындалуы.</dd></div><div><dt><strong>санауыш</strong> (<span class="term-en">counter</span>)</dt><dd>Нешінші қадам екенін не неше рет кездескенін сақтайтын айнымалы.</dd></div><div><dt><strong>жинақтаушы</strong> (<span class="term-en">accumulator</span>)</dt><dd>Әр қадамда жаңа мән қосылып отыратын айнымалы, мысалы қосынды.</dd></div><div><dt><strong>шексіз цикл</strong> (<span class="term-en">infinite loop</span>)</dt><dd>Шарты ешқашан <code>false</code> болмайтын, сондықтан бітпейтін қайталау.</dd></div><div><dt><strong>ішкі цикл</strong> (<span class="term-en">inner loop</span>)</dt><dd>Басқа қайталаудың денесінде тұрған, оның әр қадамында басынан аяғына дейін жүретін қайталау.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd19-self"><li><input type="checkbox"> <span>Белгілі рет қайталанатын жұмысты <code>for</code> арқылы жазу</span></li><li><input type="checkbox"> <span>Қашан бітетіні белгісіз жұмысты <code>while</code> арқылы жазу және оны дер кезінде тоқтату</span></li><li><input type="checkbox"> <span>Цикл ішінде қосынды мен сан жинау</span></li><li><input type="checkbox"> <span>Тізімнің әр мәнін <code>for…of</code> арқылы қарап шығу</span></li><li><input type="checkbox"> <span>Артық қадамды <code>continue</code>, бүкіл циклді <code>break</code> арқылы тоқтату</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Консольге қандай сан шығады?</p>
+<pre data-lang="js"><code class="language-javascript">let count = 0;
+
+for (let i = 2; i &lt;= 8; i += 2) {
+  count++;
+}
+console.log(count);</code></pre>
+<label><input type="radio" value="a"> 3</label>
+<label><input type="radio" value="b"> 4</label>
+<label><input type="radio" value="c"> 7</label>
+<label><input type="radio" value="d"> 8</label>
+<p class="explain"><code>i</code> мәні 2, 4, 6, 8 болады, сондықтан цикл денесі төрт рет орындалады. Шартта <code>&lt;=</code> тұрғандықтан, 8 де кіреді, ал <code>&lt;</code> тұрса, үш рет болар еді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Қай жұмысқа <code>while</code> циклі <code>for</code> циклінен ыңғайлы?</p>
+<label><input type="radio" value="a"> 30 оқушыға бірдей хат шығаруға</label>
+<label><input type="radio" value="b"> Аптаның жеті күнін қарап шығуға</label>
+<label><input type="radio" value="c"> Көбейту кестесінің он жолын шығаруға</label>
+<label><input type="radio" value="d"> Ойыншы дұрыс санды тапқанша сұрай беруге</label>
+<p class="explain">Алғашқы үшеуінде қайталау саны алдын ала белгілі. Ойыншы неше рет қателесетінін білмейміз, тек тоқтайтын сәтін білеміз.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. Консольге қандай үш сан шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const nums = [10, 20, 30];
+
+for (const n of nums) {
+  let total = 0;
+  total += n;
+  console.log(total);
+}</code></pre>
+<label><input type="radio" value="a"> 10, 20, 30</label>
+<label><input type="radio" value="b"> 10, 30, 60</label>
+<label><input type="radio" value="c"> 60, 60, 60</label>
+<label><input type="radio" value="d"> 0, 10, 30</label>
+<p class="explain"><code>total</code> цикл денесінде жасалған, сондықтан әр итерацияда нөлден басталады. 10, 30, 60 шығуы үшін оны <code>for</code> жолынан жоғары жасау керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. Қай цикл өздігінен тоқтамайды?</p>
+<label><input type="radio" value="a"> <code>for (let i = 5; i &gt; 0; i--)</code></label>
+<label><input type="radio" value="b"> <code>for (let i = 5; i &gt; 0; i++)</code></label>
+<label><input type="radio" value="c"> <code>for (let i = 5; i &lt; 0; i++)</code></label>
+<label><input type="radio" value="d"> <code>for (let i = 0; i &lt; 5; i++)</code></label>
+<p class="explain">5-тен бастап өсе берген сан әрдайым нөлден үлкен. Үшіншісі де қате сияқты көрінеді, бірақ оның шарты бірден <code>false</code>, сондықтан дене бір рет те орындалмайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. Консольге қай сандар шығады?</p>
+<pre data-lang="js"><code class="language-javascript">const nums = [4, 7, 3];
+
+for (const n of nums) {
+  if (n &gt; 5) {
+    continue;
+  }
+  console.log(n);
+}</code></pre>
+<label><input type="radio" value="a"> Тек 4</label>
+<label><input type="radio" value="b"> Тек 7</label>
+<label><input type="radio" value="c"> 4 пен 3</label>
+<label><input type="radio" value="d"> 4, 7 және 3</label>
+<p class="explain"><code>continue</code> 7 кезіндегі итерацияны ғана тастайды, цикл әрі қарай жүреді де, 3 шығады. <code>break</code> тұрса, тек 4 шығар еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">6. Консольге неше жол шығады?</p>
+<pre data-lang="js"><code class="language-javascript">for (let row = 0; row &lt; 4; row++) {
+  let line = "";
+  for (let col = 0; col &lt; 5; col++) {
+    line += "*";
+  }
+  console.log(line);
+}</code></pre>
+<label><input type="radio" value="a"> 4</label>
+<label><input type="radio" value="b"> 5</label>
+<label><input type="radio" value="c"> 9</label>
+<label><input type="radio" value="d"> 20</label>
+<p class="explain"><code>console.log</code> ішкі циклден тыс, сыртқы циклдің денесінде тұр, сондықтан әр қатарда бір рет орындалады. 20 - жұлдызшалардың саны.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Кітапта 10 бет бар. Басып шығаратын кодта <code>for (let page = 1; page &lt; 10; page++)</code> деп тұр. Не болады?</p>
+<label><input type="radio" value="a"> Он беттің бәрі басылады</label>
+<label><input type="radio" value="b"> Бірінші бет басылмай қалады</label>
+<label><input type="radio" value="c"> Соңғы бет басылмай қалады</label>
+<label><input type="radio" value="d"> Бір бет артық басылады</label>
+<p class="explain"><code>page</code> 10 болғанда шарт <code>false</code> береді, сондықтан соңғысы - 9-бет. Мұндай «бірге қателесу» циклде жиі кездеседі, сондықтан алғашқы және соңғы мәнді бөлек тексер.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. Цикл біткенде <code>n</code> мәні қандай болады?</p>
+<pre data-lang="js"><code class="language-javascript">let n = 1;
+while (n &lt; 20) {
+  n *= 3;
+}</code></pre>
+<label><input type="radio" value="a"> 9</label>
+<label><input type="radio" value="b"> 18</label>
+<label><input type="radio" value="c"> 20</label>
+<label><input type="radio" value="d"> 27</label>
+<p class="explain"><code>n</code> мәні 1, 3, 9, 27 болып өседі. 9 болғанда шарт әлі <code>true</code>, сондықтан тағы бір рет көбейтіледі. Шарт итерацияның ортасында емес, келесісінің алдында ғана тексеріледі.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-19.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>9 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-18.html"><small>Алдыңғы</small>← JavaScript · 2-сабақ: Шарттар мен логика</a>
+        <a class="next" href="week-20.html"><small>Келесі</small>JavaScript · 4-сабақ: Функциялар →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

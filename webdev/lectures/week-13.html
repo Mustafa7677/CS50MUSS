@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 7-сабақ: Орналастыру және қабаттар - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 7-сабақ: Орналастыру және қабаттар - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 7-сабақ. Элементті өз орнынан жылжыту, жабысқақ тақырып, бірінің үстіне бірін қою.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-13.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-13.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 7-сабақ: Орналастыру және қабаттар - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-13.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 7-сабақ. Элементті өз орнынан жылжыту, жабысқақ тақырып, бірінің үстіне бірін қою.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="7">
+        <div class="num">CSS · 7-сабақ</div>
+        <h1>Орналастыру және қабаттар</h1>
+        <p>Сурет бұрышындағы белгі, айналдырғанда қозғалмайтын тақырып, батырмадағы хабар саны. Мұндай элементтер кәдімгі қатарға сыймайды. Олардың қайда тұратынын да, қайсысы үстінде болатынын да осы сабақта өзің шешесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 80 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-13" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-13" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#badge" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#badge" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>15 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Белгіні карточканың керек бұрышына қою</li><li>Абсолют элемент қай қораптан өлшенетінін алдын ала айту</li><li>Айналдырғанда тақырыпты жоғарғы шетке жабыстыру</li><li>Экранға бекітілген жолақ мазмұнды жаппайтындай орын қалдыру</li><li>Қабаттардың ретін басқару және мәзір неге астында қалғанын табу</li></ul></div>
+
+<h2 id="badge">Суреттің үстіндегі белгі</h2>
+<p>Соқпақ туралы карточкаға қара. «Жаңа» белгісі суреттің үстінде, бұрышта тұр. HTML-де ол - суреттен кейін жазылған кәдімгі <code>&lt;span&gt;</code>.</p>
+<figure class="wd-live" data-wd="w13-badge" data-kind="web" data-view="page" data-h="250">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;article class="card"&gt;
+  &lt;img src="jota.svg" alt="Күн батқандағы тау жотасы" width="320" height="200"&gt;
+  &lt;span class="badge"&gt;Жаңа&lt;/span&gt;
+  &lt;h3&gt;Киіз үй соқпағы&lt;/h3&gt;
+  &lt;p&gt;6 км, екі сағаттық жол&lt;/p&gt;
+&lt;/article&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.card {
+  position: relative;
+  width: 260px;
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.card img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.card h3 { margin: 8px 0 0; }
+.card p { margin: 4px 0 0; }
+.badge { padding: 4px 12px; border-radius: 99px; color: #fff; background: #9b2335; }</code></pre><pre data-file="jota.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"&gt;
+  &lt;rect width="320" height="200" fill="#f6c9a0"/&gt;
+  &lt;circle cx="236" cy="70" r="24" fill="#fff1d6"/&gt;
+  &lt;path d="M0 130 70 62l48 50 58-68 74 80 70-40v116H0z" fill="#8a7ca8"/&gt;
+  &lt;path d="m176 44-20 24 12 6 10-8 14 10 6-8z" fill="#fff"/&gt;
+  &lt;path d="m0 158 88-54 72 46 72-34 88 40v44H0z" fill="#5b5d8a"/&gt;
+  &lt;path d="M0 178q130-30 320 0v22H0z" fill="#2f4858"/&gt;
+  &lt;path d="M58 178v-14q18-18 36 0v14z" fill="#f3ead9"/&gt;
+  &lt;path d="M72 178v-12h8v12z" fill="#9b2335"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption><code>right: 10px</code> орнына <code>left: 10px</code>, сосын <code>top: 10px</code> орнына <code>bottom: 10px</code> жаз. Белгі неге суреттің емес, бүкіл карточканың түбіне барды?</figcaption>
+</figure>
+<p>Әдетте браузер элементтерді HTML ретімен бірінен соң бірін қояды да, бір-бірінің үстіне шығармайды. Бұл - <strong>қалыпты ағын</strong> (<span class="term-en">normal flow</span>). Сол ретпен белгі суреттің астында тұруы керек еді.</p>
+<p><code>position: absolute</code> оны ағыннан шығарды, ал <code>top</code> мен <code>right</code> карточканың жоғарғы және оң жақ шетінен 10 пиксельге қойды. Сурет те, тақырып та қозғалған жоқ: олар үшін белгі енді жоқ сияқты.</p>
+<p><code>position</code> қасиетінің бес мәні бар. Қалғандарын бір-бірлеп көреміз.</p>
+<table><thead><tr><th scope="col">Мәні</th><th scope="col">Элемент қайда тұрады</th><th scope="col">Ағындағы орны сақтала ма</th></tr></thead><tbody><tr><td><code>static</code></td><td>өз орнында, ештеңе жазылмаса, осы</td><td>иә</td></tr><tr><td><code>relative</code></td><td>өз орнынан жылжиды</td><td>иә</td></tr><tr><td><code>absolute</code></td><td>тірек қораптың шетінен өлшенеді</td><td>жоқ</td></tr><tr><td><code>sticky</code></td><td>өз орнында, айналдырғанда шекке жабысады</td><td>иә</td></tr><tr><td><code>fixed</code></td><td>экранның шетінен өлшенеді</td><td>жоқ</td></tr></tbody></table>
+<h2 id="places">Орны сақтала ма</h2>
+<p>Алдымен болжап көр: үш қораптың ортаншысына ғана қасиет берілген.</p>
+<div class="wd-predict" data-wd="w13-keep" data-kind="web" data-view="page">
+<p class="wd-q">Екінші қорап төмен және оңға жылжиды. Үшінші қорап қайда тұрады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;1&lt;/p&gt;
+&lt;p class="moved"&gt;2&lt;/p&gt;
+&lt;p&gt;3&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.moved {
+  position: relative;
+  top: 30px;
+  left: 50px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">p { width: 160px; margin: 0 0 6px; padding: 10px; background: #f0dcae; }
+.moved { color: #fff; background: #1f5f8b; }</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w13-keep" value="0"> <span>Ол да 30 пиксель төмен түседі</span></label><label><input type="radio" name="w13-keep" value="1"> <span>Жоғары көтеріліп, екіншінің орнын алады</span></label><label><input type="radio" name="w13-keep" value="2"> <span>Екінші қораптың сол жағына көтеріледі</span></label><label><input type="radio" name="w13-keep" value="3"> <span>Өз орнында қалады, екінші қорап оның бір бөлігін жабады</span></label></fieldset>
+<div class="wd-why" hidden><p><code>relative</code> элементтің өзін ғана жылжытады. Оның ағындағы орны бос қалады, көршілері ештеңе сезбейді. <code>top</code> орнына <code>margin-top: 30px</code> жазсаң, үшінші қорап та төмен түсер еді.</p></div>
+</div>
+<p>Мұндай жылжытуды <strong>қатысты орналасу</strong> (<span class="term-en">relative positioning</span>) дейді. <code>absolute</code> мәні беретін <strong>абсолют орналасу</strong> (<span class="term-en">absolute positioning</span>) басқаша жұмыс істейді. Екеуін қатар қойып көр, үзік сызық - әр санның ағындағы орны.</p>
+<figure class="wd-live" data-wd="w13-places" data-kind="web" data-view="page" data-h="180">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="pair"&gt;
+  &lt;section&gt;
+    &lt;h4&gt;relative&lt;/h4&gt;
+    &lt;div class="slot"&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="slot"&gt;&lt;p class="rel"&gt;2&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="slot"&gt;&lt;p&gt;3&lt;/p&gt;&lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;h4&gt;absolute&lt;/h4&gt;
+    &lt;div class="slot"&gt;&lt;p&gt;1&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="slot"&gt;&lt;p class="abs"&gt;2&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="slot"&gt;&lt;p&gt;3&lt;/p&gt;&lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">section { position: relative; }
+
+.rel {
+  position: relative;
+  top: 14px;
+  left: 26px;
+}
+
+.abs {
+  position: absolute;
+  top: 14px;
+  left: 26px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.pair { display: flex; gap: 24px; }
+section { flex: 1; }
+h4 { margin: 0 0 8px; }
+.slot { margin-bottom: 8px; border: 2px dashed #7a8594; }
+.slot p { box-sizing: border-box; width: 80px; margin: 0; padding: 8px; background: #f0dcae; }
+.slot .rel, .slot .abs { color: #fff; background: #1f5f8b; }</code></pre></div>
+<figcaption><code>.abs</code> ережесіндегі <code>absolute</code> сөзін <code>relative</code> қыл: жұқа сызыққа айналған орын қайта ашылады.</figcaption>
+</figure>
+<p>Екі көк қорапқа бірдей <code>top: 14px; left: 26px</code> берілген. Сол жақтағысы өз орнынан жылжыды, орны бос тұр. Оң жақтағысының орны жабылып, жұқа сызыққа айналды, 3 саны жоғары көтерілді. Оның 14 пикселі өз орнынан емес, бөлімнің жоғарғы шетінен саналды.</p>
+<h2 id="absolute">Неден өлшенеді</h2>
+<p>Абсолют элемент өзіне <strong>тірек қорап</strong> (<span class="term-en">containing block</span>) іздейді. Браузер сыртқы элементтерді ішінен бастап бірінен соң бірін тексереді де, <code>position</code> мәні <code>static</code> емес біріншісіне тоқтайды. Ондайы болмаса, элемент беттің басынан өлшенеді.</p>
+<p>Мына екі карточканың екеуінде де белгі бар. Бірақ біреуі ғана көрінеді, ол да карточкадан тыс жерде.</p>
+<figure class="wd-live" data-wd="w13-lost" data-kind="web" data-view="page" data-h="170">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Апталық соқпақтар&lt;/h3&gt;
+&lt;div class="cards"&gt;
+  &lt;article class="card"&gt;
+    &lt;span class="badge"&gt;Жеңіл&lt;/span&gt;
+    &lt;p&gt;Өзен жағасы&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;article class="card"&gt;
+    &lt;span class="badge"&gt;Қиын&lt;/span&gt;
+    &lt;p&gt;Қарлы асу&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.card {
+  padding: 40px 12px 8px;
+  background: #e3ecdf;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.badge { padding: 2px 10px; border-radius: 99px; color: #fff; background: #9b2335; }</code></pre></div>
+<figcaption>«Жеңіл» белгісі қайда екенін ойла, сосын <code>.card</code> ережесіне <code>position: relative;</code> жолын қос: екі белгі де өз карточкасына оралады.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Белгіге <code>position: absolute</code> жазып, карточкаға <code>position: relative</code> жазуды ұмыту. Белгілердің бәрі беттің бір бұрышына жиналып, бірінің астында бірі қалады. <code>relative</code> алған карточка ешқайда жылжымайды, ол тек тірек болады.</p>
+</div>
+<p>Төрт шетті бір жолмен беруге де болады. <code>inset: 0</code> - <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code> төртеуі де 0 деген сөз. Ені мен биіктігі берілген элементке <code>margin: auto</code> қоссаң, айналасындағы бос орын теңесіп, ол дәл ортаға түседі.</p>
+<figure class="wd-live" data-wd="w13-cover" data-kind="web" data-view="page" data-h="220">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="cover"&gt;
+  &lt;img src="jota.svg" alt="Бейненің мұқабасы: тау жотасы" width="320" height="200"&gt;
+  &lt;button class="play" type="button" aria-label="Бейнені ойнату"&gt;▶&lt;/button&gt;
+  &lt;span class="time"&gt;4:25&lt;/span&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.cover {
+  position: relative;
+  width: 290px;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  width: 60px;
+  height: 60px;
+  margin: auto;
+}
+
+.time {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.cover img { display: block; width: 100%; height: auto; }
+.play { border: 0; border-radius: 50%; font-size: 22px; background: #fff; }
+.time { padding: 2px 8px; color: #fff; background: #1d2733; }</code></pre><pre data-file="jota.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"&gt;
+  &lt;rect width="320" height="200" fill="#a9c7dd"/&gt;
+  &lt;circle cx="236" cy="64" r="24" fill="#fff1d6"/&gt;
+  &lt;path d="M0 130 70 62l48 50 58-68 74 80 70-40v116H0z" fill="#6f8aa5"/&gt;
+  &lt;path d="m176 44-20 24 12 6 10-8 14 10 6-8z" fill="#fff"/&gt;
+  &lt;path d="m0 158 88-54 72 46 72-34 88 40v44H0z" fill="#4a6b57"/&gt;
+  &lt;path d="M0 178q130-30 320 0v22H0z" fill="#2f4a3c"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption><code>.time</code> ережесіндегі <code>right</code> пен <code>bottom</code> жолдарының орнына <code>inset: auto 0 0 0;</code> жаз. <code>auto</code> - «бұл шетті есепке алма» деген сөз: жазу төменгі шетке жайылды.</figcaption>
+</figure>
+<p>Мән теріс те бола алады: <code>top: -12px</code> элементті тірек қораптың жоғарғы шетінен 12 пиксель сыртқа шығарады.</p>
+<p>Пайызбен де жазуға болады: <code>left: 25%</code> - қорап енінің төрттен бірі. Бірақ бұл нүктеге элементтің ортасы емес, сол жақ шеті келеді. Ені 44 пиксель белгінің ортасы керек болса, оны енінің жартысына кері шегіндіресің: <code>margin-left: -22px</code>.</p>
+<h2 id="scroll">Айналдырғанда орнында</h2>
+<p>Ұзын тізімде қай бөлімде тұрғаның көрініп тұрса, ыңғайлы. Мына тізімді айналдырып көр.</p>
+<figure class="wd-live" data-wd="w13-sticky" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="box"&gt;
+  &lt;section&gt;&lt;h4&gt;А&lt;/h4&gt;&lt;p&gt;Айша&lt;/p&gt;&lt;p&gt;Алуа&lt;/p&gt;&lt;p&gt;Аружан&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h4&gt;Д&lt;/h4&gt;&lt;p&gt;Дана&lt;/p&gt;&lt;p&gt;Дәурен&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h4&gt;Е&lt;/h4&gt;&lt;p&gt;Ерлан&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h4&gt;Ж&lt;/h4&gt;&lt;p&gt;Жанель&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h4&gt;М&lt;/h4&gt;&lt;p&gt;Мадина&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h4&gt;С&lt;/h4&gt;&lt;p&gt;Санжар&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h4&gt;Т&lt;/h4&gt;&lt;p&gt;Тимур&lt;/p&gt;&lt;/section&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  height: 200px;
+  overflow: auto;
+}
+
+.box h4 {
+  position: sticky;
+  top: 0;
+  background: #1f5f8b;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.box { border: 2px solid #1f5f8b; }
+.box h4 { margin: 0; padding: 4px 12px; color: #fff; }
+.box p { margin: 0; padding: 10px 12px; }</code></pre></div>
+<figcaption>Әріп өз бөлімі біткенше жоғарыда тұрады. Енді <code>top: 0;</code> жолын өшіріп, қайта айналдыр.</figcaption>
+</figure>
+<p><code>position: sticky</code> - <strong>жабысқақ орналасу</strong> (<span class="term-en">sticky positioning</span>). Тақырып тізіммен бірге жылжиды, <code>top: 0</code> шегіне жеткенде тоқтайды, ал бөлімі біткенде онымен бірге кетеді: ол өзі тұрған элементтің шегінен шықпайды.</p>
+<p>Екі шарты бар. <code>top</code> сияқты шек жазылмаса, элемент жабыспайды. Фоны болмаса, астынан өткен мәтін көрініп тұрады.</p>
+<div class="wd-predict" data-wd="w13-parent" data-kind="web" data-view="page" data-h="190">
+<p class="wd-q">Тақырып енді бөлек қораптың ішінде тұр, ол үзік сызықпен көрсетілген. Тізімді айналдырсаң, тақырып қайда болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="box"&gt;
+  &lt;div class="head"&gt;&lt;h4&gt;Шахмат үйірмесі&lt;/h4&gt;&lt;/div&gt;
+  &lt;p&gt;Айша&lt;/p&gt;
+  &lt;p&gt;Ерлан&lt;/p&gt;
+  &lt;p&gt;Дана&lt;/p&gt;
+  &lt;p&gt;Нұрлан&lt;/p&gt;
+  &lt;p&gt;Әлия&lt;/p&gt;
+  &lt;p&gt;Тимур&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  height: 160px;
+  overflow: auto;
+}
+
+.head h4 {
+  position: sticky;
+  top: 0;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.box { border: 2px solid #1f5f8b; }
+.head { border: 2px dashed #9b2335; }
+.head h4 { margin: 0; padding: 4px 12px; color: #fff; background: #1f5f8b; }
+.box p { margin: 0; padding: 10px 12px; }</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w13-parent" value="0"> <span>Тізімнің жоғарғы шетінде тұрып қалады</span></label><label><input type="radio" name="w13-parent" value="1"> <span>Аттармен бірге жоғары кетіп қалады</span></label><label><input type="radio" name="w13-parent" value="2"> <span>Орнында тұрады, бірақ аттар оның үстінен өтеді</span></label></fieldset>
+<div class="wd-why" hidden><p>Жабысқақ элемент өзі тұрған элементтің ішінде ғана жүреді. Ал <code>.head</code> қорабының биіктігі тақырыптың өзіндей, оның ішінде жылжитын жер жоқ. <code>position: sticky; top: 0;</code> жолдарын <code>.head</code> элементінің өзіне берсең, ол тұрып қалады: ол тікелей ұзын тізімнің ішінде.</p></div>
+</div>
+<p>Ал <code>fixed</code> мәні элементті экранның өзіне байлайды, өзі тұрған элемент те оны ұстай алмайды.</p>
+<figure class="wd-live" data-wd="w13-fixed" data-kind="web" data-view="page" data-h="220">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Себет&lt;/h3&gt;
+&lt;ul&gt;
+  &lt;li&gt;Дәптер, 48 бет&lt;/li&gt;
+  &lt;li&gt;Қалам, көк&lt;/li&gt;
+  &lt;li&gt;Сызғыш, 30 см&lt;/li&gt;
+  &lt;li&gt;Өшіргіш&lt;/li&gt;
+  &lt;li&gt;Бояу, 12 түс&lt;/li&gt;
+  &lt;li&gt;Қайшы&lt;/li&gt;
+  &lt;li&gt;Желім&lt;/li&gt;
+  &lt;li&gt;Соңғы тауар: күнделік&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class="pay"&gt;
+  &lt;strong&gt;4 850 ₸&lt;/strong&gt;
+  &lt;button type="button"&gt;Рәсімдеу&lt;/button&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body {
+  padding-bottom: 60px;
+}
+
+.pay {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">li { padding: 6px 0; }
+.pay { display: flex; justify-content: space-between; align-items: center; }
+.pay { padding: 12px 16px; color: #fff; background: #2f5d46; }</code></pre></div>
+<figcaption>Бетті айналдыр, жолақ қозғалмайды. Сосын <code>padding-bottom</code> жолын өшіріп, ең төменге түс: соңғы тауар қайда?</figcaption>
+</figure>
+<p><code>position: fixed</code> - <strong>бекітілген орналасу</strong> (<span class="term-en">fixed positioning</span>). Элемент экранның шетінен өлшенеді, бет қанша жылжыса да, орнында тұрады. Бірақ ағында оның орны жоқ, сондықтан мазмұнның үстін жабады. Соңғы тауар көрінуі үшін <code>body</code> төменінде жолақтың биіктігінен сәл көбірек орын қалдырдық: <code>padding-bottom: 60px</code>.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Жоғарғы жолақтың астында қалған тақырып. Беттің басында жабысқақ не бекітілген жолақ тұрса, <code>#route</code> сияқты сілтеме бөлімді экранның ең шетіне апарады да, бөлімнің атауы жолақтың астына кіріп кетеді.</p>
+<p>Мұны бір жол шешеді: <code>html { scroll-padding-top: 64px; }</code>. Енді браузер бөлімге айналдырғанда жоғарыдан 64 пиксель орын қалдырады.</p>
+</div>
+<h2 id="layers">Қайсысы үстінде</h2>
+<p>Екі элемент бір жерге түссе, біреуі үстінде тұруы керек. <code>position</code> берілген элемент берілмегенінің үстінде тұрады. Екеуіне де берілсе, HTML-де кейін жазылғаны үстінде. Осы ретті <code>z-index</code> өзгертеді: саны үлкені жоғары.</p>
+<figure class="wd-live" data-wd="w13-stack" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="stack"&gt;
+  &lt;p class="a"&gt;А: z-index 1&lt;/p&gt;
+  &lt;p class="b"&gt;Б: z-index 3&lt;/p&gt;
+  &lt;p class="c"&gt;В: z-index 2&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.stack p { position: absolute; }
+
+.a { top: 0; left: 0; z-index: 1; }
+.b { top: 45px; left: 65px; z-index: 3; }
+.c { top: 90px; left: 130px; z-index: 2; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.stack { position: relative; height: 190px; }
+.stack p { display: flex; box-sizing: border-box; width: 150px; height: 95px; margin: 0; }
+.stack p { padding: 10px; border-radius: 10px; color: #fff; }
+.a { background: #1f5f8b; }
+.b { background: #9b2335; }
+.c { align-items: end; justify-content: end; background: #2f5d46; }</code></pre></div>
+<figcaption>Үш <code>z-index</code> жолын түгел өшір: енді HTML-де кейін жазылғаны үстінде. Сосын <code>.a</code> ережесіне ғана <code>z-index: 10;</code> қайтар.</figcaption>
+</figure>
+<p><code>z-index</code> кез келген элементке әсер ете бермейді. Элементте <code>position</code> болуы керек, не ол flex контейнердің не тордың баласы болуы керек. Қалғандарына жазылған сан ештеңе өзгертпейді.</p>
+<p>Енді бір қызық жағдай: саны үлкен элемент кішісінің астында қалуы мүмкін бе?</p>
+<div class="wd-predict" data-wd="w13-trapped" data-kind="web" data-view="page">
+<p class="wd-q">Кеңестің саны 999, суреттің саны 2. Екеуі қабаттасқан жерде қайсысы көрінеді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="menu"&gt;
+  Мәзір
+  &lt;div class="tip"&gt;Кеңес, z-index: 999&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="photo"&gt;Сурет, z-index: 2&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.menu { position: relative; z-index: 1; }
+.tip { position: absolute; z-index: 999; }
+.photo { position: relative; z-index: 2; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.menu { width: 90px; padding: 10px; background: #f0dcae; }
+.tip { top: 28px; left: 40px; width: 170px; padding: 12px; color: #fff; background: #9b2335; }
+.photo { margin-top: 14px; padding: 30px 12px; color: #fff; background: #1f5f8b; }</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w13-trapped" value="0"> <span>Кеңес, өйткені 999 саны 2-ден үлкен</span></label><label><input type="radio" name="w13-trapped" value="1"> <span>Кеңес, өйткені ол абсолют элемент</span></label><label><input type="radio" name="w13-trapped" value="2"> <span>Сурет, өйткені кеңес саны 1 мәзірдің ішінде тұр</span></label><label><input type="radio" name="w13-trapped" value="3"> <span>Сурет, өйткені кеңестің саны тым үлкен</span></label></fieldset>
+<div class="wd-why" hidden><p>999 саны тек мәзірдің ішінде салыстырылады. Сырттан қарағанда екі-ақ элемент бар: саны 1 мәзір және саны 2 сурет. Кеңес мәзірмен бірге суреттің астында қалды.</p></div>
+</div>
+<p><code>z-index</code> алған элемент ішіндегілермен бірге жеке топ құрайды. Мұны <strong>қабаттасу контексі</strong> (<span class="term-en">stacking context</span>) дейді. Іштегі сандар тек өзара салыстырылады, ал сыртта бүкіл топ бір ғана санмен тұрады. Үстелде үйілген кітаптар сияқты: астыңғы кітаптың 999-беті де үстіңгі кітаптан жоғары шықпайды.</p>
+<p>Ондай топты <code>z-index</code> қана емес, <code>fixed</code>, <code>sticky</code> және 1-ден кіші <code>opacity</code> де құрайды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Мәзір басқа элементтің астында қалса, оның санын 9999 қыла салу. Кедергі - сан емес, топ. Мәзірді қоршаған сыртқы элементтерді бірінен соң бірін тексер де, <code>z-index</code> берілгенін тап. Өзгеретін сан - сонікі.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: Қабат санамай ашылатын терезе</summary><div class="details-body">
+<p>Браузерде бәрінің үстінде тұратын бөлек қабат бар. Элементке <code>popover</code> атрибутын берсең, ол әдетте көрінбейді, ал батырма басылғанда сол қабатқа шығады:</p>
+<pre data-lang="html"><code class="language-html">&lt;button popovertarget="help"&gt;Көмек&lt;/button&gt;
+&lt;div id="help" popover&gt;Сұрағың болса, 102-кабинетке кел.&lt;/div&gt;</code></pre>
+<p>Оған <code>z-index</code> керек емес, ешбір топ оны жауып қалмайды. <code>Esc</code> пернесі не сырттағы басу оны өзі жабады.</p>
+</div></details>
+<h2 id="choose">Қай тәсіл қашан</h2>
+<table><thead><tr><th scope="col">Не керек</th><th scope="col">Не жазасың</th></tr></thead><tbody><tr><td>сурет бұрышына белгі, батырмаға сан</td><td>сыртқысына <code>relative</code>, белгінің өзіне <code>absolute</code></td></tr><tr><td>айналдырғанда көрініп тұратын тақырып</td><td><code>sticky</code>, <code>top: 0</code> және фон</td></tr><tr><td>экран түбіндегі жолақ не батырма</td><td><code>fixed</code> және бетте сонша бос орын</td></tr><tr><td>қатар, бағандар, ортаға қою</td><td><code>position</code> емес, Flexbox не Grid</td></tr></tbody></table>
+<p>Абсолют элемент көршілерін көрмейді. Беттің бөліктерін онымен тізсең, мәтін екі жолға созылғанда олар бірін-бірі жабады. Сондықтан жобаны Flexbox пен Grid жинайды, ал <code>position</code> солардың үстіне шығатын ұсақ бөліктерге керек.</p>
+<p>Кейде бәрі дұрыс жазылса да, істемейді. Онда сыртқы элементтердің <code>overflow</code> қасиетін қара:</p>
+<ul><li><code>overflow: hidden</code> қораптың шетінен шығып тұрған белгіні кесіп тастайды;</li><li>сыртқы элементтердің бірінде <code>overflow: hidden</code> не <code>auto</code> тұрса, <code>sticky</code> бетке емес, сол қорапқа жабысады. Бетті айналдырғанда тақырып кетіп қалады.</li></ul>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-discount" data-wd="w13-discount" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Кесенің жеңілдігі</h3></div>
+<p>Қыш ыдыстар дүкенінде «−30%» жазуы сурет пен тақырыптың арасында тұр. Оны суреттің үстіне шығар:</p>
+<ul><li><code>.sale</code> карточканың сол жақ жоғарғы бұрышында, екі шеттен де 12 пиксель қашық;</li><li>одан босаған орын жабылып, <code>&lt;h3&gt;</code> суреттің дәл астына көтеріледі;</li><li>карточка беттің басқа жеріне ауысса, белгі онымен бірге көшеді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bell" data-wd="w13-bell" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Оқылмаған үш хабар</h3></div>
+<p>Хабар саны батырманың ішінде, сөздің жанында тұр. Оны қосымшалардағыдай бұрышқа шығар:</p>
+<ul><li><code>.count</code> дөңгелегінің ортасы батырманың оң жақ жоғарғы бұрышына дәл келеді;</li><li>дөңгелек 24×24 пиксель болып қалады;</li><li>батырма қысқарып, «Хабарлар» сөзіне ғана лайық болады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-flowers" data-wd="w13-flowers" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Үш белгі, бір бұрыш</h3></div>
+<p>Көшет дүкенінде әр гүлдің қанша қалғаны өз карточкасының бұрышында жазылып тұруы керек. Ал бетте бір ғана белгі көрінеді, ол да бүкіл қатардың шетінде. Қате <code>style.css</code> файлында:</p>
+<ul><li>әр <code>.tag</code> өз карточкасында, оң жақ және төменгі шеттен 8 пиксель қашық;</li><li>карточкалардың орны мен ені өзгермейді;</li><li>HTML-ге тиме.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-caption" data-wd="w13-caption" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Фотокөрменің жазуы</h3></div>
+<p>Фотокөрмеде суреттің атауы оның астында, бөлек жолда тұр. Атауды суреттің үстіне көшір:</p>
+<ul><li><code>figcaption</code> суреттің төменгі шетіне тіреледі, сол жақ шетінен оң жақ шетіне дейін жетеді;</li><li><code>&lt;figure&gt;</code> биіктігі суреттің биіктігіне тең, астында бос орын қалмайды;</li><li>жазу ақ түсті, артында қараңғы фон не қараңғыға ауысатын градиент бар: сонда ол кез келген суретте оқылады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-results" data-wd="w13-results" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Жүзу жарысының кестесі</h3></div>
+<p>Жарыс нәтижесі ұзын, төмен түскенде қай баған не екені ұмытылады. Кестені жинақы қыл:</p>
+<ul><li><code>.scroll</code> биіктігі 220 пиксель, сыймаған қатарлар соның ішінде айналады;</li><li>айналдырғанда баған атаулары (<code>th</code>) қораптың жоғарғы шетінде қалады;</li><li>олардың фоны бар, астынан өткен сандар көрінбейді;</li><li>кестенің басында бірінші спортшы атаулардың астында жасырынып қалмайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pins" data-wd="w13-pins" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ауыл картасындағы белгілер</h3></div>
+<p>Ауыл картасына үш белгі қой. Орындары картаның ені мен биіктігіне қарай пайызбен берілген:</p>
+<ul><li><code>.school</code> - солдан 25%, жоғарыдан 30%;</li><li><code>.shop</code> - солдан 62%, жоғарыдан 24%;</li><li><code>.stop</code> - солдан 71%, жоғарыдан 62%.</li></ul>
+<p>Белгінің шеті емес, дәл <strong>ортасы</strong> сол нүктеде тұрады. Өлшемі 44×44 пиксель болып қалады. Карта 360 пиксель экранға тарылса да, 900 пиксель экранда кеңейсе де, белгілер өз нүктесінен ауытқымайды.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-menu" data-wd="w13-menu" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Суреттің астында қалған мәзір</h3></div>
+<p>Жолбасшы сайтында «Бөлімдер» мәзірі ашық тұр, бірақ тармақтары суреттің астында қалған. <code>.list</code> ережесінде <code>z-index: 100</code> бар, ол да көмектеспеді. <code>style.css</code> файлын түзет:</p>
+<ul><li>мәзірдің үш тармағы да суреттің үстінде түгел көрінеді;</li><li>бетті айналдырғанда <code>.top</code> жолағы экранның жоғарғы шетінде қалады, ал сурет оның астынан өтеді;</li><li>«Күзгі Алатау» жазуы суреттің сол жақ төменгі бұрышында қалады;</li><li>мәзір батырманың дәл астында ашылады, HTML өзгермейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-guide" data-wd="w13-guide" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Ұзын беттің төрт көмекшісі</h3></div>
+<p>Үңгірге сапар туралы бет ұзын. HTML дайын, <code>style.css</code> файлында оны оқуға ыңғайлы қыл:</p>
+<ul><li><code>.top</code> жолағы айналдырғанда экранның жоғарғы шетінде қалады, мәтін оның астынан өтеді;</li><li>мәзірдегі сілтеме бөлімге апарғанда, бөлімнің атауы жолақтың астында қалмайды;</li><li><code>.up</code> сілтемесі экранның оң жақ төменгі бұрышында, екі шеттен де 16 пиксель қашық тұрады, бет жылжыса да қозғалмайды;</li><li><code>.skip</code> сілтемесі әдетте экранда көрінбейді, ал <code>Tab</code> басып фокус келгенде жоғарыда, бәрінің үстінде шығады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>position: relative</code> элементті өз орнынан жылжытады, орны сақталады. Көбіне ол ішіндегі абсолют элементке тірек болу үшін жазылады.</li><li><code>position: absolute</code> элементті ағыннан шығарады. Ол <code>position</code> берілген ең жақын сыртқы элементтен өлшенеді, ондайы жоқ болса, беттің басынан.</li><li><code>inset: 0</code> - төрт шеттен бірдей 0. Өлшемі бар элементке <code>margin: auto</code> қоссаң, ол дәл ортада тұрады.</li><li><code>sticky</code> элементке <code>top</code> сияқты шек пен фон керек. Ол өзі тұрған элементтің шегінен шықпайды.</li><li><code>fixed</code> экранға байланады да, мазмұнды жабады. Сондықтан бетте оған орын қалдырылады.</li><li><code>z-index</code> сандары бір қабаттасу контексінің ішінде ғана салыстырылады. 999 да өз тобынан жоғары шықпайды.</li><li>Беттің жобасын <code>position</code> емес, Flexbox пен Grid жинайды.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>қалыпты ағын</strong> (<span class="term-en">normal flow</span>)</dt><dd>Элементтердің HTML ретімен бірінен соң бірі тұратын әдеттегі тәртібі.</dd></div><div><dt><strong>қатысты орналасу</strong> (<span class="term-en">relative positioning</span>)</dt><dd>Элемент өз орнынан жылжиды, ал сол орын бос сақталады.</dd></div><div><dt><strong>абсолют орналасу</strong> (<span class="term-en">absolute positioning</span>)</dt><dd>Элемент көршілерінің арасынан шығады, орны жабылады, шеттері тірек қораптан өлшенеді.</dd></div><div><dt><strong>тірек қорап</strong> (<span class="term-en">containing block</span>)</dt><dd>Абсолют элементтің <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code> мәндері шетінен саналатын сыртқы элемент.</dd></div><div><dt><strong>жабысқақ орналасу</strong> (<span class="term-en">sticky positioning</span>)</dt><dd>Элемент бөлімімен бірге жылжиды да, көрсетілген шекке жеткенде тоқтайды.</dd></div><div><dt><strong>бекітілген орналасу</strong> (<span class="term-en">fixed positioning</span>)</dt><dd>Элемент экранның шетінен өлшенеді, бет жылжыса да орнында қалады.</dd></div><div><dt><strong>қабаттасу контексі</strong> (<span class="term-en">stacking context</span>)</dt><dd>Элемент пен оның ішіндегілерден құралған топ. Іштегі <code>z-index</code> сандары одан сыртқа шықпайды.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd13-self"><li><input type="checkbox"> <span>Белгіні карточканың керек бұрышына қою</span></li><li><input type="checkbox"> <span>Абсолют элемент қай қораптан өлшенетінін алдын ала айту</span></li><li><input type="checkbox"> <span>Айналдырғанда тақырыпты жоғарғы шетке жабыстыру</span></li><li><input type="checkbox"> <span>Экранға бекітілген жолақ мазмұнды жаппайтындай орын қалдыру</span></li><li><input type="checkbox"> <span>Қабаттардың ретін басқару және мәзір неге астында қалғанын табу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. Белгіге <code>position: absolute; top: 0; right: 0</code> жазылған, ал сыртқы элементтерінің ешқайсысында <code>position</code> жоқ. Белгі қайда тұрады?</p>
+<label><input type="radio" value="a"> Өзі тұрған элементтің оң жақ бұрышында</label>
+<label><input type="radio" value="b"> Өз орнында, ештеңе өзгермейді</label>
+<label><input type="radio" value="c"> Беттің басында, оң жақ шетте</label>
+<label><input type="radio" value="d"> Көрінбейді, өйткені тірегі жоқ</label>
+<p class="explain">Тірек табылмаса, элемент беттің басынан өлшенеді. Өзі тұрған элемент өздігінен тірек болмайды, оған <code>position: relative</code> керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">2. Карточкаға <code>position: relative</code> ғана жазылды, <code>top</code> пен <code>left</code> жоқ. Не өзгереді?</p>
+<label><input type="radio" value="a"> Карточка ағыннан шығып, көршісін жабады</label>
+<label><input type="radio" value="b"> Көзге ештеңе өзгермейді, бірақ ішіндегі абсолют элементтерге тірек болады</label>
+<label><input type="radio" value="c"> Карточка беттің басына көшеді</label>
+<label><input type="radio" value="d"> Карточканың ішіндегі мәтін ортаға тураланады</label>
+<p class="explain">Шеті берілмесе, <code>relative</code> ештеңе жылжытпайды. Ағыннан шығаратын - <code>absolute</code> пен <code>fixed</code>.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Екі элементке <code>position</code> берілді де, көршілері жылжып, олардың орнын бірден иемденді. Қай мәндер осылай істейді?</p>
+<label><input type="radio" value="a"> <code>relative</code> және <code>sticky</code></label>
+<label><input type="radio" value="b"> <code>static</code> және <code>relative</code></label>
+<label><input type="radio" value="c"> <code>sticky</code> және <code>fixed</code></label>
+<label><input type="radio" value="d"> <code>absolute</code> және <code>fixed</code></label>
+<p class="explain">Осы екеуі ғана элементті ағыннан шығарады. <code>relative</code> пен <code>sticky</code> элементтің орнын сақтайды, сондықтан көршілері қозғалмайды.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. Тақырыпқа <code>position: sticky</code> мен фон берілді, бірақ айналдырғанда ол бетпен бірге кетіп қалады. Алдымен нені тексересің?</p>
+<label><input type="radio" value="a"> <code>top</code> мәні жазылған ба</label>
+<label><input type="radio" value="b"> <code>z-index</code> жеткілікті үлкен бе</label>
+<label><input type="radio" value="c"> Ені <code>100%</code> берілген бе</label>
+<label><input type="radio" value="d"> Тақырып <code>&lt;header&gt;</code> ішінде ме</label>
+<p class="explain">Шек көрсетілмесе, жабысатын жер жоқ. <code>z-index</code> қабаттың ретіне ғана қатысты, ал тегтің атауы мүлде әсер етпейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">5. Кәдімгі абзацқа <code>z-index: 50</code> жазылды, басқа қасиеті жоқ. Ол көрші суреттің үстіне шыға ма?</p>
+<label><input type="radio" value="a"> Иә, 50 кез келген берілмеген саннан үлкен</label>
+<label><input type="radio" value="b"> Иә, бірақ сурет HTML-де бұрын жазылса ғана</label>
+<label><input type="radio" value="c"> Жоқ, өйткені 100-ден кіші сан есепке алынбайды</label>
+<label><input type="radio" value="d"> Жоқ, <code>z-index</code> мұндай абзацқа әсер етпейді</label>
+<p class="explain"><code>z-index</code> үшін элементтің <code>position</code> мәні <code>static</code> болмауы керек, не ол flex контейнердің не тордың баласы болуы керек. Санның үлкендігі мұны өзгертпейді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Мәзірдің <code>z-index</code> саны 9999, бірақ ол терезенің астында қалды. Терезенің саны 5. Ең ықтимал себебі қандай?</p>
+<label><input type="radio" value="a"> Браузер 1000-нан үлкен санды қабылдамайды</label>
+<label><input type="radio" value="b"> Мәзір <code>z-index</code> саны 5-тен кіші элементтің ішінде тұр</label>
+<label><input type="radio" value="c"> Терезе HTML-де мәзірден кейін жазылған</label>
+<label><input type="radio" value="d"> Мәзірге <code>position: absolute</code> берілген</label>
+<p class="explain">Іштегі сан өз қабаттасу контексінің сыртына шықпайды, тереземен сыртқы элементтің саны салыстырылады. HTML реті сандар тең болғанда ғана шешеді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Экранның түбінде биіктігі 64 пиксель бекітілген жолақ бар. Беттің соңғы жолы оның астында қалып қойды. Не істеу керек?</p>
+<label><input type="radio" value="a"> <code>body</code> тегіне <code>padding-bottom: 64px</code> беру</label>
+<label><input type="radio" value="b"> Жолаққа <code>z-index: -1</code> жазу</label>
+<label><input type="radio" value="c"> Соңғы абзацқа <code>position: relative</code> беру</label>
+<label><input type="radio" value="d"> Жолақтың биіктігін <code>height: auto</code> қылу</label>
+<p class="explain">Бекітілген элемент ағында орын алмайды, сондықтан орынды бетке өзің қосасың. Теріс <code>z-index</code> жолақты мазмұнның астына жіберіп, батырмасын бастырмай қоюы мүмкін.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. Үш карточканы қатар қою керек, мәтіндерінің ұзындығы әртүрлі. Неге <code>position: absolute</code> мен <code>left: 0</code>, <code>left: 220px</code>, <code>left: 440px</code> жарамайды?</p>
+<label><input type="radio" value="a"> Абсолют элементке ен беруге болмайды</label>
+<label><input type="radio" value="b"> <code>left</code> үш рет қайталанса, соңғысы ғана орындалады</label>
+<label><input type="radio" value="c"> Контейнердің биіктігі нөл болып, келесі бөлік карточкалардың астына кіріп кетеді</label>
+<label><input type="radio" value="d"> Абсолют элементтер телефонда көрсетілмейді</label>
+<p class="explain">Ағыннан шыққан балалар контейнердің биіктігіне қосылмайды, экран тарылса, келесі жолға да түспейді. Grid пен Flexbox екеуін де өзі шешеді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-13.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>15 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-12.html"><small>Алдыңғы</small>← CSS · 6-сабақ: CSS Grid</a>
+        <a class="next" href="week-14.html"><small>Келесі</small>CSS · 8-сабақ: Бейімделгіш бет →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

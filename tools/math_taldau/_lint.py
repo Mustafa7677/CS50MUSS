@@ -56,7 +56,7 @@ def kz(n, case):
     w = spoken(s)
     if not w:
         raise ValueError(f"kz(): «{n}» оқылуы белгісіз (сан не x, y, z, n, k, i, t, a, b, c, r болуы керек)")
-    s = re.sub(r"^(-?)(\d+)/(\d+)$", r"\1\\frac{\2}{\3}", s).replace("{,}", ",").replace(",", "{,}")
+    s = s.replace("{,}", ",").replace(",", "{,}")
     return f"${s}$-{_W[w].split()[_FORM[c]]}"
 
 
@@ -85,7 +85,7 @@ _TEXT = [(re.compile(p), why) for p, why in [
     (r"\\[a-zA-Z]+|[_^]\{", "TeX командасы $…$ ішінде болуы керек"),
     (r"−\s", "минус санға жабысады: −3"),
 ]]
-_SUF = re.compile(rf"(?<![\w,.])(−?\d+(?:,\d+)?|\$-?\d+(?:\{{,\}}\d+)?\$|\$[xyznkitabcr]\$|\$-?\\d?frac\{{\d+\}}\{{\d+\}}\$)-([{KZ}]+)")
+_SUF = re.compile(rf"(?<![\w,.])(−?\d+(?:,\d+)?|\$-?\d+(?:\{{,\}}\d+|/\d+)?\$|\$[xyznkitabcr]\$|\$-?\\d?frac\{{\d+\}}\{{\d+\}}\$)-([{KZ}]+)")
 
 
 def split_math(s):

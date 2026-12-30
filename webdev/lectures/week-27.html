@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 11-сабақ: Қателер және жөндеу - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 11-сабақ: Қателер және жөндеу - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 11-сабақ. Қате мәтінін оқу, себебін табу, күтпеген жағдайда бетті құлатпау.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-27.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-27.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 11-сабақ: Қателер және жөндеу - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-27.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 11-сабақ. Қате мәтінін оқу, себебін табу, күтпеген жағдайда бетті құлатпау.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="11">
+        <div class="num">JavaScript · 11-сабақ</div>
+        <h1>Қателер және жөндеу</h1>
+        <p>Қызыл жазу - ұрыс емес, мекенжай: не болды, қай файлда, қай жолда. Сабақ соңында қатенің себебін тәртіппен табасың, ал бүлінген дерек келсе де, бетің құламай, адамға түсінікті хабар айтады.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-27" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-27" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#survive" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#survive" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>14 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Қате хабарынан түрін, жолын және шақыру стегін оқып, себебін табу</li><li>Бүлінген дерек келгенде қалған жұмысты тоқтатпай жалғастыру</li><li>Өз функциясында дұрыс емес мәнді түсінікті хабармен тоқтату</li><li>Хабары жоқ қатені кездейсоқ емес, тәртіппен іздеу</li></ul></div>
+
+<h2 id="survive">Бүлінген хабар бетті құлатпайды</h2>
+<p>Жайылымдағы жылқылардың мойнында GPS-қарғы бар, әрқайсысы ауылдан қанша алыстағанын хабарлап тұрады. Бүгін байланыс үзіліп, бір хабар жартысынан кесіліп келді.</p>
+<figure class="wd-live" data-wd="w27-herd" data-kind="web" data-view="both" data-h="230">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const messages = [
+  '{"horse":"Ақбоз","km":3.2}',
+  '{"horse":"Торы","km":',
+  '{"horse":"Қаракер","km":1.4}',
+];
+
+const list = document.querySelector("#herd");
+
+for (const message of messages) {
+  const item = document.createElement("li");
+
+  try {
+    const { horse, km } = JSON.parse(message);
+    item.textContent = `${horse}: ауылдан ${km} км`;
+  } catch (error) {
+    item.textContent = "Бір қарғының хабары бүлініп келді";
+    console.log(error.message);
+  }
+
+  list.append(item);
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Жылқы қайда жүр?&lt;/h1&gt;
+&lt;ul id="herd"&gt;&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h1 { font-size: 22px; }
+li { margin-block: 6px; }</code></pre></div>
+<figcaption>Екінші хабарды <code>'{"horse":"Торы","km":5.1}'</code> қылып толықтыр. Сосын біріншісінің соңындағы <code>}</code> белгісін өшіріп, қайта іске қос.</figcaption>
+</figure>
+<p>Екінші мәтін - бүтін JSON емес, сондықтан <code>JSON.parse</code> қате береді. Әдетте мұндай жерде код тоқтайды. Бұл жолы тоқтамады: қауіпті жол <code>try</code> блогында тұр. Қате шыққанда <code>catch</code> блогы іске қосылды да, цикл үшінші хабарға жетті. Мұны <strong>қатені ұстау</strong> (<span class="term-en">catch</span>) дейді.</p>
+<p><code>try</code> болмаса не болар еді?</p>
+<figure class="wd-live" data-wd="w27-cut" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const messages = [
+  '{"horse":"Ақбоз","km":3.2}',
+  '{"horse":"Торы","km":',
+  '{"horse":"Қаракер","km":1.4}',
+];
+
+for (const message of messages) {
+  const { horse, km } = JSON.parse(message);
+  console.log(`${horse}: ауылдан ${km} км`);
+}</code></pre></div>
+<figcaption>Кесілген жолды тізімнің басына көшір. Енді неше жылқының хабары шықты?</figcaption>
+</figure>
+<p>Қаракердің хабары бүтін еді, бірақ код оған жеткен жоқ: ұсталмаған қате одан кейінгінің бәрін тоқтатады. Жөндеудің бірінші қадамы - осы қызыл жазуды сабырмен оқу.</p>
+<h2 id="read">Қызыл жазуды оқу</h2>
+<p>Шаңғы жарысы, қашықтығы 10 км. Дана мәреге жетпей, жарыстан шығып қалды, сондықтан уақыты жоқ. Баспалдақты <code>stack.js</code> сызады, саған керегі - <code>script.js</code>.</p>
+<figure class="wd-live" data-wd="w27-stairs" data-kind="web" data-view="both" data-h="250" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const skiers = [
+  { name: "Ерлан", time: "40:00" },
+  { name: "Дана" },
+  { name: "Тимур", time: "30:00" },
+];
+
+function toMinutes(time) {
+  const [min, sec] = time.split(":");
+  return Number(min) + Number(sec) / 60;
+}
+
+function speed(skier) {
+  return (10 * 60) / toMinutes(skier.time);
+}
+
+for (const skier of skiers) {
+  const kmh = speed(skier);
+  console.log(`${skier.name}: ${kmh} км/сағ`);
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="stack.js" defer&gt;&lt;/script&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Қате қайдан келді?&lt;/h1&gt;
+&lt;p id="message"&gt;Қате жоқ&lt;/p&gt;
+&lt;ol id="stairs"&gt;&lt;/ol&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h1 { font-size: 20px; }
+#message { font-weight: 700; }
+#stairs { padding: 0; list-style: none; }
+#stairs li {
+  padding: 8px 12px;
+  border-left: 6px solid #8a6d1f;
+  font-size: 15px;
+  background: #f3ecdc;
+  color: #2b2320;
+}
+#stairs li:first-child { border-color: #8f1d1d; background: #f6dcd6; font-weight: 700; }</code></pre><pre data-file="stack.js" data-lang="js"><code class="language-javascript">// Дайын файл: қате шыққан сәтте бітпеген функцияларды баспалдақ қылып сызады
+window.addEventListener("error", (event) =&gt; {
+  const error = event.error;
+  if (!error?.stack) return;
+
+  const rows = error.stack.split("\n").filter((row) =&gt; row.includes("script.js:"));
+  const names = rows.map((row) =&gt; row.match(/([\w$]+)(?: \(|@)/)?.[1] ?? "негізгі код");
+
+  const steps = rows.map((row, i) =&gt; {
+    const line = row.match(/script\.js:(\d+)/)[1];
+    const what = i === 0 ? "осы жерде тоқтады" : `${names[i - 1]} шақырылған`;
+    const step = document.createElement("li");
+    step.textContent = `${line}-жол, ${names[i]}: ${what}`;
+    step.style.marginLeft = `${(rows.length - 1 - i) * 24}px`;
+    return step;
+  });
+
+  document.querySelector("#message").textContent = `${error.name}: ${error.message}`;
+  document.querySelector("#stairs").replaceChildren(...steps);
+});</code></pre></div>
+<figcaption>Данаға <code>time: "50:00"</code> қос: баспалдақ жоғалады. Сосын 17-жолдағы <code>speed</code> сөзін <code>sped</code> деп бүлдір. Баспалдақта неше саты қалды, неге?</figcaption>
+</figure>
+<p>Қызыл жазуда үш нәрсе бар. Біріншісі - қатенің түрі мен себебі: <code>undefined</code> мәнінен <code>split</code> оқу мүмкін емес. Екіншісі - орны: <code>script.js</code> файлының 8-жолы. Үшіншісін браузердің өз консолінде көресің, баспалдақ соны сызып тұр:</p>
+<pre data-lang="text"><code class="language-plaintext">TypeError: Cannot read properties of undefined (reading 'split')
+    at toMinutes (script.js:8:27)
+    at speed (script.js:13:22)
+    at script.js:17:15</code></pre>
+<p>Бұл - <strong>шақыру стегі</strong> (<span class="term-en">call stack</span>), қате шыққан сәтте әлі бітпеген функциялар. Жоғарыдан төмен оқы. 8-жолда <code>split</code> дұрыс жазылған, бірақ <code>time</code> бос. Оны 13-жол берген: <code>skier.time</code>. Ал <code>skier</code> 17-жолдан келді, ол - Дана.</p>
+<p>Код 8-жолда тоқтады, бірақ түзететін жер онда емес. Шешім бағдарламаның мағынасына байланысты: мәреге жетпеген адамға цикл ішінде «жарыстан шықты» деп жазған жөн.</p>
+<table><thead><tr><th scope="col">Хабар</th><th scope="col">Мағынасы</th><th scope="col">Алдымен нені қарайсың</th></tr></thead><tbody><tr><td><code>x is not defined</code></td><td>мұндай атау жоқ</td><td>әріптерін, қай блокта жарияланғанын</td></tr><tr><td><code>Cannot read properties of null</code></td><td>нүктенің сол жағы бос</td><td>селекторды, деректі</td></tr><tr><td><code>x is not a function</code></td><td>жақша қойылған нәрсе функция емес</td><td>әдістің атын, мәннің типін</td></tr><tr><td><code>Assignment to constant variable.</code></td><td><code>const</code> мәнін ауыстырмақ болдың</td><td><code>let</code> керек пе, соны</td></tr><tr><td><code>SyntaxError: Unexpected token</code></td><td>жазылуы бұзылған</td><td>сол жолды және алдыңғысын</td></tr></tbody></table>
+<p>Соңғысының мінезі басқа. Файлдың жазылуы бұзық болса, оның бірде-бір жолы, тіпті басындағы <code>console.log</code> те орындалмайды.</p>
+<div class="wd-predict" data-wd="w27-missing" data-kind="js" data-view="console">
+<p class="wd-q">Тимурдың бағасы қойылмаған. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const student = { name: "Тимур" };
+
+try {
+  console.log(student.grade);
+  console.log(student.grade.value);
+} catch (error) {
+  console.log(error.name);
+}</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w27-missing" value="0"> <span><code>TypeError</code></span></label><label><input type="radio" name="w27-missing" value="1"> <span><code>undefined<br>undefined</code></span></label><label><input type="radio" name="w27-missing" value="2"> <span><code>undefined<br>ReferenceError</code></span></label><label><input type="radio" name="w27-missing" value="3"> <span><code>undefined<br>TypeError</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Жоқ қасиетті оқу қате емес, ол <code>undefined</code> береді. Ал <code>undefined</code> мәнінің өз қасиетін оқу - <code>TypeError</code>. <code>ReferenceError</code> айнымалының өзі жарияланбағанда шығады.</p></div>
+</div>
+<h2 id="catch">try, catch, finally</h2>
+<p>JSON-ды қолмен жазғанда бір тырнақша ұмытыла қояды. Мына бет мәтінді әр әріптен кейін тексеріп отырады.</p>
+<figure class="wd-live" data-wd="w27-checker" data-kind="web" data-view="page" data-h="250">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const field = document.querySelector("#source");
+const result = document.querySelector("#result");
+
+function check() {
+  try {
+    const data = JSON.parse(field.value);
+    result.textContent = `Дұрыс JSON. Қасиет саны: ${Object.keys(data).length}`;
+  } catch (error) {
+    result.textContent = `${error.name}: ${error.message}`;
+  }
+}
+
+field.addEventListener("input", check);
+check();</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;JSON тексергіш&lt;/h1&gt;
+&lt;label for="source"&gt;JSON мәтіні&lt;/label&gt;
+&lt;textarea id="source" rows="3" spellcheck="false"&gt;{ "horse": "Ақбоз", "km": 3.2 }&lt;/textarea&gt;
+&lt;p id="result"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h1 { font-size: 20px; }
+textarea { display: block; width: 100%; box-sizing: border-box; font: 1rem monospace; }</code></pre></div>
+<figcaption>Соңғы тырнақшаны өшір, сосын орнына қой. Енді бәрін өшіріп, <code>null</code> деп жаз: қатенің түрі неге өзгерді?</figcaption>
+</figure>
+<p><code>try</code> ішіндегі бір жол қате берсе, одан кейінгілері орындалмайды, бірден <code>catch</code> басталады. Жақшадағы <code>error</code> - <strong>қате объектісі</strong> (<span class="term-en">error object</span>): <code>error.name</code> түрін, <code>error.message</code> хабарын сақтайды. Қате болмаса, <code>catch</code> мүлде орындалмайды. Объектінің өзі керек болмаса, жақшасыз <code>catch {</code> деп жаза бер.</p>
+<p><code>null</code> - дұрыс JSON, <code>JSON.parse</code> оны қатесіз оқиды. Бірақ келесі жолдағы <code>Object.keys(null)</code> қате береді. Демек бір <code>catch</code> әртүрлі қатені ұстай алады, сондықтан <code>try</code> ішіне тек қауіпті жолдарды сал.</p>
+<p>Қате болса да, болмаса да істелуі керек жұмыс <code>finally</code> блогына жазылады. Ол ең соңында, екі жағдайда да орындалады.</p>
+<div class="wd-predict" data-wd="w27-order" data-kind="js" data-view="console">
+<p class="wd-q">Функция екі рет шақырылды: бірде дұрыс, бірде бүлінген мәтінмен. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function read(text) {
+  try {
+    console.log("Ашылды");
+    JSON.parse(text);
+    console.log("Оқылды");
+  } catch {
+    console.log("Бүлінген");
+  } finally {
+    console.log("Жабылды");
+  }
+}
+
+read("{}");
+read("{");</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w27-order" value="0"> <span><code>Ашылды<br>Оқылды<br>Ашылды<br>Бүлінген<br>Жабылды</code></span></label><label><input type="radio" name="w27-order" value="1"> <span><code>Ашылды<br>Оқылды<br>Жабылды<br>Ашылды<br>Оқылды<br>Бүлінген<br>Жабылды</code></span></label><label><input type="radio" name="w27-order" value="2"> <span><code>Ашылды<br>Оқылды<br>Жабылды<br>Ашылды<br>Бүлінген<br>Жабылды</code></span></label><label><input type="radio" name="w27-order" value="3"> <span><code>Ашылды<br>Оқылды<br>Жабылды<br>Ашылды<br>Бүлінген</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Екінші жолы <code>JSON.parse</code> қате берді, сондықтан «Оқылды» деген жол тасталып, <code>catch</code> басталды. <code>finally</code> екі шақырудың екеуінде де соңында орындалды.</p></div>
+</div>
+<details class="wd-deep"><summary>Тереңірек: бөтен қатені ұстап қалма</summary><div class="details-body">
+<p><code>catch</code> деректің қатесін күтіп тұр, ал <code>try</code> ішінде өз кодыңның қатесі де шығуы мүмкін. Онда бет «дерек бүлінген» деп алдайды. Түрін тексеріп, бөтенін қайта лақтыр:</p>
+<pre data-lang="js"><code class="language-javascript">try {
+  const brush = JSON.parse(text);
+  shwo(brush); // әріптері ауысқан, бұл - ReferenceError
+} catch (error) {
+  if (error.name !== "SyntaxError") throw error;
+  note.textContent = "Сақталған дерек бүлінген";
+}</code></pre>
+<p><code>throw error</code> қатені әрі қарай жібереді де, ол консольге шығады.</p>
+</div></details>
+<h2 id="throw">throw: өз хабарың</h2>
+<p>Сынып бөлмесін бояу керек. Бір банка неше шаршы метр жабатыны белгісіз болса, банканың санын есептеуге болмайды. Функция мұны үндемей өткізбей, анық айтуы керек.</p>
+<figure class="wd-live" data-wd="w27-paint" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const area = document.querySelector("#area");
+const perCan = document.querySelector("#per-can");
+const result = document.querySelector("#result");
+const problem = document.querySelector("#problem");
+
+function cans(wall, one) {
+  if (!(wall &gt; 0)) {
+    throw new Error("Қабырғаның ауданын 0-ден үлкен санмен жаз");
+  }
+  if (!(one &gt; 0)) {
+    throw new Error("Бір банка неше м² жабатынын жаз");
+  }
+  return Math.ceil(wall / one);
+}
+
+document.querySelector("form").addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+  result.textContent = "";
+  problem.textContent = "";
+
+  try {
+    const count = cans(Number(area.value), Number(perCan.value));
+    result.textContent = `${count} банка бояу керек`;
+  } catch (error) {
+    problem.textContent = error.message;
+  }
+});</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Неше банка бояу керек?&lt;/h1&gt;
+&lt;form&gt;
+  &lt;label&gt;Қабырға ауданы, м² &lt;input id="area" inputmode="decimal" value="42"&gt;&lt;/label&gt;
+  &lt;label&gt;Бір банка жабады, м² &lt;input id="per-can" inputmode="decimal" value="0"&gt;&lt;/label&gt;
+  &lt;button type="submit"&gt;Есептеу&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="result"&gt;&lt;/p&gt;
+&lt;p id="problem" role="alert"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h1 { font-size: 20px; }
+label { display: block; margin-block: 8px; }
+input { width: 80px; padding: 8px; font: inherit; }
+button { padding: 10px 20px; font: inherit; }
+#problem { font-weight: 700; color: #8f1d1d; }</code></pre></div>
+<figcaption>«Есептеу» батырмасын бас, сосын екінші өріске 8 жаз. Кейін <code>cans</code> ішіндегі екі <code>if</code> блогын алып тастап, 0-мен қайта есепте.</figcaption>
+</figure>
+<p><code>new Error("…")</code> қате объектісін жасайды, <code>throw</code> оны лақтырады: <strong>қатені лақтыру</strong> (<span class="term-en">throw</span>) функцияны сол жолда тоқтатады, <code>return</code> жолына кезек жетпейді. Функцияны шақырған жерде <code>try</code> болса, <code>catch</code> іске қосылады. Болмаса, қате стекпен одан да жоғары көтеріліп, ең жақын <code>catch</code> блогын іздейді.</p>
+<p>Неге жай ғана <code>return "қате"</code> демейміз? Онда шақырған код бұл мәтінді санның орнына алып, есептей береді. Лақтырылған қатені байқамай өту мүмкін емес.</p>
+<p><code>!(one &gt; 0)</code> деген шарт әдейі солай жазылған. <code>Number("сегіз")</code> нәтижесі - <code>NaN</code>, ал онымен кез келген салыстыру <code>false</code> болады. Шарт нөлді де, теріс санды да, сан еместі де бірден тоқтатады. Мәннің дәл <code>NaN</code> екенін білу керек болса, <code>Number.isNaN(one)</code> бар.</p>
+<p>Беттегі хабардың элементінде <code>role="alert"</code> тұр: мәтіні өзгерсе, экран оқу құралы оны бірден дауыстап оқиды.</p>
+<div class="wd-predict" data-wd="w27-nearest" data-kind="js" data-view="console">
+<p class="wd-q">Қате <code>draw</code> ішінде лақтырылды, ал <code>try</code> одан екі қадам жоғары тұр. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function draw(color) {
+  if (color !== "көк") {
+    throw new Error("Бояу таусылды");
+  }
+  console.log("Сызық сызылды");
+}
+
+function paint() {
+  draw("қызыл");
+  console.log("Сурет дайын");
+}
+
+try {
+  paint();
+} catch (error) {
+  console.log(error.message);
+}
+console.log("Қылқаламды жу");</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w27-nearest" value="0"> <span><code>Бояу таусылды</code></span></label><label><input type="radio" name="w27-nearest" value="1"> <span><code>Бояу таусылды<br>Қылқаламды жу</code></span></label><label><input type="radio" name="w27-nearest" value="2"> <span><code>Бояу таусылды<br>Сурет дайын<br>Қылқаламды жу</code></span></label><label><input type="radio" name="w27-nearest" value="3"> <span><code>Сызық сызылды<br>Сурет дайын<br>Қылқаламды жу</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>throw</code> алдымен <code>draw</code> функциясын, сосын оны шақырған <code>paint</code> функциясын тоқтатты: екеуінде де <code>try</code> жоқ. Қатені ең жақын <code>catch</code> ұстады, код одан кейінгі жолдан жалғасты.</p></div>
+</div>
+<p>Енді асхананың мәзірі шығуы керек бетті аш. Бет бос, консоль да үнсіз:</p>
+<figure class="wd-live" data-wd="w27-silence" data-kind="web" data-view="both" data-h="160">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const lunch = ["Қуырдақ", "Салат", "Шәй"];
+
+try {
+  document.querySelector("#lunch").textContent = lunch.jion(", ");
+} catch (error) {
+  // мұнда ештеңе жоқ
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Бүгінгі түскі ас&lt;/h1&gt;
+&lt;p id="lunch"&gt;&lt;/p&gt;</code></pre></div>
+<figcaption><code>catch</code> ішіне <code>console.error(error);</code> деп жаз. Жасырынған қате атын бірден айтады, енді оны түзет.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Бос <code>catch</code>. Қате жоғалмайды, тек үні өшеді, енді оны қайдан іздеу керегі белгісіз. <code>catch</code> ішінде кемінде бір іс болсын: адамға хабар, әдепкі мән не <code>console.error(error)</code>.</p>
+<p>Ал <code>jion</code> сияқты өз қатеңді ұстаудың керегі жоқ, оны түзетесің. <code>try</code> саған бағынбайтын нәрсеге арналған: адам терген мәтін, сақталған дерек, сервердің жауабы.</p>
+</div>
+<h2 id="hunt">Хабары жоқ қатені іздеу</h2>
+<p>Ең қиын қатенің қызыл жазуы болмайды: код соңына дейін жүреді, ал нәтижесі бұрыс. Мұны <strong>логикалық қате</strong> (<span class="term-en">logic error</span>) дейді. Үш оқушы саяхатқа ақша тапсырды, ал бет 250 миллиард теңге жиналды дейді.</p>
+<figure class="wd-live" data-wd="w27-hunt" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const payments = [
+  { name: "Алуа", sum: 2500 },
+  { name: "Дәурен", sum: "3000" },
+  { name: "Жанель", sum: 2000 },
+];
+
+let total = 0;
+
+for (const payment of payments) {
+  total += payment.sum;
+}
+
+console.log(`Жиналды: ${total} ₸`);</code></pre></div>
+<figcaption>Цикл ішінде, <code>total</code> өзгерген жолдан кейін <code>console.log({ total });</code> деп жаз. Қай қадамнан бастап мән тырнақшаға түсті?</figcaption>
+</figure>
+<p>Кодты кездейсоқ өзгерте берсең, бір қатенің орнына екеу шығады. Тәртібі мынадай:</p>
+<ol><li><strong>Қайтала.</strong> Қате қай дерекпен, қай әрекеттен кейін шығатынын дәл біл. Қайталай алмасаң, түзелгенін де тексере алмайсың.</li><li><strong>Тарылт.</strong> Жолдың ортасындағы мәнді консольге шығар. Ол дұрыс болса, қате одан төмен, бұрыс болса - жоғары.</li><li><strong>Бір болжам айт.</strong> «<code>sum</code> кейде мәтін болып келеді» дегенді тексеруге болады. «Бірдеңе дұрыс емес» дегенді болмайды.</li><li><strong>Бір нәрсені өзгерт.</strong> Үш жерді бірден өзгертсең, қайсысы көмектескенін білмейсің.</li><li><strong>Қайта сына.</strong> Бірінші қадамды қайтала, сосын шеткі мәндерді бер: бос тізім, нөл, бүлінген жазба.</li></ol>
+<p><code>console.log({ total })</code> мәнді атымен бірге шығарады, ал мәтін тырнақшада тұрады. Сондықтан <code>2500</code> бен <code>"25003000"</code> айырмасы бірден көрінеді. Мұнда жөндеу бір сөзге сыяды: <code>Number(payment.sum)</code>. Объектілер массивін <code>console.table(payments)</code> кесте қылып шығарады.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<p><strong>Тоқтау нүктесі</strong> (<span class="term-en">debugger breakpoint</span>) <code>console.log</code> жазбай-ақ кодты кідіртеді. Chrome браузерінде:</p>
+<ol><li>Өз бетіңді ашып, <code>F12</code> бас та, «Sources» бөліміне өт.</li><li>Сол жақтағы тізімнен <code>script.js</code> файлын аш, цикл ішіндегі жолдың нөмірін бас.</li><li>Бетті қайта жүкте. Код сол жолда кідіреді, айнымалының үстіне тінтуір апарсаң, мәні көрінеді.</li><li><code>F10</code> бір жол алға жүргізеді, <code>F8</code> келесі нүктеге дейін жібереді.</li></ol>
+<p>Файлға <code>debugger;</code> деп жазсаң да, <code>F12</code> ашық кезде код сол жерде кідіреді. Жөндеп болған соң оны өшіріп таста.</p>
+</div>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Көмек сұрағанда үш нәрсені жаз: не істедің, не күттің, не шықты. Қатенің мәтінін толық көшіріп қой, оны іздеу де, оқу да экран суретінен оңай. Осыны жазып отырып, себебін жиі өзің табасың.</p>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-chefs" data-wd="w27-chefs" data-kind="web" data-view="page" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Бір қатенің артында тағы бірі</h3></div>
+<p>Аспаздар сайысының нәтижесі бетке шықпай тұр. Кодта үш қате бар, бірақ консоль біреуін ғана айтады: код біріншісінде-ақ тоқтайды. Хабарын оқы, көрсеткен жолын түзет, қайта іске қос, сосын келесісіне көш.</p>
+<p>Дұрыс бетте:</p>
+<ul><li><code>#teams</code> ішінде үш жол тұрады: «Дәмді: 27 ұпай», «Қазан: 31 ұпай», «Тостаған: 24 ұпай»;</li><li><code>#winner</code> мәтіні - «Жеңімпаз: Қазан».</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-brush" data-wd="w27-brush" data-kind="web" data-view="page" data-h="260" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Қаламы бүлінген қолданба</h3></div>
+<p>Сурет салатын қолданба соңғы қаламды браузерде JSON мәтіні қылып сақтайды. Мәтін бүлініп қалса, адам бос бетке қарап отырмауы керек.</p>
+<p><code>readBrush(text)</code> функциясын аяқта:</p>
+<ul><li>дұрыс мәтіннен қаламды қайтарады: <code>readBrush('{"color":"red","size":9}')</code> нәтижесі - <code>{ color: "red", size: 9 }</code>;</li><li>мәтін бүлінген болса, қате лақтырмай, <code>plain</code> қаламын қайтарады;</li><li><code>text</code> мәні <code>null</code> болса да (әлі ештеңе сақталмаған), <code>plain</code> қайтарады.</li></ul>
+<p><code>show.js</code> функцияңды үш мәтінмен шақырып, сызық салады. Бәрі дұрыс болса, бетте үш сызық тұрады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-seat" data-wd="w27-seat" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Вагон мен орын</h3></div>
+<p>Пойыз билетінде орын «7-21» түрінде жазылады: 7-вагон, 21-орын. <code>parseSeat(text)</code> функциясын жаз:</p>
+<ul><li><code>parseSeat("7-21")</code> нәтижесі - <code>{ wagon: 7, seat: 21 }</code>, екеуі де сан;</li><li>мәтінде сызықша болмаса не бөліктері сан болмаса, <code>Орынды 7-21 түрінде жаз</code> деген қате лақтырылады;</li><li>орын нөмірі 1 мен 36 аралығынан тыс болса, <code>Вагонда 36 орын бар</code> деген қате лақтырылады.</li></ul>
+<p>Қатені <code>new Error(…)</code> арқылы жаса, хабары дәл осындай болсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lost" data-wd="w27-lost" data-kind="web" data-view="both" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Бос бет, үнсіз консоль</h3></div>
+<p>Мектептің «Табылған заттар» бетінде бір-ақ зат тұр, ал тізімде үшеу болатын. Консоль да үнсіз: біреу «кейін қараймын» деп қатені жасырып кеткен.</p>
+<p>Жасырылған қатені тап та, бетті түзет:</p>
+<ul><li>бүлінген жазба қалғандарын тоқтатпайды: <code>#things</code> ішінде «Қолғап: спортзал» мен «Қолшатыр: кіреберіс» тұрады;</li><li>әр бүлінген жазбаның қатесі <code>console.error(error)</code> арқылы консольге шығады;</li><li><code>#note</code> мәтіні «Оқылмаған жазба: 1» болады, сан бүлінген жазбаларға тең. Бәрі бүтін болса, <code>#note</code> бос қалады.</li></ul>
+<p><code>records</code> массивін өзгертпе, ол серверден осылай келеді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-jump" data-wd="w27-jump" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Орташа секіріс - 35 километр</h3></div>
+<p>Биіктікке секіру нәтижелері формадан келді. Код қатесіз жүреді, бірақ шыққаны мынау:</p>
+<pre data-lang="text"><code class="language-plaintext">Жеңімпаз: Нұрлан
+Орташа: 3499371 см</code></pre>
+<p>Нұрлан 98 см секірді, Әлия - 112 см. Логикалық қатені тәртіппен ізде: алдымен <code>sum</code> мәні цикл ішінде қалай өсетінін <code>console.log({ sum })</code> арқылы қара.</p>
+<ul><li>Консольге «Жеңімпаз: Әлия» және «Орташа: 105 см» шықсын (орташа мән бүтінге дейін дөңгелектеледі);</li><li><code>jumps</code> массивіндегі деректі өзгертпе: форма оны осы түрде береді, ертең басқа сандар келеді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-gate" data-wd="w27-gate" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Қақпа ашық қалмасын</h3></div>
+<p>Қой санағанда қақпа ашылады, санап болған соң жабылады. <code>countSheep</code> кейде қате лақтырады, ал ашық қалған қақпадан отар шығып кетеді.</p>
+<p><code>letIn(flock)</code> функциясын жаз. <code>gate.open()</code>, <code>gate.close()</code> және <code>countSheep(flock)</code> дайын, олар <code>gate.js</code> ішінде.</p>
+<ul><li>функция қақпаны ашады, қойды санайды, қақпаны жабады да, санын қайтарады;</li><li><code>countSheep</code> қате лақтырса да, қақпа жабылады;</li><li>ол қате жасырылмайды: <code>letIn</code> функциясын шақырған жерге сол күйінде жетеді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-orders" data-wd="w27-orders" data-kind="web" data-view="page" data-h="520" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Чаттан көшірілген тапсырыс</h3></div>
+<p>Ауыл дүкеніне тапсырыс чаттан көшіріліп келеді. Әр жолда үш бөлік бар: тауары, саны, бағасы, арасы нүктелі үтірмен бөлінген. Кей жол бұрыс жазылған, бірақ соған бола қалғандары жоғалмауы керек.</p>
+<ul><li><code>parseLine(line)</code> функциясы <code>{ name, count, price }</code> объектісін қайтарады. Бөліктердің шетіндегі бос орын алынады, <code>count</code> пен <code>price</code> - сан;</li><li>бөлік үшеу болмаса, ол <code>Үш бөлік керек</code> деген қате лақтырады. Саны не бағасы 0-ден үлкен сан болмаса, <code>Саны мен бағасы 0-ден үлкен болсын</code> деген қате лақтырады;</li><li>«Оқу» батырмасы басылса, әр дұрыс жол <code>#good</code> ішінде бөлек <code>&lt;li&gt;</code> болады: «Су: 2400 ₸» (саны мен бағасының көбейтіндісі);</li><li>бұрыс жолдар <code>#bad</code> ішіне <code>&lt;li&gt;</code> болып, нөмірімен шығады: «3-жол: Саны мен бағасы 0-ден үлкен болсын». Нөмірі - өрістегі нақты орны, 1-ден басталады;</li><li>бос жол екі тізімге де түспейді, бірақ нөмірлеуді бұзбайды;</li><li><code>#total</code> мәтіні - «Барлығы: 3930 ₸», дұрыс жолдардың қосындысы. Батырма қайта басылса, ескі нәтиже тазарады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-rules" data-wd="w27-rules" data-kind="web" data-view="page" data-h="260" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз ережең бойынша тексергіш</h3></div>
+<p>Өзің таңдаған бір жазуды тексеретін бет жаса: шахмат ұяшығы («e4»), мектептегі кабинет («204Б»), ойындағы лақап ат, саяжайдың нөмірі. Шын құпиясөз бен телефон нөмірін сұрама.</p>
+<ul><li><code>good</code> массивінде кемінде 3 дұрыс үлгі, <code>bad</code> массивінде кемінде 3 бұрыс үлгі болсын;</li><li><code>validate(text)</code> дұрыс үлгіні қатесіз өткізеді, бұрысына <code>Error</code> лақтырады;</li><li><code>bad</code> үлгілерінен кемінде екі түрлі хабар шығады, әр хабар не істеу керегін айтады (кемінде 15 таңба);</li><li>форма жіберілгенде <code>#answer</code> мәтіні «Жарайды» болады не қатенің хабарын көрсетеді.</li></ul>
+<p>Өрістің белгісін өз тақырыбыңа сай өзгерт.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Хабардың бірінші жолы қатенің түрі мен себебін, жанындағы <code>script.js:8</code> файлы мен жолын айтады.</li><li>Код тоқтаған жол көбіне кінәлі емес. Бос мән қайдан келгенін шақыру стегімен жүріп табасың.</li><li><code>try</code> ішінде қате шықса, оның қалған жолдары тасталып, <code>catch</code> басталады. <code>finally</code> қате болса да, болмаса да орындалады.</li><li><code>throw new Error("хабар")</code> функцияны тоқтатады, қатені ең жақын <code>catch</code> ұстайды.</li><li><code>try</code> - саған бағынбайтын нәрсеге: адам терген мәтінге, сақталған дерекке, серверге. Өз кодыңның қатесін ұстамай, түзет.</li><li>Бос <code>catch</code> қатені жасырады. Ішінде адамға хабар, әдепкі мән не <code>console.error(error)</code> болсын.</li><li>Іздеу тәртібі: қайтала, тарылт, бір болжам айт, бір нәрсені өзгерт, қайта сына.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>шақыру стегі</strong> (<span class="term-en">call stack</span>)</dt><dd>Қате шыққан сәтте әлі бітпеген функциялардың тізімі: басында тоқтаған жер, соңында негізгі код.</dd></div><div><dt><strong>қате объектісі</strong> (<span class="term-en">error object</span>)</dt><dd>Не болғаны туралы мәлімет: <code>name</code> ішінде түрі, <code>message</code> ішінде хабары тұрады.</dd></div><div><dt><strong>қатені ұстау</strong> (<span class="term-en">catch</span>)</dt><dd>Код тоқтаудың орнына алдын ала жазылған басқа жолмен жүреді.</dd></div><div><dt><strong>қатені лақтыру</strong> (<span class="term-en">throw</span>)</dt><dd>Функция жұмысын тоқтатып, не болғанын шақырған жерге хабарлайды.</dd></div><div><dt><strong>логикалық қате</strong> (<span class="term-en">logic error</span>)</dt><dd>Код соңына дейін жүреді, хабар да шықпайды, бірақ нәтижесі дұрыс емес.</dd></div><div><dt><strong>тоқтау нүктесі</strong> (<span class="term-en">debugger breakpoint</span>)</dt><dd>Браузер кодты осы жолға жеткенде кідіртіп, айнымалылардың мәнін көрсетеді.</dd></div><div><dt><strong>жөндеу</strong> (<span class="term-en">debugging</span>)</dt><dd>Дұрыс емес нәтиженің себебін тауып, кодты түзету.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd27-self"><li><input type="checkbox"> <span>Қате хабарынан түрін, жолын және шақыру стегін оқып, себебін табу</span></li><li><input type="checkbox"> <span>Бүлінген дерек келгенде қалған жұмысты тоқтатпай жалғастыру</span></li><li><input type="checkbox"> <span>Өз функциясында дұрыс емес мәнді түсінікті хабармен тоқтату</span></li><li><input type="checkbox"> <span>Хабары жоқ қатені кездейсоқ емес, тәртіппен іздеу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. Консольде мына жазу тұр. Бос мән <code>area</code> функциясына қай жолдан берілді?</p>
+<pre data-lang="text"><code class="language-plaintext">TypeError: Cannot read properties of undefined (reading 'width')
+    at area (script.js:4:15)
+    at price (script.js:9:18)
+    at script.js:21:7</code></pre>
+<label><input type="radio" value="a"> 4-жолдан, себебі код сол жерде тоқтады</label>
+<label><input type="radio" value="b"> 21-жолдан, себебі ол стектің ең соңында тұр</label>
+<label><input type="radio" value="c"> 9-жолдан, себебі <code>area</code> функциясын сол жол шақырған</label>
+<label><input type="radio" value="d"> 15-жолдан, себебі ол бірінші жолда жазылған</label>
+<p class="explain">Стектегі әр жол өзінен жоғарысын шақырған. <code>area</code> ішіндегі 4-жол қатені тек байқаған, ал мәнді оған 9-жол берді. 15 - жолдың нөмірі емес, 4-жолдағы таңбаның орны.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">2. Файлдың 1-жолы - <code>console.log("Басталды");</code>, 30-жолда бір жақша жабылмай қалған. Консольге не шығады?</p>
+<label><input type="radio" value="a"> Тек <code>SyntaxError</code>, «Басталды» шықпайды</label>
+<label><input type="radio" value="b"> «Басталды», сосын 30-жолдағы <code>SyntaxError</code></label>
+<label><input type="radio" value="c"> «Басталды», ал бұзылған жол үнсіз өткізіледі</label>
+<label><input type="radio" value="d"> Ештеңе шықпайды, бет те, консоль да бос</label>
+<p class="explain">Браузер файлды алдымен түгел оқиды, жазылуы бұзық болса, бірде-бір жолын орындамайды. «Басталды», сосын қате деген жауап орындалу кезінде шығатын қатеге, мысалы <code>TypeError</code> түріне тән.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. <code>try</code> ішінде үш жол бар, қате екіншісінде шықты. Не болады?</p>
+<label><input type="radio" value="a"> Үшінші жол орындалады, сосын <code>catch</code> басталады</label>
+<label><input type="radio" value="b"> Екінші жол қайта орындалады, сосын <code>catch</code> басталады</label>
+<label><input type="radio" value="c"> <code>catch</code> орындалып болған соң үшінші жолға қайтады</label>
+<label><input type="radio" value="d"> Үшінші жол орындалмайды, бірден <code>catch</code> басталады</label>
+<p class="explain"><code>catch</code> біткен соң да код <code>try</code> ішіне қайтпайды, <code>catch</code> блогынан кейінгі жолдан жалғасады. Міндетті түрде орындалатын жұмысқа <code>finally</code> бар.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. Қай жағдайда <code>try</code> мен <code>catch</code> орынды?</p>
+<label><input type="radio" value="a"> Функцияның атын қате жаза берсең, соны жасыру үшін</label>
+<label><input type="radio" value="b"> Браузерде сақталған JSON мәтінін оқығанда</label>
+<label><input type="radio" value="c"> Циклдің неше рет айналатыны белгісіз болғанда</label>
+<label><input type="radio" value="d"> Айнымалы сан ба, мәтін бе, соны білу үшін</label>
+<p class="explain">Сақталған мәтін саған бағынбайды: оны басқа нұсқа не адам бұзуы мүмкін. Қате жазылған атауды ұстау себебін жасырады, оны түзету керек.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">5. <code>catch (error) {}</code> деп жазылған бетте не қауіпті?</p>
+<label><input type="radio" value="a"> Қате болса да, ешкім білмейді, себебін табу қиындайды</label>
+<label><input type="radio" value="b"> Бос блок <code>SyntaxError</code> береді, файл орындалмайды</label>
+<label><input type="radio" value="c"> Қате екі есе көбейіп, консольді толтырып тастайды</label>
+<label><input type="radio" value="d"> <code>try</code> ішіндегі жолдар екі рет орындалып кетеді</label>
+<p class="explain">Код дұрыс жазылған, сондықтан ешқандай ескерту шықпайды. Қате ұсталды да, із қалдырмай жоғалды. Кемінде <code>console.error(error)</code> керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. <code>price(kg)</code> функциясына теріс салмақ берілді. Неге <code>return "Қате"</code> орнына <code>throw new Error("Салмақ теріс")</code> дұрысырақ?</p>
+<label><input type="radio" value="a"> <code>throw</code> функцияны <code>return</code> сөзінен жылдамырақ бітіреді</label>
+<label><input type="radio" value="b"> <code>return</code> функциядан мәтін қайтара алмайды, тек сан қайтарады</label>
+<label><input type="radio" value="c"> <code>throw</code> теріс санды автоматты түрде оңға айналдырады</label>
+<label><input type="radio" value="d"> «Қате» мәтінін шақырған код баға деп есептей беруі мүмкін</label>
+<p class="explain"><code>return</code> мәтінді де еркін қайтарады, мәселе содан кейін басталады: <code>"Қате" * 2</code> сияқты есептеу <code>NaN</code> береді, себебі алыста қалады. Лақтырылған қате шақырған жерді бірден тоқтатады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Функцияда <code>try { return 5; } finally { console.log("Соңы"); }</code> тұр. Функция шақырылса, не болады?</p>
+<label><input type="radio" value="a"> 5 қайтады, «Соңы» шықпайды, себебі <code>return</code> бәрін бітірді</label>
+<label><input type="radio" value="b"> «Соңы» шығады, ал функция <code>undefined</code> қайтарады</label>
+<label><input type="radio" value="c"> «Соңы» шығады, сосын функция 5 қайтарады</label>
+<label><input type="radio" value="d"> <code>catch</code> жоқ болғандықтан, <code>SyntaxError</code> шығады</label>
+<p class="explain"><code>finally</code> блогы <code>return</code> кездессе де орындалады, қайтарылатын мән содан кейін барып шығады. <code>catch</code> міндетті емес, <code>try</code> мен <code>finally</code> екеуі ғана тұра алады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">8. Себеттегі қосынды кейде дұрыс, кейде бұрыс шығады, консоль таза. Ең бірінші не істейсің?</p>
+<label><input type="radio" value="a"> Есептейтін функцияны басынан қайта жазып шығасың</label>
+<label><input type="radio" value="b"> Қай тауармен, қай қадамнан кейін бұзылатынын анықтайсың</label>
+<label><input type="radio" value="c"> Барлық функцияны <code>try</code> блогына орап, <code>catch</code> бос қалдырасың</label>
+<label><input type="radio" value="d"> Бетті басқа браузерде ашып, қате кетуін күтесің</label>
+<p class="explain">Қайталай алмаған қатені түзете де, тексере де алмайсың. Қайта жазу жұмысты көбейтеді, ал себебі, мысалы мәтін болып келген сан, жаңа кодта да қалуы мүмкін.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-27.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>14 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-26.html"><small>Алдыңғы</small>← JavaScript · 10-сабақ: Форма және сақтау</a>
+        <a class="next" href="week-29.html"><small>Келесі</small>JavaScript · 13-сабақ: Модуль, класс және тұйықталу →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

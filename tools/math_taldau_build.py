@@ -31,6 +31,7 @@ MATH = ROOT / "math"
 sys.path.insert(0, str(TOOLS))
 import make_math_pages as MP  # noqa: E402
 import math_plan as P  # noqa: E402
+import math_prereq as Q  # noqa: E402
 
 VARIANTS, FAST = 30, 5
 SIZE_LIMIT = 250_000                                         # тарау дерегінің шамамен алғандағы шегі (байт)
@@ -45,8 +46,8 @@ def esc(s):
 
 
 def sources():
-    """Барлық тараудың файлдары (kit.py мен _ белгісінен басталатындар - тарау емес)."""
-    return {p.stem: p for p in sorted(SRC.glob("*.py")) if p.stem != "kit" and not p.stem.startswith("_")}
+    """Барлық тараудың файлдары: ішінде CH = Chapter(…) барлары (kit.py, pic.py сияқты көмекші модульдер тарау емес)."""
+    return {p.stem: p for p in sorted(SRC.glob("*.py")) if not p.stem.startswith("_") and re.search(r"^CH\s*=\s*Chapter\(", p.read_text(encoding="utf-8"), re.M)}
 
 
 def src_hash(slug):
@@ -156,6 +157,11 @@ def data_text(slug, data):
             f'(window.CS50KZ_TALDAU = window.CS50KZ_TALDAU || {{}})["{slug}"] = {data};\n')
 
 
+def unhash(s):
+    """Бастапқы кодтың хэшінсіз: kit.py-дың нәтижеге әсер етпеген түзетуі «ескірген» болып саналмайды."""
+    return re.sub(r"src:[0-9a-f]+", "src:", s, count=1)
+
+
 def data_path(slug):
     return DATA / f"math-taldau-{slug}.js"
 
@@ -233,6 +239,7 @@ def page_shell(title, desc, attrs, body):
     h = MP.head(title, desc, "../", katex=True)
     h = h.replace('assets/css/math-course.css">\n', 'assets/css/math-course.css">\n  <link rel="stylesheet" href="../assets/css/math-taldau.css">\n', 1)
     h = h.replace('assets/js/math-course.js"></script>\n', 'assets/js/math-course.js"></script>\n  <script defer src="../assets/js/math-taldau.js"></script>\n', 1)
+    h = h.replace("</head>", "  <noscript><style>.mt-static { display: block; }</style></noscript>\n</head>", 1)   # JavaScript өшік болса, 1-нұсқалардың толық шешуі көрінеді
     return h + MP.shell("../") + f'''
   <div class="layout single wide">
     <article class="content math-tool mt" id="main" {attrs}>
@@ -259,10 +266,17 @@ def merge_page(path, title, desc, attrs, body):
     return re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + MP.a(desc), s, count=1)
 
 
+def save(path, text):
+    """Файл бір қимылмен ауысады: қатар жұмыс істеп жатқан процесс жартылай жазылған файлды оқып қалмайды."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def write_page(path, text):
     """Бетті жазып, жалпы бас/мәзір/футерді қосады (tools/build.py-дың дәл сол функциясы): толық build күтпей-ақ көруге болады."""
     old = path.read_text(encoding="utf-8") if path.exists() else None
-    path.write_text(text, encoding="utf-8")
+    save(path, text)
     import build
     new = build.process_page(path, "../", "")
     return new != old
@@ -291,11 +305,26 @@ def chapters():
             continue
         key = (slug, fp.stat().st_mtime_ns)
         if key not in _CH:
-            d = read_data(slug)[1]
+            try:
+                d = read_data(slug)[1]
+            except ValueError as e:                          # бір бұзық файл хабты да, tools/build.py-ды да тоқтатпайды; оны --check қате деп көрсетеді
+                print(f"ескерту: {fp.name} оқылмады, хабқа енбеді ({e})", file=sys.stderr)
+                continue
             _CH[key] = {"slug": slug, "title": d["title"], "lead": d["lead"], "weeks": d["weeks"], "order": d.get("order", min(d["weeks"])),
-                        "types": [{k: t[k] for k in ("id", "title", "lv", "w", "when")} for t in d["t"]], "n": sum(len(t["v"]) for t in d["t"])}
+                        "types": [{k: t[k] for k in ("id", "title", "lv", "w", "when")} | {"m": t["me"][0]} for t in d["t"]], "n": sum(len(t["v"]) for t in d["t"])}
         out.append(_CH[key])
-    return sorted(out, key=lambda c: (c["order"], c["slug"]))
+    return sorted(out, key=lambda c: (stage(c)[1], c["order"], c["slug"]))
+
+
+STAGES = ["Мектеп негізі", "Мектеп негізі", "1-курс", "2-курс", "Қолданбалы математика", "Жоғары курс"]   # math_prereq.ROUTE кезеңдерінің қысқа аты
+
+
+def stage(c):
+    """Тараудың хабтағы тобы мен пәнінің оқу жолындағы орны (ең бірінші сабағы бойынша)."""
+    subj = P.SUBJECTS[P.locate(min(c["weeks"]))[0]][1]
+    route = [(s, i) for i, (_, _, subs) in enumerate(Q.ROUTE) for s in subs]
+    k = next(k for k, (s, _) in enumerate(route) if s == subj)
+    return STAGES[route[k][1]], k
 
 
 def plain(s):
@@ -304,27 +333,31 @@ def plain(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def mathspan(s):
-    """Хабта формула KaTeX-пен көрсетіледі (бет KaTeX жүктейді)."""
-    return esc(s)
+def words(*parts):
+    """Хабтағы іздеуге арналған сөздер: қайталанбайды, кіші әріппен, қысқалары жоқ."""
+    return html.escape(" ".join(dict.fromkeys(w for w in re.findall(r"[a-zа-яәғқңөұүһі]{3,}", plain(" ".join(parts)).lower()))))
 
 
 def hub_page(chs):
     types, tasks = sum(len(c["types"]) for c in chs), sum(c["n"] for c in chs)
-    cards = []
+    groups = {}
     for c in chs:
-        i, k = P.locate(min(c["weeks"]))
+        i, _ = P.locate(min(c["weeks"]))
         col, glyph = P.STYLE[P.SUBJECTS[i][1]]
         subj = " · ".join(dict.fromkeys(P.SUBJECTS[P.locate(w)[0]][3] for w in c["weeks"]))
-        rows = "".join(f'<li><a href="taldau-{c["slug"]}.html#{t["id"]}">{mathspan(t["title"])}</a></li>' for t in c["types"])
-        cards.append(f'''        <section class="mt-card" data-slug="{c["slug"]}" data-n="{c["n"]}" style="--sc:{col}" aria-labelledby="c-{c["slug"]}">
-          <span class="mt-glyph" aria-hidden="true">{esc(glyph)}</span>
-          <h3 id="c-{c["slug"]}"><a href="taldau-{c["slug"]}.html">{esc(c["title"])}</a></h3>
-          <p class="mt-clead">{esc(c["lead"])}</p>
-          <p class="mt-csub">{len(c["types"])} түр · {esc(subj)}</p>
-          <details><summary>Есеп түрлері</summary><ol>{rows}</ol></details>
-        </section>''')
-    grid = "\n".join(cards) if cards else '        <p>Тараулар дайындалып жатыр.</p>'
+        rows = "".join(f'<li><a href="taldau-{c["slug"]}.html#{t["id"]}" data-w="{words(t["m"])}">{esc(t["title"])}</a></li>' for t in c["types"])
+        lessons = [P.SUBJECTS[j][7][m][0] for j, m in map(P.locate, c["weeks"])]
+        groups.setdefault(stage(c)[0], []).append(f'''          <section class="mt-card" data-slug="{c["slug"]}" data-n="{c["n"]}" data-w="{words(subj, *lessons)}" style="--sc:{col}" aria-labelledby="c-{c["slug"]}">
+            <span class="mt-glyph" aria-hidden="true">{esc(glyph)}</span>
+            <h3 class="mt-ct" id="c-{c["slug"]}"><a href="taldau-{c["slug"]}.html">{esc(c["title"])}</a></h3>
+            <p class="mt-clead">{esc(re.split(r"(?<=[.!?]) ", c["lead"])[0])}</p>
+            <p class="mt-csub">{len(c["types"])} түр · {esc(subj)}</p>
+            <details><summary>Есеп түрлері</summary><ol>{rows}</ol></details>
+          </section>''')
+    grid = "\n".join(f'''        <h2 class="mt-gr">{esc(g)}</h2>
+        <div class="mt-cards">
+{chr(10).join(cards)}
+        </div>''' for g, cards in groups.items()) or "        <p>Тараулар дайындалып жатыр.</p>"
     body = f'''<div class="lecture-head" style="--lc:{MP.COLOR}">
         <div class="num">Математика · Есеп талдау</div>
         <h1>Есеп талдау</h1>
@@ -333,6 +366,9 @@ def hub_page(chs):
       {MP.subnav("", "taldau")}
       <p class="mt-meta"><b>{len(chs)}</b> тарау, <b>{types}</b> есеп түрі, <b>{tasks}</b> есеп. Әр түрінде {VARIANTS} нұсқа бар, бәрінің толық талдауы жазылған.</p>
       <div class="mt-find" id="mt-find" hidden></div>
+      <div class="mt-all" id="taraular">
+{grid}
+      </div>
       <section class="mt-how" aria-labelledby="how-h">
         <h2 id="how-h">Қалай жұмыс істейді</h2>
         <ol>
@@ -341,10 +377,6 @@ def hub_page(chs):
           <li><b>Өзің шығар.</b> Басқа нұсқаны алып, жауабын енгіз: қай жерінде қате барын бірден көресің.</li>
         </ol>
       </section>
-      <h2 id="taraular">Тараулар</h2>
-      <div class="mt-cards">
-{grid}
-      </div>
       <section class="mt-teach" aria-labelledby="teach-h">
         <h2 id="teach-h">Мұғалімге</h2>
         <p>Тарауды ашып, «Топқа парақ» бөлімінен есеп түрлері мен нұсқаларды таңда: әр оқушыға бөлек парақ және жеке жауап кестесі шығады. «Тақтаға» батырмасы есепті толық экранда ірі қаріппен көрсетеді.</p>
@@ -360,7 +392,7 @@ def lesson_block(n, chs):
     if not got:
         return ""
     slugs = list(dict.fromkeys(c["slug"] for c, _ in got))
-    lis = "".join(f'<li><a href="../taldau-{c["slug"]}.html#{t["id"]}">{mathspan(t["title"])}</a></li>' for c, t in got[:8])
+    lis = "".join(f'<li><a href="../taldau-{c["slug"]}.html#{t["id"]}">{esc(t["title"])}</a></li>' for c, t in got[:8])
     more = f' Барлығы осы сабаққа {len(got)} түр бар.' if len(got) > 8 else ""
     book = ", ".join(f'<a href="../taldau-{s}.html">{esc(next(c["title"] for c in chs if c["slug"] == s))}</a>' for s in slugs)
     return (f'\n      <div class="callout note mx-taldau"><span class="callout-title">Осы тақырыптың есептерін талдау</span><ul>{lis}</ul>'
@@ -385,7 +417,7 @@ def put(s, name, block, anchors, after=False):
 
 def write_if_changed(p, s):
     if p.read_text(encoding="utf-8") != s:
-        p.write_text(s, encoding="utf-8")
+        save(p, s)
         return 1
     return 0
 
@@ -397,6 +429,9 @@ def hub(quiet=True):
     text = hub_page(chs)
     if not path.exists() or path.read_text(encoding="utf-8") != text:
         n += write_page(path, text)
+    for c in chs:                                            # бөлім мәзірі өзгерсе, дайын тарау беттері де жаңарады
+        p = MATH / f"taldau-{c['slug']}.html"
+        n += write_if_changed(p, re.sub(r'<nav class="math-subnav".*?</nav>', lambda _: MP.subnav("", "taldau"), p.read_text(encoding="utf-8"), count=1, flags=re.S))
     for w in range(P.TOTAL):
         p = MATH / "lectures" / f"week-{w}.html"
         if p.exists():
@@ -487,9 +522,9 @@ def main():
         return 0
     have = sources()
     slugs = o.only or list(have)
-    lost = [s for s in slugs if s not in have]
+    lost = [s for s in slugs if s not in have and not (SRC / f"{s}.py").exists()]
     if lost:
-        sys.exit(f"tools/math_taldau/{lost[0]}.py жоқ; бары: {', '.join(have) or 'бірде-біреуі'}")
+        sys.exit(f"tools/math_taldau/{lost[0]}.py жоқ; бар тараулар: {', '.join(have) or 'бірде-біреуі'}")
     todo = []
     for s in slugs:
         fresh = data_path(s).exists() and (MATH / f"taldau-{s}.html").exists() and read_data(s)[0] == src_hash(s)
@@ -516,11 +551,11 @@ def main():
             page, path = chapter_page(meta, res["mathml"]), MATH / f"taldau-{slug}.html"
             if o.check:
                 old = data_path(slug).read_text(encoding="utf-8") if data_path(slug).exists() else ""
-                if old != text or not path.exists() or path.read_text(encoding="utf-8") != page:
+                if unhash(old) != unhash(text) or not path.exists() or path.read_text(encoding="utf-8") != page:
                     print(f"  ҚАТЕ {slug}: дискідегі файл ескірген: python3 tools/math_taldau_build.py --only {slug}")
                     bad += 1
                 continue
-            data_path(slug).write_text(text, encoding="utf-8")
+            save(data_path(slug), text)
             write_page(path, page)
             print(f"  жазылды: math/taldau-{slug}.html, assets/data/math-taldau-{slug}.js")
     if o.check and not o.only:

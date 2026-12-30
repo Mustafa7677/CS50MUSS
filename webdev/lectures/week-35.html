@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript, 5-сабақ: Generics - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="TypeScript, 5-сабақ: Generics - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, TypeScript · 5-сабақ. Кез келген типпен жұмыс істейтін, бірақ типті жоғалтпайтын функция.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-35.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-35.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TypeScript, 5-сабақ: Generics - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-35.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, TypeScript · 5-сабақ. Кез келген типпен жұмыс істейтін, бірақ типті жоғалтпайтын функция.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="5">
+        <div class="num">TypeScript · 5-сабақ</div>
+        <h1>Generics</h1>
+        <p>Тізімнен біреуді таңдайтын функция оқушыға да, сыйлыққа да бірдей жарайды. Осы сабақта типті жоғалтпай, кез келген дерекпен жұмыс істейтін функция мен тип жазасың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 80 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-35" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-35" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#one" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#one" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>11 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Бір функцияны типін жоғалтпай, әртүрлі тізімге жарату</li><li>Типті TypeScript өзі тапса, қай жерде өзің жазатыныңды ажырату</li><li><code>extends</code> арқылы типке талап қою</li><li>Өріс атын <code>keyof</code> арқылы тексерту</li><li>Серверден келетін кез келген жауапқа бір ортақ тип құру</li></ul></div>
+
+<h2 id="one">Бір функция, екі тізім</h2>
+<p>Сынып сағатында екі жеребе тасталады: тақтаға кім шығады және ол қандай сыйлық алады. Екеуін де бір <code>pick</code> функциясы таңдайды. Екі батырманы да бас.</p>
+<figure class="wd-live" data-wd="w35-pick" data-kind="ts" data-view="page">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">import { onPick } from "./page.js";
+
+type Student = { name: string; seat: number };
+type Prize = { title: string; price: number };
+
+const students: Student[] = [
+  { name: "Айша", seat: 4 },
+  { name: "Санжар", seat: 11 },
+  { name: "Мадина", seat: 7 },
+  { name: "Тимур", seat: 2 },
+];
+
+const prizes: Prize[] = [
+  { title: "Қалам", price: 300 },
+  { title: "Шоколад", price: 650 },
+  { title: "Блокнот", price: 900 },
+];
+
+function pick&lt;Item&gt;(items: Item[]): Item {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+onPick("student", () =&gt; {
+  const student = pick(students);
+  return `${student.name}, ${student.seat}-орын`;
+});
+
+onPick("prize", () =&gt; {
+  const prize = pick(prizes);
+  return `${prize.title}, ${prize.price} ₸`;
+});</code></pre><pre data-file="page.js" data-lang="js"><code class="language-javascript">// Дайын файл: батырма басылса, жеребені айналдырып, соңғысын қалдырады
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function onPick(id, make) {
+  const card = document.querySelector(`#${id}`);
+  const out = card.querySelector("p");
+  let busy = false;
+
+  card.querySelector("button").addEventListener("click", async () =&gt; {
+    if (busy) return;
+    busy = true;
+    out.ariaLive = "off";
+    for (let i = 0; i &lt; (calm ? 0 : 12); i++) {
+      out.textContent = make();
+      await new Promise((done) =&gt; setTimeout(done, 40 + i * 10));
+    }
+    out.ariaLive = "polite";
+    out.textContent = make();
+    busy = false;
+  });
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;div class="draw"&gt;
+  &lt;section id="student"&gt;
+    &lt;h2&gt;Тақтаға кім шығады?&lt;/h2&gt;
+    &lt;p&gt;?&lt;/p&gt;
+    &lt;button type="button"&gt;Таңдау&lt;/button&gt;
+  &lt;/section&gt;
+  &lt;section id="prize"&gt;
+    &lt;h2&gt;Қандай сыйлық?&lt;/h2&gt;
+    &lt;p&gt;?&lt;/p&gt;
+    &lt;button type="button"&gt;Таңдау&lt;/button&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+.draw { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+section { padding: 14px 16px; border-radius: 14px; background: #faf3e6; color: #2b2320; }
+#prize { background: #f3e2e6; }
+h2 { margin: 0; font-size: 1rem; }
+p { margin: 10px 0 14px; font-size: 1.35rem; font-weight: 700; }
+button { min-height: 44px; padding: 0 18px; font: inherit; }</code></pre></div>
+<figcaption><code>student.seat</code> орнына <code>student.price</code> деп жаз. Оқушыда баға жоқ екенін TypeScript бірден айтады, ал <code>pick</code> ішінде оқушы туралы бір сөз де жоқ.</figcaption>
+</figure>
+<p><code>Math.random()</code> 0 мен 1 арасынан кездейсоқ сан береді. Оны тізімнің ұзындығына көбейтіп, бүтін бөлігін алсақ, кездейсоқ индекс шығады.</p>
+<p>Ең маңызды сөз - <code>&lt;Item&gt;</code>. Бұл - <strong>тип параметрі</strong> (<span class="term-en">type parameter</span>), ол типтің орнын ұстап тұрады. Кәдімгі параметр мәнді қабылдаса, мынау типті қабылдайды. Жолды былай оқы: «<code>Item</code> массивін алып, бір <code>Item</code> қайтарады». Шақырған сайын <code>Item</code> орнына нақты тип қойылады:</p>
+<table><thead><tr><th scope="col">Шақыру</th><th scope="col"><code>Item</code> орнында</th><th scope="col">Нәтиженің типі</th></tr></thead><tbody><tr><td><code>pick(students)</code></td><td><code>Student</code></td><td><code>Student</code></td></tr><tr><td><code>pick(prizes)</code></td><td><code>Prize</code></td><td><code>Prize</code></td></tr><tr><td><code>pick(["қызыл", "көк"])</code></td><td><code>string</code></td><td><code>string</code></td></tr></tbody></table>
+<p>Мұндай функцияны <strong>дженерик функция</strong> (generic function) дейді. Тип параметрінің атын өзің таңдайсың. Басқалардың кодында көбіне бір әріп тұрады: <code>&lt;T&gt;</code>, мағынасы сол.</p>
+<h2 id="lost">Тип қай жерде жоғалады</h2>
+<p>Кез келген тізім керек болса, <code>any[]</code> бар ғой. Жарыс жеңімпазын сол арқылы шығарып көрейік.</p>
+<figure class="wd-live" data-wd="w35-lost" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Runner = { name: string; time: number };
+
+const runners: Runner[] = [
+  { name: "Дәурен", time: 58.2 },
+  { name: "Әлия", time: 59.9 },
+];
+
+function first(items: any[]): any {
+  return items[0];
+}
+
+const winner = first(runners);
+console.log(`${winner.name}: ${winner.tme} секунд`);</code></pre></div>
+<figcaption>Функцияны <code>first&lt;Item&gt;(items: Item[]): Item</code> қылып түзет. TypeScript енді қай жолды көрсетті?</figcaption>
+</figure>
+<p>Консольде «undefined секунд» тұр: соңғы жолда өрістің аты жаңсақ жазылған, ал TypeScript үндемеді. Функцияға <code>Runner</code> кірді, одан <code>any</code> шықты. Тип дәл сол жерде жоғалды.</p>
+<p>Үш жазуды салыстыр:</p>
+<table><thead><tr><th scope="col">Функция</th><th scope="col"><code>winner</code> типі</th><th scope="col"><code>winner.tme</code> деп жазсаң</th></tr></thead><tbody><tr><td><code>(items: any[]): any</code></td><td><code>any</code></td><td>хабар жоқ, <code>undefined</code> шығады</td></tr><tr><td><code>(items: unknown[]): unknown</code></td><td><code>unknown</code></td><td>қате, бірақ дұрыс <code>time</code> да қате</td></tr><tr><td><code>&lt;Item&gt;(items: Item[]): Item</code></td><td><code>Runner</code></td><td>қате: «<code>time</code> деп жазғың келді ме?»</td></tr></tbody></table>
+<p><strong>Дженерик</strong> (<span class="term-en">generics</span>) болдырмайтын қате - осы. Кірген тип нәтижеге дейін жетеді, сондықтан жаңсақ жазылған өріс бірден көрінеді.</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Бос тізімнің бірінші элементі - <code>undefined</code>. Адал тип мұны да айтады: <code>first&lt;Item&gt;(items: Item[]): Item | undefined</code>. Онда нәтижені <a href="week-34.html">өткен сабақтағыдай</a> тексересің не <code>winner?.time</code> деп жазасың. Өзің білетін <code>find</code> әдісінің типі де дәл осылай құрылған.</p>
+</div>
+<h2 id="infer">Типті кім толтырады</h2>
+<p><code>pick(students)</code> шақыруында <code>Student</code> деген сөз жоқ. TypeScript оны массивке қарап өзі тапты. Кейде қарайтын ештеңе болмайды, мысалы, ұпай жиналатын <code>Map</code> басында бос:</p>
+<figure class="wd-live" data-wd="w35-empty" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">const points = new Map();
+
+points.set("Айша", 5);
+points.set("Ерлан", "7");
+points.set("Дана", 4);
+
+let total = 0;
+for (const value of points.values()) {
+  total += value;
+}
+console.log(`Барлығы: ${total} ұпай`);</code></pre></div>
+<figcaption>Үшеуінің ұпайы - 16. Бірінші жолды <code>new Map&lt;string, number&gt;()</code> қылып түзет те, қате мәнді TypeScript-ке таптыр.</figcaption>
+</figure>
+<p>5 пен 7 және 4 қосылудың орнына жалғанып, 574 болып шықты. Бос <code>Map</code> ішінде не тұратынын TypeScript біле алмады да, кілтін де, мәнін де <code>any</code> деп алды.</p>
+<p><code>&lt;string, number&gt;</code> деп жазсаң, «кілті - мәтін, мәні - сан» деп өзің айтасың. Бұрыштық жақшаға берілген нақты типті <strong>тип аргументі</strong> (<span class="term-en">type argument</span>) дейді. Мұндай жазу саған бейтаныс емес:</p>
+<table><thead><tr><th scope="col">Жазу</th><th scope="col">Мағынасы</th></tr></thead><tbody><tr><td><code>Array&lt;string&gt;</code></td><td>мәтіндер массиві, <code>string[]</code> - соның қысқасы</td></tr><tr><td><code>Promise&lt;Response&gt;</code></td><td>кейін <code>Response</code> беретін уәде: <code>fetch</code> осыны қайтарады</td></tr><tr><td><code>Map&lt;string, number&gt;</code></td><td>кілті мәтін, мәні сан қойма</td></tr></tbody></table>
+<div class="wd-predict" data-wd="w35-wrap" data-kind="ts" data-view="console">
+<p class="wd-q"><code>wrap</code> берілген мәнді массивке салады. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">function wrap&lt;Item&gt;(item: Item): Item[] {
+  return [item];
+}
+
+console.log(wrap("сәлем").length);
+console.log(wrap([1, 2, 3]).length);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w35-wrap" value="0"> <span><code>5<br>3</code></span></label><label><input type="radio" name="w35-wrap" value="1"> <span><code>1<br>3</code></span></label><label><input type="radio" name="w35-wrap" value="2"> <span><code>1<br>1</code></span></label><label><input type="radio" name="w35-wrap" value="3"> <span><code>5<br>1</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>Item</code> орнына берілген мәннің типі бүтіндей қойылады. Екінші шақыруда ол - <code>number[]</code>, нәтижесі - <code>number[][]</code>, яғни ішінде бір ғана массив тұрған массив.</p></div>
+</div>
+<h2 id="constraint">Типке талап қою</h2>
+<p>Ең арзан билетті де, ең арзан дәптерді де бір функция тапсын. Ол бағаларды салыстырады, сондықтан оған кез келген тізім жарамайды: әр элементтің бағасы болуы керек.</p>
+<figure class="wd-live" data-wd="w35-cheapest" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Ticket = { price: number; seat: string };
+type Notebook = { price: number; pages: number };
+
+const tickets: Ticket[] = [
+  { price: 2500, seat: "3-қатар, 8-орын" },
+  { price: 1800, seat: "12-қатар, 4-орын" },
+];
+
+const notebooks: Notebook[] = [
+  { price: 420, pages: 96 },
+  { price: 190, pages: 48 },
+];
+
+function cheapest&lt;Item extends { price: number }&gt;(items: Item[]): Item {
+  let best = items[0];
+  for (const item of items) {
+    if (item.price &lt; best.price) best = item;
+  }
+  return best;
+}
+
+console.log(cheapest(tickets).seat);
+console.log(`${cheapest(notebooks).pages} бет`);</code></pre></div>
+<figcaption>Соңына <code>cheapest(["алма", "нан"]);</code> деп қос. Хабарда функция не талап ететіні қалай жазылған?</figcaption>
+</figure>
+<p><code>extends { price: number }</code> - <strong>шектеу</strong> (<span class="term-en">constraint</span>). Мағынасы: <code>Item</code> қандай тип болса да жарайды, бірақ ішінде <code>price</code> деген сан өрісі болсын. Шектеу болмаса, функцияның ішіндегі <code>item.price</code> қате болар еді, өйткені <code>Item</code> орнына мәтін де келуі мүмкін.</p>
+<p>Дженериксіз, жай ғана <code>(items: { price: number }[]): { price: number }</code> деп жазса ше? Шақыру өтеді, бірақ нәтиженің <code>price</code> өрісі ғана көрінеді, <code>seat</code> пен <code>pages</code> жоғалады. Шектеу талап қояды, ал типтің қалған бөлігін сақтайды.</p>
+<h2 id="keyof">Өрістің атын да тексеру</h2>
+<p>Кестенің тақырыбын бассаң, жолдар сол баған бойынша реттеледі. Функцияға бағанның аты мәтін болып беріледі, ал мәтінді жаңсақ жазу оңай.</p>
+<figure class="wd-live" data-wd="w35-table" data-kind="ts" data-view="page">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">import { draw, onSort } from "./page.js";
+
+type Hike = { name: string; hours: number; metres: number };
+
+const hikes: Hike[] = [
+  { name: "Қарағайлы асу", hours: 5, metres: 910 },
+  { name: "Бұлақ соқпағы", hours: 2, metres: 340 },
+  { name: "Ақ үңгір", hours: 3, metres: 560 },
+];
+
+function sortBy&lt;Item&gt;(items: Item[], key: keyof Item): Item[] {
+  return items.toSorted((a, b) =&gt; {
+    if (a[key] &lt; b[key]) return -1;
+    if (a[key] &gt; b[key]) return 1;
+    return 0;
+  });
+}
+
+draw(sortBy(hikes, "hours"));
+onSort((key: keyof Hike) =&gt; draw(sortBy(hikes, key)));</code></pre><pre data-file="page.js" data-lang="js"><code class="language-javascript">// Дайын файл: кестенің жолдарын салады, тақырып басылса, бағанның атын береді
+const body = document.querySelector("tbody");
+
+export function draw(rows) {
+  body.replaceChildren(...rows.map((row) =&gt; {
+    const line = document.createElement("tr");
+    for (const value of Object.values(row)) line.insertCell().textContent = value;
+    return line;
+  }));
+}
+
+export function onSort(handler) {
+  for (const button of document.querySelectorAll("th button")) {
+    button.addEventListener("click", () =&gt; handler(button.dataset.key));
+  }
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;table&gt;
+  &lt;caption&gt;Жорық жолдары&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;&lt;button type="button" data-key="name"&gt;Аты&lt;/button&gt;&lt;/th&gt;
+      &lt;th scope="col"&gt;&lt;button type="button" data-key="hours"&gt;Сағат&lt;/button&gt;&lt;/th&gt;
+      &lt;th scope="col"&gt;&lt;button type="button" data-key="metres"&gt;Биіктік, м&lt;/button&gt;&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;&lt;/tbody&gt;
+&lt;/table&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+table { border-collapse: collapse; }
+caption { margin-bottom: 8px; font-weight: 700; text-align: left; }
+th { padding: 0; }
+th button { min-height: 44px; padding: 0 12px; font: inherit; font-weight: 700; }
+td { padding: 9px 12px; border-bottom: 1px solid #b9ad9a; }</code></pre></div>
+<figcaption>Бағандардың атын басып көр. Сосын <code>sortBy(hikes, "hours")</code> ішінде <code>"hour"</code> деп жаз: хабардан <code>keyof Hike</code> деген сөзді тап.</figcaption>
+</figure>
+<p><code>keyof Hike</code> - <strong>өріс аттарының типі</strong> (<span class="term-en">keyof operator</span>): <code>"name" | "hours" | "metres"</code>. Мұны өзің тізген жоқсың, TypeScript <code>Hike</code> типінен алды. Типке жаңа өріс қоссаң, тізім де өзі ұзарады.</p>
+<p>Енді бір бағанның мәндерін ғана жинайық. Аттары - мәтін, сағаттары - сан, сондықтан нәтиженің типі таңдалған өріске байланысты болуы керек:</p>
+<pre data-lang="ts"><code class="language-typescript">function column&lt;Item, Key extends keyof Item&gt;(items: Item[], key: Key): Item[Key][] {
+  return items.map((item) =&gt; item[key]);
+}
+
+column(hikes, "name");    // string[]
+column(hikes, "hours");   // number[]</code></pre>
+<p><code>Key</code> - өріс аттарының біреуі. <code>Item[Key]</code> - сол өрістің типі, кодтағы <code>item[key]</code> сияқты жазылады. Соңындағы <code>[]</code> - солардың массиві.</p>
+<div class="wd-predict" data-wd="w35-column" data-kind="ts" data-view="console">
+<p class="wd-q"><code>column</code> функциясы жоғарыдағыдай. Консольдің басына не шығады?</p>
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Hike = { name: string; hours: number };
+
+const hikes: Hike[] = [{ name: "Ақ үңгір", hours: 3 }];
+
+function column&lt;Item, Key extends keyof Item&gt;(items: Item[], key: Key): Item[Key][] {
+  return items.map((item) =&gt; item[key]);
+}
+
+const names: string[] = column(hikes, "hours");
+console.log(names);</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w35-column" value="0"> <span><code>TS2322 Type 'Hike[]' is not assignable to type 'string[]'.</code></span></label><label><input type="radio" name="w35-column" value="1"> <span><code>TS2322 Type 'number[]' is not assignable to type 'string[]'.</code></span></label><label><input type="radio" name="w35-column" value="2"> <span><code>TS2322 Type '(string | number)[]' is not assignable to type 'string[]'.</code></span></label><label><input type="radio" name="w35-column" value="3"> <span><code>TS2345 Argument of type '"hours"' is not assignable to parameter of type 'keyof Hike'.</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>Key</code> - дәл <code>"hours"</code>, сондықтан <code>Item[Key]</code> - <code>number</code>, бүкіл нәтиже - <code>number[]</code>. Параметр жай ғана <code>key: keyof Item</code> болса, TypeScript қай өріс таңдалғанын есте сақтамас еді, үшінші нұсқадағыдай <code>(string | number)[]</code> шығар еді.</p></div>
+</div>
+<h2 id="types">Жауаптың ортақ пішіні</h2>
+<p><a href="week-34.html">Өткен сабақтағы</a> <code>Answer</code> типі тек кітапқа арналған еді. Ауа райы мен тауарға тағы екі рет көшірудің керегі жоқ: өзгеретін бөлігін тип параметрі қыл.</p>
+<figure class="wd-live" data-wd="w35-answer" data-kind="ts" data-view="page">
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">import { onAsk } from "./page.js";
+
+type Answer&lt;Data&gt; =
+  | { state: "error"; code: number }
+  | { state: "ok"; data: Data };
+
+type Book = { title: string; year: number };
+type Weather = { city: string; temp: number };
+
+async function load&lt;Data&gt;(url: string): Promise&lt;Answer&lt;Data&gt;&gt; {
+  const response = await fetch(url);
+  if (!response.ok) return { state: "error", code: response.status };
+  return { state: "ok", data: await response.json() };
+}
+
+onAsk("books", async () =&gt; {
+  const answer = await load&lt;Book[]&gt;("/api/books");
+  if (answer.state === "error") return `Сервер қатесі: ${answer.code}`;
+  return answer.data.map((book) =&gt; book.title).join(", ");
+});
+
+onAsk("weather", async () =&gt; {
+  const answer = await load&lt;Weather&gt;("/api/weather");
+  if (answer.state === "error") return `Сервер қатесі: ${answer.code}`;
+  return `${answer.data.city}: ${answer.data.temp} градус`;
+});
+
+onAsk("archive", async () =&gt; {
+  const answer = await load&lt;Book[]&gt;("/api/error");
+  if (answer.state === "error") return `Сервер қатесі: ${answer.code}`;
+  return `${answer.data.length} кітап`;
+});</code></pre><pre data-file="page.js" data-lang="js"><code class="language-javascript">// Дайын файл: батырма басылса, ask() жауабын күтіп, бетке шығарады
+const box = document.querySelector("#box");
+
+export function onAsk(id, ask) {
+  document.querySelector(`#${id}`).addEventListener("click", async () =&gt; {
+    box.textContent = "Жүктеліп жатыр…";
+    box.textContent = await ask();
+  });
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="main.ts"&gt;&lt;/script&gt;
+&lt;button type="button" id="books"&gt;Кітаптар&lt;/button&gt;
+&lt;button type="button" id="weather"&gt;Ауа райы&lt;/button&gt;
+&lt;button type="button" id="archive"&gt;Мұрағат&lt;/button&gt;
+&lt;p id="box" role="status"&gt;Батырманы бас&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+button { min-height: 44px; margin: 0 4px 6px 0; padding: 0 16px; font: inherit; }
+#box { padding: 12px 14px; border-left: 5px solid #1d4e6b; background: #e8f1f6; color: #20303a; }</code></pre></div>
+<figcaption>Үш батырманы кезек бас. Сосын <code>load&lt;Weather&gt;</code> сөзінен <code>&lt;Weather&gt;</code> бөлігін өшіріп, іске қос. <code>answer.data</code> енді қандай тип?</figcaption>
+</figure>
+<p><code>Answer&lt;Book[]&gt;</code> - ішінде кітаптар массиві бар жауап, <code>Answer&lt;Weather&gt;</code> - ішінде ауа райы бар жауап. Қате күйі екеуінде бірдей, оны бір рет жаздық. <code>load</code> функциясы да сол <code>Data</code> типін алып, жауапқа жеткізеді.</p>
+<p><code>&lt;Weather&gt;</code> сөзін өшіргенде TypeScript серверден не келетінін білмей қалды, сондықтан <code>answer.data</code> типі <code>unknown</code> болды. Қарайтын аргумент жоқ жерде типті өзің айтасың.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>load&lt;Weather&gt;(…)</code> деген жазуды тексеру деп ойлау. Тип параметрі әдетте екі жерді байланыстырады: параметр мен нәтижені. Мұнда ол тек нәтижеде тұр, оны салыстыратын ештеңе жоқ, TypeScript сенің сөзіңе сенеді. Сервер басқа дерек жіберсе, қате код іске қосылғанда ғана шығады. Келген деректі тексеруді <a href="week-37.html">кейінгі сабақта</a> үйренесің.</p>
+</div>
+<div class="wd-predict" data-wd="w35-lie" data-kind="ts" data-view="console">
+<p class="wd-q">Сервердің жаңа нұсқасында <code>seats</code> өрісі <code>places</code> деп аталған. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="main.ts" data-lang="ts"><code class="language-typescript">type Hall = { name: string; seats: number };
+
+function read&lt;Data&gt;(text: string): Data {
+  return JSON.parse(text);
+}
+
+const hall = read&lt;Hall&gt;(`{ "name": "Кіші зал", "places": 40 }`);
+console.log(hall.seats);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w35-lie" value="0"> <span><code>40</code></span></label><label><input type="radio" name="w35-lie" value="1"> <span><code>null</code></span></label><label><input type="radio" name="w35-lie" value="2"> <span><code>TS2339 Property 'seats' does not exist on type 'Hall'.</code></span></label><label><input type="radio" name="w35-lie" value="3"> <span><code>undefined</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>read&lt;Hall&gt;</code> мәтіннің ішіне қарамайды: ол «осы мәтіннен <code>Hall</code> шығады» деген уәде ғана. <code>Hall</code> типінде <code>seats</code> бар, сондықтан TypeScript үндемейді. Ал объектінің өзінде ондай өріс жоқ.</p></div>
+</div>
+<details class="wd-deep"><summary>Тереңірек: Бағдарша функциядағы дженерик</summary><div class="details-body">
+<p>Бағдарша функцияда тип параметрі жақшаның алдына жазылады:</p>
+<pre data-lang="ts"><code class="language-typescript">const first = &lt;Item&gt;(items: Item[]): Item | undefined =&gt; items[0];</code></pre>
+<p>React кезеңінде <code>.tsx</code> файлдарын көресің. Онда <code>&lt;Item&gt;</code> тег болып оқылып кетпеуі үшін артына үтір қойылады: <code>&lt;Item,&gt;(items: Item[]) =&gt; items[0]</code>.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-last" data-wd="w35-last" data-kind="ts" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Тізімнің соңғысы</h3></div>
+<p><code>last</code> функциясы тізімнің соңғы элементін береді: чаттағы соңғы хабар, альбомдағы соңғы сурет. Есебі дұрыс, бірақ ол <code>any</code> қайтарады, сондықтан <code>last(messages).txt</code> деген жаңсақ жазуға да TypeScript үндемейді.</p>
+<p>Функцияны дженерик қылып қайта жаз:</p>
+<ul><li>нәтиженің типі тізім элементінің типімен бірдей болсын;</li><li>бос тізімнен <code>undefined</code> шығады, тип мұны да айтсын;</li><li><code>any</code> қалмасын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-swap" data-wd="w35-swap" data-kind="ts" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Орын мен ат орын ауыстырады</h3></div>
+<p>Турнир кестесінде жұптар <code>[орын, ат]</code> ретімен сақталған: <code>[1, "Айша"]</code>. Іздеуге керісінше керек: <code>["Айша", 1]</code>.</p>
+<p><code>swap(pair)</code> функциясын жаз. Ол екі элементті <a href="week-32.html">кортеж</a> алып, орындары ауысқан жаңа кортеж қайтарады:</p>
+<ul><li>жұптың екі элементі екі түрлі тип бола алады, сондықтан екі тип параметрі керек;</li><li><code>[number, string]</code> берілсе, нәтиженің типі - <code>[string, number]</code>;</li><li>берілген жұптың өзі өзгермейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-rows" data-wd="w35-rows" data-kind="ts" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Альбомда атау жоқ</h3></div>
+<p>Альбом суреттерді екі-екіден қатарға бөліп шығарады, бірақ атаулардың орны бос тұр. TypeScript үндемейді: <code>rows</code> функциясынан кейін элементтің типі жоғалып кеткен.</p>
+<ol><li><code>rows</code> функциясын дженерик қылып қайта жаз, <code>any</code> қалмасын. Бөлу жолы дұрыс, оны өзгертпе.</li><li>Сонда TypeScript қателескен жерді өзі көрсетеді. Соны түзет.</li></ol>
+<p>Дұрысталған код мынаны шығарады:</p>
+<pre data-lang="text"><code class="language-plaintext">Таң | Көл
+Асу | Көпір
+Отбасы</code></pre>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-newest" data-wd="w35-newest" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ең жаңасы қайсы</h3></div>
+<p>Галереяға ең жаңа сурет, чатқа ең жаңа хабар керек. Екеуінде де <code>date</code> өрісі бар, күн <code>"2026-08-02"</code> түрінде жазылған. Мұндай мәтіндерді <code>&gt;</code> белгісімен салыстырсаң, кейінгі күн үлкен болып шығады.</p>
+<p><code>newest(items)</code> функциясын аяқта:</p>
+<ul><li>күні ең кеш элементті барлық өрісімен қайтарады, <code>newest(photos)?.file</code> жолында тип қатесі болмайды;</li><li>екеуінің күні бірдей болса, тізімде бұрын тұрғанын қайтарады;</li><li>бос тізімге <code>undefined</code> қайтарады, берілген тізімді өзгертпейді;</li><li><code>date</code> деген мәтін өрісі жоқ тізімді TypeScript қабылдамайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-choices" data-wd="w35-choices" data-kind="ts" data-view="page" data-h="260" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сүзгі өзі толады</h3></div>
+<p>Концерттер бетінде «Қала» және «Жыл» деген екі сүзгі бар. Олардың нұсқаларын қолмен жазбаймыз, деректің өзінен аламыз.</p>
+<p><code>choices(items, key)</code> функциясын жаз. Ол берілген өрістің мәндерін жинайды:</p>
+<ul><li>бір мән екі рет тұрмайды, мәндер тізімде алғаш кездескен ретімен тұрады;</li><li><code>choices(concerts, "city")</code> типі - <code>string[]</code>, ал <code>choices(concerts, "year")</code> типі - <code>number[]</code>;</li><li><code>"town"</code> сияқты жоқ өрісті TypeScript қабылдамайды;</li><li>функция концерттен басқа тізімге де жарайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-groups" data-wd="w35-groups" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Үйірме бойынша, сынып бойынша</h3></div>
+<p>Үйірмеге жазылғандардың тізімі бар. Бірде оны үйірме бойынша, бірде сынып бойынша топтау керек.</p>
+<p><code>groupBy(items, keyOf)</code> функциясын жаз. Екінші аргументі - функция: бір элементті алып, оның қай топқа жататынын айтады. Нәтижесі - <code>Map</code>: кілті - топтың аты, мәні - сол топтағы элементтердің массиві.</p>
+<ul><li><code>groupBy(pupils, (pupil) =&gt; pupil.club)</code> нәтижесінің типі - <code>Map&lt;string, Pupil[]&gt;</code>;</li><li><code>groupBy(pupils, (pupil) =&gt; pupil.grade)</code> нәтижесінің типі - <code>Map&lt;number, Pupil[]&gt;</code>;</li><li>топтар да, олардың ішіндегі элементтер де тізімдегі ретімен тұрады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pages" data-wd="w35-pages" data-kind="ts" data-view="page" data-h="330" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Ұзын тізімді беттерге бөлу</h3></div>
+<p>Кітаптар тізімі ұзын, экранға бірден бәрі сыймайды. Сол код әндер тізіміне де керек. <code>Page&lt;Item&gt;</code> типі мен <code>getPage(items, page, size)</code> функциясын жаз: <code>page</code> - сұралған бет, 1-ден басталады, <code>size</code> - бір беттегі элемент саны.</p>
+<p><code>Page&lt;Item&gt;</code> үш өрістен тұрады:</p>
+<table><thead><tr><th scope="col">Өрісі</th><th scope="col">Не тұрады</th></tr></thead><tbody><tr><td><code>items</code></td><td>осы беттегі элементтер</td></tr><tr><td><code>page</code></td><td>көрсетіліп тұрған беттің нөмірі</td></tr><tr><td><code>pages</code></td><td>барлығы неше бет, бос тізімде де 1</td></tr></tbody></table>
+<p>Сұралған бет 1-ден аз болса, бірінші бет, соңғысынан асып кетсе, соңғы бет көрсетіледі. Берілген тізім өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-store" data-wd="w35-store" data-kind="ts" data-view="page" data-h="330" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Бір қойма, екі жер</h3></div>
+<p>Дүкен бетінде таңдалған тауарлар екі жерде көрінеді: жоғарыда саны, төменде тізімі. Екеуі де бір қоймадан оқиды, қойма өзгерсе, екеуі де жаңаруы керек.</p>
+<p><code>createStore(start)</code> функциясын жаз. Ол үш әдісі бар объект қайтарады:</p>
+<ul><li><code>get()</code> - қазіргі күйді береді, басында ол <code>start</code> мәніне тең;</li><li><code>set(next)</code> - күйді ауыстырып, барлық тыңдаушыны жаңа күймен шақырады;</li><li><code>subscribe(listener)</code> - тыңдаушы функцияны тізімге қосып, оны тізімнен шығаратын функция қайтарады.</li></ul>
+<p>Күйдің типі <code>start</code> мәнінен табылсын: <code>createStore({ count: 0 })</code> қоймасына <code>{ count: "бес" }</code> салуға болмайды. Әр қойма бөлек, біріне салынған мән екіншісіне өтпейді.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Дженерик функция кірген типті нәтижеге жеткізеді: <code>first&lt;Item&gt;(items: Item[]): Item | undefined</code>.</li><li><code>any</code> типті өшіреді: жаңсақ жазылған өріс үнсіз <code>undefined</code> болып шығады.</li><li>Типті көбіне TypeScript аргументтен өзі табады. Бос қоймаға өзің жазасың: <code>new Map&lt;string, number&gt;()</code>.</li><li><code>Item extends { price: number }</code> «кез келген тип, бірақ бағасы болсын» дегенді білдіреді. Қалған өрістері сақталады.</li><li><code>keyof Item</code> - өріс аттарының union типі, <code>Item[Key]</code> - сол өрістің типі.</li><li><code>Answer&lt;Data&gt;</code> сияқты тип бір рет жазылып, кітапқа да, ауа райына да жарайды.</li><li>Тип параметрі екі жерді байланыстырады. Тек нәтижеде тұрса, ол - тексеру емес, уәде.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>дженерик</strong> (<span class="term-en">generics</span>)</dt><dd>Функция не типтің нақты түрді білмей жазылып, қолданған жерде дәлденуі.</dd></div><div><dt><strong>тип параметрі</strong> (<span class="term-en">type parameter</span>)</dt><dd>Бұрыштық жақшадағы ат: нақты түрдің орнын ұстап тұрады, мысалы <code>&lt;Item&gt;</code>.</dd></div><div><dt><strong>тип аргументі</strong> (<span class="term-en">type argument</span>)</dt><dd>Бұрыштық жақшаға берілген нақты түр, мысалы <code>Map&lt;string, number&gt;</code> ішіндегі екеуі.</dd></div><div><dt><strong>шектеу</strong> (<span class="term-en">constraint</span>)</dt><dd>Берілетін түрге қойылған талап: <code>extends</code> сөзінен кейін жазылған өрістері болуы керек.</dd></div><div><dt><strong>өріс аттарының типі</strong> (<span class="term-en">keyof operator</span>)</dt><dd>Объектінің барлық қасиетінің атын «не» арқылы тізген union: одан басқа атты жазуға болмайды.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd35-self"><li><input type="checkbox"> <span>Бір функцияны типін жоғалтпай, әртүрлі тізімге жарату</span></li><li><input type="checkbox"> <span>Типті TypeScript өзі тапса, қай жерде өзің жазатыныңды ажырату</span></li><li><input type="checkbox"> <span><code>extends</code> арқылы типке талап қою</span></li><li><input type="checkbox"> <span>Өріс атын <code>keyof</code> арқылы тексерту</span></li><li><input type="checkbox"> <span>Серверден келетін кез келген жауапқа бір ортақ тип құру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. <code>function first(items: any[]): any</code> функциясына <code>Runner[]</code> бердің. Қайтқан мәннен <code>Runner</code> типінде жоқ <code>tme</code> өрісін оқысаң, не болады?</p>
+<label><input type="radio" value="a"> TypeScript ондай өріс жоқ екенін айтады</label>
+<label><input type="radio" value="b"> Код <code>TypeError</code> беріп тоқтайды</label>
+<label><input type="radio" value="c"> TypeScript үндемейді, <code>undefined</code> шығады</label>
+<label><input type="radio" value="d"> TypeScript өрісті <code>time</code> деп өзі түзетеді</label>
+<p class="explain"><code>any</code> қайтқан мәнге кез келген өрісті оқуға болады, сондықтан хабар шықпайды. <code>TypeError</code> тек <code>undefined</code> не <code>null</code> мәнінің өрісін оқығанда шығады, ал мұнда объект бар, өріс қана жоқ.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">2. <code>function pick&lt;Item&gt;(items: Item[]): Item</code> жолын қалай оқимыз?</p>
+<label><input type="radio" value="a"> Тек аты <code>Item</code> болатын типті қабылдайды</label>
+<label><input type="radio" value="b"> Қандай массив берсең де, сол массив элементінің типін қайтарады</label>
+<label><input type="radio" value="c"> Кез келген мәнді қабылдап, <code>any</code> қайтарады</label>
+<label><input type="radio" value="d"> Массив қабылдап, сондай массив қайтарады</label>
+<p class="explain"><code>Item</code> - орын ұстап тұрған ат, оның орнына берілген массив элементінің типі қойылады. Соңғы <code>Item</code> жанында <code>[]</code> жоқ, демек массив емес, бір элемент қайтады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. <code>seats</code> айнымалысының типі қандай?</p>
+<pre data-lang="ts"><code class="language-typescript">function wrap&lt;Item&gt;(item: Item): Item[] {
+  return [item];
+}
+
+const seats = wrap([4, 7]);</code></pre>
+<label><input type="radio" value="a"> <code>number</code></label>
+<label><input type="radio" value="b"> <code>number[]</code></label>
+<label><input type="radio" value="c"> <code>any[]</code></label>
+<label><input type="radio" value="d"> <code>number[][]</code></label>
+<p class="explain"><code>Item</code> орнына берілген мәннің типі бүтіндей қойылады, ол - <code>number[]</code>. Нәтиже <code>Item[]</code> болғандықтан, тағы бір <code>[]</code> қосылады. <code>number[]</code> деп жауап берсе, сол қосымша қабат ұмыт қалады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. Қай жолда TypeScript типті өзі таба алмайды, оны сен жазуың керек?</p>
+<label><input type="radio" value="a"> <code>const visits = new Map();</code></label>
+<label><input type="radio" value="b"> <code>const colors = ["қызыл", "көк"];</code></label>
+<label><input type="radio" value="c"> <code>const winner = first(runners);</code></label>
+<label><input type="radio" value="d"> <code>const cheap = cheapest(tickets);</code></label>
+<p class="explain">Бос <code>Map</code> ішінде қарайтын мән жоқ, сондықтан типі <code>Map&lt;any, any&gt;</code> болып қалады. Дұрысы: <code>new Map&lt;string, number&gt;()</code>. Қалған үшеуінде тип мәннен не аргументтен көрініп тұр.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. <code>function longest&lt;Item extends { length: number }&gt;(items: Item[]): Item</code> қай шақыруды қабылдамайды?</p>
+<label><input type="radio" value="a"> <code>longest(["тау", "көпір"])</code></label>
+<label><input type="radio" value="b"> <code>longest([[1, 2], [3]])</code></label>
+<label><input type="radio" value="c"> <code>longest([3, 12, 7])</code></label>
+<label><input type="radio" value="d"> <code>longest([{ length: 5, name: "арқан" }])</code></label>
+<p class="explain">Санда <code>length</code> өрісі жоқ. Шектеу типтің атына емес, өрісіне қарайды: мәтінде де, массивте де, соңғы объектіде де <code>length</code> деген сан бар.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">6. <code>type Book = { title: string; pages: number };</code> берілген. <code>keyof Book</code> деген не?</p>
+<label><input type="radio" value="a"> <code>"title" | "pages"</code></label>
+<label><input type="radio" value="b"> <code>string | number</code></label>
+<label><input type="radio" value="c"> <code>["title", "pages"]</code></label>
+<label><input type="radio" value="d"> <code>{ title: string }</code></label>
+<p class="explain"><code>keyof</code> өрістердің аттарын береді, мәндерінің типін емес. <code>string | number</code> болса, ол <code>Book[keyof Book]</code> деп жазылар еді. Массив те емес: бұл - тип, мән емес.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">7. <code>read&lt;Book&gt;(text)</code> деген шақыру неге тексеру бола алмайды?</p>
+<pre data-lang="ts"><code class="language-typescript">function read&lt;Data&gt;(text: string): Data {
+  return JSON.parse(text);
+}</code></pre>
+<label><input type="radio" value="a"> <code>JSON.parse</code> кез келген мәтінге <code>null</code> қайтарады</label>
+<label><input type="radio" value="b"> <code>Data</code> тек нәтижеде тұр, оны ешкім мәнмен салыстырмайды</label>
+<label><input type="radio" value="c"> Функцияда <code>extends</code> жоқ, сондықтан код іске қосылмайды</label>
+<label><input type="radio" value="d"> <code>text</code> параметрінің типі дженерик емес</label>
+<p class="explain">Тип параметрі параметр мен нәтижені байланыстырғанда ғана пайдалы. Мұнда ол - сенің уәдең. <code>extends</code> қоссаң да, <code>JSON.parse</code> не қайтарғанын TypeScript көрмейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. <code>function count&lt;Item&gt;(items: Item[]): number</code> функциясы тізімнің ұзындығын қайтарады. <code>&lt;Item&gt;</code> керек пе?</p>
+<label><input type="radio" value="a"> Иә, онсыз функция тек сандар массивін қабылдайды</label>
+<label><input type="radio" value="b"> Иә, онсыз нәтиженің типі <code>any</code> болып қалады</label>
+<label><input type="radio" value="c"> Жоқ, ұзындықты TypeScript алдын ала біледі</label>
+<label><input type="radio" value="d"> Жоқ, ол бір-ақ рет кездеседі, <code>unknown[]</code> жетеді</label>
+<p class="explain">Нәтиже элементтің типіне байланысты емес, демек байланыстыратын екінші жер жоқ. <code>items: unknown[]</code> те кез келген массивті қабылдайды, ал жолы қысқарақ.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-35.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>11 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-34.html"><small>Алдыңғы</small>← TypeScript · 4-сабақ: Union және тарылту</a>
+        <a class="next" href="week-37.html"><small>Келесі</small>TypeScript · 7-сабақ: TypeScript бетте: DOM және сервер дерегі →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

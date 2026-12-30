@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 4-сабақ: Фон, көлеңке және күйлер - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 4-сабақ: Фон, көлеңке және күйлер - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 4-сабақ. Градиент, көлеңке, дөңгелек бұрыш; тінтуір апарғандағы және пернетақтамен жеткендегі көрініс.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-10.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-10.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 4-сабақ: Фон, көлеңке және күйлер - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-10.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 4-сабақ. Градиент, көлеңке, дөңгелек бұрыш; тінтуір апарғандағы және пернетақтамен жеткендегі көрініс.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="4">
+        <div class="num">CSS · 4-сабақ</div>
+        <h1>Фон, көлеңке және күйлер</h1>
+        <p>Өлшемі дұрыс бет те жалаң көрінуі мүмкін. Осы сабақта карточканы градиентпен, дөңгелек бұрышпен, көлеңкемен безендіріп, батырманы тінтуір мен пернетақтаға жауап беретін қылып, элементті ретіне және ішіндегісіне қарай таңдайсың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 70 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-10" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-10" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#background" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#background" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>14 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Градиент, дөңгелек бұрыш және көлеңке арқылы карточканы безендіру</li><li>Батырмаға тінтуір, пернетақта және басу күйлерін беру</li><li>Кесте мен тізімнің жолын ретіне қарай таңдау</li><li>HTML-ді өзгертпей, <code>::before</code> пен <code>::after</code> арқылы белгі қосу</li><li>Сыртқы элементті ішіндегісіне қарап <code>:has()</code> арқылы өзгерту</li></ul></div>
+
+<h2 id="background">Фон мен градиент</h2>
+<p>Өткен сабақтың қораптары бір түсті, бұрышы үшкір еді. Мына карточкада фон бір түстен екіншісіне ауысады, астында көлеңкесі бар, батырмасы тінтуірді сезеді.</p>
+<figure class="wd-live" data-wd="w10-icecream" data-kind="web" data-view="page" data-h="250">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;article class="card"&gt;
+  &lt;h3&gt;Балмұздақ күні&lt;/h3&gt;
+  &lt;p&gt;Сенбіде саябақта отыз түрлі балмұздақ болады.&lt;/p&gt;
+  &lt;button type="button"&gt;Барамын&lt;/button&gt;
+&lt;/article&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.card {
+  max-width: 300px;
+  padding: 8px 24px 24px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #5b2a86, #a82a57);
+  box-shadow: 0 8px 20px rgb(60 20 70 / 40%);
+  color: white;
+}
+
+button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #ffe3b3;
+  color: #4a1d5e;
+  font: inherit;
+}
+
+button:hover {
+  background-color: #ffffff;
+}</code></pre></div>
+<figcaption>Градиенттегі <code>160deg</code> мәнін <code>90deg</code> қыл, сосын екінші түсті өзің таңда. Тінтуірді батырманың үстіне апаруды да ұмытпа.</figcaption>
+</figure>
+<p><code>linear-gradient(160deg, #5b2a86, #a82a57)</code> - <strong>градиент</strong> (<span class="term-en">gradient</span>). Бірінші мәні - бағыты: <code>90deg</code> солдан оңға, <code>180deg</code> жоғарыдан төмен. Одан кейін түстер тізіледі, екеу де, үшеу де болады.</p>
+<p><code>background</code> - фонға қатысты бірнеше қасиеттің қысқа жазуы. Оған түс те, градиент те, сурет те беріледі. Мәтін градиенттің екі шетінде де оқылуы керек, сондықтан контрастты бірінші түспен де, соңғысымен де тексересің.</p>
+<div class="wd-predict" data-wd="w10-nobg" data-kind="web" data-view="page" data-h="110">
+<p class="wd-q">Градиент <code>background-color</code> ішіне жазылды. Фон қандай болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="line"&gt;Күзгі каникул 26 қазанда басталады.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.line {
+  padding: 16px;
+  background-color: linear-gradient(90deg, gold, tomato);
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w10-nobg" value="0"> <span>Сары түстен қызылға ауысады</span></label><label><input type="radio" name="w10-nobg" value="1"> <span>Тек сары, бірінші түс алынады</span></label><label><input type="radio" name="w10-nobg" value="2"> <span>Фон болмайды</span></label><label><input type="radio" name="w10-nobg" value="3"> <span>Екі түстің орташасы - қызғылт сары</span></label></fieldset>
+<div class="wd-why" hidden><p>Браузер градиентті түс емес, сурет деп санайды. <code>background-color</code> тек түс қабылдайды, сондықтан жазба үндемей тасталды. Дұрысы - <code>background</code> не <code>background-image</code>.</p></div>
+</div>
+<p>Градиент сурет болғандықтан, оны кішірейтіп, фонға қайталап төсеуге болады:</p>
+<figure class="wd-live" data-wd="w10-dots" data-kind="web" data-view="page" data-h="160">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;section class="paper"&gt;
+  &lt;h3&gt;Шахмат кеші&lt;/h3&gt;
+  &lt;p&gt;Тақта бар, сағат бар, бәсекелес керек.&lt;/p&gt;
+&lt;/section&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.paper {
+  padding: 8px 24px;
+  background-color: #f8f2e4;
+  background-image: radial-gradient(#d9c79d 2px, transparent 2px);
+  background-size: 22px 22px;
+}</code></pre></div>
+<figcaption><code>background-size</code> мәнін <code>12px 12px</code> қыл, сосын <code>40px 40px</code>. Нүктелердің көлемі өзгерді ме, әлде арасы ма?</figcaption>
+</figure>
+<p><code>radial-gradient</code> ортадан шетке қарай боялады: алғашқы 2 пиксель қоңырқай, одан әрі <code>transparent</code>, яғни мөлдір. <code>background-size</code> бір нүктенің ұяшығын 22 пиксель қылады, браузер сол ұяшықты бүкіл қорапқа қайталап шығады.</p>
+<p>Фотосуретті де фонға қоюға болады. Оны қайталамайды, керісінше бүкіл қорапты жапқанша үлкейтеді:</p>
+<pre data-lang="css"><code class="language-css">.hero {
+  background: url("images/dala.jpg") center / cover no-repeat;
+}</code></pre>
+<p><code>cover</code> «бос жер қалмасын» дегені: артық шеті кесіледі, <code>center</code> болғандықтан, суреттің ортасы көрінеді. Суреттің өзі мазмұн болса, оны фонға емес, <code>alt</code> мәтіні бар <code>&lt;img&gt;</code> тегіне сал: фонды экран оқу құралы айтпайды.</p>
+<h2 id="shape">Бұрыш пен көлеңке</h2>
+<figure class="wd-live" data-wd="w10-talk" data-kind="web" data-view="page" data-h="190">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="avatar"&gt;АС&lt;/p&gt;
+&lt;p class="bubble"&gt;Сабақтан кейін шахмат ойнаймыз ба?&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #0b6e4f;
+  color: white;
+  line-height: 56px;
+  text-align: center;
+}
+
+.bubble {
+  max-width: 280px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background-color: white;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+}</code></pre></div>
+<figcaption>Көлеңкенің бастапқы үш мәнін кезекпен өзгерт: <code>20px 4px 14px</code>, <code>0 20px 14px</code>, <code>0 4px 40px</code>. Әр сан нені жылжытады?</figcaption>
+</figure>
+<p><code>border-radius</code> - <strong>бұрыш радиусы</strong> (<span class="term-en">border radius</span>), ол үшкір ұшты доғаға айналдырады. Шаршыға <code>50%</code> берсең, дөңгелек шығады. Бір жол мәтінді тігінен ортаға қою үшін <code>line-height</code> қораптың биіктігімен тең алынды.</p>
+<p><code>box-shadow</code> мәнінің реті мынадай: оңға жылжуы, төмен жылжуы, бұлдырлығы, түсі. Түстің соңындағы <code>/ 25%</code> - <strong>мөлдірлік</strong> (<span class="term-en">opacity</span>): 0% болса, түс көрінбейді, 100% болса, тұтас. Көлеңке жұмсақ болуы үшін қара түс осылай әлсіретіледі.</p>
+<div class="wd-predict" data-wd="w10-pill" data-kind="web" data-view="page" data-h="100">
+<p class="wd-q">Ені 200, биіктігі 40 пиксель жолаққа тым үлкен радиус берілді. Пішіні қандай болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="tag"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.tag {
+  width: 200px;
+  height: 40px;
+  border-radius: 999px;
+  background-color: teal;
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w10-pill" value="0"> <span>Сопақша, жұмыртқа сияқты</span></label><label><input type="radio" name="w10-pill" value="1"> <span>Екі ұшы жартылай шеңбер, ортасы түзу</span></label><label><input type="radio" name="w10-pill" value="2"> <span>Дәл шеңбер</span></label><label><input type="radio" name="w10-pill" value="3"> <span>Тік төртбұрыш: мән тым үлкен, есепке алынбайды</span></label></fieldset>
+<div class="wd-why" hidden><p>Радиус сыймаса, браузер оны қысқа қабырғаның жартысына дейін, яғни 20 пиксельге кішірейтеді. Сондықтан <code>999px</code> «ұшы толық дөңгелек болсын» дегенді білдіреді. Сопақша шығару үшін <code>50%</code> жазылады.</p></div>
+</div>
+<h2 id="states">Күй: тінтуір, пернетақта, басу</h2>
+<p>Батырма басылатынын білдіріп тұруы керек. Ол үшін бір элементке бірнеше көрініс жазылады.</p>
+<figure class="wd-live" data-wd="w10-tickets" data-kind="web" data-view="page" data-h="130">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Мектеп театры, жұма, 17:00&lt;/p&gt;
+&lt;button type="button"&gt;Билет алу&lt;/button&gt;
+&lt;button type="button"&gt;Рөлдер тізімі&lt;/button&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #1d4e89;
+  color: white;
+  font: inherit;
+}
+
+button:hover {
+  background-color: #163b68;
+}
+
+button:active {
+  background-color: #0b2038;
+}
+
+button:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 3px;
+}</code></pre></div>
+<figcaption>Тінтуірді апар, батырманы басып, жібермей ұстап тұр. Сосын <code>Tab</code> пернесімен екеуінің арасында жүр. Соңғы ережені өшірсең, не жоғалады?</figcaption>
+</figure>
+<p><code>:hover</code> - <strong>псевдокласс</strong> (<span class="term-en">pseudo-class</span>). Ол элементтің тегін емес, қазіргі күйін айтады:</p>
+<table><thead><tr><th scope="col">Селектор</th><th scope="col">Қай кезде</th></tr></thead><tbody><tr><td><code>:hover</code></td><td>тінтуір элементтің үстінде тұр</td></tr><tr><td><code>:active</code></td><td>элемент дәл қазір басылып тұр</td></tr><tr><td><code>:focus</code></td><td>фокус осы элементте, оған қалай жеткені маңызды емес</td></tr><tr><td><code>:focus-visible</code></td><td>фокус осында, әрі оны көрсету керек: пернетақтамен келдің не өріске жазып отырсың</td></tr></tbody></table>
+<p>Фокуспен <a href="week-5.html">семантика сабағында</a> таныстың: ол - пернетақтаның бетте қай жерде тұрғаны. Тінтуір ұстай алмайтын адамға сызық көрсеткіш сияқты керек. Ал батырманы тінтуірмен басқанда ол артық, сондықтан <code>:focus</code> емес, <code>:focus-visible</code> жазылады.</p>
+<p><code>outline</code> қораптың сыртынан жүреді, орын алмайды, сондықтан көршілер жылжып кетпейді. Псевдокласс нақтылықта класс болып саналады, сондықтан <code>button:hover</code> жай <code>button</code> ережесін жеңеді. Ал басқан сәтте тінтуір де үстінде тұрады, яғни <code>:hover</code> пен <code>:active</code> қатар тиеді. Олардың күші тең, сол себепті <code>:active</code> кейін жазылады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Дизайнға ұнамады деп <code>outline: none</code> жазу. Тінтуірмен жүрген адам байқамайды, ал пернетақтамен жүрген адам қай батырмада тұрғанын білмей қалады. Сызықты өшірме, <code>:focus-visible</code> ішінде өз түсіңмен қайта сал.</p>
+</div>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Телефонда тінтуір жоқ. Бағаны, түсіндірмені не батырманы тек <code>:hover</code> кезінде көрсетсең, телефондағы адам оны таппай кетеді.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: «Мазмұнға өту» сілтемесін жасыру</summary><div class="details-body">
+<p>Беттің басындағы «Мазмұнға өту» сілтемесі көретін адамға артық көрінеді. Оны фокус түспей тұрғанда ғана жасыруға болады:</p>
+<pre data-lang="css"><code class="language-css">.skip:not(:focus) {
+  display: block;
+  height: 1px;
+  overflow: hidden;
+}</code></pre>
+<p><code>:not()</code> керісінше таңдайды: жақшадағыға сай келмейтінін. <code>Tab</code> басқанда сілтеме фокус алады, шарт бұзылып, ол толық шығады. <code>display: none</code> мұнда жарамайды: беттен мүлде алынған элементке фокус та түспейді.</p>
+</div></details>
+<h2 id="nth">Ретіне қарай таңдау</h2>
+<p>Ұзын кестеде көз көрші жолға ауып кетеді. Жолдарды кезекпен бояған көмектеседі, ал әр екінші жолға қолмен класс жазудың қажеті жоқ:</p>
+<figure class="wd-live" data-wd="w10-run" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;table&gt;
+  &lt;caption&gt;100 метрге жүгіру&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Оқушы&lt;/th&gt;&lt;th scope="col"&gt;Уақыты&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Тимур&lt;/td&gt;&lt;td&gt;12,4 с&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Алуа&lt;/td&gt;&lt;td&gt;12,9 с&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Нұрлан&lt;/td&gt;&lt;td&gt;13,1 с&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Жанель&lt;/td&gt;&lt;td&gt;13,8 с&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">table {
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px 20px;
+  text-align: start;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #dfeaf4;
+}
+
+tbody tr:first-child {
+  font-weight: bold;
+}</code></pre></div>
+<figcaption><code>even</code> орнына <code>3n</code> жаз, сосын <code>2n+1</code>. Енді <code>&lt;tbody&gt;</code> ішіне жаңа жол қос: өрнек өзі жалғасады.</figcaption>
+</figure>
+<p><code>:nth-child()</code> элементтің сыртқы элемент ішіндегі орнына қарайды. <code>even</code> - жұп, <code>odd</code> - тақ орындар. Формула да беруге болады: <code>n</code> орнына 0, 1, 2, 3 қойып шық. <code>3n</code> дегені - 3, 6, 9, ал <code>3n+1</code> - 1, 4, 7. Бірінші мен соңғының өз атауы бар: <code>:first-child</code>, <code>:last-child</code>.</p>
+<p><code>border-collapse: collapse</code> ұяшықтардың арасындағы саңылауды жояды, сонда жолдың фоны үзілмейді.</p>
+<div class="wd-predict" data-wd="w10-second" data-kind="web" data-view="page" data-h="150">
+<p class="wd-q"><code>p:nth-child(2)</code> қай жолды қызартады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;section&gt;
+  &lt;h3&gt;Апта мәзірі&lt;/h3&gt;
+  &lt;p&gt;Дүйсенбі: палау&lt;/p&gt;
+  &lt;p&gt;Сейсенбі: кеспе&lt;/p&gt;
+&lt;/section&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">p:nth-child(2) {
+  color: crimson;
+}</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w10-second" value="0"> <span>«Дүйсенбі: палау»</span></label><label><input type="radio" name="w10-second" value="1"> <span>«Сейсенбі: кеспе»</span></label><label><input type="radio" name="w10-second" value="2"> <span>Екеуін де</span></label><label><input type="radio" name="w10-second" value="3"> <span>Ешқайсысын</span></label></fieldset>
+<div class="wd-why" hidden><p>Санаққа тек абзацтар емес, көршілердің бәрі кіреді: тақырып - бірінші, «Дүйсенбі» - екінші. Селектор «екінші орында тұрсын, әрі <code>&lt;p&gt;</code> болсын» дейді. Екінші абзац керек болса, <code>p:nth-of-type(2)</code> жазылады.</p></div>
+</div>
+<h2 id="pseudo">HTML-де жоқ бөлік: ::before мен ::after</h2>
+<p>Кітапхана сөресіне жаңа кітаптар түсті. «жаңа» деген белгіні әр жолға қолмен жазбай, класс арқылы қосамыз:</p>
+<figure class="wd-live" data-wd="w10-shelf" data-kind="web" data-view="page" data-h="160">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Астрономия сөресі&lt;/h3&gt;
+&lt;ul&gt;
+  &lt;li class="new"&gt;Жұлдызды аспан картасы&lt;/li&gt;
+  &lt;li&gt;Айға сапар&lt;/li&gt;
+  &lt;li class="new"&gt;Телескопты қолдан жасау&lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.new::after {
+  content: "жаңа";
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #ffd166;
+  color: #3d2c00;
+  font-size: 0.8rem;
+}</code></pre></div>
+<figcaption><code>content</code> жолын өшір. Қалған алты жол орнында тұр, бірақ белгі шықпайды.</figcaption>
+</figure>
+<p><code>::before</code> элемент мазмұнының басына, <code>::after</code> соңына бір бөлік қосады. Ол HTML-де жоқ, бірақ беттен қорап болып көрінеді, сондықтан <strong>псевдоэлемент</strong> (<span class="term-en">pseudo-element</span>) деп аталады. Псевдокласс бұрыннан бар элементті таңдайды, псевдоэлемент жаңа бөлік жасайды. Екеуін қос нүктенің санынан ажыратасың.</p>
+<p><code>content</code> міндетті. Мәтін емес, тек пішін керек болса, оны бос жазасың. Мысалы, жолдың басына жасыл нүкте қою:</p>
+<pre data-lang="css"><code class="language-css">.free::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background-color: #1b7f4b;
+}</code></pre>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Маңызды сөзді <code>content</code> ішіне жазба. Оны адам белгілеп көшіре алмайды, беттен іздесе, таппайды. Баға, күн, ескерту сияқты мазмұн HTML-де тұрады, ал мұнда тек безендіру болады. Мәтін өрісі мен суретте <code>::after</code> істемейді, себебі олардың ішіне мазмұн салынбайды.</p>
+</div>
+<h2 id="has">Ішіне қарап таңдау: :has()</h2>
+<p>Осыған дейін селектор сырттан ішке қарай ғана жүрді. <code>:has()</code> керісінше жұмыс істейді: белгіленген өрісі бар жолдың өзін таңдайды.</p>
+<figure class="wd-live" data-wd="w10-basket" data-kind="web" data-view="page" data-h="200">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Дүкеннен алатын заттар&lt;/h3&gt;
+&lt;p class="item"&gt;&lt;label&gt;&lt;input type="checkbox" checked&gt; Нан&lt;/label&gt;&lt;/p&gt;
+&lt;p class="item"&gt;&lt;label&gt;&lt;input type="checkbox"&gt; Сүт&lt;/label&gt;&lt;/p&gt;
+&lt;p class="item"&gt;&lt;label&gt;&lt;input type="checkbox"&gt; Жұмыртқа&lt;/label&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.item {
+  margin: 0 0 6px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #eef1f5;
+}
+
+.item:has(:checked) {
+  background-color: #cfeeda;
+  text-decoration: line-through;
+}</code></pre></div>
+<figcaption>Ұяшықтарды белгілеп көр. Сосын <code>.item:has(:checked)</code> орнына <code>.item:not(:has(:checked))</code> жаз: енді қай жолдар боялды?</figcaption>
+</figure>
+<p><code>.item:has(:checked)</code> сөзбен оқылса: «ішінде белгіленген өрісі бар <code>.item</code>». Стиль сыртқы элементке тиді, ал шарт ішкісінде тұр. Бұрын мұндай тізімге JavaScript керек еді.</p>
+<p><code>:not()</code> болса, керісінше, жақшадағы сипатқа сай келмейтінін таңдайды. Екеуін бірге қолдансаң, «ішінде белгісі жоқ жол» деген шарт та шығады.</p>
+<p>Форма өрісінің басқа да күйлері бар: <code>:required</code> - міндетті, <code>:disabled</code> - өшірулі, <code>:invalid</code> - дұрыс толтырылмаған. Оларды <code>:has()</code> ішіне де қоюға болады:</p>
+<pre data-lang="css"><code class="language-css">.card:has(img) { padding: 0; }                 /* ішінде суреті бар карточка */
+form:has(:invalid) button { opacity: 0.6; }    /* қатесі бар форманың батырмасы */</code></pre>
+<p><code>opacity</code> бүкіл элементті мөлдір қылады. Барлық негізгі браузер <code>:has()</code> селекторын 2023 жылдың соңынан бері түсінеді.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-fair" data-wd="w10-fair" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Күзгі жәрмеңке</h3></div>
+<p>Афишаның мәтіні ақ, ал фоны жоқ, сондықтан бет бос көрінеді. <code>.hero</code> ережесін толықтыр:</p>
+<ul><li>фоны солдан оңға (<code>90deg</code>) <code>#8c1c2b</code> түсінен <code>#3d2c6b</code> түсіне өтетін градиент;</li><li>төрт бұрышының радиусы <code>16px</code>, ішкі шегінісі төрт жағынан <code>24px</code>;</li><li>көлеңкесі: оңға жылжымайды, төмен <code>6px</code>, бұлдырлығы <code>18px</code>, түсі <code>rgb(0 0 0 / 30%)</code>.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-team" data-wd="w10-team" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Дебат командасының белгілері</h3></div>
+<p>Команда мүшелерінің суреті жоқ, орнына аты-жөнінің бас әріптері тұрады. <code>.avatar</code> ережесін толықтырып, оны дөңгелек белгіге айналдыр:</p>
+<ul><li>ені мен биіктігі <code>64px</code>, пішіні дәл дөңгелек;</li><li>фоны <code>#1d4e89</code>, мәтіні ақ;</li><li>әріптер көлденеңінен де, тігінен де ортада тұрсын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lost-focus" data-wd="w10-lost-focus" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Tab бассаң, жоғалып кетесің</h3></div>
+<p>Кітап алмасу бетін пернетақтамен аралап көр: <code>Tab</code> басқанда қай сілтемеде тұрғаның көрінбейді. Тінтуірді апарғанда да мәтін оқылмай қалады. Стильді түзет:</p>
+<ul><li>сілтеме мен батырмаға <code>Tab</code> арқылы жеткенде айналасында кемінде <code>3px</code> тұтас <code>outline</code> сызығы шықсын, оның ақ беттен контрасты кемінде 3:1 болсын;</li><li>фокус жоқ кезде сызық көрінбесін;</li><li>тінтуір үстінде тұрғанда фон бұрынғыдан өзгеше болсын, бірақ мәтінмен контрасты 4,5:1-ден төмендемесін.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-pool" data-wd="w10-pool" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Бассейн кестесі</h3></div>
+<p>Бассейнде күніне үш сеанс бар. Кесте оқуға ыңғайлы болуы үшін жолдарын ретіне қарай безендір. HTML-ге класс қосуға болмайды:</p>
+<ul><li><code>&lt;thead&gt;</code> жолының фоны <code>#1d4e89</code>, мәтіні ақ;</li><li><code>&lt;tbody&gt;</code> ішіндегі жұп жолдардың фоны <code>#e3edf6</code>, тақ жолдар фонсыз қалсын;</li><li>әр күннің соңғы сеансынан кейін, яғни 3, 6, 9-жолдың астында <code>2px</code> тұтас <code>#1d4e89</code> сызық тұрсын, басқа жолдарда сызық болмасын;</li><li>әр жолдың бірінші ұяшығы қалың қаріппен шықсын, қалғандары кәдімгідей.</li></ul>
+<p>Тексеру кестеге тағы үш жол қосып көреді: өрнек өзі жалғасуы керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-cleanup" data-wd="w10-cleanup" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Үш күйлі батырма</h3></div>
+<p>Сенбілікке шақыратын беттің батырмасын өзің безендір. Түстер - өз таңдауың, талаптары мынадай:</p>
+<ul><li>қалыпты күйде: фоны бар, мәтінімен контрасты кемінде 4,5:1, бұрышы кемінде <code>6px</code>, биіктігі кемінде 44 пиксель;</li><li><code>:hover</code>: фоны өзгереді, контрасты 4,5:1-ден төмендемейді;</li><li><code>:active</code>: фоны алдыңғы екеуінен де бөлек;</li><li><code>:focus-visible</code>: кемінде <code>3px</code> тұтас <code>outline</code> сызығы;</li><li>батырма басылып тұрғанда <code>:active</code> көрінісі жеңуі керек.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-robots" data-wd="w10-robots" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Міндетті өрістің жұлдызшасы</h3></div>
+<p>Робот жарысына тіркелу формасында қай өріс міндетті екені көрінбейді. HTML-ге тимей, стильмен белгіле:</p>
+<ul><li><code>required</code> атрибуты бар өрістің <code>&lt;label&gt;</code> мәтінінен кейін <code>::after</code> арқылы <code>#b42318</code> түсті <code>*</code> шықсын;</li><li>міндетті емес өрісте жұлдызша болмасын;</li><li>қай өріс толтырылып жатса (фокус соның ішінде), сол өрістің бүкіл <code>.field</code> жолының фоны <code>#fff3c4</code> болсын.</li></ul>
+<p>Тексеру бір өріске <code>required</code> қосып, екіншісінен алып көреді: жұлдызша соған ілесуі керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-defence" data-wd="w10-defence" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Жоба қорғауға дайындық</h3></div>
+<p>Аружан ғылыми жобасын қорғауға дайындалып жүр. Тізім JavaScript қолданбай-ақ жұмыс істеуі керек: белгі қойылса, көрініс өзі өзгереді. HTML дайын, <code>style.css</code> жаз:</p>
+<ul><li>әр <code>.item</code> жолының ішкі шегінісі, фоны және кемінде <code>8px</code> дөңгелек бұрышы бар, жолдардың арасы дәл <code>8px</code>;</li><li>белгіленген жолдың фоны ауысады, мәтіні сызылады (<code>line-through</code>);</li><li>белгіленген жолдың соңында <code>::after</code> арқылы «дайын» деген сөз шығады, белгіленбегенінде болмайды;</li><li><code>.ready</code> абзацы жасырын тұрады (<code>display: none</code>), төрт ұяшықтың төртеуі де белгіленгенде ғана көрінеді;</li><li>ұяшыққа пернетақтамен жеткенде бүкіл <code>.item</code> айналасында кемінде <code>2px</code> тұтас <code>outline</code> сызығы шығады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>background</code> түсті де, градиентті де, суретті де қабылдайды. <code>background-color</code> тек түс алады.</li><li>Градиент үстіндегі мәтіннің контрасты екі шетіндегі түспен де тексеріледі.</li><li><code>border-radius: 50%</code> шаршыны дөңгелек қылады, <code>box-shadow</code> реті - оңға, төмен, бұлдырлық, түс.</li><li><code>:hover</code> - тінтуір үстінде, <code>:active</code> - басып тұрған сәт, <code>:focus-visible</code> - пернетақтамен жеткен кез. Фокус сызығын өшірме.</li><li><code>:nth-child(even)</code> - жұп орындағы, <code>:nth-child(3n)</code> - әр үшінші элемент. Санаққа көршілердің бәрі кіреді.</li><li><code>::before</code> мен <code>::after</code> тек <code>content</code> болса шығады. Маңызды сөз HTML-де тұрады.</li><li><code>li:has(:checked)</code> ішінде белгіленген өрісі бар <code>&lt;li&gt;</code> элементін таңдайды.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>градиент</strong> (<span class="term-en">gradient</span>)</dt><dd>Бір түстен екіншісіне біртіндеп өтетін фон. Браузер оны түс емес, сурет деп санайды.</dd></div><div><dt><strong>көлеңке</strong> (<span class="term-en">box shadow</span>)</dt><dd>Қораптың артына түсетін бұлдыр із. Орны, бұлдырлығы және түсі беріледі.</dd></div><div><dt><strong>псевдокласс</strong> (<span class="term-en">pseudo-class</span>)</dt><dd>Элементтің күйін не орнын білдіретін, бір қос нүктеден басталатын селектор, мысалы <code>:hover</code>.</dd></div><div><dt><strong>бұрыш радиусы</strong> (<span class="term-en">border radius</span>)</dt><dd>Қораптың үшкір ұшын алмастыратын шеңбер доғасының радиусы. Ол өскен сайын пішін дөңгелектене береді.</dd></div><div><dt><strong>псевдоэлемент</strong> (<span class="term-en">pseudo-element</span>)</dt><dd>HTML-де жоқ, стиль арқылы ғана қосылатын бөлік, мысалы <code>::before</code>. Екі қос нүктеден басталады.</dd></div><div><dt><strong>мөлдірлік</strong> (<span class="term-en">opacity</span>)</dt><dd>Түстің артындағыны қаншалықты өткізетіні: 0% болса, ол мүлде көрінбейді, 100% болса, тұтас.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd10-self"><li><input type="checkbox"> <span>Градиент, дөңгелек бұрыш және көлеңке арқылы карточканы безендіру</span></li><li><input type="checkbox"> <span>Батырмаға тінтуір, пернетақта және басу күйлерін беру</span></li><li><input type="checkbox"> <span>Кесте мен тізімнің жолын ретіне қарай таңдау</span></li><li><input type="checkbox"> <span>HTML-ді өзгертпей, <code>::before</code> пен <code>::after</code> арқылы белгі қосу</span></li><li><input type="checkbox"> <span>Сыртқы элементті ішіндегісіне қарап <code>:has()</code> арқылы өзгерту</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. <code>.card { background-color: linear-gradient(90deg, navy, teal); }</code> жазылды, ал карточка фонсыз шықты. Себебі қайсысы?</p>
+<label><input type="radio" value="a"> <code>90deg</code> бағыты бұл жерде жарамайды</label>
+<label><input type="radio" value="b"> Градиентке кемінде үш түс керек</label>
+<label><input type="radio" value="c"> Градиент - сурет, оны <code>background</code> қабылдайды</label>
+<label><input type="radio" value="d"> Карточкаға ені мен биіктігі берілмеген</label>
+<p class="explain"><code>background-color</code> түстен басқаны түсінбейді, сондықтан жазба тасталды. Бағыт та, екі түс те дұрыс, ал өлшемді карточка мазмұнынан алады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">2. Ақ мәтін <code>linear-gradient(90deg, #1b2a4e, #ffd166)</code> үстінде тұр. Контрастты қалай тексеру керек?</p>
+<label><input type="radio" value="a"> Екі шетіндегі түстің әрқайсысымен бөлек</label>
+<label><input type="radio" value="b"> Екі түстің орташасымен бір рет</label>
+<label><input type="radio" value="c"> Тек бірінші, басты түспен</label>
+<label><input type="radio" value="d"> Градиент үстінде тексерудің қажеті жоқ</label>
+<p class="explain">Сол шетінде ақ мәтін анық, оң шетіндегі сарының үстінде оқылмайды. Орташа түс бұл мәселені жасырып қояды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Ені 200, биіктігі 100 пиксель қорапқа <code>border-radius: 50%</code> берілді. Қандай пішін шығады?</p>
+<label><input type="radio" value="a"> Диаметрі 100 пиксель шеңбер</label>
+<label><input type="radio" value="b"> Екі ұшы жартылай шеңбер жолақ</label>
+<label><input type="radio" value="c"> Бұрышы сәл дөңгелек тік төртбұрыш</label>
+<label><input type="radio" value="d"> Ені биіктігінен екі есе үлкен сопақша</label>
+<p class="explain">Пайыз әр бағытта бөлек есептеледі: көлденеңінен 100, тігінен 50 пиксель. Шеңбер шығуы үшін қорап шаршы болуы керек, ал ұшы жартылай шеңбер жолақты <code>999px</code> береді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. Дүкен тауардың бағасын тек <code>:hover</code> кезінде көрсетеді. Телефоннан кірген сатып алушыға не болады?</p>
+<label><input type="radio" value="a"> Баға бірден, өздігінен көрініп тұрады</label>
+<label><input type="radio" value="b"> Бағаны көрмей қалуы мүмкін, себебі тінтуір жоқ</label>
+<label><input type="radio" value="c"> Браузер <code>:hover</code> орнына <code>:focus-visible</code> қолданады</label>
+<label><input type="radio" value="d"> Бет ашылмай, қате туралы хабар шығады</label>
+<p class="explain">Саусақта «үстінде тұру» күйі жоқ. Кей телефон басқаннан кейін <code>:hover</code> көрінісін қосады, бірақ оған сенуге болмайды: маңызды мазмұн әрқашан көрініп тұруы керек.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">5. Тапсырыс беруші батырманың фокус сызығын ұнатпады. Қай шешім дұрыс?</p>
+<label><input type="radio" value="a"> <code>:focus-visible</code> ішінде дизайнға сай өз сызығын жазу</label>
+<label><input type="radio" value="b"> <code>outline: none</code> қойып, батырманы үлкейту</label>
+<label><input type="radio" value="c"> <code>outline: none</code> қойып, <code>:hover</code> түсін ашықтау</label>
+<label><input type="radio" value="d"> Сызықтың түсін беттің фонымен бірдей қылу</label>
+<p class="explain">Пернетақтамен жүрген адамға фокус көрінуі керек, ал оның түрін сен шешесің. <code>:hover</code> оған көмектеспейді, фонмен бірдей сызық - жоқ сызық.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Тізімде сегіз жол бар. <code>li:nth-child(3n)</code> қайсысын таңдайды?</p>
+<label><input type="radio" value="a"> 1, 4 және 7-жолды</label>
+<label><input type="radio" value="b"> 3 және 6-жолды</label>
+<label><input type="radio" value="c"> Алғашқы үш жолды</label>
+<label><input type="radio" value="d"> Тек 3-жолды</label>
+<p class="explain"><code>n</code> орнына 1 мен 2 қойсаң, 3 пен 6 шығады, 9-жол жоқ. 1, 4, 7 үшін <code>3n+1</code> керек, ал тек үшіншісі үшін <code>nth-child(3)</code>.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Мәтін өрісіне <code>input::after { content: "*"; }</code> жазылды, бірақ жұлдызша шықпады. Неге?</p>
+<label><input type="radio" value="a"> <code>content</code> мәнін тырнақшасыз жазу керек еді</label>
+<label><input type="radio" value="b"> Псевдоэлемент бір қос нүктемен жазылады</label>
+<label><input type="radio" value="c"> <code>&lt;input&gt;</code> ішіне мазмұн салынбайды, оның <code>::after</code> бөлігі жоқ</label>
+<label><input type="radio" value="d"> <code>::after</code> тек <code>:hover</code> не <code>:focus</code> күйімен бірге істейді</label>
+<p class="explain">Псевдоэлемент элементтің ішіне қосылады, ал <code>&lt;input&gt;</code> мен <code>&lt;img&gt;</code> іші жоқ элементтер. Жұлдызшаны қасындағы <code>&lt;label&gt;</code> тегіне қосасың.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. <code>.card:has(img)</code> селекторы нені таңдайды?</p>
+<label><input type="radio" value="a"> Карточканың ішіндегі суретті</label>
+<label><input type="radio" value="b"> Суреттен кейін тұрған карточканы</label>
+<label><input type="radio" value="c"> Ішінде суреті жоқ карточканы</label>
+<label><input type="radio" value="d"> Ішінде суреті бар карточканың өзін</label>
+<p class="explain">Стиль <code>:has()</code> алдында тұрған элементке тиеді, жақшаның іші - шарт қана. Суреттің өзі керек болса, <code>.card img</code> деп жазылады.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-10.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>14 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-9.html"><small>Алдыңғы</small>← CSS · 3-сабақ: Қорап моделі және өлшемдер</a>
+        <a class="next" href="week-11.html"><small>Келесі</small>CSS · 5-сабақ: Flexbox →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

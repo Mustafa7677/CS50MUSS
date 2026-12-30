@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 13-сабақ: Модуль, класс және тұйықталу - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 13-сабақ: Модуль, класс және тұйықталу - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 13-сабақ. Кодты файлдарға бөлу, өз объектіңнің үлгісін жасау, айнымалыны сырттан жасыру.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-29.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-29.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 13-сабақ: Модуль, класс және тұйықталу - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-29.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 13-сабақ. Кодты файлдарға бөлу, өз объектіңнің үлгісін жасау, айнымалыны сырттан жасыру.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="13">
+        <div class="num">JavaScript · 13-сабақ</div>
+        <h1>Модуль, класс және тұйықталу</h1>
+        <p>Сабақ ауыл бәйгесінен басталады: аттардың коды бөлек файлда тұр, жүрген жолын сырттан ешкім бұрмалай алмайды. Кодты файлдарға бөліп, бір үлгіден көп объект жасап, мәнді жасырып үйренесің. Соңында сол бәйгені өзің жазасың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 95 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-29" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-29" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#modules" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#modules" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>12 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Кодты файлдарға бөліп, керегін <code>export</code> пен <code>import</code> арқылы жалғау</li><li>Өз есебін есте ұстайтын функция жасау</li><li>Класс жазып, одан бірнеше объект шығару</li><li>Мәнді класс ішіне жасырып, оны геттер арқылы ғана көрсету</li><li><code>Map</code> пен <code>Set</code> қай жерде объект пен массивтен ыңғайлы екенін таңдау</li></ul></div>
+
+<h2 id="modules">Бәйге үш файлда</h2>
+<p>Ауыл тойында бәйге басталғалы тұр. «Старт» батырмасын бірнеше рет бас: жеңімпаз әр жолы басқа.</p>
+<figure class="wd-live" data-wd="w29-race" data-kind="web" data-view="page" data-h="370">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">import { makeHorse } from "./horse.js";
+import { draw, onStart, say, wait } from "./track.js";
+
+const names = ["Күрең", "Ақжал", "Торы"];
+
+async function race() {
+  const horses = names.map((name) =&gt; makeHorse(name));
+  let winner = "";
+
+  while (!winner) {
+    for (const horse of horses) {
+      const way = horse.gallop();
+      draw(horse.name, way);
+      if (way === 100 &amp;&amp; !winner) {
+        winner = horse.name;
+      }
+    }
+    await wait(40);
+  }
+  say(`Мәреге бірінші жеткен: ${winner}`);
+}
+
+for (const name of names) draw(name, 0);
+onStart(race);</code></pre><pre data-file="horse.js" data-lang="js"><code class="language-javascript">// Ең ұзын секіріс, жолдың пайызымен
+const stride = 4;
+
+export function makeHorse(name) {
+  let way = 0;
+
+  return {
+    name,
+    gallop() {
+      way = Math.min(way + Math.random() * stride, 100);
+      return way;
+    },
+  };
+}</code></pre><pre data-file="track.js" data-lang="js"><code class="language-javascript">// Дайын файл: жолды салады, атты жылжытады, батырманы тыңдайды
+const track = document.querySelector("#track");
+const button = document.querySelector("button");
+const result = document.querySelector("#result");
+const colors = ["#7a2e1f", "#a8792b", "#33422b", "#3f5876", "#6b4a63"];
+const runners = {};
+
+function addLane(name) {
+  const lane = document.createElement("p");
+  const horse = document.createElement("span");
+  lane.className = "lane";
+  horse.className = "horse";
+  horse.style.background = colors[Object.keys(runners).length % colors.length];
+  lane.append(horse, name);
+  track.append(lane);
+  runners[name] = horse;
+}
+
+export function draw(name, way) {
+  if (!runners[name]) addLane(name);
+  runners[name].style.left = `${way}%`;
+  runners[name].classList.toggle("up", Math.floor(way / 3) % 2 === 1);
+}
+
+export function say(text) {
+  result.textContent = text;
+}
+
+export function onStart(race) {
+  button.addEventListener("click", async () =&gt; {
+    button.disabled = true;
+    await race();
+    button.disabled = false;
+  });
+}
+
+export function wait(ms) {
+  return new Promise((done) =&gt; setTimeout(done, ms));
+}</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script type="module" src="script.js"&gt;&lt;/script&gt;
+&lt;h1&gt;Ауыл бәйгесі&lt;/h1&gt;
+&lt;div id="track"&gt;&lt;/div&gt;
+&lt;button type="button"&gt;Старт&lt;/button&gt;
+&lt;p id="result" role="status"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; background: #f7f0df; color: #2b2320; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+.lane {
+  margin: 0;
+  padding: 6px 78px 0 0;
+  border-bottom: 2px dashed #b79f6d;
+  background: repeating-linear-gradient(#2b2320 0 6px, #fffdf8 6px 12px) right / 8px 100% no-repeat;
+  font-size: 14px;
+}
+.horse {
+  display: block;
+  position: relative;
+  width: 78px;
+  height: 48px;
+  mask: url("horse.svg") center / contain no-repeat;
+}
+button {
+  margin-top: 12px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #7a2e1f;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+button:disabled { background: #6d6259; }
+@media (prefers-reduced-motion: no-preference) {
+  .horse { transition: left 0.1s linear, translate 0.1s; }
+  .horse.up { translate: 0 -5px; }
+}</code></pre><pre data-file="horse.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 74"&gt;
+  &lt;path d="M22 34C30 25 48 29 64 27 76 25 84 15 91 8L94 2 98 9C105 14 111 20 115 26
+    115 31 109 32 104 29L95 25C92 34 90 41 81 45 66 49 50 47 38 46 26 47 17 42 22 34Z"/&gt;
+  &lt;path d="M80 41 97 48 111 57M74 44 88 58 99 67M34 42 19 52 7 62M42 45 32 59 18 69
+    M23 35C15 28 11 32 5 28M61 26 65 13 78 21" fill="none" stroke="#000" stroke-width="5.5"
+    stroke-linecap="round" stroke-linejoin="round"/&gt;
+  &lt;circle cx="68" cy="5" r="4.5"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption><code>names</code> массивіне төртінші атты қос. Сосын <code>horse.js</code> ішіндегі <code>stride</code> мәнін 1 қыл: аттар неге баяулап қалды?</figcaption>
+</figure>
+<p>Беттің коды үш файлға бөлінген. <code>horse.js</code> бір аттың қалай шабатынын біледі, бетке тимейді. <code>track.js</code> керісінше: атты бетте жылжытады, батырманы тыңдайды, бәйгенің ережесін білмейді. <code>script.js</code> екеуін қосып, бәйгені өткізеді. Аттың шабысы ұнамаса, қай файлды ашатының бірден белгілі.</p>
+<p>Мұндай файлды <strong>модуль</strong> (<span class="term-en">module</span>) дейді. Оның ішіндегі аттар сыртқа көрінбейді. Керегін <code>export</code> сөзімен ашасың, бұл - <strong>экспорт</strong> (<span class="term-en">export</span>). Басқа файл сол атты сұрап алады, бұл - <strong>импорт</strong> (<span class="term-en">import</span>):</p>
+<pre data-lang="js"><code class="language-javascript">import { makeHorse } from "./horse.js";</code></pre>
+<ul><li>Фигуралы жақшадағы ат экспортталған атпен әріптеп бірдей.</li><li><code>./</code> белгісі «осы бумада» дегенді білдіреді, файлдың кеңейтімі де жазылады.</li><li>Бетте <code>&lt;script type="module" src="script.js"&gt;</code> тұр. <code>defer</code> керек емес: модуль HTML оқылып болғанша өзі күтеді.</li></ul>
+<p><code>stride</code> экспортталмаған. Сондықтан <code>script.js</code> оны өзгерту түгілі, оқи да алмайды: <code>stride is not defined</code> деген қате шығады.</p>
+<h3 id="path">Модуль табылмаса</h3>
+<p>Жалғау бір белгіден үзіледі. Мұнда жолдың басындағы <code>./</code> ұмытылған.</p>
+<figure class="wd-live" data-wd="w29-path" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">import { toMinutes } from "time.js";
+
+console.log(toMinutes(1.5));</code></pre><pre data-file="time.js" data-lang="js"><code class="language-javascript">export const toMinutes = (hours) =&gt; hours * 60;</code></pre></div>
+<figcaption>Жолды <code>"./time.js"</code> қылып түзет. Сосын <code>time.js</code> ішіндегі <code>export</code> сөзін өшір: хабар енді неге шағымданады?</figcaption>
+</figure>
+<p>Браузер алдымен барлық модульді тауып, бір-біріне жалғап алады, код содан кейін ғана басталады. Сондықтан мұндай қатеде бірде-бір жол орындалмайды.</p>
+<table><thead><tr><th scope="col">Хабар</th><th scope="col">Не жетіспейді</th></tr></thead><tbody><tr><td><code>Cannot use import statement outside a module</code></td><td>тегте <code>type="module"</code> жоқ</td></tr><tr><td><code>Failed to resolve module specifier "time.js"</code></td><td>жолдың басында <code>./</code> жоқ</td></tr><tr><td><code>… does not provide an export named 'toMinutes'</code></td><td>сол файлда <code>export</code> жоқ не аты басқаша жазылған</td></tr></tbody></table>
+<div class="wd-predict" data-wd="w29-once" data-kind="js" data-view="console">
+<p class="wd-q"><code>cart.js</code> файлын екі модуль сұрап тұр. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">import { cart } from "./cart.js";
+import { addBread } from "./shop.js";
+
+console.log("Дүкен ашылды");
+addBread();
+console.log(cart.length);</code></pre><pre data-file="shop.js" data-lang="js"><code class="language-javascript">import { cart } from "./cart.js";
+
+export function addBread() {
+  cart.push("нан");
+}</code></pre><pre data-file="cart.js" data-lang="js"><code class="language-javascript">console.log("Себет дайын");
+export const cart = [];</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w29-once" value="0"> <span><code>Дүкен ашылды<br>Себет дайын<br>1</code></span></label><label><input type="radio" name="w29-once" value="1"> <span><code>Себет дайын<br>Себет дайын<br>Дүкен ашылды<br>0</code></span></label><label><input type="radio" name="w29-once" value="2"> <span><code>Себет дайын<br>Дүкен ашылды<br>1</code></span></label><label><input type="radio" name="w29-once" value="3"> <span><code>Себет дайын<br>Дүкен ашылды<br>0</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Импортталған модульдер бұрын орындалады, сондықтан «Себет дайын» бірінші шықты. Модульді неше файл сұраса да, ол бір рет орындалады. Демек екі файл да бір <code>cart</code> массивін көріп тұр, салынған нан екеуіне де көрінеді.</p></div>
+</div>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Бәйгенің алты файлын бір бумаға сақтап, <code>index.html</code> файлын екі рет бас. Тақырып пен батырма шығады, ал аттар жоқ. <code>F12</code> консолінде <code>CORS</code> деген сөзі бар қызыл жазу тұр: файлдан тура ашылған бетке браузер модульді жүктемейді.</li><li>VS Code ішінде Extensions бөлімінен Live Server кеңейтімін орнат. Ол компьютеріңде шағын сервер ашады.</li><li>Төменгі оң жақ бұрыштағы Go Live батырмасын бас. Бет <code>http://127.0.0.1:5500</code> мекенжайында ашылып, бәйге жүреді.</li></ol>
+</div>
+<h2 id="closure">Функцияның жады</h2>
+<p>Кешке мал қораға кіріп жатыр. Қой мен ешкіні бөлек санау керек, ал санау ережесі бір.</p>
+<figure class="wd-live" data-wd="w29-flock" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function makeCounter() {
+  let count = 0;
+
+  return () =&gt; {
+    count++;
+    return count;
+  };
+}
+
+const sheep = makeCounter();
+const goats = makeCounter();
+
+sheep();
+sheep();
+console.log("Қой:", sheep());
+console.log("Ешкі:", goats());</code></pre></div>
+<figcaption><code>let count = 0;</code> жолын <code>function makeCounter()</code> жолының үстіне көшір. Ешкі неге 4 болып кетті?</figcaption>
+</figure>
+<p><code>makeCounter()</code> шақырылғанда <code>count</code> жасалады, сосын функция басқа функцияны қайтарып, бітеді. Біткен функцияның айнымалылары әдетте жоғалады. Мұнда олай болмады: қайтарылған функция <code>count</code> айнымалысын қолданады, сондықтан JavaScript оны сақтап тұр.</p>
+<p>Функция өзі жасалған жердегі айнымалыларды осылай есте ұстайды. Мұны <strong>тұйықталу</strong> (<span class="term-en">closure</span>) дейді. Екінші <code>makeCounter()</code> жаңа <code>count</code> жасады, сол себепті қойдың есебі ешкіге араласпайды.</p>
+<p>Бұл айнымалыға сырттан жол жоқ: <code>sheep.count</code> деп оқысаң, <code>undefined</code> шығады. Бәйгедегі <code>way</code> де дәл осылай қорғалған, оны тек <code>gallop()</code> өсіре алады.</p>
+<p><code>makeCounter</code> пен <code>makeHorse</code> сияқты, әр шақырғанда жаңа функция не жаңа объект жасап беретін көмекшіні <strong>фабрика функция</strong> (<span class="term-en">factory function</span>) дейді.</p>
+<div class="wd-predict" data-wd="w29-twins" data-kind="js" data-view="console">
+<p class="wd-q"><code>b</code> - <code>a</code> функциясының екінші аты, ал <code>c</code> бөлек жасалды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function makeCounter(count) {
+  return () =&gt; {
+    count++;
+    return count;
+  };
+}
+
+const a = makeCounter(10);
+const b = a;
+const c = makeCounter(10);
+
+a();
+b();
+console.log(a(), c());</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w29-twins" value="0"> <span><code>11 11</code></span></label><label><input type="radio" name="w29-twins" value="1"> <span><code>12 11</code></span></label><label><input type="radio" name="w29-twins" value="2"> <span><code>13 11</code></span></label><label><input type="radio" name="w29-twins" value="3"> <span><code>13 14</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>b = a</code> жаңа функция жасамайды, екеуі бір есепті өсіреді: 11, 12, 13. <code>makeCounter(10)</code> екінші рет шақырылғанда ғана жаңа <code>count</code> ашылды, сондықтан <code>c</code> өз есебін 11-ден бастады. Параметр де - функцияның айнымалысы, ол да есте қалады.</p></div>
+</div>
+<p>Фабрикаға баптауды да беруге болады. Экран өлшемін бүкіл әлем дүйммен, америкалықтар марафонды мильмен айтады. Екеуін де бір фабрика аударып береді:</p>
+<figure class="wd-live" data-wd="w29-units" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const makeConverter = (rate, unit) =&gt; (value) =&gt; `${Math.round(value * rate)} ${unit}`;
+
+const inches = makeConverter(2.54, "см");
+const miles = makeConverter(1.609, "км");
+
+console.log("Теледидар:", inches(55));
+console.log("Телефон:", inches(6.1));
+console.log("Марафон:", miles(26.2));</code></pre></div>
+<figcaption>Фут үшін <code>feet</code> функциясын қос: 1 фут - 30,48 см. Бойы 7 фут баскетболшы неше сантиметр?</figcaption>
+</figure>
+<p>Қатар тұрған екі <code>=&gt;</code> «функция қайтаратын функция» деп оқылады. <code>rate</code> пен <code>unit</code> бірінші шақыруда беріліп, есте қалды, ал <code>value</code> әр жолы жаңа келеді.</p>
+<p>Тұйықталуды сен бұрыннан қолданып жүрсің. «Гол!» батырмасы бір минуттан кейін басылса да, <a href="week-25.html">тыңдаушы</a> сырттағы <code>goals</code> айнымалысын ұмытпайтын: ол да өзі жасалған жерді есте ұстайды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Фабриканы әр басқан сайын қайта шақыру. <code>const next = makeCounter();</code> жолы тыңдаушының ішінде тұрса, әр басуда жаңа <code>count</code> нөлден басталып, бетте үнемі 1 тұрады. Фабриканы тыңдаушының сыртында бір рет шақыр, ішінде <code>next()</code> ғана қалсын.</p>
+</div>
+<h2 id="class">Класс: бір үлгіден екі кейіпкер</h2>
+<p>Ертегі ойынындағы кейіпкерлердің аты, күші, жаны бөлек, ал соғысу ережесі ортақ. Мұндай жағдайға тілде арнайы жазу бар.</p>
+<figure class="wd-live" data-wd="w29-duel" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">class Hero {
+  constructor(name, power) {
+    this.name = name;
+    this.power = power;
+    this.health = 100;
+  }
+
+  hit(other) {
+    other.health -= this.power;
+    console.log(`${this.name} соқты. ${other.name}: ${other.health}`);
+  }
+}
+
+const tostik = new Hero("Ер Төстік", 35);
+const giant = new Hero("Дәу", 20);
+
+tostik.hit(giant);
+giant.hit(tostik);
+tostik.hit(giant);</code></pre></div>
+<figcaption>Класқа <code>heal()</code> әдісін қос, ол <code>this.health</code> мәнін 10-ға өсірсін. Сосын соңғы жолдың алдында дәуді емде: оның жаны неше болып қалды?</figcaption>
+</figure>
+<p><strong>Класс</strong> (class) - объектінің үлгісі. CSS класымен аты ғана бірдей. <code>new Hero("Ер Төстік", 35)</code> жаңа объект ашып, <code>constructor</code> функциясын шақырады, ондағы <code>this</code> - сол жаңа объект. Дайын болған объектіні кластың <strong>данасы</strong> (<span class="term-en">instance</span>) дейді. Екі дананың <code>health</code> мәні бөлек, <code>hit</code> әдісі ортақ.</p>
+<p>Әдіс ішіндегі <code>this</code> - <a href="week-23.html#methods">бұрынғыдай</a>, нүктенің сол жағындағы объект. <code>giant.hit(tostik)</code> шақыруында <code>this</code> - дәу, <code>other</code> - Ер Төстік.</p>
+<p><code>new</code> сөзі саған таныс. <code>new FormData(form)</code> не <code>new Error("…")</code> деп жазғанда дайын кластың данасын жасағансың. Кластың аты бас әріптен басталатыны да содан белгілі.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Әдісті жақшасыз беріп жіберу. <code>button.addEventListener("click", giant.heal)</code> деген жолда тыңдаушыға функцияның өзі ғана кетеді, нүктенің сол жағындағы <code>giant</code> қалып қояды. Басқан сәтте <code>this</code> - батырма, оның <code>health</code> мәні жоқ. Әдісті өз функцияңның ішінде шақыр: <code>() =&gt; giant.heal()</code>.</p>
+</div>
+<h2 id="private">Торыны алдап жеткізуге бола ма?</h2>
+<p>Кәдімгі қасиетті кез келген жол өзгерте алады: <code>giant.health = 1000</code> деп жазсаң, дәу жеңілмейді. Бәйгеде олай болмауы керек.</p>
+<figure class="wd-live" data-wd="w29-cheat" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">import { Horse } from "./horse.js";
+
+const tory = new Horse("Торы");
+tory.gallop();
+tory.gallop();
+console.log(`${tory.name}: ${tory.way}%`);
+
+tory.way = 100; // мәреге алдап жеткізбек</code></pre><pre data-file="horse.js" data-lang="js"><code class="language-javascript">export class Horse {
+  #way = 0;
+
+  constructor(name) {
+    this.name = name;
+  }
+
+  gallop() {
+    this.#way += 3;
+  }
+
+  get way() {
+    return this.#way;
+  }
+}</code></pre></div>
+<figcaption>Соңғы жолдағы <code>tory.way</code> орнына <code>tory.#way</code> деп жазып көр. Енді бірінші жол да шықпай қалды, неге?</figcaption>
+</figure>
+<p><code>#way</code> - <strong>жасырын өріс</strong> (<span class="term-en">private field</span>). Ол кластың басында жазылады, аты <code>#</code> белгісінен басталады. Оны кластың өз әдістері ғана көреді. Сыртта <code>tory.#way</code> деп жазудың өзі - синтаксис қатесі, сондықтан код мүлде басталмайды.</p>
+<p><code>get way()</code> - <strong>геттер</strong> (<span class="term-en">getter</span>). Әдіс сияқты жазылады, қасиет сияқты жақшасыз оқылады. Мәнді жазатын жұбы жоқ, сол себепті <code>tory.way = 100</code> қате береді. Қарапайым скриптте бұл жол үнсіз еленбей қалар еді, модуль қатаңырақ.</p>
+<p>Жасырудың тағы бір пайдасы бар. Сырттағы код <code>way</code> пайызын ғана біледі. Ертең класс ішінде пайыз емес, метр сақтасаң да, геттер дұрыс пайыз қайтарып тұрса, басқа файлдарға тимейсің.</p>
+<p>Фабрика да, класс та мәнді жасыра алады. Бір ғана функция керек болса, фабрика қысқа. Әдістері көп, данасы көп нәрсеге класс ыңғайлы.</p>
+<h2 id="mapset">Мәре: Map пен Set</h2>
+<p>Мәредегі датчик алдымен 7-нөмірді, сосын 3-ті, соңында 12-ні көрді. Уақыттарын объектіге жазайық.</p>
+<div class="wd-predict" data-wd="w29-order" data-kind="js" data-view="console">
+<p class="wd-q">Объектінің кілттері қандай ретпен шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const times = {};
+times[7] = "1:42";
+times[3] = "1:45";
+times[12] = "1:51";
+
+console.log(Object.keys(times));</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w29-order" value="0"> <span><code>[7, 3, 12]</code></span></label><label><input type="radio" name="w29-order" value="1"> <span><code>["7", "3", "12"]</code></span></label><label><input type="radio" name="w29-order" value="2"> <span><code>["12", "3", "7"]</code></span></label><label><input type="radio" name="w29-order" value="3"> <span><code>["3", "7", "12"]</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Кілт бүтін сан болса, объект оларды өсу ретімен береді, оның үстіне бәрін мәтінге айналдырады. Мәтін кілттер ғана қосылған ретімен қалады. Кім бірінші келгені жоғалып кетті.</p></div>
+</div>
+<p>Келу ретін сақтау үшін <code>Map</code> керек. Датчиктің тағы екі қылығы бар: бір атты екі рет көруі мүмкін, тіркелмеген атты да жазып алады.</p>
+<figure class="wd-live" data-wd="w29-finish" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const riders = new Set([3, 7, 12]); // тіркелген нөмірлер
+const finish = new Map(); // нөмірі мен уақыты
+
+const sensor = [[7, "1:42"], [3, "1:45"], [7, "1:46"], [9, "1:47"], [12, "1:51"]];
+
+for (const [number, time] of sensor) {
+  if (!riders.has(number)) continue; // тіркелмеген ат
+  if (finish.has(number)) continue; // датчик екінші рет көрді
+  finish.set(number, time);
+}
+
+console.log(`Мәреге жеткені: ${finish.size}`);
+for (const [number, time] of finish) {
+  console.log(`№${number}: ${time}`);
+}</code></pre></div>
+<figcaption>Датчик тізімінің соңына <code>[3, "1:55"]</code> қос: 3-нөмірдің уақыты өзгерді ме? Сосын екі <code>continue</code> жолын кезек-кезек өшіріп көр.</figcaption>
+</figure>
+<p><code>Map</code> кілт пен мәннің жұптарын сақтайды. Кілт мәтінге айналмайды: сан сан күйінде қалады, тіпті объект не беттің элементі де кілт бола алады. Жұптар қосылған ретімен шығады.</p>
+<table><thead><tr><th scope="col">Код</th><th scope="col">Не істейді</th></tr></thead><tbody><tr><td><code>finish.set(7, "1:42")</code></td><td>жұп қосады, кілт бар болса, мәнін ауыстырады</td></tr><tr><td><code>finish.get(7)</code></td><td>мәнін береді, кілт жоқ болса, <code>undefined</code></td></tr><tr><td><code>finish.has(7)</code></td><td>кілт бар ма, соны айтады</td></tr><tr><td><code>finish.delete(7)</code></td><td>жұпты өшіреді</td></tr><tr><td><code>finish.size</code></td><td>неше жұп барын көрсетеді, жақшасыз</td></tr></tbody></table>
+<p><code>Set</code> - қайталанбайтын мәндердің жиыны, оған мән <code>add</code> арқылы қосылады, <code>has</code>, <code>delete</code>, <code>size</code> бірдей. Бір мәнді он рет қоссаң да, біреуі қалады. Сондықтан <code>[...new Set(names)]</code> тізімнен қайталанған аттарды бірден алып тастайды.</p>
+<p>Массивтегі <code>includes</code> та «бар ма?» деген сұраққа жауап береді, бірақ тізімді басынан қарап шығады. <code>has</code> ұзын тізімде де бірден табады.</p>
+<table><thead><tr><th scope="col">Саған керегі</th><th scope="col">Құрал</th></tr></thead><tbody><tr><td>реті бар тізім: сұрыптау, <code>map</code>, <code>filter</code></td><td>массив</td></tr><tr><td>алдын ала белгілі қасиеттер: <code>name</code>, <code>price</code></td><td>объект</td></tr><tr><td>код жүріп тұрғанда қосылып, өшіп тұратын жұптар</td><td><code>Map</code></td></tr><tr><td>«бұл бұрын болды ма?» деген сұрақ</td><td><code>Set</code></td></tr></tbody></table>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>JSON <code>Map</code> пен <code>Set</code> дегенді білмейді: <code>JSON.stringify(finish)</code> үндемей <code>{}</code> береді. Сақтар алдында массивке жай: <code>JSON.stringify([...finish])</code>. Оқығанда қайта жина: <code>new Map(JSON.parse(text))</code>.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: екі жиынды салыстыру</summary><div class="details-body">
+<p>Екі үйірмеге де кім барады? 2024 жылдан бері барлық негізгі браузерде жиындарды салыстыратын дайын әдістер бар:</p>
+<pre data-lang="js"><code class="language-javascript">const chess = new Set(["Айша", "Тимур", "Дана"]);
+const robots = new Set(["Тимур", "Дана", "Санжар"]);
+
+console.log([...chess.intersection(robots)]); // ["Тимур", "Дана"]
+console.log([...chess.difference(robots)]); // ["Айша"]
+console.log(chess.union(robots).size); // 4</code></pre>
+<p><code>intersection</code> екеуінде де барын, <code>difference</code> тек біріншісінде барын, <code>union</code> бәрін қайталамай береді. Үшеуі де жаңа жиын қайтарады.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-zone" data-wd="w29-zone" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Матч бізде сағат нешеде?</h3></div>
+<p>Кестеде әр матчтың уақыты өз қаласының сағатымен жазылған. Оны біздің уақытқа айналдыратын <code>localHour</code> функциясы дайын, бірақ <code>time.js</code> ішінде жабық тұр.</p>
+<ol><li><code>time.js</code> ішінде функцияны экспортта.</li><li><code>script.js</code> ішінде оны импортта. Көшіріп жазба, функция бір жерде ғана тұрсын.</li></ol>
+<p>Консольге мынау шығуы керек:</p>
+<pre data-lang="text"><code class="language-plaintext">Сеул: 15:00
+Дубай: 21:00
+Ыстамбұл: 23:00</code></pre>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-queue" data-wd="w29-queue" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Кезек нөмірі</h3></div>
+<p>Қызмет көрсету орталығында екі кезек бар: құжатқа «А», төлемге «Б». Автомат батырма басылған сайын келесі нөмірді береді.</p>
+<p><code>makeQueue(letter)</code> фабрикасын жаз. Ол функция қайтарады. Сол функция әр шақырғанда келесі нөмірді мәтін қылып береді: <code>"А-1"</code>, сосын <code>"А-2"</code>, сосын <code>"А-3"</code>. Әр кезектің есебі бөлек жүреді.</p>
+<p>Дайын болғанда соңғы жол <code>А-1 А-2 Б-1 А-3</code> шығарады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-radio" data-wd="w29-radio" data-kind="web" data-view="page" data-h="240" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Радио үнсіз қалды</h3></div>
+<p>Дәурен мектеп радиосының кодын үш файлға бөліп еді, бағдарлама тізімі беттен жоғалып кетті. Үш қате бар, олар бірінен кейін бірі шығады: біреуін түзетсең, консольде келесісі туралы хабар тұрады.</p>
+<p>Қателерді түзет, сонда бетте мынау болады:</p>
+<ul><li>08:30 Таңғы жаңалық</li><li>10:25 Оқушылар сұрайды</li><li>13:00 Күй күмбірі</li></ul>
+<p>Файлдарды қайта біріктірме, әрқайсысының ісі дұрыс бөлінген.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-card" data-wd="w29-card" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Автобус картасы</h3></div>
+<p>Автобус картасының <code>BusCard</code> класын жаз.</p>
+<table><thead><tr><th scope="col">Код</th><th scope="col">Не болады</th></tr></thead><tbody><tr><td><code>new BusCard(500)</code></td><td>картада 500 теңге бар, сан берілмесе, 0</td></tr><tr><td><code>card.topUp(300)</code></td><td>картаға 300 теңге қосылады</td></tr><tr><td><code>card.pay(90)</code></td><td>ақша жетсе, алынып, <code>true</code> қайтады. Жетпесе, картадағы ақша өзгермей, <code>false</code> қайтады</td></tr><tr><td><code>card.balance</code></td><td>картада қанша ақша барын көрсетеді</td></tr></tbody></table>
+<p>Ақшаны <code>topUp</code> пен <code>pay</code> ғана өзгерте алсын. Сырттан <code>card.balance = 1000000</code> деп жазғаннан ештеңе шықпайды, ақша басқа ашық қасиетте де тұрмайды.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-gate" data-wd="w29-gate" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Бір билетпен екі адам</h3></div>
+<p>Концертке Мадина билет алып, скриншотын досына жіберді. Есікке бір кодпен екі адам келді. Әр код бір рет қана өтуі керек.</p>
+<p><code>makeGate(sold)</code> функциясын жаз. <code>sold</code> - сатылған кодтардың массиві. Ол бақылаушыға арналған функция қайтарады, сол функция код алып, үш жауаптың бірін береді:</p>
+<table><thead><tr><th scope="col">Код</th><th scope="col">Жауап</th></tr></thead><tbody><tr><td>сатылмаған</td><td><code>"билет жоқ"</code></td></tr><tr><td>сатылған, бірінші рет келді</td><td><code>"өтті"</code></td></tr><tr><td>сатылған, бірақ бұрын өтіп кеткен</td><td><code>"қолданылған"</code></td></tr></tbody></table>
+<ul><li>Ертеңгі концертке <code>makeGate</code> қайта шақырылады, оның есебі басынан басталады.</li><li><code>sold</code> массиві өзгермейді: кассада ол әлі керек.</li><li>Кім өткенін <code>Set</code> жиынында ұста.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-words" data-wd="w29-words" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Қай сөз жиі кездеседі?</h3></div>
+<p>Абай өлеңінің алты жолында қай сөздер қайталанады? <code>text.js</code> дайын: <code>poem</code> - үзіндінің өзі, <code>wordsOf(text)</code> мәтінді кіші әріпті сөздердің массивіне бөледі.</p>
+<ol><li><code>script.js</code> ішінде <code>poem</code> мен <code>wordsOf</code> дегенді импортта.</li><li><code>countWords(words)</code> функциясын жаз. Ол <code>Map</code> қайтарады: кілті - сөз, мәні - оның саны.</li><li><code>topWords(counts, n)</code> функциясын жаз. Ол сондай <code>Map</code> алып, ең жиі <code>n</code> сөзді мәтіндер массиві қылып қайтарады, мысалы <code>["бес: 2", "бол: 2"]</code>. Саны тең болса, мәтінде бұрын кездескені бұрын тұрады.</li></ol>
+<p>Соңғы жол өлеңдегі үш сөзді шығарсын: <code>topWords(countWords(wordsOf(poem)), 3)</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-remember" data-wd="w29-remember" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Бір есепті екі рет шығармау</h3></div>
+<p>Баяу есептің жауабын екінші рет сұраса, оны қайта шығарудың қажеті жоқ: жауапты есте сақтап қоюға болады.</p>
+<p><code>remember(fn)</code> функциясын жаз. <code>fn</code> - бір аргумент алатын кез келген функция. <code>remember</code> одан жаңа функция жасайды:</p>
+<ul><li>жаңа функция <code>fn</code> беретін жауаптың дәл өзін қайтарады;</li><li>бұрын болған аргументпен шақырылса, <code>fn</code> қайта іске қосылмайды;</li><li><code>0</code>, <code>false</code>, тіпті <code>undefined</code> та - жауап, олар да есте қалады;</li><li><code>7</code> мен <code>"7"</code> - екі бөлек аргумент;</li><li><code>remember</code> екінші рет шақырылса, жаңа функцияның жады бөлек болады.</li></ul>
+<p>Дайын болғанда консольде «есептеп жатыр» екі-ақ рет шығады: 9 үшін бір, 4 үшін бір.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-derby" data-wd="w29-derby" data-kind="web" data-view="page" data-h="380" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз бәйгең</h3></div>
+<p>Енді бәйгені өзің жаз. <code>track.js</code>, бет пен стиль дайын, бос тұрған - <code>horse.js</code> пен <code>script.js</code>.</p>
+<p><strong><code>horse.js</code></strong> <code>Horse</code> класын экспорттайды. <code>new Horse("Құла")</code> данасы мынадай:</p>
+<ul><li><code>name</code> - аттың аты, <code>way</code> - жүрген жолы, пайызбен, 0-ден басталады;</li><li><code>gallop()</code> жолды 0 мен 4-тің арасындағы кездейсоқ санға өсіреді, бірақ ол 100-ден аспайды;</li><li><code>way</code> мәнін <code>gallop()</code> ғана өзгерте алады, сырттан меншіктеу өтпейді.</li></ul>
+<p><strong><code>script.js</code></strong> бәйгені өткізеді:</p>
+<ul><li>бет ашылғанда бәйге алаңында кемінде үш ат тұрады, аттарын өзің қой;</li><li>«Старт» басылса, бәрі мәреге жеткенше шабады. Алғашқысы жеткенде тоқтап қалма;</li><li>соңында <code>#results</code> тізімінде әр атқа бір <code>&lt;li&gt;</code> болады, келу ретімен: «Құла: 52 секіріс». Сан - аттың <code>gallop()</code> шақыруы;</li><li>бәйге жүріп жатқанда батырма қайта басылса, екінші бәйге басталмайды;</li><li>келесі «Старт» жаңа бәйге бастайды, ескі нәтиже өшеді.</li></ul>
+<p><code>track.js</code> екі функция береді: <code>draw(name, way)</code> атты бетте жылжытады, <code>wait(40)</code> келесі қадамға дейін күттіреді.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Модульдегі аттар сыртқа көрінбейді. <code>export</code> қойылғанын басқа файл <code>import { ат } from "./file.js"</code> арқылы алады.</li><li>Беттегі тегке <code>type="module"</code> керек. Модульді неше файл сұраса да, ол бір рет орындалады.</li><li>Функция өзі жасалған жердегі айнымалыларды есте ұстайды. Фабрика әр шақырғанда жаңа айнымалы ашады, сондықтан есептер араласпайды.</li><li><code>class</code> - үлгі, <code>new</code> содан дана жасайды. Әдіс ішіндегі <code>this</code> - нүктенің сол жағындағы дана.</li><li>Тыңдаушыға <code>hero.heal</code> емес, <code>() =&gt; hero.heal()</code> бер, әйтпесе <code>this</code> жоғалады.</li><li><code>#way</code> өрісін кластың өзі ғана көреді, ал <code>get way()</code> оны сыртқа тек оқуға шығарады.</li><li><code>Set</code> қайталанбайтын мәндерді сақтайды. <code>Map</code> кез келген мәнді кілт қыла алады, қосылған ретін бұзбайды.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>модуль</strong> (<span class="term-en">module</span>)</dt><dd>Ішіндегі аттары сыртқа көрінбейтін код файлы. Керегін ғана өзі ашып береді.</dd></div><div><dt><strong>экспорт</strong> (<span class="term-en">export</span>)</dt><dd>Файлдағы атты басқа файлдарға ашу.</dd></div><div><dt><strong>импорт</strong> (<span class="term-en">import</span>)</dt><dd>Басқа файл ашып қойған атты өз кодыңа алу.</dd></div><div><dt><strong>тұйықталу</strong> (<span class="term-en">closure</span>)</dt><dd>Функцияның өзі жасалған жердегі айнымалыларды есте ұстауы.</dd></div><div><dt><strong>фабрика функция</strong> (<span class="term-en">factory function</span>)</dt><dd>Әр шақырғанда жаңа объект не жаңа функция жасап беретін көмекші.</dd></div><div><dt><strong>дана</strong> (<span class="term-en">instance</span>)</dt><dd>Кластан <code>new</code> арқылы жасалған бір объект.</dd></div><div><dt><strong>жасырын өріс</strong> (<span class="term-en">private field</span>)</dt><dd>Аты <code>#</code> белгісінен басталатын, кластан тыс жерде көрінбейтін мән.</dd></div><div><dt><strong>геттер</strong> (<span class="term-en">getter</span>)</dt><dd>Қасиет сияқты жақшасыз оқылатын әдіс. Мәнді көрсетеді, бірақ өзгерттірмейді.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd29-self"><li><input type="checkbox"> <span>Кодты файлдарға бөліп, керегін <code>export</code> пен <code>import</code> арқылы жалғау</span></li><li><input type="checkbox"> <span>Өз есебін есте ұстайтын функция жасау</span></li><li><input type="checkbox"> <span>Класс жазып, одан бірнеше объект шығару</span></li><li><input type="checkbox"> <span>Мәнді класс ішіне жасырып, оны геттер арқылы ғана көрсету</span></li><li><input type="checkbox"> <span><code>Map</code> пен <code>Set</code> қай жерде объект пен массивтен ыңғайлы екенін таңдау</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. <code>math.js</code> ішінде мынадай екі жол бар. <code>script.js</code> файлы нені импорттай алады?</p>
+<pre data-lang="js"><code class="language-javascript">const rate = 0.12;
+export const tax = (sum) =&gt; sum * rate;</code></pre>
+<label><input type="radio" value="a"> Екеуін де, өйткені екеуі де <code>const</code></label>
+<label><input type="radio" value="b"> <code>tax</code> функциясын ғана</label>
+<label><input type="radio" value="c"> <code>rate</code> санын ғана</label>
+<label><input type="radio" value="d"> Ештеңені, <code>export default</code> керек</label>
+<p class="explain"><code>export</code> тек <code>tax</code> алдында тұр. <code>rate</code> жасырын қалады, бірақ <code>tax</code> оны көре береді: ол сол файлдың ішінде жасалған.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">function makeBell() {
+  let rings = 0;
+  return () =&gt; {
+    rings++;
+    return rings;
+  };
+}
+const door = makeBell();
+door();
+door();
+const school = makeBell();
+console.log(door(), school());</code></pre>
+<label><input type="radio" value="a"> 1 1</label>
+<label><input type="radio" value="b"> 3 4</label>
+<label><input type="radio" value="c"> 3 1</label>
+<label><input type="radio" value="d"> 2 0</label>
+<p class="explain"><code>door</code> үшінші рет соғылды, <code>school</code> бірінші рет. Әр <code>makeBell()</code> жаңа <code>rings</code> ашады. Айнымалы ортақ болса, <code>3 4</code> шығар еді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Батырма қанша басылса да, бетте 1 тұрады. Себебі қайсы?</p>
+<pre data-lang="js"><code class="language-javascript">button.addEventListener("click", () =&gt; {
+  const next = makeCounter();
+  output.textContent = next();
+});</code></pre>
+<label><input type="radio" value="a"> <code>next</code> айнымалысы <code>let</code> арқылы жасалуы керек</label>
+<label><input type="radio" value="b"> <code>next()</code> нәтижесі <code>Number</code> арқылы айналдырылмаған</label>
+<label><input type="radio" value="c"> <code>=&gt;</code> белгісімен жазылған функция ештеңе сақтамайды</label>
+<label><input type="radio" value="d"> Әр басқан сайын жаңа есеп нөлден ашылады</label>
+<p class="explain">Фабрика тыңдаушының ішінде шақырылып тұр, әр басуға жаңа <code>count</code> беріледі. Оны тыңдаушының үстіне шығарса, есеп жалғасады. <code>let</code> ештеңені өзгертпейді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. <code>Timer</code> класында <code>start()</code> әдісі <code>this.running = true</code> деп жазады. Батырмаға оны қайсысы дұрыс қосады?</p>
+<label><input type="radio" value="a"> <code>button.addEventListener("click", () =&gt; timer.start())</code></label>
+<label><input type="radio" value="b"> <code>button.addEventListener("click", timer.start)</code></label>
+<label><input type="radio" value="c"> <code>button.addEventListener("click", timer.start())</code></label>
+<label><input type="radio" value="d"> <code>button.addEventListener("click", new Timer().start)</code></label>
+<p class="explain">Екінші жолда <code>this</code> - батырманың өзі, <code>running</code> соған жазылады да, таймер өзгермейді. Үшінші жол <code>start()</code> әдісін басуды күтпей, бірден шақырып жібереді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. Модульдегі <code>BusCard</code> класында <code>get balance()</code> бар, жазатын жұбы жоқ. Қай жол <code>card</code> үшін қатесіз жұмыс істейді?</p>
+<label><input type="radio" value="a"> <code>card.balance = 500;</code></label>
+<label><input type="radio" value="b"> <code>card.balance();</code></label>
+<label><input type="radio" value="c"> <code>console.log(card.balance);</code></label>
+<label><input type="radio" value="d"> <code>card.balance += 90;</code></label>
+<p class="explain">Геттер қасиет сияқты оқылады, жақша қойсаң, санды функция қылып шақырмақ боласың. Қалған екеуі меншіктейді: <code>+=</code> те алдымен оқып, сосын жазады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Екі ойыншы жасалды, біріншісінің ұпайы өсті. Консольге не шығады?</p>
+<pre data-lang="js"><code class="language-javascript">class Player {
+  constructor() {
+    this.score = 0;
+  }
+  win() {
+    this.score += 3;
+  }
+}
+const aisha = new Player();
+const erlan = new Player();
+aisha.win();
+console.log(aisha.score, erlan.score);</code></pre>
+<label><input type="radio" value="a"> 3 3</label>
+<label><input type="radio" value="b"> 3 0</label>
+<label><input type="radio" value="c"> 0 0</label>
+<label><input type="radio" value="d"> 3 undefined</label>
+<p class="explain"><code>score</code> өрісі әр данада бөлек ашылады, <code>win()</code> нүктенің сол жағындағы дананы ғана өзгертеді. Данаға ортағы - әдіс, мән емес.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Чатта әр хабарды кім оқығанын белгілеу керек. Бір адам хабарды бірнеше рет ашады, саны бір рет қосылуы тиіс. Қайсысы ең қысқа шешім?</p>
+<label><input type="radio" value="a"> Массивке аттарды қосып, соңында сұрыптау</label>
+<label><input type="radio" value="b"> Объектіге <code>read1</code>, <code>read2</code> деген қасиеттер қосу</label>
+<label><input type="radio" value="c"> Аттарды <code>Set</code> ішіне қосып, <code>size</code> мәнін алу</label>
+<label><input type="radio" value="d"> Әр ашқан сайын бір айнымалыны өсіру</label>
+<p class="explain"><code>Set</code> бар атты екінші рет қоспайды, сондықтан <code>size</code> - адам саны. Айнымалы ашылған санын санайды: бір адам бес рет ашса, бес болады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. <code>Map</code> ішіндегі нәтижелерді <code>localStorage</code> ішіне сақтау керек. Қай жол деректі жоғалтпайды?</p>
+<label><input type="radio" value="a"> <code>localStorage.setItem("best", results)</code></label>
+<label><input type="radio" value="b"> <code>localStorage.setItem("best", JSON.stringify(results))</code></label>
+<label><input type="radio" value="c"> <code>localStorage.setItem("best", String(results))</code></label>
+<label><input type="radio" value="d"> <code>localStorage.setItem("best", JSON.stringify([...results]))</code></label>
+<p class="explain"><code>JSON.stringify(results)</code> <code>{}</code> береді: JSON <code>Map</code> ішін көрмейді, қате де шығармайды. Массивке жайылған жұптар мәтінге толық түседі.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-29.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>12 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-28.html"><small>Алдыңғы</small>← JavaScript · 12-сабақ: Асинхронды код және fetch</a>
+        <a class="next" href="week-31.html"><small>Келесі</small>TypeScript · 1-сабақ: Неге TypeScript →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

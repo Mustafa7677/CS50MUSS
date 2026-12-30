@@ -1,0 +1,173 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* «Веб-әзірлеу» шеберханасы: «Бөліс» пен ортақ жұмысты қарау (ao-weblab-share.js), «Салыстыр» (ao-wx-match.js), «Менің сайтым» (ao-weblab-site.js).
+   Түс тек сайттың айнымалыларынан алынады. Күңгірт жақтау (ортақ жұмыстың жолағы, тақта) екі режимде де --code-bg. */
+:is(.ws-view, .ws-dlg, .ws-board, .ws-site, .ws-match, .ws-intro, .ws-paste) { --ws-line: color-mix(in srgb, var(--code-text) 24%, transparent); --ws-dim: color-mix(in srgb, var(--code-text) 78%, var(--code-bg)); --ws-ring: 3px solid var(--gold); }
+:is(.ws-view, .ws-dlg, .ws-board, .ws-site, .ws-match) [hidden] { display: none !important; }
+:is(.ws-view, .ws-dlg, .ws-board, .ws-site, .ws-match, .ws-paste) :is(button, input, textarea, a, summary, select, [tabindex]):focus-visible { outline: var(--ws-ring); outline-offset: 2px; box-shadow: none; }
+.ws-i { flex: none; width: 20px; height: 20px; }
+
+/* ---------- Батырма мен өріс ---------- */
+.ws-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin: 0; padding: 9px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: 650 15px/1.2 var(--font); text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: border-color .16s ease, background-color .16s ease; }
+.ws-btn:hover { border-color: var(--accent); text-decoration: none; }
+.ws-btn.main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.ws-btn.main:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+.ws-btn.ico { width: 46px; padding: 0; border-color: transparent; background: none; }
+.ws-btn.ico:hover { background: var(--surface-2); }
+.ws-btn[aria-busy="true"] { opacity: .6; cursor: progress; }
+.ws-btn:disabled { opacity: .5; cursor: default; }
+.ws-field { display: grid; gap: 7px; min-width: 0; }
+.ws-field > label, .ws-lab { color: var(--text); font: 650 14.5px/1.35 var(--font); }
+:is(.ws-field, .ws-form) :is(input[type="text"], input[type="email"], input[type="url"], textarea) { box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 11px 14px; border: 1px solid color-mix(in srgb, var(--muted) 55%, var(--border)); border-radius: 12px; background: var(--bg); color: var(--text); font: 500 16px/1.4 var(--font); }
+.ws-field textarea { resize: vertical; }
+.ws-hint, .ws-fact, .ws-note { margin: 0 !important; color: var(--muted); font-size: 14px !important; line-height: 1.5; }
+.ws-hint.bad:empty { display: none; }
+:is(.ws-hint, .ws-fact, .ws-note).bad { color: var(--bad); }
+.ws-row { display: flex; gap: 8px; min-width: 0; }
+.ws-row.wrap { flex-wrap: wrap; }
+.ws-row > .ws-btn { flex: none; }
+
+/* ---------- Терезе (dialog) ---------- */
+.ws-dlg { box-sizing: border-box; width: min(920px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); font: 400 16px/1.55 var(--font); box-shadow: 0 30px 80px -20px rgb(20 12 6 / .55); overflow: auto; overscroll-behavior: contain; }
+.ws-dlg.small { width: min(520px, calc(100vw - 24px)); }
+.ws-dlg::backdrop { background: rgb(18 13 10 / .62); }
+.ws-dh { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 26px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.ws-dh h2 { margin: 0; color: var(--text); font: 700 24px/1.25 var(--display); }
+.ws-pad { display: grid; gap: 14px; padding: 20px 26px 26px; }
+.ws-pad p { margin: 0; }
+.ws-share { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 30px; padding: 24px 26px 28px; }
+.ws-main { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.ws-side { display: grid; align-content: start; justify-items: center; gap: 14px; width: min-content; min-width: 292px; text-align: center; }
+.ws-side > .ws-btn { width: 100%; }
+.ws-card { position: relative; box-sizing: border-box; width: max-content; max-width: 100%; padding: 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--border), 0 14px 30px -18px rgb(40 26 12 / .6); }
+.ws-card::after { content: ""; position: absolute; inset: 6px; border: 1px solid var(--gold); border-radius: 9px; pointer-events: none; }
+.ws-card.none { display: grid; place-items: center; min-height: 268px; padding: 26px; background: var(--surface-2); color: var(--text); text-align: left; }
+.ws-card.none p { margin: 0 0 8px; font-size: 15px; }
+.ws-qr { display: block; height: auto; aspect-ratio: 1; }
+.ws-cap { margin: 0; color: var(--text); font-size: 15px; line-height: 1.45; }
+.ws-link { font: 500 14.5px/1.4 var(--mono) !important; text-overflow: ellipsis; }
+.ws-warn { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--border)); border-radius: 12px; background: var(--gold-soft); color: var(--text); }
+.ws-warn .ws-i { margin-top: 2px; color: var(--gold-text); }
+.ws-warn p { margin: 2px 0 0; font-size: 15px; }
+.ws-warn code { padding: 1px 5px; border-radius: 5px; background: var(--surface); color: var(--text); font: 600 14px/1.4 var(--mono); overflow-wrap: anywhere; }
+.ws-more summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--link); font-weight: 650; cursor: pointer; list-style: none; }
+.ws-more summary::-webkit-details-marker { display: none; }
+.ws-more summary::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .18s ease; }
+.ws-more[open] summary::before { transform: rotate(45deg); }
+.ws-how p { margin: 10px 0 0; font-size: 15px; }
+.ws-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 6px 0 14px; padding: 0; list-style: none; }
+.ws-steps li { position: relative; margin: 0; padding: 12px 18px 12px 14px; background: var(--surface-2); }
+.ws-steps li:first-child { border-radius: 12px 0 0 12px; } .ws-steps li:last-child { border-radius: 0 12px 12px 0; }
+.ws-steps li + li { padding-left: 26px; }
+.ws-steps li + li::before { content: ""; position: absolute; left: -1px; top: 50%; border: 9px solid transparent; border-left: 11px solid var(--surface); transform: translateY(-50%); }
+.ws-steps b { display: block; font: 700 19px/1.3 var(--display); }
+.ws-steps span { color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.ws-fail { padding: 20px 26px; }
+
+/* ---------- QR-кодты тақтаға шығару ---------- */
+.ws-board { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: clamp(12px, 3vmin, 40px); border: 0; background: var(--code-bg); color: var(--code-text); }
+.ws-board[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-content: center; gap: clamp(20px, 4vw, 72px); }
+.ws-bq { border-radius: 12px; background: #fff; overflow: hidden; }
+.ws-bt { max-width: 30ch; }
+.ws-bt h2 { margin: 8px 0 14px; color: var(--code-text); font: 700 clamp(28px, 4vw, 58px)/1.12 var(--display); overflow-wrap: anywhere; }
+.ws-bt p { margin: 0 0 22px; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.5; }
+.ws-bt .ws-over { margin: 0; color: var(--gold); font-weight: 700; }
+.ws-board .ws-btn { border-color: var(--ws-line); background: transparent; color: var(--code-text); }
+
+/* ---------- Ортақ жұмысты қарау: күңгірт жақтау AO17-дікі, ішіндегі бет - оқушынікі ---------- */
+.ws-lock { overflow: hidden; }
+.ws-view { position: fixed; inset: 0; z-index: 2147482000; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--code-bg); color: var(--code-text); font: 400 16px/1.5 var(--font); }
+.ws-bar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; min-width: 0; }
+.ws-home { display: block; flex: none; border-radius: 50%; }
+.ws-seal { display: block; width: 44px; height: 44px; }
+.ws-who { flex: 1; min-width: 0; }
+.ws-who h1 { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; color: var(--code-text); font: 700 19px/1.3 var(--display); }
+.ws-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-tag { flex: none; padding: 2px 9px; border: 1px solid var(--gold); border-radius: 6px; color: var(--gold); font: 700 12.5px/1.45 var(--font); }
+.ws-by { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; margin: 1px 0 0; color: var(--ws-dim); font-size: 13.5px; line-height: 1.4; }
+.ws-by.alert { color: var(--gold); font-weight: 600; }
+.ws-by .ws-i { display: block; width: 17px; height: 17px; }
+.ws-acts { display: flex; gap: 8px; flex: none; }
+.ws-bar .ws-btn { border-color: var(--ws-line); background: transparent; color: var(--code-text); }
+.ws-bar .ws-btn:hover { border-color: var(--gold); }
+.ws-bar .ws-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--code-text) 14%, transparent); }
+.ws-bar .ws-btn.main { border-color: var(--gold); background: var(--gold); color: #1a1209; }
+.ws-body { display: flex; gap: 10px; min-width: 0; min-height: 0; margin: 0; padding: 0 10px 10px; }
+.ws-stage { position: relative; flex: 1 1 0; min-width: 0; border-radius: 10px; background: #fff; color: #1c1712; overflow: hidden; }
+.ws-page { position: absolute; inset: 0; }
+.ws-page > .ws-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.ws-stage.is-both > .ws-page { bottom: 34%; }
+.ws-stage.is-both > .ws-con { position: absolute; inset: 66% 0 0; border-top: 1px solid var(--border); }
+.ws-stage.is-console, .ws-stage.is-table { background: var(--surface); color: var(--text); }
+.ws-stage.is-console > .ws-con { position: absolute; inset: 0; }
+.ws-stage.is-table { padding: 18px; overflow: auto; }
+.ws-hush { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; visibility: hidden; }
+.ws-wait { margin: 0; padding: 34px 20px; color: var(--muted); text-align: center; }
+.ws-stage > .ws-wait { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--surface); color: var(--text); }
+.ws-code { flex: 0 1 46%; min-width: 0; display: flex; flex-direction: column; border-radius: 10px; background: var(--surface); color: var(--text); overflow: auto; }
+.ws-code .wx-code { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 0; border-radius: 10px; }
+.ws-code .wx-src { flex: 1; max-height: none; }
+.ws-code section { padding: 12px 16px; } .ws-code pre { overflow: auto; }
+.ws-toast { position: absolute; left: 50%; bottom: 26px; z-index: 3; max-width: min(620px, calc(100vw - 40px)); margin: 0; padding: 12px 18px; border: 1px solid var(--ws-line); border-radius: 12px; background: var(--code-bg); color: var(--code-text); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; transform: translateX(-50%); box-shadow: 0 14px 40px -12px rgb(0 0 0 / .6); }
+.is-broken { display: grid; place-items: center; overflow: auto; border-radius: 10px; margin: 0 10px 10px; background: var(--surface); color: var(--text); }
+.ws-torn { box-sizing: border-box; width: min(560px, 100%); padding: 32px 22px; }
+.ws-torn h2 { margin: 18px 0 8px; font: 700 28px/1.2 var(--display); }
+.ws-torn .ws-paste { margin: 20px 0 14px; }
+.ws-tear { height: 74px; border-radius: 10px; background: linear-gradient(var(--accent), var(--accent)) 24px 24px / 56% 8px no-repeat, linear-gradient(var(--border), var(--border)) 24px 42px / 38% 8px no-repeat, var(--surface-2); clip-path: polygon(0 0, 76% 0, 72% 16%, 78% 30%, 71% 46%, 79% 62%, 72% 80%, 77% 100%, 0 100%); }
+.ws-paste .ws-btn { justify-self: start; }
+.ws-paste textarea { font: 500 15px/1.45 var(--mono); }
+
+/* консоль мен кесте */
+.ws-con { box-sizing: border-box; overflow: auto; padding: 8px 0; background: var(--surface); color: var(--text); font: 500 14.5px/1.55 var(--mono); }
+.ws-ln { padding: 4px 16px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ws-ln.is-error, .ws-ln.is-err { background: var(--bad-soft); color: var(--bad); }
+.ws-ln.is-warn { background: var(--gold-soft); }
+.ws-ln.is-note, .ws-ln.is-net { color: var(--muted); font-family: var(--font); }
+.ws-ln :is(.wc-n, .wc-b) { color: var(--note); } .ws-ln .wc-s { color: var(--ok); } .ws-ln :is(.wc-f, .wc-k) { color: var(--gold-text); } .ws-ln .bad { color: var(--bad); }
+.ws-tab { overflow: auto; max-width: 100%; margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; }
+.ws-tab table { width: 100%; margin: 0; border-collapse: collapse; font: 500 14.5px/1.45 var(--font); }
+.ws-tab :is(th, td) { padding: 8px 14px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); text-align: left; white-space: nowrap; }
+.ws-tab th { background: var(--surface-2); font-weight: 700; }
+.ws-tab tr:last-child td { border-bottom: 0; }
+.ws-tab .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ws-tab .null { color: var(--muted); font-style: italic; }
+
+/* сілтемесіз ашылған бет */
+.content .ws-intro { max-width: 76ch; margin: 0 0 34px; }
+.ws-intro .ws-field { margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .ws-share { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 18px 16px 24px; }
+  .ws-dh { padding: 8px 8px 8px 18px; } .ws-dh h2 { font-size: 21px; }
+  .ws-pad { padding: 16px 18px 22px; }
+  .ws-side { order: 2; width: auto; min-width: 0; }
+  .ws-card { box-sizing: border-box; }
+  .ws-row:not(.wrap) { flex-wrap: wrap; }
+  .ws-row:not(.wrap) > input { flex: 1 1 100%; }
+  .ws-row:not(.wrap) > .ws-btn { flex: 1 1 auto; }
+  .ws-steps { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ws-steps li, .ws-steps li + li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 14px; border-radius: 10px !important; }
+  .ws-steps li + li::before { display: none; }
+  /* телефонда: аты жоғарыда, әрекеттері төменде, бас бармақ жететін жерде */
+  .ws-view { grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr); }
+  .ws-bar { display: contents; }
+  .ws-home { grid-area: 1 / 1; margin: 9px 0 9px 10px; }
+  .ws-seal { width: 40px; height: 40px; }
+  .ws-who { grid-area: 1 / 2; align-self: center; padding: 8px 12px 8px 10px; }
+  .ws-who h1 { gap: 8px; font-size: 17px; }
+  .ws-by { font-size: 12.5px; }
+  .ws-body { grid-area: 2 / 1 / 3 / 3; padding: 0; }
+  .ws-stage, .ws-code { border-radius: 0; }
+  .has-code .ws-stage { display: none; }
+  .ws-code { flex: 1 1 100%; }
+  .is-broken { margin: 0; border-radius: 0; }
+  .ws-acts { grid-area: 3 / 1 / 4 / 3; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .ws-acts .ws-btn { flex: 1 1 0; padding: 9px 8px; }
+  .ws-toast { bottom: 82px; width: calc(100vw - 48px); }
+  .ws-board[open] { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 18px; text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ws-dlg[open], .ws-board[open] { animation: ws-in .24s var(--e-out, ease-out); }
+  .ws-toast:not([hidden]) { animation: ws-up .24s var(--e-out, ease-out); }
+}
+@keyframes ws-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ws-up { from { opacity: 0; transform: translate(-50%, 8px); } }

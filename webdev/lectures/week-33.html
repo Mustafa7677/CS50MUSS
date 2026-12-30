@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript, 3-сабақ: Объект типтері - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="TypeScript, 3-сабақ: Объект типтері - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, TypeScript · 3-сабақ. Объектінің пішінін сипаттау: міндетті, міндетті емес және өзгермейтін өрістер.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-33.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-33.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TypeScript, 3-сабақ: Объект типтері - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-33.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, TypeScript · 3-сабақ. Объектінің пішінін сипаттау: міндетті, міндетті емес және өзгермейтін өрістер.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="3">
+        <div class="num">TypeScript · 3-сабақ</div>
+        <h1>Объект типтері</h1>
+        <p>Бір тізімді үш адам толтырса, бірі <code>minutes</code>, бірі <code>minute</code> деп жазады, ал бет «NaN12 минут» көрсетеді. Осы сабақта объектінің қандай болуы керегін бір рет сипаттап қоясың, сонда қате жазылған өріс сол жолдың өзінде қызарады.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 90 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-33" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-33" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#shape" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#shape" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>13 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Объектіге тип жазып, жоқ, артық және қате жазылған өрісті табу</li><li>Болмауы мүмкін және кейін өзгермейтін өрістерді белгілеу</li><li>Бір типті екіншісінің ішінде қолданып, күрделі деректі сипаттау</li><li>Дайын типке өріс қосып, жаңасын құру</li><li>Кілттері алдын ала белгісіз объектіні сипаттау</li></ul></div>
+
+<h2 id="shape">Үш адам толтырған тізім</h2>
+<p>Мектеп концертінің бағдарламасына үш сынып өз нөмірін қосты. Қанша уақыт кететінін бет өзі есептеуі керек еді.</p>
+<figure class="wd-live" data-wd="w33-concert" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const acts = [
+  { title: "Домбыра сазы", minutes: 6 },
+  { title: "Вальс", minute: 8 },
+  { title: "Көрініс", minutes: "12" },
+];
+
+const list = document.querySelector("#acts");
+let total = 0;
+
+for (const act of acts) {
+  const item = document.createElement("li");
+  item.textContent = `${act.title}, ${act.minutes} минут`;
+  list.append(item);
+  total += act.minutes;
+}
+
+document.querySelector("#total").textContent = `Барлығы: ${total} минут`;</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h2&gt;Мектеп концерті&lt;/h2&gt;
+&lt;ol id="acts"&gt;&lt;/ol&gt;
+&lt;p id="total"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h2 { margin: 0 0 8px; }
+li { padding: 3px 0; }
+#total { font-size: 1.3rem; font-weight: 700; color: #8a1f3d; }</code></pre></div>
+<figcaption>Қатесі бар екі жолды тап та, түзет. Дұрыс қосынды - 26 минут.</figcaption>
+</figure>
+<p>Екі қате бір-біріне ұқсамайды. «Вальс» жолында <code>minutes</code> орнына <code>minute</code> жазылған, оқығанда <code>undefined</code> шықты. «Көрініс» жолында сан тырнақшаға алынған, ал бет оны дұрыс сияқты көрсетіп тұр. Отыз нөмірлік тізімде мұны көзбен іздеу қиын.</p>
+<p>Одан да нөмірдің қандай болуы керегін бір рет жазып қоямыз.</p>
+<figure class="wd-live" data-wd="w33-act" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">type Act = {
+  title: string;
+  minutes: number;
+};
+
+const acts: Act[] = [
+  { title: "Домбыра сазы", minutes: 6 },
+  { title: "Вальс", minute: 8 },
+  { title: "Көрініс", minutes: "12" },
+];
+
+let total = 0;
+for (const act of acts) total += act.minutes;
+console.log(`Барлығы: ${total} минут`);</code></pre></div>
+<figcaption>Хабарлар көрсеткен екі жолды түзет. Сосын біріншісінен <code>minutes: 6</code> дегенді мүлде өшіріп көр: хабар қалай өзгерді?</figcaption>
+</figure>
+<p><code>type Act = { … }</code> объектінің сипаттамасына ат қояды, оны <strong>тип атауы</strong> (<span class="term-en">type alias</span>) дейді. Ішінде мәндер емес, типтер тұрады, әр жолы нүктелі үтірмен бітеді. Енді <code>Act</code> сөзін <code>string</code> сияқты қолданасың, ал <code>Act[]</code> - осындай объектілердің массиві.</p>
+<p>Объектілер сабағында <code>minutes: 6</code> жұбын қасиет дедік. Тип туралы сөйлегенде оны <strong>өріс</strong> деп те атайды, ағылшынша хабарда ол - <code>property</code>.</p>
+<div class="wd-predict" data-wd="w33-missing" data-kind="ts" data-view="console">
+<p class="wd-q">Ұзақтығын жазуды ұмытып кеттік. Консольдің басына не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">type Act = { title: string; minutes: number };
+
+const dance: Act = { title: "Вальс" };
+console.log(dance.minutes);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w33-missing" value="0"> <span><code>TS18048 'dance.minutes' is possibly 'undefined'.</code></span></label><label><input type="radio" name="w33-missing" value="1"> <span><code>TS2322 Type 'string' is not assignable to type 'number'.</code></span></label><label><input type="radio" name="w33-missing" value="2"> <span><code>TS2551 Property 'title' does not exist on type 'Act'.</code></span></label><label><input type="radio" name="w33-missing" value="3"> <span><code>TS2741 Property 'minutes' is missing in type '{ title: string; }' but required in type 'Act'.</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>is missing in type</code> - берілген объектіде жоқ, <code>required in type</code> - типте міндетті деп жазылған. Хабар өріс оқылған жерден емес, объект құрылған жолдан шықты. Астында <code>undefined</code> да тұр: типтер кодты тоқтатпайды.</p></div>
+</div>
+<p>Объект туралы хабарлардың үшеуі жиі кездеседі:</p>
+<table><thead><tr><th scope="col">Хабардың басы</th><th scope="col">Не болған</th></tr></thead><tbody><tr><td><code>Property 'minutes' is missing</code></td><td>міндетті өріс жазылмай қалған</td></tr><tr><td><code>Object literal may only specify known properties</code></td><td>типте жоқ өріс жазылған: артық не аты қате</td></tr><tr><td><code>Type 'string' is not assignable to type 'number'</code></td><td>өріс бар, бірақ мәні басқа типті</td></tr></tbody></table>
+<h2 id="modifiers">Болмауы мүмкін, өзгермеуі керек</h2>
+<p>Кітапхана билетінде оқырманның телефоны жазылмауы мүмкін, ал билет нөмірі ешқашан ауыспайды. Екеуін де типте айтуға болады.</p>
+<figure class="wd-live" data-wd="w33-reader" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">type Reader = {
+  readonly card: number;
+  name: string;
+  phone?: string;
+};
+
+const reader: Reader = { card: 1048, name: "Жанель" };
+
+reader.card = 1049;
+console.log(reader);
+console.log(reader.phone.length);</code></pre></div>
+<figcaption>Нөмірді ауыстыратын 9-жолды өшір, соңғы жолда <code>reader.phone?.length</code> деп жаз.</figcaption>
+</figure>
+<p><code>phone?: string</code> - <strong>міндетті емес өріс</strong> (<span class="term-en">optional property</span>). Оның типі, міндетті емес параметр сияқты, <code>string | undefined</code>: қолданбай тұрып тексересің.</p>
+<p><code>readonly card</code> - <strong>тек оқуға арналған өріс</strong> (<span class="term-en">readonly property</span>). Ол объект құрылғанда бір рет толтырылады, кейін жаңа мән беру қате саналады. Бірақ консольге қара: нөмір бәрібір 1049 болып кеткен. <code>readonly</code> да - тип, код орындалғанда ол жоқ. Сені тоқтататын нәрсе - хабардың өзі.</p>
+<p>Өзгерген нұсқасы керек болса, көшірме жасайсың: <code>{ ...reader, card: 1049 }</code>. Ескісі сол күйі қалады.</p>
+<table><thead><tr><th scope="col">Өрістің жазылуы</th><th scope="col">Мағынасы</th></tr></thead><tbody><tr><td><code>name: string</code></td><td>міндетті, өзгертуге болады</td></tr><tr><td><code>phone?: string</code></td><td>болмауы мүмкін</td></tr><tr><td><code>readonly card: number</code></td><td>кейін өзгертілмейді</td></tr><tr><td><code>books: string[]</code></td><td>мәтіндер массиві</td></tr><tr><td><code>onSave: (card: number) =&gt; void</code></td><td>сан алатын функция</td></tr></tbody></table>
+<details class="wd-deep"><summary>Тереңірек: readonly массивтің ішін қорғай ма</summary><div class="details-body">
+<p><code>readonly books: string[]</code> деген өріске басқа массив бере алмайсың, ал <code>reader.books.push("Күйші бала")</code> өте береді: қорғалғаны - өрістің өзі, массивтің іші емес. Ішін де қорғау үшін <code>readonly books: readonly string[]</code> деп жазады, онда <code>push</code> туралы хабар шығады.</p>
+</div></details>
+<h2 id="nested">Типтің ішіндегі тип</h2>
+<p>Дерек көбіне бір қабаттан тұрмайды. Экскурсияның гиді де, аялдамалары да бар. Әр бөлігіне бөлек тип жазып, бірін екіншісінің ішінде қолданасың.</p>
+<pre data-lang="ts"><code class="language-typescript">type Guide = { name: string; phone?: string };
+type Stop = { place: string; minutes: number };
+
+type Tour = {
+  title: string;
+  guide: Guide;
+  stops: Stop[];
+};</code></pre>
+<p>VS Code-та <code>tour.</code> деп нүкте қойсаң, ол <code>title</code>, <code>guide</code>, <code>stops</code> өрістерін өзі ұсынады, <code>tour.guide.</code> дегеннен кейін <code>name</code> мен <code>phone</code> шығады. Типін жазғаныңның бір пайдасы осы.</p>
+<p>Тип өз атын өзі де қолдана алады. Жеті атасын біретін қазақ үшін бұл таныс нәрсе: әр адамның әкесі бар, ол да - адам.</p>
+<figure class="wd-live" data-wd="w33-shezhire" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">type Person = {
+  name: string;
+  father?: Person;
+};
+
+const alua: Person = {
+  name: "Алуа",
+  father: {
+    name: "Ержан",
+    father: { name: "Мұрат", father: { name: "Қасым" } },
+  },
+};
+
+let person = alua;
+while (person.father) {
+  person = person.father;
+  console.log(person.name);
+}</code></pre></div>
+<figcaption>Қасымға да әке қос: <code>{ name: "Қасым", father: { name: "Бекзат" } }</code>. Циклді өзгертудің керегі болды ма?</figcaption>
+</figure>
+<p><code>father</code> өрісінің сұрау белгісі мұнда міндетті. Ол болмаса, әр әкеге тағы бір әке керек болып, мұндай объектіні ешқашан құрып бітіре алмас едің. Ал шежіре бір жерде үзіледі, <code>while (person.father)</code> соны тексереді. Сондықтан циклдің ішінде әкесі бар екені анық, хабар шықпайды.</p>
+<h2 id="extend">Дайын типке өріс қосу</h2>
+<p>Пойыз билетінде вагон бар, ұшақ билетінде жүк салмағы бар. Ал қайдан, қайда, қанша тұратыны екеуіне ортақ. Ортақ өрістерді бір-ақ рет жазамыз.</p>
+<figure class="wd-live" data-wd="w33-tickets" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">interface Ticket {
+  from: string;
+  to: string;
+  price: number;
+}
+
+interface TrainTicket extends Ticket {
+  wagon: number;
+}
+
+type PlaneTicket = Ticket &amp; { baggage: number };
+
+function line(ticket: Ticket): string {
+  return `${ticket.from} - ${ticket.to}: ${ticket.price} теңге`;
+}
+
+const train: TrainTicket = { from: "Астана", to: "Алматы", price: 14500, wagon: 7 };
+const plane: PlaneTicket = { from: "Ақтау", to: "Астана", price: 38900, baggage: 20 };
+
+console.log(line(train));
+console.log(line(plane));</code></pre></div>
+<figcaption><code>train</code> объектісінен <code>wagon: 7</code> дегенді өшір. Хабарда қай типтің аты аталды?</figcaption>
+</figure>
+<p><code>interface Ticket { … }</code> - объектіні сипаттаудың екінші жолы, <strong>интерфейс</strong> (<span class="term-en">interface</span>). Теңдік белгісі жоқ, қалғаны <code>type</code> сияқты. <code>extends Ticket</code> деген «<code>Ticket</code> өрістерінің бәрін ал, үстіне мынаны қос» дейді.</p>
+<p><code>Ticket &amp; { baggage: number }</code> - <strong>қиылысу типі</strong> (<span class="term-en">intersection type</span>), нәтижесі сондай: мәнде екі жақтың да өрістері болуы керек. Айырмалары мынада:</p>
+<table><thead><tr><th scope="col">Не істейсің</th><th scope="col"><code>type</code></th><th scope="col"><code>interface</code></th></tr></thead><tbody><tr><td>объектіні сипаттау</td><td>болады</td><td>болады</td></tr><tr><td>өріс қосу</td><td><code>&amp;</code> арқылы</td><td><code>extends</code> арқылы</td></tr><tr><td>кортежге, функция типіне ат қою</td><td>болады</td><td>ыңғайсыз, <code>type</code> жаз</td></tr><tr><td>бір атты екі рет жариялау</td><td>қате</td><td>өрістері бірігіп кетеді</td></tr></tbody></table>
+<p>Объектіге екеуі де жарайды. Жобада қайсысы қолданылса, соны жалғастыр.</p>
+<p>Енді <code>line</code> функциясына қара. Ол <code>Ticket</code> күтеді, ал біз оған басқа атты екі тип бердік. TypeScript типтің атына емес, өрістеріне қарайды: керек үшеуі бар болса, жетеді. Мұны <strong>құрылымдық типтеу</strong> (<span class="term-en">structural typing</span>) дейді.</p>
+<div class="wd-predict" data-wd="w33-city" data-kind="ts" data-view="console">
+<p class="wd-q"><code>city</code> объектісінде <code>Point</code> типінде жоқ <code>name</code> өрісі бар. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">type Point = { x: number; y: number };
+
+function show(point: Point): string {
+  return `${point.x}, ${point.y}`;
+}
+
+const city = { x: 71.4, y: 51.1, name: "Астана" };
+console.log(show(city));</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w33-city" value="0"> <span><code>TS2353 Object literal may only specify known properties, and 'name' does not exist in type 'Point'.</code></span></label><label><input type="radio" name="w33-city" value="1"> <span><code>TS2741 Property 'name' is missing in type 'Point' but required in type 'city'.</code></span></label><label><input type="radio" name="w33-city" value="2"> <span><code>71.4, 51.1</code></span></label><label><input type="radio" name="w33-city" value="3"> <span><code>71.4, 51.1, Астана</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>x</code> пен <code>y</code> бар, екеуі де сан, артық өріс кедергі емес. Ал объектіні бірден жақшаның ішінде жазсаң, <code>show({ x: 71.4, y: 51.1, name: "Астана" })</code>, хабар шығады. Ондай жерде артық өрісті ешкім кейін қолдана алмайды, демек ол қате терілген болуы мүмкін.</p></div>
+</div>
+<h2 id="index">Кілті алдын ала белгісіз</h2>
+<p>Сынып саяхатқа қайда баратынын <a href="week-23.html">объектілер сабағында</a> санағансың. Сол код <code>.ts</code> файлында екі хабар шығарады.</p>
+<figure class="wd-live" data-wd="w33-votes" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const votes = ["тау", "көл", "тау", "мұражай", "тау"];
+const count = {};
+
+for (const place of votes) {
+  count[place] = (count[place] ?? 0) + 1;
+}
+console.log(count);</code></pre></div>
+<figcaption>Екінші жолды <code>const count: { [place: string]: number } = {};</code> деп жаз. Хабарлар жоғалды ма?</figcaption>
+</figure>
+<p>Хабар ұзын, мағынасы қысқа. <code>{}</code> - бірде-бір өрісі жоқ объект, ал сен одан кез келген мәтін кілтпен мән сұрап тұрсың. <code>Act</code> сияқты тип жаза алмаймыз: қай жерлерге дауыс берілетінін алдын ала ешкім білмейді.</p>
+<p><code>{ [place: string]: number }</code> дегенді «кез келген мәтін кілттің мәні - сан» деп оқы. Бұл - <strong>индекс сигнатурасы</strong> (<span class="term-en">index signature</span>). <code>place</code> сөзін өзің таңдайсың, ол кілттің не екенін кодты оқыған адамға айтады.</p>
+<div class="wd-predict" data-wd="w33-ghost" data-kind="ts" data-view="console">
+<p class="wd-q">Дүкенде ірімшік жоқ. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const prices: { [name: string]: number } = { нан: 180, сүт: 420 };
+
+const cheese = prices["ірімшік"];
+console.log(cheese + 100);</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w33-ghost" value="0"> <span><code>100</code></span></label><label><input type="radio" name="w33-ghost" value="1"> <span><code>NaN</code></span></label><label><input type="radio" name="w33-ghost" value="2"> <span><code>undefined100</code></span></label><label><input type="radio" name="w33-ghost" value="3"> <span><code>TS18048 'cheese' is possibly 'undefined'.</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Тип «әр кілттің мәні - сан» дейді, сондықтан TypeScript <code>cheese</code> атын да сан деп ойлайды. Шын мәнінде кілт жоқ, мәні - <code>undefined</code>. Мұндай объектіден оқығанда <code>?? 0</code> өзің жазасың: <code>(prices["ірімшік"] ?? 0) + 100</code>.</p></div>
+</div>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Өрістері белгілі объектіні де индекс сигнатурасымен сипаттау. <code>{ [key: string]: string }</code> кез келген кілтке рұқсат береді, сондықтан <code>reader.nmae</code> деген қате ат та хабарсыз өтіп кетеді. Өрістерін алдын ала білсең, әрқайсысын атымен жаз.</p>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-song" data-wd="w33-song" data-kind="ts" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Ойнатқыштағы ән</h3></div>
+<p>Ойнатқыш әннің ұзақтығын секундпен сақтайды, ал экранға <code>3:25</code> түрінде шығарады. <code>songLine</code> функциясы дайын, тек параметрінің типі жоқ.</p>
+<p><code>Song</code> деген тип жасап, оны параметрге жаз. Үш өрісі де міндетті: <code>title</code> мен <code>artist</code> - мәтін, <code>seconds</code> - сан.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-sensors" data-wd="w33-sensors" data-kind="ts" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Ауа сапасының датчиктері</h3></div>
+<p>Қаладағы төрт датчик ауадағы шаңды өлшейді. <code>Sensor</code> типі дұрыс, ал тізімнің үш жолында қате бар. Хабарларын оқып, тізімді түзет. Мектептегі датчик қазір істемейді.</p>
+<pre data-lang="text"><code class="language-plaintext">Орталық алаң: 48 мкг
+Теміржол вокзалы: 72 мкг
+Саябақ: 15 мкг
+Мектеп: істен шыққан</code></pre>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-exhibit" data-wd="w33-exhibit" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Жәдігердің жазуы</h3></div>
+<p>Мұражайдағы әр жәдігердің жанында жазуы тұрады. Кейбірінің жасалған жылы белгісіз, ал залының нөмірі тізімге енген соң ауыспайды.</p>
+<p><code>Exhibit</code> типінің үш өрісі бар:</p>
+<ul><li><code>name</code> - атауы, мәтін, қатесі болса, кейін түзетуге болады;</li><li><code>hall</code> - залдың нөмірі, сан, кейін өзгертуге болмайды;</li><li><code>year</code> - жылы, сан, болмауы мүмкін.</li></ul>
+<p><code>label(exhibit)</code> функциясы жазуын қайтарсын: <code>Күміс білезік (1870), 2-зал</code>. Жылы белгісіз болса: <code>Тас балта (жылы белгісіз), 1-зал</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bike" data-wd="w33-bike" data-kind="ts" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Қайта боялған велосипед</h3></div>
+<p>Шеберхана велосипедті бояған сайын екі жазба сақтайды: бұрынғысы мен жаңасы. Ал консольде «Бұрын: көк, қазір: көк» деп тұр. Ескі түс қайда кетті?</p>
+<p>TypeScript қатені көрсетіп тұр. <code>repaint</code> берілген объектіні өзгертпей, жаңа түсі бар бөлек объект қайтарсын. <code>Bike</code> типіне тиіспе: ондағы <code>readonly</code> дұрыс тұр.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-robot" data-wd="w33-robot" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Робот қанша тартады</h3></div>
+<p>Робот жарысында әр роботтың салмағы тексеріледі. Командалар бөлшектерін тізіп береді, салмақты бет өзі есептейді.</p>
+<ol><li><code>Part</code> типі: <code>name</code> - мәтін, <code>grams</code> - бір дананың салмағы, <code>count</code> - саны.</li><li><code>Robot</code> типі: <code>name</code> - мәтін, <code>captain</code> - <code>name</code> (мәтін) мен <code>grade</code> (сан) өрістері бар объект, <code>parts</code> - <code>Part</code> массиві.</li><li><code>weight(robot)</code> барлық бөлшектің жалпы салмағын граммен қайтарады.</li></ol>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-stock" data-wd="w33-stock" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Қоймада не қалды</h3></div>
+<p>Кеңсе тауарлары қоймасының журналында келген тауар оң, кеткені теріс санмен жазылады. <code>stock(moves)</code> әр тауардан қанша қалғанын есептеп, бір объект қайтарсын: кілті - тауардың аты, мәні - саны.</p>
+<p>Мысалдағы журнал үшін: <code>{ дәптер: 28, қалам: 100 }</code>. Тауарлардың атын алдын ала ешкім білмейді, типін соған сай таңда.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-coach" data-wd="w33-coach" data-kind="ts" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Спорт мектебінің тізімі</h3></div>
+<p>Спорт мектебінде әр адамның аты <code>name</code> мен туған жылы <code>born</code> сақталады. Оған қосымша:</p>
+<ul><li>спортшыда <code>results</code> бар - 60 метрге жүгірген уақыттары, сандар массиві;</li><li>жаттықтырушыда <code>athletes</code> бар - спортшылар массиві.</li></ul>
+<p><code>Person</code>, <code>Athlete</code>, <code>Coach</code> типтерін жаз, ортақ екі өріс бір-ақ жерде жазылсын. Сосын екі функция керек:</p>
+<ul><li><code>age(person, year)</code> - кез келген адам сол жылы неше жасқа толады;</li><li><code>fastest(coach)</code> - ең аз уақыт көрсеткен спортшының аты. Нәтижесі жоқ спортшы есепке алынбайды. Ешкімде нәтиже болмаса, бос мәтін қайтады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-ancestors" data-wd="w33-ancestors" data-kind="ts" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Жеті ата</h3></div>
+<p>Жеті атасын жатқа айту - қазақтың ескі дәстүрі. Шежіреде әр адамның <code>father</code> өрісі әкесіне апарады, белгілі атаның ең ескісінде ол өріс жоқ.</p>
+<ol><li><code>Person</code> типін жаз: <code>name</code> - мәтін, <code>father</code> - болмауы мүмкін, бар болса, ол да <code>Person</code>.</li><li><code>ancestors(person)</code> әкеден бастап барлық атаның атын массив қылып қайтарады. Адамның өз аты кірмейді.</li><li><code>toSeven(person)</code> жетіге жету үшін тағы неше атаны анықтау керегін қайтарады. Жетеу не одан көп болса, жауабы - 0.</li></ol>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>type Act = { title: string; minutes: number };</code> объектінің қандай болуы керегін бір рет айтады. Жоқ, артық не қате жазылған өріс объект құрылған жолда табылады.</li><li><code>phone?: string</code> болмауы мүмкін, қолданбай тұрып тексер. <code>readonly card</code> құрылғаннан кейін өзгермейді.</li><li>Тип басқа типтің ішінде тұра алады, мысалы <code>stops: Stop[]</code>. Өз атын өзі де қолдана алады.</li><li><code>interface B extends A</code> мен <code>A &amp; { … }</code> дайын типке өріс қосады.</li><li>TypeScript типтің атын емес, өрістерін салыстырады: керегі бар болса, артығы кедергі емес.</li><li>Кілттері белгісіз объект <code>{ [place: string]: number }</code> деп сипатталады. Кілт жоқ болып шығуы мүмкін екенін ол айтпайды, <code>?? 0</code> дегенді өзің жазасың.</li><li><code>readonly</code> да, міндетті өріс те - код орындалғанға дейінгі тексеру. Орындалып тұрған кодта типтер жоқ.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>тип атауы</strong> (<span class="term-en">type alias</span>)</dt><dd>Объектінің сипаттамасына қойылған ат, мысалы <code>type Act = { … }</code>. Кейін оны <code>string</code> сияқты кез келген жерде қолданасың.</dd></div><div><dt><strong>міндетті емес өріс</strong> (<span class="term-en">optional property</span>)</dt><dd>Атынан кейін <code>?</code> тұрады: объектіде болмауы мүмкін, онда мәні - <code>undefined</code>.</dd></div><div><dt><strong>тек оқуға арналған өріс</strong> (<span class="term-en">readonly property</span>)</dt><dd>Объект құрылғанда бір рет толтырылады. Кейін жаңа мән берсең, хабар шығады.</dd></div><div><dt><strong>интерфейс</strong> (<span class="term-en">interface</span>)</dt><dd>Объектінің өрістерін сипаттайтын екінші жазу. <code>extends</code> арқылы басқасынан өріс алады.</dd></div><div><dt><strong>қиылысу типі</strong> (<span class="term-en">intersection type</span>)</dt><dd><code>&amp;</code> белгісімен біріктірілген сипаттама: мәнде екі жақтың да барлық өрісі болуы керек.</dd></div><div><dt><strong>құрылымдық типтеу</strong> (<span class="term-en">structural typing</span>)</dt><dd>Мәнді сипаттаманың атына емес, өрістеріне қарап салыстыру.</dd></div><div><dt><strong>индекс сигнатурасы</strong> (<span class="term-en">index signature</span>)</dt><dd>Кілттері алдын ала белгісіз объектінің сипаттамасы, мысалы <code>{ [place: string]: number }</code>.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd33-self"><li><input type="checkbox"> <span>Объектіге тип жазып, жоқ, артық және қате жазылған өрісті табу</span></li><li><input type="checkbox"> <span>Болмауы мүмкін және кейін өзгермейтін өрістерді белгілеу</span></li><li><input type="checkbox"> <span>Бір типті екіншісінің ішінде қолданып, күрделі деректі сипаттау</span></li><li><input type="checkbox"> <span>Дайын типке өріс қосып, жаңасын құру</span></li><li><input type="checkbox"> <span>Кілттері алдын ала белгісіз объектіні сипаттау</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Хабар: <code>Property 'price' is missing in type '{ name: string; }' but required in type 'Product'.</code> Дұрыс түзету қайсысы?</p>
+<label><input type="radio" value="a"> <code>Product</code> типінен <code>name</code> өрісін өшіру</label>
+<label><input type="radio" value="b"> Объектіге <code>price</code> өрісін қосу</label>
+<label><input type="radio" value="c"> Объектідегі <code>name</code> атын <code>price</code> деп ауыстыру</label>
+<label><input type="radio" value="d"> <code>price</code> мәнін санға айналдыру</label>
+<p class="explain"><code>missing</code> - жетіспейді, <code>required</code> - міндетті. Объектіде <code>name</code> бар, оған <code>price</code> керек. Мәнін түрлендіретін ештеңе жоқ, себебі өрістің өзі жазылмаған.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. <code>phone?: string</code> өрісі бар <code>reader</code> объектісі берілген. Телефон неше таңбадан тұрады, жазылмаса - 0. Қайсысы дұрыс?</p>
+<label><input type="radio" value="a"> <code>reader.phone.length</code></label>
+<label><input type="radio" value="b"> <code>String(reader.phone).length</code></label>
+<label><input type="radio" value="c"> <code>reader.phone?.length</code></label>
+<label><input type="radio" value="d"> <code>reader.phone?.length ?? 0</code></label>
+<p class="explain">Екінші нұсқа хабарсыз өтеді, бірақ телефон жоқ болса, 9 береді: <code>undefined</code> сөзінде тоғыз әріп бар. Үшіншісі 0 емес, <code>undefined</code> қайтарады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. Қай жолда хабар шығады?</p>
+<pre data-lang="ts"><code class="language-typescript">type Bike = { readonly frame: string; gears: number };
+const bike: Bike = { frame: "KZ-1", gears: 7 };</code></pre>
+<label><input type="radio" value="a"> <code>bike.frame = "KZ-2";</code></label>
+<label><input type="radio" value="b"> <code>bike.gears = 8;</code></label>
+<label><input type="radio" value="c"> <code>const copy = { ...bike, frame: "KZ-2" };</code></label>
+<label><input type="radio" value="d"> <code>console.log(bike.frame);</code></label>
+<p class="explain"><code>readonly</code> тек сол объектінің өрісіне жаңа мән беруге тыйым салады. Оқуға да, басқа мәні бар көшірме жасауға да болады: көшірме - бөлек объект.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. <code>type Person = { name: string; father: Person };</code> дегенде сұрау белгісі ұмытылған. Не болады?</p>
+<label><input type="radio" value="a"> TypeScript типтің өзін қате деп табады</label>
+<label><input type="radio" value="b"> <code>father</code> өздігінен <code>undefined</code> болып толады</label>
+<label><input type="radio" value="c"> Мұндай объектіні құрып бітіру мүмкін емес</label>
+<label><input type="radio" value="d"> Ештеңе өзгермейді, хабар шықпайды</label>
+<p class="explain">Типтің өз атын өзі қолдануына болады. Бірақ енді әр әкеге міндетті түрде тағы бір әке керек, тізбек ешқашан бітпейді. <code>father?: Person</code> оған тоқтайтын жер береді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>Pet</code> интерфейсінде <code>name: string</code> пен <code>age: number</code> бар. <code>interface Cat extends Pet { color: string }</code> типіне қай объект сай?</p>
+<label><input type="radio" value="a"> <code>{ color: "сары" }</code></label>
+<label><input type="radio" value="b"> <code>{ name: "Мияу", age: 2, color: "сары" }</code></label>
+<label><input type="radio" value="c"> <code>{ name: "Мияу", color: "сары" }</code></label>
+<label><input type="radio" value="d"> <code>{ name: "Мияу", age: "2", color: "сары" }</code></label>
+<p class="explain"><code>extends</code> алдыңғы өрістердің бәрін сақтап, үстіне жаңасын қосады, сондықтан үшеуі де керек. Төртіншісінде жасы мәтін болып тұр.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. <code>area(room)</code> шақыруы не береді?</p>
+<pre data-lang="ts"><code class="language-typescript">function area(r: { w: number; h: number }) {
+  return r.w * r.h;
+}
+const room = { w: 4, h: 5, name: "кабинет" };</code></pre>
+<label><input type="radio" value="a"> Хабар шығады: <code>name</code> өрісі артық</label>
+<label><input type="radio" value="b"> Хабар шығады: <code>room</code> типінің аты басқа</label>
+<label><input type="radio" value="c"> 20 шығады, керек екі өріс бар</label>
+<label><input type="radio" value="d"> 20 шығады, <code>name</code> өшіп қалады</label>
+<p class="explain">TypeScript өрістерді салыстырады, артығы кедергі емес. Артық өріс туралы хабар объектіні жақшаның ішінде бірден жазғанда ғана шығады. Объектінің өзіне ешкім тимейді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. <code>const price: { [name: string]: number } = { нан: 180 };</code> деп жазылған. <code>price["сүт"]</code> туралы қайсысы дұрыс?</p>
+<label><input type="radio" value="a"> Типі <code>number</code>, мәні <code>undefined</code></label>
+<label><input type="radio" value="b"> Типі <code>undefined</code>, мәні <code>undefined</code></label>
+<label><input type="radio" value="c"> Типі <code>number</code>, мәні <code>0</code></label>
+<label><input type="radio" value="d"> Хабар шығады, код тоқтайды</label>
+<p class="explain">Индекс сигнатурасы кез келген кілттің мәнін сан деп жариялайды. Кілттің шынымен бар-жоғын тип білмейді, сондықтан <code>?? 0</code> қосуды өзің ұмытпайсың.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. Бағдарламаға адамдар әртүрлі сөзді іздейді, әр сөздің неше рет ізделгенін санау керек. Нәтиженің типі қайсысы?</p>
+<label><input type="radio" value="a"> <code>{ word: string; count: number }</code></label>
+<label><input type="radio" value="b"> <code>{ word?: string; count?: number }</code></label>
+<label><input type="radio" value="c"> <code>[string, number]</code></label>
+<label><input type="radio" value="d"> <code>{ [word: string]: number }</code></label>
+<p class="explain">Сөздер алдын ала белгісіз, олар кілт болады, саны - мәні. Бірінші нұсқа бір ғана сөзді сипаттайды, оны сансыз сөзге қолдану үшін массив керек болар еді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-33.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>13 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-32.html"><small>Алдыңғы</small>← TypeScript · 2-сабақ: Функция мен массив типтері</a>
+        <a class="next" href="week-34.html"><small>Келесі</small>TypeScript · 4-сабақ: Union және тарылту →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

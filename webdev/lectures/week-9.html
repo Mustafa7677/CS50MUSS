@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 3-сабақ: Қорап моделі және өлшемдер - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 3-сабақ: Қорап моделі және өлшемдер - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 3-сабақ. Ішкі және сыртқы шегініс, жиек, өлшем бірліктері: элементтің енін қателеспей есептеу.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-9.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-9.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 3-сабақ: Қорап моделі және өлшемдер - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-9.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 3-сабақ. Ішкі және сыртқы шегініс, жиек, өлшем бірліктері: элементтің енін қателеспей есептеу.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="3">
+        <div class="num">CSS · 3-сабақ</div>
+        <h1>Қорап моделі және өлшемдер</h1>
+        <p>Беттегі әр элемент - төртбұрышты қорап. Осы сабақта оның ішкі және сыртқы шегінісін, жиегін бөлек баптап, енін қателеспей есептеп, телефонға да, кең экранға да сыятын баған жасайсың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 70 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-9" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-9" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#box" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#box" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>15 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Ішкі шегініс, жиек және сыртқы шегіністі ажыратып қолдану</li><li>Элементтің экрандағы енін есептеу, есепті <code>box-sizing</code> арқылы жеңілдету</li><li>Бағанды <code>max-width</code> пен <code>margin</code> арқылы ортаға қойып, телефонға сыйғызу</li><li>Жағдайға қарай px, rem, em, % не ch бірлігін таңдау</li><li>Сыймай қалған мазмұнды беттен асырмау</li></ul></div>
+
+<h2 id="box">Әр элемент - қорап</h2>
+<p>Браузер үшін тақырып та, абзац та, батырма да - төртбұрышты қорап. Мұны көру үшін фон мен жиек берсең жетеді.</p>
+<figure class="wd-live" data-wd="w9-lost" data-kind="web" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Жоғалған заттар&lt;/h3&gt;
+&lt;p class="item"&gt;Қара қолғап, екінші қабаттан табылды&lt;/p&gt;
+&lt;p class="item"&gt;Математика дәптері, асханада қалған&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.item {
+  background-color: #e8f1f8;
+  padding: 16px;
+  border: 3px solid #2f6690;
+  margin: 24px;
+}</code></pre></div>
+<figcaption>Үш мәнді кезекпен 0 қыл: алдымен <code>padding</code>, сосын <code>border</code> қалыңдығы, соңынан <code>margin</code>. Әр қадамда қай бос орын жоғалды?</figcaption>
+</figure>
+<p>Ішінен сыртына қарай санасаң, қорапта төрт қабат бар. Осы құрылымды <strong>қорап моделі</strong> (<span class="term-en">box model</span>) дейді:</p>
+<pre data-lang="text"><code class="language-plaintext">margin     сыртқы шегініс: көршілерге дейінгі орын, мөлдір
+  border     жиек: қораптың сызығы
+    padding    ішкі шегініс: жиектен мәтінге дейін, фон жайылады
+      мазмұн     мәтін не сурет</code></pre>
+<p><strong>Ішкі шегініс</strong> (<span class="term-en">padding</span>) мәтінді жиектен алыстатады, <strong>сыртқы шегініс</strong> (<span class="term-en">margin</span>) қорапты көршілерінен алыстатады. Екеуін шатастырмас үшін өзіңнен сұра: бос орын боялған жердің ішінде керек пе, сыртында ма?</p>
+<p><strong>Жиек</strong> (<span class="term-en">border</span>) үш мәнді қатар алады: қалыңдығы, сызықтың түрі және түсі. <code>solid</code> - тұтас сызық, <code>dashed</code> - үзік сызық. Шегіністі де, жиекті де бір жаққа ғана беруге болады:</p>
+<pre data-lang="css"><code class="language-css">.item {
+  padding: 12px 20px;              /* үсті мен асты 12, екі бүйірі 20 */
+  margin-bottom: 24px;             /* асты ғана */
+  border-left: 6px solid #2f6690;  /* сол жағы ғана */
+}</code></pre>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Кей элементтің шегінісі сен бермесең де бар: абзац пен тақырыптың үсті-астында, <code>&lt;body&gt;</code> айналасында 8 пиксель. Оны браузердің өз стилі қойған, сондықтан <code>margin: 0</code> деп алып тастай аласың.</p>
+</div>
+<h2 id="sizing">Ені неге үлкейіп кетті</h2>
+<p>Енді қорапқа ен берейік. Есептің жауабы бірінші көргенде таңғалдырады.</p>
+<div class="wd-predict" data-wd="w9-real" data-kind="web" data-view="page" data-h="110">
+<p class="wd-q">Қораптың жиегімен қоса өлшенген ені неше пиксель?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="box"&gt;Менің енім қанша?&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid #2f6690;
+}</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w9-real" value="0"> <span>200</span></label><label><input type="radio" name="w9-real" value="1"> <span>225</span></label><label><input type="radio" name="w9-real" value="2"> <span>240</span></label><label><input type="radio" name="w9-real" value="3"> <span>250</span></label></fieldset>
+<div class="wd-why" hidden><p>Әдепкі есепте <code>width</code> тек мазмұнның енін береді. Оған екі бүйірден 20 пиксель шегініс, екі бүйірден 5 пиксель жиек қосылады: 200 + 40 + 10 = 250.</p></div>
+</div>
+<p>Дизайнда «ені 240 пиксель» десе, бүкіл қорапты айтады, сондықтан әр жолы алып отыру ыңғайсыз. Есепті керісінше жүргізетін қасиет бар:</p>
+<figure class="wd-live" data-wd="w9-pair" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="box"&gt;Әдепкі есеп&lt;/p&gt;
+&lt;p class="box smart"&gt;border-box есебі&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  width: 240px;
+  padding: 20px;
+  border: 5px solid #2f6690;
+}
+
+.smart {
+  box-sizing: border-box;
+}</code></pre></div>
+<figcaption><code>padding</code> мәнін <code>40px</code> қыл. Қай қораптың ені өзгермей қалды?</figcaption>
+</figure>
+<p><code>box-sizing: border-box</code> болса, <code>width</code> бүкіл қораптың ені болады, ал шегініс пен жиек соның ішінен алынады. Екінші қорап дәл 240 пиксель. Бұл әлдеқайда ыңғайлы, сондықтан көп жобаның стиль файлы мына ережеден басталады:</p>
+<pre data-lang="css"><code class="language-css">* {
+  box-sizing: border-box;
+}</code></pre>
+<p>Жұлдызша - кез келген элементті таңдайтын селектор. Оның нақтылығы 0, 0, 0, сондықтан ешбір ережеңе кедергі болмайды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Абзацқа не бөлімге <code>width: 100%</code> жазып, қасына <code>padding</code> қосу. Әдепкі есепте шегініс 100 пайыздың үстіне қосылады, қорап экраннан шығып, бет көлденең жылжиды. Мұндай элемент бар енді онсыз да өзі алады, <code>width</code> жазбасаң, мәселе де болмайды.</p>
+</div>
+<h2 id="column">Ортадағы баған</h2>
+<p>Енді қорапты беттің ортасына қоямыз. Билеттің ені де, екі бүйірдегі бос орын да экранға қарай өзі реттеледі:</p>
+<figure class="wd-live" data-wd="w9-ticket" data-kind="web" data-view="page" data-h="190">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;article class="ticket"&gt;
+  &lt;h3&gt;Қуыршақ театры&lt;/h3&gt;
+  &lt;p&gt;Жексенбі, 12:00. 3-қатар, 14-орын.&lt;/p&gt;
+&lt;/article&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">* {
+  box-sizing: border-box;
+}
+
+.ticket {
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 8px 24px;
+  border: 2px dashed #a4480f;
+}</code></pre></div>
+<figcaption><code>max-width: 320px</code> орнына <code>width: 900px</code> жаз: билет терезеге сыймай, астында жылжыту жолағы шығады. Сосын <code>max-width: 900px</code> қыл. Айырмасы неде?</figcaption>
+</figure>
+<p>Бөлім, тақырып, абзац - <strong>блоктық элементтер</strong> (<span class="term-en">block element</span>): жаңа жолдан басталып, бар енді алады. <code>max-width</code> сол енге шек қояды: кең экранда 320 пиксельден аспайды, тар экранда бірге тарылады. <code>margin: 0 auto</code> үсті мен астына 0 береді, ал екі бүйірде қалған орынды браузер тең бөледі.</p>
+<p><code>&lt;a&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;strong&gt;</code> басқаша. Олар - <strong>жолдық элементтер</strong> (<span class="term-en">inline element</span>), мәтін жолының ішінде тұрады.</p>
+<div class="wd-predict" data-wd="w9-inline" data-kind="web" data-view="page" data-h="110">
+<p class="wd-q">Сілтемеге ені мен биіктігі берілді. Оның боялған қорабы қандай болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Орын бар: &lt;a href="#buy"&gt;билет алу&lt;/a&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">a {
+  width: 300px;
+  height: 60px;
+  background-color: #ffd08a;
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w9-inline" value="0"> <span>Ені 300, биіктігі 60 пиксель</span></label><label><input type="radio" name="w9-inline" value="1"> <span>Ені 300 пиксель, биіктігі бір жолдай</span></label><label><input type="radio" name="w9-inline" value="2"> <span>«билет алу» сөздерінің көлеміндей ғана</span></label><label><input type="radio" name="w9-inline" value="3"> <span>Биіктігі 60 пиксель, ені сөздердікіндей</span></label></fieldset>
+<div class="wd-why" hidden><p>Жолдық элемент мәтіннің бір бөлігі сияқты, оған <code>width</code> пен <code>height</code> әсер етпейді. Әйтпесе бір ұзын сілтеме бүкіл жолды бұзар еді.</p></div>
+</div>
+<p>Ал батырма сияқты сілтеме керек болса ше? Шегініс қосып көрейік. Мұндағы нәтиже дұрыс емес:</p>
+<figure class="wd-live" data-wd="w9-buy" data-kind="web" data-view="page" data-h="170">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Домбыра кеші: сенбі, 18:00.&lt;/p&gt;
+&lt;a class="buy" href="#hall"&gt;Билет алу&lt;/a&gt;
+&lt;p id="hall"&gt;Орны - Мәдениет үйі, үлкен зал.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.buy {
+  padding: 24px;
+  background-color: #a4480f;
+  color: white;
+}</code></pre></div>
+<figcaption><code>.buy</code> ішіне <code>display: inline-block;</code> жолын қос. Сілтеме енді көршілерін баспай, өзіне орын ашады.</figcaption>
+</figure>
+<p><code>display</code> қасиеті қораптың түрін ауыстырады. <code>block</code> - жаңа жолдан, бар енімен. <code>inline</code> - мәтін ішінде, тік шегінісі көршілерін итермейді. <code>inline-block</code> екеуінің арасы: жолдың ішінде тұрады, бірақ өлшемі мен шегінісі толық есепке алынады.</p>
+<h2 id="collapse">Тік шегіністер бірігеді</h2>
+<div class="wd-predict" data-wd="w9-gap" data-kind="web" data-view="page" data-h="150">
+<p class="wd-q">Жоғарғы жолақтың астына 40, төменгінің үстіне 20 пиксель шегініс берілді. Екеуінің арасы неше пиксель?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="a"&gt;Бірінші хабар&lt;/p&gt;
+&lt;p class="b"&gt;Екінші хабар&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.a {
+  margin-bottom: 40px;
+  background-color: #cdebd5;
+}
+
+.b {
+  margin-top: 20px;
+  background-color: #ffe0b8;
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w9-gap" value="0"> <span>20</span></label><label><input type="radio" name="w9-gap" value="1"> <span>30</span></label><label><input type="radio" name="w9-gap" value="2"> <span>40</span></label><label><input type="radio" name="w9-gap" value="3"> <span>60</span></label></fieldset>
+<div class="wd-why" hidden><p>Тік бағытта түйіскен екі сыртқы шегініс қосылмайды, үлкені ғана қалады. Ортасын да ешкім есептемейді. Екі ішкі шегініс болса, қосылар еді.</p></div>
+</div>
+<p>Мұны <strong>шегіністердің бірігуі</strong> (<span class="term-en">margin collapsing</span>) дейді. Бұл қате емес, мәтінге арналған ереже: әр абзацтың үсті мен астында шегініс бар, бірақ олардың арасы екі еселеніп кетпейді. Бүйірдегі шегіністер ешқашан бірікпейді.</p>
+<p>Есептен жаңылмас үшін тік аралықты бір бағытта ғана бер, мысалы, әрқашан <code>margin-bottom</code>.</p>
+<p>Сыртқы қорап пен оның бірінші, соңғы элементі де осылай бірігеді. Мұнда бөлімнің фоны тақырыпқа жабысып қалған:</p>
+<figure class="wd-live" data-wd="w9-leak" data-kind="web" data-view="page" data-h="170">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;section class="news"&gt;
+  &lt;h3&gt;Жаңалық&lt;/h3&gt;
+  &lt;p&gt;Кітапхана сенбіде де ашық.&lt;/p&gt;
+&lt;/section&gt;
+&lt;p&gt;Келесі хабар ертең шығады.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.news {
+  background-color: #dcebf5;
+}</code></pre></div>
+<figcaption><code>.news</code> ішіне <code>padding: 16px;</code> қос. Тақырып пен абзацтың шегінісі енді фонның ішінде қалды.</figcaption>
+</figure>
+<p>Тақырыптың үстіңгі шегінісі жоғалған жоқ, ол бөлімнің сыртына шығып кетті. Екеуінің арасында <code>padding</code> не <code>border</code> болса, шегініс ішінде қалады.</p>
+<h2 id="units">Өлшем бірліктері</h2>
+<p>Осыған дейін бәрін пиксельмен өлшедің. Басқа бірліктер басқа нәрсеге сүйеніп есептеледі:</p>
+<table><thead><tr><th scope="col">Бірлік</th><th scope="col">Неге сүйенеді</th><th scope="col">Қайда ыңғайлы</th></tr></thead><tbody><tr><td><code>px</code></td><td>ештеңеге, өлшемі тұрақты</td><td>жиек, ұсақ аралық</td></tr><tr><td><code>rem</code></td><td><code>&lt;html&gt;</code> элементінің әріп көлеміне, әдетте 16 пиксель</td><td>әріп көлемі, шегініс</td></tr><tr><td><code>em</code></td><td>элементтің өз әрпінің көлеміне</td><td>батырманың ішкі шегінісі</td></tr><tr><td><code>%</code></td><td>сыртқы элементтің еніне</td><td>баған мен сурет ені</td></tr><tr><td><code>vw</code></td><td>терезе енінің жүзден біріне</td><td>өте ірі тақырып</td></tr><tr><td><code>ch</code></td><td>«0» таңбасының еніне</td><td>мәтін бағаны: <code>max-width: 60ch</code></td></tr></tbody></table>
+<p>Соңғысы неге керек? Жол тым ұзын болса, көз келесі жолдың басын жоғалтып алады. <code>60ch</code> бағанның бір жолына алпыстай таңба сыяды, бұл оқуға жайлы.</p>
+<p><code>em</code> мен <code>rem</code> ұқсас көрінеді, бірақ бірінің ішінде бірі тұрғанда айырмасы шығады:</p>
+<figure class="wd-live" data-wd="w9-nest" data-kind="web" data-view="page" data-h="180">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;ul&gt;
+  &lt;li&gt;Жеміс
+    &lt;ul&gt;
+      &lt;li&gt;Алма
+        &lt;ul&gt;
+          &lt;li&gt;Апорт&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">li {
+  font-size: 1.4em;
+}</code></pre></div>
+<figcaption><code>1.4em</code> орнына <code>1.4rem</code> жаз. Үш жол неге теңесіп қалды?</figcaption>
+</figure>
+<p><code>font-size</code> ішіндегі <code>em</code> сыртқы элементтің әрпінен есептеледі, ал ол әр қабатта үлкейіп барады: 16 → 22,4 → 31,4 → 43,9 пиксель. <code>rem</code> болса, әрқашан <code>&lt;html&gt;</code> әрпіне қарайды, сондықтан үшеуі де 22,4 пиксель.</p>
+<p>Әріпті <code>rem</code> арқылы берудің тағы бір себебі бар. Көзі нашар көретін адам браузер баптауынан негізгі әріпті үлкейтіп қояды. <code>rem</code> соған ілеседі, <code>px</code> ілеспейді.</p>
+<h2 id="overflow">Сыймаса не болады</h2>
+<figure class="wd-live" data-wd="w9-spill" data-kind="web" data-view="page" data-h="170">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="notice"&gt;Ертең бассейн жабық. Жаттығу спортзалда өтеді, таза аяқ киім ұмытылмасын.&lt;/p&gt;
+&lt;p&gt;Келесі хабар осы жерден басталады.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.notice {
+  width: 190px;
+  height: 50px;
+  background-color: #ffe0b8;
+}</code></pre></div>
+<figcaption><code>height</code> сөзін <code>min-height</code> деп ауыстыр: қорап мәтінмен бірге өседі. Сосын <code>height</code> мәнін қайтарып, <code>overflow: auto;</code> қосып көр.</figcaption>
+</figure>
+<p>Мазмұн қорабына сыймаса, браузер оны кеспейді, көршісінің үстіне шығарып жібереді. Мұны <strong>асып кету</strong> (<span class="term-en">overflow</span>) дейді. Мәтіннің қанша жол алатынын алдын ала білмейсің: телефон тар, біреудің әрпі ірі. Сондықтан <code>height</code> орнына <code>min-height</code> жазылады: кемінде сонша, керек болса, өседі.</p>
+<p>Кейде мазмұн шынымен сыймайды: он бағаны бар кесте, бос орынсыз ұзын сөз. Ондайда бүкіл бет емес, сол бөліктің өзі ғана жылжуы керек:</p>
+<pre data-lang="css"><code class="language-css">.table-box {
+  overflow-x: auto;         /* сыймаса, осы қорап өзі жылжиды */
+}
+
+p {
+  overflow-wrap: anywhere;  /* ұзын сөз басқа амал қалмаса, бөлінеді */
+}</code></pre>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Қораптың төрт қабатын браузердің өзінен көре аласың. DevTools ішіндегі Elements бөлімінен элементті таңда, Computed тақтасында оның сызбасы мен әр қабаттың пикселі тұр.</p>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-invite" data-wd="w9-invite" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Шақыру карточкалары</h3></div>
+<p>Туған күнге шақыру екі карточкадан тұрады. Қазір мәтін фонның шетіне жабысып тұр. <code>.card</code> ережесін толықтыр:</p>
+<ul><li>төрт жағынан да ішкі шегінісі <code>20px</code>;</li><li>жиегі тұтас сызық, қалыңдығы <code>2px</code>, түсі <code>#a4480f</code>;</li><li>екі карточканың арасы дәл <code>24px</code>.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-airan" data-wd="w9-airan" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Рецепт бағаны</h3></div>
+<p>Айран рецепті кең экранда бір ұзын жолға созылып кетеді, оқуға ыңғайсыз. <code>article</code> ережесін толықтыр:</p>
+<ul><li>экран қанша кең болса да, <code>&lt;article&gt;</code> ені <code>560px</code>-тен аспасын (шегінісімен қоса) және ортада тұрсын;</li><li>мәтін екі бүйірден <code>16px</code> ішкі шегініспен басталсын;</li><li>телефонда рецепт бар енді алсын, бет көлденең жылжымасын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-search" data-wd="w9-search" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Телефонда бет жанына жылжиды</h3></div>
+<p>Кітапхана беті компьютерде жақсы, ал телефонда оңға қарай жылжып кетеді. Себебі екеу, екеуі де <code>style.css</code> ішінде. Түзет те, мынаған жет:</p>
+<ul><li>360 пиксель экранда ештеңе оң шеттен шықпасын;</li><li>кең экранда <code>&lt;main&gt;</code> мазмұны бұрынғыдай 640 пиксельден аспай, ортада тұрсын;</li><li>«Жұмыс уақыты» бөлімі мен іздеу өрісінің ені бірдей, екеуі де <code>&lt;main&gt;</code> ішін толық алсын;</li><li>олардың ішкі шегінісі өзгермесін: <code>16px</code> және <code>12px</code>.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-clinic" data-wd="w9-clinic" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ірі әріп қосқан оқырман</h3></div>
+<p>Мадинаның атасы браузер баптауында негізгі әріпті 16 пиксельден 24 пиксельге үлкейтіп қойған. Көп сайт үлкейді, ал емхана беті өзгерген жоқ: оның бәрі <code>px</code> арқылы жазылған. Өлшемдерді ауыстыр:</p>
+<ul><li>тақырыптың, абзацтың және батырманың әрпі, абзацтың астыңғы шегінісі <code>rem</code> арқылы берілсін;</li><li>батырманың ішкі шегінісі <code>em</code> арқылы берілсін: батырманың әрпі үлкейсе, шегінісі де бірге өседі;</li><li>негізгі әріп 16 пиксель болғанда бет бұрынғыдай көрінсін;</li><li><code>html</code> мен <code>:root</code> үшін әріп көлемін жазба: ол оқырманның баптауын басып кетеді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-touch" data-wd="w9-touch" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Саусаққа ыңғайлы мәзір</h3></div>
+<p>Киіз үй үйірмесінің мәзіріндегі сілтемелер ұсақ, телефонда қасындағысын басып кетесің. Саусаққа ыңғайлы өлшем - кемінде 44 × 44 пиксель. <code>nav a</code> ережесін толықтыр:</p>
+<ul><li>әр сілтеменің боялған аумағы ені мен биіктігі бойынша кемінде 44 пиксель болсын;</li><li>сөздің екі бүйірінде кемінде <code>12px</code> ішкі шегініс болсын;</li><li>360 пиксель экранда сілтемелер екі қатарға түсетін болса да, бірін-бірі баспасын, мәзірден шықпасын, келесі тақырыпты жаппасын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-cup" data-wd="w9-cup" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Кең кесте тар экранда</h3></div>
+<p>Қысқы кубоктың кестесінде жеті баған бар, телефонға сыймайды. Астындағы файл атауы да ұзын. Екі файлды өзгертіп, мынаны жаса:</p>
+<ul><li>кестені <code>scroll</code> класы бар <code>&lt;div&gt;</code> ішіне сал, ол сыймаған кестені өз ішінде көлденең жылжытсын;</li><li>әр ұяшықтың ішкі шегінісі үсті-астынан <code>8px</code>, бүйірінен <code>12px</code> болсын;</li><li>астындағы абзацта ұзын атау бөлініп, келесі жолға түссін;</li><li>360 пиксель экранда беттің өзі көлденең жылжымасын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-chat" data-wd="w9-chat" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Сынып чаты</h3></div>
+<p>Чаттың HTML-і дайын, стилін өзің жаз. Хабарлар басқа қосымшалардағыдай екі шетке бөлініп тұрсын:</p>
+<ul><li><code>.chat</code> ортада, жалпы ені <code>480px</code>-тен аспайды, екі бүйірінде <code>16px</code> ішкі шегініс бар;</li><li>әр хабар (<code>.msg</code>) сол шетке тіреледі, ені чаттың ішкі енінің 75%-ынан аспайды;</li><li>хабардың ішкі шегінісі үсті-астынан <code>10px</code>, бүйірінен <code>14px</code>, хабарлардың арасы дәл <code>12px</code>;</li><li><code>.mine</code> хабарлары оң шетке тіреледі, фоны қалғандарынан басқа;</li><li>барлық хабардың фоны бар, мәтінінің контрасты кемінде 4,5:1. Екі фонның түсі <code>:root</code> ішіндегі айнымалыларда сақталады;</li><li>360 пиксель экранда бет көлденең жылжымайды, ұзын атау хабардан асып кетпейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Қорап ішінен сыртына қарай: мазмұн, <code>padding</code>, <code>border</code>, <code>margin</code>. Фон <code>padding</code> үстіне жайылады, <code>margin</code> мөлдір қалады.</li><li>Әдепкі есепте <code>width</code> тек мазмұнның ені. <code>box-sizing: border-box</code> болса, <code>width</code> бүкіл қораптың ені.</li><li><code>max-width</code> пен <code>margin: 0 auto</code> бағанды ортаға қояды, ал тар экранда ол өзі тарылады.</li><li>Тік бағытта түйіскен екі <code>margin</code> қосылмайды, үлкені ғана қалады.</li><li><code>&lt;a&gt;</code>, <code>&lt;span&gt;</code> сияқты жолдық элементке ен берілмейді, алдымен <code>display: inline-block</code> керек.</li><li>Әріп көлеміне <code>rem</code>, батырманың шегінісіне <code>em</code>, мәтін бағанына <code>ch</code> ыңғайлы.</li><li>Биіктікті бекітпе: мәтін өссе, қораптан асып кетеді. Кең кестеге <code>overflow-x: auto</code> бар бөлек қорап керек.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>қорап моделі</strong> (<span class="term-en">box model</span>)</dt><dd>Әр элементтің төрт қабаты: мазмұны, ішкі шегінісі, жиегі, сыртқы шегінісі.</dd></div><div><dt><strong>ішкі шегініс</strong> (<span class="term-en">padding</span>)</dt><dd>Мазмұннан жиекке дейінгі бос орын. Элементтің фоны оған да жайылады.</dd></div><div><dt><strong>жиек</strong> (<span class="term-en">border</span>)</dt><dd>Қорапты айнала жүретін сызық. Қалыңдығы, түрі және түсі беріледі.</dd></div><div><dt><strong>сыртқы шегініс</strong> (<span class="term-en">margin</span>)</dt><dd>Қораптан көршілеріне дейінгі бос орын. Ол әрқашан мөлдір.</dd></div><div><dt><strong>шегіністердің бірігуі</strong> (<span class="term-en">margin collapsing</span>)</dt><dd>Тік бағытта түйіскен екі бос орынның қосылмай, тек үлкені қалуы.</dd></div><div><dt><strong>блоктық элемент</strong> (<span class="term-en">block element</span>)</dt><dd>Жаңа жолдан басталып, бар енді өзі алатын қорап, мысалы абзац не бөлім.</dd></div><div><dt><strong>жолдық элемент</strong> (<span class="term-en">inline element</span>)</dt><dd>Мәтін жолының ішінде тұратын қорап, мысалы сілтеме. Ені мазмұнындай ғана болады.</dd></div><div><dt><strong>асып кету</strong> (<span class="term-en">overflow</span>)</dt><dd>Мазмұнның өз қорабына сыймай, шетінен шығып тұруы.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd9-self"><li><input type="checkbox"> <span>Ішкі шегініс, жиек және сыртқы шегіністі ажыратып қолдану</span></li><li><input type="checkbox"> <span>Элементтің экрандағы енін есептеу, есепті <code>box-sizing</code> арқылы жеңілдету</span></li><li><input type="checkbox"> <span>Бағанды <code>max-width</code> пен <code>margin</code> арқылы ортаға қойып, телефонға сыйғызу</span></li><li><input type="checkbox"> <span>Жағдайға қарай px, rem, em, % не ch бірлігін таңдау</span></li><li><input type="checkbox"> <span>Сыймай қалған мазмұнды беттен асырмау</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="d">
+<p class="q-text">1. Мына қораптың жиегімен қоса өлшенген ені қанша?</p>
+<pre data-lang="css"><code class="language-css">.box {
+  width: 300px;
+  padding: 10px;
+  border: 2px solid gray;
+}</code></pre>
+<label><input type="radio" value="a"> 300 пиксель</label>
+<label><input type="radio" value="b"> 312 пиксель</label>
+<label><input type="radio" value="c"> 320 пиксель</label>
+<label><input type="radio" value="d"> 324 пиксель</label>
+<p class="explain">Әдепкі есепте шегініс пен жиек енге екі бүйірден қосылады: 300 + 20 + 4. 312 шығару үшін бір бүйірін ғана қосқан боласың.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. <code>box-sizing: border-box</code>, <code>width: 300px</code>, <code>padding: 20px</code>, <code>border: 5px solid</code> берілді. Мәтінге қанша орын қалады?</p>
+<label><input type="radio" value="a"> 300 пиксель</label>
+<label><input type="radio" value="b"> 275 пиксель</label>
+<label><input type="radio" value="c"> 250 пиксель</label>
+<label><input type="radio" value="d"> 350 пиксель</label>
+<p class="explain">Мұнда 300 - бүкіл қораптың ені. Одан екі бүйірдің шегінісі мен жиегі алынады: 300 − 40 − 10. 350 - әдепкі есептегі толық ен.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">3. Боялған екі карточка бір-біріне жабысып тұр. Араларын ашу керек, ал боялған жер үлкеймесін. Не қосасың?</p>
+<label><input type="radio" value="a"> <code>padding-bottom</code></label>
+<label><input type="radio" value="b"> <code>margin-bottom</code></label>
+<label><input type="radio" value="c"> <code>border-bottom</code></label>
+<label><input type="radio" value="d"> <code>height</code></label>
+<p class="explain">Сыртқы шегініс мөлдір, ол тек араны ашады. <code>padding</code> та бос орын береді, бірақ оған фон жайылып, карточка үлкейіп кетеді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. Тақырыптың астыңғы шегінісі 24, абзацтың үстіңгі шегінісі 16 пиксель. Екеуінің арасы қанша болады?</p>
+<label><input type="radio" value="a"> 24 пиксель</label>
+<label><input type="radio" value="b"> 40 пиксель</label>
+<label><input type="radio" value="c"> 20 пиксель</label>
+<label><input type="radio" value="d"> 8 пиксель</label>
+<p class="explain">Тік бағытта түйіскен сыртқы шегіністер бірігіп, үлкені ғана қалады. 40 болуы үшін бірі ішкі шегініс болуы керек еді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>max-width: 600px; margin: 0 auto;</code> берілген бөлімді ені 360 пиксель телефоннан ашты. Не болады?</p>
+<label><input type="radio" value="a"> Бөлім 600 пиксель болып, бет көлденең жылжиды</label>
+<label><input type="radio" value="b"> Бөлім экранға сыйып, бар енді алады</label>
+<label><input type="radio" value="c"> Бөлім 600 пиксель болып, оң жағы кесіледі</label>
+<label><input type="radio" value="d"> Бөлім мәтінінің енімен бірдей болып тарылады</label>
+<p class="explain"><code>max-width</code> - шек қана, оған жетуге міндетті емес. <code>width: 600px</code> болса, бет шынымен жылжыр еді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. <code>&lt;html&gt;</code> әрпі 16 пиксель, батырманың әрпі 20 пиксель, шегінісі <code>padding: 2em</code>. Шегініс неше пиксель?</p>
+<label><input type="radio" value="a"> 32 пиксель</label>
+<label><input type="radio" value="b"> 2 пиксель</label>
+<label><input type="radio" value="c"> 36 пиксель</label>
+<label><input type="radio" value="d"> 40 пиксель</label>
+<p class="explain"><code>em</code> элементтің өз әрпіне сүйенеді: 2 × 20. 32 шығатыны <code>2rem</code> болғанда ғана, өйткені <code>rem</code> әрқашан <code>&lt;html&gt;</code> әрпіне қарайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Сілтемеге <code>width: 200px</code> пен <code>padding: 16px</code> берілді, бірақ ені өзгермей, шегінісі астындағы мәтінді басып тұр. Қай түзету дұрыс?</p>
+<label><input type="radio" value="a"> <code>box-sizing: border-box</code> қосу</label>
+<label><input type="radio" value="b"> <code>margin-bottom: 16px</code> қосу</label>
+<label><input type="radio" value="c"> <code>display: inline-block</code> қосу</label>
+<label><input type="radio" value="d"> <code>overflow: auto</code> қосу</label>
+<p class="explain">Сілтеме - жолдық элемент, оның ені берілмейді, тік шегінісі орын ашпайды. Қораптың түрін ауыстырмай, басқа қасиеттер бұл екі мәселені шешпейді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. Карточкаға <code>height: 120px</code> берілген. Мәтін ұзарғанда, ол қораптан шығып, келесі карточканың үстіне түсті. Қай шешім дұрыс?</p>
+<label><input type="radio" value="a"> <code>height</code> орнына <code>min-height: 120px</code> жазу</label>
+<label><input type="radio" value="b"> Келесі карточканың <code>margin-top</code> мәнін үлкейту</label>
+<label><input type="radio" value="c"> Мәтіннің әрпін <code>12px</code>-ке дейін кішірейту</label>
+<label><input type="radio" value="d"> <code>height</code> мәнін <code>200px</code>-ке дейін көтеру</label>
+<p class="explain"><code>min-height</code> қорапқа өсуге рұқсат береді, мәтін қанша болса да сыяды. <code>200px</code> бүгінгі мәтінге жетеді, ал ертең одан ұзыны келеді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-9.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>15 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-8.html"><small>Алдыңғы</small>← CSS · 2-сабақ: Каскад, мұрагерлік және айнымалылар</a>
+        <a class="next" href="week-10.html"><small>Келесі</small>CSS · 4-сабақ: Фон, көлеңке және күйлер →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

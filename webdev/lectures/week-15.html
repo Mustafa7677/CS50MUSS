@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 9-сабақ: Қозғалыс - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 9-сабақ: Қозғалыс - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 9-сабақ. Жұмсақ өтулер мен анимация: қай жерде көмектеседі, қай жерде кедергі.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-15.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-15.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 9-сабақ: Қозғалыс - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-15.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 9-сабақ. Жұмсақ өтулер мен анимация: қай жерде көмектеседі, қай жерде кедергі.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="9">
+        <div class="num">CSS · 9-сабақ</div>
+        <h1>Қозғалыс</h1>
+        <p>Батырма жауап беріп сәл көтеріледі, автобус жолмен жүріп өтеді, хабарлама жиектен сырғып шығады. Осы сабақта CSS-пен қозғалыс жасайсың және оны керек емес адамға тыныштап қоясың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-15" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-15" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#smooth" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#smooth" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>15 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Бір күйден екіншісіне <code>transition</code> арқылы біртіндеп өту</li><li>Элементті көршілеріне тигізбей жылжыту, үлкейту және бұру</li><li>Өздігінен жүретін анимацияны <code>@keyframes</code> арқылы құру</li><li>Қозғалысты азайтуды сұраған адамға тыныш нұсқаны беру</li><li>Қай қасиетті қозғалту браузерге жеңіл екенін айыру</li></ul></div>
+
+<h2 id="smooth">Бірден емес, біртіндеп</h2>
+<p>Батырманың үстіне тінтуірді апар, телефонда саусағыңмен бас. Автобусқа ешкім тимейді, ол өзі жүріп тұр.</p>
+<figure class="wd-live" data-wd="w15-ride" data-kind="web" data-view="page" data-h="250">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;12-автобус&lt;/h1&gt;
+&lt;div class="road"&gt;
+  &lt;div class="lane"&gt;&lt;img src="bus.svg" alt="" width="110" height="60"&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;button type="button"&gt;Билет алу&lt;/button&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">button {
+  background-color: #b91c1c;
+  transition: background-color 0.25s, translate 0.25s;
+}
+
+button:hover, button:focus-visible {
+  background-color: #7f1d1d;
+  translate: 0 -4px;
+}
+
+/* .lane жолдың өзімен бірдей ұзын: 100% - жолдың бүкіл ені */
+.lane { animation: ride 7s linear infinite; }
+
+@keyframes ride {
+  from { translate: -110px; }
+  to { translate: 100%; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+
+.road {
+  overflow: hidden;
+  margin-bottom: 20px;
+  padding-top: 20px;
+  border-bottom: 6px solid #64748b;
+  background: #e0f2fe;
+}
+
+img { display: block; }
+
+button {
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+}</code></pre><pre data-file="bus.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" width="110" height="60" viewBox="0 0 110 60"&gt;
+  &lt;rect x="2" y="6" width="106" height="44" rx="9" fill="#d9480f"/&gt;
+  &lt;path d="M12 15h18v15H12zM35 15h18v15H35zM58 15h18v15H58zM82 15h20v24H82z" fill="#e3f2fd"/&gt;
+  &lt;circle cx="28" cy="50" r="9" fill="#1f2937"/&gt;
+  &lt;circle cx="82" cy="50" r="9" fill="#1f2937"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption>Екі жердегі <code>0.25s</code> орнына <code>2s</code> жаз: батырманың қалай көтерілетіні анық көрінеді. Сосын автобусты екі есе шапшаң жүргіз.</figcaption>
+</figure>
+<p>Батырманың екі күйі бар: қалыпты және тінтуір тиген. Біз осы екеуін ғана жаздық, ал аралықтағы кадрларды браузер өзі салды. Қасиеттің жаңа мәнге бірден емес, белгілі уақыт ішінде жетуін <strong>өту</strong> (<span class="term-en">transition</span>) дейді.</p>
+<p><code>transition</code> ішінде қай қасиет қанша уақытта өтетіні жазылады, бірнеше қасиет үтірмен бөлінеді. Толық жазуда төрт бөлігі бар:</p>
+<pre data-lang="css"><code class="language-css">button { transition: translate 0.25s ease-out 0.1s; }</code></pre>
+<table><thead><tr><th scope="col">Бөлігі</th><th scope="col">Мұнда</th><th scope="col">Нені шешеді</th></tr></thead><tbody><tr><td>қасиет</td><td><code>translate</code></td><td>не өзгергенде біртіндеп жүреді</td></tr><tr><td>ұзақтығы</td><td><code>0.25s</code></td><td>қанша созылады, <code>250ms</code> деп те жазылады</td></tr><tr><td>жылдамдық қисығы</td><td><code>ease-out</code></td><td>қай тұсында тез, қай тұсында баяу</td></tr><tr><td>кідіріс</td><td><code>0.1s</code></td><td>қанша күтіп барып басталады</td></tr></tbody></table>
+<p>Алғашқы екеуі жеткілікті. Қасиеттің орнына <code>all</code> жазуға да болады, бірақ онда кейін қосқан кез келген өзгерісің өзінен өзі қозғала бастайды. Керегін атап жазған дұрыс.</p>
+<p>Келесі мысалда шамды жалауша басқарады: <code>:checked</code> деген селектор жалауша қойылып тұрған өрісті таңдайды.</p>
+<div class="wd-predict" data-wd="w15-lamp" data-kind="web" data-view="page" data-h="170">
+<p class="wd-q">Жалаушаны қойдық, сосын алып тастадық. Шам қалай жанып, қалай өшеді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="room"&gt;
+  &lt;label&gt;&lt;input type="checkbox"&gt; Шам&lt;/label&gt;
+  &lt;div class="lamp"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.lamp { background-color: #475569; }
+
+.room:has(:checked) .lamp {
+  background-color: #facc15;
+  transition: background-color 1s;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+label { display: inline-block; padding: 10px 0; }
+.lamp { width: 90px; height: 90px; border-radius: 50%; }</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w15-lamp" value="0"> <span>Баяу жанады, баяу өшеді</span></label><label><input type="radio" name="w15-lamp" value="1"> <span>Бірден жанады, бірден өшеді</span></label><label><input type="radio" name="w15-lamp" value="2"> <span>Баяу жанады, бірден өшеді</span></label><label><input type="radio" name="w15-lamp" value="3"> <span>Бірден жанады, баяу өшеді</span></label></fieldset>
+<div class="wd-why" hidden><p>Браузер жаңа күйдің <code>transition</code> мәніне қарайды. Жалауша қойылғанда ол бар, сондықтан шам баяу жанады. Жалауша алынса, бүкіл ереже күшін жояды, онымен бірге <code>transition</code> та кетеді.</p></div>
+</div>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>transition</code> жолын <code>:hover</code> ішіне жазу. Тінтуір келгенде бәрі әдемі, кеткенде көрініс бірден секіріп қайтады. <code>transition</code> негізгі ережеде тұрсын, <code>:hover</code> ішінде тек жаңа мәндер қалсын.</p>
+</div>
+<h2 id="transform">Көршілерге тимей</h2>
+<p>Батырма көтерілгенде жанындағы ештеңе қозғалған жоқ. Мына мысалда үзік сызық әр шаршының беттегі нағыз орнын көрсетіп тұр.</p>
+<figure class="wd-live" data-wd="w15-moves" data-kind="web" data-view="page" data-h="150">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="row"&gt;
+  &lt;div class="home"&gt;&lt;p class="move"&gt;жылжу&lt;/p&gt;&lt;/div&gt;
+  &lt;div class="home"&gt;&lt;p class="grow"&gt;үлкею&lt;/p&gt;&lt;/div&gt;
+  &lt;div class="home"&gt;&lt;p class="turn"&gt;бұрылу&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.move { translate: 20px -12px; }
+.grow { scale: 1.25; }
+.turn { rotate: 12deg; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.row {
+  display: flex;
+  gap: 28px;
+  padding: 24px 8px;
+  font-family: system-ui, sans-serif;
+}
+
+.home { position: relative; }
+
+.home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px dashed #1e293b;
+}
+
+.home p {
+  width: 80px;
+  margin: 0;
+  background: #5eead4;
+  color: #134e4a;
+  line-height: 80px;
+  text-align: center;
+}</code></pre></div>
+<figcaption><code>20px -12px</code> орнына <code>50% 0</code> жаз: пайыз элементтің өз енінен есептеледі. Сосын <code>.turn</code> ережесіне <code>scale: 1.4</code> қос.</figcaption>
+</figure>
+<p>Браузер алдымен бәрін орнына қойып алады, содан кейін ғана дайын суретті жылжытады, үлкейтеді не бұрады. Мұны <strong>түрлендіру</strong> (<span class="term-en">transform</span>) дейді.</p>
+<table><thead><tr><th scope="col">Қасиет</th><th scope="col">Мысал</th><th scope="col">Нәтижесі</th></tr></thead><tbody><tr><td><code>translate</code></td><td><code>0 -12px</code></td><td>12 пиксель жоғары: екінші сан төмен қарай өседі</td></tr><tr><td><code>scale</code></td><td><code>1.25</code></td><td>төрттен біріне үлкен, <code>1</code> - өз өлшемі</td></tr><tr><td><code>rotate</code></td><td><code>12deg</code></td><td>сағат тілімен 12 градус, кері қарай <code>-12deg</code></td></tr><tr><td><code>transform-origin</code></td><td><code>left</code></td><td>үлкею мен бұрылу қай нүктеден басталады, жазылмаса - ортасынан</td></tr></tbody></table>
+<p>Басқа біреудің кодында үшеуі бір қасиетке жиналып тұруы мүмкін: <code>transform: translate(0, -12px) rotate(12deg)</code>. Екі жазу да дұрыс. Бөлек қасиеттердің артығы - <code>:hover</code> ішінде біреуін өзгертсең, қалғандары сақталады.</p>
+<div class="wd-predict" data-wd="w15-layout" data-kind="web" data-view="page" data-h="170">
+<p class="wd-q">Қатардағы ортаңғы шаршы екі есе үлкейді. Көршілері не істейді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="row"&gt;
+  &lt;span&gt;1&lt;/span&gt;
+  &lt;span class="big"&gt;2&lt;/span&gt;
+  &lt;span&gt;3&lt;/span&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.big { scale: 2; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.row { display: flex; gap: 12px; padding: 44px 16px; }
+
+span {
+  width: 64px;
+  background: #fcd34d;
+  font: 700 20px/64px system-ui, sans-serif;
+  text-align: center;
+}
+
+.big { background: rgb(15 118 110 / 0.75); color: white; }</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w15-layout" value="0"> <span>Екі жаққа ығысып, орын береді</span></label><label><input type="radio" name="w15-layout" value="1"> <span>Орнында қалады, үлкен шаршы оларды жауып тұрады</span></label><label><input type="radio" name="w15-layout" value="2"> <span>Сыймай, келесі жолға түседі</span></label><label><input type="radio" name="w15-layout" value="3"> <span>Өздері кішірейіп, қатарға сыяды</span></label></fieldset>
+<div class="wd-why" hidden><p>Орналасу <code>scale</code> қосылғанға дейін есептеліп қойған: үш шаршының орны 64 пиксельден. Үлкейген сурет көршілерінің үстіне шығады, ал олардан орын сұрамайды. Орын керек болса, <code>width</code> пен <code>height</code> өзгереді.</p></div>
+</div>
+<p>Дәл осы себептен <code>translate</code> браузерге де жеңіл. Екі жылжуды қатар салыстыр.</p>
+<figure class="wd-live" data-wd="w15-cheap" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="demo"&gt;
+  &lt;label&gt;&lt;input type="checkbox"&gt; Төмен түсіру&lt;/label&gt;
+  &lt;div class="cols"&gt;
+    &lt;div&gt;&lt;p class="box push"&gt;margin-top&lt;/p&gt;&lt;p&gt;Астындағы мәтін&lt;/p&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;p class="box move"&gt;translate&lt;/p&gt;&lt;p&gt;Астындағы мәтін&lt;/p&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box { transition: margin-top 0.6s, translate 0.6s; }
+
+.demo:has(:checked) .push { margin-top: 44px; }
+.demo:has(:checked) .move { translate: 0 44px; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.demo { min-height: 190px; font-family: system-ui, sans-serif; }
+label { display: inline-block; padding: 12px 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols p { margin: 0; }
+.cols .box { margin-bottom: 8px; padding: 12px; background: #115e59; color: white; }</code></pre></div>
+<figcaption>Жалаушаны қой. Сол жақта астындағы мәтін де төмен сырғиды, оң жақта қорап қана жылжып, мәтінді жауып қалады.</figcaption>
+</figure>
+<p><code>margin-top</code> өзгергенде браузер әр кадрда элементтердің орнын қайта есептейді. Экран секундына әдетте 60 рет жаңарады, бір кадрға 16 миллисекундтай ғана тиеді. Әлсіз телефон осыған үлгермесе, қозғалыс үзіліп көрінеді.</p>
+<table><thead><tr><th scope="col">Не қозғалады</th><th scope="col">Әр кадрдағы жұмыс</th></tr></thead><tbody><tr><td><code>translate</code>, <code>scale</code>, <code>rotate</code>, <code>opacity</code></td><td>дайын суреттерді қайта қабаттастыру</td></tr><tr><td><code>color</code>, <code>background-color</code>, <code>box-shadow</code></td><td>элементті қайта бояу</td></tr><tr><td><code>width</code>, <code>height</code>, <code>margin</code>, <code>top</code>, <code>font-size</code></td><td>орналасуды қайта есептеп, сосын қайта бояу</td></tr></tbody></table>
+<h2 id="easing">Жылдамдық қисығы</h2>
+<p>Ұзақтығы бірдей қозғалыстар да көзге әртүрлі көрінеді. Жарысты бастап көр.</p>
+<figure class="wd-live" data-wd="w15-race" data-kind="web" data-view="page" data-h="290">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="race"&gt;
+  &lt;label&gt;&lt;input type="checkbox"&gt; Старт&lt;/label&gt;
+  &lt;p&gt;linear&lt;/p&gt;&lt;div class="run linear"&gt;&lt;/div&gt;
+  &lt;p&gt;ease&lt;/p&gt;&lt;div class="run ease"&gt;&lt;/div&gt;
+  &lt;p&gt;ease-in&lt;/p&gt;&lt;div class="run in"&gt;&lt;/div&gt;
+  &lt;p&gt;ease-out&lt;/p&gt;&lt;div class="run out"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.run { transition: translate 2s; }
+.race:has(:checked) .run { translate: calc(100% - 28px); }
+
+.linear { transition-timing-function: linear; }
+.ease { transition-timing-function: ease; }
+.in { transition-timing-function: ease-in; }
+.out { transition-timing-function: ease-out; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.race {
+  overflow: hidden;
+  max-width: 380px;
+  padding-right: 48px;
+  background: linear-gradient(#334155, #334155) right 48px top / 2px 100% no-repeat;
+  font-family: system-ui, sans-serif;
+}
+
+label { display: inline-block; padding: 12px 0; }
+p { margin: 4px 0; }
+
+.run::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #be123c;
+}</code></pre></div>
+<figcaption>Жалаушаны қой, сосын алып таста. Соңғы жолдағы <code>ease-out</code> орнына <code>cubic-bezier(0.3, 1.6, 0.6, 1)</code> жаз: дөңгелек мәреден сәл асып барып қайтады.</figcaption>
+</figure>
+<p>Төртеуі бірге басталып, бірге бітті: бәріне 2 секунд берілген. Айырмасы жылдамдықтың қалай бөлінгенінде, оны <strong>жылдамдық қисығы</strong> (<span class="term-en">easing function</span>) шешеді.</p>
+<table><thead><tr><th scope="col">Мәні</th><th scope="col">Қозғалысы</th><th scope="col">Қайда лайық</th></tr></thead><tbody><tr><td><code>ease-out</code></td><td>тез басталып, баяу тоқтайды</td><td>батырманың жауабы, шығатын хабарлама</td></tr><tr><td><code>ease-in</code></td><td>баяу басталып, үдей түседі</td><td>экраннан кететін бөлік</td></tr><tr><td><code>ease-in-out</code></td><td>екі шеті баяу, ортасы тез</td><td>әрі-бері тербелу</td></tr><tr><td><code>linear</code></td><td>біркелкі</td><td>айналатын белгі, тоқтамайтын автобус</td></tr></tbody></table>
+<p>Ештеңе жазбасаң, <code>ease</code> алынады: ол <code>ease-in-out</code> сияқты, бірақ тезірек басталады. Батырма мен мәзірге 0,15-0,3 секунд жетеді. Одан ұзақ болса, адам беттің жауабын күтіп қалады.</p>
+<h2 id="keyframes">Кадрлармен сипаттау</h2>
+<p>Өту басталуы үшін күй ауысуы керек: тінтуір тиеді, жалауша қойылады. Ал өздігінен басталып, қайталанатын қозғалысты <code>@keyframes</code> сипаттайды.</p>
+<figure class="wd-live" data-wd="w15-dots" data-kind="web" data-view="page" data-h="110">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Бос орын ізделіп жатыр&lt;/p&gt;
+&lt;div class="wait"&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.wait span { animation: jump 0.9s ease-in-out infinite; }
+.wait span:nth-child(2) { animation-delay: 0.15s; }
+.wait span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes jump {
+  0%, 60%, 100% { translate: 0; }
+  30% { translate: 0 -10px; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+.wait { display: flex; gap: 8px; padding-top: 24px; }
+.wait span { width: 16px; height: 16px; border-radius: 50%; background: #6d28d9; }</code></pre></div>
+<figcaption><code>-10px</code> орнына <code>-24px</code> жаз. Сосын екі <code>animation-delay</code> жолын өшір: толқын неге жоғалды?</figcaption>
+</figure>
+<p><code>@keyframes</code> ішіндегі пайыз бір айналымның қай сәті екенін, жақшасы сол сәттегі көріністі айтады. Бұл - <strong>кілт кадр</strong> (<span class="term-en">keyframe</span>), олардың арасын браузер өзі толтырады. <code>from</code> мен <code>to</code> деген <code>0%</code> бен <code>100%</code>-дың басқаша жазылуы.</p>
+<p>Кадрларды элементке <code>animation</code> қасиеті қосады, атауы екі жерде бірдей болуы керек. Үш нүктенің <strong>анимациясы</strong> (<span class="term-en">animation</span>) ортақ, тек <strong>кідірісі</strong> (<span class="term-en">delay</span>) бөлек, сондықтан олар кезекпен секіреді. Бір жолда екі уақыт тұрса, біріншісі - ұзақтығы, екіншісі - кідірісі.</p>
+<table><thead><tr><th scope="col">Қасиет</th><th scope="col">Мәні</th><th scope="col">Нені шешеді</th></tr></thead><tbody><tr><td><code>animation-iteration-count</code></td><td><code>3</code>, <code>infinite</code></td><td>неше рет қайталанады</td></tr><tr><td><code>animation-direction</code></td><td><code>alternate</code></td><td>әр екінші айналым кері жүреді</td></tr><tr><td><code>animation-fill-mode</code></td><td><code>forwards</code>, <code>both</code></td><td>қозғалыс жүрмей тұрғанда қай кадр көрінеді</td></tr><tr><td><code>animation-play-state</code></td><td><code>paused</code></td><td>сол сәтте тоқтатып қояды</td></tr></tbody></table>
+<div class="wd-predict" data-wd="w15-end" data-kind="web" data-view="page" data-h="150">
+<p class="wd-q">Автобус бір секундта 200 пиксель оңға жүрді. Енді қайда тұрады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="bus"&gt;12&lt;/div&gt;
+&lt;p&gt;Аялдама осы жерде&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.bus { animation: go 1s; }
+
+@keyframes go {
+  to { translate: 200px; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+.bus { width: 80px; border-radius: 8px; background: #d9480f; color: white; line-height: 44px; }
+.bus { text-align: center; }
+p { margin: 8px 0 0 200px; border-left: 3px solid #334155; padding-left: 8px; }</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w15-end" value="0"> <span>Басында: бұрынғы орнына секіріп қайтады</span></label><label><input type="radio" name="w15-end" value="1"> <span>Аялдамада: соңғы кадрда қалады</span></label><label><input type="radio" name="w15-end" value="2"> <span>Ортада: жолдың жартысында тоқтайды</span></label><label><input type="radio" name="w15-end" value="3"> <span>Тоқтамайды: қайта-қайта жүре береді</span></label></fieldset>
+<div class="wd-why" hidden><p>Анимация біткен соң кадрлары күшін жояды да, элементтің өз стилі қайта көрінеді. Соңғы кадрда қалсын десең, <code>animation: go 1s forwards</code> деп жаз. Ал <code>both</code> бұған қоса кідіріс кезінде бірінші кадрды ұстап тұрады.</p></div>
+</div>
+<h2 id="hidden">Жасырын тұрған бөлік</h2>
+<p>Мәзір, хабарлама, қосымша мәтін ашылғанша көрінбейді. <code>display: none</code> мен <code>display: block</code> арасында аралық мән жоқ, сондықтан олар бірден ауысады. Біртіндеп ашылсын десең, екі қасиетті жұптап жаз.</p>
+<figure class="wd-live" data-wd="w15-rule" data-kind="web" data-view="page" data-h="140">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="ticket"&gt;
+  &lt;label&gt;&lt;input type="checkbox"&gt; Ережесін көрсету&lt;/label&gt;
+  &lt;p class="rule"&gt;Билет 60 минут жарамды. &lt;a href="#all"&gt;Толығырақ&lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.rule {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -12px;
+  transition: opacity 0.3s, visibility 0.3s, translate 0.3s;
+}
+
+.ticket:has(:checked) .rule {
+  opacity: 1;
+  visibility: visible;
+  translate: 0;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.ticket { font-family: system-ui, sans-serif; }
+label { display: inline-block; padding: 12px 0; }
+.rule { margin: 0; padding: 16px; border-radius: 10px; background: #fef3c7; }</code></pre></div>
+<figcaption>Екі <code>visibility</code> жолын өшіріп, жалаушадан кейін <code>Tab</code> пернесін бас: фокус көрінбейтін сілтемеге түседі.</figcaption>
+</figure>
+<p><code>opacity: 0</code> элементті мөлдір ғана қылады, ол әлі орнында: сілтемесі басылады, <code>Tab</code> оған тоқтайды, экран оқу құралы оны оқиды. <code>visibility: hidden</code> осының бәрін өшіреді.</p>
+<p>Оны <code>transition</code> ішіне қосқанымыздың да себебі бар. Жасырынғанда <code>visibility</code> уақыттың ең соңында ауысады, сондықтан мәтін әуелі баяу өшіп үлгереді.</p>
+<h2 id="calm">Қозғалысты азайту</h2>
+<p>Бірінші мысалдағы автобус тоқтамай жүреді де, оқып отырған адамның назарын бөле береді. Ал кей адамның экрандағы қозғалыстан басы айналып, жүрегі айниды. Міне, сол автобустың түзетілген нұсқасы.</p>
+<figure class="wd-live" data-wd="w15-calm" data-kind="web" data-view="page" data-h="170">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="page"&gt;
+  &lt;div class="road"&gt;
+    &lt;div class="lane"&gt;&lt;img src="bus.svg" alt="" width="110" height="60"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;label&gt;&lt;input type="checkbox"&gt; Қозғалысты тоқтату&lt;/label&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.lane { animation: ride 7s linear infinite; }
+
+.page:has(:checked) .lane { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lane { animation: none; }
+}
+
+@keyframes ride {
+  from { translate: -110px; }
+  to { translate: 100%; }
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">body { margin: 16px; font-family: system-ui, sans-serif; }
+.road { overflow: hidden; padding-top: 20px; background: #e0f2fe; }
+.road { border-bottom: 6px solid #64748b; }
+img { display: block; }
+label { display: inline-block; padding: 12px 0; }</code></pre><pre data-file="bus.svg" data-lang="svg"><code class="language-xml">&lt;svg xmlns="http://www.w3.org/2000/svg" width="110" height="60" viewBox="0 0 110 60"&gt;
+  &lt;rect x="2" y="6" width="106" height="44" rx="9" fill="#d9480f"/&gt;
+  &lt;path d="M12 15h18v15H12zM35 15h18v15H35zM58 15h18v15H58zM82 15h20v24H82z" fill="#e3f2fd"/&gt;
+  &lt;circle cx="28" cy="50" r="9" fill="#1f2937"/&gt;
+  &lt;circle cx="82" cy="50" r="9" fill="#1f2937"/&gt;
+&lt;/svg&gt;</code></pre></div>
+<figcaption>Жалаушаны қой: автобус тұрған жерінде тоқтайды. Сосын <code>reduce</code> орнына <code>no-preference</code> жазып, құрылғысында азайту қосылған адам не көретінін қара.</figcaption>
+</figure>
+<p>Телефон мен компьютердің баптауында қозғалысты өшіретін ауыстырғыш бар. Адам оны қосса, <code>prefers-reduced-motion: reduce</code> шарты орындалады. Бұл - <strong>қозғалысты азайту</strong> (<span class="term-en">reduced motion</span>) өтініші. Азайту беттің жансыз болуы емес:</p>
+<ul><li>ұшатын, айналатын, үлкейетін нәрсе тоқтайды не бірден соңғы күйінде көрінеді;</li><li>түстің ауысуы сияқты тыныш өзгеріс қала береді;</li><li>мәтін, сурет, батырма түгел сақталады.</li></ul>
+<p>Қолжетімділік нұсқаулығының (WCAG) тағы екі талабы бар. Мазмұнмен қатар бес секундтан ұзақ өздігінен қозғалатын нәрсені тоқтататын жол болсын, бізде ол - жалауша. Ал ештеңе бір секундта үш реттен көп жарқылдамасын: ондай жарқыл ұстама тудыруы мүмкін.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Бетіңді Chrome не Edge браузерінде ашып, <code>F12</code> бас.</li><li><code>Ctrl + Shift + P</code> басып, <code>rendering</code> деп тер де, <code>Show Rendering</code> жолын таңда.</li><li><code>prefers-reduced-motion</code> тізімінен <code>reduce</code> мәнін қой. Бетте не тоқтады? Көрінбей қалған нәрсе жоқ па?</li></ol>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-ticket" data-wd="w15-ticket" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Жауап беретін батырма</h3></div>
+<p>Мектеп театрының бетінде «Орын алу» батырмасы тұр. Ол тінтуірге де, пернетақтаға да жауап берсін.</p>
+<ul><li>Тінтуір тигенде және <code>:focus-visible</code> күйінде батырма <code>translate</code> арқылы 4 пиксель жоғары көтеріледі, фоны <code>#1e40af</code> болады.</li><li>Көтерілу де, түстің ауысуы да 0,15-0,4 секунд созылады. Тінтуір кеткенде батырма дәл солай біртіндеп қайтады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-spinner" data-wd="w15-spinner" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Айналатын сақина</h3></div>
+<p>Сурет жүктелгенше беттің ортасында сақина тұрады. Сақинаның өзі дайын, енді оны айналдыр.</p>
+<ul><li>Толық бір айналымы 1 секундқа созылады.</li><li>Жылдамдығы біркелкі: басында да, соңында да баяуламайды.</li><li>Айналу тоқтамайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-shake" data-wd="w15-shake" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Секіріп кететін карточкалар</h3></div>
+<p>Асхана мәзірінде тінтуір тиген тағам үлкейеді, бірақ екі ақауы бар: көрші карточкалар мен астындағы жазу орнынан ығысады, ал тінтуір кеткенде бәрі бірден секіріп қайтады. Түзет.</p>
+<ul><li>Тінтуір тиген карточка бұрынғыдан 5%-ға үлкейсін, ал көршілері мен астындағы абзац қозғалмасын.</li><li>Үлкеюі де, қайтуы да 0,3 секундқа созылсын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bars" data-wd="w15-bars" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Өсетін жолақтар</h3></div>
+<p>Сынып демалыста қайда баратынын дауысқа салды. Нәтижесі дайын, бірақ жолақтар бірден шығып тұр. Бет ашылғанда олар кезекпен өссін.</p>
+<ul><li>Әр жолақ сол жақ шетінен бастап нөлден толық ұзындығына дейін өседі, бұған 0,4-1 секунд кетеді.</li><li>Екінші жолақ біріншіден, үшінші екіншіден кемінде 0,1 секунд кеш басталады.</li><li>Кезегін күтіп тұрған жолақ көрінбейді, өсіп болғаны толық қалпында қалады.</li><li><code>width</code> қозғалмасын, <code>scale</code> қолдан.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-quiet" data-wd="w15-quiet" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Тыныш нұсқа</h3></div>
+<p>Қысқы жәрмеңкенің бетінде жұлдызша тоқтамай тербеледі, ұсыныстар астынан көтеріліп шығады. Қозғалысты азайтуды сұраған адамға бөлек нұсқа жаз.</p>
+<p>Азайту қосылғанда:</p>
+<ul><li>бетте бірде-бір анимация жүрмейді;</li><li>екі ұсыныс та бірден өз орнында, толық көрініп тұрады.</li></ul>
+<p>Азайту қосылмаса, бәрі бұрынғыдай қозғалады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-notice" data-wd="w15-notice" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сырғып шығатын хабарлама</h3></div>
+<p>Асхананың экранында жалауша қойылса, төменнен хабарлама сырғып шығуы керек. Оның орны дайын: <code>look.css</code> оны төменгі оң жақ бұрышқа қойған.</p>
+<p>Жалауша қойылмай тұрғанда:</p>
+<ul><li><code>.notice</code> толығымен экранның төменгі шетінен тысқары тұрады;</li><li><code>visibility</code> мәні <code>hidden</code>, яғни ішіндегі сілтемеге <code>Tab</code> түспейді.</li></ul>
+<p>Жалауша қойылғанда ол өз орнына шығып, көрінеді. Шығуы да, кетуі де 0,2-0,5 секундта біртіндеп жүреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-drawer" data-wd="w15-drawer" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Жиектен шығатын мәзір</h3></div>
+<p>Жорық клубының бетіне телефонға арналған мәзір керек. HTML дайын, «Мәзір» деген жалауша жоғарғы жолақта тұр. Жолақтың биіктігі - 56 пиксель.</p>
+<p>Тар экранда:</p>
+<ul><li><code>.panel</code> экранға бекітілген, сол жақ шетте тұрады, ені 280 пиксельден аспайды, жоғарғы жолақтың астынан басталады;</li><li>жабық кезде толығымен сол жақ шеттің ар жағында, <code>visibility</code> мәні <code>hidden</code>;</li><li>жалауша қойылса, өз орнына сырғып шығады. Екі бағытта да 0,2-0,4 секунд.</li></ul>
+<p>Ені 700 пиксельден бастап:</p>
+<ul><li><code>.panel</code> кәдімгі жолақ сияқты тұрады: сілтемелері бір қатарда, жалаушасыз-ақ көрініп тұр, мәтінді жаппайды;</li><li><code>.switch</code> көрінбейді.</li></ul>
+<p>Қозғалысты азайту қосылса, мәзір бірден ашылып, бірден жабылады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-snow" data-wd="w15-snow" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Ауа райының белгісі</h3></div>
+<p>Болжам бетіндегі сурет дайын: бұлт пен үш қар ұшқыны. Оларды өзіңше қозғалт. Уақыты мен жолын өзің таңдайсың, бірақ мына шарттар сақталсын:</p>
+<ul><li><code>.cloud</code> тоқтамай, әрі-бері жүзеді. Екі шеткі орнының арасы кемінде 20 пиксель, бір бағытқа жүруі кемінде 2 секунд, ешбір жерде секірмейді.</li><li>Әр <code>.flake</code> тоқтамай, жоғарыдан төмен кемінде 60 пиксель түседі.</li><li>Үш ұшқын бір мезгілде түспейді: кідірісі не ұзақтығы бөлек.</li><li>Кадрларда <code>translate</code>, <code>scale</code>, <code>rotate</code>, <code>transform</code>, <code>opacity</code> қана қозғалады.</li><li>Қозғалысты азайту қосылса, бәрі тоқтайды, ал бұлт пен ұшқындар аспанда көрініп тұрады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>transition</code> негізгі ережеге жазылады. Сонда көрініс барғанда да, қайтқанда да біртіндеп өзгереді.</li><li><code>translate</code>, <code>scale</code>, <code>rotate</code> элементтің суретін ғана өзгертеді, көршілері орнынан қозғалмайды.</li><li>Жауап пен пайда болуға <code>ease-out</code>, тоқтамайтын біркелкі қозғалысқа <code>linear</code> лайық. Батырма мен мәзірге 0,15-0,3 секунд жетеді.</li><li><code>@keyframes</code> кадрларды сипаттайды, <code>animation</code> оларды элементке қосады. Соңғы кадр қалсын десең, <code>forwards</code> жаз.</li><li>Көрінбейтін бөлікке <code>opacity: 0</code> жетпейді, қасына <code>visibility: hidden</code> керек.</li><li><code>prefers-reduced-motion: reduce</code> кезінде қозғалыс тоқтайды, ал мазмұн түгел көрініп тұрады.</li><li>Браузерге <code>translate</code>, <code>scale</code>, <code>rotate</code>, <code>opacity</code> жеңіл, ал <code>width</code>, <code>margin</code>, <code>top</code> бүкіл орналасуды қайта есептетеді.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>өту</strong> (<span class="term-en">transition</span>)</dt><dd>Қасиеттің бұрынғы мәннен жаңасына бірден емес, белгілі уақыт ішінде жетуі.</dd></div><div><dt><strong>түрлендіру</strong> (<span class="term-en">transform</span>)</dt><dd>Элементтің беттегі орнына тимей, тек суретін жылжыту, үлкейту не бұру.</dd></div><div><dt><strong>жылдамдық қисығы</strong> (<span class="term-en">easing function</span>)</dt><dd>Қозғалыстың қай тұсы баяу, қай тұсы тез жүретінін айтатын мән.</dd></div><div><dt><strong>кілт кадр</strong> (<span class="term-en">keyframe</span>)</dt><dd>Қозғалыстың белгілі бір сәтіндегі көрінісі: басы, ортасы не соңы.</dd></div><div><dt><strong>анимация</strong> (<span class="term-en">animation</span>)</dt><dd>Кадрлар бойынша өздігінен жүретін, қайталана алатын қозғалыс.</dd></div><div><dt><strong>кідіріс</strong> (<span class="term-en">delay</span>)</dt><dd>Қозғалыс басталғанша күтетін уақыт.</dd></div><div><dt><strong>қозғалысты азайту</strong> (<span class="term-en">reduced motion</span>)</dt><dd>Құрылғының баптауындағы өтініш: бет мүмкіндігінше тыныш болсын.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd15-self"><li><input type="checkbox"> <span>Бір күйден екіншісіне <code>transition</code> арқылы біртіндеп өту</span></li><li><input type="checkbox"> <span>Элементті көршілеріне тигізбей жылжыту, үлкейту және бұру</span></li><li><input type="checkbox"> <span>Өздігінен жүретін анимацияны <code>@keyframes</code> арқылы құру</span></li><li><input type="checkbox"> <span>Қозғалысты азайтуды сұраған адамға тыныш нұсқаны беру</span></li><li><input type="checkbox"> <span>Қай қасиетті қозғалту браузерге жеңіл екенін айыру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="a">
+<p class="q-text">1. Тінтуір келгенде карточканың түсі баяу, кеткенде бірден ауысады. Нені түзетесің?</p>
+<label><input type="radio" value="a"> <code>transition</code> жолын негізгі ережеге көшіремін</label>
+<label><input type="radio" value="b"> <code>:hover</code> ішіндегі уақытты ұзартамын</label>
+<label><input type="radio" value="c"> Ережеге <code>animation-direction: alternate</code> қосамын</label>
+<label><input type="radio" value="d"> <code>:hover</code> орнына <code>:active</code> жазамын</label>
+<p class="explain">Тінтуір кеткенде <code>:hover</code> ережесі түгел күшін жояды, ішіндегі <code>transition</code> та бірге кетеді. Уақытты ұзартсаң, келгендегі қозғалыс қана баяулайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Тінтуір тиген карточка үлкейгенде көршілері ығысып кетеді. Қай жазу оларды орнында қалдырады?</p>
+<label><input type="radio" value="a"> <code>width: 110%</code></label>
+<label><input type="radio" value="b"> <code>padding: 24px</code></label>
+<label><input type="radio" value="c"> <code>scale: 1.1</code></label>
+<label><input type="radio" value="d"> <code>font-size: 1.1em</code></label>
+<p class="explain"><code>scale</code> дайын суретті ғана үлкейтеді, беттегі орын бұрынғыша қалады. Қалған үшеуі қораптың өлшемін өзгертеді, сондықтан қатар қайта орналасады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Хабарлама <code>animation: rise 0.5s</code> арқылы көтеріліп шықты да, бірден бастапқы орнына секіріп түсті. Не жетіспейді?</p>
+<label><input type="radio" value="a"> <code>infinite</code></label>
+<label><input type="radio" value="b"> <code>linear</code></label>
+<label><input type="radio" value="c"> <code>alternate</code></label>
+<label><input type="radio" value="d"> <code>forwards</code></label>
+<p class="explain">Анимация біткен соң кадрлар күшін жояды, ал <code>forwards</code> соңғысын ұстап қалады. <code>infinite</code> қозғалысты қайталай береді, хабарлама бәрібір секіреді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. Үш нүкте кезекпен емес, бірге секіріп тұр. Толқын шығуы үшін не істейсің?</p>
+<label><input type="radio" value="a"> Әр нүктеге бөлек <code>@keyframes</code> жазамын</label>
+<label><input type="radio" value="b"> Әр нүктеге бөлек <code>animation-delay</code> беремін</label>
+<label><input type="radio" value="c"> Үшеуіне ортақ <code>animation-delay</code> беремін</label>
+<label><input type="radio" value="d"> Бәріне <code>ease-in-out</code> қисығын қоямын</label>
+<p class="explain">Қозғалысы бірдей, тек басталатын сәті бөлек болуы керек. Ортақ кідіріс үшеуін де бірдей кешіктіреді, олар бәрібір бірге секіреді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">5. Жүктелу сақинасына <code>animation: spin 1s infinite</code> жазылды, қисығы көрсетілмеген. Ол қалай айналады?</p>
+<label><input type="radio" value="a"> Тұрақты жылдамдықпен, үзіліссіз</label>
+<label><input type="radio" value="b"> Бір айналып, сол жерде тоқтайды</label>
+<label><input type="radio" value="c"> Әр екінші айналымда кері бұрылады</label>
+<label><input type="radio" value="d"> Әр айналымда бір үдеп, бір баяулайды</label>
+<p class="explain">Қисық жазылмаса, <code>ease</code> алынады, ал ол әр айналымда басынан басталады. Біркелкі айналу үшін <code>linear</code> керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Азайту блогына <code>.card { animation: none; }</code> жазылды да, карточкалар мүлде көрінбей қалды. Себебі неде?</p>
+<label><input type="radio" value="a"> <code>animation: none</code> элементті беттен алып тастайды</label>
+<label><input type="radio" value="b"> Негізгі ережеде <code>opacity: 0</code> тұр, оны анимация ғана өзгертетін</label>
+<label><input type="radio" value="c"> Азайту қосылғанда браузер карточкаларды жасырады</label>
+<label><input type="radio" value="d"> Медиа сұрау негізгі ережеден төмен тұр</label>
+<p class="explain"><code>animation: none</code> тек қозғалысты өшіреді, элементтің өз стилі қалады. Ол стильде карточка мөлдір болса, блокқа <code>opacity: 1</code> де керек.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Әлсіз телефонда өсетін жолақ үзіліп қозғалады: кадрларда <code>width</code> 0-ден 100%-ға дейін өзгереді. Алдымен нені байқап көресің?</p>
+<label><input type="radio" value="a"> <code>width</code> орнына <code>scale</code> қолданамын</label>
+<label><input type="radio" value="b"> Ұзақтығын 5 секундқа созамын</label>
+<label><input type="radio" value="c"> <code>width</code> қасына <code>height</code> қосамын</label>
+<label><input type="radio" value="d"> Қисығын <code>ease-in</code> деп ауыстырамын</label>
+<p class="explain"><code>width</code> әр кадрда орналасуды қайта есептетеді, <code>scale</code> ондай жұмыс сұрамайды. Ұзақтығы мен қисығы өзгерсе де, бір кадрдағы жұмыс сол күйі қалады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. Жабық мәзір <code>opacity: 0</code> арқылы ғана жасырылған. Пернетақтамен жүретін адамға не болады?</p>
+<label><input type="radio" value="a"> <code>Tab</code> мәзірді аттап өтеді</label>
+<label><input type="radio" value="b"> Мәзір бірінші <code>Tab</code> басылғанда ашылады</label>
+<label><input type="radio" value="c"> Фокус көрінбейтін сілтемелерге түсе береді</label>
+<label><input type="radio" value="d"> Бет сол жаққа жылжып кетеді</label>
+<p class="explain">Мөлдір элемент орнында қалады, сілтемелері де басылады. Адам фокустың қайда кеткенін көрмейді, сондықтан қасына <code>visibility: hidden</code> керек.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-15.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>15 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-14.html"><small>Алдыңғы</small>← CSS · 8-сабақ: Бейімделгіш бет</a>
+        <a class="next" href="week-16.html"><small>Келесі</small>CSS · 10-сабақ: Жоба: Наурыз фестивалінің беті →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

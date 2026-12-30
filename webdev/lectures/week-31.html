@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript, 1-сабақ: Неге TypeScript - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="TypeScript, 1-сабақ: Неге TypeScript - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, TypeScript · 1-сабақ. Қатені код іске қосылмай тұрып көру: алғашқы типтер және тип қатесін оқу.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-31.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-31.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TypeScript, 1-сабақ: Неге TypeScript - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-31.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, TypeScript · 1-сабақ. Қатені код іске қосылмай тұрып көру: алғашқы типтер және тип қатесін оқу.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="1">
+        <div class="num">TypeScript · 1-сабақ</div>
+        <h1>Неге TypeScript</h1>
+        <p>JavaScript кейбір қатені үндемей өткізіп жібереді: код жүреді, ал жауабы қате. Осы сабақта кодқа типтер қосасың, сонда редактор ондай жерді іске қоспай тұрып көрсетеді. Оның ағылшынша хабарын бөліктеп оқуды да үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 70 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-31" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-31" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#silent" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#silent" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>12 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Атқа тип жазып, қате мәнді код орындалмай тұрып ұстау</li><li>Типті өзің жазатын жер мен TypeScript өзі табатын жерді ажырату</li><li>Тип қатесінің ағылшынша хабарын бөліктеп оқып, себебін түзету</li><li><code>undefined</code> болуы мүмкін мәнді қолданбай тұрып тексеру</li><li>TypeScript нені ұстайтынын, нені ұстай алмайтынын айту</li></ul></div>
+
+<h2 id="silent">Қате бар, хабар жоқ</h2>
+<p>Театрға баратын сыныптың ақшасын <a href="week-17.html">JavaScript-тің бірінші сабағында</a> есептегенсің: билет 1200 теңге, 24 оқушы. Енді автобус ақысы қосылды, оны сынып жетекшісі формаға терген. Бетте шыққан санға қара.</p>
+<figure class="wd-live" data-wd="w31-trip" data-kind="web" data-view="page" data-h="190">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const price = 1200;
+const count = 24;
+const bus = "18000"; // формадан келді
+
+const total = price * count + bus;
+document.querySelector("#total").textContent = `${total} теңге`;</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h2&gt;Театрға жинайтын ақша&lt;/h2&gt;
+&lt;p id="total"&gt;&lt;/p&gt;
+&lt;p&gt;24 билет пен автобус&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">#total { margin: 0; font-size: 2rem; font-weight: 700; color: #8a1f3d; }</code></pre></div>
+<figcaption><code>"18000"</code> мәнінен тырнақшаны алып тастап, қайта іске қос. Дұрыс жауап - 46800 теңге.</figcaption>
+</figure>
+<p>Екі миллиардтан асып кетті. Себебі саған таныс: <code>bus</code> ішінде сан емес, мәтін тұр, сондықтан <code>+</code> қоспай, жалғап қойды. Жаманы сол, JavaScript бұл туралы ештеңе айтпады. Бет ашық, консоль таза, тек жауабы қате.</p>
+<p>Алты жолдық кодта тырнақша көзге түседі, алты жүз жолдық кодта оны байқау қиын. Мұндай жерді адам емес, бағдарлама іздегені дұрыс.</p>
+<p>Мынау - сол есеп. Файлдың аты енді <code>script.ts</code>, ал үш аттың жанына <code>: number</code> деп жазылған.</p>
+<figure class="wd-live" data-wd="w31-typed" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const price: number = 1200;
+const count: number = 24;
+const bus: number = "18000";
+
+const total = price * count + bus;
+console.log(`Жинайтын ақша: ${total} теңге`);</code></pre></div>
+<figcaption>Хабар 3-жолды көрсетіп тұр. Сол жолдағы тырнақшаны алып тастап, қайта іске қос: хабар жоғалады, сан дұрысталады.</figcaption>
+</figure>
+<p><code>: number</code> деген жазу «мұнда сан тұруы керек» дейді. Үшінші жолда оған мәтін берілді, сондықтан қате соңғы нәтижеден емес, дәл өзі пайда болған жолдан табылды. Кодты ашсаң, <code>bus</code> сөзінің асты қызыл сызылып тұрғанын көресің: ол іске қоспай-ақ шығады.</p>
+<p>Осылай тексеретін құралдың аты - <strong>TypeScript</strong>. Ол мүлде бөлек тіл емес, типтер қосылған JavaScript. Осыған дейін үйренгеніңнің бәрі мұнда да жұмыс істейді, тек файлдың аты <code>.js</code> емес, <code>.ts</code> болып бітеді.</p>
+<p>Хабардың астында код бәрібір орындалғанын байқадың ба? TypeScript ескертеді, бірақ тоқтатпайды. Нағыз жобада тип қатесі бар нұсқа сайтқа шығарылмайды.</p>
+<h2 id="annotate">Типті кім жазады</h2>
+<p>Аттан кейін қос нүктемен жазылған типті <strong>тип аннотациясы</strong> (<span class="term-en">type annotation</span>) дейді. Типтердің аттары саған таныс, <code>typeof</code> дәл осыларды шығаратын:</p>
+<pre data-lang="ts"><code class="language-typescript">let city: string = "Қостанай";
+let temp: number = -14;
+let snowing: boolean = true;</code></pre>
+<p>Үш жол да дұрыс, бірақ мұнда типті жазбаса да болар еді. Келесі мысалда бірде-бір аннотация жоқ, ал қате бәрібір табылды.</p>
+<figure class="wd-live" data-wd="w31-infer" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">let book = "Дала ертегілері";
+let pages = 512;
+let inStock = true;
+
+pages = pages + 16;
+inStock = "жоқ";
+
+console.log(book, pages, inStock);</code></pre></div>
+<figcaption>Кодты басып аш та, компьютерде меңзерді <code>pages</code> сөзінің үстіне апар: оның типі шығады. Сосын <code>"жоқ"</code> орнына <code>false</code> жаз.</figcaption>
+</figure>
+<p><code>let inStock = true</code> жолын оқыған TypeScript бұл атта логикалық мән тұратынын түсінді. Берілген мәнге қарап, типті өзі табуын <strong>типті анықтау</strong> (<span class="term-en">type inference</span>) дейді. Тип мәннен анық көрініп тұрса, оны жазбайсың.</p>
+<p>Өзің жазатын үш жағдай бар:</p>
+<table><thead><tr><th scope="col">Жағдай</th><th scope="col">Мысалы</th><th scope="col">Себебі</th></tr></thead><tbody><tr><td>функцияның параметрі</td><td><code>function fare(km: number)</code></td><td>мән функция шақырылғанда ғана келеді</td></tr><tr><td>мәні кейін берілетін айнымалы</td><td><code>let winner: string;</code></td><td>әзірге қарайтын мән жоқ</td></tr><tr><td>не күтетініңді айтқың келсе</td><td><code>const bus: number = …</code></td><td>сай келмесе, қате осы жолдан шығады</td></tr></tbody></table>
+<div class="wd-predict" data-wd="w31-seats" data-kind="ts" data-view="console">
+<p class="wd-q">Кодта бірде-бір тип жазылмаған. Консольдің басына не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">let seats = 40;
+seats = "41";
+console.log(seats);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w31-seats" value="0"> <span><code>TS2304 Cannot find name 'seats'.</code></span></label><label><input type="radio" name="w31-seats" value="1"> <span><code>TS2588 Cannot assign to 'seats' because it is a constant.</code></span></label><label><input type="radio" name="w31-seats" value="2"> <span><code>TS2322 Type 'string' is not assignable to type 'number'.</code></span></label><label><input type="radio" name="w31-seats" value="3"> <span><code>Тип жазылмаған, сондықтан хабар шықпайды</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Бірінші жолдан-ақ <code>seats</code> типі <code>number</code> болып анықталды. Екінші жолда оған мәтін берілді, хабар соны айтып тұр: мәтін сан тұратын жерге сыймайды. Ат бар, әрі ол <code>let</code> арқылы жасалған, сондықтан қалған екі хабар бұл жерге жатпайды.</p></div>
+</div>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Тип кіші әріппен жазылады: <code>number</code>, <code>string</code>, <code>boolean</code>. Бас әріппен жазылған <code>Number(…)</code> - мәтіннен сан жасайтын функция. Біріншісі ештеңені өзгертпейді, екіншісі жаңа мән береді.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: const атының типі неге <code>1200</code> болып көрінеді</summary><div class="details-body">
+<p>Меңзерді <code>const price = 1200</code> жолындағы атқа апарсаң, <code>number</code> емес, <code>1200</code> шығады. <code>const</code> арқылы жасалған ат ешқашан өзгермейді, сондықтан TypeScript оның типін мәннің өзіне дейін дәлдейді. <code>1200</code> - әрі сан, сондықтан оны <code>number</code> күтілген жердің бәріне беруге болады. Мұндай дәл типтердің пайдасын <a href="week-34.html">кейін көресің</a>.</p>
+</div></details>
+<h2 id="read">Хабарды бөліктеп оқу</h2>
+<p>Тип қатесінің хабары ағылшынша, бірақ құрылысы көбіне бірдей. Жаңағы хабарды бөлшектеп шығайық:</p>
+<table><thead><tr><th scope="col">Бөлігі</th><th scope="col">Не дейді</th></tr></thead><tbody><tr><td><code>TS2322</code></td><td>қатенің нөмірі, керек болса, интернеттен осы арқылы іздейсің</td></tr><tr><td><code>Type 'string'</code></td><td>сенің бергенің - мәтін</td></tr><tr><td><code>is not assignable to</code></td><td>бұл жерге беруге болмайды</td></tr><tr><td><code>type 'number'</code></td><td>мұнда сан күтілген</td></tr></tbody></table>
+<p>Бірінші тырнақшада - берілгені, екіншісінде - күтілгені. Екеуін салыстырсаң, не болғаны бірден белгілі.</p>
+<p><strong>Тип қатесі</strong> (<span class="term-en">type error</span>) мұнымен бітпейді. Мына кодта үш қате бар, үшеуінің хабары үш түрлі.</p>
+<figure class="wd-live" data-wd="w31-three" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const city: string = "Қостанай";
+const wind: number = 12;
+
+console.log(city.toUppercase());
+console.log(`Желдің жылдамдығы: ${wnd}`);
+
+if (wind === "12") {
+  console.log("Велосипедке шықпа");
+}</code></pre></div>
+<figcaption>Консольдің басына көтеріліп, бірінші хабарды оқы да, сол жолды ғана түзет. Қайта іске қосқанда неше хабар қалды? Осылай үшеуін де бітір.</figcaption>
+</figure>
+<table><thead><tr><th scope="col">Хабардың басы</th><th scope="col">Не болған</th></tr></thead><tbody><tr><td><code>Property 'toUppercase' does not exist on type 'string'</code></td><td>мәтінде <code>toUppercase</code> деген әдіс жоқ</td></tr><tr><td><code>Did you mean 'toUpperCase'?</code></td><td>«осыны айтқың келді ме?» деген ұсыныс, көбіне дұрыс болып шығады</td></tr><tr><td><code>Cannot find name 'wnd'</code></td><td><code>wnd</code> деген ат еш жерде жасалмаған</td></tr><tr><td><code>This comparison appears to be unintentional</code></td><td>сан мен мәтін ешқашан тең болмайды, салыстырудың мәні жоқ</td></tr></tbody></table>
+<p>JavaScript бірінші қатеде тоқтап, қалған екеуін айтпас еді. Үшіншісі туралы мүлде үндемес еді: шарт әрдайым <code>false</code> болып, ескерту жай ғана шықпай қалар еді. TypeScript үшеуін бірден тапты, себебі ол кодты орындамайды, оқып шығады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Қызыл сызықтан құтылу үшін аннотацияны өшіріп тастау. <code>const bus: number = "18000"</code> жолынан <code>: number</code> дегенді алсаң, хабар жоғалады, ал екі миллиард теңге қайтып келеді. Хабар - қатенің өзі емес, оның белгісі. Мән формадан мәтін болып келсе, оны түрлендір: <code>Number(bus)</code>.</p>
+</div>
+<h2 id="strict">Мән жоқ болып шықса ше</h2>
+<p>60 метрге жүгіргендердің ішінен 9 секундтан тез біреуін іздейміз. <a href="week-22.html">Массив әдістері сабағынан</a> білесің: <code>find</code> ешкімді таппаса, <code>undefined</code> қайтарады.</p>
+<figure class="wd-live" data-wd="w31-fast" data-kind="ts" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">const times = [9.4, 10.2, 9.9];
+
+const fast = times.find((time) =&gt; time &lt; 9);
+console.log(`Рекорд: ${fast.toFixed(2)} секунд`);</code></pre></div>
+<figcaption><code>toFixed(2)</code> санды үтірден кейін екі таңбамен жазады. Соңғы жолды <code>if (fast !== undefined) { … }</code> ішіне ал: енді хабар да жоқ, бағдарлама да құламайды.</figcaption>
+</figure>
+<p>Мұнда екі хабар бар. <code>'fast' is possibly 'undefined'</code> код орындалмай тұрып шықты: «бұл аттың ішінде <code>undefined</code> болуы мүмкін». <code>TypeError</code> - сол қауіптің іске асқаны, бағдарлама құлады. Ал тізімде 9 секундтан тез біреу болса, бәрі дұрыс жүрер еді, сондықтан мұндай қате JavaScript-те айлап жасырына алады.</p>
+<p><code>fast</code> атының типі - <code>number | undefined</code>. Тік сызықты «не» деп оқы: сан не <code>undefined</code>. <code>if</code> арқылы тексерсең, TypeScript блоктың ішінде тек сан қалғанын түсінеді. Мұндай типтерді <a href="week-34.html">кейін</a> толық өтеміз.</p>
+<p>Осы тексеруді <strong>қатаң режим</strong> (<span class="term-en">strict mode</span>) береді, TypeScript-тің 6-нұсқасынан бастап ол өзі қосулы тұрады. Режимнің екінші талабы - параметрдің типі жазылуы керек:</p>
+<pre data-lang="ts"><code class="language-typescript">// Parameter 'km' implicitly has an 'any' type.
+function fare(km) {
+  return 500 + km * 90;
+}</code></pre>
+<p><code>any</code> - «кез келген» деген сөз. Параметрдің типі белгісіз, демек TypeScript оны тексере алмайды, хабар соны ескертіп тұр. <code>km: number</code> деп жазсаң, функцияға бөтен мән өтпейді:</p>
+<div class="wd-predict" data-wd="w31-argument" data-kind="ts" data-view="console">
+<p class="wd-q">Функцияға сан орнына мәтін берілді. Консольдің басына не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function fare(km: number) {
+  return 500 + km * 90;
+}
+
+console.log(fare("он бес"));</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w31-argument" value="0"> <span><code>TS2304 Cannot find name 'fare'.</code></span></label><label><input type="radio" name="w31-argument" value="1"> <span><code>TS2345 Argument of type 'string' is not assignable to parameter of type 'number'.</code></span></label><label><input type="radio" name="w31-argument" value="2"> <span><code>TS18048 'km' is possibly 'undefined'.</code></span></label><label><input type="radio" name="w31-argument" value="3"> <span><code>TS7006 Parameter 'km' implicitly has an 'any' type.</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Құрылысы бұрынғыдай: алдымен берілгені, сосын күтілгені. Жаңасы екі сөз ғана: <code>Argument</code> - функция шақырылғанда берілген мән, <code>parameter</code> - оны қабылдайтын ат. Астында <code>NaN</code> шықты: TypeScript болмаса, көретінің тек осы болар еді.</p></div>
+</div>
+<h2 id="erase">Типтер браузерге жетпейді</h2>
+<p>Мына функция өз мәтінін консольге шығарады. Жазылған кодпен салыстыр.</p>
+<figure class="wd-live" data-wd="w31-itself" data-kind="ts" data-view="console">
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">function ticket(age: number, full: number) {
+  const half: number = full / 2;
+  return age &lt; 7 ? half : full;
+}
+
+console.log(String(ticket));</code></pre></div>
+<figcaption>Екінші жолдағы <code>full / 2</code> есебін <code>full * 0.6</code> қыл, сосын параметрлерге <code>, city: string</code> деп қос. Консольде қайсысы толық шықты, қайсысының аты ғана қалды?</figcaption>
+</figure>
+<p>Консольдегі функцияда бірде-бір тип жоқ. Браузер TypeScript-ті түсінбейді, сондықтан код оған жетпей тұрып <strong>компилятордан</strong> (<span class="term-en">compiler</span>) өтеді. Ол алдымен типтерді тексереді, сосын барлық аннотацияны алып тастап, кәдімгі JavaScript қалдырады. Мұны <strong>типтерді өшіру</strong> (<span class="term-en">type erasure</span>) дейді.</p>
+<p>Бұдан екі нәрсе шығады. Типтер бағдарламаны баяулатпайды. Ал код орындалып тұрғанда олар ештеңені қорғамайды.</p>
+<div class="wd-predict" data-wd="w31-saved" data-kind="ts" data-view="console">
+<p class="wd-q"><code>localStorage</code> ішінде ескі нұсқадан қалған мәтін бар екен. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.ts" data-lang="ts"><code class="language-typescript">localStorage.setItem("score", '"15"');
+
+const score: number = JSON.parse(localStorage.getItem("score") ?? "0");
+console.log(typeof score, score + 1);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w31-saved" value="0"> <span><code>number 16</code></span></label><label><input type="radio" name="w31-saved" value="1"> <span><code>TS2322 Type 'string' is not assignable to type 'number'.</code></span></label><label><input type="radio" name="w31-saved" value="2"> <span><code>number 151</code></span></label><label><input type="radio" name="w31-saved" value="3"> <span><code>string 151</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>JSON.parse</code> қандай мән қайтаратынын TypeScript білмейді: ол мәтіннің ішінде жасырулы. Сондықтан <code>: number</code> деген сөзіңе сеніп, үндемейді. Ал код орындалғанда аннотация жоқ, <code>score</code> ішінде мәтін тұр, <code>+</code> оны жалғап қойды.</p></div>
+</div>
+<p>TypeScript кодтың ішін көреді, сырттан келетін деректі көрмейді. Ондай мәнді код орындалып тұрғанда өзің тексересің, мысалы <code>Number(…)</code> пен <code>Number.isNaN(…)</code> арқылы. TypeScript-тің шегін дәл білген жөн:</p>
+<table><thead><tr><th scope="col">TypeScript ұстайды</th><th scope="col">Ұстамайды</th></tr></thead><tbody><tr><td>сан орнына берілген мәтін</td><td>қате формула: <code>+</code> орнына <code>-</code></td></tr><tr><td>қате жазылған ат</td><td>шекарадағы қате: <code>&lt;=</code> орнына <code>&lt;</code></td></tr><tr><td>тексерілмеген <code>undefined</code></td><td>сырттан келген бүлінген дерек</td></tr></tbody></table>
+<details class="wd-deep"><summary>Тереңірек: бірлігі шатасқан сан Марс аппаратын қалай жойды</summary><div class="details-body">
+<p>1999 жылы NASA-ның Mars Climate Orbiter аппараты Марстың маңында жоғалып кетті. Бір бағдарлама қозғалтқыш әсерін фунт-күшпен есептеп берген, екіншісі сол санды ньютон деп оқыған: айырмасы 4,45 есе. Екеуі де <code>number</code>, сондықтан мұндай қатені тип ұстамас еді. Оған бірлігі жазылған ат (<code>impulseNewton</code>) пен жауабы алдын ала белгілі мысал көмектеседі.</p>
+</div></details>
+<h2 id="own">Өз компьютеріңде</h2>
+<p>VS Code TypeScript-ті өзі түсінеді, қосымша ештеңе орнатпайсың.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li><code>menin-betim</code> бумасында <code>birinshi.ts</code> деген файл құр.</li><li>Ішіне <code>let price: number = "1200";</code> деп жаз. <code>price</code> сөзінің астында қызыл толқын сызық шығады.</li><li>Меңзерді сол сөздің үстіне апарып, хабарды оқы. Берілгені қайсысы, күтілгені қайсысы?</li><li>Тырнақшаны алып таста, сызық жоғалады.</li><li>JavaScript кезеңінде жазған <code>script.js</code> файлыңның көшірмесін <code>script.ts</code> деп атап көр. Қызыл сызық шықса, оны түзетпей тұрып хабарын оқып шық.</li></ol>
+</div>
+<p>Мұндай файлды <code>&lt;script src="script.ts"&gt;</code> деп браузерге тікелей қосуға болмайды: алдымен оны JavaScript-ке айналдыру керек. Ол жұмысты өзі істейтін құралды <a href="week-37.html">кейінірек</a> орнатасың, ал осы беттегі редактор оны әр іске қосқанда өзі істейді.</p>
+<p>Енді тапсырмалар. Әрқайсысында «Типтерде қате жоқ» деген талап өзі тексеріледі.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-station" data-wd="w31-station" data-kind="ts" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Метеостанция</h3></div>
+<p>Метеостанцияның бағдарламасы үш мәлімет сақтайды. Аттар жасалған, бірақ типі жазылмағандықтан, оларға кез келген мәнді салуға болады.</p>
+<p>Алғашқы үш жолдағы аттарға тип жаз: <code>city</code> - мәтін, <code>temp</code> - сан, <code>snowing</code> - логикалық мән. Қалған жолдар өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-gym" data-wd="w31-gym" data-kind="ts" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Жабық спортзал</h3></div>
+<p>Спортзал бүгін жөндеуде, ал тақтада «Кіруге болады» деп тұр. TypeScript екі жерді көрсетті. Хабарларын оқып, мәндерді түзет.</p>
+<p>Дұрысталған код мынаны шығарады:</p>
+<pre data-lang="text"><code class="language-plaintext">Кіші зал: бос орын 18
+Жабық</code></pre>
+<p>Аннотациялар дұрыс жазылған, оларға тиіспе: қате мәндердің өзінде.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-hotel" data-wd="w31-hotel" data-kind="ts" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>3 деген қонақ</h3></div>
+<p>Қонақүйдің түбіртегінде «3: NaN теңге» деп жазылған. Есептің өзі дұрыс: бір түн 12000 теңге, таңғы ас күніне 2500 теңге. Қате функцияда емес, оны шақырған жерде.</p>
+<ol><li>Үш параметрге тип жаз: <code>guest</code> - мәтін, <code>nights</code> - сан, <code>breakfast</code> - логикалық мән.</li><li>Типтер орнына келген соң, TypeScript қате жерді өзі көрсетеді. Соны түзет, сонда консольге <code>Әлия: 43500 теңге</code> шығады.</li></ol>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-cheaper" data-wd="w31-cheaper" data-kind="ts" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Арзаны қайсысы</h3></div>
+<p>Екі касса бір концертке билет сатады. <code>cheaper</code> функциясы формадан келген екі бағаны алып, арзанын қайтаруы керек. Бірақ <code>cheaper("990", "1200")</code> дегенге <code>1200</code> деп жауап береді: мәтіндер сөздіктегідей, бірінші таңбасына қарап салыстырылды.</p>
+<p>TypeScript үндемейді, себебі екі мәтінді салыстыруға болады. Ол сенің не күтетініңді білмейді. <code>first</code> пен <code>second</code> атына <code>: number</code> деп жазып, соны айт, сосын шыққан қатені түзет. Функция арзан бағаны сан қылып қайтарсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-trap" data-wd="w31-trap" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Үш қатені әдейі жаса</h3></div>
+<p>Осыған дейін TypeScript сенің қатеңді іздеді. Енді керісінше: қатені өзің жасайсың.</p>
+<p><code>// @ts-expect-error</code> деген түсініктеме «келесі жолда тип қатесі болуы тиіс» дегенді білдіреді. Қате бар болса, TypeScript үндемейді, жоқ болса, түсініктеменің өзін қызыл сызады. Қазір үш жол да дұрыс жазылған, сондықтан үш хабар тұр.</p>
+<p>Әр жолда теңдіктен <strong>кейінгі</strong> бір мәнді не бір сөзді ғана бұз, сонда үстінде аталған қате пайда болады. Үш хабар да жоғалуы керек. <code>ticket</code> функциясына, <code>: number</code> аннотациясына және түсініктемелерге тиіспе.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lost" data-wd="w31-lost" data-kind="ts" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Табылған заттар бөлмесі</h3></div>
+<p>Мектептегі «Табылған заттар» бөлмесіне сұрау түседі. <code>search(word)</code> функциясы тізімнен сол сөзі бар бірінші затты іздейді, бірақ зат жоқ болса, бағдарлама құлайды. TypeScript мұны алдын ала ескертіп тұр.</p>
+<p>Функцияны аяқта:</p>
+<ul><li>зат табылса, <code>Табылды: КӨК ҚАЛАМ</code> түріндегі мәтін қайтар, заттың аты бас әріппен жазылады;</li><li>табылмаса, <code>«телефон» табылмады</code> түріндегі мәтін қайтар, тырнақша ішінде ізделген сөз тұрады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-rent" data-wd="w31-rent" data-kind="ts" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Велосипед жалдау</h3></div>
+<p>Саябақта велосипед жалдайтын орын бар. Адам формаға сағат санын тереді, дулығаны белгілеп таңдайды. <code>rentPrice</code> функциясын өзің жаз.</p>
+<ul><li>Бірінші параметр <code>hoursText</code> - формадан келген мәтін, екіншісі <code>helmet</code> - дулыға керек пе, логикалық мән.</li><li>Бірінші сағат 700 теңге, одан кейінгі әр сағат 400 теңге. Дулыға болса, жалпы бағаға 200 теңге қосылады.</li><li>Нәтиже <code>1700 теңге</code> түріндегі мәтін.</li><li>Сағат саны түсініксіз жазылса, нөл не теріс болса, <code>Сағат санын дұрыс жаз</code> деген мәтін қайтады. Сағат бүтін болады деп есепте.</li></ul>
+<p>Мысалы, <code>rentPrice("3", true)</code> нәтижесі - <code>1700 теңге</code>, ал <code>rentPrice("екі", false)</code> нәтижесі - <code>Сағат санын дұрыс жаз</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-own" data-wd="w31-own" data-kind="ts" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз есебің TypeScript-те</h3></div>
+<p><a href="week-17.html">JavaScript-тің бірінші сабағында</a> өз өміріңнен бір есеп шығарған едің. Соны не жаңасын TypeScript-те жаз. Ойы өзіңдікі, талаптары мынадай:</p>
+<ul><li><code>result</code> деген функция бар: кемінде екі параметрі болады, әр параметрдің типі жазылған, жауабын бір сөйлем қылып қайтарады;</li><li><code>string</code>, <code>number</code>, <code>boolean</code> типтерінің үшеуі де аннотацияда кемінде бір рет кездеседі;</li><li>функция әртүрлі мәндермен кемінде екі рет шақырылып, консольге екі түрлі сөйлем шығады;</li><li><code>any</code> мен <code>@ts-ignore</code> қолданылмайды.</li></ul>
+<p>Мекенжайың мен телефон нөміріңді кодқа жазба.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>TypeScript - типтер қосылған JavaScript. Файл <code>.ts</code> деп аталады, бұрын үйренген кодтың бәрі онда да жұмыс істейді.</li><li><code>const bus: number = …</code> деген жазу мәнді санға айналдырмайды. Ол «мұнда сан тұруы керек» дейді, сай келмесе, қате сол жолдан шығады.</li><li>Мән сол жолда берілсе, типті TypeScript өзі анықтайды. Функцияның параметріне және мәні кейін берілетін айнымалыға өзің жазасың.</li><li><code>Type 'A' is not assignable to type 'B'</code> хабарында бірінші тұрған - берілгені, екінші тұрған - күтілгені.</li><li><code>is possibly 'undefined'</code> шықса, мәнді алдымен <code>if</code> арқылы тексер.</li><li>Типтер код орындалғанда болмайды. Формадан, <code>localStorage</code>-тен және серверден келген мәнді бөлек тексересің.</li><li>Хабарды өшірме, себебін түзет.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>тип аннотациясы</strong> (<span class="term-en">type annotation</span>)</dt><dd>Аттан кейін қос нүктемен жазылған белгі: бұл жерде қандай мән тұруы керегін айтады.</dd></div><div><dt><strong>типті анықтау</strong> (<span class="term-en">type inference</span>)</dt><dd>TypeScript-тің берілген мәнге қарап, жазылмаған түрді өзі табуы.</dd></div><div><dt><strong>тип қатесі</strong> (<span class="term-en">type error</span>)</dt><dd>Күтілген мен берілген мәннің түрі сай келмеген жер. Код орындалмай тұрып табылады.</dd></div><div><dt><strong>қатаң режим</strong> (<span class="term-en">strict mode</span>)</dt><dd>Параметрдің түрі жазылуын және мән жоқ болып шығатын жағдайдың тексерілуін талап ететін баптау.</dd></div><div><dt><strong>компилятор</strong> (<span class="term-en">compiler</span>)</dt><dd>Кодты тексеріп, браузер түсінетін JavaScript-ке айналдыратын бағдарлама.</dd></div><div><dt><strong>типтерді өшіру</strong> (<span class="term-en">type erasure</span>)</dt><dd>Код орындалмас бұрын одан барлық аннотацияны алып тастау.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd31-self"><li><input type="checkbox"> <span>Атқа тип жазып, қате мәнді код орындалмай тұрып ұстау</span></li><li><input type="checkbox"> <span>Типті өзің жазатын жер мен TypeScript өзі табатын жерді ажырату</span></li><li><input type="checkbox"> <span>Тип қатесінің ағылшынша хабарын бөліктеп оқып, себебін түзету</span></li><li><input type="checkbox"> <span><code>undefined</code> болуы мүмкін мәнді қолданбай тұрып тексеру</span></li><li><input type="checkbox"> <span>TypeScript нені ұстайтынын, нені ұстай алмайтынын айту</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. <code>const bus: number = "18000";</code> жолындағы <code>: number</code> не істейді?</p>
+<label><input type="radio" value="a"> Мәтінді санға айналдырады</label>
+<label><input type="radio" value="b"> Код орындалғанда мәнді тексереді</label>
+<label><input type="radio" value="c"> Мұнда сан күтілетінін айтады, мәтінге қате көрсетеді</label>
+<label><input type="radio" value="d"> Мәтіннің ұзындығын шектейді</label>
+<p class="explain">Аннотация мәнді өзгертпейді, тек не күтетініңді айтады. Мәтінді санға <code>Number("18000")</code> айналдырады, ал код орындалғанда аннотация мүлде болмайды.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">2. Қай атқа типті өзің жазған дұрыс?</p>
+<pre data-lang="ts"><code class="language-typescript">let city = "Орал";
+let winner;
+const total = 5 * 120;
+const open = total &gt; 500;</code></pre>
+<label><input type="radio" value="a"> <code>city</code></label>
+<label><input type="radio" value="b"> <code>winner</code></label>
+<label><input type="radio" value="c"> <code>total</code></label>
+<label><input type="radio" value="d"> <code>open</code></label>
+<p class="explain">Қалған үшеуінде мән сол жолдың өзінде тұр, TypeScript типін өзі анықтайды. <code>winner</code> мәні кейін беріледі, сондықтан <code>let winner: string;</code> деп жазу керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Хабар: <code>Type 'number' is not assignable to type 'string'.</code> Не болған?</p>
+<label><input type="radio" value="a"> Сан мен мәтін салыстырылған</label>
+<label><input type="radio" value="b"> Сан күтілген жерге мәтін берілген</label>
+<label><input type="radio" value="c"> Айнымалының аты табылмаған</label>
+<label><input type="radio" value="d"> Мәтін күтілген жерге сан берілген</label>
+<p class="explain">Бірінші аталған тип - берілгені, екіншісі - күтілгені. Керісінше оқыса, дұрыс тұрған жерді бұзып аласың.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. Кодта <code>const age: number = JSON.parse(text);</code> деп жазылған, ал <code>text</code> ішінде <code>"он төрт"</code> деген JSON мәтіні келді. Не болады?</p>
+<label><input type="radio" value="a"> Хабар шықпайды, <code>age</code> ішінде мәтін жүреді</label>
+<label><input type="radio" value="b"> TypeScript осы жолды қызыл сызады</label>
+<label><input type="radio" value="c"> Браузер аннотацияны тексеріп, тоқтайды</label>
+<label><input type="radio" value="d"> <code>age</code> мәні өздігінен <code>NaN</code> болады</label>
+<p class="explain"><code>text</code> ішінде не барын TypeScript білмейді, сондықтан сөзіңе сенеді. Код орындалғанда аннотация жоқ, тексеретін ешкім қалмайды.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>'item' is possibly 'undefined'</code> деген хабар шықты. Дұрыс түзету қайсысы?</p>
+<label><input type="radio" value="a"> <code>item</code> атына <code>: string</code> деп жазу</label>
+<label><input type="radio" value="b"> Алдымен <code>if (item !== undefined)</code> деп тексеру</label>
+<label><input type="radio" value="c"> <code>const</code> орнына <code>let</code> жазу</label>
+<label><input type="radio" value="d"> Хабарды елемеу, код бәрібір орындалады</label>
+<p class="explain">Мән шынымен жоқ болып шығуы мүмкін, оған жауапты <code>if</code> береді. Аннотация жазсаң, хабар сол жолға көшеді, ал елемесең, бағдарлама бір күні құлайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. Қай қатені TypeScript таппайды?</p>
+<label><input type="radio" value="a"> <code>if (count === "5")</code>, мұнда <code>count</code> - сан</label>
+<label><input type="radio" value="b"> <code>title.toUpercase()</code></label>
+<label><input type="radio" value="c"> Орташа баға шығару үшін қосындыны 3-ке емес, 4-ке бөлу</label>
+<label><input type="radio" value="d"> <code>let n: number = "3"</code></label>
+<p class="explain">3 те, 4 те - сан, типі дұрыс. Есептің мағынасын TypeScript білмейді, сондықтан ондай қатені мысалмен тексересің. Қалған үшеуінде тип не ат сай емес.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">7. Мына функцияны дүкеннің беті күніне мың рет шақырады. Аннотациялар оның жұмысын баяулата ма?</p>
+<pre data-lang="ts"><code class="language-typescript">function total(price: number, count: number) {
+  return price * count;
+}</code></pre>
+<label><input type="radio" value="a"> Иә, әр шақыруда екі сан тексеріледі</label>
+<label><input type="radio" value="b"> Иә, файл үлкейіп, бет баяу ашылады</label>
+<label><input type="radio" value="c"> Жоқ, браузер типтерді бір рет қана тексереді</label>
+<label><input type="radio" value="d"> Жоқ, браузерге жеткен кодта аннотация болмайды</label>
+<p class="explain">Компилятор типтерді тексеріп болып, өшіріп тастайды. Браузер <code>function total(price, count)</code> деген кәдімгі JavaScript алады, тексеретін ештеңе қалмайды.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. <code>typed</code> - формадан келген мәтін. <code>let seats: number = typed;</code> жолы қате. Қайсысы мәселені шын шешеді?</p>
+<label><input type="radio" value="a"> <code>let seats = Number(typed);</code></label>
+<label><input type="radio" value="b"> <code>let seats = typed;</code></label>
+<label><input type="radio" value="c"> <code>let seats: string = typed;</code></label>
+<label><input type="radio" value="d"> <code>let seats: number = "typed";</code></label>
+<p class="explain">Есепке сан керек, сондықтан мәнді түрлендіру керек. Екінші мен үшінші нұсқада хабар жоғалады, бірақ <code>seats + 1</code> қосудың орнына жалғап қояды. Соңғысында қате сол күйі қалады.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-31.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>12 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-29.html"><small>Алдыңғы</small>← JavaScript · 13-сабақ: Модуль, класс және тұйықталу</a>
+        <a class="next" href="week-32.html"><small>Келесі</small>TypeScript · 2-сабақ: Функция мен массив типтері →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

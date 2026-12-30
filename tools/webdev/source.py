@@ -3,7 +3,7 @@
 
 lesson(n, text) -> Lesson: алдыңғы сөзі, бөлімдері, мысалдары, тапсырмалары, тесті және барлық қатесі.
 Қате пішіні: «файл:жол [блок] ереже». Бір қате қалғанын жасырмайды: бәрі бірден жиналады.
-Файлдардан тек plan.py мен дерекқорлар тізімін біледі, ештеңе жазбайды (бірлік тест: tests/academy/webdev_test.py).
+Файлдардан тек plan.py, terms.py және дерекқорлар тізімін біледі, ештеңе жазбайды (бірлік тест: tests/academy/webdev_test.py).
 """
 import html
 import re
@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from . import plan as P
+from . import terms as T
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(__file__).resolve().parent / "lessons"
@@ -27,7 +28,8 @@ ID = re.compile(r"[a-z][a-z0-9-]{0,29}")
 RESERVED = {"main", "goals", "exercises", "quiz", "summary", "terms", "wl-play", "wl-h", "wp-k", "exercises-h", "self"}
 
 # Тексеру көмекшілері: құмсалғыштың ішінде бар функциялар (assets/js/ao-weblab-frame.js). Қалғаны - браузердің өзінікі.
-HELPERS = {"$", "$$", "text", "css", "rect", "click", "type", "press", "check", "select", "submit", "wait", "tick", "logs", "out", "eq", "near", "color", "hover", "src", "uses"}
+HELPERS = {"$", "$$", "text", "css", "rect", "color", "visible", "click", "type", "press", "check", "select", "submit", "hover", "focus", "wait", "tick", "reload", "eq", "near", "src", "uses",
+           "get", "data", "mod", "scheme", "motion"}
 BROWSER = set("""Array Boolean Date Error JSON Map Math Number Object Promise RegExp Set String Symbol parseInt parseFloat isNaN isFinite structuredClone matchMedia getComputedStyle
 setTimeout clearTimeout setInterval clearInterval fetch alert confirm prompt CustomEvent Event MouseEvent KeyboardEvent InputEvent FormData URL URLSearchParams requestAnimationFrame encodeURIComponent
 decodeURIComponent queueMicrotask NodeFilter DOMParser""".split())
@@ -251,6 +253,8 @@ class Lesson:
                 self.err(ln, "terms", f"«{c[1]}»: екінші баған ағылшынша болуы керек")
             if re.search(r"(?<!\w)" + re.escape(c[0].lower()) + r"(?!\w)", c[2].lower()):
                 self.err(ln, "terms", f"«{c[0]}» сөзі өз түсіндірмесінде қайталанған: ойын мен карточкада жауабын айтып қояды")
+            if T.clash(c[0], c[1]):
+                self.err(ln, "terms", T.clash(c[0], c[1]))
             if len(c[2]) > 200:
                 self.err(ln, "terms", f"түсіндірме {len(c[2])} таңба: 200-ден аспасын")
             self.terms.append((c[0], c[1], c[2], ln))
@@ -290,6 +294,9 @@ class Lesson:
 
         def bold(m):
             a, b = m.group(1), m.group(2)
+            want = T.BY_EN.get(html.unescape(b or "").lower())
+            if want and not html.unescape(a).lower().startswith(want.lower()[:-1]):
+                self.err(ln, where, T.clash(html.unescape(a), html.unescape(b)))
             if b and html.unescape(b).lower() in getattr(self, "term_en", {}):
                 return f'<strong>{a}</strong> (<span class="term-en">{b}</span>)'
             return f"<strong>{a}</strong>" + (f" ({b})" if b else "")
@@ -495,8 +502,6 @@ class Lesson:
                 out[k] = at[k][0]
         if kind == "sql" and "db" not in out and "db" not in at:
             self.err(ln, where, "SQL үшін «@ db: атауы» керек (бос дерекқор болса, @ db: bos)")
-        if kind != "sql" and "db" in at:
-            self.err(at["db"][1], where, "@ db тек SQL мысалында болады")
         return out
 
     def take(self, ln, i, where, box=None):
@@ -780,13 +785,16 @@ class Lesson:
             c = t["c"]
             if not c:
                 self.err(ln, where, f"«{t['n']}»: тексеру өрнегі бос")
-            bare = re.sub(r"`(?:\\.|[^`\\])*`|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", '""', re.sub(r"(?<=[(,=&|!?:\s])/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+/[a-z]*", '""', c))
+            bare = re.sub(r"`(?:\\.|[^`\\])*`|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", '""', re.sub(r"(?:(?<=[(,=&|!?:\s])|^)/(?![/*])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+/[a-z]*", '""', c))
             own = set(re.findall(r"(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)", bare)) | set(re.findall(r"([A-Za-z_$][\w$]*)\s*=>", bare))
             for x in re.findall(r"[({,\[]\s*([A-Za-z_$][\w$]*)(?=[^()]*\)\s*=>)", bare):
                 own.add(x)
             for f in re.findall(r"(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(", bare):
                 if f not in HELPERS | BROWSER | WORD_KEYS | own | names:
                     self.err(ln, where, f"«{t['n']}»: белгісіз көмекші {f}() (бары: {' '.join(sorted(HELPERS))})")
+            # Салыстыру (=== < > eq near) өтпесе, қозғалтқыш «Қазір … Керегі …» дейді. Қалған жағдайда хабарды автор жазады
+            if c and not re.search(r"""(?:\|\||\?\?|\breturn|\bError\(|[?:])\s*["'`]""", c) and not re.search(r"[!=]==?|[<>]|\b(?:eq|near)\(", bare.replace("=>", "")):
+                self.warn(ln, where, f"«{t['n']}»: өтпесе, оқушы не жетіспейтінін білмейді. Соңына || \"хабар\" қос")
             # Тексерілетін класс, id және data- атрибуты шартта не берілген кодта аталуы керек: әйтпесе оқушы оны білмейді
             for _q, sel in re.findall(r"""\$\$?\(\s*(["'`])(.*?)\1""", c):
                 plain = re.sub(r"\[\s*([\w-]+)[^\]]*\]", r"[\1", sel)

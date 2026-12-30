@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML, 2-сабақ: Мәтін, тізім және сілтеме - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="HTML, 2-сабақ: Мәтін, тізім және сілтеме - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, HTML · 2-сабақ. Тақырып деңгейлері, абзац, тізім түрлері; бет ішіне, басқа бетке және басқа сайтқа сілтеме.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-1.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-1.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTML, 2-сабақ: Мәтін, тізім және сілтеме - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-1.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, HTML · 2-сабақ. Тақырып деңгейлері, абзац, тізім түрлері; бет ішіне, басқа бетке және басқа сайтқа сілтеме.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="2">
+        <div class="num">HTML · 2-сабақ</div>
+        <h1>Мәтін, тізім және сілтеме</h1>
+        <p>Ұзын мәтінді тақырыптарға бөлесің, заттар мен қадамдарды тізімге жинайсың, беттерді сілтемемен байланыстырасың. Сабақ соңында екі беттен тұратын, барлық сілтемесі ашылатын шағын сайтың болады.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-1" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-1" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#site" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#site" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>15 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Ұзын мәтінді деңгейлі тақырыптарға бөлу</li><li>Тізімнің үш түрінен керегін таңдау</li><li>Басқа бетке, бет ішіне, поштаға және телефонға сілтеме қою</li><li>Файлдың жолын жазып, ашылмай тұрған сілтемені түзету</li><li><code>&lt;</code> және <code>&amp;</code> белгілерін бетте мәтін қылып көрсету</li></ul></div>
+
+<h2 id="site">Екі беттен тұратын сайт</h2>
+<p>Сайт - бір-бірімен сілтеме арқылы байланысқан беттер. Төмендегі сайтта екі файл бар: <code>index.html</code> және <code>shai.html</code>. Беттегі «сүтті шай» деген сөзді бас, екінші бет ашылады.</p>
+<figure class="wd-live" data-wd="w1-site" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Бауырсақ&lt;/h1&gt;
+
+&lt;h2&gt;Керегі&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;500 г ұн&lt;/li&gt;
+  &lt;li&gt;1 стақан жылы сүт&lt;/li&gt;
+  &lt;li&gt;1 жұмыртқа&lt;/li&gt;
+  &lt;li&gt;1 шай қасық ашытқы&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;Пісіру реті&lt;/h2&gt;
+&lt;ol&gt;
+  &lt;li&gt;Қамырды илеп, бір сағат жылы жерге қой.&lt;/li&gt;
+  &lt;li&gt;Жайып, шаршылап кес.&lt;/li&gt;
+  &lt;li&gt;Қызған майға қуырып ал.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;Дастарқанға &lt;a href="shai.html"&gt;сүтті шай&lt;/a&gt; бірге қойылады.&lt;/p&gt;</code></pre><pre data-file="shai.html" data-lang="html"><code class="language-html">&lt;h1&gt;Сүтті шай&lt;/h1&gt;
+&lt;p&gt;Кесеге алдымен сүт, сосын қою шай, соңынан ыстық су құйылады.&lt;/p&gt;
+&lt;p&gt;&lt;a href="index.html"&gt;Бауырсақ рецептіне қайту&lt;/a&gt;&lt;/p&gt;</code></pre></div>
+<figcaption>Екінші бетті ашып, кері қайт. Сосын <code>&lt;ul&gt;</code> ішіне «Жарты шай қасық тұз» деген жаңа <code>&lt;li&gt;</code> қос.</figcaption>
+</figure>
+<p>Мұнда төрт жаңа тег бар. <code>&lt;ul&gt;</code> керек заттардың тізімін, <code>&lt;ol&gt;</code> нөмірленген қадамдарды ашады, екеуінің де әр тармағы <code>&lt;li&gt;</code> ішінде тұрады. <code>&lt;a&gt;</code> мәтінді сілтемеге айналдырады: <code>href</code> атрибутында ашылатын файлдың атауы жазылған.</p>
+<p>Кодтан 1, 2, 3 сандарын іздесең, таппайсың. Қадамдарды браузердің өзі нөмірледі.</p>
+<h2 id="headings">Тақырып - беттің мазмұны</h2>
+<p>Тақырыптың алты деңгейі бар: <code>&lt;h1&gt;</code>, <code>&lt;h2&gt;</code>, осылай <code>&lt;h6&gt;</code> тегіне дейін. <code>&lt;h1&gt;</code> - бүкіл беттің атауы, <code>&lt;h2&gt;</code> - беттің бір бөлімі, <code>&lt;h3&gt;</code> - сол бөлімнің ішіндегі бөлік. Тегтегі осы санды <strong>тақырып деңгейі</strong> (<span class="term-en">heading level</span>) дейді.</p>
+<figure class="wd-live" data-wd="w1-outline" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Ұлытауға сапар&lt;/h1&gt;
+
+&lt;h2&gt;Бірінші күн&lt;/h2&gt;
+&lt;h3&gt;Жолға шығу&lt;/h3&gt;
+&lt;p&gt;Автобус 7:00-де мектеп алдынан қозғалады.&lt;/p&gt;
+&lt;h3&gt;Кешкі ас&lt;/h3&gt;
+&lt;p&gt;Әркім өз ыдысын ала келеді.&lt;/p&gt;
+
+&lt;h2&gt;Екінші күн&lt;/h2&gt;
+&lt;h3&gt;Шыңға көтерілу&lt;/h3&gt;
+&lt;p&gt;Үш сағат жаяу жүреміз, су мен бас киім керек.&lt;/p&gt;</code></pre></div>
+<figcaption>«Кешкі ас» тақырыбын <code>&lt;h2&gt;</code> қылып көр, екі тегін де ауыстыр. Енді ол бірінші күннің бөлігі емес, жеке бөлім болып кетті.</figcaption>
+</figure>
+<p>Абзацтарды жауып қойып, тек тақырыптарды оқы: сапардың жоспары бәрібір түсінікті. Экран оқу құралын қолданатын адам бетті дәл осылай шолады, бір пернемен тақырыптан тақырыпқа секіріп, керек жерін табады. Іздеу жүйесі де беттің не туралы екенін тақырыптардан қарайды.</p>
+<p>Деңгейді әріптің көлеміне қарап таңдама, көлемін кейін CSS арқылы өзгертесің. Өзіңе бір сұрақ қой: бұл бөлік қай тақырыптың ішінде тұр?</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Тақырып тым ірі көрінген соң <code>&lt;h2&gt;</code> орнына <code>&lt;h4&gt;</code> жазу. Сонда <code>&lt;h1&gt;</code> тақырыбынан кейін бірден төртінші деңгей келеді, ал екінші мен үшіншіні іздеген адам бетте бірдеңе жетіспей тұр деп ойлайды. Деңгейден аттама.</p>
+</div>
+<h2 id="inline">Абзацтың ішіндегі белгілер</h2>
+<p>Абзацтың ішінде де айырма болады: бір сөз маңызды, екіншісі дауыспен бөліп айтылады, мекенжайдың әр бөлігі жаңа жолдан басталады.</p>
+<figure class="wd-live" data-wd="w1-words" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Сынып сағатына шақыру&lt;/h1&gt;
+&lt;p&gt;Сынып сағаты &lt;em&gt;сейсенбіде&lt;/em&gt; емес, &lt;strong&gt;сәрсенбіде, 15:00-де&lt;/strong&gt; өтеді.&lt;/p&gt;
+&lt;p&gt;
+  Оқушылар үйі&lt;br&gt;
+  Достық көшесі, 12-үй&lt;br&gt;
+  2-қабат, 14-бөлме
+&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;Мына мақал туралы сөйлесеміз:&lt;/p&gt;
+&lt;blockquote&gt;
+  &lt;p&gt;Көп сөз - күміс, аз сөз - алтын.&lt;/p&gt;
+&lt;/blockquote&gt;</code></pre></div>
+<figcaption>Мекенжайдағы екі <code>&lt;br&gt;</code> тегін өшіріп көр: үш жол бір жолға жабысады. Сосын қайтар.</figcaption>
+</figure>
+<p><code>&lt;em&gt;</code> дауыспен бөліп айтатын сөзді белгілейді: сейсенбіде емес, сәрсенбіде. <code>&lt;strong&gt;</code> - оқырман жіберіп алмауы керек сөз. Браузер біріншісін көлбеу, екіншісін қалың қаріппен шығарады, бірақ тегті көрінісі үшін емес, мағынасы үшін таңдайсың.</p>
+<p><code>&lt;br&gt;</code> жолды сол жерден үзеді. Ол мекенжай мен өлеңге керек, өйткені онда жолдың қай жерден бөлінетіні маңызды. <code>&lt;hr&gt;</code> мәтіннің бір бөлігі бітіп, екіншісі басталғанын білдіреді. Екеуінің де жабатын жұбы жоқ. <code>&lt;blockquote&gt;</code> басқа адамның сөзін не басқа мәтіннен алынған үзіндіні бөліп көрсетеді.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Абзацтардың арасын кеңейту үшін <code>&lt;br&gt;&lt;br&gt;&lt;br&gt;</code> жазу. Әр абзацты өз <code>&lt;p&gt;</code> тегіне ал, ал олардың арақашықтығын кейін CSS арқылы өзгертесің.</p>
+</div>
+<h3 id="chars">Тегтің атауын бетте қалай көрсетеміз</h3>
+<p>HTML туралы не математикалық салыстыру туралы жазғанда <code>&lt;</code> белгісінің өзі керек болады. Оны жай теріп қойса, не болатынын болжап көр.</p>
+<div class="wd-predict" data-wd="w1-less" data-kind="web" data-view="page">
+<p class="wd-q">Мұғалім бетке <code>x&lt;y</code> деп жазды. Не көрінеді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Егер x&lt;y болса, y саны үлкен.&lt;/p&gt;
+&lt;p&gt;Жауабын дәптерге жаз.&lt;/p&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w1-less" value="0"> <span>Екі сөйлем де толық шығады</span></label><label><input type="radio" name="w1-less" value="1"> <span>Тек <code>&lt;</code> белгісі түсіп қалады, сөздердің бәрі шығады</span></label><label><input type="radio" name="w1-less" value="2"> <span>«Егер x» шығады да, сол сөйлемнің қалғаны жоғалады</span></label><label><input type="radio" name="w1-less" value="3"> <span>Екі сөйлем де жоғалады</span></label></fieldset>
+<div class="wd-why" hidden><p><code>&lt;</code> белгісінен кейін бірден әріп тұрса, браузер оны тегтің басы деп оқиды. Мұнда <code>y</code> деген тег ашылып, сөйлемнің қалған сөздері сол тегтің атрибуттарына айналды. Екінші сөйлем жаңа <code>&lt;p&gt;</code> ішінде тұр, сондықтан аман қалды.</p></div>
+</div>
+<p>Ондай белгінің орнына <strong>таңба коды</strong> (<span class="term-en">character reference</span>) жазылады. Ол <code>&amp;</code> белгісінен басталып, нүктелі үтірмен бітеді:</p>
+<pre data-lang="html"><code class="language-html">&lt;p&gt;Егер x&amp;lt;y болса, y саны үлкен.&lt;/p&gt;</code></pre>
+<table><thead><tr><th scope="col">Код</th><th scope="col">Бетте</th><th scope="col">Қай кезде керек</th></tr></thead><tbody><tr><td><code>&amp;lt;</code></td><td><code>&lt;</code></td><td>салыстыру белгісінде, тегтің атауын мәтінде жазғанда</td></tr><tr><td><code>&amp;gt;</code></td><td><code>&gt;</code></td><td>тегтің атауын жабатын жақшада</td></tr><tr><td><code>&amp;amp;</code></td><td><code>&amp;</code></td><td>белгінің өзі керек болғанда: <code>Доп &amp;amp; тор</code></td></tr><tr><td><code>&amp;nbsp;</code></td><td>үзілмейтін бос орын</td><td>сан мен өлшем бірлігі екі жолға бөлінбеуі керек болғанда: <code>15&amp;nbsp;км</code></td></tr></tbody></table>
+<p>Қалған таңбаларды, мысалы «қ», «№», «©», сол күйінде жаза бер. Кодтау <code>utf-8</code> болса, оларға код керек емес.</p>
+<h2 id="lists">Тізімнің үш түрі</h2>
+<p><code>&lt;ul&gt;</code> мен <code>&lt;ol&gt;</code> тізімін көрдің. Қайсысын аларыңды бір сұрақ шешеді: тармақтардың орнын ауыстырсаң, мағынасы өзгере ме? Өзгермесе, <strong>реттелмеген тізім</strong> (<span class="term-en">unordered list</span>) керек, ол - <code>&lt;ul&gt;</code>. Өзгерсе, <strong>реттелген тізім</strong> (<span class="term-en">ordered list</span>) керек, ол - <code>&lt;ol&gt;</code>.</p>
+<p>Тармақтың ішіне тағы бір тізім салуға болады.</p>
+<figure class="wd-live" data-wd="w1-nested" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Жүзуге дайындық&lt;/h1&gt;
+&lt;ul&gt;
+  &lt;li&gt;Жүзу киімі&lt;/li&gt;
+  &lt;li&gt;Душқа керегі
+    &lt;ul&gt;
+      &lt;li&gt;сүлгі&lt;/li&gt;
+      &lt;li&gt;сабын&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Дәрігер анықтамасы&lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+<figcaption>Ішкі <code>&lt;ul&gt;</code> тегін <code>&lt;ol&gt;</code> қыл. Ішкі екі тармақ нөмірленеді, сыртқы тізім бұрынғыша қалады.</figcaption>
+</figure>
+<p>«Душқа керегі» тармағының <code>&lt;/li&gt;</code> тегіне назар аудар: ол ішкі тізімнен кейін тұр. Ішкі тізім осы тармақтың бөлігі болғандықтан, оның ішінде ашылып, ішінде жабылады.</p>
+<div class="wd-predict" data-wd="w1-numbers" data-kind="web" data-view="page">
+<p class="wd-q">«Билет ал» тармағының алдына браузер қай санды қояды?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;ol&gt;
+  &lt;li&gt;Сайтқа тіркел&lt;/li&gt;
+  &lt;li&gt;Құжатыңды тексер
+    &lt;ol&gt;
+      &lt;li&gt;Жеке куәлік&lt;/li&gt;
+      &lt;li&gt;Студент билеті&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Билет ал&lt;/li&gt;
+&lt;/ol&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w1-numbers" value="0"> <span>1: ішкі тізімнен кейін санақ қайта басталады</span></label><label><input type="radio" name="w1-numbers" value="1"> <span>5: барлық тармақ қатар саналады</span></label><label><input type="radio" name="w1-numbers" value="2"> <span>3: ішкі тізімнің санағы бөлек</span></label><label><input type="radio" name="w1-numbers" value="3"> <span>Ішкі тізімнен кейін сан қойылмайды</span></label></fieldset>
+<div class="wd-why" hidden><p>Әр тізім өз тармақтарын ғана санайды. Ішкісі 1 мен 2-ні алды, сыртқысы өз санағын тоқтаған жерінен жалғастырды.</p></div>
+</div>
+<p>Атау мен оның түсіндірмесі жұп болып келсе, үшінші түрі қолайлы. Ол - <strong>сипаттама тізімі</strong> (<span class="term-en">description list</span>): <code>&lt;dl&gt;</code> тізімнің өзін ашады, атауы <code>&lt;dt&gt;</code>, түсіндірмесі <code>&lt;dd&gt;</code> ішінде тұрады.</p>
+<figure class="wd-live" data-wd="w1-facts" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Аудандық кітапхана&lt;/h1&gt;
+&lt;dl&gt;
+  &lt;dt&gt;Жұмыс уақыты&lt;/dt&gt;
+  &lt;dd&gt;9:00-18:00, жексенбіде жабық&lt;/dd&gt;
+  &lt;dt&gt;Кітап беру мерзімі&lt;/dt&gt;
+  &lt;dd&gt;14 күн, бір рет ұзартуға болады&lt;/dd&gt;
+  &lt;dt&gt;Жазылуға не керек&lt;/dt&gt;
+  &lt;dd&gt;Жеке куәлік&lt;/dd&gt;
+  &lt;dd&gt;16 жасқа толмасаң, ата-анаңның келісімі&lt;/dd&gt;
+&lt;/dl&gt;</code></pre></div>
+<figcaption>Соңына тағы бір жұп қос. Атауы - «Интернет», түсіндірмесі - «Тегін, құпиясөзін кезекшіден сұра».</figcaption>
+</figure>
+<p>Соңғы атаудың түсіндірмесі екеу: бір <code>&lt;dt&gt;</code> тегінен кейін бірнеше <code>&lt;dd&gt;</code> тұра алады. Сөздік, байланыс мәліметі, тауардың сипаттамасы осы тізімге ыңғайлы.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Тармақты қолмен нөмірлеу: <code>&lt;p&gt;1. Қамырды иле&lt;/p&gt;</code>. Ортасына бір қадам қоссаң, қалған сандардың бәрін өзің түзетесің. Оның үстіне экран оқу құралы мұны тізім деп танымайды, ал <code>&lt;ol&gt;</code> болса, неше тармақ барын бірден айтады.</p>
+</div>
+<h2 id="links">Сілтеме қайда апарады</h2>
+<p>Сілтемені басқанда не болатынын <code>href</code> мәні шешеді. Мына беттің сілтемелерін бір-бірлеп басып көр.</p>
+<figure class="wd-live" data-wd="w1-links" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Велосипед клубы&lt;/h1&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href="#bagyt"&gt;Жексенбілік бағыт&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="#bailanys"&gt;Байланыс&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id="bagyt"&gt;Жексенбілік бағыт&lt;/h2&gt;
+&lt;p&gt;Мектептен өзенге дейін 12 км. Екі жерде тоқтаймыз.&lt;/p&gt;
+&lt;p&gt;Жолын &lt;a href="https://www.openstreetmap.org/"&gt;ашық картадан&lt;/a&gt; қара.&lt;/p&gt;
+
+&lt;h2 id="bailanys"&gt;Байланыс&lt;/h2&gt;
+&lt;p&gt;Пошта: &lt;a href="mailto:velo@example.com"&gt;velo@example.com&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Телефон: &lt;a href="tel:+77000000000"&gt;+7 700 000 00 00&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Хатқа сенбіге дейін жауап береміз.&lt;/p&gt;</code></pre></div>
+<figcaption>«Байланыс» сілтемесін бассаң, бет төмен түседі. Енді <code>&lt;h2&gt;</code> тегіндегі <code>id="bailanys"</code> мәнін өзгертіп, сілтемені қайта бас.</figcaption>
+</figure>
+<table><thead><tr><th scope="col"><code>href</code> мәні</th><th scope="col">Басқанда не болады</th></tr></thead><tbody><tr><td><code>shai.html</code></td><td>сайттың басқа беті ашылады</td></tr><tr><td><code>#bagyt</code></td><td>осы беттегі <code>id="bagyt"</code> тұрған жерге түседі</td></tr><tr><td><code>shai.html#sut</code></td><td>басқа бетті ашып, сол бөліміне түседі</td></tr><tr><td><code>https://kk.wikipedia.org/</code></td><td>басқа сайт ашылады</td></tr><tr><td><code>mailto:velo@example.com</code></td><td>пошта бағдарламасында жаңа хат ашылады</td></tr><tr><td><code>tel:+77000000000</code></td><td>телефон осы нөмірге қоңырау шалуды ұсынады</td></tr></tbody></table>
+<p><code>id</code> - элементтің беттегі жеке аты. Бір бетте бірдей екі <code>id</code> болмайды, атауын латын әрпімен, бос орынсыз жазған ыңғайлы. <code>tel:</code> мәнінде де бос орын болмайды, ал беттегі нөмірді оқуға жеңіл етіп бөліп жаза бересің.</p>
+<div class="wd-predict" data-wd="w1-www" data-kind="web" data-view="page">
+<p class="wd-q">Мына сілтемені бассаң, не ашылады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Толық тарихы: &lt;a href="kk.wikipedia.org"&gt;қазақша Уикипедия&lt;/a&gt;&lt;/p&gt;</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w1-www" value="0"> <span>Уикипедияның қазақша басты беті</span></label><label><input type="radio" name="w1-www" value="1"> <span>Іздеу жүйесінің беті</span></label><label><input type="radio" name="w1-www" value="2"> <span>Ештеңе: <code>href</code> мәні қате болса, мәтін сілтемеге айналмайды</span></label><label><input type="radio" name="w1-www" value="3"> <span>«Бет табылмады» деген хабар: браузер ондай файлды өз сайтыңнан іздейді</span></label></fieldset>
+<div class="wd-why" hidden><p><code>https://</code> жоқ болса, браузер мәнді сайтыңдағы файлдың атауы деп түсінеді. Ондай файл жоқ, сондықтан 404 жауабы келеді, яғни бет табылмады. Адрес жолына қолмен тергенде <code>https://</code> белгісін браузер өзі қосады, ал <code>href</code> ішінде қоспайды.</p></div>
+</div>
+<p>Сілтеменің мәтіні жеке тұрғанда да түсінікті болуы керек. Экран оқу құралы беттегі сілтемелерді бөлек тізім қылып оқып бере алады. Ол тізімде «осында», «осында», «толығырақ» деп тұрса, қайсысы қайда апаратыны белгісіз. «Жарыс ережесі», «Билет бағасы» дегендер түсінікті.</p>
+<details class="wd-deep"><summary>Тереңірек: жаңа қойындыда ашу</summary><div class="details-body">
+<p><code>&lt;a href="https://kk.wikipedia.org/" target="_blank"&gt;</code> деп жазсаң, бет жаңа қойындыда ашылады. Мұны сирек қолдан: оқырман «Артқа» батырмасымен сенің бетіңе қайта алмайды, не болғанын түсінбей де қалады.</p>
+<p>Дайын кодтарда оның қасынан <code>rel="noopener"</code> атрибутын жиі көресің. Ол жаңа қойындыдағы бөтен бетке сенің бетіңді басқаруға жол бермейді. Қазіргі браузерлер мұны <code>target="_blank"</code> үшін өздері істейді, сондықтан атрибут жазылмаса да, бет қорғаулы.</p>
+</div></details>
+<h2 id="paths">Файлдың жолы</h2>
+<p>Файлдар көбейгенде оларды бумаларға бөледі. Дастарқан туралы сайт мынадай болды делік:</p>
+<pre data-lang="text"><code class="language-plaintext">index.html
+shai.html
+tagam/
+  bauyrsaq.html
+  qurt.html</code></pre>
+<p>Сілтемеде <strong>салыстырмалы жол</strong> (<span class="term-en">relative path</span>) жазылады: ол ашылып тұрған файлдан басталады. Қиғаш сызық буманың ішіне кіреді, <code>../</code> бір бума жоғары шығады.</p>
+<figure class="wd-live" data-wd="w1-folders" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Қазақ дастарқаны&lt;/h1&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href="shai.html"&gt;Сүтті шай&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="tagam/qurt.html"&gt;Құрт&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="shai.html" data-lang="html"><code class="language-html">&lt;h1&gt;Сүтті шай&lt;/h1&gt;
+&lt;p&gt;Шаймен бірге &lt;a href="tagam/bauyrsaq.html"&gt;бауырсақ&lt;/a&gt; жейміз.&lt;/p&gt;</code></pre><pre data-file="tagam/qurt.html" data-lang="html"><code class="language-html">&lt;h1&gt;Құрт&lt;/h1&gt;
+&lt;p&gt;Дәл осы бумадағы бет: &lt;a href="bauyrsaq.html"&gt;бауырсақ&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Бір бума жоғарыдағы бет: &lt;a href="../index.html"&gt;басты бет&lt;/a&gt;.&lt;/p&gt;</code></pre><pre data-file="tagam/bauyrsaq.html" data-lang="html"><code class="language-html">&lt;h1&gt;Бауырсақ&lt;/h1&gt;
+&lt;p&gt;&lt;a href="../shai.html"&gt;Сүтті шаймен&lt;/a&gt; бірге жейміз.&lt;/p&gt;</code></pre></div>
+<figcaption>«Құрт» бетін ашып, екі сілтемесін де сынап көр. Сосын <code>../index.html</code> мәнінен <code>../</code> бөлігін өшіріп, қайта бас.</figcaption>
+</figure>
+<table><thead><tr><th scope="col">Қай беттесің</th><th scope="col">Қайда барасың</th><th scope="col"><code>href</code> мәні</th></tr></thead><tbody><tr><td><code>index.html</code></td><td><code>tagam/qurt.html</code></td><td><code>tagam/qurt.html</code></td></tr><tr><td><code>tagam/qurt.html</code></td><td><code>tagam/bauyrsaq.html</code></td><td><code>bauyrsaq.html</code></td></tr><tr><td><code>tagam/qurt.html</code></td><td><code>index.html</code></td><td><code>../index.html</code></td></tr></tbody></table>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Файлдың атауы <code>qurt.html</code>, ал сілтемеде <code>Qurt.html</code>. Windows пен macOS көбіне екеуін бірдей деп санайды, сондықтан өз компьютеріңде бәрі ашылады. Сайт орналасатын серверлердің көбі бас әріпті ажыратады, сол сілтеме интернетте 404 береді. Атауларды бірден кіші латын әрпімен, бос орынсыз жаз.</p>
+</div>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Алдыңғы сабақтағы <code>menin-betim</code> бумасын VS Code ішінде аш.</li><li><code>index.html</code> файлының қасына <code>men-turaly.html</code> деген екінші бет жаса. Мұнда не істегенді ұнататыныңды жаз, бірақ мекенжайың мен телефоныңды жазба.</li><li>Екі бетке бір-біріне апаратын сілтеме қой да, браузерде екеуін де басып көр.</li><li>Енді <code>bolimder</code> деген бума ашып, екінші бетті соның ішіне көшір. Екі сілтеме де бұзылады. Екеуін жаңа орнына сай түзет.</li></ol>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-tent" data-wd="w1-tent" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Жорық парағы</h3></div>
+<p>Аружан жорыққа керек заттарды және шатыр құру ретін жазып қойды, бірақ тегтерін қоймады. Сондықтан бүкіл мәтін бір жолға жабысып тұр. Сөздерін өзгертпей белгілеп шық:</p>
+<ul><li>«Тау жорығы» - <code>&lt;h1&gt;</code>, «Керек заттар» мен «Шатыр құру» - <code>&lt;h2&gt;</code>;</li><li>төрт зат - <code>&lt;ul&gt;</code> тізімі;</li><li>төрт қадам - <code>&lt;ol&gt;</code> тізімі;</li><li>екі тізімнің де әр тармағы өз <code>&lt;li&gt;</code> тегінде.</li></ul>
+<p>Әр тізім өз тақырыбынан кейін бірден тұрады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-museum" data-wd="w1-museum" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Мұражайға қалай хабарласамыз</h3></div>
+<p>Өлкетану мұражайының бетінде пошта, телефон және онлайн тур жай мәтін болып тұр, оларды басуға болмайды. Үшеуін сілтемеге айналдыр. Беттегі сөздер өзгермейді, тек <code>&lt;a&gt;</code> тегі қосылады.</p>
+<table><thead><tr><th scope="col">Сілтеменің мәтіні</th><th scope="col">Басқанда</th></tr></thead><tbody><tr><td>muzei@example.com</td><td>осы адреске жаңа хат ашылады</td></tr><tr><td>+7 700 000 00 00</td><td>осы нөмірге қоңырау шалынады, <code>href</code> ішінде бос орын болмайды</td></tr><tr><td>Онлайн тур</td><td><code>https://tur.example.com/</code> ашылады</td></tr></tbody></table>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-clinic" data-wd="w1-clinic" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Шатасқан деңгейлер</h3></div>
+<p>Ауылдық емхананың бетін жазған адам тақырып тегтерін әріптің көлеміне қарап таңдаған. Беттің мазмұны мынадай болуы керек еді:</p>
+<ul><li>Ауылдық емхана (бүкіл беттің атауы)<ul><li>Дәрігерлер<ul><li>Балалар дәрігері</li><li>Тіс дәрігері</li></ul></li><li>Жедел жәрдем</li></ul></li></ul>
+<p>Тақырып тегтерін (<code>&lt;h1&gt;</code>, <code>&lt;h2&gt;</code>, осылай <code>&lt;h6&gt;</code> тегіне дейін) осы мазмұнға сай түзет. Сөздер мен олардың ретін өзгертпе, абзацтарға тиме.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-mall" data-wd="w1-mall" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сауда үйінің қабаттары</h3></div>
+<p>Лифтінің ішіндегі экранға сауда үйінің қабаттары шығады. Бір <code>&lt;ol&gt;</code> тізімін жаса: оның үш тармағы - үш қабат, тармақтың нөмірі қабаттың нөмірімен бірдей. Әр қабаттың дүкендері сол тармақтың ішіндегі <code>&lt;ul&gt;</code> тізімінде тұрады.</p>
+<table><thead><tr><th scope="col">Қабат</th><th scope="col">Атауы</th><th scope="col">Дүкендері</th></tr></thead><tbody><tr><td>1</td><td>Азық-түлік</td><td>Наубайхана, Көкөніс, Гүл</td></tr><tr><td>2</td><td>Киім</td><td>Балалар киімі, Аяқ киім</td></tr><tr><td>3</td><td>Демалыс</td><td>Кинотеатр, Кітап дүкені</td></tr></tbody></table>
+<p>Нөмірді қолмен жазба.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-tagbook" data-wd="w1-tagbook" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Тегтер сөздігі</h3></div>
+<p>Санжар алғашқы тегтерінің сөздігін бетке шығарғысы келді. Ол тегтерді сол күйінде теріп еді, атаулары жоғалып, оның орнына сызық пен бос жер шықты. Сөздікті <code>&lt;dl&gt;</code> тізімімен қайта жаз: атауы <code>&lt;dt&gt;</code>, түсіндірмесі <code>&lt;dd&gt;</code> ішінде.</p>
+<table><thead><tr><th scope="col">Атауы, бетте дәл осылай көрінеді</th><th scope="col">Түсіндірмесі</th></tr></thead><tbody><tr><td><code>&lt;br&gt;</code></td><td>Жолды үзеді</td></tr><tr><td><code>&lt;hr&gt;</code></td><td>Мәтіннің екі бөлігін ажыратады</td></tr><tr><td><code>&lt;em&gt;</code></td><td>Дауыспен бөліп айтатын сөзді белгілейді</td></tr></tbody></table>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-dorm" data-wd="w1-dorm" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ұзын ережеге мазмұн</h3></div>
+<p>Жатақхана ережесі ұзарып кетті, керек бөлімді іздеп табу қиын. Беттің басына мазмұн қос:</p>
+<ul><li><code>&lt;h1&gt;</code> тақырыбынан кейін бірден <code>&lt;ul&gt;</code> тұрады, оның төрт тармағының (<code>&lt;li&gt;</code>) әрқайсысында бір сілтеме (<code>&lt;a&gt;</code>) бар;</li><li>әр сілтеменің мәтіні бір <code>&lt;h2&gt;</code> тақырыбының мәтінімен бірдей, реті де беттегідей;</li><li>сілтемені басқанда бет сол тақырыпқа түседі;</li><li>беттің ең соңында «Басына қайту» деген сілтемесі бар абзац тұрады, ол <code>&lt;h1&gt;</code> тақырыбына апарады.</li></ul>
+<p><code>id</code> атауларын өзің таңдайсың.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-school" data-wd="w1-school" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Ашылмайтын бес сілтеме</h3></div>
+<p>Мектеп сайтының файлдары бумаларға бөлінген соң, бес сілтеме ашылмай қалды. Сайттың құрылымы мынадай:</p>
+<pre data-lang="text"><code class="language-plaintext">index.html
+bailanys.html
+sabaq/
+  keste.html
+  uirme.html</code></pre>
+<p><code>index.html</code> мен <code>sabaq/keste.html</code> ішіндегі қате <code>href</code> мәндерін түзет. Файлдардың атауы мен сілтемелердің мәтіні өзгермейді. Сайттың өз беттеріне салыстырмалы жол жаз, ал «Қазақша Уикипедия» <code>https://kk.wikipedia.org/</code> мекенжайын ашуы керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-guide" data-wd="w1-guide" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Қонаққа арналған жолбасшы</h3></div>
+<p>Өз ауылыңа не қалаңа алғаш келген қонаққа екі беттік сайт жаса. Сөздерін өзің таңдайсың, қаңқасы дайын. Бет ашық жерде тұратынын ұмытпа: танысыңның телефоны мен үйінің мекенжайын жазба.</p>
+<p>Екі бетте де:</p>
+<ul><li>бос емес <code>&lt;title&gt;</code> бар, екеуінің мәтіні екі түрлі;</li><li>бір <code>&lt;h1&gt;</code> бар, тақырып деңгейлері аттамайды.</li></ul>
+<p><code>index.html</code> - көретін жерлер:</p>
+<ul><li>кемінде үш тармағы бар <code>&lt;ul&gt;</code>, бір <code>&lt;li&gt;</code> тармағының ішінде тағы бір тізім;</li><li>кемінде екі жұбы (<code>&lt;dt&gt;</code> мен <code>&lt;dd&gt;</code>) бар <code>&lt;dl&gt;</code>, мысалы базардың не мұражайдың жұмыс уақыты;</li><li><code>jol.html</code> бетіне және <code>https://</code> деп басталатын басқа сайтқа сілтеме (<code>&lt;a&gt;</code>).</li></ul>
+<p><code>jol.html</code> - қалай жетуге болады:</p>
+<ul><li>кемінде үш қадамы бар <code>&lt;ol&gt;</code>;</li><li><code>index.html</code> бетіне қайтатын сілтеме.</li></ul>
+<p>Сілтеменің мәтіні «осында», «мұнда» не «толығырақ» деген жалғыз сөз болмасын.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Тақырып деңгейі әріптің көлемін емес, бөлімнің орнын білдіреді. Бетте бір <code>&lt;h1&gt;</code> болады, деңгейден аттамайсың.</li><li><code>&lt;strong&gt;</code> маңызды сөзді, <code>&lt;em&gt;</code> дауыспен бөліп айтатын сөзді белгілейді. <code>&lt;br&gt;</code> жолды үзеді, <code>&lt;hr&gt;</code> мәтіннің екі бөлігін ажыратады.</li><li>Мәтіндегі <code>&lt;</code> орнына <code>&amp;lt;</code>, <code>&amp;</code> орнына <code>&amp;amp;</code> жазылады.</li><li>Реті маңызды болса - <code>&lt;ol&gt;</code>, маңызды болмаса - <code>&lt;ul&gt;</code>, атау мен түсіндірме болса - <code>&lt;dl&gt;</code>. Ішкі тізім <code>&lt;li&gt;</code> ішінде тұрады.</li><li>Сілтеменің қайда апаратынын <code>href</code> айтады: файлдың жолы, <code>#id</code>, <code>https://…</code>, <code>mailto:…</code> не <code>tel:…</code>.</li><li>Салыстырмалы жол ашылып тұрған файлдан есептеледі, <code>../</code> бір бума жоғары шығарады.</li><li>Сілтеменің мәтіні жеке тұрғанда да түсінікті болуы керек.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>тақырып деңгейі</strong> (<span class="term-en">heading level</span>)</dt><dd>Бөлімнің бетте қай сатыда тұрғанын көрсететін сан, 1-ден 6-ға дейін.</dd></div><div><dt><strong>таңба коды</strong> (<span class="term-en">character reference</span>)</dt><dd>Белгінің орнына қойылатын жазу: <code>&amp;</code> белгісінен басталып, нүктелі үтірмен бітеді.</dd></div><div><dt><strong>реттелмеген тізім</strong> (<span class="term-en">unordered list</span>)</dt><dd>Тармақтарының орны ауысса да, мағынасы өзгермейтін тізім.</dd></div><div><dt><strong>реттелген тізім</strong> (<span class="term-en">ordered list</span>)</dt><dd>Тармақтары нөмірленген, орнын ауыстыруға болмайтын тізім.</dd></div><div><dt><strong>сипаттама тізімі</strong> (<span class="term-en">description list</span>)</dt><dd>Атау мен оның түсіндірмесінен құралған жұптар.</dd></div><div><dt><strong>сілтеме</strong> (<span class="term-en">link</span>)</dt><dd>Басылған кезде жаңа бетті ашатын не оқырманды беттің керек жеріне түсіретін мәтін.</dd></div><div><dt><strong>салыстырмалы жол</strong> (<span class="term-en">relative path</span>)</dt><dd>Файлдың ашылып тұрған беттен бастап есептелген мекенжайы, мысалы <code>../index.html</code>.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd1-self"><li><input type="checkbox"> <span>Ұзын мәтінді деңгейлі тақырыптарға бөлу</span></li><li><input type="checkbox"> <span>Тізімнің үш түрінен керегін таңдау</span></li><li><input type="checkbox"> <span>Басқа бетке, бет ішіне, поштаға және телефонға сілтеме қою</span></li><li><input type="checkbox"> <span>Файлдың жолын жазып, ашылмай тұрған сілтемені түзету</span></li><li><input type="checkbox"> <span><code>&lt;</code> және <code>&amp;</code> белгілерін бетте мәтін қылып көрсету</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Бетте «Жаттығу» деген <code>&lt;h2&gt;</code> бөлімі бар. Соның ішіндегі «Қысқы жаттығу» бөлігіне қай тегті аласың?</p>
+<label><input type="radio" value="a"> <code>&lt;h4&gt;</code>, әрпі кішірек шығады</label>
+<label><input type="radio" value="b"> <code>&lt;h3&gt;</code>, ол <code>&lt;h2&gt;</code> ішіндегі бөлік</label>
+<label><input type="radio" value="c"> <code>&lt;h2&gt;</code>, ол бетте бұрын қолданылған</label>
+<label><input type="radio" value="d"> <code>&lt;strong&gt;</code>, ол да мәтінді ерекшелейді</label>
+<p class="explain">Деңгейді бөліктің орны шешеді: <code>&lt;h2&gt;</code> ішіндегі бөлік - <code>&lt;h3&gt;</code>. <code>&lt;h4&gt;</code> алсаң, бір деңгейден аттап кетесің, ал <code>&lt;strong&gt;</code> тақырып болып саналмайды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Рецепттің қадамдары <code>&lt;ul&gt;</code> ішінде тұр. Мұның несі дұрыс емес?</p>
+<label><input type="radio" value="a"> <code>&lt;ul&gt;</code> ішіне үш тармақтан артық сыймайды</label>
+<label><input type="radio" value="b"> <code>&lt;ul&gt;</code> тек сілтемелер тізіміне арналған</label>
+<label><input type="radio" value="c"> Қадамдардың реті маңызды, оған <code>&lt;ol&gt;</code> керек</label>
+<label><input type="radio" value="d"> <code>&lt;ul&gt;</code> тармақтарын бас әріптен бастауға болмайды</label>
+<p class="explain">Орнын ауыстыруға келмейтін тармақтар <code>&lt;ol&gt;</code> ішінде тұрады, сонда браузер оларды нөмірлейді. <code>&lt;ul&gt;</code> ішінде кез келген тармақ, кез келген санда бола алады, бірақ ол «реті маңызды емес» дегенді білдіреді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. Кодта <code>&lt;p&gt;Жолды &amp;lt;br&amp;gt; үзеді&lt;/p&gt;</code> деп жазылған. Бетте не көрінеді?</p>
+<label><input type="radio" value="a"> «Жолды <code>&lt;br&gt;</code> үзеді» деген бір жол</label>
+<label><input type="radio" value="b"> «Жолды» және «үзеді» деген екі жол</label>
+<label><input type="radio" value="c"> «Жолды <code>&amp;lt;br&amp;gt;</code> үзеді» деген бір жол</label>
+<label><input type="radio" value="d"> «Жолды үзеді» деген бір жол</label>
+<p class="explain"><code>&amp;lt;</code> пен <code>&amp;gt;</code> бетке бұрыштық жақша болып шығады. Браузер оны тег деп есептемейді, сондықтан жол үзілмейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">4. <code>&lt;a href="#baga"&gt;Бағасы&lt;/a&gt;</code> сілтемесін бассаң, бет орнынан қозғалмайды. Ең ықтимал себебі қайсысы?</p>
+<label><input type="radio" value="a"> <code>&lt;a&gt;</code> тегінде <code>target</code> атрибуты жазылмаған</label>
+<label><input type="radio" value="b"> <code>#</code> белгісінің алдында беттің атауы жоқ</label>
+<label><input type="radio" value="c"> Тақырыпқа сілтеме қоюға болмайды</label>
+<label><input type="radio" value="d"> Бетте <code>id="baga"</code> атрибуты жоқ</label>
+<p class="explain">Браузер сондай <code>id</code> тұрған элементті іздейді, таппаса, ештеңе істемейді, хабар да бермейді. Беттің атауы басқа бетке өткенде ғана керек, ал <code>target</code> жаңа қойындыға қатысты.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>oqu/index.html</code> бетінде <code>&lt;a href="kitap/bir.html"&gt;</code> тұр. Басқанда қай файл ашылады?</p>
+<label><input type="radio" value="a"> <code>kitap/bir.html</code></label>
+<label><input type="radio" value="b"> <code>oqu/kitap/bir.html</code></label>
+<label><input type="radio" value="c"> <code>oqu/bir.html</code></label>
+<label><input type="radio" value="d"> <code>oqu/index.html/kitap/bir.html</code></label>
+<p class="explain">Жол ашылып тұрған файлдың бумасынан есептеледі, ол - <code>oqu</code>. Сайттың түбіріндегі <code>kitap/bir.html</code> ашылуы үшін <code>../kitap/bir.html</code> деп жазу керек еді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. Сілтемеде <code>Keste.html</code>, файлдың атауы <code>keste.html</code>. Өз компьютеріңде бәрі ашылды, сайтты интернетке салғанда 404 шықты. Неге?</p>
+<label><input type="radio" value="a"> Серверге жаңа файл бірден көрінбейді</label>
+<label><input type="radio" value="b"> Сілтемеде <code>https://</code> жазылмаған</label>
+<label><input type="radio" value="c"> Сервер бас әріп пен кіші әріпті ажыратады</label>
+<label><input type="radio" value="d"> Серверде сілтемеге <code>rel</code> атрибуты міндетті</label>
+<p class="explain">Екі атау бір әріппен ғана ерекшеленеді, бірақ көп сервер үшін олар - екі бөлек файл. <code>https://</code> сайттың өз беттеріне керек емес, оны жазсаң, браузер басқа сайт іздейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">7. Экран оқу құралы беттегі сілтемелерді бір тізім қылып оқыды. Қай мәтін ешбір түсіндірмесіз түсінікті?</p>
+<label><input type="radio" value="a"> «Осында бас»</label>
+<label><input type="radio" value="b"> «Толығырақ оқу»</label>
+<label><input type="radio" value="c"> «Келесі бет»</label>
+<label><input type="radio" value="d"> «Жарыс ережесі»</label>
+<p class="explain">Тізімде сілтемелер айналасындағы сөйлемсіз тұрады. «Толығырақ оқу» не туралы екенін, «Келесі бет» қай бет екенін айтпайды.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. Он тармағы бар <code>&lt;ol&gt;</code> тізімінің басына жаңа <code>&lt;li&gt;</code> қостың. Нөмірлер не болады?</p>
+<label><input type="radio" value="a"> Браузер бәрін қайта нөмірлейді</label>
+<label><input type="radio" value="b"> Жаңа тармақ 0 нөмірін алады</label>
+<label><input type="radio" value="c"> Жаңа тармақ пен ескісінің екеуі де 1 болады</label>
+<label><input type="radio" value="d"> Нөмірді әр тармақта өзің түзетесің</label>
+<p class="explain">Нөмірлер кодта жазылмаған, оларды браузер әр жолы қайта санайды. Қолмен түзету тармақтарды <code>&lt;p&gt;</code> ішінде «1.», «2.» деп жазғанда керек болар еді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-1.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>15 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-0.html"><small>Алдыңғы</small>← HTML · 1-сабақ: Алғашқы веб-бет</a>
+        <a class="next" href="week-2.html"><small>Келесі</small>HTML · 3-сабақ: Сурет, дыбыс және видео →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

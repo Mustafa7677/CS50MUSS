@@ -2,6 +2,7 @@
 // «Веб-әзірлеу» зертханасы: TypeScript тип тексергіші. Жеке ағында (Worker) жұмыс істейді, сондықтан бетті тоқтатпайды.
 // Компилятор assets/vendor/typescript/ ішінде: тек тип тексергіш, JavaScript-ке айналдыруды Sucrase жасайды (ao-weblab.js).
 // Сұрау: { id, op: "check" | "complete" | "hover", files: [{ n, c }], react, types, main, file, pos } -> { id, ok, ... }.
+// "xray": { files, react, file } -> бір файлдағы атаулардың типтері, тарылу, қателердің себебі («Рентген», ao-wx-type-core.js сипаттайды).
 (() => {
   "use strict";
   const inWorker = typeof importScripts === "function" && typeof document === "undefined";
@@ -169,9 +170,16 @@ type Expect<T extends true> = T;
     return { from: start(n), to: n.end, text: text.length > 400 ? text.slice(0, 398) + "…" : text };
   }
 
+  let xr = null;
+  function xray(req) {   // «Тип рентгені»: алғаш сұралғанда ғана жүктеледі
+    if (!self.AO17TSX && inWorker) importScripts("ao-wx-type-core.js");
+    xr = xr || self.AO17TSX(ts, program);
+    return xr.xray(req);
+  }
+
   function answer(req) {
     if (req.react && !LIB()["node_modules/react/index.d.ts"] && inWorker) importScripts("../vendor/typescript/lib-react.js");
-    return { check, complete, hover }[req.op](req);
+    return { check, complete, hover, xray }[req.op](req);
   }
   if (inWorker) {
     self.onmessage = (e) => {

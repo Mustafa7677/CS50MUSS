@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 6-сабақ: CSS Grid - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 6-сабақ: CSS Grid - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 6-сабақ. Жолдар мен бағандардан тор құрып, бетті екі бағытта орналастыру.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-12.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-12.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 6-сабақ: CSS Grid - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-12.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 6-сабақ. Жолдар мен бағандардан тор құрып, бетті екі бағытта орналастыру.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="6">
+        <div class="num">CSS · 6-сабақ</div>
+        <h1>CSS Grid</h1>
+        <p>Flexbox элементтерді бір бағытта тізеді, ал Grid баған мен қатарды бірге белгілейді. Үлкен тақтайшаға төрт ұяшық бересің, баған санын браузерге есептетесің, беттің жобасын кодтың ішіне сурет сияқты саласың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 80 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-12" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-12" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#board" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#board" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>14 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Тордың бағандарын белгілеп, олардың енін алдын ала есептеу</li><li>Элементті сызықтың нөмірі арқылы керек жерге қою</li><li>Баған санын контейнердің еніне қарай өздігінен өзгерту</li><li>Беттің бөліктерін аймақтар картасымен орналастыру</li><li>Flexbox пен Grid-тің қайсысы лайық екенін негіздеп таңдау</li></ul></div>
+
+<h2 id="board">Тақтаны торға салу</h2>
+<p>Велосипед қосымшасының бетіне қара. Бір тақтайша төрт орын алып тұр, қалған бесеуі оның жанынан өз орнын тапқан. Орналасуға небәрі бес жол код кетті: үшеуі <code>.board</code>, екеуі <code>.big</code> ережесінде.</p>
+<figure class="wd-live" data-wd="w12-board" data-kind="web" data-view="page" data-h="240">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;section class="board"&gt;
+  &lt;p class="big"&gt;&lt;strong&gt;24 км&lt;/strong&gt; бүгінгі жол&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;1:35&lt;/strong&gt; уақыты&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;310 м&lt;/strong&gt; өрлеу&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;15&lt;/strong&gt; км/сағ&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;2&lt;/strong&gt; аялдама&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;−4°&lt;/strong&gt; ауа&lt;/p&gt;
+&lt;/section&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.big {
+  grid-column: span 2;
+  grid-row: span 2;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.board { font-family: system-ui, sans-serif; }
+.board { font-size: 14px; }
+.board p { margin: 0; padding: 12px 8px; border-radius: 10px; background: #e3ecdf; }
+.board strong { display: block; font-size: 18px; }
+.board .big { color: #fff; background: #2f5d46; }
+.board .big strong { font-size: 44px; }</code></pre></div>
+<figcaption><code>repeat(3, 1fr)</code> ішіндегі 3 санын 4, сосын 2 қыл. HTML өзгерген жоқ, ал тақтайшалар жаңа бағандарға өздері қоныстанады.</figcaption>
+</figure>
+<p><code>display: grid</code> берілген элемент - <strong>тор</strong> (<span class="term-en">grid</span>). Flexbox-тағыдай, қасиет сыртқы элементке жазылады, ал орналасатын - оның тікелей балалары.</p>
+<p><code>grid-template-columns</code> бағандарды тізіп береді. <code>repeat(3, 1fr)</code> - <code>1fr 1fr 1fr</code> жазбасының қысқасы, яғни ені бірдей үш баған. Баған мен қатар қиылысқан әр орын - <strong>тор ұяшығы</strong> (<span class="term-en">grid cell</span>). <code>span 2</code> - «екеуін ал» деген сөз: үлкен тақтайша екі баған мен екі қатарды алып, төрт ұяшыққа жайылды.</p>
+<p>Қатарлар туралы ештеңе жазбадық. Орны көрсетілмеген элементтер HTML ретімен бос ұяшықтарға тұрады, бұл - <strong>автоматты орналасу</strong> (<span class="term-en">auto-placement</span>). Орын бітсе, браузер астына <strong>автоматты қатар</strong> (<span class="term-en">implicit row</span>) қосады.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<p>Chrome не Edge браузерінде <code>F12</code> басып, Elements тақтасынан <code>display: grid</code> берілген тегті тап. Жанындағы <code>grid</code> белгісін бассаң, беттің үстіне тордың сызықтары нөмірімен бірге түседі.</p>
+</div>
+<h2 id="columns">Бағанның енін не шешеді</h2>
+<p>Мына төрт тордың айырмасы бір ғана жолда: әрқайсысының үстінде сол жол жазылған.</p>
+<figure class="wd-live" data-wd="w12-widths" data-kind="web" data-view="page" data-h="280">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;1fr 1fr 1fr&lt;/p&gt;
+&lt;div class="grid a"&gt;&lt;span&gt;бір&lt;/span&gt;&lt;span&gt;екі&lt;/span&gt;&lt;span&gt;үш&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;1fr 2fr 1fr&lt;/p&gt;
+&lt;div class="grid b"&gt;&lt;span&gt;бір&lt;/span&gt;&lt;span&gt;екі&lt;/span&gt;&lt;span&gt;үш&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;90px 1fr 1fr&lt;/p&gt;
+&lt;div class="grid c"&gt;&lt;span&gt;бір&lt;/span&gt;&lt;span&gt;екі&lt;/span&gt;&lt;span&gt;үш&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;auto 1fr auto&lt;/p&gt;
+&lt;div class="grid d"&gt;&lt;span&gt;бір&lt;/span&gt;&lt;span&gt;екі&lt;/span&gt;&lt;span&gt;үш&lt;/span&gt;&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.grid { display: grid; gap: 6px; }
+
+.a { grid-template-columns: 1fr 1fr 1fr; }
+.b { grid-template-columns: 1fr 2fr 1fr; }
+.c { grid-template-columns: 90px 1fr 1fr; }
+.d { grid-template-columns: auto 1fr auto; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">p { margin: 12px 0 2px; }
+.grid span { padding: 6px 10px; border: 1px solid #b08d57; background: #f0dcae; }</code></pre></div>
+<figcaption><code>.c</code> ережесінде <code>90px</code> орнына <code>40px</code> жаз: босаған орынды екі <code>1fr</code> тең бөліп алады. Сосын <code>.d</code> торындағы «үш» орнына «үшінші баған» деп жазып көр.</figcaption>
+</figure>
+<p><code>fr</code> - <strong>үлес</strong> (<span class="term-en">fraction unit</span>), яғни қалған орынның бір бөлігі. Браузер алдымен белгілі өлшемдерді шегереді: пиксельмен берілген бағандарды, мазмұнына қарай өлшенетін <code>auto</code> бағандарын, барлық аралықты. Содан кейін қалғанын <code>fr</code> сандарына қарай бөледі.</p>
+<pre data-lang="text"><code class="language-plaintext">бір үлес = (тордың ені - белгілі бағандар - аралықтар) / барлық үлестің саны</code></pre>
+<p>Пайыздан айырмасы осы. Үш бағанға <code>33.3%</code> берсең, олар тордың енін түгел алып қояды, ал екі аралыққа орын қалмайды: соңғы баған тордан шығып кетеді. <code>fr</code> аралықты өзі есепке алады.</p>
+<div class="wd-predict" data-wd="w12-share" data-kind="web" data-view="page">
+<p class="wd-q">Тордың ені 300 пиксель. Соңғы бағанның ені қанша?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="grid"&gt;
+  &lt;span&gt;1&lt;/span&gt;
+  &lt;span&gt;2&lt;/span&gt;
+  &lt;span&gt;3&lt;/span&gt;
+&lt;/div&gt;
+&lt;div class="ruler"&gt;&lt;/div&gt;
+&lt;p&gt;Сызғыштың бір бөлігі - 20 пиксель.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: 60px 1fr 2fr;
+  gap: 15px;
+  width: 300px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.grid span { padding: 8px 0; text-align: center; background: #f0dcae; }
+.ruler {
+  width: 302px;
+  height: 14px;
+  background: repeating-linear-gradient(to right, #9b2335 0 2px, transparent 2px 20px);
+}
+p { margin: 6px 0; font-size: 14px; }</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w12-share" value="0"> <span>70 пиксель</span></label><label><input type="radio" name="w12-share" value="1"> <span>140 пиксель</span></label><label><input type="radio" name="w12-share" value="2"> <span>160 пиксель</span></label><label><input type="radio" name="w12-share" value="3"> <span>200 пиксель</span></label></fieldset>
+<div class="wd-why" hidden><p>300 − 60 − 15 − 15 = 210 пиксель қалады. Үлес саны 1 + 2 = 3, бір үлесі 70 пиксель, соңғы бағанға екеуі тиеді. Аралықты ұмытсаң, 160 шығады, <code>60px</code> бағанын да ұмытсаң, 200 шығады.</p></div>
+</div>
+<p>Есеп дұрыс болса да, бағандар кейде тең шықпайды. Мына екі бағанның жазылуы бірдей, <code>1fr 1fr</code>.</p>
+<figure class="wd-live" data-wd="w12-trap" data-kind="web" data-view="page" data-h="110">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="pair"&gt;
+  &lt;p&gt;Қанағаттандырылмағандықтарыңыздан&lt;/p&gt;
+  &lt;p&gt;Тау&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pair p {
+  margin: 0;
+  padding: 10px;
+  background: #f0dcae;
+}</code></pre></div>
+<figcaption><code>1fr 1fr</code> орнына <code>minmax(0, 1fr) minmax(0, 1fr)</code> жаз: бағандар теңеседі, бірақ ұзын сөз көршісінің үстіне шығады. Енді <code>.pair p</code> ережесіне <code>overflow-wrap: anywhere;</code> қос.</figcaption>
+</figure>
+<p><code>minmax()</code> бағанның екі шегін береді: ең кішісі мен ең үлкені. Жай <code>1fr</code> - <code>minmax(auto, 1fr)</code> деген сөз, яғни ең кіші шегін мазмұнның өзі қояды. Ұзын сөзі бар баған сондықтан көршісінің орнын алып қойды. <code>minmax(0, 1fr)</code> ол шекті алып тастайды.</p>
+<h2 id="lines">Сызықтың нөмірі</h2>
+<p>Элементті керек жерге өзің де қоя аласың. Ол үшін бағандардың шеті нөмірленген. Мына мысалда әр <strong>тор сызығы</strong> (<span class="term-en">grid line</span>) қызыл, нөмірі үстінде жазылған, ал элементтердің ішінде олардың <code>grid-column</code> мәні тұр.</p>
+<figure class="wd-live" data-wd="w12-lines" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="numbers"&gt;&lt;b&gt;1&lt;/b&gt;&lt;b&gt;2&lt;/b&gt;&lt;b&gt;3&lt;/b&gt;&lt;b&gt;4&lt;/b&gt;&lt;/div&gt;
+&lt;div class="grid"&gt;
+  &lt;p class="a"&gt;1 / 3&lt;/p&gt;
+  &lt;p class="b"&gt;3 / 4&lt;/p&gt;
+  &lt;p class="c"&gt;1 / -1&lt;/p&gt;
+  &lt;p class="d"&gt;2 / 4&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.a { grid-column: 1 / 3; }
+.b { grid-column: 3 / 4; }
+.c { grid-column: 1 / -1; }
+.d { grid-column: 2 / 4; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">/* Нөмірлер де торда тұр: төртінші бағанның ені 0 */
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr) 12px; color: #9b2335; }
+.grid {
+  margin-right: 12px;
+  border-right: 2px solid #9b2335;
+  background: linear-gradient(to right, #9b2335 2px, transparent 2px) 0 0 / calc(100% / 3) 100%;
+}
+.grid p { margin: 0 0 8px 2px; padding: 8px; background: #f0dcae; }
+.grid .a, .grid .c { margin-right: 2px; }</code></pre></div>
+<figcaption><code>.d</code> ережесіндегі <code>2 / 4</code> орнына <code>3 / 4</code>, сосын <code>span 2</code> жаз. Іске қоспай тұрып, элемент қай сызықтан басталатынын айт.</figcaption>
+</figure>
+<p>Үш бағанның төрт сызығы бар. <code>grid-column: 1 / 3</code> - «бірінші сызықтан үшінші сызыққа дейін», яғни екі баған. Соңынан да санауға болады: <code>-1</code> - соңғы сызық, сондықтан <code>1 / -1</code> баған саны қанша болса да, бүкіл қатарды алады.</p>
+<p>Басталатын жері маңызды болмаса, <code>span 2</code> жаз, оны браузер өзі табады. <code>grid-row</code> дәл осылай қатарлармен жұмыс істейді.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>grid-column: 1 / 2</code> екі бағанды алады деп ойлау. Бірінші мен екінші сызықтың арасында бір ғана баған бар.</p>
+<p>Тағы бір қақпан - <code>grid-row: 1 / -1</code>. Мұндағы <code>-1</code> өзің <code>grid-template-rows</code> арқылы белгілеген қатарларды ғана көреді. Қатарларды браузер қосып берсе, элемент бірінші қатардан аспайды.</p>
+</div>
+<div class="wd-predict" data-wd="w12-hole" data-kind="web" data-view="page">
+<p class="wd-q">Торда үш баған бар. А мен Б екі бағаннан алады, В біреуін ғана. В қай жерге тұрады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="grid"&gt;
+  &lt;p class="wide"&gt;А&lt;/p&gt;
+  &lt;p class="wide"&gt;Б&lt;/p&gt;
+  &lt;p&gt;В&lt;/p&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.wide { grid-column: span 2; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.grid { border: 2px dashed #9b2335; }
+.grid p { margin: 0; padding: 10px; background: #f0dcae; }</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w12-hole" value="0"> <span>Бірінші қатардың соңында бос қалған ұяшыққа</span></label><label><input type="radio" name="w12-hole" value="1"> <span>Үшінші қатардың басына</span></label><label><input type="radio" name="w12-hole" value="2"> <span>Екінші қатарға, Б-ның оң жағына</span></label><label><input type="radio" name="w12-hole" value="3"> <span>Екінші қатардың басына, Б-ның алдына</span></label></fieldset>
+<div class="wd-why" hidden><p>А-дан кейін бір ұяшық қалды, Б оған сыймай, екінші қатарға түсті. Автоматты орналасу тек алға жүреді, артына қайтып бос жерді толтырмайды, сондықтан В Б-дан кейін тұрады. <code>grid-auto-flow: dense</code> жазсаң, В бос ұяшыққа көшер еді, бірақ онда көрінетін рет HTML ретінен ауытқиды.</p></div>
+</div>
+<h2 id="fit">Баған санын браузер есептесін</h2>
+<p>Телефонда бір баған, компьютерде төрт баған болсын десең, санын қолмен жазудың қажеті жоқ. Мына екі тордың ережесі бірдей, тек екіншісі тар жерде тұр.</p>
+<figure class="wd-live" data-wd="w12-fit" data-kind="web" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="cards"&gt;
+  &lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;span&gt;5&lt;/span&gt;
+&lt;/div&gt;
+&lt;div class="cards narrow"&gt;
+  &lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;span&gt;5&lt;/span&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 8px;
+}
+
+.narrow { width: 65%; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.cards { box-sizing: border-box; margin-bottom: 16px; padding: 8px; border: 2px dashed #1f5f8b; }
+.cards span { padding: 12px 8px; background: #dcebf4; }</code></pre></div>
+<figcaption><code>80px</code> орнына <code>140px</code>, сосын <code>50px</code> жаз. Екі тордың баған саны әр жолы қалай өзгергенін сана.</figcaption>
+</figure>
+<p><code>minmax(80px, 1fr)</code> әр бағанға екі шек қояды: 80 пиксельден тар болмайды, артық орын болса, өз үлесін алады. <code>auto-fit</code> браузерге «осындай бағанның қаншасы сыйса, соншасын жаса» дейді. Экранның ені өзгерсе, есеп қайта жүреді.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Ең кіші мәнді тым үлкен қою. <code>minmax(400px, 1fr)</code> бағаны 400 пиксельден тарылмайды, ал телефон экраны 360 пиксель шамасында, сондықтан бет көлденең жылжып кетеді. Ең кіші мән сен ескеретін ең тар экраннан кіші болсын.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: auto-fit пен auto-fill айырмасы</summary><div class="details-body">
+<p>Екеуі баған санын бірдей есептейді. Айырмасы элемент аз болғанда шығады.</p>
+<p>Ені 1000 пиксель торда <code>minmax(200px, 1fr)</code> жазылып, ішінде екі-ақ карточка болсын. <code>auto-fit</code> бос бағандарды жинап тастайды, екі карточка бүкіл енді бөліп алады. <code>auto-fill</code> бос бағандарды орнында қалдырады, карточкалар созылмай, сол жақта тұрады.</p>
+</div></details>
+<h2 id="areas">Беттің картасы</h2>
+<p>Беттің бөліктерін сызық санамай-ақ орналастыруға болады. <code>grid-template-areas</code> ішінде беттің жобасы сурет сияқты көрініп тұр.</p>
+<figure class="wd-live" data-wd="w12-page" data-kind="web" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="page"&gt;
+  &lt;header&gt;Тау радиосы&lt;/header&gt;
+  &lt;nav&gt;Мәзір&lt;/nav&gt;
+  &lt;main&gt;Қазір эфирде: таңғы жаңалық&lt;/main&gt;
+  &lt;footer&gt;Байланыс&lt;/footer&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.page {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  grid-template-areas:
+    "head head"
+    "menu main"
+    "foot foot";
+  gap: 8px;
+}
+
+header { grid-area: head; }
+nav { grid-area: menu; }
+main { grid-area: main; }
+footer { grid-area: foot; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.page &gt; * { padding: 12px; background: #f3ead9; }
+.page main { min-height: 90px; }
+.page header, .page footer { color: #fff; background: #1f5f8b; }</code></pre></div>
+<figcaption>Екінші жолды <code>"main menu"</code> қылып, бағандарды <code>1fr 100px</code> деп жаз: мәзір оң жаққа көшеді. HTML-ге тиген жоқсың.</figcaption>
+</figure>
+<p>Тырнақшадағы әр жол - бір қатар, әр сөз - бір ұяшық. Қатар тұрған бірдей сөздер бірігіп, бір <strong>тор аймағы</strong> (<span class="term-en">grid area</span>) болады, сондықтан <code>head</code> екі бағанға жайылды. Элемент өз аймағын <code>grid-area</code> арқылы табады, атауды мұнда тырнақшасыз жазасың. Бос қалуы керек ұяшықтың орнына нүкте қойылады.</p>
+<p>Атауларды өзің ойлап табасың. Бірақ картаның қатаң ережесі бар, оны бұзса не болатынын көр.</p>
+<figure class="wd-live" data-wd="w12-broken" data-kind="web" data-view="page" data-h="150">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="page"&gt;
+  &lt;header&gt;Тау радиосы&lt;/header&gt;
+  &lt;nav&gt;Мәзір&lt;/nav&gt;
+  &lt;main&gt;Қазір эфирде: таңғы жаңалық&lt;/main&gt;
+  &lt;footer&gt;Байланыс&lt;/footer&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.page {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  grid-template-areas:
+    "head head"
+    "main"
+    "foot foot";
+  gap: 8px;
+}
+
+header { grid-area: head; }
+nav { grid-area: menu; }
+main { grid-area: main; }
+footer { grid-area: foot; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.page &gt; * { padding: 12px; background: #f3ead9; }
+.page header, .page footer { color: #fff; background: #1f5f8b; }</code></pre></div>
+<figcaption>Төрт бөліктің үшеуі көрінбейді. Екінші жолға жетпей тұрған <code>menu</code> атауын қос: <code>"menu main"</code>. Бәрі орнына келеді.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Картаның бір жолында атауды кем жазу. Әр жолда атау саны бірдей, ал әр аймақ тіктөртбұрыш болуы керек. Біреуі сақталмаса, браузер картаны түгел тастайды, бөліктердің бәрі шеттегі бір ұяшыққа үйіліп, бірінің астында бірі қалады.</p>
+<p>Мұндайда Styles тақтасын аш: жарамсыз жол сызылып, жанында ескерту белгісі тұрады.</p>
+</div>
+<h2 id="choose">Flexbox пе, Grid пе</h2>
+<p>Бес карточканы екі тәсілмен де қатарға бөлуге болады. Нәтижесінің айырмасы соңғы қатардан көрінеді.</p>
+<div class="wd-predict" data-wd="w12-last" data-kind="web" data-view="page">
+<p class="wd-q">Екі контейнерде де бір қатарға үш карточка сыяды. Екінші қатардағы екі карточка қандай болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Flexbox&lt;/p&gt;
+&lt;div class="flex"&gt;
+  &lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;span&gt;5&lt;/span&gt;
+&lt;/div&gt;
+&lt;p&gt;Grid&lt;/p&gt;
+&lt;div class="grid"&gt;
+  &lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;span&gt;5&lt;/span&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flex span { flex: 1 1 90px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+}</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">.flex, .grid { width: 300px; }
+span { padding: 10px 0; text-align: center; background: #f0dcae; }
+.grid span { background: #dcebf4; }
+p { margin: 8px 0 4px; }</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w12-last" value="0"> <span>Flexbox-та кеңейеді, Grid-те жоғарғылармен бірдей</span></label><label><input type="radio" name="w12-last" value="1"> <span>Екеуінде де кеңейіп, қатарды толтырады</span></label><label><input type="radio" name="w12-last" value="2"> <span>Grid-те кеңейеді, Flexbox-та жоғарғылармен бірдей</span></label><label><input type="radio" name="w12-last" value="3"> <span>Екеуінде де жоғарғылармен бірдей болып қалады</span></label></fieldset>
+<div class="wd-why" hidden><p>Flexbox әр қатардың бос орнын бөлек бөледі: екінші қатарда екі-ақ элемент бар, сондықтан олар кеңейді. Тордың бағаны барлық қатарға ортақ, төртінші карточка біріншісінің дәл астында, сол енде тұрады.</p></div>
+</div>
+<p>Таңдағанда өзіңе бір сұрақ қой: көрші қатардағы элементтер бір бағанның бойында тұруы керек пе? Керек болса, Grid, керек емес болса, Flexbox.</p>
+<table><thead><tr><th scope="col">Не жасайсың</th><th scope="col">Ыңғайлысы</th><th scope="col">Себебі</th></tr></thead><tbody><tr><td>мәзір, белгілер, батырмалар қатары</td><td>Flexbox</td><td>бір бағыт, енін мазмұны шешеді</td></tr><tr><td>карточка ішін жоғарыдан төмен жинау</td><td>Flexbox</td><td>батырманы түпке итеру керек</td></tr><tr><td>бірдей карточкалар</td><td>Grid</td><td>соңғы қатар да бағаннан шықпайды</td></tr><tr><td>форманың атаулары мен өрістері</td><td>Grid</td><td>атауларға ортақ баған керек</td></tr><tr><td>беттің жалпы жобасы</td><td>Grid</td><td>баған мен қатар бірге белгіленеді</td></tr></tbody></table>
+<p>Олар бірге жүреді: бет - тор, ал оның ішіндегі мәзір - flex контейнер. Жалғыз элементті дәл ортаға қоюға Grid-тің екі жолы жетеді:</p>
+<pre data-lang="css"><code class="language-css">.empty {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+}</code></pre>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Тор да <code>order</code> сияқты көрінетін орынды ғана ауыстырады, <code>Tab</code> пернесі HTML ретімен жүреді. Маңызды бөлікті HTML-де де алға қой. Ал баға, балл, уақыт сияқты мәліметтің орны - <code>&lt;table&gt;</code>: торға салынған санның қай бағанға жататынын экран оқу құралы айта алмайды.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: Іштегі тор сырттағының сызығын алса</summary><div class="details-body">
+<p>Үш карточканың әрқайсысында тақырып, мәтін және батырма бар. Тақырыптың бірі екі жолға созылса, көршілерінің мәтіні де төмен түссін десең, карточкаға <code>subgrid</code> керек:</p>
+<pre data-lang="css"><code class="language-css">.card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}</code></pre>
+<p>Карточка сыртқы тордың үш қатарын алады, ал оның тақырыбы, мәтіні мен батырмасы сол қатарларға отырады. Енді барлық карточканың тақырыбы бір қатарда, батырмасы бір қатарда тұрады.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-keys" data-wd="w12-keys" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Калькулятордың батырмалары</h3></div>
+<p>Калькулятордың он бес батырмасы қазір бір-біріне жабысып тұр. <code>style.css</code> файлын толықтыр:</p>
+<ul><li>батырмалар HTML ретімен төрт бағанға тұрады, бағандардың ені бірдей;</li><li>көршілердің арасы екі бағытта да 8 пиксель;</li><li><code>zero</code> класы бар батырма екі бағанды алады, сонда соңғы қатарда бос орын қалмайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-month" data-wd="w12-month" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Қыркүйек сейсенбіден басталды</h3></div>
+<p>2026 жылғы қыркүйектің күнтізбесін торға сал. Апта күндері <code>.names</code>, сандар <code>.days</code> ішінде, екеуі екі бөлек контейнер.</p>
+<ul><li>екеуінде де ені бірдей жеті баған бар, сандар өз апта күнінің дәл астында тұрады;</li><li>көршілердің арасы екі бағытта да 4 пиксель;</li><li>1 қыркүйек - сейсенбі, сондықтан ол «Сс» астынан басталады, қалған күндер одан кейін ретімен жүреді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-seats" data-wd="w12-seats" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ұшақтағы өту жолы</h3></div>
+<p>Онлайн тіркелу бетінде ұшақтың үш қатары бар. Салонды сызып шық:</p>
+<ul><li>әр қатарда алты орын: <code>1A</code>-<code>1F</code>, астында <code>2A</code>-<code>2F</code>, оның астында <code>3A</code>-<code>3F</code>;</li><li>C мен D орындарының арасында өту жолы бар, ені 40 пиксель;</li><li>қалған көршілердің арасы 4 пиксель, қатарлардың арасы 8 пиксель;</li><li>орынның өлшемі 40×40 пиксель болып қалады.</li></ul>
+<p>HTML-ге тиме. Салонға төртінші қатар қосылса да, CSS өзгермейтін болсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-puppies" data-wd="w12-puppies" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Үй іздеген күшіктер</h3></div>
+<p>Жануарлар панасының бетінде карточкаларға қатаң ен берілген: телефонда олар экраннан шығып кетеді, ал кең экранда оң жақта бос орын қалады. <code>.pets</code> ережесін түзет:</p>
+<ul><li>ені 360 пиксель экранда бір баған, 600 пиксельде екі баған, 900 пиксельде үш баған болады;</li><li>карточкалар қатарды шетінен шетіне дейін толтырады, арасы 16 пиксель;</li><li>барлық карточканың ені бірдей, толмай қалған соңғы қатарда да.</li></ul>
+<p>Экранның енін тексеретін код керек емес, бір жол жетеді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-signup" data-wd="w12-signup" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Форманың екі бағаны</h3></div>
+<p>Көшет отырғызуға жазылу формасында атаулар мен өрістер шашылып тұр. Оларды екі бағанға жина:</p>
+<ul><li>атаулар бірінші бағанда, өрістер екінші бағанда, әр атау өз өрісімен бір қатарда;</li><li>бірінші баған ең ұзын атаудың еніндей, қалған орынның бәрін өрістер алады;</li><li>бағандардың арасы 12 пиксель, қатарлардың арасы 10 пиксель;</li><li>атаудың ортасы өз өрісінің ортасымен бір деңгейде тұрады;</li><li>тақырып екі бағанға жайылады, ал батырма өрістердің астында, өрістермен бір сызықтан басталады және созылмайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-radio" data-wd="w12-radio" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Картасы бұзылған бет</h3></div>
+<p>Ауыл радиосының беті бұзылып, барлық бөлік бір бұрышқа үйіліп қалды. Қате <code>style.css</code> файлында, ол біреу ғана емес. HTML-ге тиме.</p>
+<p>Жоба мынадай болуы керек:</p>
+<ul><li>ең жоғарыда <code>header</code>, ең төменде <code>footer</code>, екеуі де бүкіл енін алады;</li><li>ортасында екі баған: сол жақта <code>nav</code>, оның дәл астында <code>aside</code>, оң жақта <code>main</code>;</li><li><code>main</code> екі қатарды алып, <code>nav</code> басталған жерден <code>aside</code> біткен жерге дейін созылады;</li><li>сол жақ бағанның ені 110 пиксель, аралықтар 8 пиксель.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-gym" data-wd="w12-gym" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Спорт залының бір күні</h3></div>
+<p>Спорт кешенінің кестесінде әр жаттығу өзі созылатын сағаттарды алып тұруы керек. Қазір бәрі бірінің астында бірі тұр. <code>.day</code> торын белгілеп, төрт жаттығуды орнына қой.</p>
+<p>Тор:</p>
+<ul><li>бірінші баған (сағаттар) 56 пиксель, екі зал қалған орынды тең бөледі, бағандардың арасы 8 пиксель;</li><li>бірінші қатар (атаулар) 32 пиксель, одан кейін 10:00-ден 15:00-ге дейін басталатын алты сағат, әрқайсысы 44 пиксель, қатарлардың арасында бос орын жоқ.</li></ul>
+<p>Жаттығулар:</p>
+<ul><li><code>wrestling</code>: үлкен зал, 10:00-12:00;</li><li><code>futsal</code>: үлкен зал, 13:00-16:00;</li><li><code>tennis</code>: кіші зал, 11:00-14:00;</li><li><code>yoga</code>: кіші зал, 15:00-16:00.</li></ul>
+<p>Жаттығу басталу сағатының сызығынан аяқталу сағатының сызығына дейін жетеді, ені өз залының бағанына тең.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-kumalaq" data-wd="w12-kumalaq" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Тоғызқұмалақ тақтасы</h3></div>
+<p>Тоғызқұмалақ тақтасында екі ойыншының тоғыз-тоғыздан отауы бар, ортасында екі қазан тұрады. HTML дайын: алдымен бірінші ойыншының отаулары, сосын екі қазан, соңында екінші ойыншының отаулары. Тақтаны сал:</p>
+<ul><li>бірінші қатарда тоғыз <code>.otau</code>, екінші қатарда екі <code>.qazan</code>, үшінші қатарда қалған тоғыз <code>.otau</code>;</li><li>отаулардың ені бірдей, екі қазан өз қатарын тең екіге бөледі;</li><li>барлық аралық 4 пиксель, қатарлар тақтаның ішкі енін шетінен шетіне дейін толтырады;</li><li>360 пиксель экранда да, 900 пиксель экранда да осылай тұрады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>display: grid</code> сыртқы элементке жазылады, бағандарды <code>grid-template-columns</code> белгілейді. Қатарды жазбасаң, браузер өзі қосады.</li><li><code>fr</code> - қалған орынның үлесі. Алдымен пиксель, <code>auto</code> және <code>gap</code> шегеріледі, сосын ғана бөлінеді.</li><li>Нөмір бағанды емес, сызықты білдіреді. <code>1 / 3</code> екі бағанды, <code>1 / -1</code> бүкіл қатарды, <code>span 2</code> қай жерде болса да екеуін алады.</li><li><code>repeat(auto-fit, minmax(200px, 1fr))</code> баған санын контейнердің еніне қарай өзі есептейді.</li><li><code>1fr</code> ішіндегі ең ұзын сөзден тарылмайды. Бағандар тең болуы керек болса, <code>minmax(0, 1fr)</code> жаз.</li><li><code>grid-template-areas</code> картасының әр жолында атау саны тең болуы керек. Әйтпесе карта түгел жарамсыз.</li><li>Бір бағытта тізу үшін Flexbox, баған мен қатарды бірге туралау үшін Grid ыңғайлы.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>тор</strong> (<span class="term-en">grid</span>)</dt><dd><code>display: grid</code> берілген элемент. Оның тікелей балалары бағандар мен қатарларға орналасады.</dd></div><div><dt><strong>тор ұяшығы</strong> (<span class="term-en">grid cell</span>)</dt><dd>Бір баған мен бір қатар қиылысқан орын.</dd></div><div><dt><strong>үлес</strong> (<span class="term-en">fraction unit</span>)</dt><dd><code>fr</code> өлшемі. Белгілі бағандар мен аралықтар алынған соң, қалған орынды сан бойынша бөледі.</dd></div><div><dt><strong>тор сызығы</strong> (<span class="term-en">grid line</span>)</dt><dd>Баған мен қатардың нөмірленген шегі. Үш бағанның төрт шегі бар.</dd></div><div><dt><strong>автоматты орналасу</strong> (<span class="term-en">auto-placement</span>)</dt><dd>Орны көрсетілмеген элементтердің HTML ретімен бос орындарға тұруы.</dd></div><div><dt><strong>автоматты қатар</strong> (<span class="term-en">implicit row</span>)</dt><dd>Кодта жазылмаған, элементтер сыймағанда браузердің өзі қосатын қатар.</dd></div><div><dt><strong>тор аймағы</strong> (<span class="term-en">grid area</span>)</dt><dd>Атауы бар тіктөртбұрыш, оған бір не бірнеше ұяшық кіреді.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd12-self"><li><input type="checkbox"> <span>Тордың бағандарын белгілеп, олардың енін алдын ала есептеу</span></li><li><input type="checkbox"> <span>Элементті сызықтың нөмірі арқылы керек жерге қою</span></li><li><input type="checkbox"> <span>Баған санын контейнердің еніне қарай өздігінен өзгерту</span></li><li><input type="checkbox"> <span>Беттің бөліктерін аймақтар картасымен орналастыру</span></li><li><input type="checkbox"> <span>Flexbox пен Grid-тің қайсысы лайық екенін негіздеп таңдау</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Тордың ені 540 пиксель, <code>gap: 20px</code>, бағандары <code>100px 1fr 1fr</code>. Екінші бағанның ені қанша?</p>
+<label><input type="radio" value="a"> 180 пиксель</label>
+<label><input type="radio" value="b"> 200 пиксель</label>
+<label><input type="radio" value="c"> 220 пиксель</label>
+<label><input type="radio" value="d"> 270 пиксель</label>
+<p class="explain">540 − 100 − 20 − 20 = 400, оны екі үлес тең бөледі. 220 шығады, егер екі аралықты ұмытсаң, 270 шығады, егер <code>100px</code> бағанын да есептен шығарсаң.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">2. Торда төрт баған бар. Элемент соңғы екі бағанды алуы керек. Қайсысы дұрыс?</p>
+<label><input type="radio" value="a"> <code>grid-column: 3 / 5</code></label>
+<label><input type="radio" value="b"> <code>grid-column: 3 / 4</code></label>
+<label><input type="radio" value="c"> <code>grid-column: 2 / 4</code></label>
+<label><input type="radio" value="d"> <code>grid-column: 4 / -1</code></label>
+<p class="explain">Үшінші баған үшінші сызықтан басталады, төртінші баған бесінші сызықта бітеді. <code>3 / 4</code> бағандардың нөмірі сияқты көрінгенімен, бір ғана бағанды береді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Үш баған белгіленген, ал қатарлар туралы ештеңе жазылмаған. Ішінде жеті элемент бар. Не болады?</p>
+<label><input type="radio" value="a"> Жетеуі бір қатарға тұрып, бағандар тарылады</label>
+<label><input type="radio" value="b"> Алғашқы үшеуі ғана көрінеді</label>
+<label><input type="radio" value="c"> Тағы төрт баған қосылады</label>
+<label><input type="radio" value="d"> Үш қатар шығады, соңғысында бір элемент</label>
+<p class="explain">Белгіленген баған саны өзгермейді, сыймаған элемент үшін браузер қатар қосады: 3 + 3 + 1. Мәзірдегі сияқты бір қатарға тарылу - Flexbox-тың мінезі.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. <code>repeat(auto-fit, minmax(200px, 1fr))</code>, аралығы 20 пиксель, тордың ені 660 пиксель. Карточка он екі. Неше баған шығады?</p>
+<label><input type="radio" value="a"> 2</label>
+<label><input type="radio" value="b"> 4</label>
+<label><input type="radio" value="c"> 3</label>
+<label><input type="radio" value="d"> 12</label>
+<p class="explain">Үш бағанға 200 + 20 + 200 + 20 + 200 = 640 пиксель жетеді, төртіншісіне тағы 220 керек, ал қалғаны 20. Карточканың саны баған санына әсер етпейді, артығы келесі қатарға түседі.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">5. Мына карталардың қайсысы жарамды?</p>
+<pre data-lang="css"><code class="language-css">/* 1 */ grid-template-areas: "head head" "main";
+/* 2 */ grid-template-areas: "head main" "main side";
+/* 3 */ grid-template-areas: "head head" "main side";
+/* 4 */ grid-template-areas: "head side" "main main" "side foot";</code></pre>
+<label><input type="radio" value="a"> Біріншісі</label>
+<label><input type="radio" value="b"> Екіншісі</label>
+<label><input type="radio" value="c"> Төртіншісі</label>
+<label><input type="radio" value="d"> Үшіншісі</label>
+<p class="explain">Біріншісінің екінші жолында атау кем. Екіншісінде <code>main</code> қиғаш тұр, төртіншісінде <code>side</code> екіге бөлініп кеткен, ал аймақ бүтін тіктөртбұрыш болуы керек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Екі бағанға <code>1fr 1fr</code> берілген, бірақ біріншісінде ұзын сөз тұр, сол баған кеңірек шықты. Екі бағанның енін не теңестіреді?</p>
+<label><input type="radio" value="a"> <code>gap</code> мәнін 0 қылу</label>
+<label><input type="radio" value="b"> <code>minmax(0, 1fr)</code> жазу</label>
+<label><input type="radio" value="c"> <code>auto auto</code> жазу</label>
+<label><input type="radio" value="d"> Екінші бағанға <code>2fr</code> беру</label>
+<p class="explain"><code>1fr</code> мазмұнының ең кіші енінен тарылмайды, <code>minmax(0, 1fr)</code> сол шекті алып тастайды. <code>auto</code> бағандары керісінше мазмұнға көбірек бағынады, ал <code>2fr</code> мәселені басқа сөзбен қайта туғызады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Мәзірде ұзындығы әртүрлі бес сөз бар. Олар бір қатарда, арасы тең, әрқайсысы өз сөзіндей ғана орын алуы керек. Қайсысы ыңғайлы?</p>
+<label><input type="radio" value="a"> Flexbox, өйткені бір ғана бағыт бар және енін сөздің өзі шешеді</label>
+<label><input type="radio" value="b"> Grid, өйткені <code>repeat(5, 1fr)</code> арасын тең қылады</label>
+<label><input type="radio" value="c"> Grid, өйткені мәзірдің бес бағаны бар</label>
+<label><input type="radio" value="d"> Flexbox, өйткені Grid-те <code>gap</code> жұмыс істемейді</label>
+<p class="explain">Мұнда бағандарды бірнеше қатарға ортақ қылудың керегі жоқ. <code>repeat(5, 1fr)</code> бағандарды теңестіреді де, қысқа сөздің жанында артық орын қалдырады. <code>gap</code> екеуінде де істейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. HTML-де алдымен жарнама, сосын іздеу формасы жазылған. <code>grid-area</code> арқылы форма экранда бірінші тұр. <code>Tab</code> пернесі алдымен қайда апарады?</p>
+<label><input type="radio" value="a"> Формаға, өйткені ол жоғарыда көрінеді</label>
+<label><input type="radio" value="b"> Картада бірінші жазылған бөлікке</label>
+<label><input type="radio" value="c"> Жарнамадағы сілтемеге</label>
+<label><input type="radio" value="d"> Браузер бөліктерді әліпби ретімен алады</label>
+<p class="explain">Фокус көрінетін орынмен емес, HTML ретімен жүреді. Форма маңызды болса, оны HTML-де де жарнаманың алдына қой.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-12.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>14 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-11.html"><small>Алдыңғы</small>← CSS · 5-сабақ: Flexbox</a>
+        <a class="next" href="week-13.html"><small>Келесі</small>CSS · 7-сабақ: Орналастыру және қабаттар →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

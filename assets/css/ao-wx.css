@@ -1,0 +1,139 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* «Рентген» модульдерінің ортақ бөлігі (assets/js/ao-wx.js): панель, қойынды, уақыт жолағы, код, бағаналар, сөйлем, ашық бет.
+   Түс тек сайттың айнымалыларынан алынады. Әр модульдің өз стилі ao-wx-<атауы>.css ішінде. */
+.wx-sec, .wx-pick, .wx-pre { --wx-on: var(--gold); --wx-line: var(--border); --wx-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 38%, transparent);
+  --wx-c1: var(--accent); --wx-c2: var(--ok); --wx-c3: var(--note); --wx-c4: var(--gold-text); --wx-dim: var(--muted); --wx-film: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+.wx-i { width: 20px; height: 20px; flex: none; }
+.wx-lock { overflow: hidden; }
+
+/* ---------- Панель ---------- */
+.wx-sec { margin: 12px 0 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-size: 15px; line-height: 1.5; min-width: 0; }
+.wx-sec.is-full { position: fixed; inset: 0; z-index: 1200; margin: 0; border: 0; border-radius: 0; overflow: auto; overscroll-behavior: contain; }
+.wx-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--border); }
+.wx-sec.is-full > .wx-head { position: sticky; top: 0; z-index: 6; background: var(--surface); }
+.wx-title { display: inline-flex; align-items: center; gap: 8px; font: 700 16px/1.3 var(--font); color: var(--text); }
+.wx-title .wx-i { color: var(--accent); }
+.wx-gap { flex: 1; }
+.wx-panel { min-width: 0; }
+.wx-body { padding: 12px 16px 16px; min-width: 0; }
+.wx-load, .wx-none, .wx-fail { margin: 0; padding: 22px 8px; color: var(--muted); text-align: center; }
+.wx-fail p { margin: 0 0 10px; color: var(--text); }
+
+/* ---------- Батырмалар ---------- */
+.wx-btn, .wx-ib, .wx-chip, .wx-tab, .wx-tb, .wx-rate { box-sizing: border-box; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: 600 14px/1.25 var(--font); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.wx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; }
+.wx-btn:hover, .wx-ib:hover, .wx-chip:hover, .wx-tb:hover:not(:disabled), .wx-rate:hover { border-color: var(--accent); }
+.wx-btn.main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.wx-btn:disabled, .wx-tb:disabled { opacity: .45; cursor: default; }
+.wx-ib { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+.wx-sec :is(button, input, [tabindex]):focus-visible, .wx-pick :focus-visible, .wx-pre :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+
+/* ---------- Қойындылар ---------- */
+.wx-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+.wx-tabs::-webkit-scrollbar { display: none; }
+.wx-tabs[hidden] { display: none; }
+.wx-tab { flex: none; border: 0; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; background: none; color: var(--muted); padding: 8px 14px 6px; }
+.wx-tab:hover { color: var(--text); background: var(--surface-2); }
+.wx-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.wx-mods { padding: 0 12px; }
+
+/* ---------- Уақыт жолағы ---------- */
+.wx-time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wx-tbs { display: flex; gap: 4px; }
+.wx-tb { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+.wx-tb .wx-i { width: 18px; height: 18px; }
+.wx-play { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.wx-track { position: relative; flex: 1 1 180px; min-width: 120px; }
+.wx-range { display: block; width: 100%; height: 44px; margin: 0; background: none; accent-color: var(--accent); cursor: pointer; }
+.wx-ticks { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 6px; pointer-events: none; }
+.wx-ticks i { position: absolute; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: var(--gold); }
+.wx-ticks i.bad { background: var(--bad); }
+.wx-ticks i.ok { background: var(--ok); }
+.wx-pos { min-width: 62px; color: var(--muted); font: 600 13px/1 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.wx-rate { min-width: 52px; padding: 0 8px; font-family: var(--mono); }
+
+/* ---------- Код ---------- */
+.wx-code { min-width: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--wx-film, var(--surface)); }
+.wx-src { max-height: 420px; overflow: auto; padding: 8px 0; font: 500 13.5px/22px var(--mono); tab-size: 2; overscroll-behavior: contain; }
+.wx-src:focus-visible { outline-offset: -2px !important; }
+.wx-ln { display: flex; min-width: max-content; padding-right: 12px; }
+.wx-no { position: sticky; left: 0; flex: none; box-sizing: content-box; width: var(--wx-d, 2ch); padding: 0 10px 0 12px; background: var(--wx-film, var(--surface)); color: var(--muted); text-align: right; user-select: none; }
+.wx-gut { flex: none; min-width: 18px; }
+.wx-ln > code { display: block; flex: 1; padding: 0 0 0 4px; border: 0; background: none; color: var(--text); font: inherit; white-space: pre; }
+.wx-ln.on > .wx-no { color: var(--text); box-shadow: inset 3px 0 var(--accent); }
+.wx-ln.on > code { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.wx-ln.bad > .wx-no { color: var(--bad); box-shadow: inset 3px 0 var(--bad); }
+.wx-ln.bad > code { background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.wx-m { background: color-mix(in srgb, var(--gold) 34%, transparent); color: inherit; box-shadow: 0 1px 0 color-mix(in srgb, var(--gold-text) 60%, transparent); }
+.wx-m.a { border-radius: 3px 0 0 3px; }
+.wx-m.b { border-radius: 0 3px 3px 0; }
+.wx-m.a.b { border-radius: 3px; }
+/* код бояуы: сайттың өз реңктері, екі режимде де AA */
+:is(.wx-code, .wx-ed, .wx-hl) .tok-comment { color: var(--muted); font-style: italic; }
+:is(.wx-code, .wx-ed, .wx-hl) :is(.tok-keyword, .tok-typeName, .tok-heading) { color: var(--accent); }
+:is(.wx-code, .wx-ed, .wx-hl) :is(.tok-string, .tok-string2) { color: var(--ok); }
+:is(.wx-code, .wx-ed, .wx-hl) :is(.tok-number, .tok-bool, .tok-atom, .tok-literal) { color: var(--note); }
+:is(.wx-code, .wx-ed, .wx-hl) :is(.tok-propertyName, .tok-labelName, .tok-namespace, .tok-macroName, .tok-className) { color: var(--gold-text); }
+:is(.wx-code, .wx-ed, .wx-hl) :is(.tok-punctuation, .tok-operator, .tok-meta) { color: var(--muted); }
+
+/* ---------- Бағаналар ---------- */
+.wx-split { min-width: 0; }
+.wx-cols { display: flex; gap: 12px; align-items: stretch; min-width: 0; }
+.wx-col { display: flex; flex-direction: column; flex: var(--w, 1) 1 0; min-width: 0; }
+.wx-col[hidden] { display: none; }
+.wx-colh { margin: 0 0 6px !important; color: var(--muted) !important; font: 700 12.5px/1.4 var(--font) !important; letter-spacing: .01em; }
+.wx-colb { flex: 1; min-width: 0; }
+.is-narrow .wx-cols { display: block; }
+.is-narrow .wx-colh { display: none; }
+.is-narrow .wx-stabs { margin-bottom: 10px; }
+
+/* ---------- Сөйлем ---------- */
+.wx-say { min-height: 3em; margin: 10px 0 !important; padding: 10px 14px; border-left: 4px solid var(--gold); border-radius: 0 10px 10px 0; background: var(--gold-soft); color: var(--text); font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.wx-say:empty { visibility: hidden; }
+
+/* ---------- Құмсалғыш терезесі ---------- */
+.wx-frame { display: block; width: 100%; height: 320px; border: 0; background: #fff; }
+
+/* ---------- Ашық бет ---------- */
+.wx-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 16px; }
+.wx-card { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 6px 10px; padding: 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color var(--ds-dur) var(--ds-ease), transform var(--ds-dur) var(--ds-ease); }
+.wx-card:hover { border-color: var(--accent); }
+.wx-card b { font: 700 18px/1.2 var(--display); }
+.wx-cic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.wx-cic .wx-i { width: 26px; height: 26px; }
+.wx-cab { grid-column: 1 / -1; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.wx-card[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.wx-card[aria-checked="true"] .wx-cic { background: var(--accent); color: var(--on-accent); }
+.wx-pre { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.wx-chip { padding: 8px 14px; border-radius: 22px; }
+.wx-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.wx-chip.own { border-style: dashed; }
+.wx-about { min-height: 1.5em; margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.wx-ed { border-bottom: 1px solid var(--border); background: var(--wx-film); }
+.wx-edh { max-height: 340px; overflow: auto; }
+.wx-ed .cm-editor { font: 500 14px/22px var(--mono); }
+.wx-ed .cm-editor .cm-scroller { font: inherit; }
+.wx-ed .cm-editor.cm-focused { outline: 2px solid var(--accent); outline-offset: -2px; }
+.wx-ed .cm-gutters { border: 0; background: transparent; color: var(--muted); }
+.wx-ed .cm-content { caret-color: var(--text); }
+.wx-ed .cm-activeLine { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.wx-ed .cm-cursor { border-left-color: var(--text); }
+.wx-ed .cm-selectionBackground, .wx-ed .cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--accent) 24%, transparent) !important; }
+.wx-ta { display: block; box-sizing: border-box; width: 100%; min-height: 240px; padding: 10px 14px; border: 0; background: none; color: var(--text); font: 500 14px/22px var(--mono); }
+.wx-edf { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 12px; }
+.wx-edm { flex: 1; margin: 0; color: var(--bad); font-size: 14px; }
+
+@media (max-width: 600px) {
+  .wx-body { padding: 10px 10px 14px; }
+  .wx-head { padding-left: 12px; }
+  .wx-track { flex-basis: 100%; order: 3; }
+  .wx-pos { flex: 1; }
+  .wx-pick { grid-template-columns: 1fr; gap: 8px; }
+  .wx-card { grid-template-columns: auto 1fr; padding: 10px 12px; }
+  .wx-card b { align-self: end; }
+  .wx-cic { grid-row: span 2; }
+  .wx-cab { grid-column: 2; font-size: 13.5px; }
+  .wx-head .wx-btn span { display: inline; }
+}
+@media (prefers-reduced-motion: no-preference) { .wx-body > .wx-mod { animation: wx-in .24s var(--ds-ease) both; } }
+@keyframes wx-in { from { opacity: 0; transform: translateY(6px); } }

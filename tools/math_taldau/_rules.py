@@ -273,7 +273,8 @@ def answer(task):
             body = rf"\{{{v}\}}".replace(r";\ ", ";") if key.kind in ("set", "cset") else v
             line.append(m.group(1) + (r"\in" if key.kind in ("set", "cset") else op) + body)
         elif key.label and not m:
-            out.append(f"{key.label}: ${v}$")
+            big = r"\displaystyle " if r"\frac" in v else ""      # мәтін ішіндегі бөлшек ұсақ шықпасын
+            out.append(f"{key.label}: ${big}{v}$")
         else:
             line.append((r"\approx " if op == r"\approx " else "") + v)
     if line:
@@ -294,6 +295,7 @@ def _lines(rep, where, s, wide=True):
         for e in _lint.text(s):
             rep.err(where, e)
         parts = [(p, False) for m, p in _lint.split_math(s) or [] if m]
+        _small(rep, where, s)
     else:
         for e in _lint.tex(s):
             rep.err(where, e)
@@ -314,6 +316,13 @@ def _lines(rep, where, s, wide=True):
             rep.err(where, f"теңдік дұрыс емес: {b}")
 
 
+def _small(rep, where, s):
+    """Сөйлем ішіндегі \\frac индекстей ұсақ шығады: ескерту."""
+    m = re.search(r"\$[^$]*?\\frac[^$]*\$", s)
+    if m and r"\displaystyle" not in m.group(0):
+        rep.warn(where, f"сөйлем ішіндегі \\frac ұсақ көрінеді: $a/b$ деп жаз не формуланы бөлек жолға шығар [{m.group(0)[:50]}]")
+
+
 def _text(rep, where, s, lo=2, hi=400, end=None):
     if not isinstance(s, str) or not s.strip():
         rep.err(where, "мәтін жоқ")
@@ -327,6 +336,7 @@ def _text(rep, where, s, lo=2, hi=400, end=None):
         rep.err(where, f"тақырыптың соңында тыныс белгісі болмайды: «{s}»")
     for e in _lint.text(s):
         rep.err(where, e)
+    _small(rep, where, s)
     for m, p in _lint.split_math(s) or []:
         if m:
             rep.tex.setdefault((str(p), False), where)

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React, 5-сабақ: Формалар - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="React, 5-сабақ: Формалар - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, React · 5-сабақ. Өрістің мәнін state-пен байланыстыру, бірнеше өріс, тексеру және жіберу.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-43.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-43.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"React, 5-сабақ: Формалар - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-43.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, React · 5-сабақ. Өрістің мәнін state-пен байланыстыру, бірнеше өріс, тексеру және жіберу.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="5">
+        <div class="num">React · 5-сабақ</div>
+        <h1>Формалар</h1>
+        <p>Өріске терілген әр әріп бірден футболканың арқасына түседі. Осы сабақта сол футболканы жасап, тапсырыс формасына айналдырасың: ол қатені өрістің жанында айтады, дайын тапсырысты тізімге қосады, сосын серверге жібереді.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-43" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-43" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#jersey" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#jersey" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>13 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Өрістің мәнін state-ке байланыстырып, терілген мәтінді орнында өңдеу</li><li>Бірнеше өрісті бір объектімен және бір функциямен басқару</li><li>Қатені өрістің жанында, керек сәтінде көрсету</li><li>Форманы жіберіп, күту мен сәтсіз жауапты адамға білдіру</li></ul></div>
+
+<h2 id="jersey">Өрісті state басқарады</h2>
+<p>Спорт дүкенінің бетінде футболканың арқасына жазу бастыруға болады. Екі өріске де өзіңше жазып көр.</p>
+<figure class="wd-live" data-wd="w43-jersey" data-kind="react" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import Jersey from "./Jersey.jsx";
+import "./style.css";
+
+export default function App() {
+  const [name, setName] = useState("АЛУА");
+  const [number, setNumber] = useState("7");
+
+  return (
+    &lt;div className="shop"&gt;
+      &lt;div className="fields"&gt;
+        &lt;label&gt;
+          Арқадағы жазу
+          &lt;input
+            value={name}
+            maxLength={12}
+            onChange={(event) =&gt; setName(event.target.value.toUpperCase())}
+          /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Нөмірі
+          &lt;input
+            value={number}
+            maxLength={2}
+            onChange={(event) =&gt; setNumber(event.target.value)}
+          /&gt;
+        &lt;/label&gt;
+      &lt;/div&gt;
+      &lt;Jersey name={name} number={number} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre><pre data-file="Jersey.jsx" data-lang="jsx"><code class="language-jsx">// Дайын компонент: футболканы SVG-мен салады
+export default function Jersey({ name, number, color = "#7c1d2e" }) {
+  return (
+    &lt;svg className="jersey" viewBox="0 0 220 220" role="img" aria-label={`${name} ${number}`}&gt;
+      &lt;path
+        fill={color}
+        d="M72 18 20 46l18 46 24-10v124h96V82l24 10 18-46-52-28q-38 30-76 0z"
+      /&gt;
+      &lt;path fill="#000" opacity="0.15" d="M110 33q19 0 38-15l52 28-18 46-24-10v124h-48z" /&gt;
+      &lt;path
+        fill="none"
+        stroke="#fff"
+        strokeWidth="5"
+        d="M72 18q38 30 76 0M27 43l18 47M193 43l-18 47"
+      /&gt;
+      &lt;g fill="#fff" textAnchor="middle" fontWeight="700"&gt;
+        &lt;text x="110" y="82" fontSize={Math.min(20, 120 / name.length)}&gt;{name}&lt;/text&gt;
+        &lt;text x="110" y="164" fontSize="76"&gt;{number}&lt;/text&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+.shop { display: flex; align-items: center; gap: 20px; }
+.fields { flex: 1; display: grid; gap: 14px; min-width: 0; max-width: 280px; }
+label { display: grid; gap: 4px; }
+input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; }
+.jersey { width: 45%; max-width: 220px; }</code></pre></div>
+<figcaption>Атыңды кіші әріппен тер: футболкада да, өрістің өзінде де бас әріп шығады. Сосын <code>.toUpperCase()</code> бөлігін өшіріп, қайта көр.</figcaption>
+</figure>
+<p>«әлия» деп терсең, өрістің ішінде «ӘЛИЯ» тұрады. Кәдімгі өріс бұлай істемейді: адам не терсе, соны көрсетеді.</p>
+<p>Мұнда өрісте не тұратынын браузер емес, React шешеді. <code>name</code> деген бір state екі жерге барады: өрістің <code>value</code> атрибутына және футболкаға. Сондықтан екеуі ешқашан екі түрлі болып қалмайды.</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Мәтінді теріліп жатқанда түрлендірудің бір кемшілігі бар: сөздің ортасына кіші әріп қоссаң, меңзер соңына секіріп кетеді, себебі React өрістің мәнін қайта жазды. Ұзын мәтінде түрлендіруді көрсетер не жіберер сәтке қалдыр.</p>
+</div>
+<h2 id="path">Бір әріптің жолы</h2>
+<p>Перне басылғаннан экран жаңарғанға дейін не болатынын консольден көрейік.</p>
+<figure class="wd-live" data-wd="w43-path" data-kind="react" data-view="both" data-h="110">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+export default function App() {
+  const [city, setCity] = useState("");
+  console.log(`2. Экранда: «${city}»`);
+
+  function handleChange(event) {
+    console.log(`1. Терілді: «${event.target.value}»`);
+    setCity(event.target.value);
+  }
+
+  return (
+    &lt;label&gt;
+      Қайда барасың?{" "}
+      &lt;input value={city} onChange={handleChange} /&gt;
+    &lt;/label&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+input { font: inherit; padding: 8px 10px; }</code></pre></div>
+<figcaption>«Орал» деп тер: әр әріпке екі жол түседі. Сосын <code>setCity</code> тұрған жолды өшіріп, қайта тер. Әріптер қайда кетті?</figcaption>
+</figure>
+<p>Әр әріп төрт қадамнан өтеді:</p>
+<ol><li>Адам перне басады.</li><li>React <code>handleChange</code> функциясын шақырады. <code>event.target.value</code> ішінде өрістің жаңа мәтіні тұр.</li><li><code>setCity</code> state-ті жаңартады, сондықтан компонент қайта шақырылады.</li><li>Өріс жаңа <code>value</code> мәнін, яғни жаңа <code>city</code> мәтінін көрсетеді.</li></ol>
+<p>Мұндай өрісті <strong>басқарылатын өріс</strong> (<span class="term-en">controlled input</span>) дейді. Оған екі атрибут керек: <code>value</code> не көрсету керегін айтады, <code>onChange</code> адамның не тергенін хабарлайды. Біреуін алып тастасаң, шеңбер үзіледі.</p>
+<p><a href="week-25.html">Оқиғалар сабағында</a> <code>change</code> өрістен шыққанда ғана болатын еді. React-тің <code>onChange</code> атрибуты басқаша: ол әр әріптен кейін, браузердің <code>input</code> оқиғасындай шақырылады.</p>
+<div class="wd-predict" data-wd="w43-frozen" data-kind="react" data-view="page">
+<p class="wd-q">Адам өрістің соңына «ау» деп терді. Өрісте не тұрады?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+
+export default function App() {
+  const [city] = useState("Орал");
+
+  return (
+    &lt;label&gt;
+      Қайда барасың? &lt;input value={city} /&gt;
+    &lt;/label&gt;
+  );
+}</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w43-frozen" value="0"> <span>«Оралау»</span></label><label><input type="radio" name="w43-frozen" value="1"> <span>«ау»</span></label><label><input type="radio" name="w43-frozen" value="2"> <span>Өріс бос қалады</span></label><label><input type="radio" name="w43-frozen" value="3"> <span>«Орал», терілген әріптер шықпайды</span></label></fieldset>
+<div class="wd-why" hidden><p><code>value={city}</code> өрісте «Орал» тұруы керек дейді, ал <code>city</code> ешқашан өзгермейді. Сондықтан React әр әріптен кейін өріске қайтадан «Орал» деп жазады. Нәтижедегі өріске өзің теріп көр.</p></div>
+</div>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>value</code> жазып, <code>onChange</code> қоюды ұмыту. Өріс «қатып» қалады, ал консольде <code>You provided a value prop to a form field without an onChange handler</code> деген ескерту шығады. Өріс шынымен тек оқуға арналса, қасына <code>readOnly</code> жаз. Адам өзгертетін бастапқы мән ғана керек болса, <code>value</code> орнына <code>defaultValue</code> бар.</p>
+</div>
+<h2 id="many">Бірнеше өріс, бір объект</h2>
+<p>Футболканың түсі, өлшемі, капитан белгісі де керек болды. Әр өріске бөлек <code>useState</code> пен бөлек функция жазбай, бәрін бір объектіге жинаймыз. Оң жақта сол объектінің қазіргі күйі тұр.</p>
+<figure class="wd-live" data-wd="w43-order" data-kind="react" data-view="page" data-h="400">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import Jersey from "./Jersey.jsx";
+import "./style.css";
+
+const COLORS = [
+  { value: "#7c1d2e", label: "Қызыл" },
+  { value: "#1f4d8f", label: "Көк" },
+  { value: "#1c6236", label: "Жасыл" },
+];
+
+export default function App() {
+  const [order, setOrder] = useState({
+    text: "ДӘУРЕН", number: "10", size: "M", color: "#1f4d8f", captain: false,
+  });
+
+  function handleChange(event) {
+    const { name, value, type, checked } = event.target;
+    setOrder({ ...order, [name]: type === "checkbox" ? checked : value });
+  }
+
+  return (
+    &lt;div className="shop"&gt;
+      &lt;div className="fields"&gt;
+        &lt;label&gt;
+          Арқадағы жазу
+          &lt;input name="text" value={order.text} maxLength={12} onChange={handleChange} /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Нөмірі
+          &lt;input name="number" value={order.number} maxLength={2} onChange={handleChange} /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Өлшемі
+          &lt;select name="size" value={order.size} onChange={handleChange}&gt;
+            &lt;option&gt;S&lt;/option&gt;
+            &lt;option&gt;M&lt;/option&gt;
+            &lt;option&gt;L&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/label&gt;
+        &lt;fieldset&gt;
+          &lt;legend&gt;Түсі&lt;/legend&gt;
+          {COLORS.map(({ value, label }) =&gt; (
+            &lt;label key={value} className="line"&gt;
+              &lt;input
+                type="radio"
+                name="color"
+                value={value}
+                checked={order.color === value}
+                onChange={handleChange}
+              /&gt;
+              {label}
+            &lt;/label&gt;
+          ))}
+        &lt;/fieldset&gt;
+        &lt;label className="line"&gt;
+          &lt;input
+            type="checkbox"
+            name="captain"
+            checked={order.captain}
+            onChange={handleChange}
+          /&gt;
+          Капитан белгісі
+        &lt;/label&gt;
+      &lt;/div&gt;
+      &lt;div className="view"&gt;
+        &lt;Jersey {...order} /&gt;
+        &lt;pre&gt;{JSON.stringify(order, null, 2)}&lt;/pre&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre><pre data-file="Jersey.jsx" data-lang="jsx"><code class="language-jsx">// Дайын компонент: футболканы SVG-мен салады
+export default function Jersey({ text, number, color, captain }) {
+  return (
+    &lt;svg className="jersey" viewBox="0 0 220 220" role="img" aria-label={`${text} ${number}`}&gt;
+      &lt;path
+        fill={color}
+        d="M72 18 20 46l18 46 24-10v124h96V82l24 10 18-46-52-28q-38 30-76 0z"
+      /&gt;
+      &lt;path fill="#000" opacity="0.15" d="M110 33q19 0 38-15l52 28-18 46-24-10v124h-48z" /&gt;
+      &lt;path
+        fill="none"
+        stroke="#fff"
+        strokeWidth="5"
+        d="M72 18q38 30 76 0M27 43l18 47M193 43l-18 47"
+      /&gt;
+      {captain &amp;&amp; &lt;path fill="#f3c14b" d="M42 34l12-6 4 56-10 4z" /&gt;}
+      &lt;g fill="#fff" textAnchor="middle" fontWeight="700"&gt;
+        &lt;text x="110" y="82" fontSize={Math.min(20, 120 / text.length)}&gt;{text}&lt;/text&gt;
+        &lt;text x="110" y="164" fontSize="76"&gt;{number}&lt;/text&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+.shop { display: flex; gap: 28px; }
+.fields { display: grid; gap: 12px; align-content: start; }
+label { display: grid; gap: 4px; }
+.line { display: flex; align-items: center; gap: 8px; }
+input, select { font: inherit; padding: 6px 10px; }
+fieldset { border: 1px solid #b9ad9a; border-radius: 8px; }
+.jersey { width: 170px; }
+pre { margin: 0; font-size: 14px; }
+@media (max-width: 540px) {
+  .shop { flex-direction: column-reverse; }
+  .view { position: sticky; top: 0; display: flex; gap: 12px; background: #fff; }
+  .jersey { width: 110px; }
+  pre { font-size: 12px; }
+}</code></pre></div>
+<figcaption>Әр өрісті өзгертіп, объектідегі қай қасиет ауысқанына қара. Сосын <code>[name]</code> дегеннің тік жақшасын алып таста: өрістер қатып қалады, ал объектіде <code>name</code> деген бөтен қасиет пайда болады.</figcaption>
+</figure>
+<p>Бес өріске бір <code>handleChange</code> жетті. Әр өрістің <code>name</code> атрибуты объектідегі қасиеттің атымен бірдей, функция соған қарап керек қасиетті табады.</p>
+<p><code>[name]: value</code> жазуындағы тік жақша қасиеттің атын айнымалыдан алады. <code>name</code> ішінде <code>"size"</code> тұрса, <code>size</code> қасиеті өзгереді. Мұны <strong>есептелетін кілт</strong> (<span class="term-en">computed property name</span>) дейді. Алдындағы <code>...order</code> қалған төрт қасиетті жаңа объектіге көшіреді.</p>
+<p>Өрістің түріне қарай байланысатын атрибут та, оқылатын мән де ауысады:</p>
+<table><thead><tr><th scope="col">Өріс</th><th scope="col">State-тен алатыны</th><th scope="col"><code>onChange</code> ішінде оқылатыны</th></tr></thead><tbody><tr><td>мәтін, сан, күн, <code>&lt;textarea&gt;</code></td><td><code>value={form.text}</code></td><td><code>event.target.value</code></td></tr><tr><td>тізім</td><td><code>&lt;select value={form.size}&gt;</code></td><td><code>event.target.value</code></td></tr><tr><td>құсбелгі</td><td><code>checked={form.captain}</code></td><td><code>event.target.checked</code></td></tr><tr><td>таңдау батырмасы</td><td><code>checked={form.color === "red"}</code></td><td><code>event.target.value</code></td></tr></tbody></table>
+<div class="wd-predict" data-wd="w43-spread" data-kind="react" data-view="page">
+<p class="wd-q">Адам «Қайда» өрісін «Орал» деп өзгертті. Төмендегі абзацта не тұрады?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+
+export default function App() {
+  const [trip, setTrip] = useState({ from: "Алматы", to: "Тараз" });
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setTrip({ [name]: value });
+  }
+
+  return (
+    &lt;&gt;
+      &lt;label&gt;Қайдан &lt;input name="from" value={trip.from} onChange={handleChange} /&gt;&lt;/label&gt;
+      &lt;br /&gt;
+      &lt;label&gt;Қайда &lt;input name="to" value={trip.to} onChange={handleChange} /&gt;&lt;/label&gt;
+      &lt;p&gt;Рейс: {trip.from} → {trip.to}&lt;/p&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w43-spread" value="0"> <span>«Рейс: Алматы → Орал»</span></label><label><input type="radio" name="w43-spread" value="1"> <span>«Рейс: Алматы → Тараз»</span></label><label><input type="radio" name="w43-spread" value="2"> <span>«Рейс: → Орал»</span></label><label><input type="radio" name="w43-spread" value="3"> <span>«Рейс: Орал → Орал»</span></label></fieldset>
+<div class="wd-why" hidden><p>Жаңа объектіде <code>to</code> ғана бар, <code>...trip</code> жазылмағандықтан <code>from</code> жоғалды. Ең қауіптісі - бірінші өрісте «Алматы» деген жазу әлі тұр: <code>value</code> мәні <code>undefined</code> болған өрісті React браузерге қайтарып береді. Адам бәрі дұрыс деп ойлайды, ал state бос.</p></div>
+</div>
+<p><code>type="number"</code> өрісі сан ғана тергізеді, бірақ <code>event.target.value</code> бәрібір мәтін. Оның зияны қосу кезінде білінеді.</p>
+<div class="wd-predict" data-wd="w43-glue" data-kind="react" data-view="console">
+<p class="wd-q">Өрістен келген 2 state-ке мәтін болып түсті. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+
+export default function App() {
+  const [count] = useState("2");
+  console.log(count * 3, count + 3);
+
+  return &lt;p&gt;Билет саны: {count}&lt;/p&gt;;
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w43-glue" value="0"> <span><code>6 5</code></span></label><label><input type="radio" name="w43-glue" value="1"> <span><code>6 23</code></span></label><label><input type="radio" name="w43-glue" value="2"> <span><code>222 23</code></span></label><label><input type="radio" name="w43-glue" value="3"> <span><code>NaN 5</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>*</code> мәтінді өзі санға айналдырады, ал <code>+</code> мәтінді көрсе, жалғап қояды. Сондықтан қате бірден байқалмайды: көбейту дұрыс шығады, қосу бұзылады. Есептің алдында <code>Number(count)</code> жаз.</p></div>
+</div>
+<h2 id="errors">Қатені керек сәтінде айт</h2>
+<p>Енді форма бос жазу мен оғаш нөмірді қабылдамауы керек. Ештеңе жазбай «Тапсырыс беру» батырмасын бас.</p>
+<figure class="wd-live" data-wd="w43-check" data-kind="react" data-view="page" data-h="270">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import { validate } from "./validate.js";
+import "./style.css";
+
+export default function App() {
+  const [order, setOrder] = useState({ text: "", number: "" });
+  const [tried, setTried] = useState(false);
+
+  const errors = tried ? validate(order) : {};
+
+  function handleChange(event) {
+    setOrder({ ...order, [event.target.name]: event.target.value });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setTried(true);
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit} noValidate&gt;
+      &lt;label htmlFor="text"&gt;Арқадағы жазу&lt;/label&gt;
+      &lt;input
+        id="text"
+        name="text"
+        value={order.text}
+        onChange={handleChange}
+        aria-invalid={Boolean(errors.text)}
+        aria-describedby="text-error"
+      /&gt;
+      &lt;p id="text-error" className="error"&gt;{errors.text}&lt;/p&gt;
+
+      &lt;label htmlFor="number"&gt;Нөмірі&lt;/label&gt;
+      &lt;input
+        id="number"
+        name="number"
+        value={order.number}
+        onChange={handleChange}
+        aria-invalid={Boolean(errors.number)}
+        aria-describedby="number-error"
+      /&gt;
+      &lt;p id="number-error" className="error"&gt;{errors.number}&lt;/p&gt;
+
+      &lt;button type="submit"&gt;Тапсырыс беру&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre><pre data-file="validate.js" data-lang="js"><code class="language-javascript">export function validate(order) {
+  const errors = {};
+  if (order.text.trim() === "") {
+    errors.text = "Арқаға не жазылатынын тер";
+  }
+
+  const number = Number(order.number);
+  if (!Number.isInteger(number) || number &lt; 1 || number &gt; 99) {
+    errors.number = "Нөмір 1 мен 99 арасындағы бүтін сан болады";
+  }
+  return errors;
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+label { display: block; }
+input, button { font: inherit; padding: 8px 10px; }
+input[aria-invalid="true"] { border: 2px solid #a3271d; }
+.error { min-height: 1.4em; margin: 4px 0 10px; color: #a3271d; }</code></pre></div>
+<figcaption>Екі қате шыққан соң, өрістерді біртіндеп түзет: хабар қай сәтте жоғалады? Сосын <code>tried ? validate(order) : {}</code> орнына <code>validate(order)</code> жазып, қайта іске қос.</figcaption>
+</figure>
+<p><code>validate</code> - кәдімгі функция: форманы алып, қателер объектісін қайтарады. Қате жоқ болса, объект бос.</p>
+<p><code>errors</code> state-ке салынбаған. Ол компонент шақырылған сайын <code>order</code> ішінен қайта есептеледі, сондықтан өріс түзелген сәтте <strong>қате хабары</strong> (<span class="term-en">error message</span>) өзі жоғалады. <code>setErrors</code> жазсаң, хабарды қашан өшіру керегін де өзің ойлап отырар едің.</p>
+<p>State-те тұрғаны - <code>tried</code>, яғни «адам жіберіп көрді ме?» деген сұрақтың жауабы. Ол болмаса, бет ашылған бойда бос өрістер қызарып тұрар еді: адам әлі ештеңе істеген жоқ, ал форма ұрысып жатыр.</p>
+<p><code>noValidate</code> браузердің өз тексеруін өшіреді, әйтпесе екі хабар қатар шығады. <code>aria-invalid</code> мен <code>aria-describedby</code> арқылы экран оқу құралы өріске жеткенде қате мәтінін де оқиды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Қате бар кезде батырманы <code>disabled</code> қылып қою. Адам батырманың неге басылмайтынын білмей, бетті жауып кетуі мүмкін. Батырма басылсын, ал форма нені түзеу керегін өрістің жанында айтсын.</p>
+</div>
+<h2 id="submit">Жіберу</h2>
+<p>Бүкіл командаға футболка керек. «Қосу» басылса, жаңа футболка ілгішке қосылады да, форма келесі ойыншыға босайды.</p>
+<figure class="wd-live" data-wd="w43-team" data-kind="react" data-view="page" data-h="330">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import Jersey from "./Jersey.jsx";
+import "./style.css";
+
+const EMPTY = { text: "", number: "" };
+
+export default function App() {
+  const [team, setTeam] = useState([
+    { id: 1, text: "САНЖАР", number: "9" },
+    { id: 2, text: "ӘЛИЯ", number: "7" },
+  ]);
+  const [form, setForm] = useState(EMPTY);
+
+  const owner = team.find((player) =&gt; player.number === form.number);
+
+  function handleChange(event) {
+    setForm({ ...form, [event.target.name]: event.target.value.toUpperCase() });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (owner) return;
+
+    setTeam([...team, { ...form, id: Date.now() }]);
+    setForm(EMPTY);
+  }
+
+  return (
+    &lt;&gt;
+      &lt;form onSubmit={handleSubmit}&gt;
+        &lt;label&gt;
+          Жазу &lt;input name="text" value={form.text} onChange={handleChange} required /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Нөмір &lt;input name="number" value={form.number} onChange={handleChange} required /&gt;
+        &lt;/label&gt;
+        &lt;button type="submit"&gt;Қосу&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p role="status"&gt;{owner &amp;&amp; `${owner.number} нөмірін ${owner.text} алған`}&lt;/p&gt;
+      &lt;ul&gt;
+        {team.map((player) =&gt; (
+          &lt;li key={player.id} className={player === owner ? "busy" : ""}&gt;
+            &lt;Jersey {...player} /&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre><pre data-file="Jersey.jsx" data-lang="jsx"><code class="language-jsx">// Дайын компонент: футболканы SVG-мен салады
+export default function Jersey({ text, number, color = "#1f4d8f" }) {
+  return (
+    &lt;svg className="jersey" viewBox="0 0 220 220" role="img" aria-label={`${text} ${number}`}&gt;
+      &lt;path
+        fill={color}
+        d="M72 18 20 46l18 46 24-10v124h96V82l24 10 18-46-52-28q-38 30-76 0z"
+      /&gt;
+      &lt;path fill="#000" opacity="0.15" d="M110 33q19 0 38-15l52 28-18 46-24-10v124h-48z" /&gt;
+      &lt;path
+        fill="none"
+        stroke="#fff"
+        strokeWidth="5"
+        d="M72 18q38 30 76 0M27 43l18 47M193 43l-18 47"
+      /&gt;
+      &lt;g fill="#fff" textAnchor="middle" fontWeight="700"&gt;
+        &lt;text x="110" y="82" fontSize={Math.min(20, 120 / text.length)}&gt;{text}&lt;/text&gt;
+        &lt;text x="110" y="164" fontSize="76"&gt;{number}&lt;/text&gt;
+      &lt;/g&gt;
+    &lt;/svg&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+input, button { font: inherit; padding: 6px 10px; }
+[name="text"] { width: 8em; }
+[name="number"] { width: 3em; }
+[role="status"] { min-height: 1.4em; margin: 8px 0; }
+ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+li { padding: 6px; border: 3px solid transparent; border-radius: 12px; }
+.busy { border-color: #c8321f; }
+.jersey { display: block; width: 104px; }</code></pre></div>
+<figcaption>9 нөмірін терші: ілгіштегі қай футболка белгіленді? Екі ойыншы қос, сосын <code>setForm(EMPTY)</code> жолын өшіріп көр. Келесі адамға не ыңғайсыз?</figcaption>
+</figure>
+<p><code>onSubmit</code> батырмаға емес, <code>&lt;form&gt;</code> тегіне қойылады: батырма басылса да, өрісте <code>Enter</code> басылса да шақырылады. Бірінші жолы - <code>event.preventDefault()</code>, онсыз бет қайта ашылып, state-тің бәрі жоғалады. Бос өрісті <code>required</code> атрибуты өткізбейді, оны браузердің өзі тексереді.</p>
+<p>Форманы тазалау үшін өрістерге тиіспедік. State бос объектіге ауысты, өрістер соны көрсетті.</p>
+<p><code>owner</code> - нөмірдің иесі. Ол да state емес, <code>team</code> мен <code>form</code> ішінен есептеледі, сондықтан нөмір терілген сәтте-ақ хабар шығып, иесінің футболкасы белгіленеді. Бұл ұрысу емес, кеңес: адам бос нөмірді бірден таңдайды.</p>
+<p>Тапсырыс серверге барса, арада біраз уақыт өтеді, ал жауап сәтсіз болуы да мүмкін. Формада оның бәрі көрінуі керек.</p>
+<figure class="wd-live" data-wd="w43-send" data-kind="react" data-view="page" data-h="150">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+export default function App() {
+  const [text, setText] = useState("ТИМУР");
+  const [status, setStatus] = useState("idle");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setStatus("sending");
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!response.ok) throw new Error(`Жауап коды: ${response.status}`);
+      setStatus("done");
+      setText("");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;label&gt;
+        Арқадағы жазу{" "}
+        &lt;input value={text} onChange={(event) =&gt; setText(event.target.value)} /&gt;
+      &lt;/label&gt;{" "}
+      &lt;button type="submit" disabled={status === "sending"}&gt;
+        {status === "sending" ? "Жіберіліп жатыр…" : "Жіберу"}
+      &lt;/button&gt;
+      {status === "done" &amp;&amp; &lt;p role="status"&gt;Тапсырыс қабылданды.&lt;/p&gt;}
+      {status === "failed" &amp;&amp; &lt;p role="alert"&gt;Жіберілмеді. Мәтінің орнында, қайта көр.&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+input, button { font: inherit; padding: 8px 10px; }
+[role="status"] { color: #1c6236; }
+[role="alert"] { color: #a3271d; }</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{ "/api/orders": [] }</code></pre></div>
+<figcaption>Жіберіп көр, сосын <code>/api/orders</code> орнына <code>/api/error</code> жаз: сервер 500 деп жауап береді. Терілген мәтін орнында қалды ма?</figcaption>
+</figure>
+<p><code>status</code> - <strong>жіберу күйі</strong> (<span class="term-en">submission status</span>), бір сәтте төрт сөздің біреуі ғана. <code>isSending</code>, <code>isDone</code>, <code>isFailed</code> деген үш бөлек state болса, «жіберіліп те жатыр, бітіп те қойды» деген мағынасыз жағдай шығып кетуі мүмкін еді.</p>
+<p>Күту кезінде батырма басылмайды, әйтпесе асыққан адам бір тапсырысты екі рет жібереді. Мұнда <code>disabled</code> орынды: себебі батырманың өзінде жазулы тұр.</p>
+<p>Сұрау <code>handleSubmit</code> ішінде, себебі ол адамның басуына жауап. Бет ашылғанда өзі келуі керек дерек басқаша алынады, оны useEffect сабағында үйренесің.</p>
+<details class="wd-deep"><summary>Тереңірек: әр өрісті басқару міндетті ме</summary><div class="details-body">
+<p>Кейде тергенде ештеңе өзгермейді, дерек жібергенде ғана керек. Ондайда <code>value</code> мен <code>onChange</code> жазбай, мәтінді браузердің өзіне қалдыруға болады. Бұл - <strong>басқарылмайтын өріс</strong> (<span class="term-en">uncontrolled input</span>), мәнін <a href="week-26.html">FormData</a> жинап береді:</p>
+<pre data-lang="jsx"><code class="language-jsx">function save(formData) {
+  console.log(formData.get("city"));
+}
+
+&lt;form action={save}&gt;
+  &lt;input name="city" defaultValue="Орал" /&gt;
+  &lt;button type="submit"&gt;Сақтау&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p><code>&lt;form&gt;</code> тегінің <code>action</code> атрибутына функция беру React 19-да пайда болды. Функцияға дайын <code>FormData</code> келеді, <code>event.preventDefault()</code> керек емес, ал функция сәтті аяқталған соң React мұндай өрістерді бастапқы мәніне өзі қайтарады.</p>
+<p>Таңдау оңай: әр әріпке жауап керек болса (тірі көрініс, қалған таңба саны, бірден шығатын кеңес), өрісті state басқарсын. Дерек тек жібергенде керек болса, FormData жетеді.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-badge" data-wd="w43-badge" data-kind="react" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Олимпиада бейджі</h3></div>
+<p>Олимпиадаға келген оқушы экранға есімін тереді, бейджі қасында бірден толады. Өрісті state-ке байланыстыр:</p>
+<ul><li>бет ашылғанда өріс бос, <code>#badge</code> ішінде «Есімің осында шығады» деп тұрады;</li><li>терілген мәтін <code>#badge</code> ішінде әр әріппен бірге өзгереді;</li><li>«Тазалау» батырмасы өрісті де, бейджді де бастапқы күйіне қайтарады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-reader" data-wd="w43-reader" data-kind="react" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Оқу режимі</h3></div>
+<p>Электрондық кітаптың бетінде оқырман қаріпті үлкейтіп, түнгі режимді қосады. Екі өрісті state-ке байланыстыр:</p>
+<ul><li><code>#size</code> жүгірткісі 16-дан 32-ге дейін, бастапқы мәні 18. <code>#page</code> мәтінінің қаріп өлшемі сонша пиксель болады;</li><li><code>#info</code> мәтіні - «Қаріп: 18 px», сан жүгірткімен бірге өзгереді;</li><li><code>#night</code> құсбелгісі қойылса, <code>#page</code> элементіне <code>night</code> класы қосылады, алынса, жоғалады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-camp" data-wd="w43-camp" data-kind="react" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Анкета жауапты ұмытып қалады</h3></div>
+<p>Жазғы лагерьдің анкетасында үш өріс бар, ал <code>#sum</code> ішінде соның қысқаша мазмұны тұруы керек. Мысалы: «Тимур, 2-ауысым, автобуспен». Құсбелгі қойылмаса, соңы «өзі келеді» болады.</p>
+<p>Кодта үш қате бар:</p>
+<ul><li>ауысымды таңдасаң, тізім бұрынғы нұсқаға қайтып кетеді;</li><li>бір өрісті толтырсаң, қалғандарының мәні жоғалады;</li><li>автобус құсбелгісін алып тастасаң да, «автобуспен» деген сөз қалып қояды.</li></ul>
+<p>Үшеуін де түзет, өрістердің <code>id</code> мәндерін өзгертпе.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-canteen" data-wd="w43-canteen" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Палаудың бағасы</h3></div>
+<p>Асхана тапсырысты бет арқылы қабылдайды. Бағалар <code>menu.js</code> ішінде тұр. Дайын формаға state қосып, <code>#total</code> мәтінін есепте:</p>
+<ul><li>порция <code>size</code> таңдау батырмаларымен таңдалады, бастапқысы - <code>half</code>;</li><li><code>salad</code> және <code>tea</code> құсбелгілері бағаға қосымша қосады, басында екеуі де қойылмаған;</li><li><code>count</code> - порция саны, бастапқысы 1. Барлығы: (порция + қосымшалар) × саны;</li><li><code>#total</code> мәтіні - «Барлығы: 900 теңге». Сан өрісі бос не 1-ден кіші болса, «Порция санын жаз».</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-rent" data-wd="w43-rent" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Велосипед прокаты</h3></div>
+<p>Прокатқа келген адам есімі мен жасын жазады. Қателер <code>validate</code> функциясында есептеліп, өрістің жанында тұрсын:</p>
+<ul><li>есім бос не тек бос орын болса, <code>#name-error</code> ішінде «Есіміңді жаз»;</li><li>жасы 14-тен кіші, бос не сан емес болса, <code>#age-error</code> ішінде «Прокат 14 жастан басталады»;</li><li>батырма бірінші рет басылғанша ешқандай қате көрінбейді, содан кейін хабар өріс түзелген сәтте өзі жоғалады;</li><li>бәрі дұрыс болып, батырма басылса, <code>#done</code> ішінде «Велосипед алған: Дәурен» шығады. Есімнің шетіндегі бос орын алынып тасталады.</li></ul>
+<p>Батырма басылғанда қате қалса, <code>#done</code> бос болады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lost" data-wd="w43-lost" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Табылған заттар</h3></div>
+<p>Мектеп күзетшісі тапқан заттарды тізімге жазып отырады. Форманы іске қос:</p>
+<ul><li>«Қосу» басылса не <code>#item</code> ішінде <code>Enter</code> басылса, <code>#list</code> тізімінің ең басына жаңа <code>&lt;li&gt;</code> қосылады. Мәтіні: «Қолшатыр - Асхана»;</li><li>қосылған соң <code>#item</code> босайды, ал <code>#place</code> таңдауы сол күйі қалады;</li><li>заттың аты бос не тек бос орын болса, ештеңе қосылмайды;</li><li><code>#count</code> мәтіні: «Барлығы: 1».</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-notices" data-wd="w43-notices" data-kind="react" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Хабарландыру: қосу және түзету</h3></div>
+<p>Ауыл тақтасындағы хабарландыруды қосатын да, түзететін де бір форма болсын.</p>
+<ul><li>«Түзету» басылса, сол хабарландырудың мәтіні <code>#text</code> өрісіне түседі, <code>#save</code> батырмасының жазуы «Қосу» орнына «Сақтау» болады және <code>#cancel</code> батырмасы пайда болады;</li><li>«Сақтау» мәтінді өз орнында ауыстырады, тізімнің реті мен ұзындығы өзгермейді, форма қосу режиміне қайтады;</li><li><code>#cancel</code> ештеңе өзгертпей, қосу режиміне қайтарады;</li><li>қосу режимінде жаңа хабарландыру тізімнің соңына түседі;</li><li>бос мәтін екі режимде де қабылданбайды. Әр сақтаудан кейін өріс босайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-seats" data-wd="w43-seats" data-kind="react" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Экскурсияға орын</h3></div>
+<p>Мұражай экскурсиясына орын серверде брондалады. Форма <code>/api/bookings</code> мекенжайына <code>POST</code> сұрауын жібереді, денесі - JSON, мысалы <code>{ "name": "Айша", "count": 2 }</code>. Мұнда <code>count</code> - сан, мәтін емес.</p>
+<ul><li>күту кезінде <code>#send</code> батырмасы басылмайды, жазуы «Жіберіліп жатыр…» болады;</li><li>сервер қабылдаса, <code>#message</code> ішінде «Орын брондалды» шығады, <code>#name</code> босайды, <code>#count</code> қайтадан 1 болады;</li><li>сервер қате код қайтарса, <code>#message</code> ішінде сервердің жауабындағы <code>error</code> мәтіні шығады, терілген мәліметтер орнында қалады;</li><li>жаңадан жіберген сәтте ескі хабар жоғалады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Басқарылатын өрісте <code>value</code> state-тен алынады, <code>onChange</code> сол state-ті жаңартады. Өріс state-те не тұрса, соны көрсетеді.</li><li>React-те <code>onChange</code> өрістен шыққанда емес, әр әріптен кейін шақырылады.</li><li>Бірнеше өріске бір объект пен бір функция жетеді: <code>setForm({ ...form, [name]: value })</code>. <code>...form</code> ұмытылса, қалған қасиеттер жоғалады.</li><li>Құсбелгінің күйі <code>checked</code> ішінде. <code>type="number"</code> өрісінен де мәтін келеді, есеп алдында оны <code>Number</code> арқылы санға айналдыр.</li><li>Қате хабары state-ке жазылмайды, форманың мәнінен есептеледі. Оны адам жіберіп көргеннен кейін көрсет.</li><li>Серверге жібергенде күту, сәтті және сәтсіз күйдің әрқайсысын көрсет, терілген мәтінді жоғалтпа.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>басқарылатын өріс</strong> (<span class="term-en">controlled input</span>)</dt><dd>Не көрсететінін компоненттің state-і шешетін енгізу орны: мәні <code>value</code> арқылы беріледі.</dd></div><div><dt><strong>басқарылмайтын өріс</strong> (<span class="term-en">uncontrolled input</span>)</dt><dd>Терілген мәтінді браузердің өзі сақтайтын енгізу орны. Код оны форма жіберілгенде ғана оқиды.</dd></div><div><dt><strong>есептелетін кілт</strong> (<span class="term-en">computed property name</span>)</dt><dd>Объектідегі қасиеттің атын айнымалыдан алатын жазу: <code>{ [name]: value }</code>.</dd></div><div><dt><strong>қате хабары</strong> (<span class="term-en">error message</span>)</dt><dd>Өрістің жанында тұрып, нені қалай түзеу керегін айтатын сөйлем.</dd></div><div><dt><strong>жіберу күйі</strong> (<span class="term-en">submission status</span>)</dt><dd>Тапсырыс жолда ма, қабылданды ма, сәтсіз болды ма - соны бір сөзбен сақтайтын state.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd43-self"><li><input type="checkbox"> <span>Өрістің мәнін state-ке байланыстырып, терілген мәтінді орнында өңдеу</span></li><li><input type="checkbox"> <span>Бірнеше өрісті бір объектімен және бір функциямен басқару</span></li><li><input type="checkbox"> <span>Қатені өрістің жанында, керек сәтінде көрсету</span></li><li><input type="checkbox"> <span>Форманы жіберіп, күту мен сәтсіз жауапты адамға білдіру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. Өрісте <code>value={name}</code> тұр, ал <code>onChange</code> ішінде <code>setName(event.target.value.trim())</code> жазылған. Адам «Қызыл орда» деп теруге тырысты. Өрісте не шығады?</p>
+<label><input type="radio" value="a"> «Қызыл орда», <code>trim()</code> ортадағы бос орынға тимейді</label>
+<label><input type="radio" value="b"> «Қызыл», бос орыннан кейінгі әріптер шықпайды</label>
+<label><input type="radio" value="c"> «Қызылорда», бос орын терілген сәтте кесіліп отырады</label>
+<label><input type="radio" value="d"> «орда», бос орынға дейінгі бөлігі өшіп қалады</label>
+<p class="explain">Бос орын терілген сәтте ол мәтіннің ең соңында тұр, сондықтан <code>trim()</code> оны бірден алып тастайды. Келесі әріп «Қызыл» сөзіне жалғанады. <code>trim()</code> әр әріпте емес, форма жіберілгенде керек.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">2. Құсбелгінің <code>onChange</code> функциясы <code>setTea(event.target.value)</code> деп жазылған, <code>value</code> атрибуты жоқ. Құсбелгіні қойып, қайта алып тастаса, <code>tea</code> ішінде не тұрады?</p>
+<label><input type="radio" value="a"> <code>"on"</code></label>
+<label><input type="radio" value="b"> <code>false</code></label>
+<label><input type="radio" value="c"> <code>"off"</code></label>
+<label><input type="radio" value="d"> <code>undefined</code></label>
+<p class="explain">Құсбелгінің <code>value</code> мәні қойылғанына қарамайды, берілмесе, әрдайым <code>"on"</code>. Қойылған-қойылмағаны <code>event.target.checked</code> ішінде. <code>false</code> сол қасиетті оқығанда ғана шығар еді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">3. Үш өрісі бар формада <code>setForm({ [name]: value })</code> жазылған. Екінші өріс толтырылғанда state-те не болады?</p>
+<label><input type="radio" value="a"> Үш қасиет те жаңа мән алады</label>
+<label><input type="radio" value="b"> Тек екінші қасиет қалады, қалған екеуі жоғалады</label>
+<label><input type="radio" value="c"> Екінші қасиет өзгереді, қалғаны орнында</label>
+<label><input type="radio" value="d"> <code>[name]</code> деген массив пайда болады</label>
+<p class="explain"><code>useState</code> жаңа объектіні ескісіне қоспайды, орнына қояды. Қалған қасиеттерді <code>...form</code> арқылы өзің көшіруің керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">4. Қате хабарларын <code>setErrors</code> арқылы сақтамай, <code>const errors = validate(form)</code> деп есептеудің басты пайдасы қандай?</p>
+<label><input type="radio" value="a"> Код бір жолға қысқарады</label>
+<label><input type="radio" value="b"> React <code>validate</code> функциясын бір-ақ рет шақырады</label>
+<label><input type="radio" value="c"> Қателер серверге де өзі жіберіледі</label>
+<label><input type="radio" value="d"> Хабар форманың қазіргі мәніне әрдайым сай болады</label>
+<p class="explain">Есептелген хабар ескіріп қалмайды: өріс түзелсе, келесі шақыруда ол жоқ. Бөлек сақталса, оны әр өзгерісте қолмен жаңарту керек болар еді. Шақыру саны азаймайды: <code>validate</code> әр жолы орындалады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>type="number"</code> өрісіне 4 терілді. <code>const next = form.age + 1</code> нәтижесі қандай?</p>
+<label><input type="radio" value="a"> 5</label>
+<label><input type="radio" value="b"> <code>"41"</code></label>
+<label><input type="radio" value="c"> <code>NaN</code></label>
+<label><input type="radio" value="d"> Қате шығады</label>
+<p class="explain">Өрістің түрі қандай болса да, <code>event.target.value</code> - мәтін. <code>"4" + 1</code> жалғанып, <code>"41"</code> болады. 5 шығуы үшін <code>Number(form.age) + 1</code> керек.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">6. Адам телефон нөмірін енді тере бастады. «Нөмір қате» деген хабарды қашан көрсеткен дұрыс?</p>
+<label><input type="radio" value="a"> Бірінші цифр терілген сәтте</label>
+<label><input type="radio" value="b"> Бет ашылған бойда</label>
+<label><input type="radio" value="c"> Форманы жіберіп көргеннен кейін</label>
+<label><input type="radio" value="d"> Ешқашан, батырманы өшіріп қойған жеткілікті</label>
+<p class="explain">Терілмей жатқан нөмір қате емес, ол тек бітпеген. Жіберіп көрген адамға хабар керек, содан кейін ол өріс түзелгенше тұра береді. Өшірулі батырма себебін айтпайды.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Форма серверге жіберіліп жатыр. Батырманы осы кезде <code>disabled</code> қылу неден сақтайды?</p>
+<label><input type="radio" value="a"> Бір тапсырыстың екі рет кетуінен</label>
+<label><input type="radio" value="b"> Серверде қате шығуынан</label>
+<label><input type="radio" value="c"> Терілген мәтіннің өшіп қалуынан</label>
+<label><input type="radio" value="d"> Беттің қайта ашылуынан</label>
+<p class="explain">Асыққан адам батырманы екі-үш рет басады, әр басу жаңа сұрау жібереді. Беттің қайта ашылуын <code>event.preventDefault()</code> тоқтатады, ал мәтінді сақтау state-ке байланысты.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. <code>setForm({ ...form, name: value })</code> мен <code>setForm({ ...form, [name]: value })</code> айырмасы неде?</p>
+<label><input type="radio" value="a"> Айырмасы жоқ, екеуі бірдей жұмыс істейді</label>
+<label><input type="radio" value="b"> Біріншісі объектіні көшірмейді, өзгертеді</label>
+<label><input type="radio" value="c"> Екіншісі барлық қасиетке бірдей мән береді</label>
+<label><input type="radio" value="d"> Біріншісі әрдайым <code>name</code> атты қасиетті өзгертеді</label>
+<p class="explain">Жақшасыз <code>name</code> - қасиеттің дәл аты, қай өріс толтырылса да, соған жазылады. Тік жақша айнымалының мәнін алады: <code>"city"</code> тұрса, <code>city</code> қасиеті өзгереді. Екеуінде де жаңа объект жасалады.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-43.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>13 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-39.html"><small>Алдыңғы</small>← React · 1-сабақ: Компонент және JSX</a>
+        <a class="next" href="week-47.html"><small>Келесі</small>React · 9-сабақ: useReducer және Context →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

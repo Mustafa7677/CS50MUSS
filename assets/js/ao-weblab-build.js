@@ -330,7 +330,7 @@
       }
     }
     const body = E.done(), cut = doctype < 0 ? 0 : doctype;
-    return { doctype: doctype >= 0, full: T.some((t) => !t.close && t.n === "html"), head: h.slice(0, cut), rest: doctype < 0 ? body : body.slice(cut + 0) };
+    return { doctype: doctype >= 0, full: T.some((t) => !t.close && t.n === "html"), piece: !T.some((t) => !t.close && /^(!doctype|html|head|body)$/.test(t.n)), head: h.slice(0, cut), rest: doctype < 0 ? body : body.slice(cut + 0) };
   }
 
   /** Жоба -> {html, loops, notes, errors}. spec: {files: [{n, c}], kind, page, mode, scheme, store, db, …}. */
@@ -347,7 +347,8 @@
     const h = pg ? page(P, files[pg], pg) : { doctype: true, full: true, head: "<!DOCTYPE html>", rest: '<html lang="kk"><head><meta charset="utf-8"><title></title></head><body></body></html>' };
     const code = names.filter((n) => isCode(n) && n !== "server.js"), entry = [], cfg = {};
     let app = null;
-    if (!P.scripts.some((s) => s.src || (s.text || "").trim()) && kind !== "web") {   // бетте <script> жоқ: файлдар өзі іске қосылады
+    const auto = kind !== "web" || h.piece;   // <html> жоқ шағын үзіндіге style.css пен script.js өзі қосылады, толық бетте <link> пен <script> керек
+    if (!P.scripts.some((s) => s.src || (s.text || "").trim()) && auto) {   // бетте <script> жоқ: файлдар өзі іске қосылады
       const first = ["main", "index", "script", "app", "solution"].map((b) => code.find((n) => new RegExp(`^(?:src/)?${b}\\.[jt]sx?$`).test(n))).find(Boolean);
       if (react) {
         const main = code.find((n) => /^(?:src\/)?(?:main|index)\.[jt]sx?$/.test(n));
@@ -366,10 +367,13 @@
           const used = new Set(w.flatMap((x, i) => x.imports.map((im) => resolve(files, code[i], im.s, false).f)));
           const main = first && !used.has(first) ? first : code.find((n) => !used.has(n)) || code[0];
           if (addModule(P, main, files[main])) entry.push({ f: main, t: "module", src: true, c: "" });
-        } else code.forEach((n) => entry.push(classicScript(P, files[n], n, { src: true })));
+        } else {   // алдымен дайын берілген файл, содан кейін көмекшілер, соңында негізгі script.js
+          const given = new Set(spec.files.filter((f) => f.ro).map((f) => f.n)), rank = (n) => (given.has(n) ? 0 : n === first ? 2 : 1);
+          [...code].sort((a, b) => rank(a) - rank(b)).forEach((n) => entry.push(classicScript(P, files[n], n, { src: true })));
+        }
       }
     }
-    if (kind !== "web") names.filter((n) => ext(n) === "css" && !P.cssSeen.has(n)).forEach((n) => P.addCss.push([n, cssText(P, files[n], n, [n])]));
+    if (auto) names.filter((n) => ext(n) === "css" && !P.cssSeen.has(n)).forEach((n) => P.addCss.push([n, cssText(P, files[n], n, [n])]));
     if (has(files, "server.js") && !P.ran.has("server.js")) cfg.server = classicScript(P, files["server.js"], "server.js", { src: true });
     let api;
     if (has(files, "api.json")) try { api = JSON.parse(files["api.json"]); } catch (x) { P.errors.push({ f: "api.json", l: 0, msg: `SyntaxError: api.json ішінде JSON қате жазылған: ${x.message}` }); }

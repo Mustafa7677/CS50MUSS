@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React, 6-сабақ: State-ті көтеру - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="React, 6-сабақ: State-ті көтеру - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, React · 6-сабақ. Екі компонентке бір дерек керек болса, оны қай жерде сақтау керек.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-44.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-44.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"React, 6-сабақ: State-ті көтеру - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-44.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, React · 6-сабақ. Екі компонентке бір дерек керек болса, оны қай жерде сақтау керек.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="6">
+        <div class="num">React · 6-сабақ</div>
+        <h1>State-ті көтеру</h1>
+        <p>Залдан орын бассаң, билеттегі сома да бірден өзгереді, ал билеттен бас тартсаң, орын қайта босайды. Осы сабақта екі компонентке ортақ деректі бір жерде сақтап, қалған жазудың бәрін содан шығаруды үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 70 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-44" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-44" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#hall" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#hall" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>12 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Екі компоненттегі бірдей state неге алшақтайтынын көрсету</li><li>State-ті ортақ ата-анаға көтеріп, мәні мен функциясын props арқылы беру</li><li>Есептеп алуға болатын мәнді state-ке салмау</li><li>Компоненттер ағашынан state тұратын дұрыс жерді табу</li></ul></div>
+
+<h2 id="hall">Бір таңдау, екі көрініс</h2>
+<p>Мектеп театрының билеті осы бетте сатылады. Үш орын таңда, сосын біреуінен билет жағында бас тарт.</p>
+<figure class="wd-live" data-wd="w44-hall" data-kind="react" data-view="page" data-h="320">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import Hall from "./Hall.jsx";
+import Ticket from "./Ticket.jsx";
+import "./style.css";
+
+export default function App() {
+  const [chosen, setChosen] = useState([]);
+
+  function toggle(seat) {
+    if (chosen.includes(seat)) {
+      setChosen(chosen.filter((one) =&gt; one !== seat));
+    } else {
+      setChosen([...chosen, seat]);
+    }
+  }
+
+  return (
+    &lt;div className="page"&gt;
+      &lt;Hall chosen={chosen} onToggle={toggle} /&gt;
+      &lt;Ticket chosen={chosen} onToggle={toggle} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre><pre data-file="Hall.jsx" data-lang="jsx"><code class="language-jsx">const ROWS = [1, 2, 3];
+const SEATS = [1, 2, 3, 4, 5, 6];
+const SOLD = ["1-қатар, 3-орын", "1-қатар, 4-орын", "2-қатар, 1-орын", "3-қатар, 5-орын"];
+
+export default function Hall({ chosen, onToggle }) {
+  return (
+    &lt;div className="hall"&gt;
+      &lt;p className="stage"&gt;Сахна&lt;/p&gt;
+      {ROWS.map((row) =&gt; (
+        &lt;div key={row} className="row"&gt;
+          {SEATS.map((n) =&gt; {
+            const seat = `${row}-қатар, ${n}-орын`;
+            return (
+              &lt;button
+                key={n}
+                type="button"
+                className="seat"
+                aria-label={seat}
+                aria-pressed={chosen.includes(seat)}
+                disabled={SOLD.includes(seat)}
+                onClick={() =&gt; onToggle(seat)}
+              &gt;
+                {n}
+              &lt;/button&gt;
+            );
+          })}
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre><pre data-file="Ticket.jsx" data-lang="jsx"><code class="language-jsx">const PRICE = 1500;
+
+export default function Ticket({ chosen, onToggle }) {
+  return (
+    &lt;div className="ticket"&gt;
+      &lt;p className="sum"&gt;{chosen.length * PRICE} ₸&lt;/p&gt;
+      {chosen.length === 0 &amp;&amp; &lt;p&gt;Орын таңда&lt;/p&gt;}
+      {chosen.map((seat) =&gt; (
+        &lt;button
+          key={seat}
+          type="button"
+          aria-label={`${seat}, бас тарту`}
+          onClick={() =&gt; onToggle(seat)}
+        &gt;
+          {seat} ×
+        &lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+.page { display: flex; flex-wrap: wrap; align-items: start; gap: 14px 24px; }
+.hall { display: grid; gap: 6px; }
+.stage { border-radius: 4px 4px 40px 40px; background: #8a1f3d; color: #fff; text-align: center; }
+.row { display: flex; gap: 6px; }
+.seat { width: 44px; height: 44px; border: 1px solid #8a7a66; background: #fff; }
+.seat { border-radius: 14px 14px 5px 5px; }
+.seat[aria-pressed="true"] { background: #8a1f3d; color: #fff; }
+.seat:disabled { background: #d9d2c7; color: #5a5248; cursor: default; }
+.ticket { flex: 1; min-width: 180px; padding: 12px; border-left: 6px dotted #8a1f3d; }
+.ticket { background: #f3ead9; }
+.ticket button { margin: 6px 6px 0 0; padding: 8px 10px; border: 0; border-radius: 8px; }
+.ticket button { background: #fff; }
+.sum { font-size: 1.5rem; font-weight: 700; }</code></pre></div>
+<figcaption>Залдан таңдағаның билетке түседі, билеттен алып тастағаның залда босайды. Сосын <code>App.jsx</code> ішінде <code>useState([])</code> жақшасына <code>["2-қатар, 4-орын"]</code> деп жаз: бет ашылғанда екеуі де біледі.</figcaption>
+</figure>
+<p><code>Hall</code> пен <code>Ticket</code> бір-бірін білмейді: екеуі екі файлда, бірі орындарды, бірі соманы салады. Бірақ олар ешқашан қайшы келмейді, өйткені екеуі де <code>App</code> ішіндегі жалғыз <code>chosen</code> массивін оқиды.</p>
+<p>Сома да, «Орын таңда» жазуы да еш жерде сақталмаған. Екеуі <code>chosen</code> ұзындығынан шығады.</p>
+<h2 id="split">Екі state, екі жауап</h2>
+<p>Енді мұндай ортақ жер болмаса не болатынын көрейік. Тойға келген қонақты зал санайды, ет салынған табақты ас үй санайды. Бір табақ бес адамға.</p>
+<figure class="wd-live" data-wd="w44-apart" data-kind="react" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+function Guests() {
+  const [count, setCount] = useState(40);
+
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;Той залы: {count} қонақ&lt;/h2&gt;
+      &lt;button type="button" onClick={() =&gt; setCount(count + 10)}&gt;Тағы 10 қонақ&lt;/button&gt;
+    &lt;/section&gt;
+  );
+}
+
+function Kitchen() {
+  const [count] = useState(40);
+  const dishes = count / 5;
+
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;Ас үй: {dishes} табақ&lt;/h2&gt;
+      &lt;p className="dishes" aria-hidden="true"&gt;{"●".repeat(dishes)}&lt;/p&gt;
+    &lt;/section&gt;
+  );
+}
+
+export default function App() {
+  return (
+    &lt;&gt;
+      &lt;Guests /&gt;
+      &lt;Kitchen /&gt;
+    &lt;/&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+section { margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; background: #f3ead9; }
+h2 { margin: 0 0 6px; font-size: 1.1rem; }
+button { font: inherit; padding: 8px 14px; }
+.dishes { margin: 0; color: #b5651d; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; }</code></pre></div>
+<figcaption>«Тағы 10 қонақ» батырмасын үш рет бас. Қонақ 70 болды, оларға 14 табақ керек, ал ас үйде нешеу?</figcaption>
+</figure>
+<p>Әр <code>useState</code> тек өз компонентіне тиесілі. Екі <code>count</code> екі бөлек айнымалы, бастапқы мәндері бірдей болғаны - кездейсоқтық қана. Қате хабары жоқ, ал он бес қонақ аш отыр.</p>
+<p>Түзетудің үш қадамы бар:</p>
+<ol><li><code>count</code> state-ін екеуінің ортақ ата-анасына, <code>App</code> ішіне көшір.</li><li>Мәнін екеуіне де props қылып бер.</li><li>Мәнді өзгертетін функцияны батырма тұрған компонентке бер.</li></ol>
+<figure class="wd-live" data-wd="w44-feast" data-kind="react" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+function Guests({ count, onAdd }) {
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;Той залы: {count} қонақ&lt;/h2&gt;
+      &lt;button type="button" onClick={onAdd}&gt;Тағы 10 қонақ&lt;/button&gt;
+    &lt;/section&gt;
+  );
+}
+
+function Kitchen({ count }) {
+  const dishes = count / 5;
+
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;Ас үй: {dishes} табақ&lt;/h2&gt;
+      &lt;p className="dishes" aria-hidden="true"&gt;{"●".repeat(dishes)}&lt;/p&gt;
+    &lt;/section&gt;
+  );
+}
+
+export default function App() {
+  const [count, setCount] = useState(40);
+
+  return (
+    &lt;&gt;
+      &lt;Guests count={count} onAdd={() =&gt; setCount(count + 10)} /&gt;
+      &lt;Kitchen count={count} /&gt;
+    &lt;/&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+section { margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; background: #f3ead9; }
+h2 { margin: 0 0 6px; font-size: 1.1rem; }
+button { font: inherit; padding: 8px 14px; }
+.dishes { margin: 0; color: #b5651d; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; }</code></pre></div>
+<figcaption><code>Guests</code> ішіне «10 қонақ кетті» деген екінші батырма қос. Ол <code>onRemove</code> функциясын шақырсын, функцияны <code>App</code> берсін.</figcaption>
+</figure>
+<p>Мұны <strong>state-ті көтеру</strong> (<span class="term-en">lifting state up</span>) дейді. Қонақ саны енді бір жерде ғана тұр, ол - осы беттің <strong>жалғыз дерек көзі</strong> (<span class="term-en">single source of truth</span>).</p>
+<p>Props тек төмен қарай жүреді: <strong>ата-ана компонент</strong> (<span class="term-en">parent component</span>) <code>App</code> оны <strong>бала компонентке</strong> (<span class="term-en">child component</span>) береді, керісінше болмайды. <code>Guests</code> өзіне келген <code>count</code> мәнін өзгерте алмайды. Бірақ функция да мән ғой, оны да props қылып беруге болады. Батырма басылса, <code>Guests</code> ата-анасы берген <code>onAdd</code> функциясын шақырады, ал state-ті <code>App</code> өзі ауыстырады.</p>
+<p>Мұндай props-тың атын <code>on</code> сөзінен бастайды: <code>onAdd</code>, <code>onToggle</code>, <code>onSelect</code>. Бұл - ереже емес, келісім, бірақ оны көрген адам «мұнда функция беру керек» деп бірден түсінеді.</p>
+<div class="wd-predict" data-wd="w44-copy" data-kind="react" data-view="page">
+<p class="wd-q">Батырма екі рет басылды, онда «60 қонақ» деп тұр. Астында неше табақ жазулы?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+
+function Kitchen({ count }) {
+  const [dishes] = useState(count / 5);
+
+  return &lt;p&gt;Ас үй: {dishes} табақ&lt;/p&gt;;
+}
+
+export default function App() {
+  const [count, setCount] = useState(40);
+
+  return (
+    &lt;&gt;
+      &lt;button type="button" onClick={() =&gt; setCount(count + 10)}&gt;{count} қонақ&lt;/button&gt;
+      &lt;Kitchen count={count} /&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w44-copy" value="0"> <span>12 табақ</span></label><label><input type="radio" name="w44-copy" value="1"> <span>8 табақ</span></label><label><input type="radio" name="w44-copy" value="2"> <span>0 табақ</span></label><label><input type="radio" name="w44-copy" value="3"> <span>10 табақ</span></label></fieldset>
+<div class="wd-why" hidden><p><code>useState</code> жақшасындағы мән компонент бірінші рет шыққанда ғана алынады. Кейін жаңа <code>count</code> келсе де, <code>dishes</code> бұрынғы 8 санын ұстап тұра береді. Props-ты state-ке көшірмей, тікелей есепте: <code>const dishes = count / 5;</code>.</p></div>
+</div>
+<h2 id="derived">Есептеп шығаратынды сақтама</h2>
+<p>Жәрмеңкеде бір затты таңдап қойдың, сол кезде сатушы бәріне жеңілдік жариялады.</p>
+<figure class="wd-live" data-wd="w44-fair" data-kind="react" data-view="page" data-h="270">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+const START = [
+  { id: 1, name: "Киіз қалпақ", price: 6000 },
+  { id: 2, name: "Торсық", price: 14000 },
+  { id: 3, name: "Қамшы", price: 9000 },
+];
+
+export default function App() {
+  const [items, setItems] = useState(START);
+  const [picked, setPicked] = useState(null);
+
+  function sale() {
+    setItems(items.map((item) =&gt; ({ ...item, price: Math.round(item.price * 0.9) })));
+  }
+
+  return (
+    &lt;&gt;
+      &lt;button type="button" onClick={sale}&gt;Бәріне 10% жеңілдік&lt;/button&gt;
+      &lt;ul&gt;
+        {items.map((item) =&gt; (
+          &lt;li key={item.id}&gt;
+            &lt;button type="button" onClick={() =&gt; setPicked(item)}&gt;{item.name}&lt;/button&gt;
+            {item.price} ₸
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+      &lt;p className="tag"&gt;
+        {picked ? `Таңдағаның: ${picked.name}, ${picked.price} ₸` : "Бір зат таңда"}
+      &lt;/p&gt;
+    &lt;/&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+button { font: inherit; padding: 8px 14px; }
+ul { margin: 12px 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+li button { min-width: 130px; text-align: left; }
+.tag { width: fit-content; margin: 0; padding: 10px 16px; border-radius: 4px 20px 20px 4px; }
+.tag { background: #8a1f3d; color: #fff; }</code></pre></div>
+<figcaption>Торсықты таңда, сосын «Бәріне 10% жеңілдік» батырмасын бас. Тізімдегі баға мен төмендегі жапсырманы салыстыр.</figcaption>
+</figure>
+<p>Тізімде 12600, ал жапсырмада әлі 14000. <code>sale</code> әр заттан жаңа объект жасады, ал <code>picked</code> ішінде сол бұрынғы объект қалып қойды. Бір заттың екі нұсқасы пайда болды.</p>
+<p>State-ке заттың өзін емес, «қайсысы таңдалды?» деген сұрақтың жауабын ғана сал:</p>
+<pre data-lang="jsx"><code class="language-jsx">const [pickedId, setPickedId] = useState(null);
+const picked = items.find((item) =&gt; item.id === pickedId);</code></pre>
+<p>Енді <code>picked</code> - state емес, <strong>туынды дерек</strong> (<span class="term-en">derived data</span>): ол әр шақыруда <code>items</code> ішінен қайта табылады, сондықтан ескіріп қалмайды. Басылғанда <code>setPickedId(item.id)</code> шақырылады.</p>
+<p>Жаңа <code>useState</code> жазар алдында бір сұрақ қой: «Мұны бар мәндерден есептеп ала аламын ба?»</p>
+<table><thead><tr><th scope="col">Керек мән</th><th scope="col">State пе?</th></tr></thead><tbody><tr><td>өріске терілген сөз</td><td>иә, оны адам ғана біледі</td></tr><tr><td>сол сөзбен сүзілген тізім</td><td>жоқ, <code>items.filter(…)</code></td></tr><tr><td>себеттегі сома</td><td>жоқ, <code>reduce</code> не <code>length * PRICE</code></td></tr><tr><td>таңдалған зат</td><td><code>id</code> мәні ғана, өзі <code>find</code> арқылы табылады</td></tr></tbody></table>
+<h2 id="one">Біреуі ғана қосулы</h2>
+<p>Мұражайда аудиогид бар. Екі жазба қатар сөйлеп кетпеуі керек.</p>
+<figure class="wd-live" data-wd="w44-guide" data-kind="react" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+const TRACKS = [
+  { id: "qobyz", name: "Қобыз" },
+  { id: "saukele", name: "Сәукеле" },
+  { id: "sadaq", name: "Садақ" },
+];
+
+function Track({ name, playing, onToggle }) {
+  return (
+    &lt;li&gt;
+      &lt;button type="button" onClick={onToggle}&gt;
+        {playing ? "Тоқтату" : "Тыңдау"}: {name}
+      &lt;/button&gt;
+      {playing &amp;&amp; &lt;span className="wave" aria-hidden="true"&gt;&lt;i /&gt;&lt;i /&gt;&lt;i /&gt;&lt;i /&gt;&lt;/span&gt;}
+    &lt;/li&gt;
+  );
+}
+
+export default function App() {
+  const [playingId, setPlayingId] = useState(null);
+
+  return (
+    &lt;ul&gt;
+      {TRACKS.map(({ id, name }) =&gt; (
+        &lt;Track
+          key={id}
+          name={name}
+          playing={id === playingId}
+          onToggle={() =&gt; setPlayingId(id === playingId ? null : id)}
+        /&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; padding: 8px; }
+li { border-radius: 12px; background: #f3ead9; }
+button { min-width: 180px; padding: 10px 14px; font: inherit; text-align: left; }
+.wave { display: flex; align-items: end; gap: 4px; height: 26px; }
+.wave i { width: 5px; height: 100%; background: #8a1f3d; transform-origin: bottom; }
+.wave i { animation: wave 0.7s ease-in-out infinite alternate; }
+.wave i:nth-child(2) { animation-delay: -0.5s; }
+.wave i:nth-child(3) { animation-delay: -0.2s; }
+.wave i:nth-child(4) { animation-delay: -0.9s; }
+@keyframes wave { from { transform: scaleY(0.2); } }
+@media (prefers-reduced-motion: reduce) { .wave i { animation: none; } }</code></pre></div>
+<figcaption>Бірін қосып, екіншісін бас: біріншісі өзі тоқтайды. Сосын <code>playing={id === playingId}</code> орнына <code>playing={playingId !== null}</code> деп жаз. Не болды?</figcaption>
+</figure>
+<p>Әр <code>Track</code> өз <code>playing</code> мәнін сақтаса, үшеуі қатар сөйлеп кетер еді: бірі екіншісінің бар екенін де білмейді. Оның орнына <code>App</code> бәріне ортақ бір сұрақтың жауабын сақтайды: «Қайсысы қосулы?»</p>
+<p>Санап көр: үш <code>true</code>/<code>false</code> мәнінің сегіз түрлі қосындысы болады, соның төртеуі ғана дұрыс - ешқайсысы немесе біреуі. Бір <code>playingId</code> қате төртеуін мүлде көрсете алмайды.</p>
+<p><code>Track</code> ештеңе сақтамайды: не көрсету керегін де, басылғанда не істеу керегін де сырттан алады. <code>&lt;input value={…} onChange={…} /&gt;</code> дәл осылай жұмыс істейді. Өткен сабақтағы <a href="week-43.html#path">басқарылатын өріс</a> - state-і көтерілген бала компонент.</p>
+<h2 id="where">State қай жерде тұрады</h2>
+<p>Компоненттер ағаш құрайды. Дүкеннің бетін алайық:</p>
+<pre data-lang="text"><code class="language-plaintext">App
+├─ Header
+├─ Catalog
+│  ├─ Search     іздеу сөзін өзгертеді
+│  └─ List       іздеу сөзімен сүзеді
+└─ Basket</code></pre>
+<p>Іздеу сөзі екі компонентке керек: <code>Search</code> пен <code>List</code>. Олардың ең жақын ортақ ата-анасы - <code>Catalog</code>, state сонда тұрады. <code>App</code> оған қатыссыз, <code>Basket</code> те оны білмеуі керек.</p>
+<p>Орнын үш сұрақ табады:</p>
+<ol><li>Мәнді қай компоненттер көрсетеді, қайсысы өзгертеді?</li><li>Ол біреу-ақ па? Онда state соның өз ішінде қалады.</li><li>Бірнешеу ме? Онда state солардың ең жақын ортақ ата-анасына барады.</li></ol>
+<p>Неге бірден ең жоғарыға қоя салмаймыз? Алдымен React нені қайта шақыратынын көр.</p>
+<div class="wd-predict" data-wd="w44-calls" data-kind="react" data-view="both" data-h="100">
+<p class="wd-q">Бет ашылғанда консольге App, Photo, Likes жолдары шықты. Батырма бір рет басылса, тағы не қосылады?</p>
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+
+function Likes() {
+  const [count, setCount] = useState(0);
+  console.log("Likes");
+
+  return &lt;button type="button" onClick={() =&gt; setCount(count + 1)}&gt;Ұнады: {count}&lt;/button&gt;;
+}
+
+function Photo() {
+  console.log("Photo");
+
+  return &lt;p&gt;Наурыз мерекесі, 2026&lt;/p&gt;;
+}
+
+export default function App() {
+  console.log("App");
+
+  return (
+    &lt;&gt;
+      &lt;Photo /&gt;
+      &lt;Likes /&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w44-calls" value="0"> <span>App, Photo, Likes</span></label><label><input type="radio" name="w44-calls" value="1"> <span>App, Likes</span></label><label><input type="radio" name="w44-calls" value="2"> <span>Likes</span></label><label><input type="radio" name="w44-calls" value="3"> <span>Ештеңе қосылмайды</span></label></fieldset>
+<div class="wd-why" hidden><p>State өзгерсе, React сол state тұрған компонентті және оның ішіндегілерді ғана қайта шақырады. <code>count</code> <code>Likes</code> ішінде тұр, сондықтан <code>App</code> пен <code>Photo</code> тыныш қалды. Іске қосып, батырманы өзің бас.</p></div>
+</div>
+<p>Демек state неғұрлым жоғары тұрса, соғұрлым көп компонент қайта шақырылады.</p>
+<figure class="wd-live" data-wd="w44-high" data-kind="react" data-view="both" data-h="170">
+<div class="wd-src"><pre data-file="App.jsx" data-lang="jsx"><code class="language-jsx">import { useState } from "react";
+import "./style.css";
+
+const GOODS = ["Ер-тоқым", "Жүген", "Қамшы", "Тебеңгі"];
+
+function Header() {
+  console.log("Header");
+  return &lt;h1&gt;Ат әбзелдері&lt;/h1&gt;;
+}
+
+function Search({ query, onQuery }) {
+  console.log("Search");
+  return (
+    &lt;label&gt;
+      Іздеу &lt;input value={query} onChange={(event) =&gt; onQuery(event.target.value)} /&gt;
+    &lt;/label&gt;
+  );
+}
+
+function List({ query }) {
+  console.log("List");
+  const found = GOODS.filter((name) =&gt; name.toLowerCase().includes(query.toLowerCase()));
+  return &lt;p&gt;{found.join(", ") || "Ештеңе табылмады"}&lt;/p&gt;;
+}
+
+function Catalog({ query, onQuery }) {
+  console.log("Catalog");
+  return (
+    &lt;&gt;
+      &lt;Search query={query} onQuery={onQuery} /&gt;
+      &lt;List query={query} /&gt;
+    &lt;/&gt;
+  );
+}
+
+function Basket() {
+  console.log("Basket");
+  return &lt;p&gt;Себет бос&lt;/p&gt;;
+}
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  console.log("App");
+
+  return (
+    &lt;&gt;
+      &lt;Header /&gt;
+      &lt;Catalog query={query} onQuery={setQuery} /&gt;
+      &lt;Basket /&gt;
+    &lt;/&gt;
+  );
+}</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; color: #2b2320; }
+h1 { margin: 0 0 8px; font-size: 1.2rem; }
+input { font: inherit; padding: 6px 10px; }</code></pre></div>
+<figcaption>Бір әріп тер де, қосылған жолдарды сана. Сосын <code>useState</code> жолын <code>Catalog</code> ішіне көшір, <code>query</code> мен <code>onQuery</code> props-тарын екі жерден де өшір, <code>Search</code> ішіне <code>onQuery={setQuery}</code> бер. Енді бір әріпке неше жол?</figcaption>
+</figure>
+<p>Бір әріпке алты компоненттің орнына үшеуі ғана шақырылады. Қайта шақыру өзі қорқынышты емес: React нәтижесін салыстырып, бетте өзгергенін ғана жаңартады. Бірақ <code>App</code> басқаның ісінен босады, ал <code>Catalog</code> өзіне керектің бәрін өз ішінде ұстайды, оны басқа бетке сол күйі алып кетуге болады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>«Кейін керек болар» деп, барлық state-ті бірден <code>App</code> ішіне жинау. Он шақты <code>useState</code> пен ұзын props тізімінен қай мән кімдікі екенін табу қиын болады. State-ті алдымен төменде баста, екінші компонентке керек болғанда ғана бір саты жоғары көтер.</p>
+</div>
+<p>Кейде ортақ ата-ана өте алыс болып, мәнді бес-алты компоненттің қолынан өткізуге тура келеді. Ондай жағдайға арналған құралды кейін, <a href="week-47.html">reducer және контекст сабағында</a> көресің.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-lamp" data-wd="w44-lamp" data-kind="react" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Киіз үйдің шамы</h3></div>
+<p>Батырма басылады, жазуы да ауысады, ал киіз үй қараңғы күйінде қалады. Себебі <code>Switch</code> шамның күйін өз ішінде сақтап отыр, <code>Room</code> ол туралы білмейді.</p>
+<p>State-ті <code>App</code> ішіне көтер:</p>
+<ul><li>«Жағу» басылса, үй жарық болады, батырмада «Өшіру» тұрады;</li><li>қайта басылса, бәрі бастапқы күйіне қайтады;</li><li><code>Room</code> компонентіне <code>on</code> деген props беріледі, <code>Room.jsx</code> файлы өзгермейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-steps" data-wd="w44-steps" data-kind="react" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Қадам күнделігі</h3></div>
+<p>Телефон бес күннің қадамын жазып қойған. «+1000» батырмалары дайын, ал қорытынды үш жазу бос тұр. Оларды <code>days</code> ішінен есепте:</p>
+<ul><li><code>#total</code>: «Барлығы: 36200 қадам»;</li><li><code>#best</code>: «Ең көп жүрген күн: Бс», тең болса, бұрынырақ күн жазылады;</li><li><code>#done</code>: «Мақсатқа жеткен күн: 2», мақсат - <code>GOAL</code> не одан көп қадам.</li></ul>
+<p>Жаңа <code>useState</code> қоспа: батырма басылғанда үшеуі де өзі жаңаруы керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-chess" data-wd="w44-chess" data-kind="react" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Ескіріп қалған карточка</h3></div>
+<p>Шахмат үйірмесінде ойыншының атын басса, <code>#card</code> ішінде оның карточкасы ашылады. Екі қате бар:</p>
+<ul><li>«+1 ұпай» басылса, тізімдегі ұпай өседі, ал ашық тұрған карточкада ескі сан қалады;</li><li>«Шығару» басылып, ойыншы тізімнен кетсе де, карточкасы ашық тұра береді. Оның орнында «Ойыншы таңда» деген жазу шығуы керек.</li></ul>
+<p>Екеуінің түбірі бір. Соны тауып түзет. Басқа ойыншы шығарылса, ашық карточка орнында қалады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-mic" data-wd="w44-mic" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Онлайн сабақтағы микрофон</h3></div>
+<p>Онлайн сабақта бәрі қатар сөйлеп кетпеуі үшін бір уақытта бір ғана микрофон қосылады. Қазір әр <code>Person</code> өз микрофонын өзі сақтайды, үшеуін де қосып қоюға болады. Қайта жаса:</p>
+<ul><li>«Қосу» басылса, сол оқушының микрофоны қосылып, батырмасында «Өшіру» тұрады, ал бұрын қосулы тұрғаны өзі өшеді;</li><li>«Өшіру» басылса, микрофон өшеді;</li><li><code>#now</code> мәтіні: «Сөйлеп тұр: Айша» не «Бәрі тыңдап отыр»;</li><li><code>#mute</code> батырмасы қосулы микрофонды өшіреді. Ешкімнің микрофоны қосулы болмаса, ол батырма басылмайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lunch" data-wd="w44-lunch" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Түскі асқа дауыс</h3></div>
+<p>Сынып ертеңгі түскі асты дауыспен таңдайды. <code>Ballot</code> батырмаларды, <code>Chart</code> нәтижені көрсетеді. Екеуіне ортақ state-ті өзің ойлап тап:</p>
+<ul><li>батырма басылған сайын сол тағамға бір дауыс қосылады, <code>#total</code> ішінде «Дауыс саны: 3»;</li><li><code>Chart</code> ішіндегі <code>.percent</code> мәтіндері пайызды бүтінге дейін дөңгелектеп көрсетеді, мысалы «67%», дауыс жоқта бәрі «0%»;</li><li><code>#leader</code>: «Алда: Плов», бірінші орын тең бөлінсе, «Әзірге тең», дауыс жоқта «Дауыс жоқ»;</li><li><code>#undo</code> соңғы дауысты алып тастайды, бірнеше рет басуға болады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-fuel" data-wd="w44-fuel" data-kind="react" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Литр ба, теңге ме</h3></div>
+<p>Жанармай бекетінде бір литр 245 теңге тұрады. Адам қай өрісті толтырса, екіншісі өзі есептеледі:</p>
+<ul><li><code>#litre</code> ішіне 10 терілсе, <code>#money</code> ішінде 2450 шығады;</li><li><code>#money</code> ішіне 4900 терілсе, <code>#litre</code> ішінде 20 шығады;</li><li>есептелген мән екі таңбаға дейін дөңгелектенеді: 1000 теңгеге <code>4.08</code> литр;</li><li>адам теріп жатқан өрістің мәтіні сол күйі тұрады: <code>7.50</code> деп терсе, <code>7.5</code> болып өзгеріп кетпейді;</li><li>бір өріс босаса, екіншісі де босайды.</li></ul>
+<p><code>round</code> функциясы дайын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bus" data-wd="w44-bus" data-kind="react" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Экскурсия автобусы</h3></div>
+<p>Жетекші оқушыларды автобусқа отырғызады. Алдымен оқушы таңдалады, сосын орын басылады. Тізім мен автобус екі бөлек компонент, state-тің қандай болатынын өзің шеш.</p>
+<ul><li><code>.pupil</code> басылса, оқушы таңдалады, батырмасында <code>aria-pressed="true"</code> тұрады. Қайта басылса, таңдау алынады;</li><li>оқушы таңдалған кезде бос <code>.seat</code> басылса, ол сонда отырады: орында нөмірдің орнына есімі шығады, таңдау тазарады;</li><li>бұрын отырған оқушы басқа орынға отырса, ескі орны босап, қайтадан нөмірін көрсетеді;</li><li>бос емес орын басылса, ондағы оқушы тұрады. Ешкім таңдалмаса, бос орынды басу ештеңе өзгертпейді;</li><li><code>#left</code> мәтіні: «Орынсыз: 4».</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Бір мәнді екі компонентте бөлек сақтасаң, олар ерте ме, кеш пе алшақтайды.</li><li>Көтеру үш қадам: state ортақ ата-анаға көшеді, мәні props болып төмен түседі, өзгертетін функция да props болып беріледі.</li><li>Props-ты <code>useState</code> ішіне көшірме. Бастапқы мән бір рет қана алынады, кейінгі өзгерісті көрмейді.</li><li>Қосынды, сан, сүзілген тізім state емес, оларды әр шақыруда есепте. Таңдалған заттың өзін емес, <code>id</code> мәнін сақта.</li><li>«Біреуі ғана қосулы» деген ереже болса, әр бөлікке бір <code>true</code>/<code>false</code> емес, бәріне ортақ бір <code>id</code> керек.</li><li>State керек компоненттердің ең жақын ортақ ата-анасында тұрады, одан жоғары көтерме.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>state-ті көтеру</strong> (<span class="term-en">lifting state up</span>)</dt><dd>Бірнеше компонентке керек мәнді олардың жақын ортақ ата-анасына көшіру.</dd></div><div><dt><strong>жалғыз дерек көзі</strong> (<span class="term-en">single source of truth</span>)</dt><dd>Бір мәліметтің бір ғана жерде сақталуы, қалғандарының соны оқуы.</dd></div><div><dt><strong>ата-ана компонент</strong> (<span class="term-en">parent component</span>)</dt><dd>JSX ішінде басқа компонентті шығарып, оған props беретін функция.</dd></div><div><dt><strong>бала компонент</strong> (<span class="term-en">child component</span>)</dt><dd>Басқа функцияның JSX-інде тұрған бөлік. Мәнін props арқылы алады.</dd></div><div><dt><strong>туынды дерек</strong> (<span class="term-en">derived data</span>)</dt><dd>Бар мәндерден кез келген сәтте қайта есептеуге болатын нәтиже: қосынды, сүзілген тізім, пайыз.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd44-self"><li><input type="checkbox"> <span>Екі компоненттегі бірдей state неге алшақтайтынын көрсету</span></li><li><input type="checkbox"> <span>State-ті ортақ ата-анаға көтеріп, мәні мен функциясын props арқылы беру</span></li><li><input type="checkbox"> <span>Есептеп алуға болатын мәнді state-ке салмау</span></li><li><input type="checkbox"> <span>Компоненттер ағашынан state тұратын дұрыс жерді табу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. <code>Header</code> мен <code>Settings</code> компоненттерінің әрқайсысында <code>const [lang, setLang] = useState("kk")</code> жазылған. Баптауда тіл ауыстырылса, тақырыпта не болады?</p>
+<label><input type="radio" value="a"> Тақырып та ауысады, өйткені екі state-тің аты бірдей</label>
+<label><input type="radio" value="b"> Тақырып өзгермейді, ол өз state-ін оқиды</label>
+<label><input type="radio" value="c"> React екі state-ті біріктіріп, ескерту шығарады</label>
+<label><input type="radio" value="d"> Тақырып келесі басуда ғана ауысады</label>
+<p class="explain">Әр <code>useState</code> өз компонентіне тиесілі, аттың бірдей болуы ештеңе білдірмейді. Ескерту де шықпайды, сондықтан мұндай қатені көзбен байқайсың.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. <code>count</code> мәні <code>Counter</code>, <code>Chart</code> және <code>Summary</code> компоненттеріне керек. Ағашына қарап, state-тің орнын тап.</p>
+<pre data-lang="text"><code class="language-plaintext">App
+├─ Header
+└─ Report
+   ├─ Counter
+   └─ Results
+      ├─ Chart
+      └─ Summary</code></pre>
+<label><input type="radio" value="a"> <code>App</code>, ең жоғарыда тұрғаны сенімді</label>
+<label><input type="radio" value="b"> <code>Counter</code>, батырма соның ішінде</label>
+<label><input type="radio" value="c"> <code>Results</code>, екі компонент соның ішінде</label>
+<label><input type="radio" value="d"> <code>Report</code>, үшеуі де соның ішінде</label>
+<p class="explain"><code>Results</code> ішінде <code>Counter</code> жоқ, ал <code>Counter</code> өз state-ін көршісіне бере алмайды. Үшеуінің ең жақын ортақ ата-анасы - <code>Report</code>. <code>App</code> та жарайды, бірақ <code>Header</code> босқа қайта шақырылады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. Мына мәндердің қайсысы state болуы керек?</p>
+<label><input type="radio" value="a"> Іздеу өрісіне терілген сөз</label>
+<label><input type="radio" value="b"> Сол сөзбен табылған кітаптар тізімі</label>
+<label><input type="radio" value="c"> Табылған кітаптардың саны</label>
+<label><input type="radio" value="d"> «Ештеңе табылмады» жазуының көріну-көрінбеуі</label>
+<p class="explain">Терілген сөзді адамнан басқа ешкім білмейді. Қалған үшеуі сол сөз бен кітаптар тізімінен есептеледі, оларды сақтасаң, бәрін қатар жаңартып отыруың керек.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. <code>Price</code> ішінде <code>const [value] = useState(props.price)</code> жазылған. Ата-ана <code>price</code> мәнін 500-ден 700-ге ауыстырды. <code>value</code> қандай?</p>
+<label><input type="radio" value="a"> 700, props өзгерсе, state те өзгереді</label>
+<label><input type="radio" value="b"> <code>undefined</code>, state тазарып қалады</label>
+<label><input type="radio" value="c"> 500, бастапқы мән бір рет қана алынады</label>
+<label><input type="radio" value="d"> 1200, екі мән қосылады</label>
+<p class="explain"><code>useState</code> жақшасы компонент бірінші рет шыққанда ғана есепке алынады. Жаңа бағаны көрсету үшін state-ті алып тастап, <code>props.price</code> мәнін тікелей қолдан.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. Бала компонент ата-анасының state-ін қалай өзгерте алады?</p>
+<label><input type="radio" value="a"> Props-қа жаңа мән меншіктеп: <code>props.count = 5</code></label>
+<label><input type="radio" value="b"> Ата-анасы берген функцияны шақырып</label>
+<label><input type="radio" value="c"> Өз ішінде дәл сол атпен <code>useState</code> жазып</label>
+<label><input type="radio" value="d"> Ешқалай, state тек бір компонентке көрінеді</label>
+<p class="explain">Мән төмен түседі, ал функция балаға «маған хабарла» деген жол ашады. Props-ты өзгерту қате береді, өз <code>useState</code> жазу екінші state жасайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. Сұрақ-жауап бетінде он сұрақ бар, бір уақытта біреуінің жауабы ғана ашық тұруы керек. Қандай state дұрыс?</p>
+<label><input type="radio" value="a"> Әр сұрақтың ішінде <code>open</code>, мәні <code>true</code> не <code>false</code></label>
+<label><input type="radio" value="b"> Ата-анада он мәннен тұратын <code>[false, false, …]</code> массиві</label>
+<label><input type="radio" value="c"> Ата-анада ашық сұрақтар саны</label>
+<label><input type="radio" value="d"> Ата-анада <code>openId</code>, мәні сұрақтың <code>id</code>-і не <code>null</code></label>
+<p class="explain"><code>openId</code> екі сұрақ қатар ашық күйді мүлде көрсете алмайды. Массивпен де жасауға болады, бірақ онда «қалғанын жап» деген ережені өзің ұстап отырасың.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. <code>&lt;Row onDelete={remove(row.id)} /&gt;</code> деп жазылды. Бет ашылғанда не болады?</p>
+<label><input type="radio" value="a"> <code>remove</code> бірден, жол әлі басылмай тұрып шақырылады</label>
+<label><input type="radio" value="b"> Батырма басылғанда жол өшеді</label>
+<label><input type="radio" value="c"> <code>onDelete</code> ешқашан шақырылмайды, қате де шықпайды</label>
+<label><input type="radio" value="d"> <code>remove</code> тек соңғы жолға қолданылады</label>
+<p class="explain">Жақша функцияны сол жерде шақырады, props-қа оның қайтарғаны барады. Ол state өзгертсе, React <code>Too many re-renders</code> деп тоқтайды. Керегі - <code>onDelete={() =&gt; remove(row.id)}</code>.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. State-ті керек жерінен әлдеқайда жоғары көтерудің зияны қандай?</p>
+<label><input type="radio" value="a"> Мән төмен қарай жетпей қалады</label>
+<label><input type="radio" value="b"> React мұндайға рұқсат бермей, қате шығарады</label>
+<label><input type="radio" value="c"> Қатысы жоқ компоненттер де қайта шақырылып, props тізімі ұзарады</label>
+<label><input type="radio" value="d"> State бет жаңарғанда өшіп қалады</label>
+<p class="explain">Код дұрыс жұмыс істей береді, сондықтан зияны бірден көрінбейді. Бет жаңарғанда state қай деңгейде тұрса да өшеді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-44.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>12 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-43.html"><small>Алдыңғы</small>← React · 5-сабақ: Формалар</a>
+        <a class="next" href="week-47.html"><small>Келесі</small>React · 9-сабақ: useReducer және Context →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

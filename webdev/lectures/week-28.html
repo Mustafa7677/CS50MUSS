@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 12-сабақ: Асинхронды код және fetch - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 12-сабақ: Асинхронды код және fetch - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 12-сабақ. Серверден дерек сұрау, күту кезеңін және сәтсіз жауапты көрсету.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-28.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-28.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 12-сабақ: Асинхронды код және fetch - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-28.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 12-сабақ. Серверден дерек сұрау, күту кезеңін және сәтсіз жауапты көрсету.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="12">
+        <div class="num">JavaScript · 12-сабақ</div>
+        <h1>Асинхронды код және fetch</h1>
+        <p>Сервердің жауабы бірден келмейді, ал бет оны қатып күтпеуі керек. Бұл сабақта кодтың күткен сәтін көзбен көріп, деректі өзі алатын бет құрасың. Ол жүктеліп жатқанын да, дерек жоғын да, қатені де адамға айтады.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 90 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-28" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-28" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#start" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#start" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>14 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Күту бар кодта консоль жолдары қай ретпен шығатынын айту</li><li>Сервердің жауабын <code>await</code> арқылы күтіп, сәтсізін <code>response.ok</code> бойынша тану</li><li>Бетте жүктелу, дайын, бос және қате күйлердің бәрін көрсету</li><li>Бір-біріне тәуелсіз сұраныстарды қатар жіберу</li></ul></div>
+
+<h2 id="start">Аспан серверден келеді</h2>
+<p>Бет ашылғанда аспан қараңғы: жұлдыздардың орны серверде тұр. Олар келгенше бетте не жазылатынына қара.</p>
+<figure class="wd-live" data-wd="w28-sky" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const sky = document.querySelector("#sky");
+const message = document.querySelector("#message");
+
+async function load() {
+  message.textContent = "Жүктеліп жатыр…";
+
+  try {
+    const response = await fetch("/api/sky");
+    if (!response.ok) throw new Error(`күй коды ${response.status}`);
+
+    const stars = await response.json();
+    for (const star of stars) {
+      const dot = document.createElement("li");
+      dot.textContent = star.name;
+      dot.style.left = `${star.x}%`;
+      dot.style.top = `${star.y}%`;
+      sky.append(dot);
+    }
+    message.textContent = stars.length &gt; 0 ? "Жетіқарақшы" : "Бұлт басып тұр";
+  } catch (error) {
+    message.textContent = `Аспан ашылмады: ${error.message}`;
+  }
+}
+
+load();</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;p id="message"&gt;&lt;/p&gt;
+&lt;ul id="sky"&gt;&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { margin: 0; font-family: system-ui, sans-serif; background: #0c1630; color: #f4efe2; }
+#message { margin: 0; padding: 12px 16px; font-weight: 700; }
+#sky { position: relative; max-width: 460px; margin: 0; padding: 0; aspect-ratio: 8 / 5; }
+#sky li { position: absolute; font-size: 13px; list-style: none; animation: rise 1s; }
+#sky li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 10px 2px #ffd76a;
+}
+@keyframes rise { from { opacity: 0; } }</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/sky": {
+    "delay": 1200,
+    "body": [
+      { "name": "Темірқазық", "x": 72, "y": 6 },
+      { "name": "Алькаид", "x": 4, "y": 28 },
+      { "name": "Мицар", "x": 15, "y": 35 },
+      { "name": "Алиот", "x": 20, "y": 46 },
+      { "name": "Мегрец", "x": 26, "y": 59 },
+      { "name": "Фекда", "x": 24, "y": 73 },
+      { "name": "Мерак", "x": 36, "y": 86 },
+      { "name": "Дубхе", "x": 42, "y": 72 }
+    ]
+  }
+}</code></pre></div>
+<figcaption>Мекенжайдағы <code>/api/sky</code> орнына <code>/api/error</code>, сосын <code>/api/empty</code> деп жазып көр. Екеуінде де бет не болғанын адамға айтады.</figcaption>
+</figure>
+<p>Жұлдыздың аты да, орны да <code>script.js</code> ішінде жоқ, бәрі жауаппен келді. Ол жауапты осы курстың <strong>оқу сервері</strong> береді: шын сервердей кешігеді, кейде қате қайтарады, кейде бос тізім. Айтпақшы, Мерак пен Дубхені қосатын түзу Темірқазыққа апарады, түнде солтүстікті осылай табады.</p>
+<p>Кодта жаңа сөздер бар: <code>async</code>, <code>await</code>, <code>fetch</code>, <code>response.ok</code>. Сабақ соңында мұндай бетті өзің жазасың. Ал бірінші сұрақ мынау: жауап келгенше код не істеп тұрады?</p>
+<h2 id="wait">Күту кодты тоқтатпайды</h2>
+<p>Таңғы асты елестет: шәй қайнағанша ешкім шәйнекке қарап тұрмайды, нанын қыздырады, дастарқанын жаяды. Код та солай істейді. Жолақтарды <code>time.js</code> сызады, саған керегі - <code>script.js</code>.</p>
+<figure class="wd-live" data-wd="w28-breakfast" data-kind="web" data-view="both" data-h="170">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function cook(dish, ms) {
+  console.log(`${dish} қойылды`);
+  setTimeout(() =&gt; console.log(`${dish} дайын`), ms);
+}
+
+cook("Шәй", 3000);
+cook("Жұмыртқа", 2000);
+cook("Нан", 1000);
+
+console.log("Дастарқан жайып жатырмын");</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="time.js" defer&gt;&lt;/script&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;ol id="time"&gt;&lt;/ol&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+#time { margin: 0; padding: 0; list-style: none; }
+#time li { margin-block: 6px; font-size: 13px; }
+#time span {
+  display: block;
+  min-width: 44px;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #8a5a13;
+  color: #fff;
+  white-space: nowrap;
+}
+#time .done { background: #1f6b3b; }</code></pre><pre data-file="time.js" data-lang="js"><code class="language-javascript">// Дайын файл: әр таймер мен сұранысты уақыт жолағы қылып сызады
+{
+  const box = document.querySelector("#time");
+  const rows = [];
+  let zero = 0;
+  let moving = false;
+
+  function draw() {
+    const now = performance.now();
+    const span = Math.max(3000, now - zero);
+    for (const { bar, start, end = now } of rows) {
+      bar.style.marginLeft = `${((start - zero) / span) * 90}%`;
+      bar.style.width = `${((end - start) / span) * 90}%`;
+      bar.textContent = `${((end - start) / 1000).toFixed(1).replace(".", ",")} с`;
+    }
+    moving = rows.some((row) =&gt; row.end === undefined);
+    if (moving) requestAnimationFrame(draw);
+  }
+
+  function track(name) {
+    const start = performance.now();
+    if (rows.every((row) =&gt; start - row.end &gt; 300)) {
+      zero = start;
+      rows.length = 0;
+      box.replaceChildren();
+    }
+
+    const bar = document.createElement("span");
+    const item = document.createElement("li");
+    const row = { bar, start };
+    item.append(name, bar);
+    box.append(item);
+    rows.push(row);
+    if (!moving) draw();
+
+    return () =&gt; {
+      row.end = performance.now();
+      bar.classList.add("done");
+    };
+  }
+
+  const timer = window.setTimeout;
+  window.setTimeout = (run, ms = 0) =&gt; {
+    const stop = track(`setTimeout, ${ms} мс`);
+    return timer(() =&gt; {
+      stop();
+      run();
+    }, ms);
+  };
+
+  const request = window.fetch;
+  window.fetch = async (url, options) =&gt; {
+    const stop = track(url);
+    try {
+      return await request(url, options);
+    } finally {
+      stop();
+    }
+  };
+}</code></pre></div>
+<figcaption>Консоль жолдарының реті код ретімен бірдей ме? Енді шәйдің уақытын 500 қыл: қай жолдар орын ауыстырды?</figcaption>
+</figure>
+<p><code>setTimeout(функция, 3000)</code> ештеңе күтпейді. Ол браузерге «осыны 3000 миллисекундтан кейін шақыр» деп тапсырады да, код бірден келесі жолға өтеді. Сондықтан үш жолақ бір мезгілде өсті, ал соңғы жолдағы сөз «дайын» дегендердің бәрінен бұрын шықты. Нәтижесін күтпей жүре беретін мұндай кодты <strong>асинхронды код</strong> (<span class="term-en">asynchronous code</span>) дейді.</p>
+<p>Уақыты келген функция ортадан килікпейді, кезекке тұрады:</p>
+<pre data-lang="text"><code class="language-plaintext">1. Ағымдағы код        cook, cook, cook, console.log   -&gt;  толық бітеді
+2. Кезектің басы       Нан дайын                       -&gt;  орындалады, бітеді
+3. Кезектегі келесі    Жұмыртқа дайын                  -&gt;  орындалады, бітеді
+4. Кезек бос           браузер күтеді, бет басуға жауап береді</code></pre>
+<p>JavaScript бір мезетте бір ғана жұмыс істейді: біреуін бітіреді, сосын кезектен келесісін алады. Бұл айналымды <strong>оқиғалар циклі</strong> (<span class="term-en">event loop</span>) дейді. <code>click</code> тыңдаушысы да осы кезекке тұрады. Сондықтан ұзақ айналатын цикл кезекті бітеп тастайды: ол біткенше бірде-бір батырма жауап бермейді.</p>
+<div class="wd-predict" data-wd="w28-zero" data-kind="js" data-view="console">
+<p class="wd-q">Таймерге 0 миллисекунд берілді. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">console.log("Есік қағылды");
+
+setTimeout(() =&gt; {
+  console.log("Қонақ кірді");
+}, 0);
+
+console.log("Төр дайын");</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w28-zero" value="0"> <span><code>Есік қағылды<br>Қонақ кірді<br>Төр дайын</code></span></label><label><input type="radio" name="w28-zero" value="1"> <span><code>Қонақ кірді<br>Есік қағылды<br>Төр дайын</code></span></label><label><input type="radio" name="w28-zero" value="2"> <span><code>Есік қағылды<br>Төр дайын<br>Қонақ кірді</code></span></label><label><input type="radio" name="w28-zero" value="3"> <span><code>Есік қағылды<br>Төр дайын</code></span></label></fieldset>
+<div class="wd-why" hidden><p>0 «дәл қазір» дегенді емес, «кезек босай салысымен» дегенді білдіреді. Функция кезекке тұрды, ал ағымдағы код алдымен соңына дейін жүрді.</p></div>
+</div>
+<p><code>setTimeout</code> таймердің нөмірін қайтарады. Ойың өзгерсе, <code>clearTimeout(нөмірі)</code> оны уақыты келмей тұрып тоқтатады.</p>
+<h2 id="promise">Уәде және await</h2>
+<p>Шамды жағу, күту, сөндіру, тағы күту. Мұны <code>setTimeout</code> арқылы жазсаң, функция ішіне функция кіре береді. <code>await</code> сол тізбекті жай жолдарға айналдырады.</p>
+<figure class="wd-live" data-wd="w28-morse" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const lamp = document.querySelector("#lamp");
+const button = document.querySelector("button");
+
+function pause(ms) {
+  return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+async function send(code) {
+  for (const sign of code) {
+    lamp.classList.add("on");
+    await pause(sign === "-" ? 750 : 250);
+    lamp.classList.remove("on");
+    await pause(250);
+  }
+}
+
+button.addEventListener("click", () =&gt; send("...---..."));</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;SOS белгісі&lt;/h1&gt;
+&lt;div id="lamp"&gt;&lt;/div&gt;
+&lt;button type="button"&gt;Белгі беру&lt;/button&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h1 { margin: 0 0 12px; font-size: 20px; }
+#lamp { width: 90px; height: 90px; margin-bottom: 14px; border-radius: 50%; background: #3b3a36; }
+#lamp.on { background: #ffd34d; box-shadow: 0 0 30px 8px #ffd34d; }
+button { padding: 10px 20px; font: inherit; }</code></pre></div>
+<figcaption>«Белгі беру» батырмасын бас: үш қысқа, үш ұзақ, үш қысқа. Сосын екі <code>await</code> сөзін де өшіріп, қайта бас. Шам неге жанбай қалды?</figcaption>
+</figure>
+<p><code>pause(250)</code> функциясы бірден қайтады, бірақ сан емес, <strong>уәде</strong> (<span class="term-en">promise</span>) береді: нәтижесі кейін белгілі болатын объект. Уәденің үш күйі бар:</p>
+<table><thead><tr><th scope="col">Күйі</th><th scope="col">Мағынасы</th></tr></thead><tbody><tr><td><code>pending</code></td><td>әлі күтіліп тұр</td></tr><tr><td><code>fulfilled</code></td><td>орындалды, нәтижесі дайын</td></tr><tr><td><code>rejected</code></td><td>бұзылды, ішінде қате объектісі бар</td></tr></tbody></table>
+<p><code>await</code> уәде орындалғанша күтеді де, нәтижесін береді. Уәде бұзылса, дәл сол жолда қате лақтырылады, оны өзіңе таныс <code>catch</code> ұстайды.</p>
+<p>Кідіретіні - бет емес, <code>await</code> тұрған функция ғана. Ондай функцияның алдына <code>async</code> жазылады: <code>async function send(code)</code> не <code>async (code) =&gt; { … }</code>. <code>async</code> функция әрдайым уәде қайтарады, демек оны да <code>await</code> арқылы күтуге болады.</p>
+<p><code>new Promise(…)</code> уәдені қолдан жасайды, <code>resolve</code> шақырылған сәтте ол орындалды деп саналады. Бұл көбіне таймерге керек, <code>fetch</code> сияқты функциялар уәдені өзі береді.</p>
+<div class="wd-predict" data-wd="w28-oven" data-kind="js" data-view="console">
+<p class="wd-q"><code>bake</code> ішінде <code>await</code> бар, ал оны шақырған жерде жоқ. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">function pause(ms) {
+  return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+async function bake() {
+  console.log("Нан пешке кетті");
+  await pause(50);
+  console.log("Нан пісті");
+}
+
+bake();
+console.log("Самауыр қойдым");</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w28-oven" value="0"> <span><code>Нан пешке кетті<br>Нан пісті<br>Самауыр қойдым</code></span></label><label><input type="radio" name="w28-oven" value="1"> <span><code>Нан пешке кетті<br>Самауыр қойдым<br>Нан пісті</code></span></label><label><input type="radio" name="w28-oven" value="2"> <span><code>Самауыр қойдым<br>Нан пешке кетті<br>Нан пісті</code></span></label><label><input type="radio" name="w28-oven" value="3"> <span><code>Нан пешке кетті<br>Самауыр қойдым</code></span></label></fieldset>
+<div class="wd-why" hidden><p><code>bake</code> бірінші <code>await</code> жолына дейін кәдімгі функциядай жүрді. Сол жерде ол кідірді, ал шақырған код әрі қарай кетті. Пеш біткен соң <code>bake</code> тоқтаған жерінен жалғасты.</p></div>
+</div>
+<h2 id="fetch">Сұраныс және жауап</h2>
+<p>Сирек кездесетін аңдардың тізімі серверде тұр, әрқайсысының нөмірі бар. Консольге жауаптың күй коды мен ішіндегі дерегі шығады.</p>
+<figure class="wd-live" data-wd="w28-animals" data-kind="web" data-view="both" data-h="190">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const form = document.querySelector("form");
+const number = document.querySelector("#number");
+const card = document.querySelector("#card");
+
+async function show(id) {
+  const response = await fetch(`/api/animals/${id}`);
+  console.log(response.status, response.ok);
+
+  const animal = await response.json();
+  console.log(animal);
+  card.textContent = `${animal.name}: ${animal.place}`;
+}
+
+form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+  show(number.value);
+});
+
+show(1);</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;form&gt;
+  &lt;label&gt;Аңның нөмірі &lt;input id="number" type="number" value="2" min="1"&gt;&lt;/label&gt;
+  &lt;button type="submit"&gt;Сұрау&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="card"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+input { width: 70px; padding: 8px; font: inherit; }
+button { padding: 8px 18px; font: inherit; }
+#card { font-size: 20px; font-weight: 700; }</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "/api/animals": [
+    { "id": 1, "name": "Қар барысы", "place": "Іле Алатауы" },
+    { "id": 2, "name": "Құлан", "place": "Алтын-Емел" },
+    { "id": 3, "name": "Қоқиқаз", "place": "Теңіз көлі" },
+    { "id": 4, "name": "Тоғай бұғысы", "place": "Сырдария бойы" }
+  ]
+}</code></pre></div>
+<figcaption>2 нөмірін, сосын 9 нөмірін сұра: бетте не жазылды? Енді <code>console.log(response.status, response.ok);</code> жолынан кейін <code>if (!response.ok) throw new Error("Ондай аң жоқ");</code> қосып, 9-ды қайтала.</figcaption>
+</figure>
+<p><code>fetch</code> серверге <strong>сұраныс</strong> (<span class="term-en">HTTP request</span>) жіберіп, уәде қайтарады. Бірінші <code>await</code> <strong>жауап</strong> (<span class="term-en">HTTP response</span>) басталғанда бітеді: күй коды белгілі, бірақ деректің өзі әлі жолда. <code>response.json()</code> оны соңына дейін оқып, мәтінді объектіге айналдырады. Ол да уақыт алады, сондықтан екінші <code>await</code> керек.</p>
+<p><strong>Күй коды</strong> (<span class="term-en">status code</span>) сұраныс қалай аяқталғанын айтады:</p>
+<table><thead><tr><th scope="col">Код</th><th scope="col">Мағынасы</th><th scope="col"><code>response.ok</code></th></tr></thead><tbody><tr><td>200</td><td>бәрі дұрыс, дерек ішінде</td><td><code>true</code></td></tr><tr><td>201</td><td>жаңа жазба сақталды</td><td><code>true</code></td></tr><tr><td>404</td><td>мұндай нәрсе серверде жоқ</td><td><code>false</code></td></tr><tr><td>500</td><td>сервердің өз кодында қате шықты</td><td><code>false</code></td></tr></tbody></table>
+<div class="wd-predict" data-wd="w28-gone" data-kind="js" data-view="console">
+<p class="wd-q">Серверде 99 нөмірлі оқушы жоқ, код <code>try</code> ішінде тұр. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">async function load() {
+  try {
+    const response = await fetch("/api/students/99");
+    console.log(response.status, response.ok);
+  } catch (error) {
+    console.log("Қате ұсталды");
+  }
+}
+
+load();</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w28-gone" value="0"> <span><code>Қате ұсталды</code></span></label><label><input type="radio" name="w28-gone" value="1"> <span><code>404 false<br>Қате ұсталды</code></span></label><label><input type="radio" name="w28-gone" value="2"> <span><code>200 true</code></span></label><label><input type="radio" name="w28-gone" value="3"> <span><code>404 false</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Сервер жауап берді, тек жауабы «жоқ» деген сөз. <code>fetch</code> үшін бұл - сәтті аяқталған сұраныс. Ол жауап мүлде келмегенде ғана қате лақтырады: интернет үзілсе не сервер табылмаса.</p></div>
+</div>
+<p>Сондықтан әр сұраныстан кейін <code>if (!response.ok) throw new Error(…)</code> деген бір жол тұрады: ол сәтсіз жауапты да, үзілген байланысты да бір <code>catch</code> блогына жинайды.</p>
+<p>Жиі кездесетін тағы бір қате - <code>await</code> сөзін ұмыту. Мына кодта ол екі жерде жоқ:</p>
+<figure class="wd-live" data-wd="w28-forgot" data-kind="web" data-view="both" data-h="120" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const card = document.querySelector("#card");
+
+async function show() {
+  const response = fetch("/api/weather");
+  const weather = response.json();
+
+  card.textContent = `${weather.city}: ${weather.temp}°`;
+}
+
+show();</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Ауа райы&lt;/h1&gt;
+&lt;p id="card"&gt;&lt;/p&gt;</code></pre></div>
+<figcaption>Алдымен <code>fetch</code> алдына <code>await</code> қой: қызыл жазу кетеді, бірақ бетте <code>undefined</code> тұр. Сосын <code>response.json()</code> алдына да қой.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>await</code> ұмытылса, айнымалыда нәтиже емес, уәденің өзі тұрады. Белгісін жаттап ал: <code>response.json is not a function</code>, бетте <code>undefined</code> не <code>[object Promise]</code>, консольде <code>Promise {&lt;pending&gt;}</code>. Үшеуінің де емі біреу: күтілмеген жерді тауып, <code>await</code> қою.</p>
+</div>
+<p>Мекенжайға адам терген мәтін қосылса, оны <code>encodeURIComponent</code> арқылы өткіз. Онсыз <code>шай &amp; сүт</code> деген іздеуде <code>&amp;</code> белгісі мекенжайды екіге бөліп жібереді:</p>
+<pre data-lang="js"><code class="language-javascript">const response = await fetch(`/api/words?q=${encodeURIComponent(text)}`);</code></pre>
+<details class="wd-deep"><summary>Тереңірек: Деректі жіберу: POST</summary><div class="details-body">
+<p>Екінші аргумент берілмесе, <code>fetch</code> деректі тек сұрайды, бұл әдісті <code>GET</code> дейді. Жаңа жазба жіберу үшін үш нәрсе қосылады: әдісі, дененің түрі және дененің өзі. Денесі мәтін болуы керек, сондықтан <code>JSON.stringify</code> жазылады.</p>
+<pre data-lang="js"><code class="language-javascript">const response = await fetch("/api/todos", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ title: "Кітапты қайтару", done: false }),
+});
+
+const saved = await response.json();
+console.log(response.status, saved.id); // 201 4</code></pre>
+<p>Сервер жазбаға өзі <code>id</code> беріп, сақталған түрін қайтарады. Бар жазбаны өзгертуге <code>PATCH</code>, өшіруге <code>DELETE</code> әдісі бар.</p>
+</div></details>
+<h2 id="states">Беттің төрт күйі</h2>
+<p>Боранда кей жол жабылады. Мына бет соның тізімін сұрайды, ал сервердің қалай жауап беретінін тізімнен өзің таңдайсың.</p>
+<figure class="wd-live" data-wd="w28-roads" data-kind="web" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const choice = document.querySelector("#choice");
+const button = document.querySelector("button");
+const message = document.querySelector("#message");
+const list = document.querySelector("#roads");
+
+function show(roads) {
+  for (const road of roads) {
+    const item = document.createElement("li");
+    item.textContent = `${road.name}: ${road.reason}`;
+    list.append(item);
+  }
+}
+
+async function load() {
+  list.replaceChildren();
+  message.textContent = "Жүктеліп жатыр…";
+  button.disabled = true;
+
+  try {
+    const response = await fetch(choice.value);
+    if (!response.ok) throw new Error(`күй коды ${response.status}`);
+
+    const roads = await response.json();
+    show(roads);
+    message.textContent = roads.length === 0 ? "Жабық жол жоқ" : "";
+  } catch (error) {
+    message.textContent = `Мәлімет алынбады (${error.message}). Қайталап көр`;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+button.addEventListener("click", load);
+load();</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;h1&gt;Жабық жолдар&lt;/h1&gt;
+&lt;label for="choice"&gt;Сервер&lt;/label&gt;
+&lt;select id="choice"&gt;
+  &lt;option value="/api/roads"&gt;боранды күн&lt;/option&gt;
+  &lt;option value="/api/empty"&gt;ашық күн&lt;/option&gt;
+  &lt;option value="/api/error"&gt;сервер құлады&lt;/option&gt;
+&lt;/select&gt;
+&lt;button type="button"&gt;Тексеру&lt;/button&gt;
+&lt;p id="message" role="status"&gt;&lt;/p&gt;
+&lt;ul id="roads"&gt;&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+h1 { margin-top: 0; font-size: 22px; }
+select, button { padding: 8px 12px; font: inherit; }
+#message { min-height: 1.5em; font-weight: 700; }</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/roads": {
+    "delay": 900,
+    "body": [
+      { "name": "Астана - Қарағанды", "reason": "боран" },
+      { "name": "Көкшетау - Петропавл", "reason": "көктайғақ" }
+    ]
+  }
+}</code></pre></div>
+<figcaption>Үш жағдайдың әрқайсысында «Тексеру» батырмасын бас. Сосын <code>finally</code> блогын түгел өшіріп, қайта сына: батырма неге енді басылмайды?</figcaption>
+</figure>
+<p>Деректі серверден алатын әр беттің төрт күйі бар:</p>
+<table><thead><tr><th scope="col">Күй</th><th scope="col">Адам не көреді</th></tr></thead><tbody><tr><td>жүктеліп жатыр</td><td>«Жүктеліп жатыр…», батырма басылмайды</td></tr><tr><td>дайын</td><td>тізімнің өзі</td></tr><tr><td>бос</td><td>«Жабық жол жоқ»</td></tr><tr><td>қате</td><td>не болғаны және не істеу керегі</td></tr></tbody></table>
+<p>Бірінші жолдағыны <strong>жүктелу күйі</strong> (<span class="term-en">loading state</span>) дейді. Ол болмаса, адам бет бұзылған деп ойлап, батырманы қайта-қайта басады.</p>
+<p>Бос пен қатені шатастыруға болмайды. Сервер құлап тұрғанда бет «Жабық жол жоқ» десе, жүргізуші боранға шығып кетеді. Бос тізім - жауап, ал қате - жауаптың жоғы.</p>
+<p>Күту белгісін жинайтын жол <code>finally</code> ішінде тұр, сондықтан сәтті де, сәтсіз де аяқталғанда орындалады. <code>role="status"</code> бар элементтің мәтіні өзгерсе, экран оқу құралы оны кезегі келгенде оқиды.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<p>Күтуді шын сайттан көр. Chrome браузерінде:</p>
+<ol><li>Өзің жиі кіретін сайтты ашып, <code>F12</code> бас та, «Network» бөліміне өт.</li><li>Бетті қайта жүкте. Әр жол - бір сұраныс: «Status» бағанында күй коды, «Waterfall» бағанында уақыт жолағы тұр.</li><li>«No throttling» деген тізімнен «Slow 4G» таңдап, бетті қайта жүкте. Енді сайттың жүктелу күйін асықпай көресің.</li><li>Соңында тізімді «No throttling» қалпына қайтар.</li></ol>
+</div>
+<h2 id="all">Бірнеше сұраныс қатар</h2>
+<p>Таңғы экранға үш мәлімет керек: ауа райы, бірінші сабақ, автобус. Екі батырманы кезекпен басып, жолақтарды салыстыр.</p>
+<figure class="wd-live" data-wd="w28-morning" data-kind="web" data-view="page" data-h="330">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const result = document.querySelector("#result");
+
+async function get(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}, күй коды ${response.status}`);
+  return await response.json();
+}
+
+function show(sky, lesson, bus) {
+  result.textContent = `${sky.temp}°, ${lesson.name}, автобус ${bus.time}`;
+}
+
+async function inTurn() {
+  const sky = await get("/api/sky");
+  const lesson = await get("/api/lesson");
+  const bus = await get("/api/bus");
+  show(sky, lesson, bus);
+}
+
+async function together() {
+  const [sky, lesson, bus] = await Promise.all([
+    get("/api/sky"),
+    get("/api/lesson"),
+    get("/api/bus"),
+  ]);
+  show(sky, lesson, bus);
+}
+
+document.querySelector("#turn").addEventListener("click", inTurn);
+document.querySelector("#all").addEventListener("click", together);</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="time.js" defer&gt;&lt;/script&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;button type="button" id="turn"&gt;Бірінен соң бірі&lt;/button&gt;
+&lt;button type="button" id="all"&gt;Қатар&lt;/button&gt;
+&lt;ol id="time"&gt;&lt;/ol&gt;
+&lt;p id="result"&gt;&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body { font-family: system-ui, sans-serif; }
+button { margin-bottom: 10px; padding: 9px 14px; font: inherit; }
+#time { margin: 0; padding: 0; list-style: none; }
+#time li { margin-block: 6px; font-size: 13px; }
+#time span {
+  display: block;
+  min-width: 44px;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #8a5a13;
+  color: #fff;
+  white-space: nowrap;
+}
+#time .done { background: #1f6b3b; }
+#result { font-weight: 700; }</code></pre><pre data-file="api.json" data-lang="json"><code class="language-json">{
+  "GET /api/sky": { "delay": 900, "body": { "temp": -12 } },
+  "GET /api/lesson": { "delay": 700, "body": { "name": "химия" } },
+  "GET /api/bus": { "delay": 500, "body": { "time": "7:42" } }
+}</code></pre><pre data-file="time.js" data-lang="js"><code class="language-javascript">// Дайын файл: әр таймер мен сұранысты уақыт жолағы қылып сызады
+{
+  const box = document.querySelector("#time");
+  const rows = [];
+  let zero = 0;
+  let moving = false;
+
+  function draw() {
+    const now = performance.now();
+    const span = Math.max(3000, now - zero);
+    for (const { bar, start, end = now } of rows) {
+      bar.style.marginLeft = `${((start - zero) / span) * 90}%`;
+      bar.style.width = `${((end - start) / span) * 90}%`;
+      bar.textContent = `${((end - start) / 1000).toFixed(1).replace(".", ",")} с`;
+    }
+    moving = rows.some((row) =&gt; row.end === undefined);
+    if (moving) requestAnimationFrame(draw);
+  }
+
+  function track(name) {
+    const start = performance.now();
+    if (rows.every((row) =&gt; start - row.end &gt; 300)) {
+      zero = start;
+      rows.length = 0;
+      box.replaceChildren();
+    }
+
+    const bar = document.createElement("span");
+    const item = document.createElement("li");
+    const row = { bar, start };
+    item.append(name, bar);
+    box.append(item);
+    rows.push(row);
+    if (!moving) draw();
+
+    return () =&gt; {
+      row.end = performance.now();
+      bar.classList.add("done");
+    };
+  }
+
+  const timer = window.setTimeout;
+  window.setTimeout = (run, ms = 0) =&gt; {
+    const stop = track(`setTimeout, ${ms} мс`);
+    return timer(() =&gt; {
+      stop();
+      run();
+    }, ms);
+  };
+
+  const request = window.fetch;
+  window.fetch = async (url, options) =&gt; {
+    const stop = track(url);
+    try {
+      return await request(url, options);
+    } finally {
+      stop();
+    }
+  };
+}</code></pre></div>
+<figcaption><code>/api/bus</code> кешігуін <code>api.json</code> ішінде 500-ден 1500-ге өзгерт. Екі тәсілдің қайсысы көбірек баяулады? Сосын <code>together</code> ішіндегі бір мекенжайды <code>/api/error</code> қылып көр.</figcaption>
+</figure>
+<p><code>Promise.all</code> уәделер массивін алып, бәрі орындалғанша күтеді. Нәтижелері массивке берілген ретпен келеді, қай жауап бұрын жеткені маңызды емес. Барлық уақыт қосындыға емес, ең баяу сұранысқа тең.</p>
+<p>Уәденің біреуі бұзылса, <code>Promise.all</code> да бірден бұзылады, сондықтан оны <code>try</code> ішіне сал.</p>
+<p>Ал екінші сұраныс біріншінің жауабына сүйенсе, қатар жіберу мүмкін емес. Мысалы, алдымен оқушының сыныбын біліп, сосын сол сыныптың кестесін сұрайсың. Онда екі <code>await</code> бірінен соң бірі тұрғаны дұрыс.</p>
+<details class="wd-deep"><summary>Тереңірек: бірі құласа да, қалғаны керек болса</summary><div class="details-body">
+<p>Ауа райы келмей қалса, автобусты да көрсетпей қою орынсыз. <code>Promise.allSettled</code> ешқашан бұзылмайды, ол әр уәденің қалай аяқталғанын айтады:</p>
+<pre data-lang="js"><code class="language-javascript">const results = await Promise.allSettled([get("/api/sky"), get("/api/error")]);
+
+for (const result of results) {
+  if (result.status === "fulfilled") {
+    console.log(result.value);
+  } else {
+    console.log(result.reason.message);
+  }
+}</code></pre>
+<p>Басты беті бірнеше бөліктен тұратын сайттар осылай жасайды: бір бөлік бос қалады, қалғаны жұмыс істейді.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-toast" data-wd="w28-toast" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Өзі кететін хабар</h3></div>
+<p>Күнделік бетінде «Сақтау» батырмасы бар, бірақ адам жазбасы сақталды ма, білмейді. Батырма басылғанда хабар шығып, артынан өзі кетсін:</p>
+<ul><li>батырма басылған сәтте <code>#toast</code> ішінде «Сақталды» деген сөз тұрады;</li><li><code>time</code> миллисекундтан кейін <code>#toast</code> қайта бос қалады;</li><li>батырма кейін тағы басылса, хабар қайта шығады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-greenhouse" data-wd="w28-greenhouse" data-kind="web" data-view="both" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Жылыжай датчигі</h3></div>
+<p>Мектеп жылыжайындағы датчик температура мен ылғалды серверге жібереді, бет соны көрсетуі керек. Қазір бет бос, консольде қызыл жазу тұр.</p>
+<p>Қатені тап та, түзет:</p>
+<ul><li><code>#now</code> ішінде «27°, ылғалы 64%» деп тұрады;</li><li>сандар серверден алынады: датчик басқа мән берсе, <code>show()</code> қайта шақырылғанда бет соны көрсетеді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-breathe" data-wd="w28-breathe" data-kind="web" data-view="page" data-h="300" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Тыныс жаттығуы</h3></div>
+<p>Емтихан алдында тынысты реттейтін бет. Шеңбер үлкейсе, дем аласың, кішірейсе, дем шығарасың. <code>steps</code> массиві мен <code>pause</code> дайын, саған <code>breathe(rounds, ms)</code> функциясын жазу керек:</p>
+<ul><li>бір айналымда <code>#circle</code> ішінде кезекпен «Дем ал», «Ұста», «Дем шығар» тұрады, әрқайсысы <code>ms</code> миллисекунд;</li><li>мәтінмен бірге элементтің класы да ауысады: <code>in</code>, <code>hold</code>, <code>out</code>. Өлшемін CSS өзі өзгертеді;</li><li>айналым <code>rounds</code> рет қайталанады, соңында «Болды» деген сөз шығады;</li><li>жаттығу жүріп жатқанда <code>#start</code> батырмасы басылмайды, біткенде қайта қосылады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bike" data-wd="w28-bike" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Велосипед бос па?</h3></div>
+<p>Қалада жалға берілетін велосипедтердің нөмірі бар. Адам нөмірін жазып, «Тексеру» батырмасын басса, жауабы <code>#answer</code> ішінде шығады. Мекенжайы - <code>/api/bikes/7</code>, соңындағы сан өрістен алынады. Серверден <code>{ id, place, free }</code> келеді.</p>
+<ul><li>жауап келгенше: «Сұрап жатырмыз…»;</li><li>бос болса: «7-велосипед бос, Бәйтерек»;</li><li>бос болмаса: «12-велосипедті біреу мініп кетті»;</li><li>күй коды 404 болса: «Мұндай велосипед жоқ»;</li><li>басқа сәтсіз код келсе де, байланыс үзіліп, <code>fetch</code> қате лақтырса да: «Сервер жауап бермей тұр».</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-songs" data-wd="w28-songs" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Мәңгі жүктелетін тізім</h3></div>
+<p>Тойға тапсырылған әндердің беті сервер жұмыс істеп тұрғанда дұрыс. «Сервер құласын» жалаушасын қойып, «Жаңарту» батырмасын бас: «Жүктеліп жатыр…» жазуы кетпейді, батырма да өшіп қалады.</p>
+<p><code>load()</code> функциясын түзет:</p>
+<ul><li>сервер сәтсіз жауап берсе де, байланыс үзілсе де, <code>#loading</code> жасырылады, батырма қайта басылатын болады;</li><li>сол кезде <code>#problem</code> ішінде «Тізім жаңармады. Қайталап көр» деген мәтін шығады;</li><li>бұрын жүктелген әндер бетте қалады;</li><li>келесі жолы сәтті жүктелсе, <code>#problem</code> босайды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-words" data-wd="w28-words" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Көне сөздер сөздігі</h3></div>
+<p>Серверде тұрмыстағы көне сөздер бар. Іздеу мекенжайы - <code>/api/words?q=ыдыс</code>: сервер сөзден де, түсіндірмеден де іздеп, <code>[{ id, word, meaning }]</code> массивін қайтарады.</p>
+<ul><li>форма жіберілгенде өрістегі мәтін ізделеді, әр сөз <code>#words</code> ішінде <code>&lt;li&gt;</code> болады: «Торсық: қымыз құятын тері ыдыс»;</li><li>ештеңе табылмаса, <code>#note</code> ізделген мәтінді қайталап айтады: <code>«ұшақ» табылмады</code>;</li><li>сөз табылса, <code>#note</code> бос тұрады, алдыңғы іздеудің сөздері қалмайды;</li><li>мәтінде <code>&amp;</code> сияқты белгі болса да, сервер оны бүтін алады;</li><li>адам терген мәтін бетке HTML болып емес, мәтін болып шығады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lockers" data-wd="w28-lockers" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Шкаф кімдікі?</h3></div>
+<p>Мектептегі шкафтардың тізімі екі жерде тұр. <code>/api/lockers</code> шкафтың нөмірі мен иесінің <code>studentId</code> мәнін береді, ал есімдер <code>/api/students</code> ішінде. Екеуін біріктіретін <code>load()</code> функциясын жаз:</p>
+<ul><li>екі сұраныс қатар кетеді, бірі екіншісінің жауабын күтпейді;</li><li>әр шкаф <code>#lockers</code> ішінде бір <code>&lt;li&gt;</code> болады: «1-шкаф: Дана». <code>studentId</code> мәні <code>null</code> болса, «2-шкаф: бос»;</li><li>ондай оқушы тізімде болмаса, «3-шкаф: иесі табылмады»;</li><li>жауап келгенше <code>#message</code> ішінде «Жүктеліп жатыр…» тұрады, сәтті біткенде ол бос қалады;</li><li>бір сұраныс қана сәтсіз болса да, <code>#message</code> ішінде «Тізім алынбады» деп жазылады, <code>#lockers</code> бос тұрады;</li><li><code>load()</code> қайта шақырылса, тізім екі еселенбейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-own" data-wd="w28-own" data-kind="web" data-view="page" data-h="320" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз дерегің, өз бетің</h3></div>
+<p>Өзің білетін тақырыпқа шағын бет құр: ойындар, фильмдер, велосипед бөлшектері, туған жеріңнің көлдері. Деректі <code>api.json</code> ішінде өзің жазасың, бет оны серверден сұрайды.</p>
+<ul><li><code>api.json</code> ішінде кемінде 4 жазба болсын, әрқайсысында <code>title</code> және өзің таңдаған тағы бір қасиет бар. Мекенжайды өзгертсең, <code>address</code> мәнін де өзгерт;</li><li><code>#list</code> ішінде әр жазбаға бір <code>&lt;li&gt;</code>, онда <code>title</code> мен екінші қасиеттің мәні көрінеді;</li><li><code>load()</code> кезінде <code>#message</code> ішінде күту мәтіні тұрады, <code>#load</code> батырмасы басылмайды;</li><li>тізім бос келсе, <code>#message</code> соны айтады; сұраныс сәтсіз болса, басқа мәтінмен қатені айтады. Екі жағдайда да <code>#list</code> бос, батырма қосулы;</li><li>сәтті жүктелсе, <code>#message</code> бос қалады.</li></ul>
+<p>Мәтіндердің сөзін өзің таңдайсың, бірақ үшеуі үш түрлі болсын.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>setTimeout</code> функцияны кезекке қояды. 0 мс берсең де, ол ағымдағы код толық біткен соң ғана орындалады.</li><li><code>await</code> уәде орындалғанша өз функциясын ғана кідіртеді, бет жұмыс істей береді. Ол <code>async</code> функцияның ішінде жазылады.</li><li><code>await</code> ұмытылса, мәннің орнында уәденің өзі қалады. Белгісі - <code>undefined</code>, <code>[object Promise]</code> не <code>is not a function</code>.</li><li><code>fetch</code> екі рет күтіледі: алдымен жауаптың басы, сосын <code>response.json()</code> оқитын деректің өзі.</li><li>404 пен 500 - да жауап, <code>fetch</code> оларға қате лақтырмайды. Сондықтан <code>response.ok</code> тексеріледі.</li><li>Беттің төрт күйі бар: жүктеліп жатыр, дайын, бос, қате. Күту белгісін <code>finally</code> ішінде жина.</li><li><code>Promise.all</code> тәуелсіз сұраныстарды қатар күтеді, нәтижелер берілген ретпен келеді.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>асинхронды код</strong> (<span class="term-en">asynchronous code</span>)</dt><dd>Ұзақ жұмысты бастап қойып, нәтижесін күтпей әрі қарай жүретін бағдарлама бөлігі.</dd></div><div><dt><strong>оқиғалар циклі</strong> (<span class="term-en">event loop</span>)</dt><dd>Кезектен бір функция алып, ол толық біткен соң ғана келесісін алатын браузер тетігі.</dd></div><div><dt><strong>уәде</strong> (<span class="term-en">promise</span>)</dt><dd>Нәтижесі кейін белгілі болатын объект: ол не орындалады, не бұзылады.</dd></div><div><dt><strong>сұраныс</strong> (<span class="term-en">HTTP request</span>)</dt><dd>Браузердің серверге жіберген өтініші: қай мекенжайдан не керек екені.</dd></div><div><dt><strong>жауап</strong> (<span class="term-en">HTTP response</span>)</dt><dd>Сервердің қайтарғаны: күй коды, қызметтік мәлімет және деректің өзі.</dd></div><div><dt><strong>күй коды</strong> (<span class="term-en">status code</span>)</dt><dd>Сұраныс қалай аяқталғанын айтатын үш таңбалы сан, мысалы 200 не 404.</dd></div><div><dt><strong>жүктелу күйі</strong> (<span class="term-en">loading state</span>)</dt><dd>Дерек әлі жолда болғанда беттің адамға көрсететіні.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd28-self"><li><input type="checkbox"> <span>Күту бар кодта консоль жолдары қай ретпен шығатынын айту</span></li><li><input type="checkbox"> <span>Сервердің жауабын <code>await</code> арқылы күтіп, сәтсізін <code>response.ok</code> бойынша тану</span></li><li><input type="checkbox"> <span>Бетте жүктелу, дайын, бос және қате күйлердің бәрін көрсету</span></li><li><input type="checkbox"> <span>Бір-біріне тәуелсіз сұраныстарды қатар жіберу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="d">
+<p class="q-text">1. Консольге жолдар қандай ретпен шығады?</p>
+<pre data-lang="js"><code class="language-javascript">setTimeout(() =&gt; console.log("шәй"), 100);
+setTimeout(() =&gt; console.log("нан"), 0);
+console.log("дастарқан");</code></pre>
+<label><input type="radio" value="a"> шәй, нан, дастарқан</label>
+<label><input type="radio" value="b"> нан, дастарқан, шәй</label>
+<label><input type="radio" value="c"> дастарқан, шәй, нан</label>
+<label><input type="radio" value="d"> дастарқан, нан, шәй</label>
+<p class="explain">Алдымен ағымдағы код толық бітеді, сондықтан «дастарқан» бірінші. Сосын кезекке 0 мс таймері, одан кейін 100 мс таймері келеді. «нан» бірінші шығады деген жауап 0-ді «дәл қазір» деп түсінеді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">2. Функция <code>await fetch(…)</code> жолында жауап күтіп тұр. Осы сәтте адам басқа батырманы басты. Не болады?</p>
+<label><input type="radio" value="a"> Ештеңе: <code>await</code> бүкіл бетті тоқтатып қояды</label>
+<label><input type="radio" value="b"> Батырманың тыңдаушысы бірден орындалады</label>
+<label><input type="radio" value="c"> Тыңдаушы сервердің жауабы келгенше күтеді</label>
+<label><input type="radio" value="d"> Күтіп тұрған сұраныс тоқтап, басынан басталады</label>
+<p class="explain"><code>await</code> тек өзі тұрған функцияны кідіртеді, кезек бос тұр. Бетті шынымен қатыратын нәрсе - ұзақ айналатын цикл, ол кезекті ешкімге бермейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">3. Бетте «Қала: [object Promise]» деп тұр. <code>getCity()</code> - <code>async</code> функция. Қатенің себебі қайсы?</p>
+<label><input type="radio" value="a"> <code>getCity()</code> ішінде <code>return</code> сөзі ұмытылған</label>
+<label><input type="radio" value="b"> Сервер JSON орнына HTML беттің мәтінін жіберген</label>
+<label><input type="radio" value="c"> <code>getCity()</code> шақырылған жерде <code>await</code> қойылмаған</label>
+<label><input type="radio" value="d"> Элемент <code>querySelector</code> арқылы табылмай қалған</label>
+<p class="explain"><code>async</code> функция мәнді емес, уәдені қайтарады, үлгі литерал сол уәдені мәтінге айналдырды. <code>return</code> ұмытылса, <code>await</code> қойылғанда да <code>undefined</code> шығар еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">4. <code>await fetch("/api/cars/500")</code> шақырылды, сервер 404 деп жауап берді. Не болады?</p>
+<label><input type="radio" value="a"> <code>response.ok</code> мәні <code>false</code> болады, қате лақтырылмайды</label>
+<label><input type="radio" value="b"> Уәде бұзылады да, бірден <code>catch</code> блогы басталады</label>
+<label><input type="radio" value="c"> <code>response</code> мәні <code>null</code> болады, код әрі қарай жүреді</label>
+<label><input type="radio" value="d"> Браузер сұранысты жауап 200 болғанша қайталай береді</label>
+<p class="explain">404 - сервердің жауабы, сондықтан <code>fetch</code> оны сәтті жеткізді деп санайды. <code>catch</code> өзі іске қосылмайды: ол үшін <code>response.ok</code> тексеріп, <code>throw</code> жазасың.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>await fetch(…)</code> бітті. Неге <code>response.json()</code> алдына тағы <code>await</code> керек?</p>
+<label><input type="radio" value="a"> <code>json()</code> серверге екінші рет сұраныс жібереді</label>
+<label><input type="radio" value="b"> Деректің өзі әлі толық жетпеген болуы мүмкін</label>
+<label><input type="radio" value="c"> <code>await</code> болмаса, JSON ішіндегі қазақ әріптері бұзылады</label>
+<label><input type="radio" value="d"> Екі <code>await</code> жұп болып жазылмаса, <code>SyntaxError</code> шығады</label>
+<p class="explain">Бірінші күту жауаптың басы, яғни күй коды келгенде аяқталады. <code>json()</code> денесін соңына дейін оқиды, сондықтан ол да уәде қайтарады. Жаңа сұраныс жіберілмейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. Сұраныс сәтсіз аяқталса, «Жүктеліп жатыр…» жазуы беттен кетпейді. Оны жасыратын жолдың дұрыс орны қайсы?</p>
+<label><input type="radio" value="a"> <code>try</code> блогының ең соңғы жолы</label>
+<label><input type="radio" value="b"> <code>await fetch(…)</code> тұрған жолдың алды</label>
+<label><input type="radio" value="c"> <code>load()</code> функциясынан кейінгі жол</label>
+<label><input type="radio" value="d"> <code>try</code> мен <code>catch</code> артындағы <code>finally</code> блогы</label>
+<p class="explain"><code>try</code> соңындағы жолға қате шыққанда кезек жетпейді, қазіргі қатенің себебі де сол. <code>load()</code> артындағы жол жауапты күтпей, бірден орындалады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Бір-біріне тәуелсіз үш сұраныс 400, 900 және 600 мс алады. <code>Promise.all</code> арқылы жіберілсе, бәрі шамамен қашан дайын?</p>
+<label><input type="radio" value="a"> 900 мс-та, ең баяуы біткенде</label>
+<label><input type="radio" value="b"> 1900 мс-та, үшеуі кезекпен біткенде</label>
+<label><input type="radio" value="c"> 400 мс-та, ең жылдамы біткенде</label>
+<label><input type="radio" value="d"> 633 мс-та, орташа уақыт өткенде</label>
+<p class="explain">Үшеуі бір мезгілде жолда болады, сондықтан ең баяуы ғана күтіледі. 1900 мс - үш <code>await</code> бірінен соң бірі тұрғандағы қосынды.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. Сервер құлап тұр, ал дәріхананың беті «Бұл дәрі ешбір дәріханада жоқ» деп жазады. Бағдарламашы нені шатастырған?</p>
+<label><input type="radio" value="a"> Жүктелу күйі мен дайын күйді</label>
+<label><input type="radio" value="b"> Күй коды мен дәрінің нөмірін</label>
+<label><input type="radio" value="c"> Қате күйі мен бос күйді</label>
+<label><input type="radio" value="d"> <code>GET</code> әдісі мен <code>POST</code> әдісін</label>
+<p class="explain">Бос күй - «сервер қарады, ондай дәрі таппады» деген сөз. Мұнда сервер мүлде қараған жоқ, сондықтан бет «тексере алмадық, қайталап көр» деуі керек еді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-28.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>14 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-27.html"><small>Алдыңғы</small>← JavaScript · 11-сабақ: Қателер және жөндеу</a>
+        <a class="next" href="week-29.html"><small>Келесі</small>JavaScript · 13-сабақ: Модуль, класс және тұйықталу →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>
