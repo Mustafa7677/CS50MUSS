@@ -109,6 +109,24 @@ test("бұлттағы сынып деректері: тапсырма, хаба
   assert.strictEqual(S.cls.task(null), null);
 });
 
+test("бағдарлама кодтары: marks оларды бөледі, белгі мен мәтін қалады, бастапқы жинақ өзгермейді", () => {
+  const d = S.data(all()), before = JSON.stringify(d), m = S.marks(d);
+  assert.strictEqual(JSON.stringify(d), before);
+  Object.keys(d).forEach((k) => {
+    if (/^(?:ag|pg|hp|flask):|^cs50kz:pj-lab:/.test(k)) { assert.ok(S.isProgram(k), k); assert.ok(!(k in m), k); }
+    else if (k !== "cs50kz:academy") { assert.ok(!S.isProgram(k), k); assert.deepStrictEqual(m[k], d[k], k); }
+  });
+  assert.ok(/"code":/.test(JSON.stringify(d["cs50kz:academy"])) && !/"code":/.test(JSON.stringify(m["cs50kz:academy"])));
+  assert.deepStrictEqual(Object.keys(m["cs50kz:academy"].lessons), Object.keys(d["cs50kz:academy"].lessons));
+});
+
+test("тест нәтижелерінің жолы: бөлшек емес не 100%-дан асқан бөлік бос, орны сақталады", () => {
+  assert.strictEqual(S.quizzes("5/6,,3/3"), "5/6,,3/3");
+  assert.strictEqual(S.quizzes("5/0,/,9/3,1/2/3,//,2/4"), ",,,,,2/4");
+  assert.strictEqual(S.quizzes({}), "");
+  assert.strictEqual(S.row({ n: "Дана", q: "1/0,5/6" }).q, ",5/6");
+});
+
 test("сілтеме: сайттың өз беті ғана", () => {
   ["lectures/week-1.html", "../python/lectures/week-0.html#quiz", "/CS50MUSS/academy/index.html?a=1&b=2", "index.html", "cs/m01/l01.html", "lectures/"].forEach((u) => assert.strictEqual(S.page(u), u));
   ["javascript:alert(1)", " javascript:alert(1)", "java\nscript:alert(1)", "//evil.kz/x.html", "/\\evil.kz", "https://evil.kz/x.html", "data:text/html,x", "a/../../x.html", "x.html\" onclick=\"", "", null, 5, {}].forEach((u) => assert.strictEqual(S.page(u), undefined, String(u)));

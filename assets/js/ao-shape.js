@@ -162,12 +162,27 @@
     if (isObj(d)) Object.keys(d).slice(0, 5000).forEach((k) => { const v = clean(k, d[k]); if (v !== undefined) out[k] = v; });
     return out;
   }
+  /** Оқушы өзі іске қосатын бағдарлама кодтары (Python, веб, Flask, академия жауабының коды). Python сайттың өз бетінде орындалады,
+   *  сондықтан бөтен бағдарлама оқушының кіру сессиясына жете алады: profile.js оны «Иә» деген жауаптан кейін ғана қосады. */
+  const PROGRAM = /^(?:(?:ag|pg|hp|flask):|cs50kz:pj-lab:|cs50kz:academy$)/;
+  const isProgram = (k) => PROGRAM.test(k);
+  /** clean/data-дан өткен жинақ, бірақ бағдарлама кодтарысыз: академия жауаптарының белгілері қалады, коды алынады. */
+  function marks(d) {
+    const out = {};
+    Object.keys(d).forEach((k) => {
+      if (k === "cs50kz:academy") out[k] = JSON.parse(JSON.stringify(d[k], (f, v) => (f === "code" ? undefined : v)));
+      else if (!isProgram(k)) out[k] = d[k];
+    });
+    return out;
+  }
   /** Код иесі: ID, аты және (бар болса) бұлтқа кіру кілті мен сынып коды. Сай келмегені null. */
   function account(o) {
     o = isObj(o) ? o : {};
     const c = isObj(o.c) ? o.c : {}, id = str(KZID)(o.id) || null;
     return { id, n: name(o.n) || "", s: (id && str(SECRET)(c.s)) || null, k: str(CLS)(c.k) || null };
   }
+  /** Тест нәтижелерінің жолы: «5/6,,3/4». Бөлшекке ұқсамаған бөлік бос болады (NaN% пен 500% шықпасын), орны сақталады. */
+  const quizzes = (q) => (typeof q === "string" ? q : "").slice(0, 2000).split(",").map((x) => { const m = /^(\d{1,4})\/([1-9]\d{0,3})$/.exec(x); return m && +m[1] <= +m[2] ? x : ""; }).join(",");
   /** Мұғалімге есеп-код (KZ1) пен мұғалім бетінде сақталған жол: сандар теріс емес бүтін, жолдар белгілі үлгіде. */
   function row(d) {
     if (!isObj(d) || typeof d.n !== "string") return null;
@@ -175,7 +190,7 @@
     const s = (x, re) => (typeof x === "string" && re.test(x) ? x : "");
     return {
       v: 1, n: name(d.n) || "Аты жоқ", i: str(KZID)(d.i) || null,
-      r: s(d.r, /^[01]{0,12}$/).padEnd(12, "0"), q: s(d.q, /^[\d/,]{0,400}$/),
+      r: s(d.r, /^[01]{0,12}$/).padEnd(12, "0"), q: quizzes(s(d.q, /^[\d/,]{0,400}$/)),
       t: n(d.t), s: n(d.s), a: n(d.a), e: d.e == null || !Number.isFinite(+d.e) ? null : Math.min(100, n(d.e)),
       d: s(d.d, /^\d{4}-\d\d-\d\d$/), w: arr(str(/^[a-z]{1,12}$/), 20)(d.w) || [],
     };
@@ -207,5 +222,5 @@
     return /["\n\r\t;,]/.test(s) || s.includes(sep) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
 
-  return { clean, data, account, row, cls, tutor, academy, page, name, cell, known: (k) => !!shapeOf(k), isRaw: (k) => RAW.test(k) };
+  return { clean, data, marks, isProgram, account, row, cls, tutor, academy, quizzes, page, name, cell, known: (k) => !!shapeOf(k), isRaw: (k) => RAW.test(k) };
 });

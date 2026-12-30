@@ -517,7 +517,7 @@
           if (!prev || correct >= prev.best) p.quiz[PAGE] = { best: correct, total: questions.length };
           Progress.save(p);
           logDay();
-          if (correct === questions.length) { celebrate(); botaSay("Керемет! Тестті 100% өттің. Сен нағыз бағдарламашысың! 🎉"); }
+          if (correct === questions.length) { celebrate(); botaSay("Керемет! Тесттің бәріне дұрыс жауап бердің. Сен нағыз бағдарламашысың! 🎉"); }
           checkAchievements();
         }
       });
@@ -1689,7 +1689,7 @@
 
   // Көлденең айналатын кестелер пернетақтамен де айналсын (қолжетімділік: scrollable-region-focusable)
   function initWideTables() {
-    const mark = () => document.querySelectorAll(".content table, .content div[style*='overflow-x']").forEach((t) => { if (t.scrollWidth > t.clientWidth + 1 && !t.hasAttribute("tabindex")) t.tabIndex = 0; });
+    const mark = () => document.querySelectorAll(".content table, .content .sql-table, .content div[style*='overflow-x']").forEach((t) => { if (t.scrollWidth > t.clientWidth + 1 && !t.hasAttribute("tabindex")) t.tabIndex = 0; });
     mark();
     addEventListener("load", mark);
     addEventListener("resize", mark);
@@ -3130,7 +3130,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
     }
     return results.map((r) => {
       const rows = r.values.slice(0, 200);
-      return `<div class="sql-table"><table><thead><tr>${r.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>` +
+      return `<div class="sql-table" tabindex="0" role="group" aria-label="Сұрау нәтижесі: кесте"><table><thead><tr>${r.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>` +
         `<tbody>${rows.map((row) => `<tr>${row.map((v) => `<td>${v === null ? '<span class="null">NULL</span>' : escapeHtml(String(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` +
         `<p class="sql-msg">${r.values.length} жол${r.values.length > 200 ? " (алғашқы 200-і көрсетілді)" : ""}</p>`;
     }).join("");

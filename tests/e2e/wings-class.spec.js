@@ -339,6 +339,8 @@ test("сабақ басталған соң интернет үзілсе де о
   page.on("requestfailed", (r) => { if (/img\/wings\//.test(r.url())) lost.push(r.url().split("/").pop()); });
   await openClass(page, "academy/business/b01.html?taqta=1");
   await page.waitForLoadState("networkidle");
+  const cdp = await context.newCDPSession(page);
+  for (let i = 0; i < 3; i++) await cdp.send("HeapProfiler.collectGarbage");   // ұзақ сабақта браузер жадын тазалайды: алдын ала алынған суреттер бәрібір қалуы керек
   await context.setOffline(true);
   await page.locator('[data-wta="begin"]').click();
   await page.locator('.wt-rail [aria-label^="Фильм"]').click();

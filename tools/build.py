@@ -639,7 +639,7 @@ def nobreak(s):
 
 # Навигациялық жол («AO17 › бет») түбір беттерде HTML-дің өзінде тұрады: main.js (initCrumbs) кейін қосса, баяу желіде бүкіл бет төмен секіреді.
 # Скрипт дайын жолды қайталамайды; мәтіні - беттің h1 тақырыбы, скрипттегідей 42 таңбаға дейін.
-CRUMB_SKIP = {"index.html", "404.html", "offline.html", "login.html", "admin.html", "control.html"}
+CRUMB_SKIP = {"index.html", "404.html", "offline.html", "admin.html", "control.html"}
 
 
 def static_crumbs(s, rel):

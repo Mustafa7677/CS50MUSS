@@ -440,11 +440,11 @@
       plan.hidden = true; bar.removeAttribute("value"); say("Академияның беттері оқылып жатыр...");
       V = await survey(id, signal, (n) => say(`Тексерілді: ${n} файл`));
       const sum = (m) => [...m.values()].reduce((a, x) => a + x, 0), left = (m) => { let n = 0; for (const [u, b] of m) if (!V.good.has(u)) n += b; return n; };   // жоғы да, серверде өзгергені де
-      if (!V.pages) { V = null; say("Бұл академияның беттері мұғалім ашқан аккаунтпен ашылады, сондықтан құрылғыға сақталмайды."); return; }
+      if (!V.pages) { V = null; say("Бұл академияның беттері мұғалімнің сыныбына қосылған аккаунтпен ашылады, сондықтан құрылғыға сақталмайды."); return; }
       V.b = sum(V.files); V.ab = sum(V.audio); V.left = left(V.files); V.aleft = left(V.audio);
       const was = packs()[id], part = (l, b) => (l === 0 ? "сақталған" : l < b ? `${size(b)}, қалғаны ${size(l)}` : size(b));
       plan.innerHTML = `<h3>${esc(nameOf(id))}</h3><dl><div><dt>${V.pages} бет және олардың файлдары</dt><dd>${part(V.left, V.b)}</dd></div>${V.audio.size ? `<div><dt><label class="au-ch"><input type="checkbox" data-au-withaudio${!was || was.au ? " checked" : ""}> <span>Дауысы: ${V.audio.size} аудио</span></label></dt><dd>${part(V.aleft, V.ab)}</dd></div>` : ""}</dl>
-        ${V.shut ? `<p class="au-note">Тағы ${V.shut} бет мұғалім ашқан аккаунтпен ашылады: олар бумаға кірмейді.</p>` : ""}${V.python ? '<p class="au-note">Python код зертханасы интернетпен ғана іске қосылады, қалған бөлімдер толық жұмыс істейді.</p>' : ""}<button type="button" class="btn gold" data-au-go></button>`;
+        ${V.shut ? `<p class="au-note">Тағы ${V.shut} бет мұғалімнің сыныбына қосылған аккаунтпен ашылады: олар бумаға кірмейді.</p>` : ""}${V.python ? '<p class="au-note">Python код зертханасы интернетпен ғана іске қосылады, қалған бөлімдер толық жұмыс істейді.</p>' : ""}<button type="button" class="btn gold" data-au-go></button>`;
       const go = $("[data-au-go]", plan), a = $("[data-au-withaudio]", plan), paint = () => { const n = V.left + (a && a.checked ? V.aleft : 0); go.textContent = n ? `Жүктеу, ${size(n)}` : "Бәрін қайта жүктеу"; };
       if (a) a.addEventListener("change", paint);
       paint(); plan.hidden = false; say("");

@@ -134,9 +134,47 @@ test("Tab-пен жүргенде фокустағы элемент төменг
   await c.close();
 });
 
+test("Shift+Tab-пен кері жүргенде фокустағы элемент сабақ пен формат жолағының астында қалмайды", async ({ browser }) => {
+  test.slow();
+  const c = await browser.newContext({ viewport: { width: 1366, height: 850 }, reducedMotion: "reduce" });
+  await blockFonts(c);
+  const p = await c.newPage();
+  await p.goto("academy/agi/a01.html");
+  await expect(p.locator(".lbar.has-fmt")).toBeVisible();
+  await p.locator(".footer a").last().focus();
+  const hidden = [];
+  for (let i = 0; i < 170; i++) {
+    if (await p.evaluate(() => document.activeElement.tagName === "TEXTAREA")) await p.keyboard.press("Escape");   // код редакторынан шығу: Esc, сосын Tab
+    await p.keyboard.press("Shift+Tab");
+    const r = await p.evaluate(() => {
+      const e = document.activeElement, b = e.getBoundingClientRect();
+      return [".lbar", ".wg-nav"].map((q) => document.querySelector(q)).filter((n) => !n.contains(e)).map((n) => [n.className, n.getBoundingClientRect()])
+        .filter(([, n]) => b.height && b.top >= n.top && b.bottom <= n.bottom && b.left < n.right && b.right > n.left).map(([k]) => `${e.tagName} «${e.textContent.trim().slice(0, 24)}» y=${Math.round(b.top)}: ${k}`)[0];
+    });
+    if (r) hidden.push(r);
+  }
+  expect(hidden).toEqual([]);
+  await c.close();
+});
+
+test("телефонда ішінде айналатын кесте, код пен сызба пернетақтамен де ашылады, тыңдау батырмасының аты жазуынан басталады", async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await blockFonts(c);
+  const p = await c.newPage();
+  for (const [u, box] of [["sql/lectures/week-3.html", ".content .sql-table"], ["debug.html", ".bh-code"], ["viz.html", ".bst-svg"], ["academy/ielts/pronunciation.html", ".pr-play"]]) {
+    await p.goto(u);
+    await expect(p.locator(box).first(), u).toBeVisible();
+    await addAxe(p);
+    const v = await p.evaluate(async () => (await axe.run("#main", { runOnly: { type: "rule", values: ["scrollable-region-focusable", "label-content-name-mismatch"] }, resultTypes: ["violations"] })).violations
+      .map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(" ")).join(", ")}`));
+    expect(v, u).toEqual([]);
+  }
+  await c.close();
+});
+
 test("бет қаңқасы: бір негізгі аймақ, аты бар мәзір, тақырып реті, батырма аты көрінетін мәтінмен бірдей", async ({ page }) => {
   await blockFonts(page.context());
-  for (const u of ["exam.html", "platform.html", "lectures/week-1.html", "academy/agi/a01.html", "academy/s01/l02.html", "math/lectures/week-10.html", "academy/codeexam/index.html"]) {
+  for (const u of ["exam.html", "platform.html", "lectures/week-1.html", "academy/agi/a01.html", "academy/s01/l02.html", "math/lectures/week-10.html", "academy/codeexam/index.html", "academy/ielts/lesson-writing-task1-change.html", "team.html"]) {
     await page.goto(u);
     await expect(page.getByRole("main"), u).toHaveCount(1);
     await expect(page.locator("#main"), u).toHaveRole("main");   // «Мазмұнға өту» сілтемесінің нысанасы
@@ -234,6 +272,16 @@ test("жағдаят, код зертханасы, тыңдау: фокус ор
   }
   await again.press("Enter");
   await expect(box.locator(".wc-q")).toBeFocused();
+  // карточка мен керуеннің батырмалары көрінетін сөзімен аталады
+  await formatTab(page, "k");
+  const card = page.locator("[data-flip]");
+  await expect(card).toHaveAccessibleName(/Алдымен өзің айт, сосын аудар$/);
+  await card.press("Enter");
+  await expect(card).toBeFocused();
+  await expect(card).toHaveAccessibleName((await card.locator(".wk-bk").innerText()).replace(/\s+/g, " ").trim());
+  await formatTab(page, "g");
+  await page.locator("[data-game=keruen]").press("Enter");
+  await expect(page.getByRole("button", { name: "1-түйе, осында артылады" })).toBeVisible();
   await formatTab(page, "a");
   for (const name of ["Ойнату", "10 с артқа", "Аудионың орны"]) {
     const labels = await page.locator(`#wp-a [aria-label^="${name}"]`).evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));

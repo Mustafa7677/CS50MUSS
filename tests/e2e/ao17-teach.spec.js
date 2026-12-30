@@ -153,7 +153,7 @@ test("кіру нүктелері: курс беті, мектептерге ж�
   await expect(page.locator('a[href="teach/index.html"]').first()).toHaveText("Мұғалімге");
   await page.goto("schools.html");
   await expect(page.locator('#main a[href="academy/teach/index.html"]')).toHaveText("Сабақ жоспарлары");
-  await expect(page.locator(".sch-grid")).toContainText("(120 ҚМЖ)");
+  await expect(page.locator(".sch-grid")).toContainText("120 сабаққа 45 минуттық дайын жоспар (ҚМЖ)");
   await page.goto("teacher.html");
   await expect(page.locator('#main a[href="academy/teach/index.html"]')).toHaveText("Мұғалімге");
 });

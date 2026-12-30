@@ -61,9 +61,19 @@
   // ---------- Сығу (deflate) + base64url ----------
   const b64 = (bytes) => { let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const unb64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const bin = atob(s + "===".slice((s.length + 3) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
-  async function pipe(bytes, stream) {
-    const out = await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
-    return new Uint8Array(out);
+  const MAX = 20e6;   // ашылған жинақтың шегі (байт): браузердің бүкіл жадынан да үлкен, бірақ «сығылған бомба» бетті қатырмайды
+  const BIG = "код тым үлкен: сайт мұндай код жасамайды";
+  async function pipe(bytes, stream, max = Infinity) {
+    const from = new Blob([bytes]).stream().pipeThrough(stream).getReader(), parts = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await from.read();
+      if (done) break;
+      n += value.length;
+      if (n > max) { from.cancel().catch(() => {}); throw new Error(BIG); }
+      parts.push(value);
+    }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
   }
   async function encode(obj) {
     const json = new TextEncoder().encode(JSON.stringify(obj));
@@ -73,12 +83,13 @@
   async function decode(code) {
     const m = String(code).trim().match(/KZP1\.([zj])([A-Za-z0-9_-]+)/);
     if (!m) throw new Error("KZP1. деп басталатын код табылмады");
+    if (m[2].length > MAX) throw new Error(BIG);
     let obj;
     try {
       let bytes = unb64(m[2]);
-      if (m[1] === "z") bytes = await pipe(bytes, new DecompressionStream("deflate-raw"));
+      if (m[1] === "z") bytes = await pipe(bytes, new DecompressionStream("deflate-raw"), MAX);
       obj = JSON.parse(new TextDecoder().decode(bytes));
-    } catch (e) { throw new Error("код бүлінген не толық көшірілмеген"); }
+    } catch (e) { throw e.message === BIG ? e : new Error("код бүлінген не толық көшірілмеген"); }
     if (!isObj(obj) || obj.v !== 1 || !isObj(obj.d)) throw new Error("Код бүлінген");
     return obj;
   }
@@ -101,7 +112,9 @@
       Object.keys(A).forEach((id) => {
         if (!isObj(B[id])) return;
         const top = rank(B[id]) > rank(A[id]) ? B[id] : A[id], low = top === A[id] ? B[id] : A[id];
-        lessons[id] = Object.assign({}, low, top, { ex: unionObj(top.ex, low.ex), reflect: unionObj(A[id].reflect, B[id].reflect) });
+        const ex = unionObj(top.ex, low.ex);
+        Object.keys(ex).forEach((x) => { const was = isObj(low.ex) && low.ex[x]; if (was && was.code && isObj(ex[x]) && !ex[x].code) ex[x] = Object.assign({}, ex[x], { code: was.code }); }); // кодсыз жазба жазылған кодты өшірмейді
+        lessons[id] = Object.assign({}, low, top, { ex, reflect: unionObj(A[id].reflect, B[id].reflect) });
       });
       return Object.assign({}, theirs, mine, { lessons });
     }
@@ -183,34 +196,63 @@
   async function importCode(code) {
     const obj = await decode(code);
     await shape();
-    let full = false;   // браузердің орны толып қалса, оқушыға шынын айтамыз
-    const w = isObj(obj.w) && window.AO17Me ? window.AO17Me.mergeInto(raw, (k, v) => { try { localStorage.setItem(k, v); } catch (e) { full = true; } }, obj.w) : 0;
-    const r = applyData(obj);
-    r.w = w; r.full = r.full || full;
-    if (w) document.dispatchEvent(new CustomEvent("ao17:me"));
-    return r;
+    return take(obj);
+  }
+
+  // Бөтен код браузердің орнын түгел алып қоймасын: әйтпесе қысқа сілтеме жадты толтырып, оқушының келесі сабақтары сақталмай қалар еді.
+  // Жазар алдында ROOM кілтімен SPARE таңбалық орын ұсталады, соңында босатылады. SNAP - бұлт пен мектеп кабинетіне сыятын көлем (байт).
+  const ROOM = "ao17:room", SPARE = 300000, SNAP = 1.8e6;
+  let tight = false;
+  const size = (s) => new Blob([s || ""]).size;
+  const store = (k, s) => {   // false - орын жоқ
+    if (tight && s.length > (raw(k) || "").length) return false;
+    try { localStorage.setItem(k, s); return true; } catch (e) { return false; }
+  };
+  function take(obj, opts) {
+    try { localStorage.setItem(ROOM, " ".repeat(SPARE)); tight = false; } catch (e) { tight = true; }
+    try {
+      let full = false;   // браузердің орны толып қалса, оқушыға шынын айтамыз
+      const w = isObj(obj.w) && window.AO17Me ? window.AO17Me.mergeInto(raw, (k, v) => { if (!store(k, v)) full = true; }, obj.w) : 0;
+      const r = applyData(obj, opts);
+      r.w = w; r.full = r.full || full;
+      if (w) document.dispatchEvent(new CustomEvent("ao17:me"));
+      return r;
+    } finally {
+      tight = false;
+      try { localStorage.removeItem(ROOM); } catch (e) { /* сақтау қолжетімсіз */ }
+    }
   }
 
   /** Келген деректі (код, файл не бұлт) осы құрылғыға біріктіру. Алдымен ao-shape.js жүктелуі керек (importCode пен CS50KZ_SYNC.ready күтеді).
    *  ID мен бұлтқа тимейді: код басқаныкі болуы мүмкін. Кодта басқа ID не бұлтқа кіру кілті болса, оны r.ask айтады: бет бөлек сұрап, «Иә» десе adopt(r.ask).
+   *  Кодтағы бағдарламалар да бірден қосылмайды (олар сайттың өз бетінде орындалады): саны r.ask.code-та, «Иә» десе take(obj, { code: true }).
    *  opts.account - оқушының өз аккаунтынан (бұлт, мектеп кабинеті) келген дерек: ID сол аккаунттікі. */
   function applyData(obj, opts = {}) {
     const S = window.AO17Shape;
     if (!S) throw new Error("тексеру файлы жүктелмеді");
-    const from = S.account(obj), before = summary();
-    let n = 0, full = false;
-    Object.entries(S.data(obj.d)).forEach(([k, v]) => {
-      if (!(isProgress(k) || isDraft(k))) return;
+    const from = S.account(obj), before = summary(), id = K.profile().id, cl = cloudOn();
+    const all = S.data(obj.d), own = opts.account || opts.code || (cl && from.id === id && from.s === cl.secret);   // own - өз аккаунты не «Иә» деген жауап
+    const merged = (k, v) => mergeKey(k, S.isRaw(k) ? S.clean(k, raw(k) || undefined) : get(k, null), v);
+    let n = 0, full = false, left = opts.account ? Infinity : SNAP - keys().filter(isProgress).reduce((sum, k) => sum + size(k + raw(k)), 0);
+    Object.entries(own ? all : S.marks(all)).forEach(([k, v]) => {
+      if (!(isProgress(k) || isDraft(k)) || (opts.code && !S.isProgram(k))) return;   // «Иә»: қалған прогресс бірінші ретте қосылған
       let s;
-      try {
-        s = S.isRaw(k) ? mergeKey(k, S.clean(k, raw(k) || undefined), v) : JSON.stringify(mergeKey(k, get(k, null), v));
-      } catch (e) { return; } // осы құрылғыдағы мән бүлінген: оған тимейміз, қалған кілттер біріктіріле береді
-      if (s !== raw(k)) { try { localStorage.setItem(k, s); n++; } catch (e) { full = true; } }
+      try { s = merged(k, v); if (!S.isRaw(k)) s = JSON.stringify(s); } catch (e) { return; } // осы құрылғыдағы мән бүлінген: оған тимейміз, қалған кілттер біріктіріле береді
+      if (s === raw(k)) return;
+      const grow = isProgress(k) ? size(k + s) - (raw(k) == null ? 0 : size(k + raw(k))) : 0;
+      if ((grow > 0 && grow > left) || !store(k, s)) { full = true; return; }
+      left -= grow; n++;
     });
-    const id = K.profile().id, cl = cloudOn();
+    // сұрауды күтіп тұрған бағдарламалар: мұнда әлі жоқтары ғана саналады (кілттердің реті маңызды емес)
+    const flat = (x) => JSON.stringify(x, (f, v) => (isObj(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+    const code = own ? 0 : Object.keys(all).filter((k) => {
+      if (!S.isProgram(k) || !(isProgress(k) || isDraft(k))) return false;
+      try { return flat(merged(k, all[k])) !== flat(S.isRaw(k) ? S.clean(k, raw(k) || undefined) : get(k, null)); } catch (e) { return false; }
+    }).length;
     let ask = null;
     if (opts.account) { if (from.id && !(cl && id !== from.id)) setId(from.id); }
     else if (from.id && (from.s ? !(cl && id === from.id) : id !== from.id && !cl)) ask = Object.assign({ mine: id }, from);
+    if (code) ask = Object.assign(ask || { mine: id, only: true }, ask ? null : { id: from.id, n: from.n, s: null }, { code, obj });
     const p = get("cs50kz:progress", {});
     if (!p.name && from.n) { p.name = from.n; put("cs50kz:progress", p); }
     const after = summary();
@@ -223,14 +265,12 @@
     prof.synced = Date.now();
     put("cs50kz:profile", prof);
   }
-  /** Оқушы «Иә» деді: кодтағы ID осы құрылғыға өтеді, код бұлттан болса - бұлт қосылып, бірден синхрондалады. */
-  function adopt(ask) {
-    const same = K.profile().id === ask.id;
-    setId(ask.id);
-    if (!ask.s) return;
-    const cl = same ? get("cs50kz:cloud", {}) : {};
-    put("cs50kz:cloud", Object.assign(cl, { on: true, secret: ask.s, cls: cl.cls || ask.k || null, hash: null, pulled: 0 }));
-    document.dispatchEvent(new CustomEvent("cs50kz:cloud-login"));
+  /** Оқушы «Иә» деді: кодтағы ID осы құрылғыға өтеді, код бұлттан болса - бұлт қосылып, бірден синхрондалады.
+   *  Кілтті алдымен сервер тексереді (cloud.js: login): жарамсыз кілт оқушының өз ID-ін де, бұрынғы кіру кодын да өшірмейді. */
+  async function adopt(ask) {
+    if (!ask.s) { setId(ask.id); return; }
+    if (!window.CS50KZ_CLOUD) await K.loadScript("assets/js/cloud.js");
+    await window.CS50KZ_CLOUD.login(ask.id, ask.s);
   }
 
   // ---------- Белсенділік күнтізбесі (соңғы 40 апта, GitHub стилі) ----------
@@ -413,21 +453,32 @@
 
     // Кодта басқа ID не бұлтқа кіру кілті болса: прогресс онсыз да біріктірілді, ал ID мен бұлтты оқушы бөлек шешеді (әдепкісі - «Жоқ»).
     // cloud.js-тегі #login= сілтемесі де осы сұрақпен өтеді: onYes - «Иә» дегенде adopt орнына орындалатын кіру
+    let asking = null;
     function askAccount(ask, onYes) {
       const q = el.querySelector(".pf-ask");
+      asking = ask;
       q.hidden = !ask;
       if (!ask) { q.innerHTML = ""; return; }
       const who = `<b>${esc(ask.id)}</b>${ask.n ? ` (${esc(ask.n)})` : ""}`, moved = ask.mine !== ask.id;
-      q.innerHTML = `<h4 id="pf-ask-t">${ask.s ? "Осы құрылғы бұлтқа қосылсын ба?" : "ID-ің ауыссын ба?"}</h4>
-        <p id="pf-ask-d">${ask.s
+      q.innerHTML = `<h4 id="pf-ask-t">${ask.only ? "Бағдарлама кодтары қосылсын ба?" : ask.s ? "Осы құрылғы бұлтқа қосылсын ба?" : "ID-ің ауыссын ба?"}</h4>
+        <p id="pf-ask-d">${ask.only
+          ? `Кодта жазылған бағдарламалар бар${ask.id ? `, ID: ${who}` : ", бірақ кімдікі екені көрсетілмеген"}. «Иә» десең, олар сенің код алаңдарыңа қосылады. Бөтен бағдарламаны іске қоссаң, ол сенің прогресің мен кіру деректеріңе жете алады.`
+          : ask.s
           ? `${onYes ? "Сілтемеде" : "Кодта"} бұлтқа кіру кілті бар, ID: ${who}. «Иә» десең, атың мен прогресің осы ID-дің бұлтына жіберіліп тұрады${moved ? `, ал сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады` : ""}.`
-          : `Код басқа ID-мен жасалған: ${who}. «Иә» десең, сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады, мұғалімге баратын есепте де сол тұрады.`} ${onYes ? "Сілтеме" : "Код"} өзіңдікі болса ғана келіс.</p>
+          : `Код басқа ID-мен жасалған: ${who}. «Иә» десең, сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады, мұғалімге баратын есепте де сол тұрады.`}${ask.code && !ask.only ? " Кодтағы бағдарламаларың да сонда ғана қосылады." : ""}${ask.s && moved && cloudOn() ? " Қазіргі ID-ің мен кіру кодыңды алдымен жазып ал: бұрынғы бұлтыңа тек солармен қайта кіресің." : ""} ${onYes ? "Сілтеме" : "Код"} өзіңдікі болса ғана келіс.</p>
         <div class="pf-actions"><button type="button" class="btn gold pf-no">Жоқ</button><button type="button" class="btn secondary pf-yes">Иә</button></div>`;
       const done = (t) => { q.hidden = true; q.innerHTML = ""; el.querySelector(".pf-result").insertAdjacentHTML("beforeend", `<br><small>${esc(t)}</small>`); render(); el.querySelector(".pf-in").focus({ preventScroll: true }); };
-      q.querySelector(".pf-no").addEventListener("click", () => done(`ID-ің өзгерген жоқ: ${ask.mine}.` + (ask.s ? " Бұлт баптауы да бұрынғыдай." : "")));
-      q.querySelector(".pf-yes").addEventListener("click", () => {
+      q.querySelector(".pf-no").addEventListener("click", () => done((ask.only ? "" : `ID-ің өзгерген жоқ: ${ask.mine}.` + (ask.s ? " Бұлт баптауы да бұрынғыдай." : "")) + (ask.code ? " Бағдарлама кодтары қосылған жоқ." : "")));
+      q.querySelector(".pf-yes").addEventListener("click", async () => {
         if (onYes) { q.hidden = true; q.innerHTML = ""; el.querySelector(".pf-in").focus({ preventScroll: true }); onYes(); return; }
-        adopt(ask); done(`Енді ID-ің: ${ask.id}.` + (ask.s ? " Бұлт қосылды." : ""));
+        q.querySelectorAll("button").forEach((b) => (b.disabled = true));   // екі рет басылмасын: бұлт жауабын күтіп тұр
+        const said = [];
+        if (ask.code) said.push(take(ask.obj, { code: true }).full ? "Бағдарлама кодтарының бәріне орын жетпеді." : "Бағдарлама кодтары қосылды.");
+        if (!ask.only) {
+          try { await adopt(ask); said.unshift(`Енді ID-ің: ${ask.id}.` + (ask.s ? " Бұлт қосылды." : "")); }
+          catch (e) { said.unshift(`ID-ің өзгерген жоқ: ${ask.mine}. ` + (e.auth ? "Кодтағы кіру кілтін бұлт танымады." : "Бұлтқа қосылу мүмкін болмады: интернетті тексеріп, кодты қайта қой.")); }
+        }
+        if (asking === ask) done(said.join(" "));   // осы арада басқа код қойылса, оның сұрағы жабылмайды
       });
       q.querySelector(".pf-no").focus();
     }
@@ -438,7 +489,7 @@
       askAccount(null);
       try {
         const r = await importCode(code);
-        if (r.full) throw new Error("браузерде орын жетпеді, академия прогресінің бір бөлігі сақталмады");
+        if (r.full) throw new Error("браузерде орын жетпеді, кодтағы прогрестің бір бөлігі сақталмады");
         const d = (k) => r.after[k] - r.before[k];
         askAccount(r.ask);
         res.className = "pf-result ok";
@@ -451,14 +502,14 @@
         render();
       } catch (e) {
         res.className = "pf-result bad";
-        res.textContent = /орын жетпеді/.test(e.message) ? "Толық біріктірілмеді: " + e.message + "." : "Код оқылмады: " + (e.message || e) + "." + (/интернет/.test(e.message) ? "" : " Кодты басынан аяғына дейін толық көшіргеніңді тексер.");
+        res.textContent = /орын жетпеді/.test(e.message) ? "Толық біріктірілмеді: " + e.message + "." : "Код оқылмады: " + (e.message || e) + "." + (/интернет|тым үлкен/.test(e.message) ? "" : " Кодты басынан аяғына дейін толық көшіргеніңді тексер.");
       }
     }
     el.querySelector(".pf-import").addEventListener("click", () => doImport(el.querySelector(".pf-in").value));
     el.querySelector(".pf-upload input").addEventListener("change", async (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      try { const j = JSON.parse(await f.text()); doImport(j.code || ""); } catch (err) { doImport(""); }
+      try { const j = f.size > MAX ? {} : JSON.parse(await f.text()); doImport(isObj(j) && typeof j.code === "string" ? j.code : ""); } catch (err) { doImport(""); }
       e.target.value = "";
     });
 

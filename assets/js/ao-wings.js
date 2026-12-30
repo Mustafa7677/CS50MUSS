@@ -597,7 +597,7 @@
       const t = D.terms[q[0]], c = (fmt().srs || {})[`${LID}-${t[4]}`];
       flip = false;
       box.innerHTML = `<div class="wk"><p class="wk-n">${done} / ${all} карточка${c ? ` · ${c.box}-қорап` : ""}</p>
-        <button type="button" class="wk-c" data-flip aria-label="${esc(t[0])}. Аудару"><span class="wk-in"><span class="wk-f"><b>${esc(t[0])}</b><i lang="en">${esc(t[1])}</i><em>Алдымен өзің айт, сосын аудар</em></span><span class="wk-bk" aria-hidden="true"><span>${esc(t[2])}</span>${t[3] ? `<em>Мысалы: ${esc(t[3])}</em>` : ""}</span></span></button>
+        <button type="button" class="wk-c" data-flip><span class="wk-in"><span class="wk-f"><b>${esc(t[0])}</b><i lang="en">${esc(t[1])}</i><em>Алдымен өзің айт, сосын аудар</em></span><span class="wk-bk" aria-hidden="true"><span>${esc(t[2])}</span>${t[3] ? `<em>Мысалы: ${esc(t[3])}</em>` : ""}</span></span></button>
         <p class="wk-a" hidden>${["Білмедім", "Қиналдым", "Білдім"].map((x, g) => `<button type="button" data-g="${g}">${x}<small>${inDays(grade(c, g).due)}</small></button>`).join("")}</p><p class="mk-sr" aria-live="polite" data-live></p></div>`;
       if (focus) { $("[data-flip]", box).focus({ preventScroll: true }); keep(box); }
     }
@@ -618,7 +618,6 @@
         $(".wk-bk", b).setAttribute("aria-hidden", String(!flip)); $(".wk-f", b).setAttribute("aria-hidden", String(flip));
         $(".wk-a", box).hidden = false; keep(box, $(".wk-a", box));
         const t = D.terms[q[0]];
-        b.setAttribute("aria-label", flip ? `${t[0]}: ${t[2]}` : `${t[0]}. Аудару`);
         $("[data-live]", box).textContent = flip ? t[2] + (t[3] ? ` Мысалы: ${t[3]}` : "") : "";
       } else if (b.dataset.g) {
         const i = q.shift(), g = +b.dataset.g, k = `${LID}-${D.terms[i][4]}`;
@@ -819,12 +818,16 @@
       const root = document.documentElement, theme = root.getAttribute("data-theme");
       root.setAttribute("data-theme", "light");   // қара тақырыптың түсі қағазға шықпайды
       document.body.append(s);
-      // Бір бетке (A4, жиегі 12 мм) сыйғызу: қаріп 10,5-тен 9 пунктке дейін кішірейеді; сонда да сыймаса, оқуға ыңғайлы 10 пунктпен екі бет болады
+      // Бір бетке (A4, жиегі 12 мм) сыйғызу: қаріп 10,5-тен 9 пунктке дейін кішірейеді; сыймаса, екі сызбаның биігі алынады;
+      // сонда да сыймаса, оқуға ыңғайлы 10 пунктпен екі бет болады
       $$(".wg-box", s).forEach((x) => { x.style.fontSize = ""; if (x.firstElementChild) x.firstElementChild.style.fontSize = ""; });
-      const mm = s.offsetWidth / 186;
-      let fs = 10.5;
-      while (fs > 9 && s.offsetHeight > 270 * mm) { fs -= .25; s.style.fontSize = fs + "pt"; }
-      if (s.offsetHeight > 270 * mm) s.style.fontSize = "10pt";
+      const max = 270 * s.offsetWidth / 186, bx = $$(".wg-box", s), F = $(".ws-f", s);
+      const fit = () => { let fs = 10.5; s.style.fontSize = ""; while (fs > 9 && s.offsetHeight > max) { fs -= .25; s.style.fontSize = fs + "pt"; } return s.offsetHeight <= max; };
+      if (!fit() && bx[1]) {
+        bx[bx[0].offsetHeight < bx[1].offsetHeight ? 1 : 0].remove(); F.classList.remove("is-2");
+        if (!fit()) { F.style.cssText = "width:60%;margin:6pt auto"; fit(); }
+      }
+      if (s.offsetHeight > max) s.style.fontSize = "10pt";
       document.body.classList.add("wg-printing");
       const off = () => { document.body.classList.remove("wg-printing"); s.remove(); if (theme === null) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme); removeEventListener("afterprint", off); };
       addEventListener("afterprint", off);

@@ -728,7 +728,7 @@
         <button type="button" class="btn secondary bst-bad">Ретімен (нашар)</button>
       </div>
       <p class="viz-result bst-msg"></p>
-      <div class="bst-svg"></div>`;
+      <div class="bst-svg" tabindex="0" role="group" aria-label="Ағаштың сызбасы"></div>`;
     const render = (path = [], found = null) => {
       const nodes = [], edges = [];
       let idx = 0;
@@ -940,7 +940,7 @@
       <div class="bh-card">
         <div class="bh-meta"></div>
         <p class="bh-task"><span class="bota-mini" aria-hidden="true"></span>Бұл кодта бір қате бар. <b>Қате жолды бас.</b></p>
-        <pre class="bh-code"></pre>
+        <pre class="bh-code" tabindex="0"></pre>
         <div class="bh-result" hidden></div>
         <div class="bh-nav"><button type="button" class="btn secondary bh-prev">← Алдыңғы</button><button type="button" class="btn gold bh-next">Келесі →</button></div>
       </div>`;
@@ -1245,7 +1245,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
       const ok = !verdict;
       msg.textContent = ok ? "✓ Дұрыс!" : "✗ " + verdict;
       msg.className = "ag-score sg-msg " + (ok ? "good" : "badc");
-      out.innerHTML = got.length ? `<div class="sql-table"><table><thead><tr>${got[0].columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${got[0].values.slice(0, 50).map((r) => `<tr>${r.map((v) => `<td>${v === null ? "NULL" : esc(String(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="sql-msg">${got[0].values.length} жол</p>` : '<p class="sql-msg">Нәтиже бос</p>';
+      out.innerHTML = got.length ? `<div class="sql-table" tabindex="0" role="group" aria-label="Сұрау нәтижесі: кесте"><table><thead><tr>${got[0].columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${got[0].values.slice(0, 50).map((r) => `<tr>${r.map((v) => `<td>${v === null ? "NULL" : esc(String(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="sql-msg">${got[0].values.length} жол</p>` : '<p class="sql-msg">Нәтиже бос</p>';
       if (ok) {
         if (!passed[i]) { passed[i] = 1; store.set(KEY + ":ok", passed); }
         if (Object.keys(passed).length === set.tasks.length) { K.celebrate(); const gr = store.get("cs50kz:graded", {}); gr["sql-" + el.dataset.set] = Date.now(); store.set("cs50kz:graded", gr); K.check && K.check(); }
@@ -1319,7 +1319,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
           <div class="dt-out"><p class="sql-msg">Нәтиже осында шығады. Бастау үшін <code>.schema</code> орнына оң жақтағы кестелер тізімін қара.</p></div>
         </div>
         <aside class="dt-side">
-          <h3>📋 Кестелер</h3>
+          <h3 aria-level="2">📋 Кестелер</h3>
           <div class="dt-schema"></div>
           <h3>📓 Детектив дәптері</h3>
           <textarea class="dt-notes" placeholder="Күдіктілер, нөмірлер, ойлар..." aria-label="Детектив дәптері"></textarea>
@@ -1367,7 +1367,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
         await ensureDb();
         const res = db.exec(code.value);
         msg.textContent = "";
-        out.innerHTML = res.length ? res.map((r) => `<div class="sql-table"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.values.slice(0, 200).map((row) => `<tr>${row.map((v) => `<td>${v === null ? '<span class="null">NULL</span>' : esc(String(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="sql-msg">${r.values.length} жол</p>`).join("") : '<p class="sql-msg">Нәтиже бос.</p>';
+        out.innerHTML = res.length ? res.map((r) => `<div class="sql-table" tabindex="0" role="group" aria-label="Сұрау нәтижесі: кесте"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.values.slice(0, 200).map((row) => `<tr>${row.map((v) => `<td>${v === null ? '<span class="null">NULL</span>' : esc(String(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="sql-msg">${r.values.length} жол</p>`).join("") : '<p class="sql-msg">Нәтиже бос.</p>';
         K.mark && K.mark("sql");
       } catch (e) {
         out.innerHTML = `<p class="sql-msg err">Қате: ${esc(String(e.message || e))}</p>`;

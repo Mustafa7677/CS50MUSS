@@ -482,4 +482,12 @@ test("сабақ қозғалтқышы: «Бір беттік конспект�
     expect(n, x).toBeLessThanOrEqual(2);
     expect(+h, x).toBeGreaterThan(+w);
   }
+  // екі биік сызбасы бар сабақта да бір бет: биігі алынады, қаріп 9 пункттен кішіреймейді
+  for (const x of ["quantum/q06", "is/i04"]) {
+    await openLesson(page, context, `academy/${x}.html`);
+    await page.evaluate(() => document.querySelector("[data-sheet]").click());
+    expect(await page.locator(".wg-sheet").evaluate((s) => [parseFloat(s.style.fontSize) >= 9, s.querySelectorAll(".wg-box").length]), x).toEqual([true, 1]);   // басып шыққан соң парақ өшеді
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+    expect((pdf.match(/\/Type\s*\/Page[^s]/g) || []).length, x).toBe(1);
+  }
 });

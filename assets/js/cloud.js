@@ -57,6 +57,14 @@
   // Серверден келген сынып деректері де тексеріліп сақталады: тапсырма - лекцияның id-і, мекенжай емес (ao-shape.js: cls)
   const klass = (r) => { const C = window.AO17Shape.cls; return { cls: C.code(r.class_code), clsTitle: C.title(r.class_title), task: C.task(r.class_task), msg: C.msg(r.class_msg) }; };
 
+  /** Сынып коды бойынша атауы: атау тексеріліп, ұзындығы шектеліп қана сұраққа шығады. Мұндай сынып жоқ болса - null. */
+  const classInfo = async (code) => {
+    const r = await rpc("cs50kz_class_info", { p_code: code });
+    await sync();
+    const C = window.AO17Shape.cls, c = r && C.code(r.code);
+    return c ? { code: c, title: C.title(r.title) || c } : null;
+  };
+
   // ---------- Синхрондау қозғалтқышы ----------
   let busy = null;
   function fingerprint(snap) {
@@ -356,7 +364,7 @@
           }
         } else if (t.classList.contains("cl-join")) {
           const code = box.querySelector(".cl-code").value.trim().toUpperCase();
-          const info = await rpc("cs50kz_class_info", { p_code: code });
+          const info = await classInfo(code);
           if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңнен қайта сұра.", true);
           if (!confirm(`«${info.title}» сыныбына қосылу керек пе? Мұғалім атың мен прогресіңді көреді.`)) return;
           setState({ cls: info.code, clsTitle: info.title, joining: true, pulse: null }); pulseAt = 0;
@@ -395,7 +403,7 @@
         history.replaceState(null, "", location.pathname);
         (async () => {
           try {
-            const info = await rpc("cs50kz_class_info", { p_code: j[1].toUpperCase() });
+            const info = await classInfo(j[1].toUpperCase());
             if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңнен сілтемені қайта сұра.", true);
             const prog = get("cs50kz:progress", {});
             let name = (prog.name || "").trim();
@@ -428,7 +436,8 @@
     const labOf = (id) => (id === "ai" ? "AI" : id.replace(/^.*week-/, ""));
     const rawSum = (st) => ((st.raw || st).summary) || {};
     const rawR = (st, c) => String(c === "x" ? rawSum(st).r || "" : (((rawSum(st).c || {})[c]) || {}).r || "");
-    const rawQ = (st, c) => String(c === "x" ? rawSum(st).q || "" : (((rawSum(st).c || {})[c]) || {}).q || "");
+    const okQ = (q) => (window.AO17Shape ? window.AO17Shape.quizzes(q) : String(q || ""));   // жол оқушының құрылғысынан келген
+    const rawQ = (st, c) => okQ(c === "x" ? rawSum(st).q : (((rawSum(st).c || {})[c]) || {}).q);
     const adapt = (v) => ({ ...v, students: (v.students || []).map((st) => ({ ...st, raw: st.raw || st, summary: { ...rawSum(st), r: rawR(st, vcourse).padEnd(ORDER.length, "0").slice(0, ORDER.length), q: rawQ(st, vcourse) } })) });
     const lecCourse = (lec) => (String(lec).includes(":") ? String(lec).split(":")[0] : "x");
     const doneBy = (st, lec) => { const c = lecCourse(lec), i = idsOf(c).indexOf(lec); return i >= 0 && rawR(st, c)[i] === "1"; };
@@ -727,7 +736,7 @@ ${S.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.st.name || "Аты жоқ")}
         </div>
         <div class="cl-join-qrbox" hidden></div>
         <div class="t-actions"><button type="button" class="btn secondary cl-refresh">↻ Жаңарту</button><button type="button" class="btn secondary cl-print">🖨 Есеп</button><button type="button" class="btn secondary cl-csv">CSV</button><button type="button" class="btn secondary cl-back">← Сыныптар</button>${flagged ? `<button type="button" class="btn ${onlyFlagged ? "gold" : "secondary"} cl-flagged">⚠ Көмек керек: ${flagged}</button>` : ""}<span class="t-count">${v.students.length} оқушы</span></div>
-        <div class="t-table"><table><thead><tr><th>Оқушы</th><th>Лекциялар</th><th>Тест</th><th>Тапсырма</th><th>Емтихан</th><th>Жетістік</th><th>Белсенділік</th><th></th></tr></thead>
+        <div class="t-table" tabindex="0" role="region" aria-label="Сынып: оқушылар кестесі"><table><thead><tr><th>Оқушы</th><th>Лекциялар</th><th>Тест</th><th>Тапсырма</th><th>Емтихан</th><th>Жетістік</th><th>Белсенділік</th><th></th></tr></thead>
         <tbody>${rows || `<tr><td colspan="8" class="t-empty">Әзірге ешкім қосылмаған. Оқушылар «Менің кабинетім» бетінде <b>${esc(v.code)}</b> кодын енгізуі керек.</td></tr>`}</tbody></table></div>`;
       box._last = v0;
       drawQr().catch(() => { const q = box.querySelector(".cl-join-qrbox"); if (q) q.innerHTML = "<p>QR жүктелмеді - сілтемені көшіріп жіберіңіз.</p>"; });

@@ -26,9 +26,9 @@ test("мектептерге: ұсыныс, сандар деректен, пи�
   await expect(page.locator(".sch-grid section")).toHaveCount(6);
   await expect(page.locator(".sch-steps li")).toHaveCount(4);
   await expect(page.locator(".sch-plans tbody tr")).toHaveCount(7);
-  // тегін, бірақ бәрі тіркелусіз емес: лекция мен құралдарға мұғалім ашқан аккаунт керек; C браузерде жүрмейді
+  // тегін, бірақ бәрі тіркелусіз емес: лекция мен құралдарға мұғалімнің сыныбына қосылған аккаунт керек; C браузерде жүрмейді
   await expect(page.locator(".sch-plans tbody tr").nth(0)).toContainText("Тіркелусіз");
-  await expect(page.locator(".sch-plans tbody tr").nth(1)).toContainText("Мұғалім ашқан аккаунтпен");
+  await expect(page.locator(".sch-plans tbody tr").nth(1)).toContainText("Мұғалімнің сыныбына қосылған аккаунтпен");
   for (const u of ["schools.html", "about.html", "partners.html"]) {
     const s = fs.readFileSync(path.join(ROOT, u), "utf8").split("<footer")[0];
     expect(s, u).not.toMatch(/тексерілетін сертификат|кластар/);   // сертификатты тексеретін сервер не бет жоқ

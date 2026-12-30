@@ -451,7 +451,7 @@
         const free = () => (aim >= 0 && slot[aim] === null ? aim : slot.indexOf(null));
         function draw(at) {
           const f = over ? -1 : free();
-          car.innerHTML = slot.map((id, i) => `<li class="${id === null ? "" : "is-on"}${lock.has(id) ? " is-ok" : ""}${i === f ? " is-aim" : ""}"><i aria-hidden="true">${i + 1}</i>${ART.camel(id !== null)}${id !== null ? (lock.has(id) ? `<span class="ug-lo">${esc(S[id])}<span class="sr-only">, орнында</span></span>` : `<button type="button" class="ug-lo" data-off="${i}">${esc(S[id])}<span class="sr-only">, ${i + 1}-түйеден түсіру</span></button>`) : `<button type="button" class="ug-lo is-no" data-aim="${i}" aria-label="${i + 1}-түйе бос"${i === f ? ' aria-current="true"' : ""}>${i === f ? "осында артылады" : "бос"}</button>`}</li>`).join("");
+          car.innerHTML = slot.map((id, i) => `<li class="${id === null ? "" : "is-on"}${lock.has(id) ? " is-ok" : ""}${i === f ? " is-aim" : ""}"><i aria-hidden="true">${i + 1}</i>${ART.camel(id !== null)}${id !== null ? (lock.has(id) ? `<span class="ug-lo">${esc(S[id])}<span class="sr-only">, орнында</span></span>` : `<button type="button" class="ug-lo" data-off="${i}">${esc(S[id])}<span class="sr-only">, ${i + 1}-түйеден түсіру</span></button>`) : `<button type="button" class="ug-lo is-no" data-aim="${i}" aria-label="${i + 1}-түйе${i === f ? ", осында артылады" : " бос"}"${i === f ? ' aria-current="true"' : ""}>${i === f ? "осында артылады" : "бос"}</button>`}</li>`).join("");
           pl.innerHTML = pile.map((id, i) => `<button type="button" data-on="${id}"><i aria-hidden="true">${i + 1}</i><span>${esc(S[id])}</span></button>`).join("");
           pl.hidden = !pile.length;
           nx.hidden = pile.length > 0;

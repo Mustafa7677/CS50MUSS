@@ -433,7 +433,7 @@ def orbit(cls, p, film):
         x, y = 50 + 38 * math.cos(a), 50 + 38 * math.sin(a)
         href = f"#t={film_at(slug)}" if film else f"#m-{slug}"
         nodes.append(f'<a class="orb-n" data-slug="{slug}" href="{href}" style="left:{x:.1f}%;top:{y:.1f}%" aria-label="{E(m["name"])}"><i aria-hidden="true"></i><span>{E(GIVEN[slug])}</span></a>')
-    return (f'<nav class="orb {cls}" aria-label="Бес автор - шаңырақ навигациясы"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="33"/>'
+    return (f'<nav class="orb {cls}" aria-label="{'Фильмдегі бес автор' if cls.startswith('tmx') else 'Бес автор - шаңырақ навигациясы'}"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="33"/>'
             f'<path d="M17 37H83M17 63H83M37 17V83M63 17V83"/></svg>{"".join(nodes)}</nav>')
 
 

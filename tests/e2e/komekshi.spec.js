@@ -181,7 +181,7 @@ test("жарияланған сайт, кірмеген мұғалім: курс
   await expect(page.locator("[data-ready]")).toBeAttached();
   await expect(km.locator("[name=course]")).toHaveValue(/^a:/);
   expect(await km.locator("optgroup").last().evaluate((g) => [g.label, g.disabled])).toEqual(["Курстар - кіру керек", true]);
-  await expect(km.locator(".km-lock")).toContainText("мұғалім ашқан аккаунтпен ашылады");
+  await expect(km.locator(".km-lock")).toContainText("мұғалімнің сыныбына қосылған аккаунтпен ашылады");
   await expect(km.locator('.km-lock a[href*="login.html"]')).toBeVisible();
   await km.getByRole("button", { name: "Дайындау" }).click();
   await expect(km.locator(".km-out .km-qs > li").first()).toBeVisible();

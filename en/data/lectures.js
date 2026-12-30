@@ -279,7 +279,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 31,
+  "minutes": 30,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -591,7 +591,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 28,
+  "minutes": 27,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -1347,7 +1347,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 17,
+  "minutes": 16,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -1463,7 +1463,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 17,
+  "minutes": 16,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -1515,7 +1515,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 13,
+  "minutes": 12,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -1743,7 +1743,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 13,
+  "minutes": 12,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -1911,7 +1911,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "mini-project"
    }
   ],
-  "minutes": 18,
+  "minutes": 17,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2271,7 +2271,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 22,
+  "minutes": 21,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2323,7 +2323,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 13,
+  "minutes": 12,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2383,7 +2383,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 20,
+  "minutes": 19,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2435,7 +2435,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 15,
+  "minutes": 14,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2499,7 +2499,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 22,
+  "minutes": 21,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2667,7 +2667,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "task"
    }
   ],
-  "minutes": 13,
+  "minutes": 12,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"
@@ -2847,7 +2847,7 @@ window.CS50KZ_COURSE_LECTURES["en"] = [
     "id": "review"
    }
   ],
-  "minutes": 22,
+  "minutes": 21,
   "quiz": 8,
   "tasks": 1,
   "task": "exercises"

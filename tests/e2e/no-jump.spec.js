@@ -1,6 +1,6 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE.md
 // Баяу байланыста бет секірмейді: скриптпен қосылатын бөліктердің (сабақ жолағы, ойнатқыш, бүйір мәзір, жол көрсеткіш, кабинет қойындылары)
-// орны алдын ала сақталады. Белгі - main.js қоятын html.has-js; ao-wings.js мүлде жүктелмесе, барлық формат ашық қалады.
+// орны алдын ала сақталады. Веб-қаріп кеш келсе де мәтін жылжымайды: қосалқы қаріптің ені сол (assets/fonts/fonts.css: InterA, SerifT), ал абзацтың ені em-мен берілген (ch қаріп ауысқанда өзгереді). Белгі - main.js қоятын html.has-js; ao-wings.js мүлде жүктелмесе, барлық формат ашық қалады.
 const { test, expect } = require("@playwright/test");
 const { blockFonts } = require("../support/helpers");
 
@@ -39,6 +39,7 @@ test("форматтар скрипті жүктелмесе, барлық фо�
 
 for (const [w, h] of [[390, 844], [1366, 768]]) {
   test(`негізгі беттер кеш келген скрипттен секірмейді (${w}px)`, async ({ page }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => {
       window.__shift = 0;
@@ -46,7 +47,7 @@ for (const [w, h] of [[390, 844], [1366, 768]]) {
       try { sessionStorage.setItem("ao17:intro", "1"); } catch (e) { /* жеке режим */ }
     });
     await page.route(/\/assets\/js\/(?!main\.js)[\w-]+\.js/, async (r) => { await new Promise((f) => setTimeout(f, 350)); await r.continue(); });
-    for (const u of ["index.html", "academies.html", "yurt.html", "profile.html", "academy/finance/f07.html"]) {
+    for (const u of ["index.html", "academies.html", "yurt.html", "profile.html", "academy/finance/f07.html", "academy/sat/index.html", "academy/study.html", "login.html", "exam.html", "map.html"]) {
       await page.goto(u);
       await page.waitForTimeout(1200);
       expect(await page.evaluate(() => window.__shift), u).toBeLessThan(0.1);

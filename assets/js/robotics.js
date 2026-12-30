@@ -81,7 +81,7 @@
         ${sel("kp", D.kp || [], "K<sub>p</sub>")}${sel("ki", D.ki || [], "K<sub>i</sub>")}${sel("kd", D.kd || [], "K<sub>d</sub>")}
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Іске қосу</button></p>
         <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col">Асып кету</th><th scope="col">Орнығу</th><th scope="col">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Сенің тәжірибелерің"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col">Асып кету</th><th scope="col">Орнығу</th><th scope="col">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
     const cv = root.querySelector("canvas");
     const sim = (kp, ki, kd) => {
       let x = 0, v = 0, integ = 0, prev = P.target;
@@ -151,7 +151,7 @@
       <div class="fs-ctl"><p class="fs-goal">Мақсат: 3 қорапқа ${dec(tol * 100, 0)} см дәлдікпен жет және жетпейтін 2 қорапты белгіле</p>
         ${rng("t1", st.t1, "θ₁ (иық)")}${rng("t2", st.t2, "θ₂ (шынтақ)")}
         <p class="mk-big" data-st aria-live="polite"></p>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col">Қол жетпейді</th></tr></thead>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Қораптар (метр)"><table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col">Қол жетпейді</th></tr></thead>
           <tbody>${TG.map((t, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${dec(t.x, 1)}; ${dec(t.y, 1)}</td><td><button type="button" class="btn" data-grab="${i}">Осы бұрышпен алу</button></td>
             <td><label><input type="checkbox" data-no="${i}"> <span class="sr-only">${i + 1}-қорапқа қол жетпейді</span></label></td></tr>`).join("")}</tbody></table></div>
         <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
@@ -222,7 +222,7 @@
         <div class="fs-btns" role="group" aria-label="Қай алгоритмнің ізі көрінсін">${[["bfs", "BFS"], ["astar", "A*"], ["greedy", "Ашкөз"]].map(([k, t]) => `<button type="button" data-view="${k}" aria-pressed="false">${t}</button>`).join("")}</div></div>
       <div class="fs-ctl"><p class="fs-goal">Мақсат: бастапқы картадағы ең қысқа жолдың ұзындығын тап және ашкөз іздеу ең қысқа жолдан ұзын жол табатын картаны жаса</p>
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Іздеу</button> <button type="button" class="btn" data-reset>Бастапқы карта</button></p>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="mk-tab fs-tab"><caption>Нәтиже (осы карта)</caption><thead><tr><th scope="col">Алгоритм</th><th scope="col">Ашылған түйін</th><th scope="col">Жол</th></tr></thead><tbody data-res></tbody></table></div>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Нәтиже (осы карта)"><table class="mk-tab fs-tab"><caption>Нәтиже (осы карта)</caption><thead><tr><th scope="col">Алгоритм</th><th scope="col">Ашылған түйін</th><th scope="col">Жол</th></tr></thead><tbody data-res></tbody></table></div>
         <label class="mk-f"><span>Бастапқы картадағы ең қысқа жол, қадам</span><input name="len" inputmode="numeric" autocomplete="off"></label>
         <p class="mk-cta"><button type="button" class="btn" data-check>Тексеру</button></p>
         <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
@@ -387,8 +387,8 @@
     const F = [["i", "Шығыс жолы", 1, n, 1, ""], ["j", "Шығыс бағаны", 1, n, 1, ""], ["th", "|G| шегі", 0, 400, 10, ""]];
     root.innerHTML = `<div class="fs-lab"><div>
         <div class="fs-btns" role="group" aria-label="Ядро">${modes.map(([k, t]) => `<button type="button" data-k="${k}">${h.esc(t)}</button>`).join("")}</div>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="fs-tab"><caption>Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)</caption><tbody data-in></tbody></table></div>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="fs-tab"><caption data-cap></caption><tbody data-out></tbody></table></div></div>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)"><table class="fs-tab"><caption>Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)</caption><tbody data-in></tbody></table></div>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: шығыс карта"><table class="fs-tab"><caption data-cap></caption><tbody data-out></tbody></table></div></div>
       <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
       <h3>Зертхана: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
@@ -438,7 +438,7 @@
     ["score", "nms", "match"].forEach((k) => { if (typeof sv[k] === "number" && isFinite(sv[k])) v[k] = sv[k]; });
     const F = [["score", "Сенімділік шегі", 0, 1, 0.05, ""], ["nms", "NMS шегі (IoU)", 0.1, 1, 0.05, ""], ["match", "Сәйкестік шегі (IoU)", 0.1, 0.9, 0.05, ""]];
     root.innerHTML = `<div class="fs-lab"><div><div data-svg></div><p class="fs-leg"><span><i class="b"></i>шын рамка (белгілеуші)</span><span><i class="a"></i>детекция: өтті</span><span><i class="c"></i>өшті не шектен төмен</span></p>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте"><table class="fs-tab"><caption>Детектордың алты рамкасы</caption><thead><tr><th scope="col">Рамка</th><th scope="col">Сенімділік</th>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Детектордың алты рамкасы"><table class="fs-tab"><caption>Детектордың алты рамкасы</caption><thead><tr><th scope="col">Рамка</th><th scope="col">Сенімділік</th>
         <th scope="col">Ең жақсы IoU</th><th scope="col">Күйі</th></tr></thead><tbody data-tb></tbody></table></div></div>
       <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
       <h3>Жоба: алты есеп</h3><div data-tasks></div>`;

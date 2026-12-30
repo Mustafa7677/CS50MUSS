@@ -420,7 +420,7 @@ def hub_html(prefix=""):
       <nav class="hw-chips" aria-label="Академия бағыттары"><p><b>{total}</b> академия, {len(dirs)} бағыт</p><ul>{"".join(chips)}</ul></nav>
 {_demo(prefix)}
       <section class="hw-all" id="academies-all" aria-labelledby="hw-all-t">
-        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогтан іздеу</a>. «Кіру керек» белгісі бар академияның сабақтары мұғалім ашқан аккаунтпен ашылады.</p></header>
+        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогтан іздеу</a>. «Кіру керек» белгісі бар академияның сабақтары мұғалімнің сыныбына қосылған аккаунтпен ашылады.</p></header>
 {chr(10).join(dirs)}
       </section>
       <section class="hw-who" aria-labelledby="hw-who-t">

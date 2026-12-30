@@ -11,11 +11,12 @@ const ROOT = path.resolve(__dirname, "../..");
 const MIME = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", svg: "image/svg+xml", json: "application/json", webmanifest: "application/manifest+json", wasm: "application/wasm", xml: "text/xml", mp3: "audio/mpeg", woff2: "font/woff2", png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
 /** Мінезін сынақ басқаратын сервер: off - байланыс үзіледі, bad - бәріне 502, delay - әр жауап кешігеді, swap - файлдың орнына басқа мәтін. */
 async function site() {
-  const S = { off: false, bad: false, delay: 0, swap: {}, hits: {} };
+  const S = { off: false, bad: false, delay: 0, swap: {}, hits: {}, open: 0 };
   const srv = http.createServer(async (q, a) => {
     if (S.off) return q.socket.destroy();
     const u = decodeURIComponent(q.url.split("?")[0]).slice(1), f = path.join(ROOT, u.endsWith("/") || !u ? u + "index.html" : u);
     S.hits[u] = (S.hits[u] || 0) + 1;
+    S.open++; a.on("close", () => S.open--);
     if (S.delay) await new Promise((r) => setTimeout(r, S.delay));
     if (S.off) return q.socket.destroy();
     if (S.bad) { a.writeHead(502, { "Content-Type": "text/html" }); return a.end("Bad Gateway"); }
@@ -128,7 +129,7 @@ test("ішкі бумадағы сақталмаған бет: стилі орн
     await expect(p.locator("h1").first()).toHaveText("Бір сабақ - сегіз қанат");
     await p.goto(S.B + "academy/finance/f05.html");
     S.off = false;
-    await p.getByRole("button", { name: "Қайта көру" }).click();
+    await p.getByRole("button", { name: "Қайта ашып көру" }).click();
     await expect(p.locator("h1").first()).not.toHaveText("Бұл бет сақталмаған");
     await c.close();
   } finally { S.stop(); }
@@ -149,6 +150,7 @@ test("әлсіз байланыс: сақталған бет сервердің 
     expect(Date.now() - t).toBeLessThan(8500);   // желіні күтсе, тек бірінші жауаптың өзі 9 секунд
     await expect.poll(() => p.evaluate((x) => caches.match(x).then((r) => r.text()).then((h) => h.includes("<!--жаңа-->")), u), { timeout: 20_000 }).toBe(true);
     // көшірмесі жоқ бет те шексіз күттірмейді, ал сервер жауап бере бастаса, өзі ашылады («online» оқиғасы болмаса да)
+    S.delay = 0; await expect.poll(() => S.open, { timeout: 30_000 }).toBe(0);   // алдыңғы беттің кешіккен файлдары қосылымдарды босатсын
     S.delay = 60_000;
     await p.goto(S.B + "academy/finance/f05.html", { timeout: 30_000 });
     await expect(p.locator("h1")).toHaveText("Бұл бет сақталмаған");

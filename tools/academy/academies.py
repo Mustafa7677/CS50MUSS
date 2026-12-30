@@ -347,7 +347,7 @@ def page_html(a, page):
         f'<li><a href="{pre}{E(resolve(r)["href"])}">{E(resolve(r)["title"])}</a></li>' for r in refs) + "</ul></li>" for t, refs in steps)
     stages = [ST.stage_html("found", "Негіз", "Бастамас бұрын: осы академияға керек бағдарламалау мен математика. Білетін тақырыпты өткізіп жібер.", f"{len(a['found'])} сабақ", listed(a["found"])),
               *[_lab_section(x, pre, k) for k, x in enumerate(a["labs"], 1)],
-              ST.stage_html("deep", "Тереңдету", "Зертханадан кейін: AO17 Senior модульдері, модельдер мен құралдар. «Кіру керек» белгісі бар сабақ мұғалім ашқан аккаунтпен ашылады.", f"{len(a['deep'])} бөлім", listed(a["deep"]))]
+              ST.stage_html("deep", "Тереңдету", "Зертханадан кейін: AO17 Senior модульдері, модельдер мен құралдар. «Кіру керек» белгісі бар сабақ мұғалімнің сыныбына қосылған аккаунтпен ашылады.", f"{len(a['deep'])} бөлім", listed(a["deep"]))]
     path = ST.path_html({
         "course": (len(a["labs"]), "3D курс", ", ".join(names), f"#lab-{a['labs'][0]}"),
         "module": (len(stages), "модуль", ", ".join(["Негіз", *names, "Тереңдету"]), "#route"),

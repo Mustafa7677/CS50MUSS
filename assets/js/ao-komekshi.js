@@ -257,7 +257,7 @@
       // Банк жоқ: академиялар ашық тұра береді. Себебі екеу: жабық сайтта рұқсат керек не желі үзілген
       const shut = (W.AO_GATED || []).includes(QUIZ) && ([401, 403].includes((fail || {}).status) || !(W.AO && W.AO.hasSession())), g = cs.querySelector("optgroup:last-child"), note = root.querySelector(".km-lock");
       g.disabled = true; g.label = shut ? "Курстар - кіру керек" : "Курстар - жүктелмеді";
-      note.innerHTML = shut ? `Академия сабақтары бәріне ашық. Курстардың сұрақтары мұғалім ашқан аккаунтпен ашылады: <a href="${esc(K.ROOT_URL || "")}login.html?next=komekshi.html">Кіру</a>` : "Курстардың сұрақтары жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз. Академия сабақтары дайын.";
+      note.innerHTML = shut ? `Академия сабақтары бәріне ашық. Курстардың сұрақтары мұғалімнің сыныбына қосылған аккаунтпен ашылады: <a href="${esc(K.ROOT_URL || "")}login.html?next=komekshi.html">Кіру</a>` : "Курстардың сұрақтары жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз. Академия сабақтары дайын.";
       note.hidden = false;
       if (!aidOf()) cs.value = "a:" + ACS[0].id;
     }

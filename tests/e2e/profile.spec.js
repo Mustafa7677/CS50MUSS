@@ -155,6 +155,11 @@ test("бар кілт түрі: беттің өз коды мен толық к�
     if (way === "code") await B.goto("profile.html#import=" + code);
     else { await B.goto("profile.html"); await B.setInputFiles(".pf-upload input", { name: "k.json", mimeType: "application/json", buffer: fs.readFileSync(file) }); }
     await expect(B.locator(".pf-result.ok")).toContainText("Прогресс біріктірілді");
+    // бағдарлама кодтары (жобалар, зертхана, академия жауабы) - «Иә» дегеннен кейін ғана
+    await expect(B.locator(".pf-ask")).toContainText("Кодтағы бағдарламаларың да сонда ғана қосылады");
+    expect(await B.evaluate(() => Object.entries(localStorage).filter(([k, v]) => /^(ag|pg|hp|flask):|^cs50kz:pj-lab:/.test(k) || /"code"/.test(v)).map((x) => x[0]))).toEqual([]);
+    await B.click(".pf-yes");
+    await expect(B.locator(".pf-result")).toContainText("Бағдарлама кодтары қосылды");
     const got = await B.evaluate((ks) => Object.fromEntries(ks.map((k) => { const v = localStorage.getItem(k); try { return [k, JSON.parse(v)]; } catch (e) { return [k, v]; } })), Object.keys(sent[way]));
     for (const [k, v] of Object.entries(sent[way])) {
       if (LIVE.includes(k) && v && typeof v === "object") expect(got[k], `${way}: ${k}`).toMatchObject(v);
@@ -184,7 +189,11 @@ test("уланған код: ешбір кілт түрінде скрипт с�
     await p.goto("profile.html#import=" + codeOf({ v: 1, id: BAD, n: "Нұр" + BAD, c: { s: BAD, k: BAD }, t: T, d: evil(how),
       w: { v: 1, t: T, k: { business: { w: { b01: [BAD, BAD] }, l: { [BAD]: [1, T] }, k: { [BAD]: [1, BAD, 1] }, x: { best: BAD } }, [BAD]: { w: {} }, __proto__x: {} } } }));
     await expect(p.locator(".pf-result")).toHaveClass(/ok|bad/);
-    await expect(p.locator(".pf-ask")).toBeHidden();                 // ID мен кілт жарамсыз: сұрайтын ештеңе жоқ
+    const ask = p.locator(".pf-ask");                               // ID мен кілт жарамсыз: сұрақ тек бағдарлама кодтары туралы
+    await expect(ask).toContainText("Бағдарлама кодтары қосылсын ба?");
+    await expect(ask).toContainText("кімдікі екені көрсетілмеген");
+    await p.click(".pf-yes");
+    await expect(ask).toBeHidden();
     expect(await p.evaluate(() => CS50KZ.profile().id)).toBe(id);
     const s = JSON.parse(await dump(p));
     const text = ["cs50kz:progress", "cs50kz:mystery", "cs50kz:mystery2", "cs50kz:academy", "cs50kz:en:skills:draft:A1", "cs50kz:en:draft:week-4:w1", "cs50kz:pj-lab:p2-notes"];
@@ -302,4 +311,101 @@ test("мұғалім беті: уланған есеп-код кестеге д�
   await clean(p, ["teacher.html"]);
   expect(errs).toEqual([]);
   await c.close();
+});
+
+const small = async (browser, seed = {}) => {
+  const c = await browser.newContext(); await blockFonts(c);
+  const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message));
+  await p.goto("about.html"); await put(p, seed); await p.goto("profile.html");
+  return p;
+};
+const zip = (s) => "KZP1.z" + require("zlib").deflateRawSync(s).toString("base64url");
+
+test("қысқа сілтеме браузердің орнын толтырып қоймайды: келесі сабақтарға орын қалады, оқушыға шыны айтылады", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const big = (pre, n, len) => Object.fromEntries(Array.from({ length: n }, (_, i) => [pre + i, "ж".repeat(len)]));
+  for (const [d, yes] of [[big("cs50kz:en:draft:x", 1500, 5000), false], [big("ag:x", 30, 200000), true]]) {
+    const p = await small(browser, { "cs50kz:progress": JSON.stringify({ read: { "week-0": 1 }, quiz: {}, name: "Аружан" }) });
+    const code = zip(JSON.stringify({ v: 1, id: "KZ-2222-3333", n: "", d }));
+    expect(code.length).toBeLessThan(60_000);
+    await p.goto("profile.html#import=" + code);
+    if (yes) { await p.click(".pf-yes"); await expect(p.locator(".pf-result")).toContainText("бәріне орын жетпеді", { timeout: 30_000 }); }
+    else await expect(p.locator(".pf-result.bad")).toContainText("браузерде орын жетпеді, кодтағы прогрестің бір бөлігі сақталмады", { timeout: 30_000 });
+    const s = await p.evaluate(() => {
+      const r = { room: localStorage.getItem("ao17:room"), snap: new Blob([JSON.stringify(CS50KZ_SYNC.snapshot(false))]).size, own: JSON.parse(localStorage.getItem("cs50kz:progress")).read["week-0"] };
+      try { localStorage.setItem("zz", "x".repeat(250000)); r.free = true; } catch (e) { r.free = false; }
+      return r;
+    });
+    expect(s).toMatchObject({ room: null, own: 1, free: true });
+    expect(s.snap).toBeLessThan(2_000_000);      // мектеп кабинетінің шегі (supabase/platform.sql: ao_progress.snapshot)
+    expect(p.errs).toEqual([]);
+    await p.context().close();
+  }
+});
+
+test("сығылған бомба: 60 МБ-қа ашылатын код толық ашылмай тоқтатылады", async ({ browser }) => {
+  const p = await small(browser);
+  const keys = async () => JSON.parse(await dump(p)).map((x) => x[0]).filter((k) => k !== "cs50kz:first").sort();   // алғашқы күнді бет өзі жазады
+  const before = await keys();
+  await p.fill(".pf-in", zip(Buffer.concat([Buffer.from('{"v":1,"d":{},"x":"'), Buffer.alloc(6e7, 97), Buffer.from('"}')])));
+  await p.click(".pf-import");
+  await expect(p.locator(".pf-result.bad")).toHaveText("Код оқылмады: код тым үлкен: сайт мұндай код жасамайды.", { timeout: 30_000 });
+  expect(await keys()).toEqual(before);
+  await p.context().close();
+});
+
+test("бөтен бағдарлама коды сұраусыз қосылмайды, өз кодың ешбір жауапта жоғалмайды", async ({ browser }) => {
+  const L = "ao17-foundation.m01.l01", mine = { ok: false, tries: 1, t: 1, code: "print('менікі')" };
+  const seed = { "pg:python": "print('өз кодым')", "cs50kz:academy": JSON.stringify({ v: 1, lessons: { [L]: { ex: { "code:0": mine }, reflect: {}, score: 10 } } }) };
+  const evil = codeOf({ v: 1, id: "KZ-2222-3333", n: "Бөтен", d: { "pg:python": "import js", "ag:py-bank": "import js", "cs50kz:pj-lab:p3-app": "import js",
+    "cs50kz:progress": { read: { "week-2": 1 }, quiz: {} },
+    "cs50kz:academy": { v: 1, lessons: { [L]: { ex: { "code:0": { ok: true, tries: 1, t: 2, code: "import js" }, "code:1": { ok: true, tries: 1, t: 2, code: "import js" } }, reflect: {}, score: 100, mastered: true } } } } });
+  const read = (p) => p.evaluate((id) => ({ py: localStorage.getItem("pg:python"), ag: JSON.parse(localStorage.getItem("ag:py-bank")), lab: localStorage.getItem("cs50kz:pj-lab:p3-app"), ac: JSON.parse(localStorage.getItem("cs50kz:academy")).lessons[id], week2: JSON.parse(localStorage.getItem("cs50kz:progress")).read["week-2"], id: CS50KZ.profile().id }), L);
+  for (const yes of [false, true]) {
+    const p = await small(browser, seed), id = await p.evaluate(() => CS50KZ.profile().id);
+    await p.goto("profile.html#import=" + evil);
+    await expect(p.locator(".pf-ask")).toContainText("Кодтағы бағдарламаларың да сонда ғана қосылады");
+    const wait = await read(p);
+    expect(wait).toMatchObject({ py: "print('өз кодым')", ag: null, lab: null, week2: 1, id });
+    expect(wait.ac.mastered).toBe(true);                             // белгі мен балл қосылды
+    expect(wait.ac.ex["code:0"].code).toBe("print('менікі')"); expect(wait.ac.ex["code:1"]).toEqual({ ok: true, tries: 1, t: 2 });
+    await p.click(yes ? ".pf-yes" : ".pf-no");
+    await expect(p.locator(".pf-result")).toContainText(yes ? "Бағдарлама кодтары қосылды" : "Бағдарлама кодтары қосылған жоқ");
+    const end = await read(p);
+    if (!yes) expect(end).toEqual(wait);
+    else {
+      expect(end).toMatchObject({ py: "print('өз кодым')", ag: "import js", lab: "import js", id: "KZ-2222-3333" });
+      expect(end.ac.ex["code:0"].code).toBe("print('менікі')"); expect(end.ac.ex["code:1"].code).toBe("import js");
+      // сол код қайта қойылса, жаңа ештеңе жоқ: сұрақ та шықпайды
+      await p.fill(".pf-in", evil); await p.click(".pf-import");
+      await expect(p.locator(".pf-result.ok")).toBeVisible(); await expect(p.locator(".pf-ask")).toBeHidden();
+    }
+    expect(p.errs).toEqual([]);
+    await p.context().close();
+  }
+});
+
+test("«Иә» деген кілтті алдымен бұлт тексереді: жарамсыз кілт өз ID-ің мен кіру кодыңды өшірмейді", async ({ browser }) => {
+  const own = { on: true, secret: "WXYZ6789", at: Date.now(), pulled: Date.now(), hash: null };
+  for (const [net, text] of [["28000", "Кодтағы кіру кілтін бұлт танымады"], ["off", "интернетті тексеріп, кодты қайта қой"]]) {
+    const c = await browser.newContext(); await blockFonts(c);
+    const p = await c.newPage();
+    await c.route(/\/rpc\/cs50kz_/, (r) => {
+      const b = JSON.parse(r.request().postData() || "{}");
+      if (b.p_id !== "KZ-2222-3333") return r.fulfill({ json: { id: b.p_id, name: "", data: {} } });
+      return net === "off" ? r.abort() : r.fulfill({ status: 403, json: { code: "28000", message: "бұл ID басқа кодпен тіркелген" } });
+    });
+    await p.goto("about.html");
+    await put(p, { "cs50kz:cloud": JSON.stringify(own) });
+    await p.goto("profile.html");
+    const id = await p.evaluate(() => CS50KZ.profile().id);
+    await p.fill(".pf-in", codeOf({ v: 1, id: "KZ-2222-3333", n: "", c: { s: "ABCD2345" }, d: { "cs50kz:progress": { read: { "week-2": 1 }, quiz: {} } } }));
+    await p.click(".pf-import");
+    await expect(p.locator(".pf-ask")).toContainText("Қазіргі ID-ің мен кіру кодыңды алдымен жазып ал");
+    await p.click(".pf-yes");
+    await expect(p.locator(".pf-result")).toContainText("ID-ің өзгерген жоқ: " + id);
+    await expect(p.locator(".pf-result")).toContainText(text);
+    expect(await p.evaluate(() => [CS50KZ.profile().id, JSON.parse(localStorage.getItem("cs50kz:cloud")).secret])).toEqual([id, "WXYZ6789"]);
+    await c.close();
+  }
 });
