@@ -53,6 +53,7 @@ import registry as RG  # noqa: E402  барлық академияның бір�
 import ldepth as DP  # noqa: E402  AO17 түсіндіру стандартының тереңдік қабаты (tools/academy/depth/, docs/EXPLANATION-STANDARD.md)
 import passport as PSP  # noqa: E402  «Дағдылар паспорты» (academy/passport.html, assets/js/ao-passport.js)
 import techexam as TX  # noqa: E402  технология академияларының емтиханы: зертхана сұрақтарынан
+import wingplan as WP  # noqa: E402  мұғалімнің сабақ жоспары (komekshi.html?lesson=): academy/*/plan.js, academy/plan-index.js
 import winglite as WL  # noqa: E402  сегіз қанаттың жеңіл нұсқасы: формат жолағы мен «Ойын мен карточка»
 import wingexam as WX  # noqa: E402  академия емтиханы мен карточка қайталауы (academy/<академия>/exam.html, review.html, bank.js)
 sys.path.insert(0, str(ROOT / "assets" / "py"))
@@ -1223,6 +1224,10 @@ def build(write=True):
         if not cat_fp.exists() or cat_fp.read_text(encoding="utf-8") != PC.js_text():
             print(f"academy: ТЕКСЕРУДЕН ӨТПЕДІ:\n  {PC.REL} ескірген: python3 tools/academy_build.py іске қосыңыз")
             sys.exit(1)
+        old_plans = WP.check()
+        if old_plans:
+            print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *old_plans, sep="\n  ")
+            sys.exit(1)
         old_banks = WX.stale(ROOT) + [rel for rel, text in lite_files(lessons).items() if not (ROOT / rel).exists() or (ROOT / rel).read_text(encoding="utf-8") != text]   # емтихан мен қайталаудың дерегі (academy/<академия>/bank.js) форматтардың мазмұнымен бірге жаңарады
         if old_banks:
             print(f"academy: ТЕКСЕРУДЕН ӨТПЕДІ:\n  ескірген: {', '.join(old_banks)}. python3 tools/academy_build.py іске қосыңыз")
@@ -1266,6 +1271,7 @@ def build(write=True):
         "window.AO17_MODULES = " + json.dumps(names, ensure_ascii=False, sort_keys=True) + ";\n", encoding="utf-8")
     # Жабық платформа (admin.html, student.html): академия сабақтарын тапсырма етіп беру және журнал (assets/js/ao-acad.js)
     (ROOT / PC.REL).write_text(PC.js_text(), encoding="utf-8")
+    WP.write()   # сабақ жоспарының дерегі: мәтін өзгерсе, бірге жаңарады
     (ROOT / "docs" / "academy").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "academy" / "status.json").write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "docs" / "academy" / "curriculum.md").write_text(curriculum_md(st), encoding="utf-8")

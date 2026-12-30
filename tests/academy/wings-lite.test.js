@@ -57,6 +57,23 @@ test("математика: ойын мен карточкадағы әр фор
   assert.ok(n > 3000, String(n));
 });
 
+test("сабақтан бөлек тұрғанда да түсінікті: формуладан тыс TeX, жоғалған үтір, «Негіздеме», мәтінсіз қалған сұрақ жоқ", () => {
+  for (const d of D) {
+    const walk = (x, at) => {
+      if (Array.isArray(x)) return x.forEach((y) => walk(y, at));
+      if (typeof x !== "string") return;
+      assert.ok(!/[\d]\{\}/.test(x), `${at}: ондық үтір жоғалған: ${x}`);
+      assert.ok(!/\\[A-Za-z]{2,}|[_^]\{/.test(x.replace(/\$[^$]*\$/g, "")), `${at}: формуладан тыс TeX: ${x}`);
+    };
+    walk([d.terms, d.facts, d.order ? [d.order.q, d.order.s] : [], d.sort ? d.sort.items : [], d.quiz, d.cards], `${d.f} ${d.id}`);
+    for (const t of [...d.terms.map((x) => x[2]), ...d.cards.map((x) => x[3])]) assert.ok(!/^Негіздеме/.test(t), `${d.id}: анықтаманың орнында дәлел тұр: ${t}`);
+    for (const [q] of d.quiz) {
+      assert.ok(!/^транскрипт|жоспары бойынша|^(?:which choice (?:completes|best states)|as used in)/i.test(q), `${d.id}: мәтінсіз сұрақ: ${q}`);
+      if (d.m) assert.ok(/[а-яәғқңөұүһі]{3}/i.test(q.replace(/\$[^$]*\$/g, "")), `${d.id}: сұрағы жоқ формула: ${q}`);
+    }
+  }
+});
+
 test("сүзгі сынық мәтінді өткізбейді, бүтінін өткізеді", () => {
   const r = JSON.parse(py(`import json, winglite as W
 bad = ["", "Жауабы:", "а, б,", "«ашық", "(ашық", "<b>x</b>", "**x**", "$x", "\\\\frac12", ", басы жоқ", "x" * 60]

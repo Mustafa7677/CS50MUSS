@@ -22,6 +22,8 @@
   const NAME = {}, WHAT = {};
   tabs.forEach((a) => { NAME[a.dataset.w] = $("b", a).textContent; WHAT[a.dataset.w] = $("small", a).textContent; });
   const wall = (k) => $(`a[data-w="${k}"]`, yurt);
+  const TITLE = {};   // форматтың атауы: киіз үйдегі сегіз қабырғаның жазуынан
+  $$("a.yw", yurt).forEach((a) => { TITLE[a.dataset.w] = a.getAttribute("aria-label").split(":")[0]; });
   let cur = "", rest = "", audio = null;
   box.classList.add("is-js");
   $$(".yw", yurt).forEach((a, i) => a.style.setProperty("--i", i));
@@ -41,7 +43,7 @@
       yurt.classList.remove("is-rise");
     }
     if (how === "go") {
-      demo.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" });
+      (innerWidth < 860 ? $(".hw-stage") : demo).scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" });
       const h = $(`#dm-${k} h3`);
       h.setAttribute("tabindex", "-1");
       h.focus({ preventScroll: true });
@@ -56,7 +58,8 @@
   });
   // Сенсорлы экранда бірінші түрту қабырғаны жағып, атын айтады және үлгіні ауыстырады; екіншісі (не астындағы сілтеме) үлгіге түсіреді.
   let touch = false;
-  yurt.addEventListener("pointerdown", (e) => { touch = e.pointerType === "touch"; });
+  yurt.addEventListener("pointerdown", (e) => { touch = e.pointerType === "touch"; if (touch) cap.setAttribute("role", "status"); });
+  document.addEventListener("keydown", () => { touch = false; });
   yurt.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-w]"), k = a && a.getAttribute("data-w");
     if (!a || !plain(e)) return;
@@ -200,37 +203,41 @@
   const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
   const keys = [];
   try { for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i) || ""); } catch (e) { /* жеке режим */ }
+  // «Артқа» басылып, бет жадтан қайта ашылса, жолақ ескі күйінде қалмайды
+  const state = () => keys.filter((k) => /^(ao17:|cs50kz:(progress|last|cloud))/.test(k)).concat("cs50kz:progress").map(get).join();
+  const seen = state(), count = keys.length;
+  window.addEventListener("pageshow", (e) => { if (e.persisted && (seen !== state() || localStorage.length !== count)) location.reload(); });
   const p = J("cs50kz:progress"), main = $("[data-main]"), strip = $("[data-back]");
   const name = typeof p.name === "string" && p.name.trim() ? p.name.trim().split(/\s+/)[0] : "";
   const read = Object.keys(obj(p.read)).filter((k) => p.read[k]);
-  let lecture = p.last && typeof p.last.id === "string" && /^[\w:-]+$/.test(p.last.id) ? p.last.id : "";
+  let lecture = p.last && typeof p.last.id === "string" && /^(?:(?:python|sql|ai|web|cpp|java|en|math):)?(?:week-\d{1,3}|ai)$/.test(p.last.id) ? p.last.id : "";
   // басқа курстардың соңғы беті өз кілтінде (cs50kz:last:<курс>), CS50x-тің соңғысы болмаса - соны аламыз
   for (const k of keys) {
     const m = k.match(/^cs50kz:last:(python|sql|ai|web|cpp|java|en|math)$/);
     if (!m || lecture) continue;
     const o = J(k);
-    if (typeof o.id === "string" && /^[\w-]+$/.test(o.id)) lecture = m[1] + ":" + o.id;
+    if (typeof o.id === "string" && /^week-\d{1,3}$/.test(o.id)) lecture = m[1] + ":" + o.id;
   }
 
   // Форматтар: академия кілтіндегі fmt.w - {сабақ: {қанат: уақыты}}, fmt.srs - карточкалардың кестесі (assets/js/ao-wings.js)
   const day = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  let lastWing = null;
-  const due = {};
-  let dueN = 0;
+  const now = Date.now(), WINGS = Object.keys(TITLE), when = (v) => (typeof v === "number" && v > 0 && v <= now + 864e5 ? v : 0);
+  const visits = [], due = {};   // visits - форматы ашылған сабақтар (кейін жаңасы алынады), due - {академия: {сабақ: бүгінгі карточка саны}}
   keys.forEach((k) => {
     const m = /^ao17:([a-z0-9-]{1,32})$/.exec(k);
     if (!m) return;
     const s = J(k), f = obj(s.fmt), W = obj(f.w);
     Object.keys(W).forEach((lid) => {
-      const w = obj(W[lid]), t = Math.max(0, ...Object.values(w).map(Number).filter(Number.isFinite));
-      if (/^[a-z]\d\d$/.test(lid) && t && (!lastWing || t > lastWing.t)) lastWing = { aid: m[1], lid, t, w, test: !!obj(obj(s.lessons)[lid]).quiz };
+      const w = obj(W[lid]), up = WINGS.filter((x) => when(w[x])), L = obj(obj(s.lessons)[lid]);
+      if (/^[a-z]\d\d$/.test(lid) && up.length) visits.push({ aid: m[1], lid, up, test: !!L.quiz, t: Math.max(when(L.t), ...up.map((x) => w[x])) });
     });
     const srs = obj(f.srs);
     Object.keys(srs).forEach((c) => {
-      const lid = c.split("-")[0];
-      if (srs[c] && typeof srs[c].due === "string" && srs[c].due <= day && /^[a-z]\d\d$/.test(lid)) { dueN++; const id = m[1] + "/" + lid; due[id] = (due[id] || 0) + 1; }
+      const lid = c.split("-")[0], d = obj(srs[c]).due;
+      if (typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) && d <= day && /^[a-z]\d\d$/.test(lid)) { const x = due[m[1]] = due[m[1]] || {}; x[lid] = (x[lid] || 0) + 1; }
     });
   });
+  visits.sort((x, y) => y.t - x.t);
   const acad = keys.some((k) => k.startsWith("ao17:"));
   const back = acad || read.length > 0 || !!lecture;
   if (!back) { if (!still() && !cur) yurt.classList.add("is-rise"); return; }
@@ -243,6 +250,9 @@
   if (!acad) return;
 
   const load = (rel) => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = base + rel; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  // Дауысы әзірге жазылмаған сабақта «Тыңдау» жоқ: бар сабақтардың тізімі бетте тұр (home_hub.py: data-voiced="business finance:f07,f08")
+  const voice = (hub.dataset.voiced || "").split(" ").map((x) => x.split(":"));
+  const voiced = (aid, lid) => voice.some(([a, l]) => a === aid && (!l || l.split(",").includes(lid)));
   const need = (g, rel) => () => (window[g] ? null : load(rel));
   Promise.resolve().then(need("AO_CATALOG", "assets/js/ao-catalog.js")).then(need("AOAcad", "assets/js/ao-acad.js")).then(need("AOStudent", "assets/js/ao-student.js")).then(() => {
     const X = window.AOAcad, S = window.AOStudent;
@@ -256,32 +266,37 @@
     });
     // соңғы сабақ: форматы ашылған сабақ, ол толық біткен болса - келесісі
     const ORDER = ["f", "r", "c", "t", "s", "g", "k", "a"], AT = { r: "#s1", t: "#tool" };
-    const hit = lastWing && X.find(`${lastWing.aid}/${lastWing.lid}`);
+    const last = visits.find((x) => X.find(`${x.aid}/${x.lid}`)), next = S.resume(X, dg);
     let v = null;
-    if (hit) {
-      const left = ORDER.filter((k) => !lastWing.w[k]), n = 8 - left.length;
-      if (left.length || !lastWing.test) {
-        const k = left[0];
-        v = { a: hit.a, L: hit.L, n, w: lastWing.w, test: lastWing.test, hash: k ? AT[k] || "#wp-" + k : "#quiz", step: k ? `Келесі қадам: ${NAME[k]}` : "Келесі қадам: тест, шаңырақты көтер", k: "Соңғы сабағың" };
+    if (last && !(next && next.last > last.t)) {   // содан кейін басқа сабақтың тесті тапсырылса, жолақ соны жалғастырады
+      const hit = X.find(`${last.aid}/${last.lid}`), have = ORDER.filter((k) => k !== "a" || last.up.includes("a") || voiced(last.aid, last.lid));
+      const k = have.find((x) => !last.up.includes(x));
+      if (k || !last.test) {
+        v = { a: hit.a, L: hit.L, up: last.up, n: last.up.length, all: have.length, test: last.test, hash: k ? AT[k] || "#wp-" + k : "#quiz",
+          step: k ? `Келесі қадам: ${TITLE[k]}` : "Келесі қадам: тест, шаңырақты көтер", k: "Соңғы сабағың" };
       }
     }
-    const r = v ? null : S.resume(X, dg);
-    if (r) v = { a: r.a, L: r.L, n: 0, w: null, hash: "", step: `${r.done} / ${r.total} сабақ аяқталды`, k: r.kind === "started" ? "Басталған сабақ" : "Келесі сабақ" };
+    if (!v && next) v = { a: next.a, L: next.L, hash: "", step: `${next.done} / ${next.total} сабақ аяқталды`, k: next.kind === "started" ? "Басталған сабақ" : "Келесі сабақ" };
     if (!v) return;
     const href = base + X.href(v.a, v.L) + v.hash;
     go(href);
-    if (v.w) {
+    if (v.up) {
       yurt.classList.add("is-back");
-      Object.keys(v.w).forEach((k) => $$(`[data-w="${k}"], [data-spill="${k}"]`, yurt).forEach((e) => e.classList.add("on")));
+      if (v.all < 8) wall("a").classList.add("off");
+      v.up.forEach((k) => $$(`[data-w="${k}"], [data-spill="${k}"]`, yurt).forEach((e) => e.classList.add("on")));
       if (v.test) wall("top").classList.add("on");
-      rest = `Соңғы сабағыңда <b>${v.n} / 8 қанат</b> көтерілді${v.test ? ", шаңырақ орнында" : ""}.`;
+      rest = `Соңғы сабағыңда <b>${v.n} / ${v.all} қанат</b> көтерілді${v.test ? ", шаңырақ орнында" : ""}.`;
       if (!cur) say("");
     }
-    const many = Object.keys(due).filter((id) => X.find(id)).sort((x, y) => due[y] - due[x])[0];
-    strip.innerHTML = `${v.w ? `<div class="hw-bw" aria-hidden="true">${ORDER.map((_, i) => `<i${i < v.n ? ' class="on"' : ""}></i>`).join("")}</div>` : `<svg class="hw-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>`}
+    // бүгінгі карточка: бір сабақтікі болса - сол сабаққа, бірнешеуінікі болса - академияның қайталау бетіне (саны сол бетте көрінетінімен бірдей)
+    const cards = Object.keys(due).map((aid) => {
+      const l = Object.keys(due[aid]).filter((x) => X.find(`${aid}/${x}`));
+      return { n: l.reduce((n, x) => n + due[aid][x], 0), to: `academy/${aid}/` + (l.length === 1 ? `${l[0]}.html#wp-k` : "review.html") };
+    }).filter((x) => x.n).sort((x, y) => y.n - x.n)[0];
+    strip.innerHTML = `${v.up ? `<div class="hw-bw" aria-hidden="true">${Array.from({ length: v.all }, (_, i) => `<i${i < v.n ? ' class="on"' : ""}></i>`).join("")}</div>` : `<svg class="hw-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>`}
       <div><p class="hw-bk">${name ? `Қайта қош келдің, ${esc(name)}! ` : ""}${v.k}</p>
         <h2><a href="${esc(base + X.href(v.a, v.L))}">${esc(v.L.t || v.L.id)}</a></h2>
-        <p class="hw-bm"><span>${esc(v.a.kk)}</span>${v.w ? `<span>${v.n} / 8 қанат${v.test ? ", шаңырақ орнында" : ""}</span>` : ""}${many ? `<a href="${esc(base + "academy/" + many + ".html#wp-k")}">Бүгін қайталайтын ${dueN} карточка</a>` : ""}<a href="${esc(base)}academy/study.html">Менің прогресім</a></p></div>
+        <p class="hw-bm"><span>${esc(v.a.kk)}</span>${v.up ? `<span>${v.n} / ${v.all} қанат${v.test ? ", шаңырақ орнында" : ""}</span>` : ""}${cards ? `<a href="${esc(base + cards.to)}">Бүгін қайталайтын ${cards.n} карточка</a>` : ""}<a href="${esc(base)}academy/study.html">Менің прогресім</a></p></div>
       <div class="hw-ba"><a class="btn gold" href="${esc(href)}">Жалғастыру</a><span>${esc(v.step)}</span></div>`;
     strip.hidden = false;
   }).catch(() => { /* желі жоқ: жолақ жасырын қалады */ });

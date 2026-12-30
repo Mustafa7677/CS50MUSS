@@ -11,6 +11,7 @@
 .hw-sh { display: grid; gap: 6px; margin-bottom: 18px; }
 .hw-sh p { color: var(--muted); line-height: 1.55; max-width: 76ch; text-wrap: pretty; }
 /* мазмұн айналдырғанда кешігіп шықпайды (main.js initCinema) */
+.hw-demo .hw-sh p { max-width: none; }
 .hw .cine-wait { opacity: 1; transform: none; }
 .hw :is(.hw-sh, .hw-note, .hw-who) a { color: var(--link); font-weight: 600; }
 
@@ -38,7 +39,7 @@
 /* киіз үй: сөнік қанат - жай тор, жанған қанат - ішінен түскен жарық */
 .hw-yurt { grid-area: y; align-self: end; display: grid; }
 .yurt { display: block; width: 100%; height: auto; overflow: visible; }
-.yurt a { cursor: pointer; }
+.yurt a { cursor: pointer; -webkit-tap-highlight-color: transparent; } .yurt .yw.off:not(.cur, :hover, :focus-visible) { opacity: .45; }
 .yurt a:focus { outline: none; }
 .y-gr { fill: url(#y-grd); }
 .y-sh { fill: #0d0805; opacity: .65; }
@@ -88,6 +89,19 @@
   .hw-go { gap: 10px; padding: 0 0 16px; } .hw-q button span { display: none; }
   .hw .hw-acts .btn { flex: 1 1 100%; } 
 }
+/* жатық телефон, жатық планшет, 200% үлкейту: мәтін мен батырма сол жақта, үй оң жақта */
+@media (min-width: 640px) and (max-width: 999px) and (orientation: landscape) {
+  .hw-hero { grid-template: "t y" auto "g y" 1fr / minmax(0, 1fr) minmax(0, 1.05fr); gap: 0 18px; padding: 22px 14px 0 24px; }
+  .hw-hero h1 { font-size: 1.75rem; } .hw-lead { gap: 8px; } .hw-s { font-size: .98rem; line-height: 1.45; }
+  .hw-yurt { align-self: center; width: 100%; margin: 0; } .hw-go { gap: 10px; padding: 12px 0 22px; }
+  .hw-q button span { display: none; } .hw .hw-acts .btn { flex: 1 1 auto; padding-inline: 12px; }
+}
+@media (min-width: 640px) and (max-width: 999px) and (orientation: landscape) and (max-height: 460px) { .hw-k { display: none; } .hw-hero { padding-top: 12px; } .hw-lead { gap: 4px; } .hw-s { font-size: .92rem; } .hw-go { gap: 8px; padding-top: 8px; } }
+/* аласа телефон (360×640): басты батырма төменгі жолақтың астында қалмайды */
+@media (max-width: 560px) and (max-height: 700px) {
+  .hw-hero { padding-top: 12px; } .hw-lead { gap: 5px; } .hw-s { font-size: .92rem; line-height: 1.42; }
+  .hw-yurt { margin: 0; } .yurt { width: 84%; margin: 0 auto; } .hw-cap { min-height: 34px; padding: 0 0 4px; } .hw-go { gap: 8px; }
+}
 /* бірінші келгенде қанаттар кезекпен жанып, үй бір рет «көтеріледі» */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion) .yurt.is-rise .yw-f { animation: hw-rise .9s calc(.12s * var(--i, 0) + .25s) both; }
@@ -101,6 +115,7 @@
 /* мұғалім тапсырмасы мен хабарламасы (assets/js/cloud.js homeBanner): сынып пен тапсырма болса ғана келеді */
 .hh-learn .tk-home { display: grid; gap: 12px; width: 100%; margin: 0; }
 .hh-learn :is(.tk-banner, .ms-banner) { align-items: center; gap: 12px 18px; margin: 0; padding: 16px 22px; border: 1px solid var(--accent); border-radius: 18px; background: var(--surface); box-shadow: none; }
+.hh-learn :is(.tk-banner, .ms-banner) > div { min-width: 0; overflow-wrap: anywhere; }
 .hh-learn .ms-banner { align-items: flex-start; border-color: var(--border); } .hh-learn .tk-banner.done { border-color: var(--ok); }
 .hh-learn :is(.tk-ico, .ms-ico) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='8' height='4' x='8' y='2' rx='1' ry='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Cpath d='M12 11h4'/%3E%3Cpath d='M12 16h4'/%3E%3Cpath d='M8 11h.01'/%3E%3Cpath d='M8 16h.01'/%3E%3C/svg%3E"); width: 28px; height: 28px; font-size: 0; background: var(--accent); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 .hh-learn .ms-ico { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'/%3E%3Cpath d='M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14'/%3E%3Cpath d='M8 6v8'/%3E%3C/svg%3E"); background: var(--gold-text); } .hh-learn .tk-banner.done .tk-ico { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E"); background: var(--ok); }
@@ -111,6 +126,7 @@
 .hw-back[hidden] { display: none; }
 .hw-back .hw-bw { display: grid; grid-template-columns: repeat(4, 12px); gap: 5px; align-content: center; }
 .hw-back .hw-bw i { width: 12px; height: 22px; border-radius: 3px; border: 1.5px solid var(--border); background: var(--surface-2); } .hw-back .hw-bw i.on { background: var(--gold); border-color: var(--gold); }
+.hw-back > div { min-width: 0; overflow-wrap: anywhere; }
 .hw-back .hw-bk { color: var(--gold-text); font-weight: 700; font-size: .9rem; }
 .hw .hw-back h2 { font-size: 1.22rem; padding: 0; background: none; } .hw-back h2 a { color: var(--text); text-decoration: none; } .hw-back h2 a:hover { text-decoration: underline; }
 .hw-back .hw-bm { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: .95rem; } .hw-back .hw-bm a { display: inline-block; padding: 3px 0; color: var(--link); font-weight: 600; } .hw-back .hw-bm span { padding: 3px 0; }

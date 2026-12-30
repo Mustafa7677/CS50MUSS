@@ -140,7 +140,7 @@ test("киіз үй: тінтуір, пернетақта және саусақ�
   await page.hover('.yw[data-w="f"] .yw-r');
   await expect(cap).toContainText("Көру");
   await page.hover("h1");
-  await expect(cap).toContainText("Қабырғаны таңда");
+  await expect(cap).toContainText("Қанатты таңда");
   await page.focus('.yw[data-w="s"]');
   await expect(cap).toContainText("Жағдаят");
   await page.keyboard.press("Enter");
@@ -345,6 +345,74 @@ test("форматпен оқыған оқушы: көтерілген қана�
   await expect(page.locator("[data-cap]")).toContainText("3 / 8 қанат");
   expect(await axeOn(page, "#main")).toEqual([]);
   expect(errs).toEqual([]);
+});
+
+// Бетті берілген прогреспен ашады
+async function withState(page, state) {
+  await page.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); }, state);
+  await page.goto("index.html");
+}
+
+test("дауысы жоқ сабақта жеті қанат саналады, «Тыңдау» қадамы ұсынылмайды; сабақ бетіндегі санмен бірдей", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("index.html");
+  const voiced = (await page.locator("main#main").getAttribute("data-voiced")).split(" ").map((x) => x.split(":"));
+  const html = (l) => fs.readFileSync(path.join(ROOT, `academy/business/${l}.html`), "utf-8");
+  const ids = fs.readdirSync(path.join(ROOT, "academy/business")).filter((f) => /^b\d\d\.html$/.test(f)).map((f) => f.slice(0, 3));
+  const has = (l) => voiced.some(([a, x]) => a === "business" && (!x || x.split(",").includes(l)));
+  expect(ids.length).toBeGreaterThan(5);
+  for (const l of ids) expect(has(l), `${l}: басты бет пен сабақ бетінің аудиосы туралы дерегі бірдей`).toBe(html(l).includes('id="wp-a"'));
+  const mute = ids.find((l) => !has(l)), t = Date.now(), w = Object.fromEntries("rfctsgk".split("").map((k, i) => [k, t - 9000 + i]));
+  test.skip(!mute, "Бизнес мектебінің барлық сабағының аудиосы дайын");
+  await withState(page, { "ao17:business": { lessons: {}, fmt: { w: { [mute]: w } } } });
+  const r = page.locator("[data-back]");
+  await expect(r).toContainText("7 / 7 қанат");
+  await expect(r.locator(".hw-bw i")).toHaveCount(7);
+  await expect(r).toContainText("Келесі қадам: тест, шаңырақты көтер");
+  await expect(r.locator("a.btn")).toHaveAttribute("href", new RegExp(`${mute}\\.html#quiz$`));
+});
+
+test("жалғастыру жолағы ең соңғы әрекетке қарайды; бірнеше сабақтың карточкасы қайталау бетіне апарады", async ({ page }) => {
+  await blockFonts(page.context());
+  const t = Date.now();
+  await withState(page, {
+    "ao17:agi": { lessons: {}, fmt: { w: { a02: { f: t - 9e8 } }, srs: { "a01-1": { due: "2026-01-01" }, "a02-1": { due: "2026-01-01" }, "a02-2": { due: "2026-01-01" } } } },
+    "ao17:career": { lessons: { c01: { quiz: true, t } } },
+    "ao17:nosuch": { fmt: { w: { a01: { f: t } } } },
+  });
+  const r = page.locator("[data-back]");
+  await expect(r.locator("a.btn")).toHaveAttribute("href", /academy\/career\/c02\.html$/);
+  await expect(r.locator('a[href$="academy/agi/review.html"]')).toHaveText("Бүгін қайталайтын 3 карточка");
+  expect(exists("academy/agi/review.html")).toBe(true);
+});
+
+test("бүлінген дерек пен өте ұзын мәтін бетті сындырмайды", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page), t = Date.now();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withState(page, {
+    "cs50kz:progress": { name: "<img/src=x/onerror=alert(1)>" + "Ұзын".repeat(30), read: { "week-0": 1 }, last: { id: "zzz:week-9" } },
+    "ao17:business": { lessons: null, fmt: { w: { b01: { 'x"]': t, f: t, r: "abc" }, b02: null, b03: [1] }, srs: { "b01-1": null, "b01-2": { due: "9999-99-99" } } } },
+    "ao17:finance": "{bad", "ao17:agi": "[1]",
+    "cs50kz:cloud": { on: true, cls: "ABC234", clsTitle: "Ы".repeat(80), task: { lecture: "week-1", due: "2027-01-01", note: "Ж".repeat(300) }, msg: { text: "https://example.kz/" + "a".repeat(300), set: t } },
+  });
+  const r = page.locator("[data-back]");
+  await expect(r).toContainText("1 / 8 қанат");
+  await expect(r.locator("img")).toHaveCount(0);
+  await expect(page.locator(".hh-learn .tk-banner")).toBeVisible();
+  await expect(page.locator("[data-main]")).toHaveAttribute("href", /academy\/business\/b01\.html#s1$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errs).toEqual([]);
+});
+
+test("аласа және жатық экран: негізгі батырма төменгі жолақтан жоғары", async ({ page }) => {
+  await blockFonts(page.context());
+  for (const [w, h] of [[360, 640], [375, 667], [844, 390], [900, 700]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("index.html");
+    const b = await page.locator("[data-main]").boundingBox();
+    expect(b.y + b.height, `${w}x${h}`).toBeLessThanOrEqual(h - 61);
+  }
 });
 
 test("тұрақты оқушы тек лекцияда: «Жалғастыру» сол лекцияға апарады; аты ғана бар қолданушы - жаңа", async ({ page }) => {

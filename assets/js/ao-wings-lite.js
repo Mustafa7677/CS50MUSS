@@ -5,8 +5,9 @@
   const $ = (s, r) => (r || document).querySelector(s), nav = $("[data-wl]"), sec = $("[data-wl-src]");
   if (!nav) return;
   const ROOT = document.currentScript.src.replace(/assets\/js\/.*/, ""), LID = nav.dataset.wl, KEY = nav.dataset.wlKey, t0 = Date.now();
-  const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
-  const sub = (o, k) => (o[k] && typeof o[k] === "object" ? o[k] : (o[k] = {}));
+  const obj = (v) => v && typeof v === "object" && !Array.isArray(v);   // бүлінген жад бетті сындырмайды
+  const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return obj(v) ? v : {}; } catch (e) { return {}; } };
+  const sub = (o, k) => (obj(o[k]) ? o[k] : (o[k] = {}));
   const fmt = () => sub(get(KEY), "fmt");
   const put = (fn) => { const s = get(KEY); fn(sub(s, "fmt")); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { const K = window.CS50KZ; if (K && K.unsaved) K.unsaved(); } };
   // тест бұрынғы кілттерден оқылады: лекция, CS сабағы, зертхана, IELTS/SAT
@@ -31,13 +32,20 @@
     paint();
     return true;
   }
-  const seen = (n, fn) => { if (n) new IntersectionObserver((e, o) => { if (e[0].isIntersecting && fn() !== 0) o.disconnect(); }, { threshold: .2 }).observe(n); };
+  // «Мәтін»: оқушы сабақтың соңына жетті және бетте 45 секундтан кем болған жоқ (ерте жетсе, сол жерде тұрған уақыты да саналады)
+  const end = sec || $("#quiz");
+  if (end) {
+    let at = 0;
+    const o = new IntersectionObserver((e) => { at = e[e.length - 1].isIntersecting; read(); }, { threshold: .2 });
+    const read = () => { const left = t0 + 45e3 - Date.now(); if (!at) return; if (left > 0) setTimeout(read, left); else { o.disconnect(); at = 0; raise("r"); } };
+    o.observe(end);
+  }
   document.addEventListener("ao17:cine-end", () => raise("f"));
-  seen(sec || $("#quiz"), () => (Date.now() - t0 < 45e3 ? 0 : raise("r")));
   addEventListener("focus", paint);
   document.addEventListener("click", () => setTimeout(paint, 400));
   paint();
   if (!sec) return;
+  let open = "";
   const box = $("[data-wl-box]", sec), load = (s) => CS50KZ.loadScript(s);
   const api = {
     LID, ROOT, fmt, put, sub, raise,
@@ -48,13 +56,15 @@
     const b = e.target.closest("[data-wl-open], a[href='#wp-k']");
     if (!b) return;
     e.preventDefault();
-    const k = b.dataset.wlOpen || "k";
-    sec.querySelectorAll("[data-wl-open]").forEach((x) => x.setAttribute("aria-expanded", x.dataset.wlOpen === k));
+    const k = b.dataset.wlOpen || "k", mark = (v) => sec.querySelectorAll("[data-wl-open]").forEach((x) => x.setAttribute("aria-expanded", x.dataset.wlOpen === v));
+    if (k === open) return b.dataset.wlOpen && box.scrollIntoView({ block: "nearest" });   // екі рет басу ойынды басынан бастамайды
+    open = k;
+    mark(k);
     box.innerHTML = '<p role="status">Ашылып жатыр...</p>';
     try {
       await load(sec.dataset.wlSrc);
       await load("assets/js/ao-wings-lite-cards.js");
-      await AO17LiteOpen(k, box, AO17Lite[LID], api, load);
-    } catch (x) { box.innerHTML = '<p role="alert">Ашылмады. Интернетті тексеріп, қайта бас.</p>'; }
+      if (k === open) await AO17LiteOpen(k, box, AO17Lite[LID], api, load, () => k === open);   // баяу желіде соңғы таңдалғаны ғана ашылады
+    } catch (x) { if (k !== open) return; open = ""; mark(""); box.innerHTML = '<p role="alert">Ашылмады. Интернетті тексеріп, қайта бас.</p>'; }
   });
 })();

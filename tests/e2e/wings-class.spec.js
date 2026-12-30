@@ -199,5 +199,7 @@ test("сызба екі күйде де толық көрінеді, проек�
       }), { message: `${u} ${w}x${h} ${at}` }).toEqual([]);
       if (at === "алдымен") { await page.keyboard.press("PageDown"); await expect(page.locator(".wt-rv")).toBeVisible(); }
     }
+    await page.locator('[data-wta="close"]').click();   // толық экраннан шықпай терезенің өлшемі өзгермейді
+    await expect.poll(() => page.evaluate(() => !document.fullscreenElement)).toBe(true);
   }
 });

@@ -249,6 +249,17 @@ def _full(aid):
     return sum(1 for lid, w in WK.load(aid).items() if WK.audio_of(aid, lid, w)["f"])
 
 
+def _voiced():
+    """Аудиосы бар сабақтар: «business finance:f07,f08» (академияның бәрі дайын болса, аты ғана). home-hub.js: дауысы жоқ сабақта жеті қанат саналады."""
+    out = []
+    for aid in WK.ids():
+        W = WK.load(aid)
+        have = [lid for lid, w in W.items() if any(WK.audio_of(aid, lid, w).values())]
+        if have:
+            out.append(aid if len(have) == len(W) else f"{aid}:{','.join(have)}")
+    return " ".join(out)
+
+
 def _demo(prefix):
     """Үлгі сабақтың сегіз форматынан бір-бір нақты бөлік. Мәтіні, сызбасы, кадры, комиксі, сұрағы - бәрі сабақтың өзінен."""
     import business as S
@@ -316,12 +327,13 @@ def _demo(prefix):
     first = wings[0][0]
     nav = "".join(f'<li><a href="#dm-{k}" data-w="{k}"{" aria-current=true" if k == first else ""}>{FG.ico(ic, "hw-ic")}<b>{n}</b><small>{d}</small></a></li>' for k, n, ic, d in wings)
     ps = "\n".join(f'          <section class="hw-p{" on" if k == first else ""}" id="dm-{k}" data-p="{k}" aria-label="{n}">{out[k][2]}<p class="hw-open"><a class="btn secondary" href="{page}{out[k][0]}" data-open>Сабақта ашу<span class="sr-only">: {out[k][1].lower()}</span></a><span aria-hidden="true">{out[k][1]}</span></p></section>' for k, n, _, _ in wings)
-    n8 = sum(_full(a) for a in WK.ids())
+    n8, n = sum(_full(a) for a in WK.ids()), sum(len(WK.load(a)) for a in WK.ids())
+    many = f" Осылай құрылған {n} сабақ бар" + (f", қазір {n8} сабақтың аудиосы да дайын." if 0 < n8 < n else ".")
     return f"""      <link rel="stylesheet" href="{prefix}assets/css/comic.css">
       <link rel="stylesheet" href="{prefix}assets/css/ao-wings.css">
       <section class="hw-demo" id="demo" aria-labelledby="hw-demo-t" style="--a:{S.A1};--a2:{S.A2}">
         <header class="hw-sh"><h2 id="hw-demo-t">Бір сабақты сегіз жолмен өтіп көр</h2>
-          <p>{H(S.KK)}, 1-сабақ: <a href="{page}">«{H(L["kk"])}»</a>.{f" Сегіз форматы түгел сабақ қазір: {n8}." if n8 >= 12 else ""}</p></header>
+          <p>{H(S.KK)}, 1-сабақ: <a href="{page}">«{H(L["kk"])}»</a>.{many}</p></header>
         <div class="hw-stage">
           <nav class="hw-tabs" aria-label="Сабақтың сегіз форматы"><ul>{nav}</ul></nav>
           <div class="hw-ps">
@@ -369,7 +381,7 @@ def hub_html(prefix=""):
     prac = "\n".join(f"""          <li><a href="{prefix}{h}">{FG.ico(ic, "hw-ic")}<b>{E(t)}</b><span>{E(d)}</span></a></li>""" for h, t, d, ic in PRACTICE if _target(h).exists())
     first = f"{prefix}academy/{DEMO[0]}/{DEMO[1]}.html"
     return f"""<!-- build:home-hub -->
-  <main class="hh hw" id="main" data-state="new">
+  <main class="hh hw" id="main" data-state="new" data-voiced="{_voiced()}">
     <div class="hw-in" id="today">
       <section class="hw-hero" aria-labelledby="hw-t">
         <div class="hw-lead">
@@ -379,7 +391,7 @@ def hub_html(prefix=""):
         </div>
         <div class="hw-yurt">
           {yurt_svg(first)}
-          <p class="hw-cap" data-cap><span data-cap-t>Қабырғаны таңда: әр қанат - бір формат, шаңырақ - тест.</span></p>
+          <p class="hw-cap" data-cap><span data-cap-t>Қанатты таңда: әрқайсысы - бір формат.</span></p>
         </div>
         <div class="hw-go">
           <form class="hw-q" role="search" action="{prefix}academies.html"><label class="sr-only" for="hw-q">Академия не сабақ іздеу</label><input id="hw-q" name="q" type="search" placeholder="Не үйренгің келеді?" autocomplete="off" maxlength="60"><button type="submit" aria-label="Іздеу">{FG.ico("search", "hw-ic")}<span>Іздеу</span></button></form>

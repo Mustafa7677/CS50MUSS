@@ -14,7 +14,7 @@
     return { box: b, due: day(DAYS[b]), n };
   };
   const when = (n) => (n <= 0 ? "бүгін" : n === 1 ? "ертең" : `${n} күннен кейін`);
-  const gap = (iso) => Math.round((Date.parse(iso) - Date.parse(day())) / 864e5);
+  const gap = (iso) => Math.round((Date.parse(iso) - Date.parse(day())) / 864e5) || 0;
 
   function cards(host, D, api) {
     const esc = api.esc, srs = () => api.sub(api.fmt(), "srs"), id = (c) => `${D.id}-${c[0]}`, $ = (s) => host.querySelector(s);
@@ -68,16 +68,17 @@
     mo.observe(host, { childList: true, subtree: true });
   }
 
-  window.AO17LiteOpen = async function (k, host, D, api, load) {
+  window.AO17LiteOpen = async function (k, host, D, api, load, still) {
     if (!document.querySelector("[data-wl-css]")) {
       await new Promise((ok) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = api.ROOT + "assets/css/ao-wings-lite-cards.css"; l.dataset.wlCss = ""; l.onload = l.onerror = ok; document.head.append(l); });
     }
+    if (k !== "k" && !window.AO17Games) await load("assets/js/ao-wings-games.js");
+    if (!still()) return;
     if (host.__ug) host.__ug();
     const el = document.createElement("div");   // әр ашылғанда таза элемент: ескі ойынның тыңдаушысы қалмайды
     host.replaceChildren(el);
     if (D.m) math(el);
     if (k === "k") return cards(el, D, api);
-    if (!window.AO17Games) await load("assets/js/ao-wings-games.js");
     const g = () => api.sub(api.sub(api.fmt(), "g"), D.id);
     const wrap = el;
     host.__ug = () => { if (wrap.__ug) wrap.__ug(); host.__ug = null; };

@@ -34,7 +34,7 @@ key = lambda t: hashlib.md5(str(t).strip().lower().encode()).hexdigest()[:6]  # 
 SUB = str.maketrans("0123456789+-=()ijknmaxt", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵢⱼₖₙₘₐₓₜ")
 SUP = str.maketrans("0123456789+-=()ijknmaxtT", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱʲᵏⁿᵐᵃˣᵗᵀ")
 RAW = re.compile(r"</?[a-z][^>]*>|&[a-z]+;|\*\*|`|\bundefined\b|\bNaN\b|#\{|[—–]", re.I)
-SEEN = re.compile(r"\b(жоғарыда|төменде|сурет|график|сызба|кесте|диалог|мәтінде|мәтін бойынша|(?:осы|бұл|мына) (?:код|дерек|граф|сөйлем|мәтін|кадр)|мына(?:ндай)?\b|алдыңғы есеп)", re.I)   # беттен тыс түсініксіз сұрақ
+SEEN = re.compile(r"\b(жоғарыда|төменде|сурет|график|сызба|кесте|диалог|мәтінде|мәтін бойынша|(?:осы|бұл|мына) (?:код|дерек|граф|сөйлем|мәтін|кадр)|мына(?:ндай)?\b|алдыңғы есеп|\d-қорытудағы|транскрипт|жоспары бойынша|абзацта айтылады)", re.I)   # беттен тыс түсініксіз сұрақ
 
 
 def text(t):
@@ -44,6 +44,7 @@ def text(t):
     t = re.sub(r"<sup>([^<]{1,4})</sup>", lambda m: m.group(1).translate(SUP) if all(ord(c) in SUP for c in m.group(1)) else m.group(0), t)
     t = re.sub(r"</?(?:b|i|em|strong|code|p|u|small|span)(?:\s[^>]*)?>|<br\s*/?>", " ", t)
     t = html.unescape(re.sub(r"\*\*(.+?)\*\*", r"\1", t).replace("`", ""))
+    t = re.sub(r"(?<!\S)-+>(?!\S)", "→", t)
     t = re.sub(r"(?<!\\)\s+([.,;?»)])", r"\1", re.sub(r"([(«])\s+", r"\1", re.sub(r"\s+", " ", t)))
     return t.strip()
 
@@ -65,6 +66,8 @@ def bad(t, lo, hi, tex=False):
     if tex and re.search(r"\\(begin|end|qquad|underbrace|tag|label)\b", t):
         return "ойынға сыймайтын формула"
     p = re.sub(r"\$[^$]*\$", "x", t)
+    if re.search(r"\\[A-Za-z]{2,}|[_^]\{", p) or "{}" in t:
+        return "формуладан тыс TeX"
     if RAW.search(p):
         return "тазаланбаған белгі"
     if p.count("(") != p.count(")") and not re.search(r"[\[(][^()\[\]]*[;,][^()\[\]]*[\])]", p) or p.count("«") != p.count("»"):
@@ -103,6 +106,12 @@ def mask(name, en, d):
     d = re.sub(r"\s*\(" + re.escape(en) + r"\)", "", d, flags=re.I)
     st = [re.escape(w[:max(4, len(w) - 2)]) + r"\w*" for w in re.findall(r"[\w-]+", name)]
     return re.sub(r"(?<!\w)[«]?" + r"[\s-]+".join(st) + r"[»]?", "[...]", d, flags=re.I) if st else d
+
+
+def why(t):
+    """Нұсқаның түсіндірмесі: алдындағы «Дұрыс:» белгісі алынады, қалғаны бас әріптен басталады. Бос болса, сұрақ сүзгіден өтпейді."""
+    t = re.sub(r"^Дұрыс\s*[:.]\s*", "", text(t))
+    return t[:1].upper() + t[1:] if re.match(r"[а-яәғқңөұүһі]", t) else t
 
 
 # ---------------------------------------------------------------- ойындардың дерегі
@@ -167,7 +176,7 @@ def right_wrong(rows):
 def js_list(fp):
     s = Path(fp).read_text(encoding="utf-8")
     m = re.search(r"\w+\.(\w+)\s*=\s*(\[.*\])\s*;?\s*$", s, re.S)
-    return json.loads(re.sub(r",(\s*[\]}])", r"\1", m.group(2)))
+    return json.loads(m.group(2))   # таза JSON: мәтінге тиетін «жөндеу» формуладағы {,} үтірін жеп қояды
 
 
 def blocks(s, cls):
@@ -176,6 +185,55 @@ def blocks(s, cls):
     for t, i, b in re.findall(r'data-type="(\w+)"\s+data-id="([^"]+)"(?:(?!data-type=).)*?class="' + cls + r'-data">(.*?)</script>', s, re.S):
         out.append((t, i, json.loads(b)))
     return out
+
+
+PLAIN = re.compile(r"\b(?:дұрыс(?:ын)?|жауап\w*|пікір\w*|тұжырым\w*|нұсқа\w*|түрді|әр|барлы[қғ]\w*|ақиқат\w*|жалған|екенін|мұқият|таңдаңыз|белгілеңіз|бағалаңыз|тексеріңіз|талдаңыз|негіздеңіз|немесе|не|па|бірнеше|болуы|мүмкін|\w+іншісінде|\w+інші|сұрақта)\b", re.I)
+
+
+def task(s, i):
+    """Тапсырманың тақырыбы мен шарты: сұрақ беттен бөлек көрінгенде де түсінікті болуы үшін. Жалпы нұсқау («Таңдаңыз.») алынбайды."""
+    t = s[s.index(f'data-id="{i}"'):]
+    t = t[:t.index("</script>")]
+    h, p = re.search(r"<h3[^>]*>(.*?)</h3>", t, re.S), re.search(r"</h3>\s*</div>\s*(.*?)\s*<script", t, re.S)
+    p = text(p.group(1)) if p else ""
+    return re.sub(r"^\d+\.\s*", "", text(h.group(1))) if h else "", p if re.search(r"[\w$]", PLAIN.sub("", p)) else ""
+
+
+def asked(q, title, given, alone=True):
+    """Сұрақ + шарты. Өзі толық сұрақ болмаса («$x^2-y^2=0$»), алдына тапсырманың тақырыбы қойылады."""
+    q = " ".join(x for x in (given, q) if x)
+    return q if alone and q.endswith("?") and re.search(r"[а-яәғқңөұүһі]{3}", q, re.I) or title.rstrip(".").lower() in q.lower() else f"{title.rstrip('.')}{'' if title[-1:] in '?!' else ':'} {q}"
+
+
+def term_text(t, auto):
+    """(карточканың арты, ойынның сипаттамасы) не None. Сабақ мәтінінен автоматты жиналған сөздікте (auto) «анықтама» орнында
+    дәлелдің басы не басқа ұғымның анықтамасы жиі тұрады: ұғымды шынымен анықтайтын сөйлем ғана алынады."""
+    d, nm, en = text(t["def"]), t["kz"], t["en"]
+    if nm == en:   # «RSA (RSA)»
+        d, auto = re.sub(rf"{re.escape(nm)} \({re.escape(en)}\)", nm, d), auto and f"({en})" not in d
+    if d.startswith("Негіздеме"):
+        return None
+    if not auto:
+        return cut(d, 330), mask(nm, en, cut(d, 200))
+    st, me = sentences(d), f"{nm} ({en})".lower()
+    k = next((i for i, x in enumerate(st) if me in x.lower()), -1)
+    if k < 0:
+        return None
+    x = st[k]
+    i = x.lower().index(me)
+    pre, post = x[:i], x[i + len(me):]
+    opens = re.fullmatch(r"(?:Бұл - )?", pre) and re.match(r"\s*(?:\$[^$]*\$)?\s*(?:\([^)]*\))?\s*(?:-|:|,?\s*егер)\s", post)
+    named = re.match(r"\s*(?:\$[^$]*\$\s*)?деп атала", post) or (re.search(r"[-–]\s*(?:\$[^$]*\$-\S+\s+)?$", pre) and re.match(r"\s*(?:\$[^$]*\$)?\s*(?:[,;.]|$)", post))
+    given = re.search(r"\bегер\b", post)
+    if not (opens or named or given):
+        return None
+    full = x if opens else " ".join(st[:k + 1])
+    for y in st[k + 1:]:
+        if seen_len(full + " " + y) > 330 or re.search(r"\bдәлел|(?:төменде|жоғарыда)", y, re.I):
+            break
+        full += " " + y
+    body = x if opens or k == 0 else " ".join(st[:k + 1])
+    return (full, mask(nm, en, body)) if seen_len(full) <= 330 else None
 
 
 @functools.lru_cache(maxsize=1)
@@ -190,26 +248,30 @@ def math_lessons():
         if slug not in cache:
             cache[slug] = [js_list(ROOT / f"assets/data/math-{k}-{slug}.js") for k in ("terms", "formulas")]
         tr, fr = ([x for x in part if x["lesson"] == no] for part in cache[slug])
+        auto = any(f"({x['en']})".lower() in x["def"].lower() for x in cache[slug][0])
         terms, cards = [], []
         for t in tr:
-            d, nm, en = text(t["def"]), t["kz"], t["en"]
-            terms.append((nm, en, mask(nm, en, cut(d, 200)), ""))
-            cards.append((nm, nm, en, cut(d, 330), ""))
+            nm, en, two = t["kz"], t["en"], term_text(t, auto)
+            if two:
+                terms.append((nm, en, two[1], ""))
+                cards.append((nm, nm, en if en != nm else "", two[0], ""))
         for f in fr:
-            cards.append(("f:" + f["name"], f["name"], "Формуласы қандай?", f"${f['tex']}$", text(". ".join(x.strip().rstrip(".") if i == 0 and f.get("note") and f.get("cond") else x for i, x in enumerate(y for y in (f.get("cond"), f.get("note")) if y)))))
+            cond, note = f"Шарты: ${f['cond'].strip().rstrip('.')}$." if f.get("cond") else "", text(f.get("note") or "")
+            cards.append(("f:" + f["name"], f["name"], "Формуласы қандай?", f"${f['tex']}$", f"{cond} {note}".strip()))
         facts, quiz, order = [], [], None
-        for t, _i, d in blocks(s, "math-ex"):
+        for t, i, d in blocks(s, "math-ex"):
+            title, given = task(s, i)
             for x in d.get("items", []):
-                q, why = text(x.get("q", "")), text(x.get("e", ""))
-                if SEEN.search(q):
+                q, e = text(x.get("q", "")), text(x.get("e", ""))
+                if SEEN.search(f"{given} {q}"):
                     continue
                 if t == "tf":
-                    why = re.sub(r"^(Ақиқат|Жалған|Дұрыс|Бұрыс|Қате)\s*[:.,-]\s*", "", why)
-                    facts.append((q, x["a"], why[:1].upper() + why[1:]))
+                    e = re.sub(r"^(Ақиқат|Жалған|Дұрыс|Бұрыс|Қате)\s*[:.,-]\s*", "", e)
+                    facts.append((f"{given} {q}".strip(), x["a"], e[:1].upper() + e[1:]))
                 elif t == "choice" and isinstance(x["a"], int):
-                    quiz.append((q, [text(o) for o in x["o"]], x["a"], [why] * len(x["o"])))
+                    quiz.append((asked(q, title, given), [text(o) for o in x["o"]], x["a"], [why(e)] * len(x["o"])))
                 elif t == "order" and x.get("steps"):
-                    o = order_of([text(z) for z in x["steps"]], q)
+                    o = order_of([text(z) for z in x["steps"]], asked(q, title, "", False))
                     if not order and ok(o["q"], 8, 190, True) and all(ok(z, 1, 120, True) for z in o["s"]):
                         order = o
         D = lesson("math", f"{slug}-{no}", text(re.search(r"<h1>(.*?)</h1>", s, re.S).group(1)), terms, facts, order, None, quiz, cards, tex=True)
@@ -240,7 +302,7 @@ def en_lessons():
             rows.append((-min(6, body.count(w.lower())), len(rows), (w, gap, kz, ex), text(v.get("exkz", "")), v["pos"]))
         rows.sort(key=lambda r: r[:2])
         terms = [r[2] for r in rows]
-        cards = [(w, w, POS.get(p, "").lower() or "тіркес", kz, ex + (f" - {exkz}" if exkz else "")) for _a, _b, (w, _g, kz, ex), exkz, p in rows]
+        cards = [(w, w, POS.get(p, "").lower() or ("тіркес" if " " in w else ""), kz, ex + (f" - {exkz}" if exkz else "")) for _a, _b, (w, _g, kz, ex), exkz, p in rows]
         for _a, _b, (w, _g, kz, ex), _x, p in rows[:40]:
             if p in POS and " " not in w:
                 sort.append((p, [f"{w}: «{ex}»", w, kz]))
@@ -252,13 +314,14 @@ def en_lessons():
             srt = {"q": "Сөйлемдегі сөз қай сөз табы?", "bins": [POS[b] for b in bins], "items": items}
         facts, quiz, order = [], [], []
         for t, i, d in blocks(s, "en-ex"):
+            apart = re.search(r"read|listen|dialog|dict", i)   # мәтінге не жазбаға сүйенген сұрақ бөлек тұрғанда түсініксіз
             for x in d.get("items", []):
-                if t == "choice" and "___" in x["q"] and x.get("e"):
+                if t == "choice" and "___" in x["q"] and x.get("e") and not apart:
                     o = [text(z) for z in x["o"]]
                     quiz.append((text(x["q"]), o, x["a"], [text(x["e"])] * len(o)))
                 elif t == "choice" and i.endswith("truefalse") and x["o"] == ["True", "False"]:
-                    why = text(x.get("e", ""))
-                    facts.append((text(x["q"]), x["a"] == 0, why if len(why) > 8 else "Сабақтағы ереже дәл осылай айтады."))
+                    e = text(x.get("e", ""))
+                    facts.append((text(x["q"]), x["a"] == 0, e if len(e) > 8 else "Сабақтағы ереже дәл осылай айтады."))
                 elif t == "order" and len(x["a"]) == 1:
                     w = [text(z) for z in x["w"]]
                     if 5 <= len(w) <= 8 and len({z.lower().strip(".,?!") for z in w}) == len(w) and re.sub(r"\W+", " ", " ".join(w)).strip().lower() == re.sub(r"\W+", " ", x["a"][0]).strip().lower():
@@ -270,7 +333,7 @@ def en_lessons():
 
 # ---------------------------------------------------------------- CS Universe
 def cs_quiz(L):
-    return [(text(x["q"]), [text(o) for o in x["options"]], x["answer"], [re.sub(r"^Дұрыс\s*[:.]\s*", "", text(w)) or "-" for w in x["why"]])
+    return [(text(x["q"]), [text(o) for o in x["options"]], x["answer"], [why(w) for w in x["why"]])
             for x in [*L["exercises"], *L["assessment"]] if x["type"] == "mc" and not SEEN.search(x["q"])]
 
 
@@ -294,8 +357,8 @@ def cs_lessons(lessons):
 # ---------------------------------------------------------------- IELTS, SAT
 def guide_lesson(L):
     tr = [(text(t["wrong"]), text(t["why"]), text(t["fix"])) for t in L["traps"]]
-    quiz = [(text(x["q"]), [text(o) for o in x["options"]], x["answer"], [re.sub(r"^Дұрыс\s*[:.]\s*", "", text(w)) or "-" for w in x["why"]])
-            for x in [*L["practice"], *L["mastery"]] if x["type"] == "mc" and x.get("why") and not SEEN.search(x["q"])]
+    quiz = [(text(x["q"]), [text(o) for o in x["options"]], x["answer"], [why(w) for w in x["why"]])
+            for x in [*L["practice"], *L["mastery"]] if x["type"] == "mc" and x.get("why") and not x.get("passage") and not SEEN.search(x["q"])]
     cards = [("t:" + w, f"Қақпан: {w}", "Неге қате, дұрысы қандай?", fix, why) for w, why, fix in tr]
     st = L["method"]["steps"]
     cards += [("s:" + s["name"], s["name"], f"Әдістің {i}-қадамы: мұнда не істейсің?", text(s["text"]), "") for i, s in enumerate(st, 1)]
