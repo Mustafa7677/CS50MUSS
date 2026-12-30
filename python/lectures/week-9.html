@@ -356,7 +356,7 @@ else:
       <p><code>sys</code> модулін импорттаймыз, ол бізге <code>sys.argv</code> тізімін береді, онда бағдарлама іске қосылғанда берілген командалық жол аргументтері жатады. Бірнеше <code>if</code> арқылы қолданушы бағдарламаны дұрыс іске қосқанын тексереміз: аргумент мүлде жоқ болса, бір рет мияулаймыз; <code>-n</code> мен сан берілсе, сонша рет; әйтпесе қалай қолдану керегін айтамыз.</p>
       <p>Ал енді бағдарламамыз әлдеқайда күрделеніп, ондаған опция қосылды деп елестетіңіз: <code>-n</code>, <code>-v</code>, <code>--help</code>, кез келген ретпен... Әр мүмкін комбинацияны <code>if</code> арқылы тексеру - нағыз азап. Бірнеше аргументтің өзінде-ақ бас қатып, қолымызды сілтеп кетуіміз мүмкін!</p>
       <p>Бақытымызға орай, командалық жол аргументтерін <strong>талдаудың</strong> (<span class="term-en">parsing</span>) бүкіл ауыр жұмысын өз мойнына алатын <code>argparse</code> кітапханасы бар:</p>
-<pre data-lang="python"><code class="language-python">import argparse
+<pre data-lang="python" data-norun><code class="language-python">import argparse
 
 parser = argparse.ArgumentParser()
 parser.add_argument("-n")
@@ -366,7 +366,7 @@ for _ in range(int(args.n)):
     print("meow")</code></pre>
       <p><code>sys</code> орнына <code>argparse</code> импорттадық. <code>ArgumentParser</code> класынан <code>parser</code> деген объект жасаймыз. Оның <code>add_argument</code> әдісі арқылы <code>argparse</code>-ке қолданушыдан қандай аргументтер күтетінімізді айтамыз, мұнда - <code>-n</code>. Соңында <code>parse_args</code> әдісі қолданушы берген аргументтерді талдап, дұрыс берілгенін тексереді. Нәтижесінде <code>args.n</code> арқылы <code>-n</code>-нен кейін жазылған мәнді аламыз.</p>
       <p>Одан да жақсы жасауға болады. Бағдарламаны дұрыс қолданбаған адамға қалай қолдану керегі туралы ақпарат берейік:</p>
-<pre data-lang="python"><code class="language-python">import argparse
+<pre data-lang="python" data-norun><code class="language-python">import argparse
 
 parser = argparse.ArgumentParser(description="Meow like a cat")
 parser.add_argument("-n", help="number of times to meow")
@@ -454,7 +454,7 @@ print(total(**coins), "Knuts")</code></pre>
 
       <h2 id="args-kwargs">args пен kwargs</h2>
       <p>Курстың басында <code>print</code> құжаттамасына қарағанымыз есіңізде ме? Онда оның прототипі былай жазылған:</p>
-<pre data-lang="python"><code class="language-python">print(*objects, sep=' ', end='\n', file=sys.stdout, flush=False)</code></pre>
+<pre data-lang="python" data-norun><code class="language-python">print(*objects, sep=' ', end='\n', file=sys.stdout, flush=False)</code></pre>
       <p>Сол кезде <code>*objects</code>-тің алдындағы жұлдызшаға мән бермеген едік. Енді оның сырын ашатын кез келді. Алдымен екі терминді бөліп алайық:</p>
       <ul>
         <li><strong>позициялық аргументтер</strong> (<span class="term-en">positional arguments</span>, қысқаша <code>args</code>) - орнына қарай берілетін аргументтер, мысалы <code>print("Hello", "World")</code>;</li>

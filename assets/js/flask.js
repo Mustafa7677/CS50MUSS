@@ -74,8 +74,10 @@ _cs50.SQL = lambda url: _make_sql()(url)
 
 
 def _tb(e):
+    if type(e).__name__ == "CS50KZStop":
+        return "Бағдарлама тоқтатылды: цикл аяқталмады. Цикл шартын қара: ол қай кезде жалған болады?"
     lines = traceback.format_exception(type(e), e, e.__traceback__)
-    keep = [l for l in lines if "/lib/python" not in l and "site-packages" not in l and "<exec>" not in l and "<frozen" not in l]
+    keep = [l for l in lines if "/lib/python" not in l and "site-packages" not in l and "<ao17>" not in l and "<exec>" not in l and "<frozen" not in l]
     return "".join(keep).rstrip()
 
 
@@ -109,11 +111,14 @@ def __flask_load(files, dbs=None):
     os.chdir(APP_DIR)
     _state["app"] = _state["client"] = None
     buf = io.StringIO()
+    __cs50kz_watch(True, 4)   # аяқталмайтын цикл бетті қатырмасын (main.js); бет өзі қайта жүктелетіндіктен, күту қысқа
     try:
         with contextlib.redirect_stdout(buf):
             mod = importlib.import_module("app")
     except BaseException as e:
         return json.dumps({"ok": False, "log": buf.getvalue(), "error": _tb(e)})
+    finally:
+        __cs50kz_watch(False)
     app = getattr(mod, "app", None)
     from flask import Flask
     if not isinstance(app, Flask):
@@ -170,6 +175,7 @@ def __flask_req(method, url, pairs=None, body=None, ctype=None, mode="view"):
             kw["content_type"] = ctype
     buf = io.StringIO()
     err = None
+    __cs50kz_watch(True, 4)
     try:
         with contextlib.redirect_stdout(buf):
             r = client.open(url, method=method, **kw)
@@ -180,6 +186,8 @@ def __flask_req(method, url, pairs=None, body=None, ctype=None, mode="view"):
         status, mimetype, loc = 500, "text/html", None
         data = ("<!doctype html><title>500 Internal Server Error</title><body style='font-family:system-ui;padding:24px'>"
                 "<h1>Internal Server Error</h1><p>Серверде қате шықты. Толығын төмендегі логтан қара.</p></body>").encode()
+    finally:
+        __cs50kz_watch(False)
     text = mimetype.startswith("text/") or mimetype in ("application/json", "application/javascript")
     out = data.decode("utf-8", "replace") if text else base64.b64encode(data).decode()
     if mode == "view" and mimetype == "text/html" and status < 300:
@@ -198,7 +206,7 @@ def __flask_req(method, url, pairs=None, body=None, ctype=None, mode="view"):
         const res = await fetch(K.ROOT_URL + "assets/vendor/flask/flask-bundle.zip");
         if (!res.ok) throw new Error("Flask пакеті жүктелмеді");
         py.unpackArchive(await res.arrayBuffer(), "zip", { extractDir: "/lib/python3.12/site-packages" });
-        py.runPython(HARNESS);
+        py.runPython(HARNESS, { filename: "<ao17>" });
         return py;
       })();
       flaskReady.catch(() => (flaskReady = null));

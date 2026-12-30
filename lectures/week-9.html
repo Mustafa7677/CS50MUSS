@@ -153,7 +153,7 @@ def index():
         Flask <strong>Jinja</strong> деген басқа кітапхананы қолданады. Ол <strong>шаблондау тілі</strong> (<span class="term-en">templating language</span>): қос фигуралы жақшадағы айнымалылардың орнына мәнді қоюды біледі. Flask авторлары бұл дөңгелекті қайта ойлап таппады. <strong>Шаблон</strong> - пайдаланушы көретін беттің жобасы (<span class="term-en">blueprint</span>), ол мәндерді қою арқылы динамикалық түрде жасалады. Сондықтан ол <code>templates</code> қалтасында.
       </div>
       <p>Бірақ қате бар: параметрсіз <code>/</code>-ге кірсек, <strong>400 Bad Request</strong> шығады, яғни пайдаланушы күтілген параметрді бермеді. URL-ді ешкім қолмен термейді, бұл бизнес үшін жаман. Шарт қосайық:</p>
-<pre data-lang="python"><code class="language-python">@app.route("/")
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/")
 def index():
     if "name" in request.args:
         name = request.args["name"]
@@ -161,7 +161,7 @@ def index():
         name = "world"
     return render_template("index.html", placeholder=name)</code></pre>
       <p><code>?name=</code> деп мәнсіз берсек, «hello,» ғана шығады: кілт бар, бірақ мәні жоқ. Бұл өрнек соншалық жиі қолданылатындықтан, қысқа жолы бар:</p>
-<pre data-lang="python"><code class="language-python">@app.route("/")
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/")
 def index():
     name = request.args.get("name", "world")
     return render_template("index.html", name=name)</code></pre>
@@ -174,7 +174,7 @@ def index():
     &lt;button type="submit"&gt;Greet&lt;/button&gt;
 &lt;/form&gt;</code></pre>
       <p>Мұндағы <code>name="name"</code> - HTML атрибуты, Python-дағы <code>name</code> емес. <code>action="/greet"</code> - біз ойлап тапқан маршрут. Оны <code>app.py</code>-ге қосамыз:</p>
-<pre data-lang="python"><code class="language-python">@app.route("/")
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/")
 def index():
     return render_template("index.html")
 
@@ -225,14 +225,14 @@ def greet():
       <p>Неге әр мысалда атымыз URL-де көрінеді? <code>GET</code> осылай жұмыс істейді: параметрлер URL-ге жазылып, браузер тарихында сақталады. Қызық бауырыңыз браузеріңізге отырса, бәрін көреді. Ал бұл аты емес, пайдаланушы аты, құпиясөз, карта нөмірі болса ше? <code>GET</code> Google іздеуі сияқты маңызы аз нәрселерге, не тікелей сілтеме беруге ыңғайлы. Ал <code>POST</code> деректерді конверттің тереңіне салады: URL-де көрінбейді, бірақ сервер оқи алады.</p>
 <pre data-lang="html"><code class="language-xml">&lt;form action="/greet" method="post"&gt;</code></pre>
       <p>Енді URL жай <code>/greet</code>, бірақ <strong>405 Method Not Allowed</strong> шығады. Flask маршруттар әдепкіде тек <code>GET</code>-ті қолдайды деп есептейді:</p>
-<pre data-lang="python"><code class="language-python">@app.route("/greet", methods=["POST"])
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/greet", methods=["POST"])
 def greet():
     return render_template("greet.html", name=request.form.get("name", "world"))</code></pre>
       <p>Маңызды: <code>GET</code> параметрлері <code>request.args</code>-та, ал <code>POST</code> параметрлері <code>request.form</code>-да. Екеуі де формалардан келетіндіктен, атаулары түсініксіз, оны жай есте сақтау керек. Әзірлеуші құралдарының <em>Network</em> қойындысында сұрауды таңдап, <em>Payload</em> бөлімінде <code>name: David</code> деген форма деректерін көресіз. Gmail-ға кіргенде де өз пернетақтаңыз жіберген деректерді осылай көре аласыз.</p>
 
       <h3 id="one-route">Бір маршрутпен</h3>
       <p>Әр форма үшін екі маршрут (біреуі форманы көрсетеді, біреуі өңдейді) болса, маршруттар екі есе көбейеді. Біріктірейік:</p>
-<pre data-lang="python"><code class="language-python">@app.route("/", methods=["GET", "POST"])
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
         return render_template("greet.html", name=request.form.get("name", "world"))
@@ -276,7 +276,7 @@ def index():
         <li><code>option</code>-ның <code>value</code>-і серверге жіберіледі, ал тегтер арасындағы мәтінді пайдаланушы көреді.</li>
         <li>Басында баскетболды таңдап қою - пайдаланушы абайсызда тіркелуі мүмкін. Сондықтан мәні бос «Sport» нұсқасы әдепкіде таңдалған (<code>selected</code>).</li>
       </ul>
-<pre data-lang="python"><code class="language-python">@app.route("/register", methods=["POST"])
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/register", methods=["POST"])
 def register():
     if not request.form.get("name") or not request.form.get("sport"):
         return render_template("failure.html")
@@ -286,7 +286,7 @@ def register():
       <h3 id="validation">Сервер жағында тексеру</h3>
       <p>Студент волейболға тіркелгісі келсе ше? Әзірлеуші құралдарында <em>Edit as HTML</em> арқылы <code>&lt;option value="Volleyball"&gt;Volleyball&lt;/option&gt;</code> қосып, Келли «волейболға тіркелді». <strong>Пайдаланушы енгізгеніне ешқашан сенбеңіз.</strong> Абайсыздықтан, ақымақтықтан не, Келлидің жағдайындағыдай, әдейі. Шешімі - серверде тексеру.</p>
       <p>Спорттарды <code>app.py</code>-де де, <code>index.html</code>-да да қолмен жазу - қайталау. Глобалды тізім жасайық (бас әріптер - «өзгертпе» деген ар-ұждан келісімі, Python-да C-дағыдай <code>const</code> жоқ):</p>
-<pre data-lang="python"><code class="language-python">SPORTS = [
+<pre data-lang="python" data-norun><code class="language-python">SPORTS = [
     "Basketball",
     "Soccer",
     "Ultimate Frisbee"
@@ -325,7 +325,7 @@ def register():
     &lt;p&gt;{{ message }}&lt;/p&gt;
     &lt;img alt="Grumpy Cat" src="/static/cat.jpg"&gt;
 {% endblock %}</code></pre>
-<pre data-lang="python"><code class="language-python">@app.route("/register", methods=["POST"])
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/register", methods=["POST"])
 def register():
 
     # Атын тексеру
@@ -444,7 +444,7 @@ def registrants():
     &lt;/tr&gt;
 {% endfor %}</code></pre>
       <p><code>type="hidden"</code> - пайдаланушы көрмейтін өріс, бірақ ол <em>View page source</em>-та бар: 1 - Дэвид, 2 - Келли және т.б. (Дэвид алдымен <code>registrants.id</code> деп көпше жазып қойды, мән бос болды. Цикл айнымалысы - <code>registrant</code>.)</p>
-<pre data-lang="python"><code class="language-python">@app.route("/deregister", methods=["POST"])
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/deregister", methods=["POST"])
 def deregister():
     id = request.form.get("id")
     if id:
@@ -457,7 +457,7 @@ def deregister():
 
       <h3 id="checkboxes">Белгілеу ұяшықтары</h3>
       <p>Бір рет бірнеше спортқа тіркелу үшін <code>type="radio"</code>-ны <code>type="checkbox"</code>-ке өзгертеміз. Серверде бірнеше мән алу үшін <code>getlist</code>:</p>
-<pre data-lang="python"><code class="language-python">sports = request.form.getlist("sport")
+<pre data-lang="python" data-norun><code class="language-python">sports = request.form.getlist("sport")
 if not sports:
     return render_template("error.html", message="Missing sport")
 for sport in sports:
@@ -552,7 +552,7 @@ CREATE TABLE books (
 );
 sqlite&gt; SELECT * FROM books;</code></pre>
       <p>Онда 5 кітап: <em>The Hitchhiker's Guide to the Galaxy</em> және оның жалғастары. <code>books.html</code>-да әр кітаптың атауы (<code>h2</code>) және <code>/cart</code>-қа <code>POST</code> жіберетін, кітаптың <code>id</code>-і жасырын өрісте тұрған «Add to Cart» формасы бар. Атаудағы апостроф HTML нысаны ретінде шығады.</p>
-<pre data-lang="python"><code class="language-python">@app.route("/")
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/")
 def index():
     books = db.execute("SELECT * FROM books")
     return render_template("books.html", books=books)
@@ -579,12 +579,12 @@ def cart():
 
       <h2 id="api">API және JSON</h2>
       <p><code>shows.db</code> - 7-аптадағы IMDb дерекқоры. Қарапайым іздеу:</p>
-<pre data-lang="python"><code class="language-python">@app.route("/search")
+<pre data-lang="python" data-norun><code class="language-python">@app.route("/search")
 def search():
     shows = db.execute("SELECT * FROM shows WHERE title = ?", request.args.get("q"))
     return render_template("search.html", shows=shows)</code></pre>
       <p>«The Office» деп ізделсе, британдық, американдық және басқа нұсқалар шығады. Бірақ «the office» деп кіші әріппен жазсақ, ештеңе табылмайды. Жақсартылған нұсқа <code>LIKE</code> қолданады:</p>
-<pre data-lang="python"><code class="language-python">shows = db.execute("SELECT * FROM shows WHERE title LIKE ?", "%" + request.args.get("q") + "%")</code></pre>
+<pre data-lang="python" data-norun><code class="language-python">shows = db.execute("SELECT * FROM shows WHERE title LIKE ?", "%" + request.args.get("q") + "%")</code></pre>
       <p>Орын толтырғыш - <code>?</code>, бірақ пайдаланушы енгізгеннің екі жағына <code>%</code> қосамыз: сол және оң жақта 0 не одан көп кез келген таңба. Енді регистрге қарамай, атауының кез келген жерінде «the office» бар шоулар табылады.</p>
       <p>Тағы бір тәсіл: бүкіл бетті емес, тек <em>деректерді</em> қайтару. Сонда біз де, үшінші тарап та оны өз қосымшасына қоса алады. Бұл <strong>API</strong> (<span class="term-en">application programming interface</span>): әдетте HTTP арқылы шақырылатын веб-функциялар. <code>shows2</code> нұсқасында іздеу батырмасы жоқ: әріп терген сайын JavaScript <code>/search</code>-қа сұрау жібереді (өткен аптадағы автотолықтыру сияқты). <em>Network</em> қойындысы жауапта толық бет емес, тек <code>li</code> тегтері келгенін көрсетеді: <code>search.html</code> енді <code>layout.html</code>-ды кеңейтпейді.</p>
       <p>Бірақ контекстсіз HTML кесегін қайтарып, пайдаланушыны <code>li</code> қолдануға мәжбүрлеу онша таза емес. Шикі деректерді жіберген дұрыс. <strong>JSON</strong> (<span class="term-en">JavaScript Object Notation</span>):</p>

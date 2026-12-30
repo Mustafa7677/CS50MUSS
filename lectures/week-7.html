@@ -115,7 +115,7 @@ with open("favorites.csv", "r") as file:
 
       <h3 id="counting">Дауыстарды санау</h3>
       <p>Бірінші тәсіл: үш айнымалы.</p>
-<pre data-lang="python"><code class="language-python">scratch, c, python = 0, 0, 0
+<pre data-lang="python" data-norun><code class="language-python">scratch, c, python = 0, 0, 0
 
 for row in reader:
     favorite = row["language"]
@@ -131,7 +131,7 @@ print(f"C: {c}")
 print(f"Python: {python}")</code></pre>
       <p>(<code>scratch, c, python = 0, 0, 0</code> - Python-да бірнеше айнымалыны бір жолда инициализациялаудың тәсілі. Соңғы <code>else</code> емес, <code>elif</code>, себебі келесі семестрде формаға төртінші тіл қосылса, Scratch не C емес нәрсенің бәрі Python деп есептемеу керек.) Алғашқы нұсқада <code>f</code> әрпін ұмытып кеттім. Нәтижесі: Python 109, C 58, Scratch 24.</p>
       <p>Бұл неге жақсы жобаланбаған? Студент айтқандай, тілдер көбейсе, 4-ші, 5-ші, 10-шы, 20-шы тіл үшін айнымалы көбейе береді. Мұнда <strong>сөздік</strong> керек: кілттері тілдер, мәндері сандар.</p>
-<pre data-lang="python"><code class="language-python">counts = {}
+<pre data-lang="python" data-norun><code class="language-python">counts = {}
 
 for row in reader:
     favorite = row["language"]
@@ -142,7 +142,7 @@ for row in reader:
 for favorite in counts:
     print(f"{favorite}: {counts[favorite]}")</code></pre>
       <p><code>counts = {}</code> не <code>counts = dict()</code> - бос сөздік. Бірінші нұсқада тек <code>counts[favorite] += 1</code> жазып, <strong><code>KeyError</code></strong> алдым. Студент айтқандай, ең алғашқы айналымда сөздікте «Python», «C» не «Scratch» кілті әлі жоқ, ал <code>+=</code> сол жерге барып, мәнді арттырмақ болады. Сондықтан кілт жоқ болса, алдымен 0 қоямыз. Мұны бірнеше тәсілмен шешуге болады: <code>if/else</code> арқылы 1 не +1, немесе ерекше жағдай арқылы:</p>
-<pre data-lang="python"><code class="language-python">try:
+<pre data-lang="python" data-norun><code class="language-python">try:
     counts[favorite] += 1
 except KeyError:
     counts[favorite] = 1</code></pre>
@@ -521,7 +521,7 @@ if rows:
 <pre data-lang="sql"><code class="language-sql">SELECT * FROM users WHERE username = 'malan@harvard.edu'--' AND password = '...'</code></pre>
       <p>Тырнақша жолды жабады, ал <code>--</code> құпия сөзді тексеретін бөлікті түсініктемеге айналдырады. Нәтижеде зиянкес құпия сөзсіз басқа біреудің аккаунтына кіреді! Бұл <strong>SQL инъекциясы</strong> (<span class="term-en">SQL injection attack</span>). Дәл осылай деректерді өшіруге не ұрлауға да болады.</p>
       <p>Дұрыс тәсіл - орын толтырғыштар:</p>
-<pre data-lang="python"><code class="language-python">rows = db.execute("SELECT * FROM users WHERE username = ? AND password = ?", username, password)</code></pre>
+<pre data-lang="python" data-norun><code class="language-python">rows = db.execute("SELECT * FROM users WHERE username = ? AND password = ?", username, password)</code></pre>
       <p>Кітапхана (немесе база) енгізілген мәндегі қауіпті таңбаларды <strong>экрандайды</strong> (<span class="term-en">escape</span>). Мысалы, жалғыз тырнақшаны екі тырнақшаға айналдырады (<code>''</code>), сонда ол мәтіннің бөлігі болып қалады. Мұны өзіңіз қолмен жасамаңыз: кітапханалар мұны көп жылдар бойы сыналған тәсілмен жасайды.</p>
       <div class="callout note">
         <span class="callout-title">Әзіл</span>
@@ -531,12 +531,12 @@ if rows:
       <h2 id="race">Жарыс жағдайлары</h2>
       <p>Тағы бір мәселе: бір уақытта көп адам базамен жұмыс істегенде не болады? Мұны түсіну үшін тоңазытқыш туралы оқиға бар. Сіз үйге келіп, тоңазытқышта сүт жоқ екенін көресіз. Дүкенге сүт алуға кетесіз. Сол кезде бөлмелесіңіз де келіп, сүт жоқ екенін көріп, ол да дүкенге кетеді. Нәтижесінде үйде сүт екі есе көп болады. Мәселе: сіз тоңазытқыштың <em>күйін</em> тексердіңіз, бірақ оны өзгертпей тұрып кетіп қалдыңыз. Шешімдердің бірі - тоңазытқышқа «сүтке кеттім» деп жазып қою немесе оны құлыптау.</p>
       <p>Базада да солай. Instagram-да атақты біреудің жазбасына бір уақытта мыңдаған адам «ұнату» басады дейік. Әр серверде мынадай код орындалуы мүмкін:</p>
-<pre data-lang="python"><code class="language-python">rows = db.execute("SELECT likes FROM posts WHERE id = ?", id)
+<pre data-lang="python" data-norun><code class="language-python">rows = db.execute("SELECT likes FROM posts WHERE id = ?", id)
 likes = rows[0]["likes"]
 db.execute("UPDATE posts SET likes = ? WHERE id = ?", likes + 1, id)</code></pre>
       <p>Екі сервер бір уақытта <code>likes</code>-ті оқыса (мысалы, екеуі де 100 алса), екеуі де 101 жазады. Бір «ұнату» жоғалып кетеді! Бұл <strong>жарыс жағдайы</strong> (<span class="term-en">race condition</span>).</p>
       <p>Шешімі - <strong>транзакциялар</strong> (<span class="term-en">transactions</span>). Олар бірнеше әрекетті бөлінбейтін (<span class="term-en">atomic</span>) етеді: не бәрі бірге орындалады, не ештеңе орындалмайды.</p>
-<pre data-lang="python"><code class="language-python">db.execute("BEGIN TRANSACTION")
+<pre data-lang="python" data-norun><code class="language-python">db.execute("BEGIN TRANSACTION")
 rows = db.execute("SELECT likes FROM posts WHERE id = ?", id)
 likes = rows[0]["likes"]
 db.execute("UPDATE posts SET likes = ? WHERE id = ?", likes + 1, id)
@@ -652,7 +652,7 @@ LIMIT 10;</code></pre>
       <div class="task">
         <div class="task-head"><span class="badge medium">Орташа</span><h3 id="ex-sql-injection">Қауіпті кодты табыңыз</h3></div>
         <p>Төмендегі жолдардың қайсысы SQL инъекциясына осал? Жауап ретінде әріпті жазыңыз (a, b немесе c).</p>
-<pre data-lang="python"><code class="language-python"># a
+<pre data-lang="python" data-norun><code class="language-python"># a
 db.execute("SELECT * FROM shows WHERE title = ?", title)
 # b
 db.execute(f"SELECT * FROM shows WHERE title = '{title}'")

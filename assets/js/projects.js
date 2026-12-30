@@ -188,12 +188,9 @@
               files.forEach((f) => py.FS.writeFile(f, window.CS50KZ_PJ.files[f]));
               py.runPython("import importlib, sys\nsys.modules.pop('data', None)\nimportlib.invalidate_caches()");
             }
-            let buf = "";
-            py.setStdout({ batched: (s) => (buf += s + "\n") });
-            py.setStderr({ batched: (s) => (buf += s + "\n") });
             const g = py.toPy({ __name__: "__main__" });
-            let err = null;
-            try { await py.runPythonAsync(ta.value, { globals: g }); } catch (e) { err = String(e.message || e).split("\n").filter((l) => !/File "\/lib|_pyodide|pyodide\./.test(l)).join("\n"); }
+            let buf = "", err = null;
+            try { buf = await K.runPython(ta.value, { globals: g, max: 4e6 }); } catch (e) { buf = e.partial || ""; err = K.pythonError(e); }
             g.destroy && g.destroy();
             if (err) text((buf ? buf + "\n" : "") + err, true);
             else if (mode === "py-html") frame(buf, "allow-scripts", false);

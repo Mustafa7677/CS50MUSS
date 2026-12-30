@@ -386,7 +386,7 @@
     initCertificate();
     initServiceWorker();
     (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(trackVisit);
-    window.CS50KZ = { track, outcome, trackingOff, logDay, myCourses, unitLabel, parseCode, courseRows, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, unsaved, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
+    window.CS50KZ = { track, outcome, trackingOff, logDay, myCourses, unitLabel, parseCode, courseRows, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, unsaved, mark, check: checkAchievements, getPyodide, runPython, pythonError, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
     if (document.querySelector(".viz, .flashcards, .daily-card, .mixed-quiz, .bug-hunt, .course-map, .trace-quiz, .autograder, .weekly, .sql-grader, .js-grader, .detective, .web-lab, .homepage-check")) loadScript("assets/js/labs.js");
     if (document.querySelector(".flask-lab")) loadScript("assets/js/flask.js");
     if (document.querySelector("pre")) loadScript("assets/js/ao-a11y.js").catch(() => {});   // код оқушысы: экран оқу құралына жол-жолымен
@@ -2733,28 +2733,45 @@
             btn.disabled = false;
             return;
           }
-          out.textContent = String(e.message || e).split("\n").filter((l) => !/File "\/lib|_pyodide|pyodide\./.test(l)).join("\n");
+          const stop = e.type === "CS50KZStop", miss = (/NameError: name '(\w+)' is not defined/.exec(e.message) || [])[1];
+          out.textContent = (stop ? e.partial : "") + pythonError(e);
           out.classList.add("err");
-          coach({ lang: "python", code: pre.querySelector("code").innerText, error: out.textContent, anchor: out });
+          // беттегі мысалдардың айнымалысы ортақ: ат жоғарыдағы мысалда анықталса, соны айтамыз
+          if (miss && blocks.slice(0, blocks.indexOf(pre)).some((b) => new RegExp(`^\\s*(?:(?:def|class)\\s+${miss}\\b|(?:\\w+\\s*,\\s*)*${miss}\\b[^=\\n]*=(?!=))`, "m").test(b.querySelector("code").innerText))) {
+            out.textContent = `«${miss}» жоғарыдағы мысалда анықталған. Алдымен сол кодты іске қос, сосын осыған қайт.`;
+          } else if (!stop) coach({ lang: "python", code: pre.querySelector("code").innerText, error: out.textContent, anchor: out });
         }
         btn.disabled = false;
       });
     });
   }
 
-  async function runPython(code) {
+  // Код беттің өз ағынында жүреді: аяқталмайтын цикл сұрақпен тоқтайды (__cs50kz_watch), ал шексіз шығыс бетке сыйғанынша алынады.
+  let line = Promise.resolve();   // кезек: екі батырма қатар басылса, шығыстары араласпайды, бақылау да екеуінде бірдей жүреді
+  function runPython(code, opts) {
+    const r = line.then(() => execPython(code, opts));
+    line = r.catch(() => { /* қатесін сұраған жер көрсетеді */ });
+    return r;
+  }
+  async function execPython(code, { max: MAX = 60000, ...opts } = {}) {
     const py = await getPyodide();
-    let buf = "";
-    py.setStdout({ batched: (s) => (buf += s + "\n") });
-    py.setStderr({ batched: (s) => (buf += s + "\n") });
+    let buf = "", cut = false;
+    const put = (s) => { if (buf.length < MAX) buf += s + "\n"; else cut = true; };
+    const text = () => (cut ? buf.slice(0, MAX) + "\n(шығыс тым ұзын: басы ғана көрсетілді)\n" : buf);
+    py.setStdout({ batched: put });
+    py.setStderr({ batched: put });
     try {
       if (/^\s*(import|from)\s+sqlite3\b/m.test(code)) { try { await py.loadPackage("sqlite3"); } catch (_) {} }
-      await py.runPythonAsync(code);
+      py.runPython("__cs50kz_watch(True)");
+      await py.runPythonAsync(code, opts);
     } catch (e) {
-      e.partial = buf;
+      e.partial = text();
+      if (e.type === "CS50KZStop") e.partial = e.partial.slice(0, 1200).replace(/[^\n]*$/, "") + (e.partial.length > 1200 ? "...\n" : "");
       throw e;
+    } finally {
+      py.runPython("__cs50kz_watch(False)");
     }
-    return buf;
+    return text();
   }
 
   // Бота тәлімгер (assets/js/ao-bota-coach.js): қатеге бағыттаушы сұрақтар. Файл тек қате болғанда жүктеледі.
@@ -2776,7 +2793,8 @@
   }
 
   function pythonError(e) {
-    return String(e.message || e).split("\n").filter((l) => !/File "\/lib|_pyodide|pyodide\./.test(l)).join("\n");
+    if (e.type === "CS50KZStop") return "Бағдарлама тоқтатылды: цикл аяқталмады.\nЦикл шартын қара: ол қай кезде жалған болады? Соған жеткізетін жол циклдің ішінде бар ма?";
+    return String(e.message || e).split("\n").filter((l) => !/File "(\/lib|<ao17)|_pyodide|pyodide\./.test(l)).join("\n");
   }
 
   async function getPyodide() {
@@ -2800,12 +2818,56 @@ import builtins
 from js import prompt
 def _prompt_input(p=""):
     v = prompt(str(p))
+    if _watch:
+        _watch["end"] = time.monotonic() + _watch["sec"]   # оқушының ойланған уақыты бағдарламаның уақыты емес
     if v is None:
         raise EOFError("енгізу тоқтатылды")
     print(str(p) + v)
     return v
 builtins.input = _prompt_input
-import builtins, sys, types, io, contextlib
+import builtins, sys, types, io, contextlib, time
+
+# Аяқталмайтын цикл бетті қатырып тастамасын: Python беттің өз ағынында жүреді, сондықтан сырттан тоқтату мүмкін емес.
+# sys.monitoring циклдің кері секірісін ғана хабарлайды: жай код баяуламайды. 10 секундтан кейін оқушыдан сұраймыз.
+_watch = {}
+class CS50KZStop(BaseException):
+    pass
+
+def __cs50kz_watch(on, sec=10):
+    M, T = sys.monitoring, 4   # 0-2 мен 5 нөмір отладчик пен профильдеуге (cProfile) керек
+    J = M.events.JUMP
+    if M.get_tool(T):
+        M.set_events(T, 0)
+        M.register_callback(T, J, None)
+        M.free_tool_id(T)
+    _watch.clear()
+    if not on:
+        return
+    w = _watch
+    w.update(sec=sec, end=time.monotonic() + sec, left=1, step=1, seen=time.monotonic(), stop=False)
+    def tick(code, src, dst):
+        if dst > src or code.co_filename.startswith(("/lib/", "<frozen", "<ao17")):   # алға секіру цикл емес; кітапхана мен қабықтың өз коды да бақыланбайды
+            return M.DISABLE
+        w["left"] -= 1
+        if w["left"] > 0:
+            return
+        now = time.monotonic()   # уақытқа шамамен 20 мс сайын қараймыз: тез цикл да, ішінде sleep бар цикл да бақылауда
+        w["step"] = min(4096, w["step"] * 2) if now - w["seen"] < 0.02 else max(1, w["step"] // 4)
+        w["left"], w["seen"] = w["step"], now
+        if now < w["end"]:
+            return
+        if not w["stop"]:
+            from js import confirm
+            stop = confirm(f"Бағдарлама {w['sec']} секундтан бері тоқтамай жүр: цикл аяқталмайтын болуы мүмкін.\\n\\nТоқтатайық па?")
+            back = time.monotonic()
+            w["stop"] = bool(stop) or back - now < 0.1   # терезе көрінбей жабылса (браузер бұғаттаса), тоқтатамыз
+            w["end"] = back + w["sec"]
+        if w["stop"]:
+            w["left"], w["end"] = 1, 0
+            raise CS50KZStop("цикл аяқталмады")
+    M.use_tool_id(T, "ao17")
+    M.register_callback(T, J, tick)
+    M.set_events(T, J)
 
 def _cs50_input(p=""):
     return builtins.input(p)
@@ -2868,7 +2930,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
         builtins.input = old
         sys.argv = old_argv
     return [buf.getvalue(), err]
-`);
+`, { filename: "<ao17>" });
         return py;
       })();
       pyodideReady = loading;
@@ -3311,7 +3373,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
             ? "Python жүктелмеді. Интернет байланысын тексеріп, қайта көр."
             : (e.partial || "") + pythonError(e);
           if (e instanceof Event) pyodideReady = null;
-          else if (pyodideReady) coach({ lang: "python", code, error: pythonError(e), anchor: box, onLine: (n) => selectLine(editor, n) });
+          else if (pyodideReady && e.type !== "CS50KZStop") coach({ lang: "python", code, error: pythonError(e), anchor: box, onLine: (n) => selectLine(editor, n) });
         }
       } else {
         out.innerHTML = '<p class="sql-msg">Орындалып жатыр...</p>';
