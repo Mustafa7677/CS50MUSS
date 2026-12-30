@@ -503,8 +503,8 @@ test("құралдың нәтижесі әр таңбадан кейін түг�
   await page.emulateMedia({ reducedMotion: "reduce" });
   const g = await openTool(page, "academy/agi/a01.html");
   await g.locator("[data-run]").press("Enter");
-  expect(await g.locator("[data-st]").textContent()).toMatch(/^60-қадам/);
-  await expect(say).toHaveText(/^60-қадам: MSE .*баяу\.$/);
+  expect(await g.locator("[data-st]").textContent()).toMatch(/^η = [\d,]+, 60-қадам/);
+  await expect(say).toHaveText("60 қадам жетпеді: модель дұрыс бағытта, бірақ баяу.");
 });
 
 test("тар экранда сома мен пайыз ортасынан бөлінбейді", async ({ page }) => {

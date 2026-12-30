@@ -45,6 +45,16 @@ test("ЖИ ме, жоқ па: барлығы дұрыс болса 8 / 8, түс
   await expect(app.locator("[data-s]")).toContainText("8 / 8 дұрыс");
   await expect(app.locator(".mk-why").first()).toBeVisible();
   expect((await store(page)).spot.score).toBe(8);
+  // жауап өзгерсе, ескі белгі өшеді; әдейі қате жауап паспорттағы үздік нәтижені түсірмейді; бет жаңарса, соңғы тексеріс орнында
+  await app.locator("input[name=c0][value='0']").check();
+  await expect(app.locator('[data-k="0"]')).not.toHaveClass(/is-ok|is-bad/);
+  await expect(app.locator("[data-s]")).toContainText("Жауап берілгені: 8 / 8");
+  await app.getByRole("button", { name: "Тексеру", exact: true }).click();
+  await expect(app.locator("[data-s]")).toContainText("7 / 8 дұрыс");
+  await expect(app.locator('[data-k="0"] .mk-why')).toContainText("Қате.");
+  expect((await store(page)).spot.score).toBe(8);
+  await page.reload();
+  await expect(app.locator("[data-s]")).toContainText("7 / 8 дұрыс");
   await page.goto("academy/ailit/index.html");
   await expect(page.locator('[data-pack="spot"]')).toHaveClass(/is-done/);
   expect(errs).toEqual([]);
@@ -58,15 +68,22 @@ test("машинаны үйрету: 2 мысал мен біржақты мыс
   await app.getByRole("button", { name: "Аралас 6 мысал" }).click();
   await expect(app.locator(".mk-res li.is-no")).toHaveCount(0);
   expect((await store(page)).teach.ok).toBe(true);
+  for (const c of await app.locator(".al-items input").all()) await c.check();
+  await expect(app.locator("[data-s]")).toHaveText("Сынайтын зат қалмады.");
 });
 
-test("промпт: бұлыңғыр промпт 0 / 5, мысал промпт 5 / 5", async ({ page }) => {
+test("промпт: бұлыңғыр промпт 0 / 5, мысал промпт 5 / 5, бірақ өз мәтінді өшірмейді және паспортқа саналмайды", async ({ page }) => {
   await page.goto("academy/ailit/a04.html");
-  const app = page.locator(".mk-app");
-  await app.locator("[name=p]").fill("Тарих туралы айт");
-  await expect(app.locator("[data-s]")).toContainText("0 / 5");
+  const app = page.locator(".mk-app"), ta = app.locator("[name=p]"), s = app.locator("[data-s]");
+  await ta.fill("Тарих туралы айт");
+  await expect(s).toContainText("0 / 5");
   await app.getByRole("button", { name: "Мысал промпт" }).click();
-  await expect(app.locator("[data-s]")).toContainText("5 / 5");
+  await expect(s).toContainText("5 / 5");
+  expect((await store(page)).prompt).toEqual({ p: "Тарих туралы айт", n: 0, ok: false });
+  await app.getByRole("button", { name: "Өз мәтініме қайту" }).click();
+  await expect(ta).toHaveValue("Тарих туралы айт");
+  await ta.fill("Сен химия мұғалімісің. 9-сынып оқушысына тотығуды 3 мысалмен түсіндір. Білмесең, айт.");
+  await expect(s).toContainText("5 / 5");
   expect((await store(page)).prompt.ok).toBe(true);
 });
 
@@ -77,6 +94,12 @@ test("нейрон: перцептрон ЖӘНЕ амалын бірнеше д
   for (let i = 0; i < 12; i++) await app.getByRole("button", { name: /Оқыт/ }).click();
   await expect(app.locator("[data-s]")).toContainText("4 / 4");
   expect((await store(page)).neuron.ok).toBe(true);
+  // 0,7 + 0,1 − 0,8: жылжымалы нүктенің қатесі z-ті нөлден төмен түсірмейді; шектен тыс мән хабармен ауысады
+  for (const [k, v] of [["w1", "0,7"], ["w2", "0.1"], ["b", "-0,8"]]) await app.locator(`[name=${k}]`).fill(v);
+  await expect(app.locator("[data-t] tr").last()).toHaveText(/^1\s*1\s*0\s*1\s*1 ✓$/);
+  await expect(app.locator("[data-t] tr").first()).toContainText("−0,8");
+  await app.locator("[name=w1]").fill("5000");
+  await expect(app.locator("[data-w]")).toHaveText("w₁ үшін −100 мен 100 аралығындағы сан жаз. Әзірге есепте: 100.");
   await app.locator("[name=target]").selectOption("xor");
   await expect(app.locator("[data-s]")).toContainText("XOR");
 });
@@ -89,6 +112,17 @@ test("жақын көрші: k өзгергенде көршілер саны ө
   await expect(app.locator("[data-n] li")).toHaveCount(5);
   await expect(app.locator("[data-s]")).toContainText("Болжам");
   expect((await store(page)).knn.tried).toEqual([3, 5]);
+  // мұғалімнің жоспарындағы шекара: x = 4,5, y = 6 болғанда k = 1 «жоқ», k = 3 «иә»
+  await app.locator("[name=x]").fill("4,5");
+  await app.locator("[name=k]").selectOption("1");
+  await expect(app.locator("[data-s]")).toHaveText("Болжам: өтпейді (иә: 0, жоқ: 1)");
+  await app.locator("[name=k]").selectOption("3");
+  await expect(app.locator("[data-s]")).toHaveText("Болжам: өтеді (иә: 2, жоқ: 1)");
+  await app.locator("svg.al-click").scrollIntoViewIfNeeded();
+  const b = await app.locator("svg.al-click").boundingBox();
+  await app.locator("svg.al-click").click({ position: { x: b.width * 106 / 232, y: b.height * 96 / 232 } });
+  await expect(app.locator("[name=x]")).toHaveValue("4,5");
+  await expect(app.locator("[name=y]")).toHaveValue("6");
 });
 
 test("шифр: Цезарь шифрлайды, ашады және кілтсіз бұзады; мәтін сақталмайды", async ({ page }) => {
@@ -103,6 +137,13 @@ test("шифр: Цезарь шифрлайды, ашады және кілтс�
   await expect(app.locator("[data-o]")).toHaveText("Ана мен бала қалаға барады");
   await app.getByRole("button", { name: "Кілтсіз бұз" }).click();
   await expect(app.locator("[data-b]")).toContainText("кілт = 3");
+  // «Шифрла» мен «Кілтсіз бұз» қатар басылса, өрістегі ашық мәтін емес, шығарылған шифр бұзылады
+  await app.locator("[name=t]").fill("Ана мен бала қалаға барады");
+  await app.getByRole("button", { name: "Шифрла" }).click();
+  await app.getByRole("button", { name: "Кілтсіз бұз" }).click();
+  await expect(app.locator("[data-b] li").first()).toHaveText("Ең жиісі «а» болса, кілт = 3: Ана мен бала қалаға барады");
+  await app.locator("[name=k]").fill("99");
+  await expect(app.locator("[data-w]")).toHaveText("k үшін 1 мен 41 аралығындағы сан жаз. Әзірге есепте: 41.");
   const st = await store(page);
   expect(st.cipher.ok).toBe(true);
   expect(JSON.stringify(st)).not.toContain("бала");

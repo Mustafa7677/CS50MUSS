@@ -1,7 +1,8 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* AO17 · 3D зертхана лекция беттері (tools/academy/lab3d.py): тест пен болжамды тексеру.
    Дұрыс жауап (алғашқы рет) 3D қолданбаның (AO17 3D) «inside-tech:activity» күнделігіне «problem» болып жазылады, барлық тест шешілсе - «lesson».
-   Бір origin болғандықтан, бұл белсенділікті 3D қолданба да, «Менің шаңырағым» беті де көреді. Шешілген сұрақтар: «ao17:lab3d». */
+   Бір origin болғандықтан, бұл белсенділікті 3D қолданба да, «Менің шаңырағым» беті де көреді. Шешілген сұрақтар: «ao17:lab3d».
+   Технология академиясының сабағында қате кеткен сұрақ (data-xk) сол академияның review.html бетіне түседі: ao17:<академия>.fmt.m, ереже ao-wings-exam.js missed()-пен бірдей. */
 (function () {
   "use strict";
   function J(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -47,6 +48,18 @@
   }
   // Сабақтың аяқталған уақыты «ao17:lab3d-at»: жабық платформадағы мұғалім журналы тапсырманың мерзімімен салыстырады (assets/js/ao-acad.js)
   function stamp() { var at = J("ao17:lab3d-at", {}); if (!at || typeof at !== "object" || Array.isArray(at)) at = {}; at[lesson] = Date.now(); S("ao17:lab3d-at", at); }
+  // қате кеткен сұрақ ертең қайта келеді; бір бетте бір сұрақ бір рет жазылады
+  var missed = {};
+  function miss(q) {
+    var key = root.getAttribute("data-mk"), k = q.getAttribute("data-xk"), obj = function (v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+    if (!key || !k || missed[k]) return false;
+    missed[k] = 1;
+    var s = obj(J(key, {})), d = new Date(Date.now() + 864e5), was;
+    s.fmt = obj(s.fmt); s.fmt.m = obj(s.fmt.m); was = obj(s.fmt.m[k]);
+    s.fmt.m[k] = { box: 1, due: new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), n: (+was.n || 0) + 1 };
+    try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) { return false; }
+    return true;
+  }
   var solved = J("ao17:lab3d", {});
   if (!solved || typeof solved !== "object") solved = {};
   var mine = Array.isArray(solved[lesson]) ? solved[lesson] : [];
@@ -89,7 +102,8 @@
         } else {
           btn.classList.add("bad"); btn.setAttribute("aria-pressed", "false");
           q.classList.add("is-tried");
-          fb.textContent = q.getAttribute("data-hint") || "Тағы ойланып көр: дәрістің осы бөлігіне қайта қара.";
+          var later = miss(q);
+          fb.textContent = (q.getAttribute("data-hint") || "Тағы ойланып көр: дәрістің осы бөлігіне қайта қара.") + (later ? " Бұл сұрақ ертең «Карточкаларды қайталау» бетінде қайта келеді." : "");
         }
       });
     });

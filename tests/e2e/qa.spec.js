@@ -64,6 +64,13 @@ test("құралдар: сапа картасы, талап сүзгісі, ше
   await expect(ql.locator(".qa-card").nth(1)).toContainText("✗ Жоқ: Өнімділік.");
   await expect(ql.locator("[data-n]")).toContainText("Дұрыс: 1 / 12, жауап берілді: 2 / 12");
   expect((await store(page)).quality).toMatchObject({ score: 1, answered: 2 });
+  // пернетақта: көрсеткі перне жауапты бекітпейді, Enter бекітеді
+  await ql.locator("[name=q2]").focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
+  await expect(ql.locator("[name=q2]")).toBeEnabled();
+  await page.keyboard.press("Enter");
+  await expect(ql.locator("[name=q2]")).toBeDisabled();
+  await expect(ql.locator(".qa-card").nth(2)).toHaveClass(/is-ok/);
 
   // 2. талап сүзгісі: 10 екі мағыналы бөлік және бір артық белгі
   await page.goto("academy/qa/q02.html");
@@ -73,10 +80,12 @@ test("құралдар: сапа картасы, талап сүзгісі, ше
   }
   await expect(rq.getByRole("button", { name: "тез", exact: true })).toHaveAttribute("aria-pressed", "true");
   await rq.getByRole("button", { name: "Тексеру", exact: true }).click();
-  await expect(rq.locator("[data-n]")).toContainText("Табылды: 10 / 10, артық белгі: 1. Талап сүзгісі өтті ✓");
+  await expect(rq.locator("[data-n]")).toContainText("Табылды: 10 / 10, артық белгі: 1. Талап сүзгісінен өттің ✓");
   await expect(rq.locator(".qa-seg.is-fp")).toHaveCount(1);
   await expect(rq.locator(".qa-fix").first()).toContainText("2 секундтан аз");
   expect((await store(page)).reqs).toMatchObject({ tp: 10, fp: 1, ok: true });
+  await rq.getByRole("button", { name: "Белгілерді тазалау" }).click();   // тазаланса да, пакетте өткен кездегі нәтиже қалады
+  expect((await store(page)).reqs).toMatchObject({ tp: 10, fp: 1, ok: true, sel: [] });
 
   // 3. шекара аңшысы: 0, 1, 20, 21 және « 5» (parseInt пен Number бос орынды кешіреді) - 5 тестпен 6 мутант
   await page.goto("academy/qa/q03.html");
@@ -107,12 +116,16 @@ test("құралдар: сапа картасы, талап сүзгісі, ше
   await expect(dt.locator("[data-n]")).toContainText("Дұрыс: 8 / 8. Кесте дайын ✓");
   await expect(dt.locator(".qa-gwt li")).toHaveCount(8);
   await expect(dt.locator(".qa-gwt li").first()).toHaveText("TC-DT-1. Given: клиент - клуб мүшесі, тауарлар сомасы 15 000 ₸ не көп. When: экспресс жеткізу таңдалды. Then: жеткізу құны 0 ₸.");
+  await expect(dt.locator("[data-gwt]")).toContainText("Нәтиже 4 түрлі, ал қысқартылған кестеде 6 ереже қалады");
   expect((await store(page)).dtable).toMatchObject({ right: 8, ok: true });
+  await dt.getByRole("button", { name: "Кестені тазалау" }).click();   // тазаланса да, толық шыққан кесте пакетте қалады
+  await expect(dt.locator("[data-n]")).toContainText("Толтырылды: 0 / 8");
+  expect((await store(page)).dtable).toMatchObject({ right: 8, ok: true, ans: {} });
 
   // 5. тест пирамидасы: бастапқыда «балмұздақ» (10 × 25 с, 1 − 0,96¹⁰), сосын 4 / 3 / 3
   await page.goto("academy/qa/q05.html");
   const py = page.locator('[data-tool="pyramid"]');
-  await expect(py.locator("[data-k]")).toContainText("250,0 с");
+  await expect(py.locator("[data-k]")).toContainText("250 с");
   await expect(py.locator("[data-k]")).toContainText("33,5%");
   await expect(py.locator("[data-k]")).toContainText("балмұздақ");
   for (const c of ["c1", "c2", "c3", "c4"]) await py.locator(`[name=lv-${c}][value="0"]`).check();
@@ -170,6 +183,7 @@ test("құралдар: Bug Arena, релиз бөлмесі, Test Case Studio, 
   await app.locator("[data-oe]").fill("a@b");
   await app.getByRole("button", { name: "Тапсырыс беру" }).click();
   await expect(app.locator("[data-om]")).toContainText("Тапсырыс №1001 қабылданды");
+  expect((await store(page)).arena.seen).toContain("double");   // бірінші тапсырыстан кейін-ақ себет босамағаны көрініп тұр (R8)
   await app.getByRole("button", { name: "Тапсырыс беру" }).click();
   await expect(app.locator("[data-om]")).toContainText("Барлық тапсырыс: №1001, №1002");
   expect((await store(page)).arena.seen.sort()).toEqual(["delivery", "double", "email", "promo", "qty", "search", "stock", "total"]);
@@ -184,7 +198,7 @@ test("құралдар: Bug Arena, релиз бөлмесі, Test Case Studio, 
   await expect(ar.locator("[data-n]")).toContainText("Қабылданды: 5 / 8");
   await report("double", "Тапсырыс беру екі рет басылса екі тапсырыс жасалады", S3, "Бір себеттен бір тапсырыс", "Екі тапсырыс №1001 мен №1002", "3");
   await expect(ar.locator(".qa-reps li").last()).toContainText("айырма үлкен");
-  await expect(ar.locator("[data-n]")).toContainText("Қабылданды: 6 / 8. Bug Arena өтті ✓");
+  await expect(ar.locator("[data-n]")).toContainText("Қабылданды: 6 / 8. Bug Arena-дан өттің ✓");
   expect((await store(page)).arena).toMatchObject({ count: 6, ok: true });
 
   // 7. релиз бөлмесі: команданың бағасы бойынша 110 минутта D1-D4 ұсталады
@@ -198,7 +212,10 @@ test("құралдар: Bug Arena, релиз бөлмесі, Test Case Studio, 
   await expect(rl.locator("[data-bb]")).toHaveClass(/is-over/);
   await rl.getByRole("button", { name: "Релизді шығару" }).click();
   await expect(rl.locator("[data-res]")).toContainText("бюджеттен 20 минут асты");
-  await rl.locator('[data-t="T14"]').uncheck();
+  await rl.locator('[data-t="T14"]').focus();
+  await page.keyboard.press("Space");   // тізім қайта сызылса да, пернетақтаның фокусы сол тестте қалады
+  await expect(rl.locator('[data-t="T14"]')).toBeFocused();
+  await expect(rl.locator('[data-t="T14"]')).not.toBeChecked();
   await expect(rl.locator("[data-res]")).toHaveText("");
   await rl.getByRole("button", { name: "Релизді шығару" }).click();
   await expect(rl.locator("[data-res]")).toContainText("✓ Критикалық және жоғары ақаудың бәрі релизге дейін ұсталды.");
@@ -222,6 +239,8 @@ test("құралдар: Bug Arena, релиз бөлмесі, Test Case Studio, 
   await tc("R1", "pos", "Эквиваленттік класс", "Айгүл", "Дұрыс жұмыс істейді деп көрінеді");
   await expect(cs.locator("[data-msg]")).toContainText("«дұрыс жұмыс» - өлшенбейтін тіркес");
   await tc("R4", "neg", "Шекаралық мән", "5", "«Ең көбі 20 дана» хабары шығады");
+  await expect(cs.locator("[data-msg]")).toContainText("R4 шекаралары: 0, 1, 20, 21");
+  await tc("R4", "neg", "Шекаралық мән", "20,5", "«Ең көбі 20 дана» хабары шығады");   // бөлшек сан шекара емес
   await expect(cs.locator("[data-msg]")).toContainText("R4 шекаралары: 0, 1, 20, 21");
   const E = "Өріс астында қатенің себебі жазылған хабар шығады, тапсырыс жіберілмейді";
   await tc("R1", "pos", "Эквиваленттік класс", "Айгүл", "Келесі өріске өтеді, хабар шықпайды");
@@ -259,6 +278,11 @@ test("құралдар: Bug Arena, релиз бөлмесі, Test Case Studio, 
   await pt("SHEBER10", 8000, -1, false);
   await expect(pr.locator("[data-n]")).toContainText("Ұсталды: 8 / 8, тест: 8, қате тест: 0. Тапсырма орындалды ✓");
   await expect(pr.locator("[data-code]")).toContainText('("SHEBER10", 8000, -1, False),');
+  await expect(pr.locator(".mb-tests li").last()).toContainText("8 000 ₸, −1 күн");
+  await pt("SHEBER10", "8 000", 5, true);   // мыңдықты бос орынмен жазса да - сол сан: қайталанған кіріс қосылмайды
+  await expect(pr.locator("[data-msg]")).toContainText("Мұндай кіріс тізімде бар (1-тест)");
+  await pt("SHEBER10", "8000,5", 5, true);
+  await expect(pr.locator("[data-msg]")).toContainText("Соманы бүтін санмен жаз");
   expect((await store(page)).promo).toMatchObject({ killed: 8, count: 8, ok: true });
   expect(errors).toEqual([]);
 });
@@ -280,7 +304,8 @@ test("стратегия мен пакет құралдардың дерегін
   await page.goto("academy/qa/q10.html");
   const pl = page.locator('[data-tool="plan"]');
   await expect(pl.locator(".au-parts li.is-ok")).toHaveCount(9);
-  await expect(pl).toContainText("Simulated Industry Project");
+  await expect(pl).toContainText("Оқу жобасы, компания шартты");
+  await expect(pl).not.toContainText("Simulated Industry Project");
   await expect(pl.locator(".au-parts li").nth(4)).toContainText("Unit 4, интеграция 3, E2E 3; 84,2 с, жалған қызыл 12,8%.");
   await pl.locator("[name=scope]").fill("Себет 1.5: себет, промокод, жеткізу, тапсырыс формасы");
   await pl.locator("[name=notInScope]").fill("Пікірлер: тәуекел төмен\nЖүктеме тесті жоқ\niOS Safari: тек смоук");

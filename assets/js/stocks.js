@@ -2,12 +2,32 @@
 /* AO17 Акциялар академиясының (бонус) 10 құралы (tools/academy/stocks.py). Қозғалтқыш - assets/js/career.js: ол осы файлдан кейін жүктеліп,
    window.AO17SkillTools-тағы құралдарды (root, h) деп шақырады, ал window.AO17SkillPack ережелерімен «Инвестордың бір беттік жоспарын» белгілейді.
    Модельдер тұқымды (mulberry32, Бокс-Мюллер), сондықтан нәтиже қайталанады; табыс пен тербеліс шартты, нақты нарықтың болжамы емес.
+   Сан өрістері мәтін түрінде (strict, reader): шектен шыққан сан үнсіз қысылмайды. «Сынап көр» тапсырмалары - h.tries.
    Брокерге сілтеме, нақты сауда және желіге сұраныс жоқ. Дерек тек осы құрылғыда: localStorage «ao17:stocks». Бұл - білім беру, қаржылық кеңес емес. */
 (function (G) {
   "use strict";
-  const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[\s ₸$]/g, "")); return isFinite(x) ? x : d; };
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const pct = (x, d) => (x * 100).toFixed(d == null ? 1 : d).replace(".", ",") + "%";
+  /* Сан жазу: үтір, мыңдық арасында бос орын, «−» таңбасы; «−0» болмайды. nf0(x, d) - ең көбі d таңба, p2 - баға (екі таңба), pct - пайыз (0,1 -> 10%),
+     ps - таңбасы ашық жазылған пайыз (10 -> +10%), big - «10 млрд» */
+  const NF = {};
+  const nfx = (x, lo, hi) => { const y = Math.round(x * 10 ** hi + Number.EPSILON) / 10 ** hi || 0, k = `${lo}|${hi}`; return (NF[k] = NF[k] || new Intl.NumberFormat("ru-RU", { minimumFractionDigits: lo, maximumFractionDigits: hi })).format(y).replace("-", "−"); };
+  const nf0 = (x, d) => nfx(x, 0, d == null ? 1 : d);
+  const p2 = (x) => nfx(x, 2, Math.abs(x) < 1 ? 4 : 2);
+  const pct = (x, d) => nf0(x * 100, d) + "%";
+  const ps = (x, d) => { const t = nf0(x, d); return (x > 0 && t !== "0" ? "+" : "") + t + "%"; };
+  const big = (x) => { const [k, u] = x >= 1e12 ? [1e12, "\u00a0трлн"] : x >= 1e9 ? [1e9, "\u00a0млрд"] : x >= 1e6 ? [1e6, "\u00a0млн"] : [1, ""]; return nf0(x / k, 2) + u; };
+  // Үлес: аз сан ғылыми жазуға («1e-7») айналмайды, 100%-ға жетпеген үлес «100%» болып дөңгелектенбейді
+  const share = (x) => (x >= 0.01 ? nf0(Math.floor(x * 1e4 + 1e-9) / 100, 2) : new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 3, maximumFractionDigits: 20 }).format(x * 100)) + "%";
+  /* Өрістегі сан: «1 000 000», «1,5», «1.5», «1.000.000», «1,000.50», «10 жыл». Сан емес мәтін - NaN («12abc» 12 болып кетпейді).
+     th - бүтін ақша мен дана: «5.000» пен «5,000» бес мың деп оқылады */
+  function strict(v, th) {
+    let t = String(v == null ? "" : v).toLowerCase().replace(/[\s₸$%]/g, "").replace(/(?:теңге|тг|жыл|дана)$/, "").replace(/[−–]/g, "-");
+    const a = t.lastIndexOf(","), b = t.lastIndexOf(".");
+    if (a >= 0 && b >= 0) t = a > b ? t.replace(/\./g, "") : t.replace(/,/g, "");
+    if (/^[-+]?\d{1,3}([.,]\d{3}){2,}$/.test(t) || (th && /^[-+]?[1-9]\d{0,2}[.,]\d{3}$/.test(t))) t = t.replace(/[.,]/g, "");
+    t = t.replace(",", ".");
+    return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN;
+  }
   function rng(seed) {
     let a = seed >>> 0;
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -21,10 +41,10 @@
     const be = q > 0 && fx > 0 ? (total + f) / (q * fx * (1 - m) * (1 - c)) : 0;
     return { gross, fee, total, be };
   }
-  // Дивиденд: жылына баға g өседі, дивиденд = ағымдағы құн × y; қайта салса - құнға қосылады
+  // Дивиденд: жылына баға g өседі, жыл соңында құнның y бөлігі төленеді; қайта салса - құнға қосылады. Бір жылда екі жол тең
   function divPaths(V, y, g, years) {
     let spend = V, paid = 0, re = V; const rows = [{ t: 0, spend, paid, re }];
-    for (let t = 1; t <= years; t++) { paid += spend * y; spend *= 1 + g; re *= 1 + g; re += re * y; rows.push({ t, spend, paid, re }); }
+    for (let t = 1; t <= years; t++) { spend *= 1 + g; paid += spend * y; re *= 1 + g; re += re * y; rows.push({ t, spend, paid, re }); }
     return rows;
   }
   // Индекс: құнмен салмақталған және тең салмақты өзгеріс
@@ -59,84 +79,149 @@
     });
     return out;
   }
-  G.AO17Stocks = { rng, fullCost, divPaths, indexMove, basketSim, horizonLoss };
+  G.AO17Stocks = { rng, fullCost, divPaths, indexMove, basketSim, horizonLoss, strict, fmt: { nf0, p2, pct, ps, big, share } };
   if (!G.document) return;   // Node: тек таза функциялар
 
   const T = G.AO17SkillTools = G.AO17SkillTools || {};
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
-  const tg = (h, x) => `${h.fmt(x)} ₸`;
-  const nf = (h, name, label, v, step) => `<label class="mk-f"><span>${h.esc(label)}</span><input name="${name}" type="number" min="0" step="${step || "any"}" value="${v}" autocomplete="off"></label>`;
+  const tg = (x) => `${nf0(x, Math.abs(x) < 10 ? 2 : 0)}\u00a0₸`;
+  const WARN = '<p class="mk-note" data-w role="status"></p>';   // қате енгізу мен шектелген сан осында айтылады
+  const WAIT = "Барлық өріске сан жазылса, есеп шығады.";
+  // Сан өрісі: мәтін түрінде, «2,5» пен «2.5» бірдей оқылады
+  const nf = (h, name, label, v, small) => `<label class="mk-f${small ? " mk-f-s" : ""}"><span>${h.esc(label)}</span><input name="${name}" type="text" inputmode="decimal" value="${v}" autocomplete="off"></label>`;
+  const cell = (h, name, label, v) => `<td><input name="${name}" type="text" inputmode="decimal" value="${nf0(v, 3)}" aria-label="${h.esc(label)}" autocomplete="off" style="min-width:4.4rem"></td>`;
   const live = (root, f) => { root.addEventListener("input", f); root.addEventListener("change", f); f(); };
   const rngIn = (h, name, label, min, max, st, v, unit) => `<label class="mk-rng"><span>${h.esc(label)}</span><input type="range" name="${name}" min="${min}" max="${max}" step="${st}" value="${v}"><output data-u="${unit || ""}">${v}${unit || ""}</output></label>`;
-  const outs = (root) => root.querySelectorAll(".mk-rng").forEach((r) => { const i = r.querySelector("input"), u = r.querySelector("output").dataset.u || ""; r.querySelector("output").textContent = String(i.value).replace(".", ",") + u; i.setAttribute("aria-valuetext", i.value + u); });
+  const outs = (root) => root.querySelectorAll(".mk-rng").forEach((r) => { const i = r.querySelector("input"), o = r.querySelector("output"), t = nf0(+i.value) + (o.dataset.u || ""); o.textContent = t; i.setAttribute("aria-valuetext", t); });
+  const rv = (v, d, a, b) => { const x = strict(v); return clamp(Number.isNaN(x) ? d : x, a, b); };   // жүгірткінің мәні
   const bar = (t, val, x, max) => `<li><span>${t}</span><b>${val}</b><span class="mk-bar" aria-hidden="true"><i style="width:${clamp(x / (max || 1) * 100, 0, 100).toFixed(1)}%"></i></span></li>`;
-  const tips = (xs) => xs.map((x) => `<li>${x}</li>`).join("");
-  // Таңдау жаттығуы (нарық түрі, брокер): cases = [[мәтін, жауап, ...]], opts = [[мән, атауы]], why(c) - түсіндірме
-  function choiceDrill(root, h, key, cases, opts, answer, why, pass) {
-    const st = h.get(key, null) || {};
+  const tips = (xs) => xs.filter(Boolean).map((x) => `<li>${x}</li>`).join("");
+  const clear = (root, sels) => sels.forEach((x) => { root.querySelector(x).innerHTML = ""; });
+  const memo = (f) => { const M = new Map(); return (...a) => { const k = a.join("|"); if (!M.has(k)) M.set(k, f(...a)); return M.get(k); }; };
+  /* Өрістерді оқу: spec = {name: [атауы, ең азы, ең көбі, {int, th}]}. Қайтаратыны: {v: пішіннің өзі, n: сандар, miss: сан жазылмаған өрістер}.
+     Шектен шыққан сан үнсіз қысылмайды: не алынғаны [data-w] жолында жазылады, өріс aria-invalid белгісін алады. */
+  function reader(root, h, tool, spec) {
+    const w = root.querySelector("[data-w]"); w.id = `st-w-${tool}`;
+    return () => {
+      const v = h.readForm(root), n = {}, miss = [], note = [];
+      for (const k in spec) {
+        const [label, lo, hi, o] = spec[k], f = root.querySelector(`[name=${k}]`);
+        let x = strict(v[k], o && o.th), bad = false;
+        if (Number.isNaN(x)) { miss.push(label); bad = String(v[k]).trim() !== ""; }
+        else {
+          let y = x;
+          if (o && o.int && y !== Math.floor(y)) { y = Math.floor(y); if (y >= lo && y <= hi) note.push(`${label}: бүтін сан керек, есепте ${nf0(y, 0)} алынды.`); }
+          if (y < lo) { y = lo; note.push(`${label}: ең азы ${nf0(lo, 4)}, есепте осы сан алынды.`); }
+          if (y > hi) { y = hi; note.push(`${label}: ең көбі ${nf0(hi, 3)}, есепте осы сан алынды.`); }
+          bad = y !== x; x = y;
+        }
+        n[k] = x;
+        if (bad) { f.setAttribute("aria-invalid", "true"); f.setAttribute("aria-describedby", w.id); } else { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); }
+      }
+      const t = (miss.length ? [`Мына өрістерге сан жаз: ${miss.join("; ")}.`] : []).concat(note).join(" ");
+      if (w.textContent !== t) w.textContent = t;
+      return { v, n, miss };
+    };
+  }
+  // Таңдау жаттығуы (нарық түрі, брокер): cases = [[мәтін, жауап, ...]], opts = [[мән, атауы]], why(c) - түсіндірме, list - «Сынап көр» тапсырмалары
+  function choiceDrill(root, h, key, cases, opts, answer, why, pass, list) {
+    const st = h.get(key, null) || {}, saved = Array.isArray(st.ans) ? st.ans : [];
     root.innerHTML = `<form class="tr-cases" data-f novalidate>${cases.map((c, k) => `<fieldset class="mk-q tr-case" data-k="${k}"><legend><span class="mk-qn">${k + 1}</span> ${h.esc(c[0])}</legend>
       <div class="tr-opts">${opts.map(([v, t]) => `<label class="mk-opt"><input type="radio" name="c${k}" value="${v}"> <span>${h.esc(t)}</span></label>`).join("")}</div><p class="mk-why" hidden></p></fieldset>`).join("")}
       <p class="mk-qa"><button class="btn gold" type="submit">Тексеру</button> <span class="mk-qres" data-s aria-live="polite"></span></p></form>`;
-    const form = root.querySelector("[data-f]");
-    (st.ans || []).forEach((a, k) => { const i = a != null && form.querySelector(`input[name=c${k}][value="${a}"]`); if (i) i.checked = true; });
+    const tried = h.tries(root, key, list), form = root.querySelector("[data-f]"), say = root.querySelector("[data-s]"), box = (k) => form.querySelector(`[data-k="${k}"]`);
+    const picks = () => cases.map((c, k) => { const p = box(k).querySelector("input:checked"); return p ? p.value : null; });
+    const todo = () => { const n = picks().filter((x) => x != null).length; say.textContent = n < cases.length ? `Таңдалғаны: ${n} / ${cases.length}. Болған соң «Тексеру» батырмасын бас.` : "Бәрі таңдалды: енді тексер."; };
+    const grade = () => {
+      const ans = picks(), good = cases.map((c, k) => ans[k] === answer(c)), ok = good.filter(Boolean).length, empty = ans.filter((x) => x == null).length;
+      cases.forEach((c, k) => {
+        const fs = box(k), p = ans[k] != null, w = fs.querySelector(".mk-why");
+        fs.classList.toggle("is-ok", good[k]); fs.classList.toggle("is-bad", p && !good[k]);
+        fs.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", p && o.querySelector("input").value === answer(c)));
+        w.hidden = !p; w.textContent = why(c);
+      });
+      say.textContent = `Дұрысы: ${ok} / ${cases.length}.` + (empty ? ` Жауапсыз: ${empty}.` : ok === cases.length ? " Бәрі дұрыс ✓" : ok >= pass ? " Жақсы ✓ Қателескен жеріңнің түсіндірмесін оқы." : " Түсіндірмелерді оқып, қайта қара.");
+      return { ans, good, ok };
+    };
+    saved.forEach((a, k) => { const i = a != null && form.querySelector(`input[name=c${k}][value="${String(a).replace(/\W/g, "")}"]`); if (i) i.checked = true; });
+    if (picks().some((x) => x != null)) grade(); else todo();
+    // Жауап ауысса, ескі баға оған енді қатысты емес
+    form.addEventListener("change", (e) => { const fs = e.target.closest("[data-k]"); if (!fs) return; fs.classList.remove("is-ok", "is-bad"); fs.querySelectorAll(".is-right").forEach((o) => o.classList.remove("is-right")); fs.querySelector(".mk-why").hidden = true; todo(); });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      let ok = 0, empty = 0;
-      const ans = cases.map((c, k) => {
-        const fs = form.querySelector(`[data-k="${k}"]`), p = fs.querySelector("input:checked"), right = answer(c), good = p && p.value === right;
-        fs.classList.toggle("is-ok", !!good); fs.classList.toggle("is-bad", !!p && !good);
-        fs.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", !!p && o.querySelector("input").value === right));
-        const w = fs.querySelector(".mk-why"); w.hidden = !p; w.textContent = why(c);
-        if (good) ok++; if (!p) empty++;
-        return p ? p.value : null;
-      });
-      root.querySelector("[data-s]").textContent = `${ok} / ${cases.length} дұрыс.` + (empty ? ` Жауапсыз: ${empty}.` : ok >= pass ? " Тамаша ✓" : " Түсіндірмені оқып, қайта қара.");
-      h.put(key, { ans, score: ok });
+      const R = grade();
+      h.put(key, { ans: R.ans, score: R.ok });
+      // only(жауап): осы жауапқа жататын жағдайлардың бәрі табылды, артығы жоқ; at(re): мәтінінде осы сөз бар жағдайлар түгел дұрыс
+      tried({ ...R, wrong: R.good.filter((x, k) => !x && R.ans[k] != null).length, right: cases.map(answer), only: (a) => cases.every((c, k) => (answer(c) === a) === (R.ans[k] === a)), at: (re) => cases.some((c) => re.test(c[0])) && cases.every((c, k) => !re.test(c[0]) || R.good[k]) });
     });
   }
 
   // ================================================================ 1. Үлес
   T.own = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${nf(h, "p", "Акцияның бағасы, ₸", 5000)}${nf(h, "n", "Компанияның акция саны", 2000000, 1)}</div>
-      <div class="mk-row">${nf(h, "q", "Сенің акцияларың", 20, 1)}</div></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
+    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${nf(h, "p", "Акцияның бағасы, ₸", "5 000")}${nf(h, "n", "Компанияның акция саны", "2 000 000")}</div>
+      <div class="mk-row">${nf(h, "q", "Сенің акцияларың", 20)}</div>${WARN}</div>
+      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-m></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("own", null));
+    const tried = h.tries(root, "own", [
+      ["Салымың 1 000 000 ₸-ден ассын, бірақ иелік үлесің бастапқы 0,001% күйінде қалсын.", (x) => x.ok && x.p * x.q > 1e6 && Math.abs(x.q / x.n / 1e-5 - 1) < 1e-6, "Көбірек ақша салу көбірек иелік деген сөз емес: үлесті салым емес, акция санының қатынасы шешеді."],
+      ["Акцияларың да (20), олардың бағасы да (5 000 ₸) өзгермесін, ал үлесің кемінде екі есе азайсын.", (x) => x.ok && x.q === 20 && x.p === 5000 && x.q / x.n <= 0.5e-5 + 1e-15, "Компания жаңа акция шығарса, осындай болады: акцияң орнында, бірақ ол енді бүтіннің кішірек бөлігі. Мұны сұйылу дейді."],
+      ["1 млн ₸-ден аз ақшаға компанияның жартысынан көбін ал.", (x) => x.ok && x.q > 0 && x.p * x.q < 1e6 && x.q / x.n > 0.5, "Шағын компанияда бақылау үлесі арзан тұрады. Алып компанияда сол ақша пайыздың мыңнан бірі де болмауы мүмкін."],
+    ]);
+    const read = reader(root, h, "own", { p: ["Акцияның бағасы", 0.01, 1e6, { th: true }], n: ["Компанияның акция саны", 1, 1e11, { int: true, th: true }], q: ["Сенің акцияларың", 0, 1e11, { int: true, th: true }] });
     live(root, () => {
-      const v = h.readForm(root), p = num(v.p, 0), n = Math.floor(num(v.n, 0)), q = Math.floor(num(v.q, 0)), ok = p > 0 && n > 0 && q >= 0 && q <= n;
-      root.querySelector("[data-s]").innerHTML = ok ? `Сенің үлесің: <b>${(q / n * 100).toPrecision(2).replace(".", ",")}%</b> · компанияның құны <b>${tg(h, p * n)}</b>` : "Бағаны, акция санын және өз акцияларыңды жаз.";
-      root.querySelector("[data-st]").innerHTML = ok ? tips([`Салымың: ${h.fmt(q)} × ${tg(h, p)} = ${tg(h, p * q)}`, `Нарықтық құн: ${tg(h, p)} × ${h.fmt(n)} = ${tg(h, p * n)}`,
-        `Компания 10% қымбаттаса, үлесің ${tg(h, p * q * 0.1)} өседі; 10% арзандаса - сонша азаяды`]) : "";
-      root.querySelector("[data-r]").innerHTML = checks(h, [["Акция саны компанияның жалпы санынан аспайды", ok, "Сенің акцияларың компанияның барлық акциясынан көп бола алмайды."]]);
+      const { v, n: N, miss } = read(), { p, n, q } = N, full = !miss.length, ok = full && q <= n, x = q / n, all = ["[data-m]", "[data-st]", "[data-r]"];
       h.put("own", Object.assign({}, v, { ok: ok && q > 0 }));
+      if (!full) { root.querySelector("[data-s]").textContent = WAIT; clear(root, all); return; }
+      root.querySelector("[data-s]").innerHTML = ok ? `Сенің үлесің: <b>${share(x)}</b> · компанияның құны <b>${big(p * n)}\u00a0₸</b>` : "Мұндай үлес болмайды: акцияң компанияның барлық акциясынан көп.";
+      root.querySelector("[data-m]").textContent = !ok ? "" : !q ? "Акцияң жоқ: әзірге компанияның құнын ғана көріп тұрсың." : q === n ? "Компания түгел сенікі." : x > 0.5 ? "Бұл - бақылау үлесі: дауыс берсең, шешімді өзің аласың."
+        : x >= 0.05 ? "Ірі акционерсің: дауысың жиналыста айқын сезіледі, бірақ шешімді жалғыз өзің қабылдамайсың." : "Дауысың компанияның шешімін өзгертуге жетпейді, бірақ төленген дивидендтен де, құлаған бағадан да дәл осындай үлес аласың.";
+      root.querySelector("[data-st]").innerHTML = ok ? tips([`Салымың: ${nf0(q, 0)} × ${tg(p)} = ${tg(p * q)}`, `Нарықтық құн: ${tg(p)} × ${nf0(n, 0)} = ${tg(p * n)}`,
+        q ? `Компания 10% қымбаттаса, үлесіңнің құны ${tg(p * q * 0.1)} өседі; 10% арзандаса - сонша кемиді` : ""]) : "";
+      root.querySelector("[data-r]").innerHTML = checks(h, [["Акция саны компанияның жалпы санынан аспайды", ok, "Өз акцияларыңды азайт не компанияның акция санын көбейт."]]);
+      tried({ ok, p, n, q });
     });
   };
 
   // ================================================================ 2. Бастапқы ма, қайталама ма
   T.market = (root, h) => {
     const C = h.DATA.cases || [], L = { primary: "Бастапқы нарық: ақша компанияға", secondary: "Қайталама нарық: ақша басқа инвесторға" };
-    choiceDrill(root, h, "market", C, Object.entries(L), (c) => c[1], (c) => `${L[c[1]]}. ${c[2]}`, 5);
+    choiceDrill(root, h, "market", C, Object.entries(L), (c) => c[1], (c) => `${L[c[1]]}. ${c[2]}`, 5, [
+      ["Мәтінінде «биржа» сөзі бар жағдайларды ғана шеш: бірде-бірінде қателеспе.", (x) => x.at(/биржа/i), "Сөз алдамшы: біреуінде биржаға жаңа акция шықты, қалғандарында бұрыннан бар акция қолдан қолға өтті."],
+      ["Ақшасы компанияның өзіне түскен жағдайлардың бәрін тап, артық ештеңе қоспа.", (x) => x.only("primary"), "Үшеуінің ортақ белгісі - жаңа акция. Компания оны бірінші рет сатты, сондықтан ақша да соған келді."],
+      ["Кері ойын: барлық жағдайға әдейі қате жауап бер. Бір де дұрыс жауап болмасын.", (x) => x.wrong === x.ans.length, "Бәрінен бірдей қателесу үшін де ережені толық білу керек. Енді жауаптарды дұрысына қайтар."],
+    ]);
   };
 
   // ================================================================ 3. Индекс
   T.index = (root, h) => {
     const C0 = h.DATA.cos || [];
-    const st = h.get("index", null) || {};
     root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Индекстің компаниялары"><table class="mk-tab st-idx"><caption class="sr-only">Шартты индекстің бес компаниясы</caption>
       <thead><tr><th scope="col">Компания</th><th scope="col">Нарықтық құн, млрд ₸</th><th scope="col">Бағаның өзгерісі, %</th><th scope="col">Салмағы</th></tr></thead>
-      <tbody>${C0.map(([n, cap, ch], k) => `<tr><th scope="row">${h.esc(n)}</th><td><input name="c${k}" type="number" min="0" value="${cap}" aria-label="${h.esc(n)}: нарықтық құн"></td>
-      <td><input name="d${k}" type="number" step="0.5" value="${ch}" aria-label="${h.esc(n)}: өзгеріс"></td><td data-w="${k}"></td></tr>`).join("")}</tbody></table></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div>`;
-    h.fillForm(root, st);
+      <tbody>${C0.map(([n, cap, ch], k) => `<tr><th scope="row">${h.esc(n)}</th>${cell(h, "c" + k, `${n}: нарықтық құн, млрд ₸`, cap)}${cell(h, "d" + k, `${n}: бағаның өзгерісі, %`, ch)}<td data-wt="${k}"></td></tr>`).join("")}</tbody></table></div>${WARN}
+      <div class="mk-out" aria-live="polite" style="margin-top:12px"><p class="mk-big" data-s></p><p data-m></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div>`;
+    h.fillForm(root, h.get("index", null));
+    const tried = h.tries(root, "index", [
+      ["Бағалардың өзгерісіне тиме: тек нарықтық құндарды ауыстырып, салмақталған индексті минусқа түсір.", (x) => x.cos.every((c, k) => c[2] === C0[k][2]) && x.I.cap < -0.005, "Жаңалық бәрі сол қалпында, тек салмақ ауысты: бір күннің өзін индекс әрқалай суреттей алады."],
+      ["Төрт компания қымбаттасын, бірақ салмақталған индекс бәрібір түссін.", (x) => x.cos.filter((c) => c[2] > 0).length >= 4 && x.I.cap < -0.005, "Индекс қымбаттағандарды санамайды: төрт өсімді бір салмақты құлау басып кетті."],
+      ["Екі индекстің айырмасын 0,1 пункттен азайт, бірақ бес компанияның өзгерісі бірдей болмасын.", (x) => Math.abs(x.I.cap - x.I.eq) < 0.1 && Math.max(...x.cos.map((c) => c[2])) - Math.min(...x.cos.map((c) => c[2])) >= 1, "Ірілер мен кішілер орта есеппен бірдей қозғалса не құндары теңелсе, қай есепті алсаң да бәрібір."],
+    ]);
+    const read = reader(root, h, "index", Object.fromEntries(C0.flatMap(([n], k) => [["c" + k, [`${n}, құны`, 0, 1e6, { th: true }]], ["d" + k, [`${n}, өзгерісі`, -100, 1000]]])));
     live(root, () => {
-      const v = h.readForm(root), cos = C0.map(([n], k) => [n, Math.max(0, num(v["c" + k], 0)), num(v["d" + k], 0)]), I = indexMove(cos), cap = cos.reduce((s, c) => s + c[1], 0) || 1;
-      cos.forEach((c, k) => { root.querySelector(`[data-w="${k}"]`).textContent = pct(c[1] / cap, 0); });
-      const f = (x) => (x >= 0 ? "+" : "") + x.toFixed(2).replace(".", ",") + "%";
-      root.querySelector("[data-s]").innerHTML = `Құнмен салмақталған индекс: <b>${f(I.cap)}</b> · тең салмақты: <b>${f(I.eq)}</b>`;
-      const big = cos.slice().sort((a, b) => b[1] - a[1])[0];
-      root.querySelector("[data-st]").innerHTML = tips([`Құнмен: әр өзгеріс × салмағы, қосындысы ${f(I.cap)}`, `Тең салмақпен: бес өзгерістің орташасы ${f(I.eq)}`,
-        big ? `Ең үлкен салмақ: ${h.esc(big[0])} (${pct(big[1] / cap, 0)}) - индекстің өзгерісін ол көбірек анықтайды` : ""]);
-      root.querySelector("[data-r]").innerHTML = checks(h, [["Бір компанияның салмағы 40%-дан аспайды", big && big[1] / cap <= 0.4, "Бір компания тым үлкен: индекс сол компанияның тағдырына тәуелді."]]);
+      const { v, n, miss } = read(), cos = C0.map(([t], k) => [t, n["c" + k], n["d" + k]]), cap = cos.reduce((s, c) => s + c[1], 0), out = ["[data-m]", "[data-st]", "[data-r]"];
+      const no = miss.length ? WAIT : cap > 0 ? "" : "Кемінде бір компанияның нарықтық құны нөлден үлкен болсын.";
+      cos.forEach((c, k) => { root.querySelector(`[data-wt="${k}"]`).textContent = no ? "" : pct(c[1] / cap); });
       h.put("index", Object.assign({}, v, { done: true }));
+      if (no) { root.querySelector("[data-s]").textContent = no; clear(root, out); return; }
+      const I = indexMove(cos), up = cos.filter((c) => c[2] > 0).length, dn = cos.filter((c) => c[2] < 0).length, big1 = cos.slice().sort((a, b) => b[1] - a[1])[0], mv = cos.slice().sort((a, b) => Math.abs(b[1] * b[2]) - Math.abs(a[1] * a[2]))[0], d = I.cap - I.eq;
+      const br = (x) => (x < 0 ? `(${nf0(x, 2)}%)` : `${nf0(x, 2)}%`);
+      root.querySelector("[data-s]").innerHTML = `Құнмен салмақталған индекс: <b>${ps(I.cap, 2)}</b> · тең салмақты: <b>${ps(I.eq, 2)}</b>`;
+      root.querySelector("[data-m]").textContent = !up && !dn ? "Ешқандай баға өзгерген жоқ, индекс те орнында." : I.cap > 0.005 && dn > up ? "Арзандағаны көп, бірақ индекс өсті: бір үлкен салмақ бірнеше кішкентайды басып тұр."
+        : I.cap < -0.005 && up > dn ? "Қымбаттағаны көп, бірақ индекс түсті: бір үлкен салмақ бірнеше кішкентайды басып тұр."
+          : Math.abs(d) < 0.05 ? "Екі есеп бірдей дерлік: ірі компаниялар қалғандарынан ерекше қозғалған жоқ." : d > 0 ? "Ірі компаниялар қалғандарынан жақсырақ жүрді, сондықтан құнмен салмақталған индекс жоғары." : "Ірі компаниялар қалғандарынан нашар жүрді, сондықтан құнмен салмақталған индекс төмен.";
+      root.querySelector("[data-st]").innerHTML = tips([`Құнмен салмақтап: ${cos.map((c) => `${pct(c[1] / cap)} × ${br(c[2])}`).join(" + ")} = ${ps(I.cap, 2)}`, `Тең салмақпен: бес өзгерістің орташасы ${ps(I.eq, 2)}`,
+        mv[1] * mv[2] ? `Индексті ең көп қозғаған: ${h.esc(mv[0])}, оның әсері ${ps(mv[1] / cap * mv[2], 2).replace("%", "")} пункт` : ""]);
+      root.querySelector("[data-r]").innerHTML = checks(h, [["Бір компанияның салмағы 40%-дан аспайды", big1[1] / cap <= 0.4 + 1e-12, `Ең ірісі - ${big1[0]}, салмағы ${pct(big1[1] / cap)}: индекс осы бір компанияға тым тәуелді.`]]);
+      tried({ cos, I });
     });
   };
 
@@ -144,42 +229,67 @@
   T.broker = (root, h) => {
     const C = h.DATA.cases || [], F = h.DATA.flags || {};
     choiceDrill(root, h, "broker", C, [["0", "Қалыпты"], ["1", "Алаяқтық белгісі бар"]], (c) => c[1] ? "1" : "0",
-      (c) => (c[1] ? `Белгілері: ${c[2].map((x) => F[x] || x).join("; ")}. ` : "") + c[3], 7);
+      (c) => (c[1] ? `Белгілері: ${c[2].map((x) => F[x] || x).join("; ")}. ` : "") + c[3], 7, [
+        ["Реттеуші аталған екі ұсыныстың қайсысы қалыпты, қайсысы күмәнді екенін ажырат.", (x) => x.at(/реттеуші/i), "Екеуінде де лицензия туралы сөз бар, бірақ біреуінде ол расталды, екіншісінде расталған жоқ."],
+        ["Қалыпты ұсыныстардың бәрін тап, бірақ бірде-бір алаяқты олардың қатарына қоспа.", (x) => x.only("0"), "Қалыпты ұсыныста табысқа уәде жоқ: шығындар мен тәуекел ашық айтылады, асықтырмайды."],
+        ["Дәл бір қате жібер, бірақ ол сені ақшаңнан айырмайтын қате болсын. Қалған жауаптардың бәрі дұрыс болсын.", (x) => x.wrong === 1 && x.ok === x.ans.length - 1 && x.right.every((r, k) => r === "0" || x.ans[k] === "1"), "Қалыпты ұсыныстан бас тартсаң, жоғалтатының - бір мүмкіндік. Алаяққа сенсең, бар ақшаң. Екі қатенің бағасы бірдей емес."],
+      ]);
   };
 
   // ================================================================ 5. Толық баға
   T.fees = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${nf(h, "p", "Акцияның бағасы, $", 10)}${nf(h, "q", "Саны", 10, 1)}</div>
-      <div class="mk-row">${nf(h, "fx", "Бағам, ₸ / $", 500)}<label class="mk-f mk-f-s"><span>Айырбас үстемесі, %</span><input type="number" name="m" min="0" max="10" step="0.1" value="1"></label></div>
-      <div class="mk-row"><label class="mk-f mk-f-s"><span>Комиссия, %</span><input type="number" name="c" min="0" max="5" step="0.05" value="0.2"></label>${nf(h, "f", "Тіркелген ақы, ₸", 300)}</div>
+    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${nf(h, "p", "Акцияның бағасы, $", 10)}${nf(h, "q", "Саны", 10)}</div>
+      <div class="mk-row">${nf(h, "fx", "Бағам, ₸ / $", 500)}${nf(h, "m", "Айырбас үстемесі, %", 1, true)}</div>
+      <div class="mk-row">${nf(h, "c", "Комиссия, %", "0,2", true)}${nf(h, "f", "Тіркелген ақы, ₸", 300)}</div>${WARN}
       <p class="mk-note">Сандар шартты: нақты брокердің тарифі әр түрлі. Салық бұл есепте жоқ.</p></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-m></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("fees", null));
+    const same = (x) => Math.abs(x.m - 0.01) < 1e-9 && Math.abs(x.c - 0.002) < 1e-9 && x.f === 300;
+    const tried = h.tries(root, "fees", [
+      ["Үстеме (1%), комиссия (0,2%) мен тіркелген ақыға (300 ₸) тимей, шығынды төлемнің 1,3%-ынан түсір.", (x) => same(x) && x.sh < 0.013, "Тіркелген ақының салмағы сома өскенде жеңілдейді, ал үстеме мен комиссия сомамен бірге өсе береді: олардан қашып құтылмайсың."],
+      ["Осы тарифпен бір ғана акция ал, бірақ шығынсыз сату үшін оның бағасы 3%-дан аз өссе де жетсін.", (x) => same(x) && x.q === 1 && x.be / x.P < 1.03, "Акция санының аздығы қауіпті емес, салымның аздығы қауіпті: қымбат бір акция арзан онынан тиімдірек болып шығуы мүмкін."],
+      ["Комиссия да, тіркелген ақы да 0 болсын, сонда да шығынсыздық бағасы алған бағаңнан 5%-дан артық жоғары шықсын.", (x) => x.c === 0 && x.f === 0 && x.be / x.P > 1.05, "«Комиссия 0» тегін деген сөз емес: айырбастың үстемесі екі рет ұсталады, алғанда да, сатқанда да."],
+    ]);
+    const read = reader(root, h, "fees", { p: ["Акцияның бағасы", 0.01, 1e6], q: ["Саны", 1, 1e7, { int: true, th: true }], fx: ["Бағам", 0.01, 1e5], m: ["Айырбас үстемесі", 0, 10], c: ["Комиссия", 0, 5], f: ["Тіркелген ақы", 0, 1e6, { th: true }] });
     live(root, () => {
-      const v = h.readForm(root), P = num(v.p, 0), q = Math.floor(num(v.q, 0)), fx = num(v.fx, 0), m = clamp(num(v.m, 0), 0, 10) / 100, c = clamp(num(v.c, 0), 0, 5) / 100, f = Math.max(0, num(v.f, 0));
-      const R = fullCost(P, q, fx, m, c, f), ok = P > 0 && q > 0 && fx > 0, sh = ok ? R.fee / R.total + m / (1 + m) : 0;
-      root.querySelector("[data-s]").innerHTML = ok ? `Толық баға: <b>${tg(h, R.total)}</b> · шығынсыздық бағасы <b>${R.be.toFixed(2).replace(".", ",")} $</b>` : "Бағаны, санын және бағамды жаз.";
-      root.querySelector("[data-st]").innerHTML = ok ? tips([`Акциялар: ${P} $ × ${q} × ${fx} ₸ × (1 + ${pct(m)}) = ${tg(h, R.gross)}`, `Комиссия: ${tg(h, R.gross)} × ${pct(c, 2)} + ${tg(h, f)} = ${tg(h, R.fee)}`,
-        `Шығынсыз сату үшін баға ${R.be.toFixed(2).replace(".", ",")} $-ға дейін өсуі керек (+${pct(R.be / P - 1)}), бағам өзгермесе`]) : "";
-      root.querySelector("[data-r]").innerHTML = ok ? checks(h, [["Шығындар салымның 1%-ынан аспайды", sh <= 0.01, "Аз сомаға тіркелген ақы қымбат: сирек және үлкенірек сомамен сатып алу тиімдірек болуы мүмкін."]]) : "";
-      h.put("fees", Object.assign({}, v, { done: ok }));
+      const { v, n, miss } = read(), old = h.get("fees", {}) || {};
+      if (miss.length) { root.querySelector("[data-s]").textContent = WAIT; clear(root, ["[data-m]", "[data-st]", "[data-r]"]); h.put("fees", Object.assign({}, old, v)); return; }
+      const P = n.p, { q, fx, f } = n, m = n.m / 100, c = n.c / 100, R = fullCost(P, q, fx, m, c, f), over = P * q * fx * m, cost = over + R.fee, sh = cost / R.total, up = R.be / P - 1;
+      const top = [["айырбас үстемесі", over], ["пайыздық комиссия", R.gross * c], ["тіркелген ақы", f]].sort((a, b) => b[1] - a[1])[0];
+      root.querySelector("[data-s]").innerHTML = `Толық баға: <b>${tg(R.total)}</b> · шығынсыздық бағасы <b>${p2(R.be)}\u00a0$</b>`;
+      root.querySelector("[data-m]").textContent = cost ? `Төлеген ақшаңның ${pct(sh, 2)}-ы акцияға емес, шығынға кетті: ${tg(cost)}. Ең ірі бөлігі - ${top[0]}: ${tg(top[1])}.` : "Ешқандай шығын жоқ: мұндай тариф нақты өмірде сирек, бағамның ішіне жасырылмағанын тексер.";
+      root.querySelector("[data-st]").innerHTML = tips([`Доллардың саған түсетін бағасы: ${nf0(fx, 4)} ₸ × ${nf0(1 + m, 4)} = ${nf0(fx * (1 + m), 4)} ₸`, `Акциялар: ${nf0(P, 4)} $ × ${nf0(q, 0)} × ${nf0(fx * (1 + m), 4)} ₸ = ${tg(R.gross)}`, `Комиссия: ${tg(R.gross)} × ${pct(c, 3)} + ${tg(f)} = ${tg(R.fee)}`,
+        cost && `Шығынсыз сату үшін баға ${p2(R.be)} $-ға дейін өсуі керек (${ps(up * 100, 1)}): сатқандағы айырбас пен комиссия қосылған, бағам өзгермейді деп алынған`]);
+      root.querySelector("[data-r]").innerHTML = checks(h, [["Шығындар төлемнің 1%-ынан аспайды", sh <= 0.01, "Тіркелген ақы, үстеме мен комиссияны бөлек-бөлек өзгертіп көр: қайсысы сенің сомаңа қаттырақ әсер етеді?"]]);
+      h.put("fees", Object.assign({}, v, { done: true }));
+      tried({ P, q, fx, m, c, f, sh, be: R.be });
     });
   };
 
   // ================================================================ 6. Дивиденд
   T.div = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div>${nf(h, "v", "Салым, ₸", 500000)}${rngIn(h, "y", "Дивидендтік кірістілік", 0, 10, 0.5, 4, "%")}${rngIn(h, "g", "Бағаның жылдық өсуі", -5, 10, 0.5, 3, "%")}${rngIn(h, "t", "Мерзімі", 1, 40, 1, 20, " жыл")}
-      <p class="mk-note">Сандар шартты: нақты дивиденд пен өсу тұрақсыз, салық есептелмейді.</p></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
+    root.innerHTML = `<div class="mk-grid2"><div>${nf(h, "v", "Салым, ₸", "500 000")}${WARN}${rngIn(h, "y", "Дивидендтік кірістілік", 0, 10, 0.5, 4, "%")}${rngIn(h, "g", "Бағаның жылдық өзгерісі", -5, 10, 0.5, 3, "%")}${rngIn(h, "t", "Мерзімі", 1, 40, 1, 20, " жыл")}
+      <p class="mk-note">Сандар шартты: дивиденд жыл соңында төленеді деп алынған. Нақты дивиденд пен өсу тұрақсыз, салық есептелмейді.</p></div>
+      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-m></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("div", null));
+    const tried = h.tries(root, "div", [
+      ["Салымға (500 000 ₸), 4% кірістілік пен 3% өсуге тимей, қайта салудың артығын 2 000 000 ₸-ден асыр.", (x) => x.V === 500000 && x.y === 0.04 && x.g === 0.03 && x.gain >= 2e6, "Айырма біркелкі өспейді: алғашқы жылдарда білінбейді, ең үлкен бөлігі соңғы жылдарда жиналады."],
+      ["Баға жыл сайын арзандасын, бірақ дивидендті қайта салған адам бәрібір салымынан көп ақшамен шықсын.", (x) => x.g < 0 && x.L.re > x.V * 1.001, "Дивиденд бағаның арзандауынан көп болса, көбейген акция саны шығынды жабады. Бірақ нақты өмірде дивиденд тұрақты емес."],
+      ["Қайта салу жұмсаудан ұтылатын жағдайды тап: кірістілік 0 болмасын.", (x) => x.y > 0 && x.gain < -0.001 * x.V, "Баға дивидендтен тезірек арзандаса, қайта салған ақшаң да онымен бірге кемиді: ереже өзінен-өзі жұмыс істемейді."],
+    ]);
+    const read = reader(root, h, "div", { v: ["Салым", 1000, 1e12, { th: true }] });
     live(root, () => {
       outs(root);
-      const v = h.readForm(root), V = Math.max(0, num(v.v, 0)), y = clamp(num(v.y, 4), 0, 20) / 100, g = clamp(num(v.g, 3), -20, 20) / 100, t = clamp(Math.round(num(v.t, 20)), 1, 60);
-      const rows = divPaths(V, y, g, t), L = rows[rows.length - 1], mx = Math.max(L.re, L.spend + L.paid, 1);
-      root.querySelector("[data-s]").innerHTML = V ? `${t} жылдан кейін қайта салсаң: <b>${tg(h, L.re)}</b>` : "Салымды жаз.";
-      root.querySelector("[data-c]").innerHTML = bar("Жұмсасаң: акциялардың құны", tg(h, L.spend), L.spend, mx) + bar("Жұмсасаң: + алынған дивидендтер", tg(h, L.spend + L.paid), L.spend + L.paid, mx) + bar("Қайта салсаң", tg(h, L.re), L.re, mx);
-      root.querySelector("[data-r]").innerHTML = checks(h, [["Кірістілік 8%-дан аспайды", y <= 0.08, "Өте жоғары кірістілік кейде компанияның қиындығының белгісі: дивиденд қысқаруы мүмкін."]]);
-      h.put("div", Object.assign({}, v, { done: V > 0 }));
+      const { v, n, miss } = read(), old = h.get("div", {}) || {}, V = n.v, y = rv(v.y, 4, 0, 10) / 100, g = rv(v.g, 3, -5, 10) / 100, t = Math.round(rv(v.t, 20, 1, 40));
+      if (miss.length) { root.querySelector("[data-s]").textContent = WAIT; clear(root, ["[data-m]", "[data-c]", "[data-r]"]); h.put("div", Object.assign({}, old, v)); return; }
+      const rows = divPaths(V, y, g, t), L = rows[rows.length - 1], sum = L.spend + L.paid, gain = L.re - sum, mx = Math.max(L.re, sum, 1), eq = Math.abs(gain) < 1;
+      root.querySelector("[data-s]").innerHTML = `Мерзімі ${t} жыл, дивидендті қайта салсаң: <b>${tg(L.re)}</b>`;
+      root.querySelector("[data-m]").textContent = !y ? "Кірістілік 0: дивиденд жоқ, сондықтан екі жолдың айырмасы да жоқ." : t === 1 ? "Бір жылда екі жол тең: қайта салынған дивиденд әлі өсіп үлгерген жоқ." : eq ? "Екі жол тең шықты: баға қанша арзандаса, дивиденд сонша қосты."
+        : gain > 0 ? `Қайта салу ${tg(gain)} артық берді: жұмсаудан ${pct(gain / sum, 0)} көп.` : `Бұл жолы жұмсаған ұтты, айырмасы ${tg(-gain)}: баға арзандаған сайын қайта салынған ақша да кеміді.`;
+      root.querySelector("[data-c]").innerHTML = bar("Жұмсасаң: акциялардың құны", tg(L.spend), L.spend, mx) + bar("Жұмсасаң: алынған дивидендтер", tg(L.paid), L.paid, mx) + bar("Жұмсасаң: барлығы", tg(sum), sum, mx) + bar("Қайта салсаң: акциялардың құны", tg(L.re), L.re, mx);
+      root.querySelector("[data-r]").innerHTML = checks(h, [["Кірістілік 8%-дан аспайды", y <= 0.08, "Мұндай кірістілікті ұзақ жылдар бойы сақтау қиын: компанияның есебін мұқият қара."]]);
+      h.put("div", Object.assign({}, v, { done: true }));
+      tried({ V, y, g, t, L, gain });
     });
   };
 
@@ -188,22 +298,28 @@
     const C0 = h.DATA.cos || [];
     root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Компаниялар"><table class="mk-tab st-idx"><caption class="sr-only">Үш шартты компания</caption>
       <thead><tr><th scope="col">Компания</th><th scope="col">Баға, ₸</th><th scope="col">Таза пайда, млн ₸</th><th scope="col">Акция, млн</th><th scope="col">EPS, ₸</th><th scope="col">P/E</th></tr></thead>
-      <tbody>${C0.map(([n, p, e, s], k) => `<tr><th scope="row">${h.esc(n)}</th><td><input name="p${k}" type="number" min="0" value="${p}" aria-label="${h.esc(n)}: баға"></td>
-      <td><input name="e${k}" type="number" value="${e}" aria-label="${h.esc(n)}: таза пайда"></td><td><input name="s${k}" type="number" min="0" step="0.1" value="${s}" aria-label="${h.esc(n)}: акция саны"></td>
-      <td data-eps="${k}"></td><td data-pe="${k}"></td></tr>`).join("")}</tbody></table></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ul class="mk-res" data-r></ul></div>`;
+      <tbody>${C0.map(([n, p, e, s], k) => `<tr><th scope="row">${h.esc(n)}</th>${cell(h, "p" + k, `${n}: баға, ₸`, p)}${cell(h, "e" + k, `${n}: таза пайда, млн ₸`, e)}${cell(h, "s" + k, `${n}: акция саны, млн`, s)}
+      <td data-eps="${k}"></td><td data-pe="${k}"></td></tr>`).join("")}</tbody></table></div>${WARN}
+      <div class="mk-out" aria-live="polite" style="margin-top:12px"><p class="mk-big" data-s></p><p data-m></p><ul class="mk-res" data-r></ul></div>`;
     h.fillForm(root, h.get("pe", null));
+    const tried = h.tries(root, "pe", [
+      ["Бағалардың ешқайсысына тимей, «Көк Код» акциясын P/E бойынша ең төмен қыл.", (x) => x.R.every((r, k) => r.p === C0[k][1] && (k === 1 || r.pe == null || r.pe > x.R[1].pe)) && x.R[1].pe != null, "Акциясы бәрінен қымбат, бірақ әр теңге пайдасы үшін бәрінен аз төлейсің."],
+      ["«Шаңырақ Құрылыстың» таза пайдасы сол күйі (400 млн) қалсын, ал EPS екі есе не одан көп өссін.", (x) => x.R[2].e === C0[2][2] && x.R[2].eps >= 2 * C0[2][2] / C0[2][3] - 1e-9, "Компания бір теңге де артық тапқан жоқ. Өз акцияларын сатып алып азайтса, EPS осылай «өсіп» көрінеді."],
+      ["«Дала Нан» акциясының P/E-ін 50-ден асыр, бірақ бағасын көтерме.", (x) => x.R[0].p <= C0[0][1] && x.R[0].pe > 50, "Жоғары P/E-нің артында үлкен үміт те, құлаған пайда да тұруы мүмкін: коэффициенттің өзі екеуін ажыратпайды."],
+    ]);
+    const read = reader(root, h, "pe", Object.fromEntries(C0.flatMap(([n], k) => [["p" + k, [`${n}, баға`, 0.01, 1e7, { th: true }]], ["e" + k, [`${n}, таза пайда`, -1e7, 1e7, { th: true }]], ["s" + k, [`${n}, акция саны`, 0.001, 1e6]]])));
     live(root, () => {
-      const v = h.readForm(root);
-      const R = C0.map(([n], k) => { const p = num(v["p" + k], 0), e = num(v["e" + k], 0), s = num(v["s" + k], 0), eps = s > 0 ? e / s : 0; return { n, p, eps, pe: eps > 0 ? p / eps : null }; });
-      R.forEach((r, k) => { root.querySelector(`[data-eps="${k}"]`).textContent = h.fmt(r.eps); root.querySelector(`[data-pe="${k}"]`).textContent = r.pe == null ? "шығын" : r.pe.toFixed(1).replace(".", ","); });
-      const ok = R.filter((r) => r.pe != null), lo = ok.slice().sort((a, b) => a.pe - b.pe)[0], cheap = R.slice().sort((a, b) => a.p - b.p)[0];
-      root.querySelector("[data-s]").innerHTML = lo ? `Ең төмен P/E: <b>${h.esc(lo.n)}</b> (${lo.pe.toFixed(1).replace(".", ",")}) · бағасы ең төмен: <b>${h.esc(cheap.n)}</b>` : "Пайданы жаз.";
-      root.querySelector("[data-r]").innerHTML = checks(h, [
-        ["Бағасы ең төмен акция P/E бойынша да ең арзан", !!lo && lo.n === cheap.n, "Баға жалғыз өзі ештеңе айтпайды: пайдамен салыстыр."],
-        ["Пайдасы теріс компанияда P/E мағынасыз", true],
-      ]);
+      const { v, n, miss } = read(), wait = (k) => ["p", "e", "s"].some((x) => Number.isNaN(n[x + k]));
+      const R = C0.map(([t], k) => { const p = n["p" + k], e = n["e" + k], s = n["s" + k], eps = e / s; return { n: t, p, e, s, eps, pe: eps > 0 ? p / eps : null }; });
+      R.forEach((r, k) => { root.querySelector(`[data-eps="${k}"]`).textContent = wait(k) ? "" : nf0(r.eps, 2); root.querySelector(`[data-pe="${k}"]`).textContent = wait(k) ? "" : r.pe == null ? "жоқ" : nf0(r.pe, 1); });
       h.put("pe", Object.assign({}, v, { done: true }));
+      if (miss.length) { root.querySelector("[data-s]").textContent = WAIT; clear(root, ["[data-m]", "[data-r]"]); return; }
+      const ok = R.filter((r) => r.pe != null).sort((a, b) => a.pe - b.pe), lo = ok[0], hi = ok[ok.length - 1], cheap = R.slice().sort((a, b) => a.p - b.p)[0], bad = R.filter((r) => r.pe == null), q = (r) => `«${h.esc(r.n)}»`;
+      root.querySelector("[data-s]").innerHTML = lo ? `Ең төмен P/E: <b>${q(lo)}</b> (${nf0(lo.pe, 1)}) · бағасы ең төмен: <b>${q(cheap)}</b>` : "Үш компанияның ешқайсысында пайда жоқ: P/E есептелмейді.";
+      root.querySelector("[data-m]").innerHTML = (ok.length < 2 ? "" : hi.pe - lo.pe < 0.05 ? "Пайдаға шаққанда бағалары бірдей. " : `Жылдық пайданың әр теңгесі үшін ${q(lo)} акциясында ${nf0(lo.pe, 1)} ₸, ${q(hi)} акциясында ${nf0(hi.pe, 1)} ₸ төлейсің. Айырманың себебін бұл екі сан айтпайды. `)
+        + (bad.length ? `Пайдасы жоқ не шығында: ${bad.map(q).join(", ")}. Мұндайда P/E-нің мағынасы жоқ, басқа көрсеткіш керек.` : "");
+      root.querySelector("[data-r]").innerHTML = lo ? checks(h, [["Бағасы ең төмен акция P/E бойынша да ең төмен", lo.n === cheap.n, "Екеуі екі бөлек компания: баға мен пайданы қатар қой."]]) : "";
+      tried({ R });
     });
   };
 
@@ -211,79 +327,114 @@
   T.basket = (root, h) => {
     root.innerHTML = `<div class="mk-grid2"><div>${rngIn(h, "n", "Портфельдегі акциялар саны", 1, 30, 1, 1, "")}${rngIn(h, "y", "Мерзімі", 1, 30, 1, 10, " жыл")}
       <div class="mk-row"><button type="button" class="btn secondary" data-n="1">1 акция</button><button type="button" class="btn secondary" data-n="5">5 акция</button><button type="button" class="btn secondary" data-n="20">20 акция</button></div>
-      <p class="mk-note">Модель шартты: орта табыс жылына 7%, бүкіл нарықтың тербелісі 16%, жеке компанияның қосымша тербелісі 32%, жылына 1% ықтималдықпен банкрот. 1000 инвестор, бастапқы сома 100.</p></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
-    const st = h.get("basket", null) || {};
+      <p class="mk-note">Модель шартты: орта табыс жылына 7%, бүкіл нарықтың тербелісі 16%, жеке компанияның қосымша тербелісі 32%, жылына 1% ықтималдықпен банкрот. Инвестор саны 1 000, әрқайсысы 100-ден салды.</p></div>
+      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-m></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
+    const st = h.get("basket", null) || {}, sim = memo((n, y) => basketSim(n, y, 1000, 71));
     h.fillForm(root, st);
-    root.addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) { root.querySelector("[name=n]").value = b.dataset.n; draw(); } });
+    const tried = h.tries(root, "basket", [
+      ["10 жылдық мерзімде ең нашар 10%-дың қолында салымның кемінде жартысы қалатын ең аз акция санын тап.", (x) => x.y === 10 && x.n > 1 && x.S.p10 >= 50 && sim(x.n - 1, 10).p10 < 50, "Тәуекелдің үлкен бөлігі алғашқы бірнеше компаниямен-ақ кетеді, кейін әр жаңа акцияның көмегі кішірейе береді."],
+      ["Акция санын 30-ға жеткіз де, шығынға шыққандар бәрібір үштен бірден асатын мерзімді тап.", (x) => x.n === 30 && x.S.loss > 1 / 3, "Отыз компания да бірге арзандайтын жылдар болады: қысқа мерзімде компания санының көптігі одан қорғамайды."],
+      ["Жалғыз акцияда шығынға шыққандар 60%-дан асатын мерзімді тап.", (x) => x.n === 1 && x.S.loss > 0.6, "Уақыт жалғыз акцияны емдемейді: жыл өткен сайын банкрот болу не қатты құлау қаупі жиналады."],
+    ]);
     const draw = () => {
       outs(root);
-      const v = h.readForm(root), n = clamp(Math.round(num(v.n, 1)), 1, 30), y = clamp(Math.round(num(v.y, 10)), 1, 30), S = basketSim(n, y, 1000, 71), mx = Math.max(S.p90, 100);
-      const f = (x) => h.fmt(x);
+      const v = h.readForm(root), n = Math.round(rv(v.n, 1, 1, 30)), y = Math.round(rv(v.y, 10, 1, 30)), S = sim(n, y), mx = Math.max(S.p90, 100), k = S.p90 / S.p10, f = (x) => nf0(x, x < 10 ? 1 : 0);
       root.querySelector("[data-s]").innerHTML = `${n} акция, ${y} жыл: шығынға шыққандар <b>${pct(S.loss, 0)}</b>`;
-      root.querySelector("[data-c]").innerHTML = bar("Нашар 10% инвестор", f(S.p10), S.p10, mx) + bar("Медиана", f(S.med), S.med, mx) + bar("Жақсы 10% инвестор", f(S.p90), S.p90, mx) + bar("Бастапқы сома", "100", 100, mx);
-      root.querySelector("[data-r]").innerHTML = checks(h, [["Нашар 10% инвестор салымының жартысынан көбін сақтады", S.p10 >= 50, "Бір-екі компанияда тәуекел тым шоғырланған: акция санын көбейт не индекстік қорды қарастыр."]]);
-      const tried = st.tried || [];
-      st.tried = tried.includes(n) ? tried : tried.concat(n).slice(-30);
+      root.querySelector("[data-m]").textContent = S.p10 < 1 ? "Ең нашар 10% салымын түгел дерлік жоғалтты, ал сәті түскендер бірнеше есе байыды: мұнда бәрін бір компанияның тағдыры шешеді."
+        : `Сәті түскендердің нәтижесі сәтсіздерден ${nf0(k, k < 10 ? 1 : 0)} есе үлкен` + (k > 15 ? ": бәрін дерлік сәттілік шешіп тұр." : S.p10 >= 100 ? ". Осы модельде ең нашар 10% та салымын қайтарды, бірақ бұл - кепіл емес." : k > 5 ? (n < 5 ? ": компания аз, бір сәтсіздік бүкіл портфельді өзгертеді." : ": компания саны тәуекелді азайтты, бірақ шашырау әлі үлкен.") : n < 5 ? ": мерзім қысқа, айырма әлі ашылып үлгерген жоқ." : ": нәтижелер бір-біріне жақындады, дегенмен шығынға шыққандар бар.");
+      root.querySelector("[data-c]").innerHTML = bar("Ең нашар 10%: ең көп дегенде", f(S.p10), S.p10, mx) + bar("Ортадағы инвестор (медиана)", f(S.med), S.med, mx) + bar("Ең жақсы 10%: ең аз дегенде", f(S.p90), S.p90, mx) + bar("Бастапқы сома", "100", 100, mx);
+      root.querySelector("[data-r]").innerHTML = checks(h, [["Ең нашар 10%-дың шегі салымның жартысынан төмен түспеді", S.p10 >= 50, "Акция санын не мерзімді өзгертіп, шектің қалай жылжитынын байқа."]]);
+      const was = Array.isArray(st.tried) ? st.tried : [];
+      st.tried = was.includes(n) ? was : was.concat(n).slice(-30);
       h.put("basket", Object.assign({}, v, { tried: st.tried, done: st.tried.some((x) => x === 1) && st.tried.some((x) => x >= 20) }));
+      tried({ n, y, S });
     };
+    root.addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) { root.querySelector("[name=n]").value = b.dataset.n; draw(); } });
     live(root, draw);
   };
 
   // ================================================================ 9. Мерзім
   T.horizon = (root, h) => {
+    const FEE = 0.003;
     root.innerHTML = `<div class="mk-grid2"><div>${rngIn(h, "mu", "Орта жылдық табыс", 0, 12, 0.5, 7, "%")}${rngIn(h, "sd", "Жылдық тербеліс", 5, 40, 1, 18, "%")}${rngIn(h, "k", "Жылына мәміле саны", 0, 200, 5, 0, "")}
-      <p class="mk-note">Әр мәміле портфельдің 0,3%-ын алады деп есептеледі (комиссия мен спред). Модель шартты: 2000 инвестор, нақты нарықтың болжамы емес.</p></div>
-      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
+      <p class="mk-note">Әр мәміле портфельдің 0,3%-ын алады деп есептеледі (комиссия мен спред). Модель шартты: 2 000 инвестор, нақты нарықтың болжамы емес.</p></div>
+      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-m></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("horizon", null));
+    const Y = [1, 3, 5, 10, 20], sim = memo((mu, sd, k) => horizonLoss(mu / 100, sd / 100, k, FEE, Y, 2000, 83));
+    const tried = h.tries(root, "horizon", [
+      ["Табыс (7%) пен тербеліске (18%) тимей, 20 жылды 1 жылдан да қауіпті қыл.", (x) => x.mu === 7 && x.sd === 18 && x.L[20] > x.L[1], "Мәміле шығыны орта табыстың көп бөлігін алды, қалғанын тербеліс жеп қойды: енді уақыт саған қарсы жұмыс істейді."],
+      ["Мәміле саны 0 болсын. 20 жылдан кейін де әр үшінші инвестор шығында қалатын нарық тап.", (x) => x.k === 0 && x.L[20] >= 1 / 3, "«Ұзақ ұстасаң болды» деген ереже шартты: тербеліс тым күшті не табыс тым аз болса, 20 жыл да жетпейді."],
+      ["Жылына кемінде 10 мәміле жаса, бірақ 10 жылдағы ықтималдық 18%-дан аспасын.", (x) => x.k >= 10 && x.L[10] <= 0.18, "Мәміленің шығынын жабу үшін нарықтың өзін жақсартуға тура келді. Нақты өмірде нарықты таңдай алмайсың, мәміле санын таңдайсың."],
+    ]);
     live(root, () => {
       outs(root);
-      const v = h.readForm(root), mu = clamp(num(v.mu, 7), -20, 30) / 100, sd = clamp(num(v.sd, 18), 1, 80) / 100, k = clamp(Math.round(num(v.k, 0)), 0, 500), Y = [1, 3, 5, 10, 20];
-      const L = horizonLoss(mu, sd, k, 0.003, Y, 2000, 83);
-      root.querySelector("[data-s]").innerHTML = `Шығынға шығу ықтималдығы: 1 жылда <b>${pct(L[1], 0)}</b>, 10 жылда <b>${pct(L[10], 0)}</b>`;
-      root.querySelector("[data-c]").innerHTML = Y.map((y) => bar(`${y} жыл`, pct(L[y], 0), L[y], 1)).join("");
+      const v = h.readForm(root), mu = rv(v.mu, 7, 0, 12), sd = rv(v.sd, 18, 5, 40), k = Math.round(rv(v.k, 0, 0, 200)), L = sim(mu, sd, k), cost = 1 - (1 - FEE) ** k, less = L[20] < L[1], pp = (x) => pct(x, x > 0 && x < 0.01 ? 1 : 0);
+      root.querySelector("[data-s]").innerHTML = `Шығынға шығу ықтималдығы: 1 жылда <b>${pp(L[1])}</b>, 10 жылда <b>${pp(L[10])}</b>`;
+      root.querySelector("[data-m]").textContent = k ? `Сауда жылына портфельдің ${pct(cost)}-ын алады, ал орта табыс ${nf0(mu)}%: ` + (less ? "артылғанын уақыт жинап үлгереді." : cost * 100 >= mu ? "уақыт жинайтын ештеңе қалмады." : "артылған аз өсімді тербеліс жеп қояды.")
+        : less ? "Сауда шығыны жоқ: орта табыс жылдар бойы жиналып, тербелістен алшақтайды." : "Сауда шығыны жоқ, бірақ ұзақ мерзім бәрібір көмектеспеді: тербелісі күшті, табысы аз нарық.";
+      root.querySelector("[data-c]").innerHTML = Y.map((y) => bar(`${y} жыл`, pp(L[y]), L[y], 1)).join("");
       root.querySelector("[data-r]").innerHTML = checks(h, [
-        ["Ұзақ мерзімде ықтималдық азаяды", L[20] < L[1], "Шығын не жиі сауда табысты жеп қойса, уақыт та көмектеспейді."],
-        ["Жиі сауданың шығыны табыстан аз", k * 0.003 < mu, "Жылына мәміле көп: шығын орта табыстан асады."],
+        ["20 жылда ықтималдық 1 жылдағыдан төмен", less, k && cost * 100 >= mu ? "Жиі сауда орта табысты түгел алып тұр: мәміле санын азайт." : "Орта табысты, тербелісті не мәміле санын өзгертіп көр: қайсысы бұл белгіні қайтарады?"],
+        ["Сауданың жылдық шығыны орта табыстан аспайды", cost * 100 <= mu, "Мәміле тым көп: портфель өссе де, өсімі шығынға кетеді."],
       ]);
       h.put("horizon", Object.assign({}, v, { done: true }));
+      tried({ mu, sd, k, L });
     });
   };
 
   // ================================================================ 10. Инвестор жоспары
   const IP = [["goal", "Мақсат: не үшін", "Пәтерге алғашқы жарнаның бір бөлігі", "text"], ["yrs", "Мерзімі, жыл", "10", "number"],
-    ["mon", "Ай сайын, ₸", "20000", "number"], ["share", "Акцияның үлесі, %", "70", "number"], ["how", "Тәсіл және әртараптандыру", "Әртараптандырылған индекстік қор; қалғаны тәуекелі төмен құралда", "area"],
+    ["mon", "Ай сайын, ₸", "20 000", "number"], ["share", "Акцияның үлесі, %", "70", "number"], ["how", "Тәсіл және әртараптандыру", "Әртараптандырылған индекстік қор; қалғаны тәуекелі төмен құралда", "area"],
     ["fall", "Нарық 20% түскенде ережем", "Сатпаймын, ай сайынғы соманы өзгертпеймін, жоспарды қайта оқимын", "area"], ["rev", "Қашан қараймын", "Жылына бір рет, қаңтарда", "text"]];
+  const CK = ["cush", "debt", "lic"];
   T.iplan = (root, h) => {
-    const vague = h.DATA.vague || [];
-    root.innerHTML = `<div class="mk-grid2"><div>${IP.map(([k, t, ph, ty]) => h.field(k, t, ph, ty)).join("")}
+    const vague = h.DATA.vague || [], tx = (x) => String(x || "").trim();
+    root.innerHTML = `<div class="mk-grid2"><div><p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-ex>Мысалды толтыру (Дәуреннің жоспары)</button></p><p class="mk-note" data-m role="status">Мысал тек бос өрістерге жазылады: өз мәтінің өшпейді.</p>
+      ${IP.map(([k, t, ph, ty]) => h.field(k, t, ph, ty)).join("")}
       <fieldset class="mk-cks"><legend>Негіз</legend><label class="mk-opt"><input type="checkbox" name="cush"> <span>Қаржы жастығы (3-6 айлық шығын) бөлек бар</span></label>
       <label class="mk-opt"><input type="checkbox" name="debt"> <span>Жоғары пайызды қарыз жоқ</span></label>
-      <label class="mk-opt"><input type="checkbox" name="lic"> <span>Брокердің лицензиясын реттеушінің ресми тізімінен тексеремін</span></label></fieldset>
-      <p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-ex>Дәуреннің мысалы</button></p></div>
-      <div class="mk-out" aria-live="polite"><ul class="mk-res" data-r></ul><div class="tr-plan" data-o></div>
+      <label class="mk-opt"><input type="checkbox" name="lic"> <span>Брокердің лицензиясын реттеушінің ресми тізімінен тексеремін</span></label></fieldset></div>
+      <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-sum></p><ul class="mk-res" data-r></ul><div class="tr-plan" data-o style="overflow-wrap:anywhere"></div>
       <p class="mk-qa"><button type="button" class="btn secondary" data-copy>Көшіру</button> <button type="button" class="btn secondary" data-print>Басып шығару</button></p></div></div>`;
     h.fillForm(root, h.get("iplan", null));
-    root.querySelector("[data-ex]").addEventListener("click", () => { const o = { cush: true, debt: true, lic: true }; IP.forEach(([k, , ph]) => { o[k] = ph; }); h.fillForm(root, o); draw(); });
+    const tried = h.tries(root, "iplan", [
+      ["Айына 5 000 ₸-ден асырма, бірақ өзің салған ақша 1 млн ₸-ге жететін мерзімді тап.", (x) => x.mon > 0 && x.mon <= 5000 && x.yrs > 0 && x.mon * 12 * x.yrs >= 1e6, "Бұл есепте табыс жоқ, тек тәртіп пен уақыт бар. Шағын соманың мәні ұзақтығында."],
+      ["Құлау ережеңе өз саныңды қос (20%-дан бөлек): неше күн, неше ай не қанша пайыз? Бұлыңғыр сөз болмасын.", (x) => /\d/.test(x.fall.replace(/20\s*%/g, "")) && h.words(x.fall) >= 4 && !x.bad.length, "«Біраз күтемін» дегенді қорқыныш өзгертіп жібереді, ал саны бар ережені орындадың ба, жоқ па - бірден көрінеді."],
+      ["Ақша 5 жылдан ерте керек болсын, сонда да құралдың барлық белгісі ✓ болып шықсын.", (x) => x.all && x.yrs < 5, "Акция үлесі 0% болған жоспар да - толыққанды жоспар: ол жақында керек ақшаны нарықтың құлауынан алып шығады."],
+    ]);
     let text = "";
-    const vg = (s) => { const w = String(s || "").toLowerCase().match(/[\p{L}]+/gu) || []; return vague.filter((x) => w.includes(x)); };
+    const vg = (s, skip) => { const w = tx(s).toLowerCase().match(/\p{L}+/gu) || []; return vague.filter((x) => w.includes(x) && !(skip || []).includes(x)); };
     const draw = () => {
-      const v = h.readForm(root), yrs = num(v.yrs, 0), sh = num(v.share, -1), bad = vg(v.fall).concat(vg(v.how));
+      const v = h.readForm(root), yrs = strict(v.yrs), mon = strict(v.mon, true), sh = strict(v.share), badF = vg(v.fall), badH = vg(v.how, ["көп", "аз"]), filled = IP.filter(([k]) => tx(v[k])).length, any = filled || CK.some((k) => v[k]);
+      const yOk = yrs > 0 && yrs <= 60, mOk = mon >= 0 && mon <= 1e9, sOk = sh >= 0 && sh <= 100;
       const res = [
-        ["Мақсат пен мерзім бар", !!String(v.goal || "").trim() && yrs > 0, "Не үшін және қашанға."],
-        ["Мерзімі кемінде 5 жыл", yrs >= 5, "5 жылдан қысқа мерзімге керек ақшаны тәуекелі төмен құралда ұстаған дұрыс."],
+        ["Барлық 7 тармақ толтырылды", filled === IP.length, "Бос тармақ - шешімді сол сәттегі көңіл күй қабылдайтын жер."],
+        ["Мерзімі, сома және үлес дұрыс санмен жазылған", yOk && mOk && sOk, "Мерзімі 60 жылға дейін, ай сайынғы сома нөлден кем емес, үлес 0-100% болсын."],
+        ["Мерзім мен акция үлесі үйлеседі", yOk && sOk && (yrs >= 5 || sh === 0), "Акция кемінде 5 жыл қозғамайтын ақшаға сай келеді. Не мерзімді, не акция үлесін өзгерт."],
         ["Қаржы жастығы бар және жоғары пайызды қарыз жоқ", !!v.cush && !!v.debt, "Алдымен жастық пен қарыз (Қаржылық сауаттылық академиясы)."],
-        ["Акцияның үлесі 0-100%", sh >= 0 && sh <= 100, "Үлесті санмен жаз."],
-        ["Нарық құлағандағы ереже нақты", !!String(v.fall || "").trim() && !bad.length, bad.length ? `Ауыстыр: ${bad.join(", ")}.` : "Нарық 20% түскенде не істейтініңді жаз."],
+        ["Нарық құлағандағы ереже нақты", h.words(v.fall) >= 2 && !badF.length, badF.length ? `Ауыстыр: ${badF.join(", ")}. Басқа адам да дәл солай орындай алатындай жаз.` : "Нарық 20% түскенде не істейтініңді жаз."],
+        ["Тәсіл нақты жазылған", h.words(v.how) >= 2 && !badH.length, badH.length ? `Ауыстыр: ${badH.join(", ")}.` : "Ақшаны неге және қалай бөлетініңді жаз: қор ма, бірнеше компания ма, қалғаны қайда?"],
         ["Брокердің лицензиясын тексеремін", !!v.lic, "Лицензияны компанияның сөзінен емес, реттеушінің ресми тізімінен тексер."],
-      ];
-      root.querySelector("[data-r]").innerHTML = checks(h, res);
-      const lines = IP.filter(([k]) => String(v[k] || "").trim()).map(([k, t]) => [t, String(v[k]).trim()]);
-      lines.push(["Негіз", [v.cush ? "жастық бар" : "жастық жоқ", v.debt ? "қымбат қарыз жоқ" : "қымбат қарыз бар", v.lic ? "лицензияны тексеремін" : "лицензия тексерілмеген"].join("; ")]);
-      root.querySelector("[data-o]").innerHTML = `<h3>Инвестор жоспары</h3><dl>${lines.map(([k, x]) => `<dt>${h.esc(k)}</dt><dd>${h.esc(x)}</dd>`).join("")}</dl><p class="mk-note">Бұл - білім беру, қаржылық кеңес емес.</p>`;
+      ], good = res.filter((x) => x[1]).length, all = good === res.length;
+      root.querySelector("[data-s]").innerHTML = !any ? "Жоспар әлі бос. Мысалды толтырып көр не бірден өз мақсатыңды жаз." : `Белгілер: <b>${good} / ${res.length}</b>. ` + (all ? "Жоспар дайын: оны нарық тыныш кезде сақтап қой." : "✗ тұрған тармақтарды толықтыр.");
+      root.querySelector("[data-sum]").textContent = yOk && mOk && sOk && mon > 0 ? `Айына ${tg(mon * sh / 100)} акцияға, ${tg(mon * (1 - sh / 100))} тәуекелі төмен құралға. Осы мерзімде өзің салатын ақша: ${tg(mon * 12 * yrs)} (табыс та, шығын да қосылмаған).` : "";
+      root.querySelector("[data-r]").innerHTML = any ? checks(h, res) : "";
+      const unit = { yrs: [yrs, (x) => `${nf0(x)} жыл`], mon: [mon, tg], share: [sh, (x) => `${nf0(x, 2)}%`] }, lab = { yrs: "Мерзімі", mon: "Ай сайын", share: "Акцияның үлесі" };
+      const lines = IP.filter(([k]) => tx(v[k])).map(([k, t]) => [lab[k] || t, unit[k] && !Number.isNaN(unit[k][0]) ? unit[k][1](unit[k][0]) : tx(v[k])]);
+      if (any) lines.push(["Негіз", [v.cush ? "жастық бар" : "жастық жоқ", v.debt ? "қымбат қарыз жоқ" : "қымбат қарыз бар не тексерілмеген", v.lic ? "лицензияны тексеремін" : "лицензия туралы ереже жоқ"].join("; ")]);
+      root.querySelector("[data-o]").innerHTML = "<h3>Инвестор жоспары</h3>" + (any ? `<dl>${lines.map(([k, x]) => `<dt>${h.esc(k)}</dt><dd>${h.esc(x)}</dd>`).join("")}</dl>` : "<p>Жоспар осында құрастырылады.</p>") + `<p class="mk-note">Бұл - білім беру, қаржылық кеңес емес.</p>`;
       text = "Инвестор жоспары\n" + lines.map(([k, x]) => `${k}: ${x}`).join("\n");
-      h.put("iplan", Object.assign({}, v, { ok: res.every((x) => x[1]) }));
+      h.put("iplan", Object.assign({}, v, { ok: all }));
+      tried({ yrs, mon, sh, fall: tx(v.fall), bad: badF, all });
     };
+    root.querySelector("[data-ex]").addEventListener("click", () => {
+      const v = h.readForm(root), o = {}; let had = 0;
+      IP.forEach(([k, , ph]) => { if (tx(v[k])) had++; else o[k] = ph; });
+      if (!had && !CK.some((k) => v[k])) CK.forEach((k) => { o[k] = true; });   // негіз туралы белгіні оқушының орнына қоймаймыз
+      h.fillForm(root, o);
+      root.querySelector("[data-m]").textContent = had === IP.length ? "Барлық өріс толы: мысал ештеңені өзгертпеді." : had ? "Мысал тек бос өрістерге жазылды." : "Мысал толтырылды. Енді әр тармақты өз жоспарыңа ауыстыр.";
+      draw();
+    });
     live(root, draw);
     h.copyBtn(root.querySelector("[data-copy]"), () => text);
     root.querySelector("[data-print]").addEventListener("click", () => h.printOnly(root.querySelector("[data-o]")));

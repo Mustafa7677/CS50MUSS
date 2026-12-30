@@ -341,13 +341,20 @@ test("құралдар: STAR, сұхбат тренажері, баға есеп
   for (let i = 0; i < 3; i++) await page.locator(`.mk-rate input[name=r${i}][value="4"]`).check();
   await page.locator("[data-eval]").getByRole("button", { name: "Сақтау" }).click();
   await expect(page.locator(".mk-score[data-st]")).toHaveText("1 жаттығу, орташа баға 12,0 / 12.");
-  // 11. баға: (400 000 + 40 000) / (20 × 52 / 12) ≈ 5 077 ₸; 13 сағат + 25% = 16,25 сағ ≈ 82 500 ₸
+  // 11. баға: ашылғанда сабақтың мысалы тұр: (400 000 + 40 000) / (20 × 52 / 12) ≈ 5 077 ₸; 20 сағат + 25% = 25 сағ ≈ 126 923 ₸
   await page.goto("academy/career/c11.html");
-  await page.locator("input[name=inc]").fill("400000");
-  await page.locator("input[name=exp]").fill("40000");
+  await expect(page.locator("input[name=inc]")).toHaveValue("400 000");
   await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s077\s₸ \/ сағат$/);
-  await expect(page.locator("[data-p]")).toContainText(/82\s500\s₸/);
-  await expect(page.locator(".mk-pre")).toContainText(/50% алдын ала \(41\s250 ₸\)/);
+  await expect(page.locator("[data-p]")).toHaveText(/^25\sсағ \(20 \+ 25% қор\) · 126\s923\s₸$/);
+  await expect(page.locator(".mk-pre")).toContainText(/50% алдын ала \(63\s462\s₸\)/);
+  await page.locator("input[name=inc]").fill("400.000");                     // мыңдықты нүктемен жазса да сол сан
+  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s077\s₸ \/ сағат$/);
+  await page.locator("input[name=hw]").fill("200");                          // шектен тыс сан үнсіз ауыспайды
+  await expect(page.locator("[data-t]")).toContainText("Ақылы сағат: 1-80 аралығында болсын. Әзірге есепте 80 сағ.");
+  await page.locator("input[name=hw]").fill("20");
+  while (await page.locator(".mk-task").count()) await page.locator(".mk-task button").first().click();
+  await page.reload();
+  await expect(page.locator(".mk-task")).toHaveCount(0);                      // өшірілген тапсырма қайта шықпайды
   await page.locator("input[name=tax]").fill("10");
   await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s641\s₸ \/ сағат$/);
   // 12. командалық ағылшын: үлгі және шартты бөлік
@@ -357,7 +364,36 @@ test("құралдар: STAR, сұхбат тренажері, баға есеп
   await page.locator("input[name=b]").fill("waiting for the API key");
   await expect(page.locator(".mk-pre")).toHaveText("Yesterday I finished the login form. Today I'm going to add tests for the login form. Blocker: waiting for the API key.");
   expect(await page.locator("select[name=k] option").count()).toBe(5);
+  await page.locator("input[name=y]").fill("fixed the header.");              // нүктесі қосарланбайды
+  await expect(page.locator(".mk-pre")).toHaveText("Yesterday I fixed the header. Today I'm going to add tests for the login form. Blocker: waiting for the API key.");
+  await page.reload();
+  await expect(page.locator("input[name=b]")).toHaveValue("waiting for the API key");
   expect(errors).toEqual([]);
+});
+
+test("мысал батырмасы оқушының мәтінін өшірмейді, тиіспеген мысал пакетке кірмейді", async ({ page }) => {
+  await page.goto("academy/career/c05.html");
+  const p = page.locator("textarea[name=problem]"), ex = page.locator("[data-ex]");
+  await p.fill("Әжем дәрі ішу уақытын ұмытып қалады");
+  await ex.click();
+  await expect(p).toHaveValue(/^Сыныпта кім қай күні кезекші/);
+  await expect(page.locator("[data-s] b")).toHaveText("6 / 6");
+  expect((await store(page)).case.filled).toBe(1);
+  await ex.click();
+  await expect(p).toHaveValue("Әжем дәрі ішу уақытын ұмытып қалады");
+  await page.goto("academy/career/c06.html");
+  await page.locator("[data-ex]").click();
+  await expect(page.locator(".mk-cv-sheet h3")).toHaveText("Айгерім Сейтқали");
+  expect((await store(page)).cv.ok).toBe(false);
+  // тексеруші: «Python 3», «қатысты», «сайтым» шатастырмайды; STAR: «сағаттық» - «біз» емес
+  await page.goto("academy/career/c07.html");
+  expect(await page.evaluate(() => ["Жобаға қатысты деректі жинап, 20 автотест жаздым", "Оқушыларға көмектесетін бот жасап, 30 сұраққа жауап жаздым", "Python 3 тілінде мектепке арналған үлкен сайт жасадым", "Менің сайтым 20 беттен тұрады және өте әдемі көрінеді",
+    "Responsible for 20 reports and many other things in class", "• Cleaned 12 000 records of the school attendance log"].map((l) => AO17Career.checkBullet(l).ok))).toEqual([true, true, false, false, false, true]);
+  await page.goto("academy/career/c09.html");
+  await page.locator("textarea[name=a]").fill("Екі сағаттық жұмысты бір сағаттық скриптке ауыстырдым");
+  await expect(page.locator("[data-w]")).toContainText("«біз» түріндегі сөз: 0");
+  await page.reload();
+  await expect(page.locator("textarea[name=a]")).toHaveValue(/^Екі сағаттық/);   // сақталмаған жауап та жоғалмайды
 });
 
 test("«Өтінімге дайын пакет»: алты тармақ құралдардың дерегінен белгіленеді", async ({ page }) => {

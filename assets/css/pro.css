@@ -217,7 +217,7 @@
 .mk .au-parts p { margin: 2px 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 
 /* ================================================================ Mobile App Engineering құралдары (.mb-*), Virtual Phone виджеттері (.fx-*) */
-.mk .mb-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+.mk .mb-mono, .mk .mk-f textarea.mb-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; line-height: 1.5; tab-size: 2; white-space: pre; }
 .mk .mb-res, .mk .mb-res code { color: var(--text); }
 .mk .mb-res { margin: 6px 0; max-width: 100%; overflow-x: auto; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: .84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mk .pro-code, .mk .mb-mono, .mk .mb-res, .mk .mb-chip, .mk .mb-guess, .mk .mb-qs ul { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
@@ -450,6 +450,15 @@
 .mk .qa-reps li, .mk .qa-cases li, .mk .qa-tests li { margin: 0 0 8px; }
 .mk .qa-reps small, .mk .qa-cases small, .mk .qa-tests small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .mk .qa-risk select { min-width: 4rem; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+@media (max-width: 560px) {   /* сегіз баған телефонға сыймайды: әр аймақ - дәлелі мен бағасы қатар тұрған карточка */
+  .mk .qa-risk, .mk .qa-risk tbody { display: block; }
+  .mk .qa-risk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mk .qa-risk tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; margin: 0 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+  .mk .qa-risk tbody :is(th, td) { display: block; min-width: 0; padding: 0; border: 0; background: none; text-align: left; overflow-wrap: break-word; }
+  .mk .qa-risk tbody th, .mk .qa-risk td:nth-child(2) { grid-column: 1 / -1; }
+  .mk .qa-risk td::before { content: attr(data-l); display: block; margin-bottom: 2px; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .mk .qa-risk select { width: 100%; }
+}
 .mk .qa-budget { margin: 0 0 6px; }
 .mk .qa-bbar { height: 10px; margin: 0 0 12px; border-radius: 99px; background: var(--border); overflow: hidden; }
 .mk .qa-bbar span { display: block; width: 0; height: 100%; background: #3f3f46; transition: width .2s; }

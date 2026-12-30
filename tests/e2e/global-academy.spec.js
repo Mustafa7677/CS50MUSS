@@ -64,6 +64,8 @@ test("құралдар 1-4: жол таңдау, уақыт белдеуі (жа
   await page.goto("academy/global/g02.html");
   a = page.locator(".mk-app");
   await a.locator("[name=d]").fill("2026-01-15");
+  await expect(a.getByLabel("Берлин")).toBeChecked();   // алғашқы күй - сабақтың мысалы
+  await a.getByLabel("Берлин").uncheck();
   await expect(a.locator("[data-m]")).toHaveText("Команданың кемінде бір қаласын таңда.");
   await a.getByLabel("Берлин").check();
   await expect(a.locator("[data-m]")).toHaveText("Ортақ терезе: 13:00-18:00 сенің уақытыңмен, 5 сағ");
@@ -77,6 +79,15 @@ test("құралдар 1-4: жол таңдау, уақыт белдеуі (жа
   await a.locator("[name=d]").fill("2026-01-15");
   await expect(a.locator("[data-m]")).toHaveText("Ортақ терезе: 09:00-14:00 сенің уақытыңмен, 5 сағ");
   expect((await store(page)).tz.zones).toEqual(["Asia/Tokyo"]);
+  // әрқайсысымен бөлек терезе бар, үшеуіне ортақ сәт жоқ; өз кестесі түн ортасынан асса да есептеледі
+  await a.getByLabel("Лондон").check();
+  await expect(a.locator("[data-m]")).toHaveText("Ортақ жұмыс уақыты жоқ");
+  await expect(a.locator("[data-t]")).toContainText("Әр қаламен бөлек ортақ уақытың бар");
+  await a.getByLabel("Токио").uncheck(); await a.getByLabel("Лондон").uncheck(); await a.getByLabel("Нью-Йорк").check();
+  await fill(a, { ms: "18", me: "2" });
+  await expect(a.locator("[data-m]")).toHaveText("Ортақ терезе: 19:00-02:00 сенің уақытыңмен, 7 сағ");
+  await fill(a, { ms: "жиырма" });
+  await expect(a.locator("[data-w]")).toContainText("Есепке 09:00 алынды.");
 
   // 3. хат: өтініш түрі, тақырып жолы, нақты өтініш; кириллица белгіленеді
   await page.goto("academy/global/g03.html");
@@ -84,11 +95,19 @@ test("құралдар 1-4: жол таңдау, уақыт белдеуі (жа
   await fill(a, { name: "Anna", me: "Aigerim", topic: "access to the sales dataset", detail: "I'm building the weekly sales dashboard for the marketing team.", ask: "share read access to the dataset", date: "Thursday" });
   await expect(a.locator("[data-o]")).toContainText("Subject: Request: access to the sales dataset");
   await expect(a.locator("[data-o]")).toContainText("Could you share read access to the dataset by Thursday?");
-  await expect(a.locator("[data-r] .is-ok")).toHaveCount(4);
+  await expect(a.locator("[data-r] .is-ok")).toHaveCount(5);
+  await fill(a, { ask: "Could you please share read access to the dataset?", date: "by Thursday" });   // толық жазса да, сөз қайталанбайды
+  await expect(a.locator("[data-o]")).toContainText("Could you share read access to the dataset by Thursday?");
   await a.locator("[name=type]").selectOption("decline");
   await expect(a.locator("[data-o]")).toContainText("Unfortunately, I won't be able to share read access to the dataset this time.");
   await a.locator("[name=detail]").fill("Сәлем, мен дашборд жасап жатырмын.");
   await expect(a.locator("[data-r] .is-no")).toContainText("Барлығы ағылшынша");
+  // мысал оқушының мәтінін өшірмейді
+  await a.getByRole("button", { name: "Мысалды толтыру" }).click();
+  await expect(a.locator("[data-o]")).toContainText("the offer to join the dashboard project");
+  expect((await store(page)).email.detail).toBe("Сәлем, мен дашборд жасап жатырмын.");
+  await a.getByRole("button", { name: "Өз мәтініме қайту" }).click();
+  await expect(a.locator("[name=detail]")).toHaveValue("Сәлем, мен дашборд жасап жатырмын.");
 
   // 4. түйіндеме: үлгі 8 / 8; туған күн қосылса 7 / 8; I бар тармақ белгіленеді
   await page.goto("academy/global/g04.html");
@@ -112,8 +131,9 @@ test("құралдар 5-8: LinkedIn, мәдениетаралық жағдая�
   await fill(a, { role: "Junior Data Analyst", stack: "Python, SQL, Power BI", value: "turn raw data into clear weekly decisions", target: "small businesses", proof: "automated a weekly report that saves my team 3 hours", open: "remote data roles" });
   await expect(a.locator("[data-h] li").first()).toContainText("Junior Data Analyst | Python · SQL · Power BI | Turn raw data into clear weekly decisions");
   await expect(a.locator("[data-h] li").nth(1)).toContainText("Junior Data Analyst helping small businesses turn raw data into clear weekly decisions");
-  await expect(a.locator("[data-o]")).toHaveText("I'm a Junior Data Analyst who helps small businesses turn raw data into clear weekly decisions. I work mainly with Python, SQL, Power BI. Recently, I automated a weekly report that saves my team 3 hours. I'm open to remote data roles.");
+  await expect(a.locator("[data-o]")).toHaveText("I'm a Junior Data Analyst who helps small businesses turn raw data into clear weekly decisions. I work mainly with Python, SQL and Power BI. Recently, I automated a weekly report that saves my team 3 hours. I'm open to remote data roles.");
   expect((await store(page)).headline.ok).toBe(true);
+  for (const [role, art] of [["AI Engineer", "an"], ["SQL Developer", "an"], ["UX Designer", "a"], ["University Tutor", "a"]]) { await fill(a, { role }); await expect(a.locator("[data-o]")).toContainText(`I'm ${art} ${role} who`); }
 
   // 6. жағдаяттар: дұрыс жауаптар беттің өз дерегінен; бір қате - түсіндірме
   await page.goto("academy/global/g06.html");
@@ -155,7 +175,11 @@ test("құралдар 5-8: LinkedIn, мәдениетаралық жағдая�
   await expect(k.nth(4)).toContainText(/1\s000\s000\s₸/);
   await a.locator("[name=tax]").fill("10");
   await expect(a.locator("[data-t]")).not.toContainText("Салық енгізілмеген");
-  expect((await store(page)).usd.rate).toBeGreaterThan(23);
+  expect((await store(page)).usd.rate).toBe(23.5);
+  await expect(a.locator("[data-t]")).toContainText("онда сағатына $23,88 керек");   // салық толық сомадан алынатын режим
+  await fill(a, { hours: "-4" });
+  await expect(a.locator("[data-w]")).toHaveText("«Төленетін сағат»: 0 - 100 аралығында жаз, есепке 0 алынды.");
+  await expect(a.locator(".mk-out")).not.toContainText(/NaN|Infinity/);
   expect(errors).toEqual([]);
 });
 
@@ -185,6 +209,7 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
   await expect(row("de-DE").locator("td").nth(0)).toHaveText("1.234,5");
   await expect(row("en-US").locator("td").nth(2)).toHaveText("3/12/26");
   await expect(row("en-GB").locator("td").nth(2)).toHaveText("12/03/2026");
+  await expect(row("kk-KZ").locator("td").nth(0)).toHaveText(/^1\s234,5$/);   // сабақтағыдай, браузерде қазақша дерек болмаса да
   await a.getByRole("button", { name: "Үлгі код" }).click();
   await expect(a.locator("[data-s] b")).toHaveText("0 / 6");
   await a.locator("[name=code]").fill('<html lang="en">\n<script>\n  label.textContent = t("total", { total: new Intl.NumberFormat(locale, { style: "currency", currency }).format(total) });\n</script>');

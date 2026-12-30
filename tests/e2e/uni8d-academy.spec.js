@@ -181,6 +181,37 @@ test("барлық 12 студия қатесіз ашылады: 3D сахна 
   expect(errs).toEqual([]);
 });
 
+test("SE 4-сабақ: дөңгелектелмеген жауап қабылданбайды, жүгірткі жылжыса ескі жауап өшеді, «+» бір қадам қосады, жазып үлгерген мәтін жоғалмайды", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  await page.goto("academy/se/s04.html");
+  const s = page.locator(".u8"), fa = s.locator('[name="fa"]'), msg = s.locator("[data-fmsg]"), plus = s.getByRole("button", { name: "Velocity (бір спринтте): бір қадам арттыру" });
+  await expect(s.locator("[data-read]")).toHaveText("7 спринт × 2 апта = 14 апта. Соңғы спринтке 10 SP қалады. Инвестор күткен 12 аптадан 2 апта кеш.");
+  await fa.fill("6,5");
+  await fa.press("Enter");
+  await expect(msg).toHaveText("Әлі емес. Жарты спринт болмайды: жоғары қарай дөңгелекте.");
+  await fa.fill("он");
+  await fa.press("Enter");
+  await expect(msg).toContainText("Тек санмен жаз");
+  await fa.fill("7 спринт");
+  await fa.press("Enter");
+  await expect(msg).toHaveText("Дұрыс: 7 ✓");
+  await expect(plus).toBeDisabled();
+  await s.locator('input[name="u8-s04-pr"][value="1"]').check();
+  await s.locator("[data-predict]").click();
+  await plus.click();
+  await expect(s.locator('[data-v="v"]')).toHaveText("21");
+  await expect(msg).toHaveText("");
+  // сынақ жүгірткінің қасында көрінеді, орындалғаны төмендегі тізімде белгіленеді
+  await expect(s.locator("[data-tr]")).toContainText("3-сынақ орындалды ✓");
+  await expect(page.locator(".mk-try li.is-ok")).toHaveCount(1);
+  await s.locator('[name="teach"]').fill("Velocity - бір спринтте бітетін жұмыс");
+  await page.reload();
+  await expect(page.locator('.u8 [name="teach"]')).toHaveValue("Velocity - бір спринтте бітетін жұмыс");
+  await expect(page.locator('.u8 [data-v="v"]')).toHaveText("21");
+  expect(errs).toEqual([]);
+});
+
 test("басты бет, мәзір мен футер 8D университетіне апарады", async ({ page }) => {
   // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
   await page.goto("academies.html");

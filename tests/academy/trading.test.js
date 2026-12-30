@@ -39,6 +39,9 @@ test("шам: доджи, марубозу, балға, құлаған жұлд�
   assert.strictEqual(T.candleShape(100, 110, 100, 110).k, "maru");
   assert.strictEqual(T.candleShape(100, 101, 94, 100.9).k, "hammer");
   assert.strictEqual(T.candleShape(1000, 1045, 980, 987).k, "star");
+  // атаулары 4-сабақтағыдай; мысалдың шамы (1000, 1012, 985, 1009) - балға емес, өсу шамы
+  assert.strictEqual(T.candleShape(1000, 1012, 985, 1009).t, "Қарапайым өсу шамы");
+  assert.match(T.candleShape(1000, 1001, 960, 961).t, /^Марубозу \(түсу шамы\)/);
 });
 
 test("тәуекел: күтім, артықшылықсыз ойыншылардың көбі ұтылады, үлкен тәуекел терең құлдыратады", () => {
@@ -110,6 +113,46 @@ test("Нарық ойыны: тәуекелден есептелген көле�
   assert.strictEqual(T.missionCheck("m1", T.newGame(m)).ok, false);
 });
 
+test("Нарық ойыны: стоп бағадан жоғары болса, көлем шорттың кіру бағасымен есептеледі; 1% миссиясы шортпен де орындалады", () => {
+  const g = T.newGame({ id: "m3", regime: "mixed", seed: 33, bars: 120 }, { cash: 1000000, fee: 0.001, spread: 0.0005 });
+  g.bars[g.i].c = 1000;
+  // шорт 1000 * 0,99975 = 999,75-тен ашылады: бір данаға 15,25 + 1,9995 = 17,2495 ₸, яғни 579 дана (596 дана 1,03% тәуекел берер еді)
+  assert.strictEqual(T.sizeQty(g, 1, 1015), 579);
+  assert.strictEqual(T.sizeQty(g, 1, 985), 579);
+  while (!g.done) {
+    if (!g.pos && g.i < g.bars.length - 3) {
+      const stop = g.bars[g.i].c * 1.02, q = T.sizeQty(g, 1, stop);
+      assert.strictEqual(T.openPos(g, "short", q, stop), "");
+      assert.ok(g.pos.riskPct <= 0.01 + 1e-9 && g.pos.riskPct > 0.0095, `тәуекел ${g.pos.riskPct}`);
+    }
+    T.step(g);
+    if (g.pos && g.i - g.pos.at >= 8) T.closePos(g, g.bars[g.i].c, "hand");
+  }
+  assert.ok(T.missionCheck("m3", g).ok, T.missionCheck("m3", g).msg);
+});
+
+test("Өрістегі сан мен сан жазу: үтір, нүкте, мыңдық; әріп - сан емес; «−» таңбасы", () => {
+  for (const [t, x] of [["1 000 000", 1e6], ["1.000.000", 1e6], ["1,5", 1.5], ["1.5", 1.5], ["1,000.50", 1000.5], ["1.000,50", 1000.5], ["−3", -3], ["5%", 5], ["0", 0]]) assert.strictEqual(T.strict(t), x, t);
+  for (const t of ["", " ", "abc", "12abc", "1e9", "-", "1,2,3"]) assert.ok(Number.isNaN(T.strict(t)), t);
+  // ақша мен баға өрісінде (th) «1.000» - мың, пайызда - бір
+  assert.deepStrictEqual([T.strict("1.000", true), T.strict("250,000", true), T.strict("1.000"), T.strict("0,125", true), T.strict("1000,5", true)], [1000, 250000, 1, 0.125, 1000.5]);
+  const F = T.fmt;
+  assert.strictEqual(F.p2(1012), "1\u00a0012,00");
+  assert.strictEqual(F.nf0(-1234.5, 1), "−1\u00a0234,5");
+  assert.strictEqual(F.nf0(-0.001, 2), "0");
+  assert.strictEqual(F.pct(0.00125, 3), "0,125%");
+  assert.deepStrictEqual([F.nf0(0.125, 2), F.nf0(-0.125, 2), F.p2(1.005), F.p2(1001.025 - 1000.5)], ["0,13", "−0,13", "1,01", "0,53"]);   // теріс сан да оң сан сияқты дөңгелектенеді
+  assert.deepStrictEqual([F.sg(0.2, 2), F.sg(-0.2, 2), F.sg(0, 2), F.ps(0.278)], ["+0,2", "−0,2", "0", "+27,8%"]);
+});
+
+test("Стакан: лимиттік ордердің алдындағы кезек; көлем бөлшек қатесінен 1 данаға кемімейді", () => {
+  const book = { asks: [[101, 10]], bids: [[100, 15], [99, 30]] };
+  const l = T.limitOrder(book, "buy", 99, 5), top = T.limitOrder(book, "buy", 100.5, 5);
+  assert.deepStrictEqual([l.filled, l.queue, l.before], [0, 30, 15]);
+  assert.deepStrictEqual([top.filled, top.queue, top.before], [0, 0, 0]);
+  assert.strictEqual(T.posSize(100000000, 1, 1000, 999.9).qty, 100000);
+});
+
 test("Нарық ойыны: сауда жасамау құлдырау миссиясын орындайды; кездейсоқ ойыншылар мен «сатып алып ұстау»", () => {
   const g = T.newGame({ id: "m4", regime: "crash", seed: 44, bars: 90 });
   while (!g.done) T.step(g);
@@ -124,6 +167,7 @@ test("Нарық ойыны: сауда жасамау құлдырау мисс
 
 test("журнал мен R талдауы", () => {
   assert.deepStrictEqual(T.parseR("+2, -1 −1 1,5 abc"), [2, -1, -1, 1.5]);
+  assert.deepStrictEqual(T.parseR("2 - 1 -1; 0.5"), [2, -1, -1, 0.5]);   // минустан кейін бос орын қалса да, шығын шығын болып қалады
   const j = T.journal([2, -1, -1, 1.5]);
   assert.strictEqual(j.n, 4);
   near(j.win, 0.5, 1e-12);
@@ -138,6 +182,12 @@ test("Акциялар: толық баға мен шығынсыздық, ди�
   const d = S.divPaths(1000000, 0.04, 0.05, 20);
   assert.strictEqual(d.length, 21);
   assert.ok(d[20].re > d[20].spend + d[20].paid, "қайта салу ұтады");
+  near(d[1].re, d[1].spend + d[1].paid, 1e-6, "бір жылда екі жол тең");
+  // 6-сабақтың мысалы, қолмен: 500 000 × 1,03^t × 4% қосындысы; қайта салса (1,03 × 1,04)^20
+  const e = S.divPaths(500000, 0.04, 0.03, 20)[20];
+  near(e.spend, 500000 * 1.03 ** 20, 1e-3);
+  near(e.paid, 500000 * 0.04 * 1.03 * (1.03 ** 20 - 1) / 0.03, 1e-3);
+  near(e.re, 500000 * (1.03 * 1.04) ** 20, 1e-3);
   const ix = S.indexMove([["A", 900, 10], ["B", 100, -10]]);
   near(ix.cap, 8, 1e-9);
   near(ix.eq, 0, 1e-9);
@@ -151,4 +201,13 @@ test("Акциялар: себет тәуекелді азайтады, ұзақ
   assert.ok(h[1] > h[10] && h[10] > h[20], JSON.stringify(h));
   const busy = S.horizonLoss(0.07, 0.18, 50, 0.002, [10], 3000);
   assert.ok(busy[10] > h[10], "жиі сауда шығынды көбейтеді");
+});
+
+test("Акциялар: өрістегі сан мен сан жазу", () => {
+  for (const [t, x, th] of [["1 000 000", 1e6], ["1.000.000", 1e6], ["2,5", 2.5], ["2.5", 2.5], ["10,125", 10.125], ["5.000", 5000, true], ["5,000", 5000, true], ["0,125", 0.125, true], ["−3", -3], ["10 жыл", 10], ["20 000 ₸", 20000], ["70%", 70]]) assert.strictEqual(S.strict(t, th), x, t);
+  for (const t of ["", " ", "abc", "12abc", "1e9", "-", "1,2,3"]) assert.ok(Number.isNaN(S.strict(t)), t);
+  const F = S.fmt;
+  assert.deepStrictEqual([F.ps(4), F.ps(-2), F.ps(0), F.ps(-0.001, 2)], ["+4%", "−2%", "0%", "0%"]);
+  assert.deepStrictEqual([F.big(1e10), F.big(15000), F.big(2.5e12)], ["10\u00a0млрд", "15\u00a0000", "2,5\u00a0трлн"]);
+  assert.deepStrictEqual([F.share(1e-5), F.share(3e-11), F.share(0.075), F.share(1999999 / 2e6), F.share(1)], ["0,001%", "0,000000003%", "7,5%", "99,99%", "100%"]);
 });

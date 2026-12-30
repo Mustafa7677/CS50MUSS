@@ -204,9 +204,9 @@ def exam_door(pool):
     return (f'<li><a href="exam.html">{_ico("clipboard-check")}<b>Емтихан</b><span>Қорында {_num(pool)} сұрақ. Соңында қай сабаққа қайта оралу керегі көрінеді.</span></a></li>')
 
 
-def bank_html(cards, pool):
+def bank_html(cards, pool, unit="ұғым"):
     return (exam_door(pool)
-            + f'<li><a href="review.html">{_ico("layers")}<b>Қайталау</b><span data-due>{_num(cards)} ұғым: ұмыта бастаған кезде қайта сұралады.</span></a></li>')
+            + f'<li><a href="review.html">{_ico("layers")}<b>Қайталау</b><span data-due>{_num(cards)} {unit}: ұмыта бастаған кезде қайта сұралады.</span></a></li>')
 
 
 def player_html(tracks, credit):

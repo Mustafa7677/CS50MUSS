@@ -80,6 +80,18 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   await a.locator("[name=pain]").fill("оларға мобильді қосымша керек");
   await expect(a.locator("[data-s] b")).toHaveText("0 / 5");
   await expect(a.locator("[data-r] li").nth(2)).toContainText("шешім сөзі");
+  // «Мысалды толтыру» тек бос пішінде көрінеді; сабақтың мысалы пакетке есептелмейді
+  await expect(a.locator("[data-ex]")).toBeHidden();
+  await a.locator("[name=when]").fill("айына бір рет");
+  await expect(a.locator("[data-r] li").nth(1)).toHaveClass("is-ok");
+  await a.locator("[name=when]").fill("жылына бір рет");
+  await expect(a.locator("[data-r] li").nth(1)).toHaveClass("is-no");
+  for (const k of ["who", "when", "pain"]) await a.locator(`[name=${k}]`).fill("");
+  await a.getByRole("button", { name: "Мысалды толтыру" }).click();
+  await expect(a.locator("[data-s]")).toHaveText("5 / 5 Бұл - сабақтың мысалы. Оны өз мәселеңмен ауыстыр. Сөйлемде 25 сөз.");
+  await expect(a.locator("[data-o]")).toHaveText("Асханаға баратын оқушылар күн сайын үлкен үзілісте кезекте 10-15 минут тұрады, сондықтан көбі тамақсыз сабаққа қайтады. Бұл оларға түскі ас пен үзілістегі 10-15 минут тұрады.");
+  const packed = (k) => page.evaluate((x) => window.AO17SkillPack[x](JSON.parse(localStorage.getItem("ao17:business") || "{}")), k);
+  expect(await packed("problem")).toBe(false);
   await a.locator("[name=who]").fill("үлкен үзілісте асханаға баратын оқушылар");
   await a.locator("[name=when]").fill("күн сайын");
   await a.locator("[name=pain]").fill("кезекте 15 минут тұрады");
@@ -88,11 +100,13 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   await expect(a.locator("[data-s] b")).toHaveText("5 / 5");
   await expect(a.locator("[data-o]")).toHaveText("Үлкен үзілісте асханаға баратын оқушылар күн сайын кезекте 15 минут тұрады, сондықтан тамақсыз сабаққа қайтады. Бұл оларға 15 минут пен түскі ас тұрады.");
   expect((await store(page)).problem.score).toBe(5);
+  expect(await packed("problem")).toBe(true);
 
   // 2. сценарий клиентке бейімделеді; журнал: 10 сұхбат, орташа ауырлық, өшіру
   await page.goto("academy/business/b02.html");
   a = page.locator(".mk-app");
   await a.locator("[name=seg]").fill("ата-ана");
+  await expect(a.locator("[data-q] .is-no")).toHaveCount(3);   // әдепкі «Мұндай қосымша керек пе?» - жаман сұрақ
   await expect(a.locator("[data-sc] li")).toHaveCount(9);
   await expect(a.locator("[data-sc]")).toContainText("ата-ана");
   await expect(a.locator("[data-sc]")).not.toContainText("{seg}");
@@ -140,6 +154,11 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   // 6. бірлік экономикасы: сабақтағы мысалдың сандары
   await page.goto("academy/business/b06.html");
   a = page.locator(".mk-app");
+  await expect(a.locator("[data-k] b")).toHaveText([/^9\s000\s₸$/, "25 ай", /^225\s000\s₸$/, "6,25", "4 ай"]);   // сабақтың мысалы бірден тұрады
+  await a.locator("[name=churn]").fill("0");
+  await expect(a.locator("[data-n]")).toContainText("Кету үлесі 0% болса");
+  await a.locator("[name=churn]").fill("400");
+  await expect(a.locator("[data-w]")).toHaveText("«Айлық кету үлесі, %»: 0 - 100 аралығында жаз, есепке 100 алынды.");
   await a.locator("[name=arpu]").fill("15000"); await a.locator("[name=gm]").fill("80"); await a.locator("[name=churn]").fill("4"); await a.locator("[name=cac]").fill("36000");
   const kp = a.locator("[data-k] p");
   await expect(kp.nth(0)).toContainText(/12\s000\s₸/);
@@ -167,12 +186,18 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   a = page.locator(".mk-app");
   await expect(a.locator(".mk-fun li.is-worst")).toContainText("Бірінші тапсырыс");
   await expect(a.locator("[data-n]")).toHaveText(/^Тар жер - «Бірінші тапсырыс» \(25%\)\. Жалпы конверсия: 12,2%\./);
+  await a.locator("[data-sc]").nth(3).fill("0");
+  await expect(a.locator("[data-n]")).toHaveText("Тар жер - «Қайта тапсырыс»: бұл кезеңге ешкім жетпеді. Алдымен осы жерді түзет.");
+  await a.locator("[data-sc]").nth(3).fill("31");
+  await expect(a.locator("[data-w]")).toContainText("«Қайта тапсырыс» кезеңінде алдыңғысынан көп адам тұр.");
+  await a.locator("[data-sc]").nth(3).fill("22");
   await a.locator("[data-sc]").nth(2).fill("100");
   await expect(a.locator(".mk-fun li.is-worst")).toContainText("Қайта тапсырыс");
 
   // 9. арналар: ICE бойынша бірінші арна 30 күндік жоспарды бастайды
   await page.goto("academy/business/b09.html");
   a = page.locator(".mk-app");
+  await expect(a.locator("[data-top]")).toHaveText("Алғашқы екеуі: «Мектеп не университет чаты» (8) және «Серіктес ұйыммен кездесу» (7).");   // сабақтың мысалындай
   const last = a.locator("tbody tr").last();
   const name = await last.locator("[data-n]").inputValue();
   for (const k of ["i", "c", "e"]) await last.locator(`[data-${k}]`).fill("9");
@@ -190,7 +215,14 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   await expect(a.locator("[data-k] p").nth(2)).toContainText("3 ай");
   await expect(a.locator("[data-sc]")).toContainText("Runway 6 айдан аз");
   await expect(a.locator("[data-t] tr.is-neg").first()).toBeAttached();
-  await a.locator("[name=cash]").fill("400000"); await a.locator("[name=g]").fill("15");
+  await a.locator("[name=cash]").fill("400000"); await a.locator("[name=g]").fill("-10");
+  await expect(a.locator("[data-sc] li").first()).toContainText("Сақ (өсу −15%)");   // табыс азайса да, сақ нұсқа негізгіден нашар
+  await a.locator("[name=g]").fill("15");
+  await expect(a.locator("[data-n]")).toHaveText(/^Ақша жетеді\. Ең аз қалдық 3-айда: 369\s175\s₸\./);
+  const run = () => page.evaluate(() => window.AO17SkillPack.runway(JSON.parse(localStorage.getItem("ao17:business"))));
+  expect(await run()).toBe(false);   // сабақтың мысалы
+  await a.locator("[name=cash]").fill("500 000");
+  expect(await run()).toBe(true);
   const sim = await page.evaluate(() => window.AO17Business.simulate(100, 50, 0, 0, 3));
   expect(sim.runway).toBe(2);
   expect(sim.be).toBeNull();
@@ -205,7 +237,7 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   await expect(a.locator("[data-s]")).toContainText("«Нәтиже» слайдында сан жоқ.");
   await ta.nth(6).fill("Екі аптада 120 тапсырыс, 40 тұрақты қолданушы");
   await expect(a.locator("[data-s]")).not.toContainText("сан жоқ");
-  await expect(a.locator("[data-o]")).toContainText("## 1. ");
+  await expect(a.locator("[data-o]")).toHaveText(/^1\. Мәселе/);
 
   // 12. үлес: пайыздардың қосындысы 100, ақша салған адамның үлесі өседі
   await page.goto("academy/business/b12.html");
@@ -218,6 +250,7 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   await expect(a.locator("tbody [data-p]").nth(1)).not.toHaveText(`${p[1]}%`.replace(".", ","));
   p = await pcts();
   expect(p[1]).toBeGreaterThan(p[0]);
+  await expect(a.locator("[data-top]")).toContainText("Ең үлкен үлес: Дәулет");
 
   // пакет: осы тестте қаржы жоспары мен питч жасалды, қалған төрт тармақ әлі жоқ
   await page.goto("academy/business/index.html");

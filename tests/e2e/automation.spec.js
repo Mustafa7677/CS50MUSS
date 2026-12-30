@@ -78,7 +78,14 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   // 1. SIPOC: бос пішінде қателер, толтырғанда барлығы ✓
   await page.goto("academy/automation/a01.html");
   const sp = page.locator('[data-tool="sipoc"]');
-  await expect(sp.locator("[data-c] .is-no").first()).toBeVisible();
+  await expect(sp.locator("[data-c] li")).toHaveCount(7);
+  await expect(sp.locator("[data-c] .is-ok, [data-c] .is-no")).toHaveCount(0);   // бос өріс әлі қате емес: «○»
+  await expect(sp.locator("[data-s]")).toContainText("0 / 7");
+  await sp.getByRole("button", { name: "Мысалды толтыру" }).click();   // сабақтың мысалы таза өтеді, бірақ пакетке есептелмейді
+  await expect(sp.locator("[data-c] .is-ok")).toHaveCount(7);
+  expect((await store(page)).sipoc.ok).toBe(false);
+  await sp.locator("[name=p]").fill("Хат\nМенеджер\nЖүйеде іздеу, шешім қабылдау, жауап жазу және ақшаны қайтару");
+  await expect(sp.locator("[data-c] .is-no")).toHaveCount(3);   // қадам саны, бір сөз, бірнеше әрекет: сабақтың Debug картасы
   await sp.locator("[name=trigger]").fill("Клиент тауар келмегенін хабарлады");
   await sp.locator("[name=s]").fill("Клиент, қойма");
   await sp.locator("[name=i]").fill("Хат, тапсырыс нөмірі");
@@ -111,9 +118,15 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   await expect(bn.locator("[data-out] .mk-big")).toContainText("15 өтінім/сағ · тар жер: Тапсырысты үш жүйеден іздеу");
   await expect(bn.locator("[data-out]")).toContainText("кезек ұзара береді: сағатына +22,5 өтінім, 8 сағатта +180 өтінім.");
   await bn.locator('tr[data-i="1"] [name=min]').fill("0.5");
-  await expect(bn.locator("[data-out] .mk-big")).toContainText("30 өтінім/сағ · тар жер: Менеджер шешімі");
+  await expect(bn.locator("[data-out] .mk-big")).toContainText("30 өтінім/сағ · тар жер: Менеджер шешімі, Жауап жазу");
   await expect(bn.locator("[data-out] .mk-tips")).toContainText("15 → 30");
   expect((await store(page)).bn).toMatchObject({ capAs: 15, capTo: 30 });
+  await bn.locator('tr[data-i="0"] [name=min]').fill("0");   // 0 минут, бос өріс: Infinity не NaN емес, себебі айтылады
+  await expect(bn.locator("[data-w]")).toContainText("0-ден үлкен сан керек");
+  await bn.locator('tr[data-i="0"] [name=min]').fill("3");
+  await bn.locator('tr[data-i="2"] [name=n]').fill("0");
+  await expect(bn.locator("[data-out]")).toContainText("процесс тоқтап тұр");
+  await expect(bn.locator("[data-out]")).not.toContainText(/NaN|Infinity|∞/);
   // 4. матрица: үшінші тапсырма қосылады, ұсыныс белгілерден шығады
   await page.goto("academy/automation/a04.html");
   const mx = page.locator('[data-tool="matrix"]');
@@ -128,6 +141,7 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   await page.goto("academy/automation/a05.html");
   const roi = page.locator('[data-tool="roi"]');
   await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 4,3 ай");
+  await expect(roi.locator("[data-out]")).toContainText("12 айдағы ROI: 123%");   // 5 460 000 / 4 440 000, сабақтың мысалы
   expect((await store(page)).roi).toBeUndefined();
   await roi.locator("[name=share]").fill("30");
   await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 10,3 ай");   // 6600 × 30% × 5 мин = 165 сағ; 412 500 - 120 000 = 292 500 ₸; 3 000 000 / 292 500
@@ -135,6 +149,8 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   await roi.locator("[name=run]").fill("900000");
   await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: өтелмейді");
   await expect(roi.locator("p.is-no")).toBeVisible();
+  await roi.locator("[name=share]").fill("140");   // шектен тыс мән үнсіз ауыстырылмайды
+  await expect(roi.locator("[data-w]")).toContainText("0 - 100 аралығында жаз, есепке 100 алынды");
   expect(errors).toEqual([]);
 });
 

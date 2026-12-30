@@ -64,6 +64,8 @@
   background: var(--bg); color: var(--text); font: inherit; font-size: .95rem; }
 .mk .mk-f textarea { resize: vertical; line-height: 1.5; }
 .mk .mk-f input:focus-visible, .mk .mk-f select:focus-visible, .mk .mk-f textarea:focus-visible, .mk .mk-app input[type=range]:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.mk .mk-f :is(input, select, textarea)[aria-invalid=true], .mk .mk-tab input[aria-invalid=true] { border-color: var(--bad); }
+.mk .mk-app button:disabled { opacity: .5; cursor: default; }
 .mk .mk-f input::placeholder, .mk .mk-f textarea::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
 .mk .mk-out { min-width: 0; padding: 14px 16px; border-radius: 14px; background: var(--mk-tint); border: 1px solid color-mix(in srgb, var(--a2) 25%, var(--border)); }
 .mk .mk-out h3 { margin-top: 0; }
@@ -71,6 +73,7 @@
 .mk .mk-score b { color: var(--mk-ink); font-size: 1.12rem; }
 .mk .mk-big { margin: 0 0 6px; font-size: 1.05rem; }
 .mk .mk-big b { color: var(--mk-ink); font: 800 1.4rem/1.2 Inter, InterA, InterR, system-ui, sans-serif; }
+.mk :is(.mk-tw, .mk-grid2) + .mk-big { margin-top: 12px; }
 .mk .mk-big:empty, .mk .mk-note:empty { display: none; }
 .mk .mk-note { margin: 8px 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .mk .mk-tips { margin: 6px 0 0; padding-left: 1.2em; line-height: 1.5; }
@@ -147,7 +150,7 @@
 .mk-try li::before { content: counter(tr); position: absolute; left: 0; top: 1px; width: 27px; height: 27px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--a2); border-radius: 50%; color: var(--mk-ink); font: 800 .85rem/1 Inter, InterA, InterR, sans-serif; }
 .mk-try li.is-ok::before { content: "✓"; border-color: var(--ok); background: var(--ok); color: var(--surface); } .mk-try small { display: block; color: var(--muted); font-size: .93rem; } .mk .mk-try-s { margin: 8px 0 0; color: var(--ok); font-weight: 700; } .mk-try-s:empty { display: none; }
 @media print { .mk-try { display: none; } }
-.mk .mk-app textarea[name=t] { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88rem; }
+.mk .mk-app:is([data-tool=readme], [data-tool=flow]) textarea[name=t] { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88rem; }
 
 /* 6. Түйіндеме: пішін және A4 парақтың алдын ала көрінісі */
 .mk .mk-cvw { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: start; }
@@ -329,7 +332,7 @@
 .mk .mk-zs label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .mk .mk-cl2 { flex-direction: column; flex-wrap: nowrap; }
 .mk .mk-cl2 label { align-items: flex-start; }
-.mk .mk-cl2 span[lang] { color: var(--muted); font-size: .86rem; }
+.mk .mk-cl2 span[lang] { display: block; color: var(--muted); font-size: .86rem; }
 .mk .mk-cq.is-ok { border-color: var(--ok); background: var(--ok-soft); }
 .mk .mk-cq.is-bad { border-color: var(--bad); background: var(--bad-soft); }
 /* Жолдар: әр жолдың жолағы жауап санына қарай */

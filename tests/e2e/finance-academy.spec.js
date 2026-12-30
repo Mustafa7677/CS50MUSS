@@ -124,7 +124,7 @@ test("құралдар 1-6: мақсат, бюджет, ағып кететін 
   await a.locator("[name=d]").fill("Сусын, 600, 20\nЖеткізу, 900, 8\nВидео жазылым, 2500, 1\nбос жол");
   await expect(a.locator("[data-s]")).toHaveText(tg("Жылына: 260 400 ₸"));
   await expect(a.locator("[data-t] tr")).toHaveCount(4);
-  await expect(a.locator("[data-r] .is-ok").nth(1)).toContainText(tg("Ең үлкені: Сусын (144 000 ₸ жылына)"));
+  await expect(a.locator("[data-r] .is-ok").nth(1)).toContainText(tg("Ең үлкені: Сусын (жылына 144 000 ₸)"));
   expect((await store(page)).leak).toMatchObject({ month: 21700, year: 260400 });
 
   // 4. жастық: бюджеттен қажеттілік (54 000) × 3 ай; айына 7 000 - 22 ай, ok
@@ -135,7 +135,7 @@ test("құралдар 1-6: мақсат, бюджет, ағып кететін 
   await expect(a.locator("[data-s]")).toHaveText(tg("Жастық: 162 000 ₸"));
   await a.locator("[name=have]").fill("12000");
   await a.locator("[name=add]").fill("5000");
-  await expect(a.locator("[data-r] .is-no")).toContainText("Жастыққа 24 айдан аз уақыт керек");
+  await expect(a.locator("[data-r] .is-no")).toContainText("Жинау мерзімі 24 айдан аспайды");
   await a.locator("[name=add]").fill("7000");
   await expect(a.locator("[data-st]")).toContainText("22 ай");
   await expect(a.locator("[data-r] .is-no")).toHaveCount(0);
@@ -149,7 +149,7 @@ test("құралдар 1-6: мақсат, бюджет, ағып кететін 
   await expect(a.locator("[data-c] rect.fn-int")).toHaveCount(10);
   await expect(a.locator("[data-st]")).toContainText("10,47%");
   await a.locator("[name=m]").selectOption("1");
-  await expect(a.locator("[data-st]")).toContainText("10,00%");
+  await expect(a.locator("[data-st]")).toContainText("= 10%");
   expect((await store(page)).compound.final).toBeLessThan(2319154);
   await a.locator("[name=r]").fill("0");
   await expect(a.locator("[data-s]")).toHaveText(tg("10 жылда: 1 300 000 ₸"));
@@ -161,7 +161,7 @@ test("құралдар 1-6: мақсат, бюджет, ағып кететін 
   await expect(a.locator("[data-s]")).toHaveText("Нақты мөлшерлеме: 2,75%");
   await expect(a.locator("[data-t] tr")).toHaveCount(5);
   await a.locator("[name=i]").fill("15");
-  await expect(a.locator("[data-s]")).toHaveText("Нақты мөлшерлеме: -2,61%");
+  await expect(a.locator("[data-s]")).toHaveText("Нақты мөлшерлеме: −2,61%");
   await expect(a.locator("[data-st]")).toContainText("Нақты мөлшерлеме теріс");
   expect((await store(page)).inflation.real).toBeCloseTo(-0.0261, 4);
   expect(errors).toEqual([]);
@@ -232,7 +232,7 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   await page.goto("academy/finance/f11.html");
   a = page.locator(".mk-app");
   await expect(a.locator("[data-s]")).toHaveText(tg("Қолға тиеді: 95 040 ₸"));
-  await expect(a.locator("[data-st] li").nth(3)).toHaveText(tg("Табыс салығы: 105 600 ₸ × 10,0% = 10 560 ₸"));
+  await expect(a.locator("[data-st] li").nth(3)).toHaveText(tg("Табыс салығы: 105 600 ₸ × 10% = 10 560 ₸"));
   await expect(a.locator("[data-n]")).toContainText("Бюджетіңдегі кіріс");
   expect((await store(page)).payslip).toBeUndefined();                  // бет ашылғаны - оқушының жұмысы емес
   await a.locator("[name=gross]").fill("120000");
@@ -268,6 +268,75 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   await page.evaluate(() => localStorage.setItem("ao17:finance", "[broken"));
   await page.reload();
   await expect(page.locator("[data-mk-pack]")).toHaveText("0 / 6 дайын");
+  expect(errors).toEqual([]);
+});
+
+test("құралдар: қате сан айтылады, мысал оқушының жазғанын жоймайды, белгі сөздің басынан ізделеді, жоспардың үлгісі сабақпен бірдей", async ({ page }) => {
+  const errors = collectErrors(page), a = page.locator(".mk-app");
+  // шегінен шыққан, бос не сан емес мән үнсіз түзетілмейді
+  await page.goto("academy/finance/f05.html");
+  await expect(a.locator("[data-lim]")).toBeEmpty();
+  for (const [v, msg] of [["90", "ең азы 0, ең көбі 60"], ["-5", "ең азы 0, ең көбі 60"], ["12abc", "тек сан жаз"], ["", "бос тұр"]]) {
+    await a.locator("[name=r]").fill(v);
+    await expect(a.locator("[data-lim]")).toContainText(msg);
+    await expect(a.locator("[name=r]")).toHaveAttribute("aria-invalid", "true");
+    await expect(a.locator(".mk-out")).not.toContainText(/NaN|Infinity|undefined/);
+  }
+  await a.locator("[name=r]").fill("7.5 %");
+  await expect(a.locator("[data-lim]")).toBeEmpty();
+  await expect(a.locator("[data-st]")).toContainText("(1 + 7,5% / 12)");
+  // мысал: екінші рет басқанда өз жазғаны қайтады
+  await page.goto("academy/finance/f03.html");
+  await a.locator("[name=d]").fill("Нан, 200, 26\nқате жол");
+  await expect(a.locator("[data-lim]")).toContainText("«қате жол»");
+  await a.getByRole("button", { name: "Ержанның мысалы" }).click();
+  await expect(a.locator("[data-s]")).toHaveText(tg("Жылына: 326 400 ₸"));
+  await a.getByRole("button", { name: "Өз жазғанымды қайтару" }).click();
+  await expect(a.locator("[name=d]")).toHaveValue("Нан, 200, 26\nқате жол");
+  // сабақтағы хатта төрт жалауша; «аударма» мен «тезис» - жалауша емес
+  await page.goto("academy/finance/f09.html");
+  await a.getByRole("button", { name: "Ержанға келген хат" }).click();
+  await expect(a.locator("[data-mr] li")).toHaveCount(4);
+  await a.locator("[name=msg]").fill("Ертеңге аударма мен тезис дайында");
+  await expect(a.locator("[data-ms]")).toContainText("Белгілі жалауша табылмады");
+  await page.goto("academy/finance/f11.html");
+  await a.locator("[name=deduct]").fill("129 750");
+  await expect(a.locator("[data-s]")).toHaveText(tg("Қолға тиеді: 105 600 ₸"));
+  await page.goto("academy/finance/f12.html");
+  await expect(a.locator("[name=r2]")).toHaveAttribute("placeholder", "10 000 теңгеден қымбат зат алмас бұрын бір тәулік күтемін");
+  await a.getByRole("button", { name: "Ержанның ережелері" }).click();
+  await expect(a.locator("[data-r] .is-ok")).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test("құралдар: бұзылған дерек құралды тоқтатпайды, мысал өз жазғаныңды жаппайды, сынақ жарты терілген санмен орындалмайды", async ({ page }) => {
+  const errors = collectErrors(page), a = page.locator(".mk-app"), done = page.locator(".mk-try li.is-ok");
+  const KEYS = ["goal", "budget", "leak", "cushion", "compound", "inflation", "loan", "apr", "scam", "risk", "payslip", "plan"];
+  for (const bad of ["x", 5, [1], { name: { a: 1 }, rows: [1, null, { n: {}, a: [] }], amount: "zz", monthly: "abc", need: "x", target: "y", ok: true, ans: [{}], score: "z", net: "<i>", k: "9", type: "q" }]) {
+    for (const [i, k] of KEYS.entries()) {
+      await page.goto("academy/finance/index.html");
+      await page.evaluate(([ks, v]) => localStorage.setItem("ao17:finance", JSON.stringify(Object.fromEntries(ks.map((q) => [q, v])))), [KEYS, bad]);
+      await page.goto(`academy/finance/${IDS[i]}.html`);
+      await expect(page.locator(".mk-try li"), k).toHaveCount(3);
+      expect(await a.innerText(), k).not.toMatch(/NaN|undefined|Infinity|\[object/);
+    }
+  }
+  await page.evaluate(() => localStorage.removeItem("ao17:finance"));
+  // өз жазғанының орнына мысалды ашып, бетті жаңартса, өз жазғаны тұрады
+  await page.goto("academy/finance/f01.html");
+  await a.locator("[name=amount]").fill("90000");
+  await a.locator("[name=months]").fill("30");
+  await a.getByRole("button", { name: "Ержанның мысалы" }).click();
+  await expect(a.locator("[data-s]")).toHaveText(tg("Айына: 30 000 ₸"));
+  await page.reload();
+  await expect(a.locator("[data-s]")).toHaveText(tg("Айына: 3 000 ₸"));
+  // «120000» теріліп жатқанда табыс әуелі «1» болады: 3 000 ₸ жарна одан көп, бірақ сынақ есептелмейді
+  await a.locator("[name=income]").pressSequentially("120000", { delay: 40 });
+  await a.locator("[name=income]").blur();
+  await expect(done).toHaveCount(0);
+  await a.locator("[name=income]").fill("5000");
+  await a.locator("[name=income]").blur();
+  await expect(done).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

@@ -215,6 +215,7 @@ test("тесттегі жаңа сұрақ: барлық академияның 
     const window = {};
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, "academy", id, "bank.js"), "utf8"), { window });
     const B = same(window.AO17Bank[id]), Q = X.pool(B);
+    if (B.lessons.some((L) => L.cards)) continue;   // технология академиясы: тесті зертхана бетінде (tests/e2e/tech-exam.spec.js)
     for (const L of B.lessons) {
       n++;
       L.base.forEach((q) => assert.ok(Q.by[W.qkey(L.id, "b", q[0].replace(/ /g, "\u00a0"))], "беттегі бөлінбейтін бос орын кілтті өзгертпейді"));

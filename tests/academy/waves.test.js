@@ -44,6 +44,22 @@ test("физика: Доплер, алиасинг, бит, файлдың кө�
   assert.strictEqual(P.oddHarmonicsBelow(2500, 20000), 4);
 });
 
+test("физика: кванттау, үнсіз жазба, өтіп бара жатқан көздің естілетін жиілігі", () => {
+  const P = W.P;
+  for (const b of [2, 3, 8]) {
+    const seen = new Set();
+    for (let i = 0; i <= 5000; i++) { const x = -1 + i / 2500, q = P.quant(x, b); assert.ok(Math.abs(q) < 1 && Math.abs(q - x) <= 1 / 2 ** b + 1e-6, `${b} бит, x=${x}: ${q}`); seen.add(q); }
+    assert.strictEqual(seen.size, 2 ** b, `${b} бит: деңгей саны`);
+  }
+  assert.ok(P.silent(440, 880) && P.silent(440, 440) && P.silent(1500, 1000));
+  assert.ok(!P.silent(440, 890) && !P.silent(440, 4000) && !P.silent(100, 8000));
+  near(P.dopplerPass(700, 25, 1e7, 100), P.dopplerApproach(700, 25), 1e-3, "алыстан жақындап келеді");
+  near(P.dopplerPass(700, 25, -1e7, 100), P.dopplerRecede(700, 25), 1e-3, "алыстап барады");
+  near(P.dopplerPass(700, 0, 50, 100), 700, 1e-9, "көз тұр");
+  // дәл тұсында шыққан дыбыс (r = d) көз M·d жол жүріп үлгергенде жетеді: ығысу жоқ
+  near(P.dopplerPass(700, 25, -100 * 25 / 343, 100), 700, 1e-6, "тұсында шыққан дыбыс");
+});
+
 test("7D: әр сабақтың үш деңгейлі есептері шекті, шешімді және қайталанады", () => {
   assert.deepStrictEqual(W.LESSONS, ["w01", "w02", "w03", "w04", "w05", "w06", "w07", "w08"]);
   for (const id of W.LESSONS) {
@@ -99,6 +115,12 @@ test("сандар: үтірмен де, нүктемен де оқылады, �
   assert.strictEqual(W.num(" 1 029 "), 1029);
   assert.strictEqual(W.num("−3.5"), -3.5);
   assert.strictEqual(W.num("abc"), null);
+  for (const bad of ["1,2,3", "2 мс", "1e5", "-", ",", "12abc"]) assert.strictEqual(W.num(bad), null, bad);
+  assert.strictEqual(W.num(",5"), 0.5);
+  assert.strictEqual(W.num("+4."), 4);
+  assert.strictEqual(W.dec(1 / 0), "∞");
+  assert.strictEqual(W.dec(-1234567.5, 1), "−1 234 567,5");
+  assert.strictEqual(W.dec(-0.001, 1), "0");
   assert.strictEqual(W.num(""), null);
   assert.strictEqual(W.dec(2.2727, 2), "2,27");
   assert.strictEqual(W.dec(31752000, 0), "31 752 000");

@@ -71,10 +71,17 @@ def _catalog(S):
     return f"academies.html?g={RG.DIRECTION_OF_ID.get(S.ID, 'edu')}"
 
 
+# Кезеңдердің қосындысы сабақ бетіндегі ұзақтықпен тең: 150 минуттық сабақта практика, дербес тапсырма мен қате іздеу қысқарақ (180 - programs.LESSON_FLOW)
+FLOW_MIN = {150: (5, 20, 15, 30, 45, 20, 15)}
+
+
 def _flow_html(S, L):
     """Кәсіби академияның сабағы: 7 кезең. Қайтарады (toc, бөлімдер, hero-дағы кезеңдер тізімі)."""
     import programs as PR
-    fl = {en: (kk, m) for en, kk, _d, m in PR.LESSON_FLOW}
+    mins = FLOW_MIN.get(L["min"]) or [m for *_, m in PR.LESSON_FLOW]
+    if sum(mins) != L["min"]:
+        raise ValueError(f'{S.ID} {L["id"]}: кезеңдердің қосындысы {sum(mins)} мин, сабақ {L["min"]} мин')
+    fl = {en: (kk, m) for (en, kk, _d, _m), m in zip(PR.LESSON_FLOW, mins)}
     ids = ["mission", "theory", "tool", "practice", "challenge", "debug", "quiz"]
     names = [en for en, *_ in PR.LESSON_FLOW]
     h2 = lambda k, x="": f'{k + 1}. {E(fl[names[k]][0])}{x} <small>{fl[names[k]][1]} мин</small>'  # noqa: E731

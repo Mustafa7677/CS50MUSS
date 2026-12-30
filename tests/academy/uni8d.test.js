@@ -80,6 +80,31 @@ for (const [ns, C] of [["se", SE], ["is", IS]]) {
     }
   });
 
+  test(`${ns.toUpperCase()}: «Сынап көр» сынақтары бастапқы күйде бос, орындалады, артық оңай емес; оқылым әр мәнде сау; қате код ешқашан дұрысына тең келмейді`, () => {
+    for (const [k, L] of Object.entries(C.lessons)) {
+      const p0 = Object.fromEntries(L.params.map((q) => [q.k, q.v]));
+      assert.ok(L.tries.length >= 2 && L.tries.length <= 3, `${k}: сынақ саны`);
+      const hit = L.tries.map(() => 0), slip = []; let all = 0;
+      const rec = (i, p) => {
+        if (i < L.params.length) { const q = L.params[i]; for (let v = q.min; v <= q.max; v += q.step) rec(i + 1, { ...p, [q.k]: v }); return; }
+        all++;
+        L.tries.forEach(([, f], j) => { if (f(p)) hit[j]++; });
+        L.formula.slips(p).forEach(([x], j) => { if (!U.close(x, L.formula.ans(p), L.formula.tol, L.formula.abs)) slip[j] = 1; });
+        const s = L.read(p) + L.formula.show(p);
+        if (/NaN|undefined|Infinity|e\+|−0(?![,\d])/.test(s)) assert.fail(`${k} ${JSON.stringify(p)}: ${s}`);
+        const want = JSON.stringify(L.code.probe(p, L.code.opts[0][1]));
+        if (L.code.opts.slice(1).some((o) => JSON.stringify(L.code.probe(p, o[1])) === want)) assert.fail(`${k} ${JSON.stringify(p)}: қате код дұрысымен бірдей нәтиже берді`);
+      };
+      rec(0, {});
+      L.tries.forEach(([task, f, why], j) => {
+        assert.ok(task.length <= 110 && why.length <= 160, `${k} ${j + 1}: ${task.length} / ${why.length} таңба`);
+        assert.ok(!f(p0), `${k} ${j + 1}: бастапқы күйде орындалып тұр`);
+        assert.ok(hit[j] > 0 && hit[j] <= Math.max(1, all / 4), `${k} ${j + 1}: ${hit[j]} / ${all} күй`);
+      });
+      L.formula.slips(p0).forEach(([, say], j) => assert.ok(slip[j] && say.length > 10, `${k}: жиі қате дұрыс жауаптан өзгеше емес: ${say}`));
+    }
+  });
+
   test(`${ns.toUpperCase()}: 7D есептері шекті, шешімді және қайталанады`, () => {
     for (const id of Object.keys(C.gen)) {
       assert.strictEqual(C.gen[id].length, 3, id);
@@ -98,6 +123,28 @@ for (const [ns, C] of [["se", SE], ["is", IS]]) {
     assert.strictEqual(U.gen(ns, "x99", 1, 1), null);
   });
 }
+
+test("оқушының жауабы: бірлік, үтір, нүкте, мыңдық бос орын; сөз бен бос өріс сан емес", () => {
+  const A = U.answers;
+  assert.deepStrictEqual(["0,75", "0.75", " 11 қадам", "/27", "≈ 90,3 адам-ай", "50%", "10 000", "−5"].map((x) => A(x)[0]), [0.75, 0.75, 11, 27, 90.3, 50, 10000, -5]);
+  assert.deepStrictEqual(["", "   ", "он бір", "1e5", "2^5", "1/2", null].map((x) => A(x).length), [0, 0, 0, 0, 0, 0, 0]);
+  assert.ok(A("499.500", true).includes(499500) && A("1,000,000", true).includes(1000000), "бүтін жауапта мыңдық бөлгіш");
+  assert.deepStrictEqual(A("0,750", false), [0.75]);
+  assert.deepStrictEqual(["1024", "10\u00a0000", "−0,5", "0"], [U.dec(1024), U.dec(10000), U.dec(-0.5), U.dec(-0.001)]);
+});
+
+test("бүтін жауап: дөңгелектелмеген сан қабылданбайды (6,5 спринт - 7 спринт емес)", () => {
+  const F = SE.lessons.scrum.formula, p = { B: 130, v: 20, w: 2 };
+  assert.ok(U.close(7, F.ans(p), F.tol, F.abs) && !U.close(6.5, F.ans(p), F.tol, F.abs));
+  for (const [ns, C] of [["se", SE], ["is", IS]]) for (const id of Object.keys(C.gen)) for (let lv = 1; lv <= 3; lv++) for (let s = 1; s < 60; s++) {
+    const g = U.gen(ns, id, lv, s * 977);
+    if (!g.tol) assert.ok(Number.isInteger(g.ans) && !U.close(g.ans - 0.4, g.ans, g.tol, g.abs), `${id} ${lv}: ${g.q}`);
+  }
+});
+
+test("i01, 3-деңгей: тапсырысы бар әр клиентке кемінде бір тапсырыс келеді", () => {
+  for (let s = 1; s <= 3000; s++) { const [c, w, o] = U.gen("is", "i01", 3, s).q.match(/\d+/g).map(Number); assert.ok(o >= c - w, `${c} ${w} ${o}`); }
+});
 
 test("бейімделу мен аралықты қайталау", () => {
   let s = U.adapt({}, true); s = U.adapt(s, true);
