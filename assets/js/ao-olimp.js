@@ -29,9 +29,15 @@
     const get = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
     const put = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* жеке режим */ } };
     const msg = root.querySelector(".ol-msg");
-    try { if (!W.AO17_OLIMP && K.loadScript) await K.loadScript("assets/data/olimp.js"); } catch (e) { /* төменде */ }
+    let fail = null;
+    try { if (!W.AO17_OLIMP && K.loadScript) await K.loadScript("assets/data/olimp.js"); } catch (e) { fail = e; }
     const D = W.AO17_OLIMP;
-    if (!D) { msg.textContent = "Есептер ашылмады. Сайтқа кіріп, бетті жаңартыңыз."; return; }
+    if (!D) {
+      // Есептер - жабық мазмұн (tools/gate.py). Себебі екеу: рұқсат керек не желі үзілген
+      const shut = (W.AO_GATED || []).includes("assets/data/olimp.js") && ([401, 403].includes((fail || {}).status) || !(W.AO && W.AO.hasSession()));
+      msg.innerHTML = shut ? `Есептер мұғалімнің сыныбына қосылған аккаунтпен ашылады: <a href="${esc(K.ROOT_URL || "")}login.html?next=olimp.html">кіру</a>.` : "Есептер жүктелмеді. Интернет байланысын тексеріп, бетті жаңарт.";
+      return;
+    }
     const LV = Object.fromEntries(D.levels);
     const list = root.querySelector(".ol-list"), view = root.querySelector(".ol-view");
     const me = document.querySelector('script[src*="assets/js/ao-olimp.js"]');

@@ -139,8 +139,15 @@
   var page = document.querySelector(".kodpen");
   if (!page) return;
   css();
-  data().then(function (terms) {
-    var tbody = page.querySelector("[data-kp-rows]"), search = page.querySelector("[data-kp-search]"), cnt = page.querySelector("[data-kp-count]");
+  var fail = null;
+  data().catch(function (e) { fail = e; return []; }).then(function (terms) {
+    var tbody = page.querySelector("[data-kp-rows]"), search = page.querySelector("[data-kp-search]"), cnt = page.querySelector("[data-kp-count]"), box = page.querySelector("[data-kp-quiz]");
+    // Сөздік - жабық мазмұн (tools/gate.py). Ол ашылмаса, бос кесте мен үнсіз батырма емес, себебі жазылады: рұқсат керек не желі үзілген
+    if (!terms.length) {
+      var A = window.AO, shut = (window.AO_GATED || []).indexOf("assets/data/kodpen-terms.js") >= 0 && ([401, 403].indexOf((fail || {}).status) >= 0 || !(A && A.hasSession()));
+      box.innerHTML = '<p class="kp-count">' + (shut ? 'Жаттығу мен сөздік мұғалімнің сыныбына қосылған аккаунтпен ашылады: <a href="' + esc(K.ROOT_URL || "") + 'login.html?next=kodpen.html">кіру</a>.' : "Жаттығу мен сөздік жүктелмеді. Интернет байланысын тексеріп, бетті жаңарт.") + "</p>";
+      page.querySelector("[aria-labelledby=kp-dict-h]").hidden = true;
+    }
     var mastered = function () { return st().m || {}; };
     var draw = function () {
       var q = (search.value || "").trim().toLowerCase(), m = mastered();
@@ -150,7 +157,7 @@
       cnt.textContent = rows.length + " термин көрсетілді. Меңгерілгені: " + got + "/" + terms.length + ".";
     };
     search.addEventListener("input", draw);
-    draw();
+    if (terms.length) draw();
     var tgs = page.querySelectorAll("[data-kp-toggle]");
     var syncT = function () { var l = lang(); tgs.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-kp-toggle") === l)); }); };
     tgs.forEach(function (b) {
@@ -161,7 +168,7 @@
       });
     });
     syncT();
-    var box = page.querySelector("[data-kp-quiz]"), qs = [], i = 0, score = 0;
+    var qs = [], i = 0, score = 0;
     var ask = function () {
       if (i >= qs.length) {
         box.innerHTML = '<p class="kp-score" role="status"><b>' + score + "/" + qs.length + '</b> дұрыс. <span lang="ru">Верно ' + score + " из " + qs.length + '.</span></p><p><button type="button" class="btn gold" data-kp-start="' + (qs[0] ? qs[0].from : "ru") + '">Тағы бір раунд</button></p>';

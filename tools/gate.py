@@ -79,8 +79,9 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
 # Курстың ішкі беттерінің түрі (атауы бойынша)
 SUB_KIND = {"exam": "test", "ubt": "test", "placement": "test", "practice": "task", "vocab": "task",
             "grammar": "task", "phrasebank": "task", "skills": "task"}
-# Жария дерек: каталог, басты беттің безендіруі, беті жария бөлімдердің мазмұны (олимпиада мен KodPen тіркелусіз ашылады)
-PUBLIC_DATA = {"lectures.js", "quotes.js", "portraits.js", "olimp.js", "kodpen-terms.js"}
+# Жария дерек: каталог, басты беттің безендіруі. Олимпиада есептері (olimp.js) мен КодПен сөздігі (kodpen-terms.js) - жабық: беттері жария,
+# ал мазмұны кірген оқушыға ашылады, кірмегенге беттің өзі (ao-olimp.js, ao-kodpen.js) кіру сілтемесін көрсетеді
+PUBLIC_DATA = {"lectures.js", "quotes.js", "portraits.js"}
 PUBLIC_PREFIX = ("ielts-", "sat-", "rl-")   # IELTS, Digital SAT орталықтары мен CS зертханалары: беттері жария, деректері де жария
 # Жариялауға мүлде кірмейтін (әзірлеу) бумалар мен файлдар
 EXCLUDE_DIRS = {".git", ".github", "tools", "tests", "test-results", "supabase", "qazaqcode", "node_modules",

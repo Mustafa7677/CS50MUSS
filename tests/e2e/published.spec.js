@@ -64,7 +64,7 @@ test("қонақ: дерегі бөлек файлда тұрған ашық б�
   const data = [];   // IELTS, SAT, зертханалар: дерек файлын тікелей қосатын ашық беттер
   for (const d of ["academy/ielts", "academy/sat"]) for (const f of fs.readdirSync(path.join(DIST, d)).filter((x) => x.endsWith(".html")).sort()) if (/assets\/data\/(ielts|sat|rl)-/.test(fs.readFileSync(path.join(DIST, d, f), "utf8"))) data.push(`${d}/${f}`);
   expect(data.length).toBeGreaterThan(15);
-  for (const u of ["index.html", "academies.html", "formats.html", "lab.html", "lectures.html", "olimp.html", "kodpen.html", "komekshi.html", "academy/index.html", "academy/finance/f07.html", ...data]) {
+  for (const u of ["index.html", "academies.html", "formats.html", "lab.html", "lectures.html", "komekshi.html", "academy/index.html", "academy/finance/f07.html", ...data]) {
     await page.goto(BASE + u);
     await page.evaluate(async () => { for (let y = 0; y < 6000; y += 1200) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });   // көрінгенде жүктелетін бөліктер
     await page.waitForLoadState("networkidle");
@@ -77,14 +77,42 @@ test("қонақ: дерегі бөлек файлда тұрған ашық б�
   expect(bad).toEqual([]);
 });
 
-test("қонақ: жабық сабақ кіру бетіне апарады, қайтар мекенжайы сақталады; олимпиада есебі тіркелусіз ашық", async ({ context }) => {
+test("қонақ: жабық сабақ кіру бетіне апарады, қайтар мекенжайы сақталады", async ({ context }) => {
   const { page, bad } = await open(context);
   await page.goto(BASE + "sql/lectures/week-0.html");
   await page.waitForURL(/login\.html\?next=/);
   expect(decodeURIComponent(page.url())).toContain("next=sql/lectures/week-0.html");
-  await page.goto(BASE + "olimp.html");
-  await expect(page.locator("main, #main").first()).not.toContainText("Есептер ашылмады");
   expect(bad).toEqual([]);
+});
+
+// Екі беттің өзі жария, ал мазмұны жабық (gate.py, PUBLIC_DATA): бос кесте мен үнсіз батырма емес, себебі мен кіру сілтемесі көрінуі керек
+test("олимпиада мен КодПен: қонақ пен рұқсатсыз оқушыға себебі жазылады, рұқсаты бар оқушыға есептер мен сөздік ашылады", async ({ browser }) => {
+  const WHY = "мұғалімнің сыныбына қосылған аккаунтпен ашылады";
+  for (const allow of [null, () => false]) {
+    const ctx = await browser.newContext(), { page, bad } = await open(ctx, { allow });
+    await page.goto(BASE + "olimp.html");
+    await expect(page.locator(".ol-msg")).toContainText(WHY);
+    await expect(page.locator(".ol-msg a")).toHaveAttribute("href", /login\.html\?next=olimp\.html$/);
+    await expect(page.locator(".ol-p")).toHaveCount(0);
+    await page.goto(BASE + "kodpen.html");
+    await expect(page.locator("[data-kp-quiz]")).toContainText(WHY);
+    await expect(page.locator("[data-kp-quiz] a")).toHaveAttribute("href", /login\.html\?next=kodpen\.html$/);
+    await expect(page.locator("[data-kp-start]")).toHaveCount(0);
+    await expect(page.locator("#kp-search")).toBeHidden();
+    await page.locator('[data-kp-toggle="ru"]').click();   // лекциядағы аударманың баптауы дерексіз де жұмыс істейді
+    await expect(page.locator('[data-kp-toggle="ru"]')).toHaveAttribute("aria-pressed", "true");
+    expect(bad).toEqual([]);
+    await ctx.close();
+  }
+  const ctx = await browser.newContext(), { page, bad } = await open(ctx, { allow: () => true });
+  await page.goto(BASE + "olimp.html");
+  await expect(page.locator(".ol-p")).toHaveCount(12);
+  await expect(page.locator(".ol-msg")).toHaveText("");
+  await page.goto(BASE + "kodpen.html");
+  await expect(page.locator("[data-kp-rows] tr")).toHaveCount(108);
+  await expect(page.locator('[data-kp-start="ru"]')).toBeVisible();
+  expect(bad).toEqual([]);
+  await ctx.close();
 });
 
 test("кірген оқушы: жабық сабақтар, формат ойыны, SQL мысалы мен тапсырмасы жұмыс істейді", async ({ context }) => {
