@@ -30,6 +30,7 @@
   const MON = ["қаң.", "ақп.", "нау.", "сәу.", "мам.", "мау.", "шіл.", "там.", "қыр.", "қаз.", "қар.", "жел."];
   const p2 = (n) => String(n).padStart(2, "0");
   const fmt = (t) => { if (!t) return "-"; const d = new Date(t); return `${d.getFullYear()} ж. ${p2(d.getDate())} ${MON[d.getMonth()]}, ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const dc = (x) => String(x == null ? "" : x).replace(".", ",");   // оқырманға шығатын бөлшек: үтірмен
   const day = (t) => { const d = new Date(t); return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`; };
   const ago = (t) => {
     if (!t) return "әлі жоқ";
@@ -697,7 +698,7 @@
     const S = rows.map(R.ofRow), ms = R.used(rows);
     const avgM = Math.round((S.reduce((n, s) => n + s.mastered, 0) / S.length) * 10) / 10;
     const act = R.active(rows, Date.now(), 7);
-    const sum = `Оқушы: <b>${rows.length}</b> · соңғы 7 күнде белсенді: <b>${act}</b> · меңгерілген сабақ, орташа: <b>${avgM}</b>`;
+    const sum = `Оқушы: <b>${rows.length}</b> · соңғы 7 күнде белсенді: <b>${act}</b> · меңгерілген сабақ, орташа: <b>${dc(avgM)}</b>`;
     const grid = ms.length ? `<div class="ao-table-wrap"><table class="ao-table ao-results"><thead><tr><th scope="col">Оқушы</th><th scope="col">Сабақ</th>${ms.map((m) => `<th scope="col" title="${esc(R.label(m))}">${esc(R.short(m))}</th>`).join("")}</tr></thead><tbody>
       ${S.map((s) => `<tr><th scope="row">${esc(s.name)}</th><td>${s.mastered}</td>${ms.map((m) => { const x = s.ex[m]; return `<td>${x ? `${x.best == null ? "-" : x.best + "%"}${x.runs > 1 && x.first != null ? `<small>алғашқы ${x.first}%</small>` : ""}` : "-"}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table></div>` : '<p class="ao-empty">Әзірге AO17 CS сынағын тапсырған оқушы жоқ.</p>';
@@ -741,11 +742,11 @@
     });
   }
   function pilotHtml(P) {
-    const v = (x) => (x == null ? "-" : x + "%");
-    const d = (x) => (x == null ? "-" : (x > 0 ? "+" : "") + x);
+    const v = (x) => (x == null ? "-" : dc(x) + "%");
+    const d = (x) => (x == null ? "-" : (x > 0 ? "+" : "") + dc(x));
     const took = P.per.filter((p) => p.runs > 0);
     const head = P.both
-      ? `<p data-pilot-sum>Екі әрекеті де бар оқушы: <b>${P.both}</b> / ${P.n}. Орташа: <b>${P.pre}%</b> → <b>${P.post}%</b> (айырма ${d(P.delta)}). Нормаланған өсім: <b>${P.g == null ? "-" : P.g}</b>.</p>`
+      ? `<p data-pilot-sum>Екі әрекеті де бар оқушы: <b>${P.both}</b> / ${P.n}. Орташа: <b>${dc(P.pre)}%</b> → <b>${dc(P.post)}%</b> (айырма ${d(P.delta)}). Нормаланған өсім: <b>${P.g == null ? "-" : dc(P.g)}</b>.</p>`
       : '<p data-pilot-sum>Әзірге екі әрекеті де бар оқушы жоқ: пилоттың басында және соңында осы сынақты тапсыруды сұраңыз.</p>';
     return head + (took.length ? `<div class="ao-table-wrap"><table class="ao-table ao-pilot"><thead><tr><th scope="col">Оқушы</th><th scope="col">Бастапқы</th><th scope="col">Қорытынды</th><th scope="col">Айырма</th><th scope="col">Әрекет</th></tr></thead><tbody>
       ${took.map((p) => `<tr><th scope="row">${esc(p.name)}</th><td>${v(p.pre)}</td><td>${v(p.post)}</td><td>${d(p.delta)}</td><td>${p.runs}</td></tr>`).join("")}</tbody></table></div>` : "");
@@ -1047,7 +1048,7 @@
     return `<label class="qz-free"><span>${isNum ? "Жауап (сан, үтір не нүкте)" : "Жауап"}</span>
       <input class="qz-in" type="text" data-qid="${esc(q.id)}" maxlength="${isNum ? 40 : 500}" autocomplete="off"${isNum ? ' inputmode="decimal"' : ""} value="${esc(a == null ? "" : a)}"></label>`;
   }
-  const qItem = (q, k, a) => `<li class="ao-card qz-item" id="qz-${k}" tabindex="-1"><fieldset><legend><span class="qz-n">${k + 1}-сұрақ · ${esc(QZ().ptsOf(q))} ұпай</span>
+  const qItem = (q, k, a) => `<li class="ao-card qz-item" id="qz-${k}" tabindex="-1"><fieldset><legend><span class="qz-n">${k + 1}-сұрақ · ${esc(dc(QZ().ptsOf(q)))} ұпай</span>
     <span class="qz-text">${nl(q.q)}</span></legend>${qField(q, k, a)}</fieldset></li>`;
   // Жауапты өрістерден оқу (бір сұрақ)
   function qRead(root, q) {
@@ -1410,7 +1411,7 @@
       if (!b) return ["pending", "Бастамаған"];
       return Q.pct(+b.score, +b.max) >= t.pass ? ["done", "Өтті"] : ["overdue", "Өтпеді"];
     };
-    const attemptHtml = (m, x) => `<div class="qz-att"><p><b>${x.n}-әрекет</b> · басталды ${esc(fmt(x.started_at))} · ${x.submitted_at ? `тапсырды ${esc(fmt(x.submitted_at))} · <b>${x.score} / ${x.max}</b> (${Q.pct(+x.score, +x.max)}%)` : "әлі жазып отыр"}
+    const attemptHtml = (m, x) => `<div class="qz-att"><p><b>${x.n}-әрекет</b> · басталды ${esc(fmt(x.started_at))} · ${x.submitted_at ? `тапсырды ${esc(fmt(x.submitted_at))} · <b>${dc(x.score)} / ${dc(x.max)}</b> (${Q.pct(+x.score, +x.max)}%)` : "әлі жазып отыр"}
         <button class="ao-link-btn danger" type="button" data-qreset="${x.id}">Әрекетті өшіру</button></p>
       ${x.submitted_at ? `<div class="ao-table-wrap"><table class="ao-table qz-ans"><thead><tr><th scope="col">Сұрақ</th><th scope="col">Жауабы</th><th scope="col">Ұпай</th></tr></thead><tbody>
         ${qs.map((q, i) => { const d = (x.detail || {})[q.id] || { got: 0, pts: Q.ptsOf(q) }, a = (x.answers || {})[q.id]; return `<tr class="${+d.got >= +d.pts ? "ok" : "bad"}">
@@ -1426,7 +1427,7 @@
       <div class="ao-table-wrap"><table class="ao-table"><thead><tr><th scope="col">Оқушы</th><th scope="col">Әрекет</th><th scope="col">Ең жақсы</th><th scope="col">Күйі</th><th scope="col"><span class="sr-only">Әрекеттер</span></th></tr></thead><tbody>
         ${r.members.map((m, i) => { const b = Q.best(m.attempts), [sc, sl] = state(m), allowed = t.attempts + m.extra; return `<tr>
           <td>${esc(m.display_name || m.email)}<small>${esc(m.email)}</small></td><td>${m.attempts.length} / ${allowed}${m.extra ? `<small>қосымша: ${m.extra}</small>` : ""}</td>
-          <td>${b ? `${Q.pct(+b.score, +b.max)}%<small>${b.score} / ${b.max}</small>` : "-"}</td><td><span class="ao-badge ${sc}">${sl}</span></td>
+          <td>${b ? `${Q.pct(+b.score, +b.max)}%<small>${dc(b.score)} / ${dc(b.max)}</small>` : "-"}</td><td><span class="ao-badge ${sc}">${sl}</span></td>
           <td><button class="ao-link-btn" type="button" data-mopen="${i}"${m.attempts.length ? "" : " disabled"}>Жауаптары</button>
             ${m.extra < 5 ? ` · <button class="ao-link-btn" type="button" data-extra="${i}">+1 әрекет</button>` : ""}${m.extra ? ` · <button class="ao-link-btn" type="button" data-unextra="${i}">Қосымшаны алу</button>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="5" class="ao-empty">Сыныпта оқушы жоқ.</td></tr>'}
       </tbody></table></div>
@@ -1531,7 +1532,7 @@
         ${o.open_attempt ? `<p><button class="btn gold" type="button" data-go>Жалғастыру</button> <span class="ao-hint">Жауаптарың сақталған.${o.open_ends ? " Аяқталу уақыты: " + esc(fmt(o.open_ends)) + "." : ""}</span></p>`
           : o.can_start ? `<p><button class="btn gold" type="button" data-go>${o.used ? "Қайта тапсыру" : "Тестті бастау"}</button>${o.time_limit ? ` <span class="ao-hint">Бастағаннан кейін ${o.time_limit} минут жүреді: бетті жапсаң да уақыт тоқтамайды.</span>` : ""}</p>`
           : `<p class="ao-msg">${esc(WHY[o.why] || "")}</p>`}
-        ${o.past.length ? `<h3>Әрекеттерім</h3><ul class="ao-list">${o.past.map((x) => `<li><b>${x.n}-әрекет</b><span>${esc(fmt(x.submitted_at))}${x.score != null ? ` · ${esc(x.score)} / ${esc(x.max)} (${Q.pct(+x.score, +x.max)}%)` : " · тапсырылды"}
+        ${o.past.length ? `<h3>Әрекеттерім</h3><ul class="ao-list">${o.past.map((x) => `<li><b>${x.n}-әрекет</b><span>${esc(fmt(x.submitted_at))}${x.score != null ? ` · ${esc(dc(x.score))} / ${esc(x.max)} (${Q.pct(+x.score, +x.max)}%)` : " · тапсырылды"}
           ${o.review ? ` · <button class="ao-link-btn" type="button" data-rev="${x.id}">Талдау</button>` : ""}</span></li>`).join("")}</ul>` : ""}
         ${o.past.length && !o.review && o.reveal === "after_close" ? '<p class="ao-hint">Талдау (дұрыс жауаптар) тест жабылғанда ашылады.</p>' : ""}</section>`;
       const go = $("[data-go]", box);
@@ -1597,7 +1598,7 @@
     }
     function result(r, auto) {
       box.innerHTML = `<section class="ao-card qz-result" tabindex="-1"><h2>${auto ? "Уақыт бітті: тест тапсырылды" : "Тест тапсырылды ✓"}</h2>
-        ${r.score != null ? `<p class="qz-score"><b>${r.pct}%</b> <span>${esc(r.score)} / ${esc(r.max)} ұпай</span> <span class="ao-badge ${r.pass ? "done" : "overdue"}">${r.pass ? "Өтті" : "Өтпеді"}</span></p>`
+        ${r.score != null ? `<p class="qz-score"><b>${r.pct}%</b> <span>${esc(dc(r.score))} / ${esc(dc(r.max))} ұпай</span> <span class="ao-badge ${r.pass ? "done" : "overdue"}">${r.pass ? "Өтті" : "Өтпеді"}</span></p>`
           : "<p>Нәтижені мұғалім көреді.</p>"}
         ${r.left ? `<p>Тағы ${r.left} әрекет бар.</p>` : ""}
         <p class="qz-acts">${r.review ? '<button class="btn gold" type="button" data-rev>Талдау</button>' : ""}<button class="btn" type="button" data-back>Тест беті</button><a class="btn ghost" href="student.html">Кабинетке</a></p></section>`;
@@ -1609,10 +1610,10 @@
       let r;
       try { r = await AO.rpc("ao_quiz_review", { p_attempt: att }); } catch (err) { return intro(AO.human(err)); }
       const ans = r.answers || {}, det = r.detail || {};
-      box.innerHTML = `<section class="ao-card"><h2>${esc(r.title)}: талдау</h2><p class="qz-score"><b>${Q.pct(+r.score, +r.max)}%</b> <span>${esc(r.score)} / ${esc(r.max)} ұпай</span></p>
+      box.innerHTML = `<section class="ao-card"><h2>${esc(r.title)}: талдау</h2><p class="qz-score"><b>${Q.pct(+r.score, +r.max)}%</b> <span>${esc(dc(r.score))} / ${esc(dc(r.max))} ұпай</span></p>
         <p><button class="btn" type="button" data-back>Тест беті</button></p></section>
         <ol class="qz-take">${r.questions.map((q, k) => { const d = det[q.id] || { got: 0, pts: Q.ptsOf(q) }, ok = +d.got >= +d.pts; return `<li class="ao-card qz-rev ${ok ? "ok" : "bad"}">
-          <p class="qz-n">${k + 1}-сұрақ · ${esc(d.got)} / ${esc(d.pts)} ұпай ${ok ? '<span class="ao-badge done">дұрыс</span>' : +d.got > 0 ? '<span class="ao-badge late">жартылай</span>' : '<span class="ao-badge overdue">қате</span>'}</p>
+          <p class="qz-n">${k + 1}-сұрақ · ${esc(dc(d.got))} / ${esc(dc(d.pts))} ұпай ${ok ? '<span class="ao-badge done">дұрыс</span>' : +d.got > 0 ? '<span class="ao-badge late">жартылай</span>' : '<span class="ao-badge overdue">қате</span>'}</p>
           <p class="qz-text">${nl(q.q)}</p>
           <p><span class="qz-k">Сенің жауабың:</span> ${esc(Q.answerText(q, ans[q.id]))}</p>
           ${ok ? "" : `<p><span class="qz-k">Дұрыс жауап:</span> ${esc(Q.correctText(q))}</p>`}${q.ex ? `<p class="qz-ex">${nl(q.ex)}</p>` : ""}</li>`; }).join("")}</ol>`;

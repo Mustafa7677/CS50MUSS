@@ -16,6 +16,8 @@
   addEventListener("beforeprint", () => { if (document.querySelector(".certificate, .wx-cert, :not([hidden]) > .xm-cert") && !document.getElementById("cert-page")) document.head.insertAdjacentHTML("beforeend", '<style id="cert-page">@page { size: A4 landscape; margin: 0; }</style>'); });
   addEventListener("afterprint", () => { const r = document.getElementById("cert-page"); if (r) r.remove(); });
   try { if (localStorage.getItem("ao17:auth")) document.documentElement.classList.add("is-in"); } catch (e) {}   // кірген адамға «кіру керек» белгісі керек емес
+  // Кабинет: басталған сабағы бар оқушыға «Келесі қадам» блогының орны бірінші кадрдан сақталады (ao-wings-me.css); нақты күйін ao-wings-me.js қояды
+  if (/\/profile\.html$/.test(location.pathname)) try { if (Object.keys(localStorage).some((k) => /^(ao17:|cs50kz:)/.test(k) && /"(lessons|read)":\{"/.test(localStorage.getItem(k)))) document.documentElement.classList.add("me-back"); } catch (e) {}
 
   // Ашық метрикалар (metrics.html): cookie-сіз жалпы санақ. Жіберілетіні тек (түр, академия не бет жолы):
   // ID, IP, құрылғы туралы ештеңе жоқ. Әр түр құрылғыда күніне бір рет. Тек түпнұсқа мекенжайда; DNT/GPC не
@@ -1344,10 +1346,10 @@
   function initCrumbs() {
     const main = document.getElementById("main");
     const r = routeOf(location.href);
-    if (!main || !r || r.lv === 0 || main.querySelector(".crumbs, .ac-crumb") || document.querySelector(".nf")) return;   // академия беттерінің өз жолы бар (.ac-crumb)
+    if (!main || !r || r.lv === 0 || (main.closest("main") || main).querySelector(".crumbs, .ac-crumb") || document.querySelector(".nf")) return;   // академия беттерінің өз жолы бар (.ac-crumb)
     const ACAD = { code: ["Бағдарламалау", "programming.html"], en: ["English Academy", "en/index.html"], math: ["Математика", "math/index.html"] };
     const short = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
-    const h1 = document.querySelector("#main h1");
+    const h1 = document.querySelector("#main h1") || document.querySelector("main h1"), box = h1 && !main.contains(h1) ? main.closest("main") || main : main;   // lectures.html: #main - карточкалар торы
     const num = document.querySelector("#main .lecture-head .num");
     const items = [["AO17", "index.html"]];
     if (r.lv === 3 || r.lv === 2 || r.grp === "hub") {
@@ -1366,7 +1368,7 @@
     nav.className = "crumbs";
     nav.setAttribute("aria-label", "Навигациялық жол");
     nav.innerHTML = "<ol>" + items.map(([t, h], i) => `<li>${h ? `<a href="${ROOT_URL + h}">${escapeHtml(t)}</a>` : `<span aria-current="page">${escapeHtml(t)}</span>`}</li>`).join("") + "</ol>";
-    main.insertBefore(nav, main.firstChild);
+    box.insertBefore(nav, box.firstChild);
   }
   // ---------- Академияға келу: интерфейс сахнадан «құрастырылады» (басты беттен өткен соң) ----------
   // code - баспа әрпі терілгендей солдан оңға ашылады; en - жарықтан әріпке айналады; math - сызықтан жазықтыққа жайылады.
@@ -2327,9 +2329,9 @@
     document.body.appendChild(nav);
     document.body.classList.add("has-bnav");
     // Профиль - шапканың сол жақ жоғарғы бұрышында (брендтен бұрын); жеке кабинет беттерінде белгіленеді
-    const me = bar.querySelector(".nav a.profile-open"), inner = bar.querySelector(".topbar-inner");
+    const me = bar.querySelector("a.profile-open"), inner = bar.querySelector(".topbar-inner");
     if (me && inner) {
-      inner.insertBefore(me, inner.firstChild);
+      if (inner.firstElementChild !== me) inner.insertBefore(me, inner.firstChild);   // ескі (сақталған) бетте сілтеме мәзірдің ішінде
       me.classList.add("is-lead");
       if (cur === "me") {
         me.classList.add("active");

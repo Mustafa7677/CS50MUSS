@@ -50,6 +50,8 @@ test("офлайн: беттер кэштен қатесіз ашылады, с�
     // localhost http-де main.js SW тіркемейді (тек https), сондықтан мұнда өзіміз тіркейміз
     await p.evaluate(async () => { await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; });
     await expect.poll(() => p.evaluate(async () => (await caches.keys()).length && (await (await caches.open((await caches.keys())[0])).keys()).length), { timeout: 30_000 }).toBeGreaterThan(40);
+    // тақырып қарпінің қазақ әріптері (cyrillic-ext) мен скрипт шақыратын файлдар да кэште
+    await expect.poll(() => p.evaluate(async () => (await Promise.all(["assets/fonts/pt-serif-700-cyrillic-ext.woff2", "assets/js/ao-a11y.js", "academy/plan-index.js", "offline.html"].map((u) => caches.match(u)))).every(Boolean)), { timeout: 30_000 }).toBe(true);
     srv.kill();
     await new Promise((r) => setTimeout(r, 500));
     for (const u of ["index.html", "lectures/week-3.html", "lectures/week-6.html", "alash.html", "practice.html", "profile.html", "glossary.html", "cpp/index.html", "java/index.html"]) {
@@ -105,7 +107,7 @@ test("ішкі бумадағы сақталмаған бет: стилі орн
     await p.goto(S.B + "login.html");
     await p.goto(S.B + "komekshi.html?lesson=business/b05");
     await expect.poll(() => p.evaluate((b) => caches.match(b + "komekshi.html").then((r) => !!r), S.B)).toBe(true);   // бет сұрақ белгісінен кейінгі бөлігінсіз сақталады
-    await p.evaluate(async () => { await (await caches.open("ao17-pack-a-business")).put("x", new Response("")); localStorage.setItem("ao17:packs", JSON.stringify({ business: { at: "2026-01-01", ok: 1, t: "Бизнес мектебі", h: "academy/business/index.html" }, finance: { at: "2026-01-01", ok: 1, t: "Кэші жоқ", h: "x.html" } })); });
+    await p.evaluate(async () => { await (await caches.open("ao17-pack-a-business")).put("academy/business/index.html", new Response("")); await caches.open("ao17-pack-a-stocks"); localStorage.setItem("ao17:packs", JSON.stringify({ business: { at: "2026-01-01", ok: 1, t: "Бизнес мектебі", h: "academy/business/index.html" }, finance: { at: "2026-01-01", ok: 1, t: "Кэші жоқ", h: "x.html" }, stocks: { at: "2026-01-01", ok: 0, t: "Беттері әлі түспеген", h: "academy/stocks/index.html" } })); });
     S.off = true;
     const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
     for (const theme of ["light", "dark"]) {
@@ -146,6 +148,12 @@ test("әлсіз байланыс: сақталған бет сервердің 
     await expect(p.locator("h1").first()).toBeVisible();
     expect(Date.now() - t).toBeLessThan(8500);   // желіні күтсе, тек бірінші жауаптың өзі 9 секунд
     await expect.poll(() => p.evaluate((x) => caches.match(x).then((r) => r.text()).then((h) => h.includes("<!--жаңа-->")), u), { timeout: 20_000 }).toBe(true);
+    // көшірмесі жоқ бет те шексіз күттірмейді, ал сервер жауап бере бастаса, өзі ашылады («online» оқиғасы болмаса да)
+    S.delay = 60_000;
+    await p.goto(S.B + "academy/finance/f05.html", { timeout: 30_000 });
+    await expect(p.locator("h1")).toHaveText("Бұл бет сақталмаған");
+    S.delay = 0;
+    await expect(p.locator("h1").first()).toHaveText("Күрделі пайыз және 72 ережесі", { timeout: 40_000 });
     await c.close();
   } finally { S.stop(); }
 });
@@ -161,7 +169,7 @@ test("бұрынғы шығарылымның бумасы: ескі бетте�
       const page = (t) => new Response(`<!DOCTYPE html><html lang="kk"><title>Ескі</title><h1>${t}</h1></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
       for (const k of ["ao17-pack-v1", "cs50kz-v158"]) {
         const q = await caches.open(k);
-        await q.put(x, new Response("/*ескі*/")); await q.put(b + "academy/business/b01.html", page("Ескі сабақ"));
+        await q.put(x, new Response("/*ескі*/")); await q.put(b + "assets/js/old-only.js", new Response("/*тек ескіде*/")); await q.put(b + "academy/business/b01.html", page("Ескі сабақ"));
         await q.put(b + "academy/m01/l01.html", new Response('<!DOCTYPE html><script src="../../assets/js/ao-gate.js"></script>', { headers: { "Content-Type": "text/html" } }));
       }
     }, [S.B, css]);
@@ -172,9 +180,11 @@ test("бұрынғы шығарылымның бумасы: ескі бетте�
     const box = p.locator("[data-au-saved]");
     await expect(box).toContainText("интернетсіз әлі ашылады");
     expect(await served(p, css)).toBe(now);                       // жаңа бетке - жаңа стиль
+    expect(await served(p, S.B + "assets/js/old-only.js").catch(() => "жоқ")).toBe("жоқ");   // жаңасы табылмаса да, ескісі берілмейді
     await p.goto(S.B + "academy/business/b01.html");
     await expect(p.locator("h1")).toHaveText("Ескі сабақ");
     expect(await served(p, css)).toBe("/*ескі*/");                // ескі бетке - өз стилі
+    S.off = false; expect(await served(p, css)).toBe("/*ескі*/"); S.off = true;   // бет ашық тұрғанда байланыс оралса да
     await p.goto(S.B + "academy/m01/l01.html");              // бумаға түсіп қалған жабық қабық - бет емес
     await expect(p.locator("h1")).toHaveText("Бұл бет сақталмаған");
     await p.goto(S.B + "auyl.html#pack");
@@ -300,6 +310,15 @@ test("бүкіл сайт: тізім sitemap-тан, жабық беттің қ
     await p.locator('[data-del="*"]').click();
     await expect(p.locator("[data-del]")).toHaveCount(0);
     expect(await p.evaluate(() => caches.has("ao17-pack-v2"))).toBe(false);
+    // құрылғыда орын бітсе, жүктеу тоқтап, себебі экранда қалады
+    S.off = false;
+    const cdp = await c.newCDPSession(p), origin = S.B.slice(0, -1), quotaSize = await p.evaluate(async () => (await navigator.storage.estimate()).usage + 300_000);
+    await cdp.send("Storage.overrideQuotaForOrigin", { origin, quotaSize });
+    await p.locator(".au-all summary").click();
+    await get.click();
+    await expect(p.locator("[data-au-run]")).toBeHidden({ timeout: 60_000 });
+    await p.waitForTimeout(700);
+    await expect(info(p)).toContainText("орын жетпеді");
     await c.close();
   } finally { S.stop(); }
 });

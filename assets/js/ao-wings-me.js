@@ -433,6 +433,7 @@
     R.info = info();
     boxes.forEach((b) => { const f = view[b.getAttribute("data-me")]; if (f) f(b, R); });
     document.documentElement.classList.toggle("me-new", !R.started.length);
+    document.documentElement.classList.toggle("me-back", R.started.length > 0);   // «Келесі қадам» кейін жүктеледі: орнын CSS алдын ала сақтайды
     return R;
   };
   API.icon = ico;

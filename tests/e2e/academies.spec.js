@@ -28,7 +28,7 @@ test("«Платформа туралы»: бір тақырып, бір жол 
     await expect(dirs.nth(i)).toContainText(`${n} академия`);
   }
   // бұрынғы сілтемелер орнынан табылады
-  for (const id of ["story", "academies", "courses", "tech-academies", "skill-academies", "pro-academies", "future-academies", "market-academies", "scene-team", "teachers", "news"]) await expect(page.locator("#" + id), id).toHaveCount(1);
+  for (const id of ["story", "academies", "courses", "tech-academies", "skill-academies", "pro-academies", "intl-academies", "session-academies", "d8-academies", "future-academies", "market-academies", "scene-team", "teachers", "news"]) await expect(page.locator("#" + id), id).toHaveCount(1);
   // ортақ сипаттама академия санын тізілімнен алады
   for (const m of ['meta[name="description"]', 'meta[property="og:description"]']) expect(await page.locator(m).getAttribute("content")).toContain("35 академия");
   await expect(page.locator("main")).not.toContainText("Қай қақпаны ашасыз");
@@ -38,6 +38,10 @@ test("«Платформа туралы»: бір тақырып, бір жол 
     expect(m.h, `${w}px: биіктік`).toBeLessThanOrEqual(max);
     expect(m.over, `${w}px: көлденең жылжу`).toBeLessThanOrEqual(0);
   }
+  // қағазда: қараңғы тақталардың суреті жиналады, жазуы қара
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".pl-art")).toBeHidden();
+  await expect(page.locator(".pl-team h2")).toHaveCSS("color", "rgb(0, 0, 0)");
   expect(errs).toEqual([]);
 });
 
@@ -48,6 +52,13 @@ for (const scheme of ["light", "dark"]) {
     const page = await ctx.newPage();
     await page.goto("platform.html");
     await page.locator(".pl-news summary").click();
+    // артта қалған оқушының жолағы екі түсте де ескерту түсінде; жол нұсқағыш мазмұнмен бір сызықта
+    const bar = await page.locator(".tb-bar i").evaluateAll((els) => els.map((e) => [!!e.closest(".tb-late"), getComputedStyle(e).backgroundColor]));
+    expect(new Set(bar.filter((b) => !b[0]).map((b) => b[1])).has(bar.find((b) => b[0])[1])).toBe(false);
+    await page.setViewportSize({ width: 1366, height: 850 });
+    const x = (s) => page.locator(s).first().evaluate((e) => Math.round(e.getBoundingClientRect().left));
+    expect(await x(".pl > .crumbs")).toBe(await x(".pl-hero"));
+    await page.setViewportSize({ width: 390, height: 844 });
     await addAxe(page);
     const bad = await page.evaluate(async () => (await axe.run(document.querySelector("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
       .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes[0].html.slice(0, 140)}`));

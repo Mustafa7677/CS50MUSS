@@ -530,8 +530,12 @@ def nav_block(prefix, active, course=None):
         <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
         <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
         <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
-        <a class="profile-open{' active' if active == 'profile' else ''}" href="{prefix}profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
       </nav>"""
+
+
+def me_link(prefix, active):
+    """Кабинет сілтемесі шапканың басында, брендтің алдында тұрады (белсенді белгісін main.js initBottomNav нақтылайды)."""
+    return (f"""<a class="profile-open is-lead{' active' if active == 'profile' else ''}" href="{prefix}profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>""")
 
 
 def footer_block(p):
@@ -540,15 +544,16 @@ def footer_block(p):
     tools = str(ROOT / "tools" / "academy")
     if tools not in sys.path:   # функция әр бетке шақырылады: жол қайта-қайта қосылса, кейінгі импорт баяулап, сабақ кодының қадам шегі толады
         sys.path.insert(0, tools)
+    import gate
     import registry
-    def col(title, items):
-        lis = "".join(f'<li><a href="{p}{h}">{t}</a></li>' for h, t in items)
+    def col(title, items):   # жабық бетке апаратын сілтемеде құлып тұрады (ережесі gate.page_rule-дан); кірген адамға CSS жасырады
+        lis = "".join(f'<li><a href="{p}{h}"{' class="ft-lk"' if gate.page_rule(re.split("[#?]", h)[0]) else ""}>{t}</a></li>' for h, t in items)
         return f'      <div class="ft-col"><h2>{title}</h2><ul>{lis}</ul></div>\n'
     return (
         '<footer class="footer">\n    <div class="footer-inner">\n'
         f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="44" height="44">'
         '<span><b>AO</b>17</span></a>'
-        '<p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
+        '<p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
         + col("Академиялар", [("academies.html", "Барлық академиялар")] + [(f"academies.html?g={k}", name) for k, name, _ in registry.DIRECTIONS])
         + col("Оқу", [("profile.html", "Менің кабинетім"), ("formats.html", "Форматтар"), ("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("glossary.html", "Сөздік"), ("cheatsheet.html", "Қысқа конспект"), ("yurt.html", "Менің шаңырағым"), ("academy/codeexam/index.html", "Code Exam (EN)")])
         + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("games.html", "Ойындар"), ("flashcards.html", "Карточкалар"), ("exam.html", "Қорытынды емтихан"), ("playground.html", "Сынақ алаңы"), ("academy/bank/index.html", "Build a Bank жобасы"), ("world.html", "Комикс пен фильмдер")])
@@ -593,8 +598,8 @@ HEAD_STYLE = {
 
 
 NB_KK = "а-яәіңғүұқөһ"
-# «Big-О-дан», «102 000 ₸-ге», «1-сабақ»: дефистен кейінгі жалғау жеке жолға түспейді
-NB_TOK = re.compile(rf"(?:[^\s<>«(\[$\\&]{{0,12}}(?:[0-9A-Za-z%₸)»]|[А-ЯӘІҢҒҮҰҚӨҺ]{{2}})|^)-[{NB_KK}]{{1,9}}(?![{NB_KK}\-])")
+# «Big-О-дан», «102 000 ₸-ге», «1-сабақ»: дефистен кейінгі жалғау жеке жолға түспейді. «;» тоқтатады: &quot;x-ті сөзінде &quot; бүтін қалады
+NB_TOK = re.compile(rf"(?:[^\s<>«(\[$\\&;]{{0,12}}(?:[0-9A-Za-z%₸)»]|[А-ЯӘІҢҒҮҰҚӨҺ]{{2}})|^)-[{NB_KK}]{{1,9}}(?![{NB_KK}\-])")
 NB_TAG = re.compile(r"""<!--.*?-->|<(/?)([a-zA-Z][\w-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>|[^<]+|<""", re.S)
 NB_IN = {"p", "li", "td", "th", "dd", "h1", "h2", "h3", "h4", "figcaption", "blockquote", "b", "strong", "em", "small", "span"}   # "a" жоқ: батырмалар flex, мәтіні екіге бөлініп кетер еді
 NB_VOID = {"br", "img", "input", "hr", "source", "wbr", "col", "meta", "link", "area", "track"}
@@ -634,20 +639,29 @@ def nobreak(s):
 
 # Навигациялық жол («AO17 › бет») түбір беттерде HTML-дің өзінде тұрады: main.js (initCrumbs) кейін қосса, баяу желіде бүкіл бет төмен секіреді.
 # Скрипт дайын жолды қайталамайды; мәтіні - беттің h1 тақырыбы, скрипттегідей 42 таңбаға дейін.
-CRUMB_SKIP = {"index.html", "404.html", "offline.html", "lectures.html", "login.html", "admin.html", "control.html"}
+CRUMB_SKIP = {"index.html", "404.html", "offline.html", "login.html", "admin.html", "control.html"}
 
 
 def static_crumbs(s, rel):
-    if "/" in rel or rel in CRUMB_SKIP:
+    """Навигациялық жол бетпен бірге келеді (main.js initCrumbs-пен бірдей): скриптпен кейін қосылса, мәтін төмен секіреді.
+    Академия беттерінің өз жолы бар (.ac-crumb); жабық лекцияларда оны main.js қосады."""
+    if rel in CRUMB_SKIP or "lectures/" in rel or 'class="ac-crumb' in s:
         return s
     s = re.sub(r'\n[ \t]*<nav class="crumbs"[^>]*>.*?</nav>', "", s, count=1, flags=re.S)
-    m = re.search(r'\n([ \t]*)<(?:article|main|div)\b[^>]*\bid="main"[^>]*>', s)
-    h = re.search(r"<h1\b[^>]*>(.*?)</h1>", s[m.end():], re.S) if m else None
+    m = h = None
+    for box in (r'<(?:article|main|div)\b[^>]*\bid="main"[^>]*>', r"<main\b[^>]*>"):   # lectures.html: id="main" - апта карточкаларының торы, тақырыбы одан жоғары
+        m = h and m or re.search(r"\n([ \t]*)" + box, s)
+        h = h or (re.search(r"<h1\b[^>]*>(.*?)</h1>", s[m.end():], re.S) if m else None)
     if not h:
         return s
     t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip()
     t = t if len(t) <= 42 else t[:41].rstrip() + "…"
-    return (s[:m.end()] + f'\n{m.group(1)}  <nav class="crumbs" aria-label="Навигациялық жол"><ol><li><a href="index.html">AO17</a></li>'
+    own = re.match(r"(en|math)/(?!index\.html$)\w+\.html$", rel)
+    up = {"en": ("English Academy", "en/index.html"), "math": ("Математика", "math/index.html")}[own.group(1)] if own else (
+        ("Бағдарламалау", "programming.html") if rel == "lectures.html" or re.match(r"(?:python|sql|ai|web|cpp|java)/index\.html$", rel) else None)
+    p = "../" * rel.count("/")
+    li = "".join(f'<li><a href="{p}{u}">{n}</a></li>' for n, u in [("AO17", "index.html"), *([up] if up else [])])
+    return (s[:m.end()] + f'\n{m.group(1)}  <nav class="crumbs" aria-label="Навигациялық жол"><ol>{li}'
             f'<li><span aria-current="page">{html.escape(t, quote=False)}</span></li></ol></nav>' + s[m.end():])
 
 
@@ -728,6 +742,7 @@ def process_page(path, prefix, active):
         rc = "x" if rel in ("index.html", "lectures.html", "courses.html") else rel.split("/")[0]
         s = re.sub(r"<!-- build:route -->.*?<!-- /build:route -->", lambda _: route_block("" if rc != "x" else prefix, rc, rc != "x"), s, flags=re.S)
     s = re.sub(r'<nav class="nav"[^>]*>.*?</nav>', lambda _: nav_block(prefix, active, course_of(rel)), s, count=1, flags=re.S)
+    s = re.sub(r'(<div class="topbar-inner">)(?:\s*<a class="profile-open.*?</a>)?', lambda m: m.group(1) + "\n      " + me_link(prefix, active), s, count=1, flags=re.S)
     s = re.sub(r'<nav class="cx-switch"[^>]*>.*?</nav>', lambda _: switch_block(prefix, course_of(rel)), s, count=1, flags=re.S)
     s = re.sub(r'<footer class="footer">.*?</footer>', lambda _: footer_block(prefix), s, count=1, flags=re.S)
     hs = HEAD_STYLE.get(rel)
@@ -1288,6 +1303,9 @@ def main():
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("math-*.js"))
         # Сабақ-фильмнің кейіпкерлері мен көріністері: жолдарын assets/js/ao-wings.js құрастырады, бетте көрінбейді
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/img/wings").glob("*.svg"))
+        # Тақырып қарпі түгел: қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ) cyrillic-ext бөлігінде, ол жоқта тақырып офлайнда екі қаріппен шығады.
+        # Қолжетімділік панелі мен жоспар тізімін скрипт өзі шақырады, бетте көрінбейді
+        own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/fonts").glob("pt-serif-*.woff2")) + ["assets/js/ao-a11y.js", "academy/plan-index.js"]
         own_files = [f for f in own_files if (ROOT / f).exists()]
         sw = swp.read_text(encoding="utf-8")
         # Кэштегі әр беттің стилі мен скрипті де тізімде болсын: бірі жетпесе, бет офлайнда стильсіз не әрекетсіз ашылады

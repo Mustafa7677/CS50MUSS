@@ -209,6 +209,12 @@ test("футер: төрт баған, телефонда жиналады; еш
   // бұрын футерде тұрған қалған беттер: «Платформа туралы», «Менің кабинетім» немесе «Зертхана» арқылы
   const next = ["platform.html", "profile.html", "lab.html", "academies.html"].flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
   for (const h of ["posters.html", "metrics.html", "about.html", "alash.html", "certificate.html", "map.html", "viz.html", "debug.html", "detective.html", "flask.html", "projects.html", "academy/pro/index.html", "academy/study.html"]) expect(next, h).toContain(h);
+  // жабық беттің сілтемесінде құлып бар; кірген адамға жоқ
+  const locks = () => page.locator(".footer .ft-lk").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), getComputedStyle(a, "::after").display !== "none"]));
+  expect(await locks()).toEqual(["glossary.html", "cheatsheet.html", "practice.html", "games.html", "flashcards.html", "exam.html", "playground.html"].map((h) => [h, true]));
+  await page.evaluate(() => document.documentElement.classList.add("is-in"));
+  expect((await locks()).every((x) => !x[1])).toBe(true);
+  await page.evaluate(() => document.documentElement.classList.remove("is-in"));
   // телефон
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(0);

@@ -53,3 +53,22 @@ for (const [w, h] of [[390, 844], [1366, 768]]) {
     }
   });
 }
+
+test("қайтып келген оқушы: кабинетте «Келесі қадам» кеш келсе де төмендегі тізім секірмейді", async ({ browser }) => {
+  for (const [w, h] of [[390, 844], [1366, 768]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    await blockFonts(ctx);
+    await ctx.addInitScript(() => {
+      window.__shift = 0;
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__shift += e.value; })).observe({ type: "layout-shift", buffered: true });
+      try { sessionStorage.setItem("ao17:intro", "1"); localStorage.setItem("ao17:business", JSON.stringify({ lessons: { b01: { ck: [1], t: Date.now() - 864e5 } }, fmt: { r: { b01: 1 } } })); } catch (e) { /* жеке режим */ }
+    });
+    await ctx.route("**/assets/js/ao-next.js*", async (r) => { await new Promise((f) => setTimeout(f, 500)); await r.continue(); });
+    const page = await ctx.newPage();
+    await page.goto("profile.html");
+    await expect(page.locator("[data-ao-next] .nx")).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.__shift), `${w}px`).toBeLessThan(0.05);
+    await ctx.close();
+  }
+});

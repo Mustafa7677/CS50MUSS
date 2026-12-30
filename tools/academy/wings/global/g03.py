@@ -110,10 +110,10 @@ W = {
                      ("I haven't received the second payment yet. Could you check it today?", 2, "Бухгалтері шоттың қателесіп спамға түскенін тапты. Ақша ертесіне түсті, Харрис ханым кешірім сұрап жазды.", 4),
                      ("Sorry to bother you, but maybe you have seen our second invoice?", 1, "«Yes, I have, thank you!» деген жауап келді. Сұрағыңа дәл жауап берді, ал ақша сол күйі түспеді.", 4),
                      ("You forgot to pay the second invoice, so please pay it immediately.", 0, "«I never forget my bills», - деп жазды. Төлем түсті, содан кейін ол үндемей қойды.")]},
-                 {"q": "Бухгалтері хабарлады: шотың спамға түсіпті. Харрис ханым үндемейді.", "o": [
+                 {"q": "Бухгалтері хабарлады: шотың спамға түсіпті. Харрис ханым үндемейді. Не жазасың?", "o": [
                      ("Next time, please check your spam folder.", 0, "«Noted», - деген бір сөз келді. Келесі хатын үш ай күттің."),
-                     ("Thank you. The payment has finally arrived today.", 1, "Ол әлі салқын. Бір айдан кейін ғана жазды."),
-                     ("I'm sorry for my tone. It was in your spam.", 2, "«Thank you for saying that», - деді ол. Екі аптадан кейін өзі жазды.")]},
+                     ("Thank you very much. The payment has finally arrived today.", 1, "Ол әлі салқын. Бір айдан кейін ғана жазды."),
+                     ("I'm sorry for my tone. It was in your spam folder.", 2, "«Thank you for saying that», - деді ол. Екі аптадан кейін өзі жазды.")]},
                  {"q": "Ол жаңа тапсырысқа 30% жеңілдік сұрады. Мұндай бағамен шеберлер ақысыз қалады. Не дейсің?", "o": [
                      ("Unfortunately, this is impossible, because our prices are already very low for handmade work.", 0, "«I see» деген екі сөз келді. Келесі хатын төрт ай күттің."),
                      ("Thank you for asking. We can't offer 30%, but orders of 60 bags ship free.", 2, "«Then let's make it 60!» деп жазды. Шеберлер толық ақысын алды, жеткізу шығынын үлкен тапсырыс жапты."),

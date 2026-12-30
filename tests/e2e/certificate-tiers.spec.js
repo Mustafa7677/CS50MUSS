@@ -169,6 +169,9 @@ test("мобиль 390px: көлденең айналу жоқ; қараңғы �
     expect(await noScroll(), c + " құлыпталған").toBe(true);
     await page.goto(url(c, null));
     expect(await noScroll(), c + " оқу").toBe(true);
+    // мазмұны парақтан шығып, үстіндегі батырманы жаппайды: тар экранда парақ ұзарады
+    const out = await page.evaluate(() => { const f = document.querySelector(".cert-border").getBoundingClientRect(); return [...document.querySelectorAll(".cert-border > *")].filter((e) => { const r = e.getBoundingClientRect(); return r.height && (r.top < f.top || r.bottom > f.bottom); }).length; });
+    expect(out, c + " сертификат парағы").toBe(0);
     await seed(page, c);
     await page.goto(url(c));
     await expect(page.locator(".vcert")).toBeVisible();

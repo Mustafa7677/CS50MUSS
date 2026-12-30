@@ -242,9 +242,41 @@ test("жағдаят, код зертханасы, тыңдау: фокус ор
   }
   await page.route("**/pyodide.js", () => {});   // орта жүктеліп жатқан сәт: батырма өшпейді, фокус жоғалмайды
   const run = page.locator("[data-lab] [data-run]");
+  // редактор - пернетақта тұзағы емес: шығу жолы жазулы тұр әрі өріспен бірге оқылады
+  const code = page.locator("[data-lab] textarea");
+  await expect(code).toHaveAccessibleDescription(/Esc, сосын Tab - редактордан шығу/);
+  await code.focus();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(run).toBeFocused();
   await run.press("Enter");
   await expect(run).toHaveAttribute("aria-disabled", "true");
   await expect(run).toBeFocused();
+});
+
+test("слайдтағы болжау сұрағы мен жауаптан кейінгі батырма аласа телефонда да көрініп тұрады", async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 360, height: 640 }, reducedMotion: "reduce" });
+  await blockFonts(c);
+  const p = await c.newPage();
+  await lesson(p, "academy/design/d01.html");
+  await p.locator("[data-sl]").press("Enter");
+  const ask = p.locator("[data-ask]"), seg = p.locator(".wv-s");
+  for (let i = 0; i < await seg.count() && !(await ask.isVisible()); i++) await seg.nth(i).press("Enter");
+  await expect(ask.locator(".wv-aq")).toBeFocused();
+  await expect(ask.locator(".wv-aq")).toBeInViewport({ ratio: 1 });
+  await ask.locator("[data-aj]").first().press("Enter");
+  await expect(ask.locator("[data-ago]")).toBeFocused();
+  await expect(ask.locator("[data-ago]")).toBeInViewport({ ratio: 1 });
+  await c.close();
+});
+
+test("«Оқуға жеңіл мәтін»: титрдің сөздері асты сызылмайды; бүлінген сақталған код зертхананы өшірмейді", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.addInitScript(() => { try { localStorage.setItem("cs50kz:prefs", JSON.stringify({ rd: true })); localStorage.setItem("ao17:agi", JSON.stringify({ fmt: { c: { a01: 5 }, t: { a01: {} } } })); } catch (e) { /* about:blank */ } });
+  await lesson(page, "academy/agi/a01.html");
+  await expect(page.locator(".wv-cap i").first()).toHaveCSS("text-decoration-line", "none");
+  await expect(page.locator("[data-lab] textarea")).toHaveValue(/def /);
+  await expect(page.locator("[data-teach]")).toHaveValue("");
 });
 
 test("тақта режимі: ашылған жауапты экран оқу құралы да айтады", async ({ page }) => {
@@ -312,10 +344,21 @@ test("«Аа» ең үлкен өлшемі форматтарға, емтиха
     await p.locator("[data-game=asyq]").press("Enter");
     await size("ойын", ".ug-q p");
     await fits("ойын");
+    // сөз ортасынан бөлінбейді: әр батырмадағы сол сөз нешеуінде бір жолда, нешеуінде екі жолда тұр
+    const split = (s, w) => p.locator(s).evaluateAll((l, w) => l.flatMap((e) => [...e.childNodes].filter((t) => t.data && t.data.includes(w))).map((t) => { const g = document.createRange(), i = t.data.indexOf(w); g.setStart(t, i); g.setEnd(t, i + w.length); return g.getClientRects().length; }), w);
+    await p.locator("[data-menu]").first().press("Enter");
+    await p.locator("[data-game=baige]").press("Enter");
+    await expect(p.locator(".ug-o button", { hasText: "Жалған" })).toBeVisible();
+    expect(await split(".ug-o button span", "Жалған")).toEqual([1]);
     await p.goto("academy/agi/exam.html");
     await p.getByRole("button", { name: "Емтиханды бастау" }).click();
     await size("емтихан", ".wx-qt");
     await fits("емтихан");
+    await p.locator("[data-fin]").first().click();
+    await p.locator("dialog[open] button", { hasText: /аяқта/i }).first().click();
+    await expect(p.locator(".wx-go a").first()).toBeVisible();
+    expect([...new Set(await split(".wx-go a", "Карточкасы"))]).toEqual([1]);
+    await fits("нәтиже");
     await p.goto("academy/agi/review.html");
     await p.locator("[data-new]").first().click();
     await size("қайталау", ".wx-def");
@@ -421,6 +464,7 @@ test("құралдардың түсі мен рөлі екі тақырыпта 
     if (u === "business/b11") for (const x of await t.locator("textarea").all()) await x.fill("Бірінші жол\nекінші жол\nүшінші жол");
     if (u === "qa/q02") await t.locator(".qa-seg").first().click();
     if (u === "waves/w02") await t.locator("[data-goal]").evaluate((e) => { e.textContent = "Мақсатқа жеттің ✓"; });
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));   // түс ауысып жатқанда емес, орныққанда өлшенеді
     await addAxe(page);
     const v = await page.evaluate(async () => (await window.axe.run(".mk-app", { resultTypes: ["violations"] })).violations.filter((x) => /serious|critical/.test(x.impact)).map((x) => `${x.id}: ${x.nodes[0].target}`));
     bad.push(...v.map((x) => `${u} ${theme} ${x}`));

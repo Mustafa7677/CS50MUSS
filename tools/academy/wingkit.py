@@ -37,6 +37,7 @@ import ldepth as LD
 ROOT = Path(__file__).resolve().parent.parent.parent
 DIR = Path(__file__).resolve().parent / "wings"
 E = FG.E   # html.escape және бөлінбейтін сандар
+QT = lambda t: E(t) if t.startswith("«") else f"«{E(t)}»"  # noqa: E731  - атау тырнақшадан басталса, қосарланбайды
 
 # (коды, атауы, белгішесі, не береді)
 WINGS = [("r", "Оқу", "book-open", "мәтін, сызба, үлгі"), ("f", "Көру", "video", "дауысты сабақ-фильм"), ("a", "Тыңдау", "headphones", "әңгіме мен сұрақ-жауап"),
@@ -164,7 +165,7 @@ def _film_panel(aid, L, w, au, pre):
             ask = f'<div class="wv-guess"><b>Болжап көр:</b> {E(q)} ({E(", ".join(opts))})<details><summary>Жауабы</summary>{E(opts[ok])}. {E(why)}</details></div>'
         sc.append(f'<li class="wv-sc" data-bg="{s.get("bg") or f.get("bg") or "steppe"}"><h4>{E(s["h"])}</h4>{fig}{says}{ask}</li>')
     n = f" · {_mmss(au['f']['d'])}" if au["f"] else ""
-    return (f'<section class="wg-p" id="wp-f" data-wp="f" aria-labelledby="h-wf"><h3 id="h-wf">Сабақ-фильм: «{E(f["t"])}»</h3>'
+    return (f'<section class="wg-p" id="wp-f" data-wp="f" aria-labelledby="h-wf"><h3 id="h-wf">Сабақ-фильм: {QT(f["t"])}</h3>'
             f'<p class="wg-l">{len(f["sc"])} сахна{n}. Дауыссыз да түсінікті: сөзі экранда жазылып тұрады.</p>'
             f'<div data-film></div><details class="wv-text" data-film-text open><summary>Фильмнің мәтіні</summary><ol class="wv-list">{"".join(sc)}</ol></details></section>')
 
@@ -215,7 +216,7 @@ def _comic_panel(aid, L, w):
         if pn.get("prop") and pn["prop"][0] in CM.TEXTY:
             alt = CM.prop_alt(*pn["prop"])
             art[i] += f'<figcaption class="cx-pt" aria-hidden="true">{E((alt[:1].upper() + alt[1:]).replace(" ⏎ ", " / "))}</figcaption>'
-    return (f'<section class="wg-p" id="wp-c" data-wp="c" aria-labelledby="h-wc"><h3 id="h-wc">Комикс: «{E(c["t"])}»</h3>'
+    return (f'<section class="wg-p" id="wp-c" data-wp="c" aria-labelledby="h-wc"><h3 id="h-wc">Комикс: {QT(c["t"])}</h3>'
             f'<p class="wg-l">Осы тақырыптағы жиі қате және оның шешуі.</p>{"</figure>".join(art)}</section>')
 
 
@@ -257,7 +258,7 @@ def stage_html(S, L, pre, read="#s1"):
 {_film_panel(S.ID, L, w, au, pre)}
 {_audio_panel(w, au, pre)}
 {_comic_panel(S.ID, L, w)}
-{_js_panel("s", f'Жағдаят: «{E(cs["t"])}»', E(cs["role"]), "data-case")}
+{_js_panel("s", f'Жағдаят: {QT(cs["t"])}', E(cs["role"]), "data-case")}
 {_js_panel("g", "Ойын", "Ұлттық ойын үлгісіндегі ойынның бірін таңда. Сұрақтары осы сабақтан, ұпайың осы құрылғыда сақталады.", "data-games")}
 {_cards_panel(w)}
         </div>

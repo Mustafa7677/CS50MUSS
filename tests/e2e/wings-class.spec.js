@@ -264,6 +264,7 @@ test("пультпен фильм: бастау, сұрақтың жауабы, 
   await toAsk();
   await expect(v).toHaveAttribute("data-st", "ask");
   await expect(note).toContainText("1-3");
+  expect(await page.locator(".wt .wv-ao button").first().evaluate((b) => getComputedStyle(b, "::before").content)).toContain("counter");   // нөмірі тақтада көрінеді
   await key("PageDown");                                             // жауабын ашу
   await expect(page.locator(".wt .wv-ask .ok")).toHaveCount(1);
   await expect(page.locator(".wt .wv-ask .no")).toHaveCount(0);
@@ -278,10 +279,12 @@ test("пультпен фильм: бастау, сұрақтың жауабы, 
   await expect(v).toHaveAttribute("data-st", "play");
   await page.evaluate(() => { const f = window.AO17Wings.film; f.seek(f.total - .1); });
   await expect(v).toHaveAttribute("data-st", "end");
+  expect(await page.evaluate(() => /"f":\d/.test(localStorage.getItem("ao17:business") || ""))).toBe(false);   // сыныптың көргені оқушының үлгеріміне кірмейді
   await key("PageDown");
   await expect(step(page)).toContainText("Комикс");
   await key("PageUp");
   await expect(step(page)).toContainText("Фильм");
+  await expect(note).toContainText("Фильм бітті");                   // қайтып келгенде де ескерту фильмнің күйіне сай
   await key("PageUp");                                               // біткен фильмнен артқа - алдыңғы слайд
   await expect(step(page)).toContainText("Кіріспе");
 });
@@ -300,7 +303,7 @@ test("бет жаңарса, сабақ сол жерінен жалғасады
   await expect.poll(full).toBe(true);
   expect(await page.evaluate(() => window.__same)).toBe(1);          // бет жаңарған жоқ
   const h = await page.locator(".wt-h").innerText(), dark = page.locator(".wt-dark");
-  for (const [on, off] of [["b", "b"], [".", "PageDown"], ["b", "Escape"]]) {
+  for (const [on, off] of [["b", "b"], [".", "PageDown"], ["b", "Tab"], ["b", "Escape"]]) {
     await page.keyboard.press(on);
     await expect(dark).toBeVisible();
     await page.keyboard.press(off);
@@ -313,6 +316,18 @@ test("бет жаңарса, сабақ сол жерінен жалғасады
   await expect(page.locator(".wt-rv")).toBeVisible();
   expect(await votes()).toEqual(before);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /taqta/.test(k)))).toEqual([]);
+  // жоспарға қайтып, қайта бастаса - жаңа сынып: алдыңғысының қолы қалмайды
+  await page.locator(".wt-rail button").first().click();
+  await page.keyboard.press("PageUp");
+  await expect(page.locator(".wt.is-prep")).toBeVisible();
+  await page.locator('[data-wta="begin"]').click();
+  await page.locator('.wt-rail [aria-label^="Шығу сұрақтары"]').click();
+  await expect(page.locator(".wt-rv")).toBeHidden();
+  expect((await votes()).every((v) => v === 0)).toBe(true);
+  // бүлінген күй режимнің ашылуына кедергі болмайды
+  await page.evaluate(() => addEventListener("pagehide", () => sessionStorage.setItem("ao17:taqta:" + location.pathname, JSON.stringify({ ms: Date.now(), at: 2, votes: null }))));
+  await page.reload();
+  await expect(page.locator(".wt.is-prep")).toBeVisible();
   await page.goto("academy/business/index.html");
   await page.goto("academy/business/b01.html?taqta=1");
   await expect(page.locator(".wt.is-prep")).toBeVisible();
@@ -320,9 +335,15 @@ test("бет жаңарса, сабақ сол жерінен жалғасады
 
 test("сабақ басталған соң интернет үзілсе де ойын өз түрімен ашылады; ойынның жазуы экранмен бірге өседі; үлгінің жағдаяты слайдта", async ({ page, context }) => {
   test.setTimeout(90_000);
+  const lost = [];
+  page.on("requestfailed", (r) => { if (/img\/wings\//.test(r.url())) lost.push(r.url().split("/").pop()); });
   await openClass(page, "academy/business/b01.html?taqta=1");
+  await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await page.locator('[data-wta="begin"]').click();
+  await page.locator('.wt-rail [aria-label^="Фильм"]').click();
+  for (let i = 0, n = await page.locator(".wt .wv-s").count(); i < n; i++) { await page.evaluate((x) => window.AO17Wings.film.go(x), i); await page.waitForTimeout(60); }
+  expect(lost).toEqual([]);                                          // фильмнің кейіпкерлері мен көріністері алдын ала алынған
   const note = page.locator(".wt-note"), jump = (t) => page.locator(`.wt-rail [aria-label^="${t}"]`).click();
   await jump("Жағдаят");
   await page.keyboard.press("PageDown");

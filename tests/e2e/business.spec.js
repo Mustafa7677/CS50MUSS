@@ -31,6 +31,7 @@ test("мектептерге: ұсыныс, сандар деректен, пи�
   await expect(page.locator(".sch-plans tbody tr").nth(1)).toContainText("Мұғалім ашқан аккаунтпен");
   for (const u of ["schools.html", "about.html", "partners.html"]) {
     const s = fs.readFileSync(path.join(ROOT, u), "utf8").split("<footer")[0];
+    expect(s, u).not.toMatch(/тексерілетін сертификат|кластар/);   // сертификатты тексеретін сервер не бет жоқ
     expect(s, u).not.toMatch(/Python, SQL,? (және |мен )?C[^S+\w]|IP[^.<]{0,20} жіберілмейді|анонимді|[–—]/);
   }
   await expect(page.locator(".sch-plans tbody tr").last()).toContainText("Оқушы санына қарай, өтінім бойынша");
@@ -47,6 +48,7 @@ test("мектептерге: өтінім - бос өріс тексеріле�
   const sent = await capture(page);
   await page.goto("schools.html");
   const f = page.locator("#apply .inv-form");
+  await expect(f.locator(".inv-small a")).toHaveCSS("color", "rgb(255, 215, 94)");   // қараңғы панельдегі сілтеме ашық тақырыпта да көрінеді
   await f.locator('button[type="submit"]').click();
   await expect(f.locator(".inv-result")).toHaveText("Ұйым атауы мен байланысты толтырыңыз.");
   await expect(f.locator('input[name="org"]')).toHaveAttribute("aria-invalid", "true");
@@ -66,7 +68,8 @@ test("құпиялылық: жоба деп белгіленген; дерект
   await expect(page.locator(".legal-status")).toContainText("Құжаттың күйі: жоба");
   await expect(page.locator(".legal-status")).toContainText("заңгер тексеруінен әлі өткен жоқ");
   await expect(page.locator(".legal-table tbody tr")).toHaveCount(6);
-  await expect(page.locator(".legal-table tbody tr").last()).toContainText("хэші");   // пікірдің IP хэші бір күн тұрады: supabase/platform.sql
+  await expect(page.locator(".legal-table tbody tr").last()).toContainText("хэші");
+  await expect(page.locator("#main")).not.toContainText("мұғалім ашады");   // аккаунтты адам өзі тіркеледі: login.html   // пікірдің IP хэші бір күн тұрады: supabase/schema.sql
   for (const t of ["Supabase", "GitHub Pages", "jsDelivr", "cdnjs"]) await expect(page.locator("#third + ul")).toContainText(t);
   await expect(page.locator("#main")).not.toContainText("cookie қолданамыз");
   const f = page.locator("#request .inv-form");

@@ -34,7 +34,7 @@ NEWS = [
     ("2026-12-30", "Интернетсіз академия", "Бір академияны алдын ала сақтап қой: сабағы, емтиханы мен карточкасы желісіз ашылады.", "auyl.html"),
     ("2026-12-29", "Бір сабақ - сегіз қанат", "Сабақты оқып, көріп, тыңдап, ойнап өтуге болады. Басты бетте сегіз форматты бірден байқап көр.", "index.html#demo"),
     ("2026-12-17", "Промо-ролик: Шақыру жалғасады", "Алаштың 1917 жылғы оқуға шақыруынан бүгінгі AO17-ге дейін, 39 секунд.", "film/promo/"),
-    ("2026-12-16", "Алты бағыт", "34 академия алты бағытқа топталды: Білім, Технология, Кәсіп, Университет, Болашақ, Қаржы.", "academies.html"),
+    ("2026-12-16", "Алты бағыт", "Барлық академия алты бағытқа топталды: Білім, Технология, Кәсіп, Университет, Болашақ, Қаржы.", "academies.html"),
     ("2026-12-16", "Зертхана", "3D, 8D, код редакторы, визуализация, SQL детектив және ойындар бір бетте.", "lab.html"),
     ("2026-12-16", "Мектеп кабинеті", "Мұғалім берген тапсырмалар, мерзімдер күнтізбесі және хабарламалар.", "student.html"),
     ("2026-12-15", "Академиялар каталогы", "Барлық академия бір бетте: іздеу, бағыттар және өз прогресің.", "academies.html"),
@@ -154,6 +154,7 @@ ABOUT_LINKS = [
 
 # Беттің бұрынғы бөлімдеріне берілген сілтемелер (platform.html#tech-academies т.б.) енді сол бағытқа түседі
 OLD_ANCHOR = {"edu": "courses", "tech": "tech-academies", "prof": "skill-academies", "uni": "pro-academies", "future": "future-academies", "money": "market-academies"}
+OLD_UNI = ("intl-academies", "session-academies", "d8-academies")   # «Университет» бағытына қосылған үш топтың сілтемелері
 
 
 # ======================================================================== киіз үй (басты беттің белгісі)
@@ -447,7 +448,8 @@ def platform_html(prefix=""):
     if errs:
         raise SystemExit("\n".join(errs))
     ents = RG.directed()
-    dirs = "\n".join(f'''          <li id="{OLD_ANCHOR[k]}"><a href="{prefix}academies.html?g={k}">{FG.ico(RG.DIRECTION_ICON[k], "pl-ic")}<b>{E(name)}</b><span>{sum(1 for e in ents if e["g"] == k)} академия</span><small>{E(ex[0].upper() + ex[1:])}</small></a></li>''' for k, name, ex in RG.DIRECTIONS)
+    more = lambda k: "".join(f'<i id="{x}"></i>' for x in OLD_UNI) if k == "uni" else ""   # noqa: E731
+    dirs = "\n".join(f'''          <li id="{OLD_ANCHOR[k]}">{more(k)}<a href="{prefix}academies.html?g={k}">{FG.ico(RG.DIRECTION_ICON[k], "pl-ic")}<b>{E(name)}</b><span>{sum(1 for e in ents if e["g"] == k)} академия</span><small>{E(ex[0].upper() + ex[1:])}</small></a></li>''' for k, name, ex in RG.DIRECTIONS)
     return f'''<!-- build:platform-hub -->
       <section class="pl-dirs" id="academies" aria-labelledby="pl-dirs-t">
         <header class="pl-sh"><h2 id="pl-dirs-t"><!--n:academies-->{len(ents)}<!--/n--> академия, {RG.AC.kk_num(len(RG.DIRECTIONS))} бағыт</h2><a href="{prefix}academies.html">Каталогта іздеу</a></header>

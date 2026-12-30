@@ -198,16 +198,17 @@
     },
     film(L) {
       const ask = (L.D.film || {}).ask;
-      const note = "«Келесі» фильмді бастайды, бос орын тоқтатады." + (ask ? " Ортасында фильм өзі тоқтап, сұрақ қояды." : "");
+      const mid = ask ? " Ортасында фильм өзі тоқтап, сұрақ қояды." : "", note = "«Келесі» фильмді бастайды, бос орын тоқтатады." + mid;
       return [{ cls: "is-film", note, draw(h) {
         const v = L.film, at = document.createComment("wv"), w = el(`<div class="wt-film mk"><h2 class="mk-sr wt-h" tabindex="-1">Сабақ-фильм</h2><div class="wg-p"></div></div>`), f = W.AO17Wings && W.AO17Wings.film;
         v.before(at); $(".wg-p", w).append(v); h.append(w);
+        v.tabIndex = -1;   // пернелерді мұнда қабық тыңдайды: фокустың жақтауы проекторда фильмді қоршап тұрмайды
         setTimeout(() => { if (f) f.fit(); }, 80);
-        if (!f) return { leave() { at.replaceWith(v); } };
+        if (!f) return { leave() { v.tabIndex = 0; at.replaceWith(v); } };
         const st = () => v.dataset.st, bx = $(".wv-ask", v), segs = $$(".wv-s", v), scene = () => segs.findIndex((b) => b.hasAttribute("aria-current")), slide = () => v.classList.contains("is-slide");
         const pick = (b) => { if (!b || b.disabled) return false; b.click(); say("Неге солай? Бір оқушы түсіндірсін. «Келесі» фильмді жалғастырады."); return true; };
         let hint = 0;
-        const word = () => say({ ask: $("[data-ago]", bx) ? "«Келесі» фильмді жалғастырады." : "Алдымен сынып жауап берсін: 1-3 - сынып таңдаған нұсқа, «Келесі» - дұрыс жауабы.", end: "Фильм бітті. Басты ойын бір оқушы бір сөйлеммен айтсын." }[st()] || note), eye = new MutationObserver(() => { hint = 0; word(); });
+        const word = () => say({ ask: $("[data-ago]", bx) ? "«Келесі» фильмді жалғастырады." : "Алдымен сынып жауап берсін: 1-3 - сынып таңдаған нұсқа, «Келесі» - дұрыс жауабы.", play: "Бос орын фильмді тоқтатады." + mid, pause: "«Келесі» фильмді жалғастырады.", end: "Фильм бітті. Басты ойын бір оқушы бір сөйлеммен айтсын." }[st()] || note), eye = new MutationObserver(() => { hint = 0; word(); });
         word();   // басқа слайдтан қайтып келгенде де ескерту фильмнің күйіне сай
         eye.observe(v, { attributes: true, attributeFilter: ["data-st"] });
         const ctl = {
@@ -234,7 +235,7 @@
           add(j) { if (st() === "ask") pick($$("[data-aj]", bx)[j]); },
           space() { if (st() === "ask") ctl.next(); else if (f.playing) f.pause(); else f.play(); },
           pause() { f.pause(); },
-          fit() { f.fit(); }, leave() { eye.disconnect(); f.pause(); at.replaceWith(v); f.fit(); },
+          fit() { f.fit(); }, leave() { eye.disconnect(); f.pause(); v.tabIndex = 0; at.replaceWith(v); f.fit(); },
         };
         return ctl;
       } }];

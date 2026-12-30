@@ -115,6 +115,16 @@ test("ҚМЖ пішіні: бағандардың реті, мұғалім то�
   }
   assert.ok(sheet.includes("15.01.2027") && sheet.includes("А. &lt;b&gt;"));
   assert.ok(K.lessonPlan({ title: "t" }, new Array(6).fill({ q: "" }), 45).criteria.some((x) => x === "Кемінде 5 тест сұрағына дұрыс жауап береді"));
+  // Лекцияның тұрақты бөлімі, қадамы, сұрағы - ұғым емес; тесттің сұрақ саны критерийге сай; лекцияның мекенжайы жазылмай, сілтеме болады
+  const M = K.lessonPlan({ title: "t", url: "math/lectures/a.html", topics: ["Сабақ мақсаттары", "1-қадам. Тыңда: таныстық", "Неге керек?", "Туынды", "Жиі қателер"].map((t) => ({ t })) }, new Array(3).fill({ q: "" }), 45);
+  assert.deepStrictEqual(M.terms, ["Туынды"]);
+  assert.ok(M.stages[4][2].startsWith("3 сұрақтан") && M.criteria[2].startsWith("Кемінде 3 ") && !M.stages[2][2].includes("Жиі қателер"));
+  assert.ok(!/Алдыңғы сабақ бойынша/.test(M.stages[1][2]));
+  const link = K.render("plan", {}, K.pick(BANK, "x", ["lectures/week-0.html"], 5, 9), { title: "0", url: "lectures/week-0.html" }, 9);
+  assert.ok(link.includes('<a href="lectures/week-0.html">AO17 лекциясы</a>'));
+  // Мектебі жазылмаған парақта жалаң «Мектеп» сөзі тұрмайды, сынып жолы бос қалады
+  const none = K.render("work", {}, K.pick(BANK, "x", ["lectures/week-0.html"], 3, 9), { label: "x" }, 9);
+  assert.ok(!none.includes(">Мектеп<") && none.includes("Сыныбы:"));
   assert.match(K.render("work", { cls: "7А" }, K.pick(BANK, "x", ["lectures/week-0.html"], 3, 9), { label: "x" }, 9), /7А сыныбы/);
 });
 

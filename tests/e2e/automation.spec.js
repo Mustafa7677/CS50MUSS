@@ -127,10 +127,10 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   // 5. ROI: мысал сандар сақталмайды; енгізгенде өтелу мерзімі мен нашар сценарий
   await page.goto("academy/automation/a05.html");
   const roi = page.locator('[data-tool="roi"]');
-  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 4.3 ай");
+  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 4,3 ай");
   expect((await store(page)).roi).toBeUndefined();
   await roi.locator("[name=share]").fill("30");
-  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 10.3 ай");   // 6600 × 30% × 5 мин = 165 сағ; 412 500 - 120 000 = 292 500 ₸; 3 000 000 / 292 500
+  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 10,3 ай");   // 6600 × 30% × 5 мин = 165 сағ; 412 500 - 120 000 = 292 500 ₸; 3 000 000 / 292 500
   expect((await store(page)).roi.payback).toBeCloseTo(10.26, 1);
   await roi.locator("[name=run]").fill("900000");
   await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: өтелмейді");

@@ -392,7 +392,7 @@
     await pool(pages, 4, (u) => scan(u));
     await pool(extra, 4, (u) => scan(u));
     for (let i = 0; i < 3 && late.length; i++) { const q = [...new Set(late.splice(0))].filter((u) => !files.has(u)); await pool(q, 6, (u) => scan(u)); }
-        await pool([...audio.keys()], 4, async (u) => { try { const n = await weigh(u, signal); audio.set(u, n); if (await same(cacheOf(id, rel(u)), u, null, n)) good.add(u); } catch (e) { if (e.name === "AbortError") throw e; audio.delete(u); if (!e.code || e.code >= 500) lost++; } });
+    await pool([...audio.keys()], 4, async (u) => { try { const n = await weigh(u, signal); audio.set(u, n); if (await same(cacheOf(id, rel(u)), u, null, n)) good.add(u); } catch (e) { if (e.name === "AbortError") throw e; audio.delete(u); if (!e.code || e.code >= 500) lost++; } });
     if (lost) throw new Error("offline");   // бір файлы тексерілмей қалса, көлемі де, бумасы да толық емес болып шығады
     return { id, files, audio, good, shut, python, pages: [...files.keys()].filter((u) => /\.html$/.test(u)).length };
   }
@@ -415,7 +415,7 @@
     };
     const drawSaved = async () => {
       const M = packs(), now = await release(), rows = [], stale = (m) => !!(m.v && now && m.v !== now);
-      const row = (id, name, m, au) => `<li><div>${name}<small>${m.ok ? "" : "толық емес, "}${m.n} файл, ${size(m.b)}${au ? ", дауысымен" : ""} · ${esc(day(m.at))}${m.ok && stale(m) ? ". Содан бері сайт жаңарды" : ""}</small></div><button type="button" class="btn secondary" data-re="${esc(id)}">${m.ok ? "Жаңарту" : "Жалғастыру"}</button>`;
+      const row = (id, name, m, au) => `<li><div>${name}<small>${[m.ok ? "" : "толық емес", m.n ? `${m.n} файл, ${size(m.b)}` : ""].filter(Boolean).join(", ")}${au ? ", дауысымен" : ""} · ${esc(day(m.at))}${m.ok && stale(m) ? ". Содан бері сайт жаңарды" : ""}</small></div><button type="button" class="btn secondary" data-re="${esc(id)}" aria-label="${esc(id === "*" ? "Бүкіл сайт" : nameOf(id))}: ${m.ok ? "жаңарту" : "жалғастыру"}">${m.ok ? "Жаңарту" : "Жалғастыру"}</button>`;
       for (const id of Object.keys(M)) if (await caches.has("ao17-pack-a-" + id)) rows.push(row(id, `<a href="${esc(ROOT + homeOf(id))}">${esc(nameOf(id))}</a>`, M[id], M[id].au) + `<button type="button" class="au-del" data-del="${esc(id)}" aria-label="${esc(nameOf(id))}: құрылғыдан өшіру">Өшіру</button></li>`);
       const W = siteNote();
       if (W && (await caches.has(PACK))) rows.push(row("*", "<b>Бүкіл сайт</b>", W) + '<button type="button" class="au-del" data-del="*" aria-label="Бүкіл сайт: құрылғыдан өшіру">Өшіру</button></li>');
@@ -426,11 +426,15 @@
     const wrap = async (fn) => {
       if (job) return;
       if (!navigator.onLine) { say("Қазір интернет жоқ. Байланыс барда қайта бас."); return; }
-      job = new AbortController(); busy(true);
+      // Басылған батырма бұғатталып не жоғалып кетеді: пернетақта фокусы алдымен «Тоқтатуға», соңында келесі қадамға өтеді
+      const stop = $("[data-au-stop]", box), mine = box.contains(document.activeElement);
+      job = new AbortController(); busy(true); if (mine) stop.focus({ preventScroll: true });
       try { await fn(job.signal); } catch (e) {
         say(e.name === "AbortError" ? "Тоқтатылды. Сақталып үлгергені өшпейді: қайта бассаң, қалған жерінен жалғасады." : full(e) ? "Құрылғыда орын жетпеді. Бос орын ашып, қайта бас: сақталғаны қалады." : "Сервермен байланыс үзілді. Интернетті тексеріп, қайта бас: қалған жерінен жалғасады.");
       }
+      const here = document.activeElement === stop;
       job = null; busy(false); store(); await drawSaved();
+      if (here) (plan.hidden ? sizeB : $("[data-au-go]", plan)).focus({ preventScroll: true });
     };
     async function look(id, signal) {
       plan.hidden = true; bar.removeAttribute("value"); say("Академияның беттері оқылып жатыр...");
@@ -452,10 +456,11 @@
       const fresh = !quiet && V.left === 0 && (!withA || V.aleft === 0), M = packs(), total = V.b + (withA ? V.ab : 0), need = fresh ? 0 : V.left + (withA ? V.aleft : 0), free = await room(need);
       if (free !== null) { say(`Орын жетпейді: ${size(need)} керек, ал бос орын ${size(Math.max(0, free))}. Құрылғыдан артық файлдарды өшіріп, қайта бас.`); return; }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-      let b = 0, n = 0, bad = 0, err = null;
+      let b = 0, n = 0, bad = 0, err = null, noted = Date.now();
       bar.max = Math.max(1, total);
-      const note = () => { bar.value = b; say(`${n} / ${list.length} файл, ${size(b)} / ${size(total)}`); };
+      const note = () => { bar.value = b; say(`${n} / ${list.length} файл, ${size(b)} / ${size(total)}`); if (Date.now() - noted > 1000) { noted = Date.now(); mark(false); } };   // бет жабылып қалса да, сақталғаны дұрыс көрінеді
       const mark = (ok) => { M[id] = { at: todayKey(), n, b, au: withA ? 1 : 0, ok: ok ? 1 : 0, v: now, t: nameOf(id), h: homeOf(id) }; S(PACKS, M); };
+      await caches.open("ao17-pack-a-" + id);   // беттері әлі түспесе де, үзілген бума тізімде тұрады: оны жалғастыруға не өшіруге болады
       mark(false);
       try {
         await pool(list, 4, async (u) => {
@@ -464,6 +469,7 @@
           if (fresh || !V.good.has(u)) {
             try { const r = await get(u, signal); await keep(name, u, r); V.good.add(u); } catch (e) { if (e.name === "AbortError" || full(e)) { err = e; throw e; } bad++; return; }
           }
+          if (err) return;   // орын біткені туралы хабарды қалған жүктеулер баспасын
           n++; b += len; note();
         });
       } finally { mark(!bad && n === list.length); }
@@ -491,11 +497,11 @@
       const was = siteNote(), now = await release(), again = !!(was && !was.ok && was.at === todayKey() && was.v === now);
       const first = packUrls(await get(ROOT + "sitemap.xml", signal).then((r) => r.text()), "").concat(...((C && C.academies) || []).map((a) => EXTRA(a.id))).map((r) => ROOT + r);
       const seen = new Set(first), queue = [...seen], cache = await caches.open(PACK);
-      let n = 0, bytes = 0, bad = 0, noted = 0;
+      let n = 0, bytes = 0, bad = 0, noted = 0, err = null;
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       const mark = (ok) => S(SITE, { at: todayKey(), n, b: bytes, ok: ok ? 1 : 0, v: now });
       const step = async () => {
-        while (queue.length) {
+        while (queue.length && !err) {
           const u = queue.shift();
           try {
             let r = again ? await cache.match(u) : null;
@@ -506,9 +512,10 @@
             n++; bytes += b.size;
             (page ? assetsOf(text, u, ROOT) : []).concat(/\/ao-auyl\.js$|\/ao-catalog\.js$|plan\.js$|bank\.js$/.test(u) ? [] : lateOf(text, page && !/\.html$/.test(u) ? u + "index.html" : u, ROOT)).forEach((x) => { if (!seen.has(x)) { seen.add(x); queue.push(x); } });
           } catch (e) {
-            if (e.name === "AbortError" || full(e)) throw e;
+            if (e.name === "AbortError" || full(e)) { err = e; throw e; }
             if (e.code && e.code < 500) seen.delete(u); else bad++;   // сайтта жоқ файл есепке кірмейді
           }
+          if (err) return;   // біреуі тоқтаса, бәрі тоқтайды: соңғы хабар орнында қалады
           bar.max = seen.size; bar.value = n;
           say(`${n} / ${seen.size} файл, ${size(bytes)}`);
           if (Date.now() - noted > 2000) { noted = Date.now(); mark(false); }

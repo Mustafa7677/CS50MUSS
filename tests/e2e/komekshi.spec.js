@@ -108,6 +108,7 @@ test("академия сабағы: ?lesson= бірден жоспар ашад
   await km.locator("[name=len][value='20']").check();
   await km.getByRole("button", { name: "Дайындау" }).click();
   await expect(sheet.locator(".km-sub")).toContainText("20 минуттық");
+  await expect(goal).toHaveText("9.1.2.3");   // сол сабақ қайта құрылды: мұғалім жазған жол жоғалмайды
   expect(await sum()).toBe(20);
   expect(await pages()).toBeLessThanOrEqual(2);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem("ao17:komekshi"))).topic).toBe("b01");
@@ -158,6 +159,18 @@ test("жоспардағы кілттің әрпі тақтадағы дұрыс
   }
   await page.goto("komekshi.html?lesson=foo/bar");
   await expect(page.locator(".km-msg")).toContainText("табылмады");
+  // Тесті жоқ сабақ: алдыңғы құжат экранда да, баспада да қалмайды
+  const form = page.locator(".km-form");
+  await form.locator("[name=course]").selectOption("a:business");
+  await form.locator("[type=submit]").click();
+  await expect(page.locator(".km-out")).toBeVisible();
+  await form.locator("[name=course]").selectOption("a:codeexam");
+  await expect(form.locator("[name=topic] option").first()).not.toHaveText(/Мәселеден бастау|Жүктеліп/);
+  await form.locator("[name=topic]").selectOption({ index: 4 });
+  await form.locator("[type=submit]").click();
+  await expect(page.locator(".km-msg")).toContainText("дайын тест сұрағы жоқ");
+  await expect(page.locator(".km-out")).toBeHidden();
+  await expect(page.locator(".km-print")).toBeHidden();
 });
 
 test("жарияланған сайт, кірмеген мұғалім: курстар жабық, себебі мен кіру сілтемесі айтылады, академиядан бәрі жасалады", async ({ page }) => {
@@ -179,6 +192,17 @@ test("қағаз: атаулы бет тек сертификатта - жаты
   const print = async () => { const s = (await page.pdf({ preferCSSPageSize: true })).toString("latin1"); return [...s.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/g)].map((m) => (+m[1] > +m[2] ? "жатық" : "тік")); };
   await page.goto("certificate.html");
   expect(await print()).toEqual(["жатық"]);
+  await page.goto("academy/certificate.html");   // сертификат әлі ашылмаған: ақ жатық парақ емес, түсіндірмесі бар тік бет
+  expect(new Set(await print())).toEqual(new Set(["тік"]));
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("[data-cert-gate]")).toBeVisible();
+  // Қараңғы бас бөлік қағазда: өрнек қабаты мәтінді жаппайды, ақ жазуы қара болады
+  const ink = (s) => page.locator(s).first().evaluate((h) => [getComputedStyle(h, "::before").display, getComputedStyle(h, "::after").display, getComputedStyle(h.querySelector("h1")).color]);
+  await page.goto("lectures/week-1.html");
+  expect(await ink(".lecture-head")).toEqual(["none", "none", "rgb(0, 0, 0)"]);
+  await page.goto("academy/business/index.html");
+  expect(await ink(".acx-hero")).toEqual(["none", "none", "rgb(0, 0, 0)"]);
+  await page.emulateMedia({ media: null });
   await page.goto("academy/business/b01.html");
   expect(new Set(await print())).toEqual(new Set(["тік"]));
   await page.goto("auyl.html?lesson=business/b01#give");

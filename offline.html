@@ -47,15 +47,22 @@
       const again = () => location.reload();
       document.getElementById("again").addEventListener("click", again);
       addEventListener("online", again);
-      // Сақталған академиялар: тізімін assets/js/ao-auyl.js жазады, кэші өшірілгені көрсетілмейді
-      let M = {}; try { M = JSON.parse(localStorage.getItem("ao17:packs")) || {}; } catch (e) { /* тізім жоқ */ }
+      // Wi-Fi қосулы тұрып та интернет болмауы мүмкін (онда «online» оқиғасы келмейді): сервер жауап бере бастаса, бет өзі ашылады. HEAD сұрауына sw.js араласпайды
+      setInterval(async () => {
+        if (document.hidden) return;
+        const r = await fetch(location.href, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).catch(() => null);
+        if (r && r.status < 500) again();
+      }, 10000);
+      // Сақталған академиялар: тізімін assets/js/ao-auyl.js жазады, басты беті кэште жоғы көрсетілмейді
+      const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, M = read("ao17:packs");
       const box = document.getElementById("have"), ul = box.querySelector("ul");
+      const add = (t, h) => { const li = document.createElement("li"), a = document.createElement("a"); a.href = h; a.textContent = t; li.append(a); ul.append(li); box.hidden = false; };
+      if (!("caches" in window)) return;
       for (const id of Object.keys(M)) {
         const m = M[id];
-        if (!m || typeof m.t !== "string" || !/^[a-z0-9][\w./-]*$/i.test(m.h) || !("caches" in window) || !(await caches.has("ao17-pack-a-" + id))) continue;
-        const li = document.createElement("li"), a = document.createElement("a");
-        a.href = m.h; a.textContent = m.t; li.append(a); ul.append(li); box.hidden = false;
+        if (m && typeof m.t === "string" && /^[a-z0-9][\w./-]*$/i.test(m.h) && (await caches.has("ao17-pack-a-" + id)) && (await (await caches.open("ao17-pack-a-" + id)).match(m.h))) add(m.t, m.h);
       }
+      if (read("ao17:packs:site").ok && (await caches.has("ao17-pack-v2"))) add("Бүкіл сайт: академиялар тізімі", "academies.html");
     })();
   </script>
 </body>

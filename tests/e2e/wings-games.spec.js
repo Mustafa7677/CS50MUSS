@@ -418,7 +418,40 @@ test("сабақ қозғалтқышы: «Құрал» қанаты бір ба
   await expect(page.locator(".wg-tq")).toHaveCount(0);
 });
 
-for (const [w, h] of [[360, 640], [390, 664], [768, 1024], [1366, 650], [844, 390]]) {
+test("сабақ қозғалтқышы: өрісі аз құралда бір мәнін өзгерту жетеді (айналатын кестесі өріс емес), ал өрісті жай басу саналмайды", async ({ page, context }) => {
+  await page.clock.install();
+  await openLesson(page, context, "academy/finance/f03.html");
+  const F = page.locator("#tool .mk-app textarea").first(), t = async () => (((await fmt(page)).w || {}).f03 || {}).t;
+  await expect(page.locator("#tool .mk-app [tabindex]").first()).toBeAttached();
+  await F.click();
+  await page.clock.runFor(130000);
+  expect(await t()).toBeUndefined();
+  await F.pressSequentially("5");
+  await F.scrollIntoViewIfNeeded();
+  await page.clock.runFor(130000);
+  expect(await t()).toBeGreaterThan(0);
+});
+
+test("сабақ қозғалтқышы: телефонда фильмнен кейінгі формат басынан ашылады, аудиодан кейінгі келесі қадам экранда көрінеді", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openLesson(page, context, "academy/finance/f07.html"), under = async (q) => (await box(page, q)).top - (await box(page, ".wg-nav")).bottom;
+  await page.getByRole("button", { name: "10 минут" }).click();
+  await page.locator(".wv-big").click();
+  await expect(page.locator("body")).toHaveClass(/wv-cine/);
+  await page.evaluate(() => AO17Wings.film.seek(AO17Wings.film.total - .3));
+  await page.locator("[data-aj]").first().click();
+  await page.locator("[data-ago]").click();
+  await page.locator(".wv .wg-on").getByRole("link", { name: "Келесі: Ойын" }).click();
+  await expect.poll(() => under("#wp-g h3")).toBeGreaterThanOrEqual(0);
+  await expect.poll(() => under("#wp-g h3")).toBeLessThan(60);
+  await wing(page, "a");
+  await page.waitForTimeout(700);
+  await page.evaluate(() => document.querySelector("#wp-a audio").dispatchEvent(new Event("ended")));
+  await expect(page.locator("#wp-a [data-track=f] + .wg-on")).toBeInViewport({ ratio: 1 });
+  expect(errs).toEqual([]);
+});
+
+for (const [w, h] of [[360, 640], [390, 664], [390, 844], [768, 1024], [1366, 650], [844, 390]]) {
   test(`сабақ қозғалтқышы: фильм ойнап тұрғанда ойнатқыш түгел экранда, ${w}x${h}; соңында келесі қадам сол жерде`, async ({ page, context }) => {
     await page.setViewportSize({ width: w, height: h });
     const errs = await openLesson(page, context, "academy/finance/f07.html");

@@ -143,11 +143,11 @@ test("мұғалім панелі: «Нәтижелер» - сынып кест�
   await page.goto("admin.html");
   await page.locator('[data-class="c1"]').click();
   await page.locator('[data-t="results"]').click();
-  await expect(page.locator(".ao-results-sum")).toHaveText("Оқушы: 4 · соңғы 7 күнде белсенді: 2 · меңгерілген сабақ, орташа: 0.5");
+  await expect(page.locator(".ao-results-sum")).toHaveText("Оқушы: 4 · соңғы 7 күнде белсенді: 2 · меңгерілген сабақ, орташа: 0,5");
   await expect(page.locator(".ao-results thead th")).toHaveText(["Оқушы", "Сабақ", "1-апта", "9-апта", "1-бөлім"]);
   await expect(page.locator(".ao-results tbody tr").first().locator("td").nth(3)).toHaveText("85%алғашқы 40%");
   await expect(page.locator("[data-pilot]")).toHaveValue("p1");
-  await expect(page.locator("[data-pilot-sum]")).toHaveText("Екі әрекеті де бар оқушы: 2 / 4. Орташа: 50% → 75% (айырма +25). Нормаланған өсім: 0.5.");
+  await expect(page.locator("[data-pilot-sum]")).toHaveText("Екі әрекеті де бар оқушы: 2 / 4. Орташа: 50% → 75% (айырма +25). Нормаланған өсім: 0,5.");
   await expect(page.locator(".ao-pilot tbody tr")).toHaveCount(3);
   await expect(page.locator(".ao-pilot tbody tr").first()).toHaveText(["Ару", "40%", "80%", "+40", "2"].join(""));
   await page.locator("[data-pilot]").selectOption("w1");
@@ -159,8 +159,8 @@ test("мұғалім панелі: «Нәтижелер» - сынып кест�
   await page.locator("[data-pilot]").selectOption("p1");
   const [pop] = await Promise.all([page.waitForEvent("popup"), page.locator("[data-print]").click()]);
   await expect(pop.locator("h1")).toHaveText("AO17 CS пилот есебі");
-  await expect(pop.locator("body")).toContainText("Класс: 7А сынып · 1-бөлім емтиханы");
-  await expect(pop.locator("body")).toContainText("Орташа: 50% → 75% (айырма +25). Нормаланған өсім: 0.5.");
+  await expect(pop.locator("body")).toContainText("Сынып: 7А сынып · 1-бөлім емтиханы");
+  await expect(pop.locator("body")).toContainText("Орташа: 50% → 75% (айырма +25). Нормаланған өсім: 0,5.");
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) экраннан төменгі тақырыпты біртіндеп көрсетеді: axe өтпелі мөлдірлікті өлшемесін
   await addAxe(page);
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations

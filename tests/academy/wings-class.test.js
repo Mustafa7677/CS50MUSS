@@ -70,6 +70,16 @@ test("әдепкі қадамдар: 45 минутта үлгі болса, құ
   assert.deepStrictEqual(C.picks(["start", "tool", "exit", "end"], 45), ["start", "tool", "exit", "end"]);
 });
 
+test("бет жаңарғанда оқылған күй: дұрысы сол қалпында, бүлінгені не ескіргені алынбайды", () => {
+  const K = { steps: [{ o: [["а", 2, ""], ["ә", 0, "", 2]] }, { o: [["б", 2, ""]] }, { o: [["в", 2, "", -1]] }] }, base = { on: ["start", "case", "exit", "end"], total: 45, at: 3, st: [5, 6], votes: { exit0: [1, 2] }, exit: { 0: true }, claim: true, quiet: false };
+  const get = (x) => C.sane({ ...base, ...x }, C.ORDER, K);
+  assert.deepStrictEqual(get({ case: { log: [{ i: 0, j: 1 }], show: "q" } }), { ...base, case: { log: [{ i: 0, j: 1 }], show: "q" } });
+  assert.deepStrictEqual(get({ case: { log: [{ i: 0, j: 1 }, { i: 2, j: 0 }], show: "end" } }).case.show, "end");
+  for (const c of [null, 5, { log: 5 }, { log: [], show: "r" }, { log: [{ i: 7, j: 0 }], show: "r" }, { log: [{ i: 0, j: 1 }, { i: 1, j: 0 }], show: "q" }, { log: [{ i: 0, j: 0 }], show: "end" }]) assert.strictEqual(get({ case: c }).case, null);
+  for (const x of [null, 5, [], {}, { ...base, on: null }, { ...base, total: "x" }]) assert.strictEqual(C.sane(x, C.ORDER, K), null);
+  assert.deepStrictEqual(get({ on: ["film", "жоқ"], at: -4, st: null, votes: { a: "abc", b: ["<b>", -3, 5000] } }), { ...base, on: ["start", "film", "exit", "end"], at: 0, st: [], votes: { b: [0, 0, 999] }, case: null });
+});
+
 test("қол санау: ең көп дауыс, үлесі, қай сұраққа қайта оралу керек", () => {
   assert.strictEqual(C.top([0, 0, 0]), -1);
   assert.strictEqual(C.top([3, 9, 9]), 1);
