@@ -696,13 +696,26 @@
   function Games(box) {
     const api = { esc, still, ROOT, best: (g) => ((fmt().g || {})[LID] || {})[g], raise: () => raise("g"),
       save(g, v, low, quiet) { let rec = false; put((f) => { const o = sub(sub(f, "g"), LID), old = o[g]; if (old === undefined || (low ? v < old : v > old)) { o[g] = v; rec = true; } }); if (!quiet) raise("g"); return rec; } };   // quiet: үздік нәтиже жазылады, қанат көтерілмейді
-    const go = () => { box.innerHTML = ""; window.AO17Games.mount(box, D, api); };
-    if (window.AO17Games) return go();
-    box.innerHTML = '<p class="mk-nojs" role="status">Ойындар жүктеліп жатыр...</p>';
-    const s = document.createElement("script");
-    s.src = ROOT + "assets/js/ao-wings-games.js"; s.onload = go;
-    s.onerror = () => { box.innerHTML = '<p class="mk-nojs">Ойындар жүктелмеді: интернетті тексеріп, бетті жаңарт.</p>'; };
-    document.head.append(s);
+    if (!window.AO17Games) box.innerHTML = '<p class="mk-nojs" role="status">Ойындар жүктеліп жатыр...</p>';
+    lib("assets/js/ao-wings-games.js", () => window.AO17Games).then((G) => { box.innerHTML = ""; G.mount(box, D, api); },
+      () => { box.innerHTML = '<p class="mk-nojs">Ойындар жүктелмеді: интернетті тексеріп, бетті жаңарт.</p>'; });
+  }
+  // сұралғанда ғана жүктелетін файл: got() - файл қосатын нысан
+  function lib(rel, got) {
+    return got() ? Promise.resolve(got()) : new Promise((ok, no) => { const s = document.createElement("script"); s.src = ROOT + rel; s.onload = () => ok(got()); s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
+  }
+
+  // ================================================================ 8. тақта режимі (сыныпта өткізу): батырма басылғанда не ?taqta=1, ?taqta=20 мекенжайында жүктеледі
+  function Taqta() {
+    const b = $("[data-taqta]"), load = () => lib("assets/js/ao-wings-class.js", () => window.AO17Class);
+    if (b) {
+      b.hidden = false;
+      b.addEventListener("click", () => {
+        b.disabled = true;
+        load().then((C) => { b.disabled = false; b.focus({ preventScroll: true }); return C.open(D); }, () => { b.disabled = false; const K = window.CS50KZ; if (K && K.toast) K.toast("Тақта режимі жүктелмеді: интернетті тексер."); });
+      });
+    }
+    if (new URLSearchParams(location.search).has("taqta")) load().catch(() => {});   // мекенжаймен келсе, файл сабақты өзі ашады
   }
 
   // ================================================================ іске қосу
@@ -738,7 +751,7 @@
     let rz = 0, wd = innerWidth;
     addEventListener("resize", () => { if (innerWidth === wd) return; wd = innerWidth; clearTimeout(rz); rz = setTimeout(refit, 200); });
     [["[data-bug]", Bug], ["[data-lab]", Lab], ["[data-rub]", Rubric], ["[data-deep]", Deep], ["[data-num]", Nums], ["[data-speak]", Speak]].forEach(([q, f]) => { const x = $(q); if (x) try { f(x); } catch (e) { console.error("AO17 wings", q, e); } });
-    Teach();
+    Teach(); Taqta();
     // жабық бөлімге апаратын сілтеме (#deep, #num, #teach) сол бөлімді ашады
     const unfold = () => { const x = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (x && x.matches("details.wg-dt")) x.open = true; };
     unfold(); addEventListener("hashchange", unfold);

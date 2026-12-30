@@ -146,7 +146,7 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   await expect(kp.nth(0)).toContainText(/12\s000 ₸/);
   await expect(kp.nth(1)).toContainText("25 ай");
   await expect(kp.nth(2)).toContainText(/300\s000 ₸/);
-  await expect(kp.nth(3)).toContainText("8.3");
+  await expect(kp.nth(3)).toContainText("8,33");
   await expect(kp.nth(4)).toContainText("3 ай");
   await a.locator("[name=cac]").fill("400000");
   await expect(a.locator("[data-n]")).toContainText("әр жаңа клиент шығын әкеледі");

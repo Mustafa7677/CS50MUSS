@@ -231,7 +231,7 @@ def stage_html(S, L, pre, read="#s1"):
     return f"""
       <section class="wg" id="wings" data-wg="{L['id']}" data-aid="{S.ID}" aria-labelledby="h-wings">
         <header class="wg-h"><h2 id="h-wings">Бір сабақ - сегіз қанат</h2>
-          <p>Кез келген форматтан баста. Әр аяқталған формат киіз үйдің бір қанатын көтереді, ал тест - шаңырағы.</p></header>
+          <p>Кез келген форматтан баста. Әр аяқталған формат киіз үйдің бір қанатын көтереді, ал тест - шаңырағы. Мұғалімге: <a href="#synyp">сыныпта өткізу</a>.</p></header>
         <nav class="wg-nav" aria-label="Сабақтың форматтары"><ul>{nav}</ul></nav>
         <div class="wg-ps">
 {_film_panel(S.ID, L, w, au, pre)}
@@ -407,7 +407,11 @@ def after_quiz_html(S, L):
           <p>{E(q)}</p>
           <label class="mk-f"><span>Түсіндірмең (тек осы құрылғыда сақталады)</span><textarea rows="4" data-teach></textarea></label>
           <details><summary>Жазып болдың ба? Түсіндірмеңді салыстыр</summary><p>Жауабыңда мыналар бар ма:</p><ul>{li}</ul></details></details>
-        <p class="wg-pr"><button type="button" class="btn secondary" data-sheet hidden>Бір беттік конспектіні басып шығару</button></p>
+        <div class="wg-cls" id="synyp" role="group" aria-labelledby="h-synyp"><h3 id="h-synyp">Сабақты сыныпта өткізу</h3>
+          <p>Мұғалімге: осы сабақ тақтаға үлкен слайдтармен шығады. Ішінде кіріспе сұрақ, фильм, комикс, жағдаят, командалық ойын мен шығу сұрақтары бар. Оқушылар туралы ештеңе сақталмайды.</p>
+          <ul><li><button type="button" class="btn" data-taqta hidden>Тақта режимін ашу</button></li>
+            <li><a class="btn secondary" href="../../komekshi.html?lesson={S.ID}/{L['id']}">Сабақ жоспары</a></li>
+            <li><button type="button" class="btn secondary" data-sheet hidden>Бір беттік конспект (басып шығару)</button></li></ul></div>
       </section>"""
 
 
