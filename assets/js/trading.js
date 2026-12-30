@@ -647,7 +647,7 @@
       root.querySelector("[data-s]").innerHTML = `ATR(14) = <b>${p2(a)}</b> (бағаның ${pct(a / c, 2)}-ы)`;
       if (miss.length) { root.querySelector("[data-n]").textContent = WAIT; blank(root, ["[data-st]", "[data-r]"]); h.put("vol", Object.assign({}, obj(h.get("vol", null)), v)); return; }
       const P = posSize(acc, rk, c, c - stopD), Q = MM.map((x) => posSize(acc, rk, x.c, x.c - x.a * k).qty), kx = nf0(k, 2);
-      root.querySelector("[data-n]").textContent = `Стоп (${kx} ATR) пен тәуекел (${nf0(rk, 2)}%) екі нарықта бірдей болса, көлем ${Q[0] === Q[1] ? "де бірдей" : "әр түрлі"} шығады: тыныш нарықта ${nf0(Q[0], 0)} дана, жаңалықты нарықта ${nf0(Q[1], 0)} дана.`;
+      root.querySelector("[data-n]").textContent = `Стоп (${kx} ATR) пен тәуекел (${nf0(rk, 2)}%) екі нарықта бірдей болса, көлем ${Q[0] === Q[1] ? "де бірдей" : "әртүрлі"} шығады: тыныш нарықта ${nf0(Q[0], 0)} дана, жаңалықты нарықта ${nf0(Q[1], 0)} дана.`;
       root.querySelector("[data-st]").innerHTML = lis([`Бір шамның қалыпты тербелісі ≈ ${p2(a)} ₸`, `Стоптың қашықтығы: ${p2(a)} × ${kx} = ${p2(stopD)} ₸`,
         `Лонгта стоп: ${p2(c)} - ${p2(stopD)} = ${p2(c - stopD)}`, `${nf0(rk, 2)}% тәуекелге көлем: ${nf0(P.qty, 0)} дана (${tg(h, P.value)})${P.cap ? ", шоттың ақшасымен шектелді" : ""}`]);
       root.querySelector("[data-r]").innerHTML = checks(h, [
@@ -853,7 +853,7 @@
         ["Кіру сигналы толық жазылған, стоп нақты (сан не деңгей)", digits && h.words(v.set) >= 3, digits ? "Кіру сигналын толық жаз: баға не істегенде кіресің?" : "Стопты қайда қоятыныңды өлшенетін түрде жаз."],
         ["Бұлыңғыр сөз жоқ", !bad.length && !!`${v.set}${v.stp}${v.tgt}`.trim(), bad.length ? `Ауыстыр: ${bad.join(", ")}. Ереже басқа адам орындай алатындай нақты болсын.` : "Кіру, стоп және мақсат ережесін жазсаң, бұлыңғыр сөзі тексеріледі."],
       ], good = res.filter((x) => x[1]).length;
-      root.querySelector("[data-s]").innerHTML = !filled ? "Жоспар әлі бос. Мысалды толтырып көр не бірден өз ережеңді жаз." : `Белгілер: <b>${good} / ${res.length}</b>. ` + (good === res.length ? "Бұл жоспарды журналдан тексеруге болады: әр ереженің сақталғаны көрінеді." : "✗ тұрған тармақтарды нақтыла: қазір оларды әркім әр түрлі түсінеді.");
+      root.querySelector("[data-s]").innerHTML = !filled ? "Жоспар әлі бос. Мысалды толтырып көр не бірден өз ережеңді жаз." : `Белгілер: <b>${good} / ${res.length}</b>. ` + (good === res.length ? "Бұл жоспарды журналдан тексеруге болады: әр ереженің сақталғаны көрінеді." : "✗ тұрған тармақтарды нақтыла: қазір оларды әркім әртүрлі түсінеді.");
       root.querySelector("[data-r]").innerHTML = filled ? checks(h, res) : "";
       const lines = PL.filter(([k]) => String(v[k] || "").trim()).map(([k, t]) => [t.replace(/, %$/, ""), String(v[k]).trim().replace(k === "rk" ? /\s*%$/ : /$^/, "") + (k === "rk" ? "%" : "")]);
       root.querySelector("[data-o]").innerHTML = `<h3>Сауда жоспары</h3>` + (lines.length ? `<dl>${lines.map(([k, x]) => `<dt>${h.esc(k)}</dt><dd>${h.esc(x)}</dd>`).join("")}</dl>` : "<p>Жоспар осында құрастырылады.</p>")
