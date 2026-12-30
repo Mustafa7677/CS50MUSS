@@ -21,6 +21,8 @@ module.exports = [
     await pick(a, { amt: "800000" });                // шекті өзгерткенде сома ережесі өзі қосылады
     if (!(await a.locator("[name=a]").isChecked())) throw new Error("fraud: шек өзгерді, ереже қосылмады");
     await tick(a, [], ["g", "v"]);
+    await pick(a, { amt: "1000000" }); await pick(a, { amt: "800000" });   // бұрын дәлдік мүлде болмаған: «өсті» деп саналмайды
+    if ((await a.locator("xpath=following-sibling::section[contains(@class, 'mk-try')][1]//li").nth(2).getAttribute("class") || "").includes("is-ok")) throw new Error("fraud: 1 000 000 -> 800 000 үшінші сынақты орындап қойды");
     await pick(a, { amt: "200000" }); await pick(a, { amt: "100000" });
   }],
   ["w04", "launch", async (a) => {
@@ -29,8 +31,8 @@ module.exports = [
     await tick(a, ["backup", "oncall"], ["kyc"]);
   }],
   ["w05", "unit", async (a) => {
-    await slide(a, { arpu: 6200 });
-    await slide(a, { arpu: 3000, churn: 1 });
+    await slide(a, { arpu: 5900, margin: 83 });   // 6,004 ай: панельде «6,0 ай» тұр, сынақ оны қабылдайды
+    await slide(a, { arpu: 3000, margin: 80, churn: 1 });
     await slide(a, { arpu: 4900, churn: 12, cac: 40000 });
   }],
   ["w06", "abtest", async (a) => {
@@ -41,7 +43,7 @@ module.exports = [
   ["w07", "bayes", async (a) => {
     await slide(a, { sens: 99.5 });
     await slide(a, { sens: 90, spec: 98.5 });
-    await slide(a, { sens: 99, spec: 99, prev: 0.5 });
+    await slide(a, { sens: 99.6, spec: 99.7, prev: 0.3 });   // PPV 49,97%: жартысынан сәл көбі жалған
   }],
   ["w08", "queue", async (a) => {
     await slide(a, { mu: 3 });

@@ -3,7 +3,7 @@ const pick = async (a, o) => { for (const [k, v] of Object.entries(o)) await a.l
 const set = async (a, o) => { for (const [k, v] of Object.entries(o)) await a.locator(`[name=${k}]`).fill(v); };   // жүгірткі де, сан өрісі де
 module.exports = [
   ["r01", "sensor", async (a) => {
-    await pick(a, { k: "avg", p: "5" });
+    await pick(a, { k: "avg" }); for (const p of ["5", "7", "9", "5"]) await pick(a, { p });   // төртеуін де көріп, ең жақсысына қайту керек
     await pick(a, { k: "med", p: "7" });
     await pick(a, { k: "avg", p: "9" }); await pick(a, { k: "exp", p: "0.8" });
   }],
@@ -31,7 +31,7 @@ module.exports = [
     const b = (q, r) => a.locator(`[data-q="${q}"]`).click().then(() => a.locator(`[data-r="${r}"]`).click());
     await b("0.01", "0.5");
     await b("5", "0.5");
-    await b("0.5", "4"); await b("1", "8");
+    await b("0.05", "2");
   }],
   ["r07", "conv", async (a) => {
     await set(a, { i: "1", j: "3" });

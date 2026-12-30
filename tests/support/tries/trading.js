@@ -1,5 +1,5 @@
 // Трейдинг академиясы: «Сынап көр» сынақтарының шешімдері (tests/e2e/tries.spec.js). 3-сабақтың («book3») сынақтары: tests/e2e/trading-academy.spec.js
-const fill = async (a, o) => { for (const k in o) await a.locator(`[name=${k}]`).fill(String(o[k])); };
+const fill = async (a, o) => { for (const k in o) { const f = a.locator(`[name=${k}]`); await f.fill(String(o[k])); await f.blur(); } };   // өрістен шыққанда мән аяқталған саналады
 const pick = async (a, o) => { for (const k in o) await a.locator(`[name=${k}]`).selectOption(o[k]); };
 const price = async (a) => parseFloat((await a.locator("[data-hud] span").nth(1).locator("b").textContent()).replace(/\s/g, "").replace(",", "."));
 

@@ -86,6 +86,9 @@ test("құралдар 1-4: жол таңдау, уақыт белдеуі (жа
   await a.getByLabel("Токио").uncheck(); await a.getByLabel("Лондон").uncheck(); await a.getByLabel("Нью-Йорк").check();
   await fill(a, { ms: "18", me: "2" });
   await expect(a.locator("[data-m]")).toHaveText("Ортақ терезе: 19:00-02:00 сенің уақытыңмен, 7 сағ");
+  await expect(a.locator("[data-t]")).toContainText("Нью-Йорк 08.03.2026 күні (айырма 9 сағ болады)");   // сағат ауысатын күннің өзі
+  await fill(a, { ms: "9.30" });
+  await expect(a.locator(".mk-tz-r").first()).toContainText("09:30-02:00");
   await fill(a, { ms: "жиырма" });
   await expect(a.locator("[data-w]")).toContainText("Есепке 09:00 алынды.");
 
@@ -102,12 +105,23 @@ test("құралдар 1-4: жол таңдау, уақыт белдеуі (жа
   await expect(a.locator("[data-o]")).toContainText("Unfortunately, I won't be able to share read access to the dataset this time.");
   await a.locator("[name=detail]").fill("Сәлем, мен дашборд жасап жатырмын.");
   await expect(a.locator("[data-r] .is-no")).toContainText("Барлығы ағылшынша");
+  await a.locator("[name=topic]").fill("Important question, please read!");   // сабақтың тестіндегі нашар тақырып
+  await expect(a.locator("[data-r] .is-no").first()).toContainText("Тақырып жолы нақты");
   // мысал оқушының мәтінін өшірмейді
   await a.getByRole("button", { name: "Мысалды толтыру" }).click();
   await expect(a.locator("[data-o]")).toContainText("the offer to join the dashboard project");
   expect((await store(page)).email.detail).toBe("Сәлем, мен дашборд жасап жатырмын.");
+  await fill(a, { detail: "My exams start next week." });
   await a.getByRole("button", { name: "Өз мәтініме қайту" }).click();
   await expect(a.locator("[name=detail]")).toHaveValue("Сәлем, мен дашборд жасап жатырмын.");
+  await a.getByRole("button", { name: "Өңделген мысалға қайту" }).click();   // өңделген мысал да жоғалмайды
+  await expect(a.locator("[name=detail]")).toHaveValue("My exams start next week.");
+  // мысалдың бір бөлігін өзгерткен хат «бас тарту хатын жаз» сынағын орындамайды; нақты өтініш «бұлдыр» саналмайды
+  await a.locator("[name=type]").selectOption("request");
+  await fill(a, { topic: "the sales dataset", detail: "I'm building a dashboard.", ask: "share this file", date: "in two days" });
+  await expect(a.locator("[data-o]")).toContainText("Could you share this file in two days?");
+  await expect(page.locator(".mk-try li").first()).toHaveClass(/is-ok/);
+  await expect(page.locator(".mk-try li.is-ok")).toHaveCount(1);
 
   // 4. түйіндеме: үлгі 8 / 8; туған күн қосылса 7 / 8; I бар тармақ белгіленеді
   await page.goto("academy/global/g04.html");
@@ -214,6 +228,10 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
   await expect(a.locator("[data-s] b")).toHaveText("0 / 6");
   await a.locator("[name=code]").fill('<html lang="en">\n<script>\n  label.textContent = t("total", { total: new Intl.NumberFormat(locale, { style: "currency", currency }).format(total) });\n</script>');
   await expect(a.locator("[data-s] b")).toHaveText("6 / 6");
+
+  await a.locator("[name=amount]").fill("");   // бос өріс «алты елде бірдей сан» болып саналмайды
+  await a.locator("[name=code]").click();
+  await expect(page.locator(".mk-try li").first()).not.toHaveClass(/is-ok/);
 
   // 11. мотивациялық хат: сөз саны, шек, жалпы тіркестер
   await page.goto("academy/global/g11.html");

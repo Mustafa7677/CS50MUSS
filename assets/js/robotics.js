@@ -39,16 +39,17 @@
     const D = h.DATA, M = D.meas || [], TR = D.true || [], F = D.filters || [], goal = D.goal || [5, 10];
     let st = h.get("sensor", null);
     if (!st || typeof st !== "object") st = { k: "none", p: 0, ok: false };
-    root.innerHTML = `<div class="fs-lab"><div>${CV(520, 320, "Сенсор өлшемдері, шын қашықтық және сүзгі нәтижесі")}</div>
+    root.innerHTML = `<div class="fs-lab"><div>${CV(520, 320, "Сенсор өлшемдері, шын қашықтық және сүзгі нәтижесі")}
+      <p class="mk-note">Нүктелер - өлшем, жіңішке сызық - шын қашықтық, қалың сызық - сүзгінің нәтижесі. Сұр аймақтағы алғашқы ${D.warm} өлшем есепке кірмейді.</p></div>
       <div class="fs-ctl"><p class="fs-goal">Мақсат: ${D.warm}-өлшемнен кейін RMSE ≤\u00a0${un(goal[0], 0, "см")} және ең үлкен қате ≤\u00a0${un(goal[1], 0, "см")}</p>
         <label><span>Сүзгі</span><select name="k">${F.map((f) => `<option value="${f.k}">${h.esc(f.t)}</option>`).join("")}</select></label>
         <label><span>Параметр</span><select name="p"></select></label>
         <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
     const cv = root.querySelector("canvas"), sk = root.querySelector("[name=k]"), sp = root.querySelector("[name=p]");
-    const coarse = new Set();
+    const coarse = new Set(), avgs = new Set();
     const tried = h.tries(root, "sensor", [
-      ["Жылжымалы орташаның төрт терезесін салыстыр да, RMSE-сі ең азын тап.", (x) => x.k === "avg" && x.rmse <= x.best + 1e-9, "N = 3-те де, N = 9-да да қате үлкенірек: орташаның терезесін тек өсіре беру де, тек қысқарта беру де көмектеспейді."],
-      ["Медиананы ауыстырмай, ең үлкен қатені 10 см-ден асыр.", (x) => x.k === "med" && x.mx > 10, "Мұнда кінәлі секіріс емес: медиана ескі өлшемдердің ортасын алады, ал робот сол кезде алға кетіп қалды."],
+      ["Жылжымалы орташаның төрт терезесін де байқап шық, сосын RMSE-сі ең азын қайта таңда.", (x) => { if (x.k === "avg") avgs.add(x.p); return x.k === "avg" && avgs.size === x.n && x.rmse <= x.best + 1e-9; }, "N = 3-те де, N = 9-да да қате үлкенірек: орташаның терезесін тек өсіре беру де, тек қысқарта беру де көмектеспейді."],
+      ["Медиананы таңда да, терезесін ғана өзгертіп, ең үлкен қатені 10 см-ден асыр.", (x) => x.k === "med" && x.mx > 10, "Секірістің өзі нәтижеге кірген жоқ. Ұзын терезеде медиана ескі өлшемді береді, ал робот сол кезде алға кетіп қалды: қатенің көбі - кешігу."],
       ["Сүзгі қосулы болса да RMSE 15 см-ден асатын екі түрлі сүзгіні тап.", (x) => { if (x.k !== "none" && x.rmse > 15) coarse.add(x.k); return coarse.size > 1; }, "Бірі тым баяу, екіншісі сенсорға тым сенгіш: қателерінің саны ұқсас, ал себебі қарама-қарсы."],
     ]);
     const rate = (f) => { const e = f.slice(D.warm).map((v, i) => v - TR[i + D.warm]); return Math.sqrt(e.reduce((a, x) => a + x * x, 0) / e.length); };
@@ -83,12 +84,14 @@
       M.forEach((y, t) => { g.beginPath(); g.arc(sx(t), sy(y), 3, 0, 7); g.fill(); });
       g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); f.forEach((y, t) => (t ? g.lineTo(sx(t), sy(y)) : g.moveTo(sx(t), sy(y)))); g.stroke();
       root.querySelector("[data-st]").innerHTML = `RMSE <span class="${rmse <= goal[0] ? "fs-ok" : "fs-no"}">${un(rmse, 2, "см")}</span> · ең үлкен қате <span class="${mx <= goal[1] ? "fs-ok" : "fs-no"}">${un(mx, 1, "см")}</span>`;
-      const why = { none: "бұл сенсордың секірісі. Сүзгі оны әлі ұстап тұрған жоқ.", avg: "секіріс терезедегі барлық өлшемге жайылып кетті.", exp: `жаңа өлшемнің салмағы ${dec(p * 100, 0)}%, секірістің сондай бөлігі нәтижеге бірден қосылды.`,
-        med: `секіріс еленбеді, бірақ сүзгі қабырғаны орта есеппен ${un(mean, 1, "см")} алыс көрсетіп, артта қалды.` };
+      const late = mean > 5 ? ` Оған кешігу қосылады: қабырға орта есеппен ${un(mean, 1, "см")} алысырақ көрінеді.` : "";
+      const why = { none: "бұл - сенсордың секірісі. Сүзгі қосылмаған, сондықтан ол нәтижеге сол күйі өтті.", avg: `бір секіріс қатарынан ${p} нәтижеге жайылып кетеді.` + late, exp: `жаңа өлшемнің салмағы ${dec(p * 100, 0)}%, секірістің сондай бөлігі нәтижеге бірден өтті.` + late,
+        med: `секіріс еленбеді, бірақ сүзгі кешігеді: қабырғаны орта есеппен ${un(mean, 1, "см")} алысырақ көрсетеді.` };
       root.querySelector("[data-msg]").textContent = ok ? "Мақсатқа жеттің: бұл сүзгі осы сенсордың секірісін елемейді." : `Әлі емес. Ең үлкен қате ${at}-өлшемде: ${why[k] || "графиктен қара."}`;
       if (save) h.put("sensor", { k, p, ok: !!st.ok || ok });
-      st = h.get("sensor", st);
-      tried({ k, p, rmse, mx, best: Math.min(...((F.find((x) => x.k === "avg") || {}).p || []).map((n) => rate(filt("avg", n)))) });
+      st = h.get("sensor", null) || st;
+      const N = (F.find((x) => x.k === "avg") || {}).p || [];
+      tried({ k, p, rmse, mx, n: N.length, best: Math.min(...N.map((n) => rate(filt("avg", n)))) });
     };
     sk.value = F.some((f) => f.k === st.k) ? st.k : F[0].k; fillP();
     if ([...sp.options].some((o) => Number(o.value) === st.p)) sp.value = String(st.p);
@@ -102,14 +105,15 @@
     const D = h.DATA, P = D.p || {}, goal = D.goal || [0.1, 4, 0.02];
     let st = h.get("pid", null);
     if (!st || typeof st.runs !== "object" || !st.runs) st = { runs: {}, ok: false };
-    if (!Array.isArray(st.k)) st.k = [20, 0, 0];   // соңғы іске қосылған жиынтық: бет жаңарғанда орнында тұрады
+    st.k = ["kp", "ki", "kd"].map((n, i) => (Array.isArray(st.k) && (D[n] || []).includes(st.k[i]) ? st.k[i] : [20, 0, 0][i]));   // соңғы іске қосылған жиынтық: бет жаңарғанда орнында тұрады
     const sel = (n, arr, lab) => `<label><span><b>${lab}</b></span><select name="${n}">${arr.map((v) => `<option value="${v}">${v}</option>`).join("")}</select></label>`;
-    root.innerHTML = `<div class="fs-lab"><div>${CV(520, 320, "Арбаның орны уақыт бойынша")}</div>
+    root.innerHTML = `<div class="fs-lab"><div>${CV(520, 320, "Арбаның орны уақыт бойынша")}
+      <p class="mk-note">Қалың сызық - арбаның орны. Үзік сызықтар - мақсат (${un(P.target, 0, "м")}) пен орнығуға берілген уақыт (${un(goal[1], 0, "с")}).</p></div>
       <div class="fs-ctl"><p class="fs-goal">Мақсат: асып кету ≤\u00a0${dec(goal[0] * 100, 0)}%, орнығу ≤\u00a0${un(goal[1], 0, "с")}, соңғы қате ≤\u00a0${un(goal[2] * 100, 0, "см")}</p>
         ${sel("kp", D.kp || [], "K<sub>p</sub>")}${sel("ki", D.ki || [], "K<sub>i</sub>")}${sel("kd", D.kd || [], "K<sub>d</sub>")}
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Іске қосу</button></p>
         <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Сенің тәжірибелерің"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col">Асып кету</th><th scope="col">Орнығу</th><th scope="col">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Сенің тәжірибелерің"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col" style="white-space:normal">Асып кету</th><th scope="col">Орнығу</th><th scope="col" style="white-space:normal">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
     const cv = root.querySelector("canvas");
     const tried = h.tries(root, "pid", [
       ["Арба орнынан мүлде қозғалмайтын жиынтық тап.", (x) => x.top < 0.01, "2 · 1 м = 2 Н: бұл еңістің кедергісіне дәл тең. Мотор итеріп тұр, ал арба қозғалмайды."],
@@ -152,10 +156,10 @@
       g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); xs.forEach((y, k) => (k ? g.lineTo(sx(k), sy(y)) : g.moveTo(sx(k), sy(y)))); g.stroke();
     };
     const table = () => {
-      root.querySelector("[data-runs]").innerHTML = Object.keys(st.runs).filter((k) => st.runs[k] && typeof st.runs[k].over === "number").slice(-8).map((k) => {
+      root.querySelector("[data-runs]").innerHTML = Object.keys(st.runs).filter((k) => { const s = st.runs[k]; return s && Number.isFinite(s.over) && Number.isFinite(s.fin) && (s.settle === null || Number.isFinite(s.settle)); }).slice(-8).map((k) => {
         const s = st.runs[k];
         return `<tr class="${okOf(s) ? "is-ok" : ""}"><td>${h.esc(k)}</td><td>${dec(s.over * 100, 1)}%</td><td>${s.settle === null ? "жоқ" : un(s.settle, 2, "с")}</td><td>${un(s.fin * 100, 1, "см")}</td></tr>`;
-      }).join("") || '<tr><td colspan="4">Әзірге тәжірибе жоқ. Коэффициенттерді таңдап, «Іске қосу» бас.</td></tr>';
+      }).join("") || '<tr><td colspan="4" style="white-space:normal">Әзірге бос: коэффициенттерді таңдап, «Іске қосу» батырмасын бас.</td></tr>';
     };
     const run = (save) => {
       const kp = Number(root.querySelector("[name=kp]").value), ki = Number(root.querySelector("[name=ki]").value), kd = Number(root.querySelector("[name=kd]").value);
@@ -165,10 +169,12 @@
       const last = xs.slice(-Math.round(1.5 / P.dt)), swing = Math.max(...last) - Math.min(...last) > 0.05 && last.some((x) => x > P.target) && last.some((x) => x < P.target);
       root.querySelector("[data-msg]").textContent = ok ? "Мақсатқа жеттің: робот дәл әрі уақытында тоқтайды." :
         Math.max(...xs) < 0.01 ? "Арба орнынан қозғалған жоқ: мотордың күші еңістің кедергісінен аспады." :
-        s.over > 1 ? "Арба мақсаттан екі есе алысқа ұшып кетті: мұндай баптау роботқа қауіпті. Графиктің шкаласына қара." :
-        swing ? "Арба әлі тұрақтаған жоқ: соңғы секундтарда да мақсаттың екі жағына ауытқып жүр." :
+        s.over > 1 ? "Арба мақсаттан екі еседен де алысқа ұшып кетті: мұндай баптау роботқа қауіпті. Графиктің шкаласына қара." :
+        swing && s.settle !== null && s.over > goal[0] ? `Арба ұзақ тербелді: қатесі ${un(goal[2] * 100, 0, "см")} шекке алтыншы секундта ғана сыйды.` :
+        swing && s.settle === null ? "Арба әлі тұрақтаған жоқ: соңғы секундтарда да мақсаттың екі жағына ауытқып жүр." :
         ki === 0 && s.fin > goal[2] ? `Соңғы қате қалды: еңістің кедергісін тек P жеңе алмайды. Арба тынышталғанда ол e = ${dec(P.fd, 0)} / Kp = ${un(P.fd / kp * 100, 0, "см")} болады.` :
-        s.fin > goal[2] ? xs[xs.length - 1] > P.target ? "Алты секундтың соңында арба мақсаттан ары тұр: жиналған I күші әлі қайтып үлгермеді." : "Алты секундтың соңында арба мақсатқа дәл жетпеді: бұл жиынтық тым баяу." :
+        s.fin > goal[2] ? xs[xs.length - 1] > P.target ? "Алты секундтың соңында арба мақсаттан ары тұр: жиналған I күші әлі қайтып үлгермеді." :
+          s.over > goal[0] ? "Арба мақсаттан асып барып, кері қайтты, бірақ алты секундтың соңында әлі дәл орнына келген жоқ." : "Алты секундтың соңында арба мақсатқа дәл жетпеді: бұл жиынтық тым баяу." :
         s.over > goal[0] ? "Арба соңында дәл тұрды, бірақ жолда мақсаттан тым көп асып кетті." : "Дәл тұрды, бірақ баяу: қате шекке кеш кірді.";
       if (save) {
         const key = `${kp} / ${ki} / ${kd}`; delete st.runs[key];   // қайта жіберілгені кестенің соңына түседі
@@ -178,10 +184,10 @@
         tried({ kp, ki, kd, s, top: Math.max(...xs) });
       }
     };
-    ["kp", "ki", "kd"].forEach((n, i) => { const v = Number(st.k[i]); root.querySelector(`[name=${n}]`).value = String((D[n] || []).includes(v) ? v : [20, 0, 0][i]); });
+    ["kp", "ki", "kd"].forEach((n, i) => { root.querySelector(`[name=${n}]`).value = String(st.k[i]); });
     root.querySelector("[data-run]").addEventListener("click", () => run(true));
     table(); run(false);
-    live(() => draw(sim(...(st.k || [20, 0, 0]))));
+    live(() => draw(sim(...st.k)));
   };
 
   // ================================================================ 3. Манипулятор
@@ -193,11 +199,12 @@
     [["t1", 30], ["t2", 60]].forEach(([n, d]) => { if (!(typeof st[n] === "number" && Math.abs(st[n]) <= 180)) st[n] = d; });
     const rng = (n, v, lab) => `<label><span>${lab} <output data-o="${n}"></output></span><input type="range" name="${n}" min="-180" max="180" step="1" value="${v}"></label>
         <label class="mk-f"><span>${lab}, градус</span><input type="text" name="${n}n" inputmode="decimal" autocomplete="off"></label>`;
-    root.innerHTML = `<div class="fs-lab"><div>${CV(460, 400, "Екі буынды қол, жұмыс аймағы және қораптар")}</div>
+    root.innerHTML = `<div class="fs-lab"><div>${CV(460, 400, "Екі буынды қол, жұмыс аймағы және қораптар")}
+      <p class="mk-note">Боялған сақина - қолдың жұмыс аймағы, шаршылар - қораптар.</p></div>
       <div class="fs-ctl"><p class="fs-goal">Мақсат: 3 қорапқа ${un(tol * 100, 0, "см")} дәлдікпен жет және жетпейтін 2 қорапты белгіле</p>
         ${rng("t1", st.t1, "θ₁ (иық)")}${rng("t2", st.t2, "θ₂ (шынтақ)")}
         <p class="mk-note" data-lim role="status"></p><p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-near aria-live="polite"></p>
-        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Қораптар (метр)"><table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col">Қол жетпейді</th></tr></thead>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Қораптар (метр)"><table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col" style="white-space:normal">Қол жетпейді</th></tr></thead>
           <tbody>${TG.map((t, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${dec(t.x, 1)}; ${dec(t.y, 1)}</td><td><button type="button" class="btn" style="white-space:normal;padding:8px 10px" data-grab="${i}" aria-label="${i + 1}-қорап: осы бұрышпен алу">Осы бұрышпен алу</button></td>
             <td><label><input type="checkbox" data-no="${i}"> <span class="sr-only">${i + 1}-қорапқа қол жетпейді</span></label></td></tr>`).join("")}</tbody></table></div>
         <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
@@ -205,13 +212,13 @@
     const fk = (a, b) => { const r1 = a * Math.PI / 180, r2 = (a + b) * Math.PI / 180; return [L[0] * Math.cos(r1) + L[1] * Math.cos(r2), L[0] * Math.sin(r1) + L[1] * Math.sin(r2), L[0] * Math.cos(r1), L[0] * Math.sin(r1)]; };
     const ang = () => [st.t1, st.t2], full = L[0] + L[1];
     const tried = h.tries(root, "arm", [
-      ["θ₁-ді бастапқы 30°-тан кемінде 90° бұр, бірақ ұшының иыққа дейінгі қашықтығы өзгермесін.", (x) => Math.abs(x.a - 30) >= 90 && Math.abs(x.d - Math.hypot(...fk(30, 60).slice(0, 2))) < 0.005, "Қашықтықты тек шынтақтың бұрышы белгілейді, ал иық ұшын шеңбер бойымен айналдырады."],
+      [`θ₁-ді бастапқы 30°-тан кемінде 90° бұр, бірақ ұшынан иыққа дейін сол ${dec(Math.hypot(...fk(30, 60).slice(0, 2)), 3)} м қалсын.`, (x) => Math.abs(x.a - 30) >= 90 && Math.abs(x.d - Math.hypot(...fk(30, 60).slice(0, 2))) < 0.005, "Қашықтықты тек шынтақтың бұрышы белгілейді, ал иық ұшын шеңбер бойымен айналдырады."],
       ["Ұшын иықтың дәл үстіне, 1 м биіктікке қой: қатесі 3 см-ден аспасын.", (x) => Math.hypot(x.x, x.y - 1) <= 0.03, "Реті осындай: алдымен қашықтыққа қарап θ₂-ні, сосын бағытқа қарап θ₁-ді табасың. Кері кинематика да солай есептейді."],
-      ["Шынтақты кемінде 15° бүк, бірақ ұшы ең алыс нүктесінен 3 см-ден артық жақындамасын.", (x) => Math.abs(x.b) >= 15 && x.d >= full - 0.03, "Түзу қолдың шынтағы едәуір бүгілсе де, ұшы болар-болмас жақындайды: мұндай қалып сингуляр деп аталады."],
+      [`Шынтақты кемінде 15° бүк, бірақ ұшынан иыққа дейін ${dec(full - 0.03, 2)} м-ден кем болмасын.`, (x) => Math.abs(x.b) >= 15 && x.d >= full - 0.03, "Түзу созылған қолдың шынтағын едәуір бүксең де, ұшы болар-болмас жақындайды. Қолдың осындай түзу қалпы сингуляр деп аталады."],
     ]);
     const draw = () => {
       const [a, b] = ang(), [x, y, ex, ey] = fk(a, b);
-      const { g, W, H, ink, acc, soft, px: fpx } = canvas(cv), S = 105, ox = W / 2, oy = H / 2 + 20;
+      const { g, W, H, ink, acc, soft, px: fpx } = canvas(cv), S = 105, ox = W / 2, oy = H / 2 + 8;
       const px = (u) => ox + u * S, py = (v) => oy - v * S;
       g.clearRect(0, 0, W, H);
       g.fillStyle = soft; g.globalAlpha = 0.25; g.beginPath(); g.arc(ox, oy, full * S, 0, 2 * Math.PI); g.closePath(); g.moveTo(ox + Math.abs(L[0] - L[1]) * S, oy); g.arc(ox, oy, Math.abs(L[0] - L[1]) * S, 0, 2 * Math.PI, true); g.closePath(); g.fill(); g.globalAlpha = 1;
@@ -227,7 +234,7 @@
       boxes();
       const d = Math.hypot(x, y), near = TG.map((t, i) => [Math.hypot(x - t.x, y - t.y), i]).sort((p, q) => p[0] - q[0])[0];
       root.querySelector("[data-st]").textContent = `Ұшы: x = ${un(x, 3, "м")}, y = ${un(y, 3, "м")}. Иыққа дейін ${un(d, 3, "м")}`;
-      root.querySelector("[data-near]").textContent = !near ? "" : near[0] <= tol + 1e-9 ? `Ұшы ${near[1] + 1}-қораптың үстінде тұр: енді сол жолдағы «Осы бұрышпен алу» батырмасын бас.`
+      root.querySelector("[data-near]").textContent = !near ? "" : near[0] <= tol + 1e-9 ? `Ұшы ${near[1] + 1}-қораптың үстінде тұр: ${st.got[near[1]] ? "бұл қорапты алдың." : "енді сол жолдағы «Осы бұрышпен алу» батырмасын бас."}`
         : `Ең жақыны - ${near[1] + 1}-қорап, оған дейін ${un(near[0] * 100, 1, "см")}.` + (st.t2 === 0 ? " Қол түзу созылып тұр: ұшы иықтан бұдан алысқа бара алмайды." : "");
       root.querySelectorAll("[data-o]").forEach((o) => { const v = dec(st[o.dataset.o], st[o.dataset.o] % 1 ? 1 : 0) + "°"; o.textContent = v; root.querySelector(`[name=${o.dataset.o}]`).setAttribute("aria-valuetext", v); });
       tried({ a, b, x, y, d });
@@ -239,7 +246,7 @@
       root.querySelector("[data-msg]").textContent = `Алынған қорап: ${got} / ${need.length}. Қол жетпейді деп белгіленгені: ${noRight + noWrong}` +
         (noWrong ? ". Қате белгі бар: ол қораптың иықтан қашықтығын қайта есепте" : "") + (ok ? ". Миссия орындалды." : ".");
       root.querySelectorAll("[data-grab]").forEach((b) => b.closest("tr").classList.toggle("is-ok", !!st.got[b.dataset.grab]));
-      if (save) h.put("arm", Object.assign(st, { ok: !!h.get("arm", {}).ok || ok }));
+      if (save) h.put("arm", Object.assign(st, { ok: !!(h.get("arm", null) || {}).ok || ok }));
     };
     const lim = (t) => { root.querySelector("[data-lim]").textContent = t; };
     // бұрыш: үтір де, нүкте де, «-» де, «−» да жарайды; 0,1°-қа дейін дөңгелектенеді. Қате мән үнсіз ауыстырылмайды
@@ -281,10 +288,11 @@
     let st = h.get("plan", null);
     const back = !!(st && Array.isArray(st.walls));   // оқушы бұрын жұмыс істеген: соңғы картаның нәтижесі бірден көрінеді
     if (!back) st = { walls: null, len: "", lenOk: false, counter: false, ok: false };
-    let walls = Array.isArray(st.walls) && st.walls.length === HH && st.walls.every((r) => Array.isArray(r) && r.length === WW) ? st.walls.map((r) => r.slice()) : base.map((r) => r.slice());
+    let walls = Array.isArray(st.walls) && st.walls.length === HH && st.walls.every((r) => Array.isArray(r) && r.length === WW) ? st.walls.map((r, y) => r.map((c, x) => c === true && !(x === S[0] && y === S[1]) && !(x === GL[0] && y === GL[1]))) : base.map((r) => r.slice());
     let view = "astar", res = null;
     root.innerHTML = `<div class="fs-lab"><div><div class="fs-grid" style="grid-template-columns:repeat(${WW},1fr)" role="group" aria-label="Қойма картасы: ұяшықты басып, қорап қой не ал. Көрсеткі пернелермен көрші ұяшыққа өтесің"></div>
-        <div class="fs-btns" role="group" aria-label="Қай алгоритмнің ізі көрінсін">${[["bfs", "BFS"], ["astar", "A*"], ["greedy", "Ашкөз"]].map(([k, t]) => `<button type="button" data-view="${k}" aria-pressed="false">${t}</button>`).join("")}</div></div>
+        <div class="fs-btns" role="group" aria-label="Қай алгоритмнің ізі көрінсін">${[["bfs", "BFS"], ["astar", "A*"], ["greedy", "Ашкөз"]].map(([k, t]) => `<button type="button" data-view="${k}" aria-pressed="false">${t}</button>`).join("")}</div>
+        <p class="fs-leg">${[["#334155", "қорап"], ["color-mix(in srgb, var(--a) 22%, var(--surface))", "ашылған түйін"], ["color-mix(in srgb, var(--a) 70%, transparent)", "табылған жол"]].map(([c, t]) => `<span><i style="width:12px;height:12px;border:0;border-radius:3px;background:${c}"></i>${t}</span>`).join("")}</p></div>
       <div class="fs-ctl"><p class="fs-goal">Мақсат: бастапқы картадағы ең қысқа жолдың ұзындығын тап және ашкөз іздеу ең қысқа жолдан ұзын жол табатын картаны жаса</p>
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Іздеу</button> <button type="button" class="btn" data-reset>Бастапқы карта</button></p>
         <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Нәтиже (осы карта)"><table class="mk-tab fs-tab"><caption>Нәтиже (осы карта)</caption><thead><tr><th scope="col">Алгоритм</th><th scope="col">Ашылған түйін</th><th scope="col">Жол</th></tr></thead><tbody data-res></tbody></table></div>
@@ -293,9 +301,9 @@
         <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
     const grid = root.querySelector(".fs-grid"), say = (t) => { root.querySelector("[data-msg]").textContent = t; };
     const tried = h.tries(root, "plan", [
-      ["Бастапқы картадан бір ғана қорап алып, A* ашатын түйінді 20-дан азайт.", (x) => x.cut === 1 && x.add === 0 && x.astar.n < 20, "Тұйықтың түбі ашылса, A* түзу өтіп кетеді. Түйін санын мақсаттың алыстығы емес, жолдағы тұйық көбейткен екен."],
+      ["Бастапқы картадан бір ғана қорапты алып таста: A* ашатын түйін саны 20-дан аз болсын.", (x) => x.cut === 1 && x.add === 0 && x.astar.n < 20, "Тұйықтың түбі ашылса, A* түзу өтіп кетеді. Түйін санын мақсаттың алыстығы емес, жолдағы тұйық көбейткен екен."],
       ["Ашкөз іздеудің жолы ең қысқа жолдан 4 не одан да көп қадамға ұзын болатын карта жаса.", (x) => x.bfs.len !== null && x.greedy.len - x.bfs.len >= 4, "Мақсатқа жақын көрінген ұяшық айналма жолға апарды: ашкөз іздеу неше қадам кеткенін есептемейді."],
-      ["A* BFS-ке қарағанда бір түйін де үнемдей алмайтын карта жаса.", (x) => x.astar.n >= x.bfs.n, "Мақсатқа жол болмаса, эвристика көмектеспейді: екеуі де жете алатын ұяшықтың бәрін ашып шығады."],
+      ["A* BFS-ке қарағанда бір түйін де үнемдей алмайтын карта жаса.", (x) => x.astar.n >= x.bfs.n, "Эвристика таңдау бар жерде ғана көмектеседі. Мақсатқа жол жабық болса, екеуі де жете алатын ұяшықтың бәрін ашып шығады."],
     ]);
     const EMPTY = [["BFS"], ["A*"], ["Ашкөз іздеу"]].map(([t]) => `<tr><td>${t}</td><td>-</td><td>-</td></tr>`).join("");
     const search = (kind, wl) => {
@@ -329,7 +337,7 @@
         const isS = x === S[0] && y === S[1], isG = x === GL[0] && y === GL[1], c = y * WW + x;
         const cls = isS ? "s" : isG ? "g" : w ? "w" : r && r.path.has(c) ? "p" : r && r.seen.has(c) ? "v" : "";
         const lab = isS ? "S, бастау" : isG ? "G, мақсат" : `${x + 1}-баған, ${y + 1}-қатар: ${w ? "қорап" : "бос"}${cls === "p" ? ", табылған жолда" : cls === "v" ? ", ашылған түйін" : ""}`;
-        return `<button type="button" class="${cls}" data-x="${x}" data-y="${y}" tabindex="${x === at[0] && y === at[1] ? 0 : -1}" aria-label="${lab}"${isS || isG ? " disabled" : ""}>${isS ? "S" : isG ? "G" : ""}</button>`;
+        return `<button type="button" class="${cls}" data-x="${x}" data-y="${y}" tabindex="${x === at[0] && y === at[1] ? 0 : -1}" aria-label="${lab}"${isS || isG ? ' disabled style="opacity:1"' : ""}>${isS ? "S" : isG ? "G" : ""}</button>`;
       }).join("")).join("");
       root.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
     };
@@ -343,7 +351,7 @@
         if (user) st.counter = true;
         say(`Қарсы мысал табылды: ашкөз іздеу ${gr} қадам, ал ең қысқа жол ${b} қадам.` + (st.lenOk ? " Миссия орындалды." : " Енді бастапқы картадағы ең қысқа жолдың ұзындығын енгіз."));
       } else say(b === null ? "Бұл картада S-тен G-ге жол жоқ: үш алгоритм де жете алатын ұяшықтарын ашып шығып, тоқтады."
-        : `Бұл картада ашкөз іздеу де ең қысқа жолды тапты. ${n} Бірдей жолға кеткен жұмыс әртүрлі.`);
+        : `Бұл картада ашкөз іздеу де ең қысқа жолды тапты. ${n}` + (res.bfs.n !== res.astar.n || res.astar.n !== res.greedy.n ? " Бірдей жолға кеткен жұмыс әртүрлі." : ""));
       draw();
       if (!user) return;
       save();
@@ -371,7 +379,7 @@
     root.querySelector("[data-run]").addEventListener("click", () => run(true));
     root.querySelector("[data-reset]").addEventListener("click", () => { walls = base.map((r) => r.slice()); clear("Бастапқы карта қайтты: «Іздеу» батырмасын бас."); });
     const inp = root.querySelector("[name=len]");
-    inp.value = st.len || "";
+    inp.value = typeof st.len === "string" ? st.len : "";
     root.querySelector("[data-check]").addEventListener("click", () => {
       const want = search("bfs", base).len, t = String(inp.value).trim();
       if (!/^\d{1,4}$/.test(t)) { inp.closest(".mk-f").classList.remove("is-ok", "is-no"); say(t ? "Бүтін санмен жаз: S-тен G-ге дейін неше қадам?" : "Алдымен қадам санын жаз."); inp.focus(); return; }
@@ -388,6 +396,8 @@
 
   // ================================================================ 2-модуль (robotics_m2.py): одометрия және Калман сүзгісі
   const S = window.AO17Sim;
+  // екінші қатардың түсі: академияның қызғылт сары түсінен көк анық ажырайды, --text арқылы екі тақырыпта да оқылады
+  const TWO = '<div class="fs-lab" style="--fs-b:color-mix(in srgb, #2563eb 70%, var(--text))">';
   // Жүгірткінің мәні бірлігімен бірге жазылады («0,40 м/с»), экран оқығыш та соны айтады
   const show = (root, i, t) => { root.querySelector(`[data-o="${i.name}"]`).textContent = t; i.setAttribute("aria-valuetext", t); };
   T.odo = (root, h) => {
@@ -401,20 +411,22 @@
       if (Math.abs(w) < 1e-12) return [u * t, 0, 0];
       return [u / w * Math.sin(w * t), -u / w * (Math.cos(w * t) - 1), w * t];
     };
-    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
+    root.innerHTML = `${TWO}<div><p class="fs-leg"><b>Роботтың жолы, үстінен қарағанда (метр)</b></p><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
         ${F.map(([k, t, a, b, s, u]) => S.range(k, t, a, b, s, v[k], "")).join("")}
         <p class="fs-btns"><button type="button" data-base>Мысалдағы қозғалыс</button></p><p class="mk-note" data-msg aria-live="polite"></p><ul class="fs-kv" data-kv></ul></div></div>
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
     const tried = h.tries(root, "odo", [
-      ["Қате 0% болсын. Екі дөңгелек те алға айналып тұрып, робот шыққан нүктесіне 10 см-ден жақын қайтып келсін.", (x) => x.e === 0 && x.vl > 0 && x.vr > 0 && Math.hypot(x.p[0], x.p[1]) < 0.1 && x.u * x.t > 1, "Толық айналымның уақыты дөңгелектердің айырмасына байланысты, ал жылдамдықтары тек шеңбердің радиусын өзгертеді."],
+      ["Қате 0% болсын. Екі дөңгелек те алға айналып тұрып, робот кемінде 1 м жүріп, шыққан нүктесіне 10 см-ден жақын қайтып келсін.", (x) => x.e === 0 && x.vl > 0 && x.vr > 0 && Math.hypot(x.p[0], x.p[1]) < 0.1 && x.u * x.t > 1 - 1e-9, "Толық айналымның уақыты екі жылдамдықтың айырмасына ғана байланысты. Айырма сол күйі қалса, екеуін бірдей өсіру тек шеңбердің радиусын үлкейтеді."],
       ["Дөңгелектің қатесі небәрі 0,5%, ал орын қатесі 1 м-ден асатын жағдайды тап.", (x) => x.e === 0.5 && x.pe > 1, "Көзге көрінбейтін жарты пайыз роботты көрші сөреге апаруға жетеді екен."],
       ["Қате 3%, уақыт 30 с, оң дөңгелек айналып тұр. Сонда да орын қатесін 10 см-ден асырма.", (x) => x.e === 3 && x.t === 30 && x.vr !== 0 && x.pe <= 0.1, "Кішкентай орын қатесі алдап тұр: робот алысқа бармады. Бағытының қатесіне қара, ол келесі түзу жолда шығады."],
     ]);
     const calc = () => {
       ins.forEach((i) => { v[i.name] = Number(i.value); show(root, i, un(v[i.name], i.name === "t" ? 0 : i.name === "e" ? 1 : 2, F.find((f) => f[0] === i.name)[5]).replace("\u00a0%", "%")); });
       const vr2 = v.vr * (1 + v.e / 100), A = [], Rl = [];
-      for (let k = 0; k <= 120; k++) { const t = v.t * k / 120, p = pose(v.vl, v.vr, t), q = pose(v.vl, vr2, t); A.push([p[0], p[1]]); Rl.push([q[0], q[1]]); }
+      // робот бір шеңберді қайталай берсе, соңғы айналымы ғана сызылады: шеңбер тегіс шығады, үзік сызық үзік күйінде қалады
+      const from = (vr) => Math.max(0, v.t - 2 * Math.PI * L / (Math.abs(vr - v.vl) || 1e-9)), a0 = from(v.vr), r0 = from(vr2);
+      for (let k = 0; k <= 120; k++) { const p = pose(v.vl, v.vr, a0 + (v.t - a0) * k / 120), q = pose(v.vl, vr2, r0 + (v.t - r0) * k / 120); A.push([p[0], p[1]]); Rl.push([q[0], q[1]]); }
       const all = A.concat(Rl), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
       let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       const pad = Math.max((x1 - x0) / 2, y1 - y0, 0.4) * 0.08;   // осьтердің масштабын S.chart теңестіреді (eq)
@@ -425,8 +437,8 @@
       root.querySelector("[data-leg]").innerHTML = S.legend([["a", "Одометрия ойлаған жол"], ["b", "Шын жол (дөңгелектің қатесімен)"], ["c", "Бастапқы нүкте", "dot"]]);
       const u = (v.vr + v.vl) / 2, w = (v.vr - v.vl) / L, p = pose(v.vl, v.vr, v.t), q = pose(v.vl, vr2, v.t), pe = Math.hypot(q[0] - p[0], q[1] - p[1]), he = Math.abs(q[2] - p[2]) * 180 / Math.PI;
       root.querySelector("[data-msg]").textContent = (!v.vl && !v.vr ? "Екі дөңгелек те тұр: робот қозғалмайды." : !w ? `Дөңгелектерге бірдей жылдамдық берілді: одометрия роботты түзу ${u > 0 ? "алға" : "артқа"} жүр деп ойлайды.` : !u ? "Дөңгелектер қарама-қарсы айналады: робот орнында бұрылады."
-        : `${w > 0 ? "Оң" : "Сол"} дөңгелектің жылдамдығы үлкен: робот ${w > 0 ? "сағат тіліне қарсы" : "сағат тілімен"} доға сызады.`)
-        + (!v.e ? " Дөңгелектің қатесі 0%, сондықтан екі жол бір сызыққа түсті." : !v.vr ? " Оң дөңгелек айналмаса, оның қатесі де білінбейді." : ` Ал шын робот басқа жерде: орны ${un(pe, 2, "м")}, бағыты ${dec(he, 1)}° қате.`);
+        : `${Math.abs(v.vr) > Math.abs(v.vl) ? "Оң" : "Сол"} дөңгелек тезірек айналады: робот ${u < 0 ? "артқа жүріп, " : ""}${w > 0 ? "сағат тіліне қарсы" : "сағат тілімен"} доға сызады.`)
+        + (!v.e ? " Дөңгелектің қатесі 0%, сондықтан екі жол бір сызыққа түсті." : !v.vr ? " Оң дөңгелек айналмаса, оның қатесі де білінбейді." : pe < 0.005 ? ` Шын робот та дерлік сол жерде, бірақ бағыты ${dec(he, 1)}° қате.` : ` Ал шын робот басқа жерде: орны ${un(pe, 2, "м")}, бағыты ${dec(he, 1)}° қате.`);
       root.querySelector("[data-kv]").innerHTML = [["v, м/с", dec(u, 3)], ["ω, рад/с", dec(w, 3)], ["R, м", Math.abs(w) < 1e-12 ? (u ? "∞ (түзу)" : "робот тұр") : dec(u / w, 3)],
         ["Одометрия: x, y, θ°", `${dec(p[0], 3)}; ${dec(p[1], 3)}; ${dec(p[2] * 180 / Math.PI, 1)}`], ["Шын: x, y, θ°", `${dec(q[0], 3)}; ${dec(q[1], 3)}; ${dec(q[2] * 180 / Math.PI, 1)}`],
         ["Орын қатесі, м", dec(pe, 3)], ["Бағыт қатесі, °", dec(he, 1)]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
@@ -444,23 +456,23 @@
     const st0 = h.get("kalman", null), st = st0 && typeof st0 === "object" ? st0 : {};
     const EX = [QS[2], RS[3]];   // сабақтың мысалы: q = 0,1, r = 4
     let q = QS.includes(st.q) ? st.q : 1, r = RS.includes(st.r) ? st.r : 1;   // бастапқы жұп мақсатқа жетпейді: баптайтын нәрсе бар
-    const run = () => { let x = h.DATA.x0 || 0, P = h.DATA.p0 || 10; return Z.map((z) => { x += h.DATA.u || 1; P += q; const K = P / (P + r); x += K * (z - x); P *= 1 - K; return [x, K]; }); };
+    const run = (qq, rr) => { let x = h.DATA.x0 || 0, P = h.DATA.p0 || 10; return Z.map((z) => { x += h.DATA.u || 1; P += qq; const K = P / (P + rr); x += K * (z - x); P *= 1 - K; return [x, K]; }); };
     const rmse = (e) => Math.sqrt(e.reduce((s, x, i) => s + (x - TR[i]) ** 2, 0) / e.length);
-    root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div><p class="fs-leg"><b>Калман коэффициенті K, қадам сайын</b></p><div data-k></div></div><div class="fs-ctl">
+    root.innerHTML = `${TWO}<div><p class="fs-leg"><b>Роботтың орны, метр (көлденеңінен - қадам)</b></p><div data-chart></div><div data-leg></div><p class="fs-leg"><b>Калман коэффициенті K, қадам сайын</b></p><div data-k></div></div><div class="fs-ctl">
         <p><b>q</b> - қозғалыс моделінің шуы (м²)</p><div class="fs-btns" role="group" aria-label="q">${QS.map((x) => `<button type="button" data-q="${x}">${dec(x, x < 0.1 ? 2 : x < 1 ? 1 : 0)}</button>`).join("")}</div>
         <p><b>r</b> - өлшемнің шуы (м²)</p><div class="fs-btns" role="group" aria-label="r">${RS.map((x) => `<button type="button" data-r="${x}">${dec(x, x < 1 ? 1 : 0)}</button>`).join("")}</div>
         <p class="fs-btns"><button type="button" data-ex>Мысалдағы q мен r</button></p><p class="mk-note" data-msg aria-live="polite"></p><ul class="fs-kv" data-kv></ul></div></div>
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
-    const seen = [];   // осы ашылғаннан бері қаралған жұптар (бастапқысы да): 3-сынақ соларды салыстырады
+    const kEx = run(...EX)[Z.length - 1][1];   // 0,146: 3-сынақтың нысанасы
     const tried = h.tries(root, "kalman", [
       ["r ең кіші мәнінде тұрсын. Сонда да мақсатқа жет: RMSE 1,0 м-ден аспасын.", (x) => x.r === Math.min(...RS) && x.e <= G, "Маякқа сенім жоғары болса да, модельге одан да көп сенсең, сызық тегіс шығады: екеуі бір-бірімен салыстырылады."],
-      ["Сүзгіні әдейі нашар бапта: RMSE-сі өлшемнің өз қатесінен 0,25 м-ден артық жақсармасын.", (x) => x.raw - x.e <= 0.25, "Модельдің шуын үлкен, өлшемнің шуын кіші деп жазсаң, сүзгі маяктың әр секірісінің соңынан еріп кетеді."],
-      ["q да, r де өзгеше екі жұп тап, бірақ K₃₀ мәндерінің айырмасы 0,005-тен аспасын.", (x) => seen.some((y) => y.q !== x.q && y.r !== x.r && Math.abs(y.k - x.k) <= 0.005), "Соңғы K-ны q мен r-дың өздері емес, қатынасы анықтайды: екеуін бірдей есе өсірсең, K сол күйі қалады."],
+      ["Сүзгіні әдейі нашар бапта: RMSE-сі өлшемнің RMSE-сінен ең көбі 0,25 м ғана аз болсын.", (x) => x.raw - x.e <= 0.25, "Модельдің шуын үлкен, өлшемнің шуын кіші деп жазсаң, сүзгі маяктың әр секірісінің соңынан ереді."],
+      [`Мысалдағы жұпта (q = ${dec(EX[0], 1)}, r = ${dec(EX[1], 0)}) K₃₀ = ${dec(kEx, 3)}. q-ды да, r-ды да өзгертіп, дәл осы K₃₀-ды қайта шығар.`, (x) => x.q !== EX[0] && x.r !== EX[1] && Math.abs(x.k - kEx) < 0.0005, "Соңғы K-ны q мен r-дың өздері емес, қатынасы анықтайды: екеуін бірдей есе өзгертсең, K сол күйі қалады."],
     ]);
     const draw = () => {
       root.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.q) === q)));
       root.querySelectorAll("button[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
-      const out = run(), est = out.map((o) => o[0]), e = rmse(est), raw = rmse(Z), ok = e <= G;
+      const out = run(q, r), est = out.map((o) => o[0]), e = rmse(est), raw = rmse(Z), ok = e <= G;
       root.querySelector("[data-chart]").innerHTML = S.chart([{ d: TR.map((x, i) => [i + 1, x]), cls: "c" }, { d: Z.map((z, i) => [i + 1, z]), cls: "b", dots: true }, { d: est.map((x, i) => [i + 1, x]), cls: "a" }],
         { x0: 0, x1: 32, y0: -5, y1: 35 }, "Шын орын, өлшемдер және сүзгінің бағасы, метр; көлденеңінен - қадам");
       root.querySelector("[data-leg]").innerHTML = S.legend([["c", "Шын орын"], ["b", "Маяктың өлшемі", "dot"], ["a", "Калман бағасы"]]);
@@ -469,11 +481,10 @@
         ["Мақсат (RMSE ≤ " + dec(G, 1) + ")", ok ? "орындалды ✓" : "әлі емес"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
       const kk = out[out.length - 1][1];
       root.querySelector("[data-msg]").textContent = (kk > 0.6 ? "K үлкен: сүзгі маякқа қатты сенеді, сондықтан оның шуын да қайталап тұр." : kk > 0.25 ? "K орташа: сүзгі маяк пен өз болжамын араластырып отыр." : "K кіші: сүзгі көбіне өз болжамына сүйенеді, сызық тегіс.")
-        + (ok ? ` RMSE өлшемдегі ${un(raw, 2, "м")} орнына ${un(e, 2, "м")}.` + (q <= 0.05 ? " Бірақ робот тайғанап кетсе, мұндай сүзгі шындыққа баяу жетеді." : "") : ` Мақсатқа жету үшін RMSE-ні тағы ${un(e - G, 2, "м")} азайту керек.`);
+        + (ok ? ` RMSE өлшемдегі ${un(raw, 2, "м")} орнына ${un(e, 2, "м")}.` + (q <= 0.05 ? " Бірақ робот тайғанап кетсе, мұндай сүзгі шындыққа баяу жетеді." : "") : ` Мақсатқа жету үшін RMSE-ні тағы ${un(e - G, e - G < 0.01 ? 3 : 2, "м")} азайту керек.`);
       const s = h.get("kalman", {}) || {};
       h.put("kalman", Object.assign(s, { q, r, goal: !!s.goal || ok }));
       tried({ q, r, e, raw, k: kk });
-      seen.push({ q, r, k: kk });
     };
     root.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { q = Number(b.dataset.q); draw(); }));
     root.querySelectorAll("button[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
@@ -509,7 +520,7 @@
     const ins = [...root.querySelectorAll("input[type=range]")];
     const tried = h.tries(root, "conv", [
       ["Собель нәтижесі 0, ал терезесінде әртүрлі сандар тұрған пиксель тап.", (x) => (x.mode === "sx" || x.mode === "sy") && Math.abs(x.y) < 1e-9 && new Set(x.win).size > 1, "Нөл әрқашан «біркелкі» деген сөз емес: бір Собель екінші бағыттағы жиекті көрмейді."],
-      ["Суреттің ең ашық пикселі 80. Айқындау ядросымен 200-ден асатын нәтиже шығар.", (x) => x.mode === "sharp" && x.y > 200, "Қораптың бұрышында айырма екі жақтан қосылады. Мұндай мәнді экранға шығарарда 0-100 аралығына қиып алады."],
+      ["Суреттің ең ашық пикселі 80. Айқындау ядросымен 200-ден асатын нәтиже шығар.", (x) => x.mode === "sharp" && x.y > 200, "Қораптың бұрышында айырма екі жақтан қосылады. Мұндай суретті экранға шығарғанда 100-ден асқан мән 100-ге теңестіріледі."],
       ["Модуль режимінің шегін көтер: белгіленген пиксель үшеуден аспасын, бірақ бәрі де жоғалмасын.", (x) => x.mode === "mag" && x.over > 0 && x.over <= 3, "Ең күштілері қораптың бұрыштарында қалды: ол жерде Gx те, Gy те нөл емес, сондықтан модуль екеуінен де үлкен."],
     ]);
     const fmt = (x) => (mode === "blur" || mode === "mag" ? dec(x, 1) : dec(x, 0));
@@ -522,14 +533,14 @@
         return `<td>${inW ? "<mark>" + x + "</mark>" : x}</td>`;
       }).join("") + "</tr>").join("");
       const title = (modes.find((m) => m[0] === mode) || ["", ""])[1];
-      root.querySelector("[data-cap]").textContent = `Шығыс карта ${n}×${n}: ${title}` + (mode === "mag" ? ` (белгіленгені - |G| ≥ ${v.th})` : "");
+      root.querySelector("[data-cap]").textContent = `Шығыс карта ${n}×${n}: ${title}` + (mode === "mag" ? ` (белгіленгені - |G|\u00a0≥\u00a0${v.th})` : "");
       root.querySelector("[data-out]").innerHTML = out.map((r, y) => "<tr>" + r.map((x, c) => {
         let t = fmt(x);
         if (mode === "mag" && x >= v.th) t = "<mark>" + t + "</mark>";
         if (y === I && c === J) t = "<b>[" + t + "]</b>";
         return `<td>${t}</td>`;
       }).join("") + "</tr>").join("");
-      const rows = [["Таңдалған пиксель", `${v.i}-жол, ${v.j}-баған`]];
+      const rows = [["Таңдалған пиксель", `<span style="white-space:nowrap">${v.i}-жол,</span> <span style="white-space:nowrap">${v.j}-баған</span>`]];
       if (mode === "mag") rows.push(["Gx", dec(gx[I][J], 0)], ["Gy", dec(gy[I][J], 0)], ["|G| = √(Gx² + Gy²)", dec(mag[I][J], 1)],
         ["|G| ≥ шек", mag.reduce((a, r) => a + r.filter((x) => x >= v.th).length, 0) + " / " + n * n + " пиксель"]);
       else {
@@ -539,12 +550,12 @@
       }
       root.querySelector("[data-kv]").innerHTML = kvs(rows);
       const win = [0, 1, 2].flatMap((a) => IMG[I + a].slice(J, J + 3)), y = out[I][J], c = win[4], flat = new Set(win).size === 1, side = (a, b) => (y > 0 ? `Терезенің ${a} жағы ашығырақ` : `Терезенің ${b} жағы ашығырақ`);
-      root.querySelector("[data-msg]").textContent = mode === "mag" ? (!y ? "Gx те, Gy те нөл: бұл жерде жиек жоқ." : y >= v.th ? "Модуль шектен өтті: робот бұл пикселді жиек деп белгілейді." : "Модуль шекке жетпеді: робот мұны жиек деп санамайды.")
+      root.querySelector("[data-msg]").textContent = mode === "mag" ? (!v.th ? "Шек 0 болса, бүкіл сурет белгіленеді: тіпті біркелкі фон да «жиек» болып шығады." : !y ? "Gx те, Gy те нөл: бұл жерде жиек жоқ." : y >= v.th ? "Модуль шектен өтті: робот бұл пикселді жиек деп белгілейді." : "Модуль шекке жетпеді: робот мұны жиек деп санамайды.")
         : flat ? "Терезедегі тоғыз сан бірдей: " + (mode === "sx" || mode === "sy" ? "өзгеріс жоқ, сондықтан Собель нөл береді." : "ядро ортаңғы пикселді өзгертпеді.")
         : mode === "sx" ? (y ? side("оң", "сол") + ": мұнда тік жиек бар, шамасы - күші, таңбасы - бағыты." : "Терезенің сол және оң жағы тең: Собель X тік жиек таппады.")
         : mode === "sy" ? (y ? side("төменгі", "жоғарғы") + ": мұнда көлденең жиек бар, шамасы - күші, таңбасы - бағыты." : "Терезенің жоғарғы және төменгі жағы тең: Собель Y көлденең жиек таппады.")
         : mode === "blur" ? `Ортаңғы пиксель ${c} еді, көршілерімен орташасы ${dec(y, 1)}: сурет осы жерде жұмсарды.`
-        : `Ортаңғы пиксель ${c} еді, айқындаудан кейін ${dec(y, 0)}: ` + (Math.abs(y - c) < 1e-9 ? "төрт көршісінің орташасына тең болғандықтан өзгермеді." : `төрт көршісінен ${y > c ? "ашық" : "күңгірт"} екені енді анығырақ көрінеді.`);
+        : `Ортаңғы пиксель ${c} еді, айқындаудан кейін ${dec(y, 0)}: ` + (Math.abs(y - c) < 1e-9 ? "төрт көршісінің орташасына тең болғандықтан өзгермеді." : `төрт көршісінің орташасынан ${y > c ? "ашық" : "күңгірт"} болатын, енді бұл айырма бес есе үлкейді.`);
       h.put("conv", Object.assign(h.get("conv", {}) || {}, { v: { mode, i: v.i, j: v.j, th: v.th } }));
       tried({ mode, y, win, over: mag.reduce((a, r) => a + r.filter((x) => x >= v.th).length, 0) });
     };
@@ -565,7 +576,7 @@
     const v = { score: B.score, nms: B.nms, match: B.match };
     ["score", "nms", "match"].forEach((k) => { if (typeof sv[k] === "number" && isFinite(sv[k])) v[k] = sv[k]; });
     const F = [["score", "Сенімділік шегі", 0, 1, 0.05, ""], ["nms", "NMS шегі (IoU)", 0.1, 1, 0.05, ""], ["match", "Сәйкестік шегі (IoU)", 0.1, 0.9, 0.05, ""]];
-    root.innerHTML = `<div class="fs-lab"><div><div data-svg></div><p class="fs-leg"><span><i class="b"></i>шын рамка (белгілеуші)</span><span><i class="a"></i>детекция: өтті</span><span><i class="c"></i>өшті не шектен төмен</span></p>
+    root.innerHTML = `${TWO}<div><div data-svg></div><p class="fs-leg"><span><i class="b"></i>шын рамка (белгілеуші)</span><span><i class="a"></i>детекция: өтті</span><span><i class="c"></i>өшті не шектен төмен</span></p>
         <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Детектордың алты рамкасы"><table class="fs-tab"><caption>Детектордың алты рамкасы</caption><thead><tr><th scope="col">Рамка</th><th scope="col">Сенімділік</th>
         <th scope="col">Ең жақсы IoU</th><th scope="col">Күйі</th></tr></thead><tbody data-tb></tbody></table></div></div>
       <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<p class="mk-note" data-msg aria-live="polite"></p><ul class="fs-kv" data-kv></ul></div></div>

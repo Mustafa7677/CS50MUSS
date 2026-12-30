@@ -1,5 +1,5 @@
 // AI және бизнесті автоматтандыру академиясы: «Сынап көр» сынақтарының шешімдері (tests/e2e/tries.spec.js)
-const fill = async (a, o) => { for (const [k, v] of Object.entries(o)) await a.locator(`[name="${k}"]`).fill(v); };
+const fill = async (a, o) => { for (const [k, v] of Object.entries(o)) { const f = a.locator(`[name="${k}"]`); await f.fill(v); await f.blur(); } };
 const row = async (a, i, o) => { for (const [k, v] of Object.entries(o)) await a.locator(`tr[data-i="${i}"] [name=${k}]`).fill(v); };
 const rate = async (a, i, o) => { for (const [k, v] of Object.entries(o)) await a.locator(`tr[data-i="${i}"] [data-k=${k}]`).selectOption(v); };
 const step = async (a, t, lane, type) => { await a.locator("[name=t]").fill(t); await a.locator("[name=lane]").selectOption(lane); await a.locator("[name=type]").selectOption(type); await a.getByRole("button", { name: "Қосу", exact: true }).click(); };
@@ -30,15 +30,17 @@ module.exports = [
     await row(a, 0, { n: "2" }); await row(a, 1, { n: "5" }); await row(a, 2, { n: "2" }); await row(a, 3, { n: "3" });
   }],
   ["a04", "matrix", async (a) => {
-    await rate(a, 1, { risk: "2" });
+    await rate(a, 1, { risk: "2", rule: "4" });
     await rate(a, 0, { rule: "1", data: "5", risk: "5" });
     await rate(a, 1, { risk: "5" });
     for (const t of ["Шағымды өңдеу", "Сирек есеп", "Жұмыс уақытына жауап"]) { await a.locator("[name=t]").fill(t); await a.getByRole("button", { name: "Қосу" }).click(); }
-    await rate(a, 2, { data: "1" }); await rate(a, 3, { vol: "1" }); await rate(a, 4, { rule: "5" });
+    const all = { vol: "4", rule: "4", data: "4", stab: "4", risk: "2" };   // ұсыныс бес баға түгел қойылғанда ғана шығады
+    await rate(a, 2, { ...all, data: "1" }); await rate(a, 3, { ...all, vol: "1" }); await rate(a, 4, all);
   }],
   ["a05", "roi", async (a) => {
     await fill(a, { build: "6 000 000", share: "80", save: "7,5" });
-    await fill(a, { build: "3 000 000", save: "5", share: "8" });
+    await a.locator("[data-back]").click();
+    await fill(a, { share: "8" });
     await fill(a, { build: "100 000", share: "11", run: "120000" });
   }],
   ["a06", "swimlane", async (a) => {
@@ -61,6 +63,7 @@ module.exports = [
     const run = () => a.getByRole("button", { name: "Іске қосу: 12 өтінім" }).click();
     await fill(a, { "kw-delivery": "курьер, мекенжай, күнін" }); await run();
     await a.locator("[name=dedupe]").uncheck(); await fill(a, { limit: "10 000" }); await run();
+    await a.locator("[data-back]").click();
     await fill(a, { "kw-refund": "", "kw-delivery": "", "kw-question": "" }); await run();
   }],
   ["a09", "reqs", async (a) => {

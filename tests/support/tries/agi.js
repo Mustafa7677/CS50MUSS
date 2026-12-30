@@ -4,6 +4,7 @@ const train = async (a, page, o) => {
   for (const [k, v] of Object.entries(o)) { const f = a.locator(`[name=${k}]`); if (k === "own") await f.fill(v); else await f.selectOption(v); }
   await a.locator("[data-run]").click();
 };
+const ok = (a, i) => a.locator(`xpath=following-sibling::section[contains(@class, "mk-try")][1]//li[${i}][contains(@class, "is-ok")]`).waitFor();
 module.exports = [
   ["a01", "gd", async (a, page) => {
     await page.emulateMedia({ reducedMotion: "reduce" });   // аралық кадрсыз: нәтиже бірден
@@ -20,8 +21,9 @@ module.exports = [
   }],
   ["a03", "attn", async (a) => {
     await a.locator("[data-ex]").click();
-    for (const [k, v] of Object.entries({ s1: "0,71", s2: "−1.06", s3: "1,41", a0: "0,65", a1: "0,11", a2: "0,02", a3: "0,22" })) await a.locator(`[name=${k}]`).fill(v);
-    await a.locator("[data-check]").click();
+    for (const [k, v] of Object.entries({ s1: "0,71", s2: "−1.06", s3: "1,41", a0: "0,65", a1: "0,5", a2: "0,02", a3: "0,22" })) await a.locator(`[name=${k}]`).fill(v);
+    await a.locator("[data-check]").click(); await ok(a, 1);   // бір салмақ қате болса да, төрт ұпай есептеледі
+    await a.locator("[name=a1]").fill("0,11"); await a.locator("[name=a1]").press("Enter");
     await slide(a, "q0", 0); await slide(a, "q1", 1.5);
     await slide(a, "q1", 0);
   }],
@@ -37,14 +39,15 @@ module.exports = [
     await a.locator("[data-s]").fill("көреді робот адам");
   }],
   ["a06", "fit", async (a) => {
-    await a.locator("[data-d='2']").click();
-    await a.locator("[data-d='5']").click(); await a.locator("[data-d='6']").click();
+    await a.locator("[data-d='5']").click(); await a.locator("[data-d='6']").click(); await ok(a, 2);
+    await a.locator("[data-d='9']").click(); await slide(a, "x", -0.47); await ok(a, 1);
     await slide(a, "x", -0.99);
   }],
   ["a07", "value", async (a) => {
     const all = a.locator("[data-all]"), base = a.locator("[data-base]");
     await slide(a, "g", 0.3); await all.click();
-    await base.click(); await slide(a, "slip", 0.1); await all.click();
+    await base.click(); await slide(a, "r", -1); await slide(a, "slip", 0.4); await slide(a, "g", 0.97); await all.click(); await ok(a, 2);
+    await base.click();
     await slide(a, "g", 0.95); await slide(a, "r", 1); await all.click();
   }],
   ["a08", "bandit", async (a) => {

@@ -25,15 +25,17 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const words = (t) => (String(t || "").match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
-  const fmt = (n) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(Math.round(n));
+  const minus = (s) => s.replace(/^-(?=0(?:,0+)?$)/, "").replace(/^-/, "−");   // нағыз минус: «-5» емес, «−5»; «-0» жоқ
+  const fmt = (n) => minus(new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(Math.round(n)));
   const me = document.currentScript && document.currentScript.src;
   const ROOT = me ? me.replace(/assets\/js\/career\.js(\?.*)?$/, "") : "../../";
   const DATA = (() => { const d = document.getElementById("mk-data"); try { return d ? JSON.parse(d.textContent) : {}; } catch (e) { return {}; } })();
 
   function copyBtn(btn, getText) {
+    const own = btn.textContent;
     btn.addEventListener("click", () => {
       const t = getText();
-      const done = () => { btn.textContent = "Көшірілді ✓"; const app = btn.closest(".mk-app"), say = app && app.nextElementSibling; if (say && say.matches("[data-say]")) say.textContent = "Көшірілді"; setTimeout(() => { btn.textContent = "Көшіру"; }, 1600); };
+      const done = () => { btn.textContent = "Көшірілді ✓"; const app = btn.closest(".mk-app"), say = app && app.nextElementSibling; if (say && say.matches("[data-say]")) say.textContent = "Көшірілді"; setTimeout(() => { btn.textContent = own; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => {});
       else {
         const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
@@ -42,11 +44,19 @@
       }
     });
   }
-  // Басып шығару: тек берілген бөлік (CSS: body.mk-printing)
+  /* Басып шығару: тек берілген бөліктің көшірмесі басылады, беттің қалғаны орын алмайды (CSS: body.mk-printing). Қалғанын көрінбейтін етіп қана
+     қойса, оның орны сақталып, PDF соңына бос беттер қосылады. */
   function printOnly(node) {
-    node.classList.add("mk-print-target");
+    const art = node.closest(".mk"), box = document.createElement("div"), copy = node.cloneNode(true), old = node.querySelectorAll("input,select,textarea");
+    copy.querySelectorAll("input,select,textarea").forEach((f, i) => { f.removeAttribute("name"); if (f.type === "checkbox" || f.type === "radio") f.checked = old[i].checked; else f.value = old[i].value; });
+    document.querySelectorAll(".mk-solo").forEach((x) => x.remove());
+    box.className = "mk mk-solo";
+    box.style.cssText = (art && art.style.cssText) || "";
+    copy.classList.add("mk-print-target");
+    box.append(copy);
+    document.body.append(box);
     document.body.classList.add("mk-printing");
-    const off = () => { document.body.classList.remove("mk-printing"); node.classList.remove("mk-print-target"); removeEventListener("afterprint", off); };
+    const off = () => { removeEventListener("afterprint", off); document.body.classList.remove("mk-printing"); box.remove(); };
     addEventListener("afterprint", off);
     window.print();
     setTimeout(off, 1000);
@@ -58,7 +68,7 @@
     return o;
   }
   function fillForm(root, o) {
-    if (!o) return;
+    if (!o || typeof o !== "object") return;   // бүлінген жазба құралды тоқтатпайды
     root.querySelectorAll("[name]").forEach((f) => {
       if (!(f.name in o)) return;
       if (f.type === "checkbox") f.checked = !!o[f.name]; else f.value = o[f.name];
@@ -69,36 +79,56 @@
     // сан өрісі type="number" емес: ағылшынша интерфейсте браузер «2,2»-ні «22» деп оқиды. Үтірді де, нүктені де num() түсінеді
     : `<label class="mk-f"><span>${esc(label)}</span><input name="${name}" ${type === "number" ? 'type="text" inputmode="decimal"' : `type="${type || "text"}"`} placeholder="${esc(ph || "")}" autocomplete="off"></label>`;
 
-  const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[\s\u00a0₸$%]/g, "")); return isFinite(x) ? x : d; };
-  const dec = (x, d) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d === undefined ? 1 : d }).format(x);   // 1234.56 -> «1 234,6»
-  const whole = (t) => t.replace(/(\d) (?=\d{3}(?!\d)|[₸%$])/g, "$1\u00a0");   // «400 000 ₸» жол соңында бөлінбейді
+  const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace("−", "-").replace(",", ".").replace(/[\s\u00a0₸$%]/g, "")); return isFinite(x) ? x : d; };
+  const dec = (x, d) => minus(new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d === undefined ? 1 : d }).format(x));   // 1234.56 -> «1 234,6»
+  const whole = (t) => t.replace(/(\d) (?=\d{3}(?!\d)|[₸%$]|(?:мс|с|мин|px|мм|см|км|м|кг|г|Гц|кГц|МГц|КБ|МБ|ГБ|ТБ)(?![\p{L}\d]))/gu, "$1\u00a0");   // «400 000 ₸» пен «15 с» жол соңында бөлінбейді
   const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 
   /* «Сынап көр»: құралдың шағын сынақтары. list = [[тапсырма, (күй) => орындалды ма, түйіні], ...]. Қайтарған функцияны құрал әр есептен кейін
-     өз күйімен шақырады. Оқушы құралға тимейінше ештеңе белгіленбейді; орындалғаны «tries» өрісінде тек 1/0 болып сақталады. */
+     өз күйімен шақырады. Оқушы құралға тимейінше ештеңе белгіленбейді; орындалғаны «tries» өрісінде тек 1/0 болып сақталады.
+     Аралық күй саналмайды: «2000» жолындағы «2» не сырғып бара жатқан жүгірткі 0,9 секунд тоқтағанда не өрістен шыққанда ғана қаралады; қате сан тұрған өріс те. */
   function tries(root, id, list) {
     const old = (get("tries", {}) || {})[id], done = list.map((_, i) => (Array.isArray(old) && old[i] ? 1 : 0));
     const nb = (t) => whole(esc(t));
     const box = el(`<section class="mk-try" aria-label="Сынап көр"><p class="mk-try-h"><b>Сынап көр</b> <span></span></p>
       <ol>${list.map(([t, , why]) => `<li><span>${nb(t)}</span><small hidden>${nb(why)}</small></li>`).join("")}</ol><p class="mk-try-s" role="status"></p></section>`);
     const li = [...box.querySelectorAll("li")];
-    let touched = false;
+    let touched = false, moving = false, keyed = false, at = 0, wait = null, timer = 0, from = null;
     const paint = () => {
       li.forEach((x, i) => { x.classList.toggle("is-ok", !!done[i]); x.querySelector("small").hidden = !done[i]; });
       box.querySelector(".mk-try-h span").textContent = `${done.filter(Boolean).length} / ${list.length}`;
     };
-    ["input", "change", "click", "keydown", "pointerdown"].forEach((t) => root.addEventListener(t, () => { touched = true; }, true));
+    ["input", "change", "click", "keydown", "pointerdown"].forEach((t) => root.addEventListener(t, () => { touched = true; if (t === "keydown") keyed = true; else if (t === "pointerdown") keyed = false; }, true));
+    root.addEventListener("input", (e) => {
+      const f = e.target, k = e.inputType || "";
+      if (f !== from) flush();   // басқа өріске көшті: алдыңғысы біткен
+      from = f;
+      moving = f.type === "range" || f.type === "color" || /^(insertCompositionText|deleteContent)/.test(k) || (k === "insertText" && (e.data || "").length < 2);
+      at = performance.now();
+    }, true);
+    const flush = () => { clearTimeout(timer); const w = wait; wait = null; if (w) check(w[0]); };
+    ["change", "click"].forEach((t) => root.addEventListener(t, (e) => {
+      if (keyed && t === "change" && e.target.type === "range") return;   // бағыттауышпен әр қадам «change» береді: ол да аралық күй
+      moving = false; if (wait) setTimeout(flush, 0);
+    }, true));
+    addEventListener("pagehide", flush);
     paint();
     root.after(box);
     return (state) => {
       if (!touched) return;
+      clearTimeout(timer); wait = [state];
+      if (moving) timer = setTimeout(flush, Math.max(0, 900 - (performance.now() - at))); else queueMicrotask(flush);   // құрал сызып болған соң: қате өрістің белгісі де жаңарған
+    };
+    function check(state) {
+      if ([...root.querySelectorAll('input[inputmode][aria-invalid="true"]')].some((f) => f.value.trim())) return;
       const now = [];
       list.forEach(([, f], i) => { let ok = false; if (!done[i]) try { ok = !!f(state); } catch (e) { ok = false; } if (ok) { done[i] = 1; now.push(i); } });
       if (!now.length) return;
       put("tries", { ...(get("tries", {}) || {}), [id]: done });
       paint();
-      box.querySelector(".mk-try-s").textContent = done.every(Boolean) ? "Барлық сынақ орындалды ✓" : `${now[0] + 1}-сынақ орындалды ✓`;
-    };
+      document.dispatchEvent(new CustomEvent("ao17:tried"));   // «Құрал» қанаты (ao-wings.js)
+      box.querySelector(".mk-try-s").textContent = done.every(Boolean) ? "Барлық сынақ орындалды ✓" : `${now.map((i) => i + 1).join(", ")}-сынақ орындалды ✓`;
+    }
   }
 
   // ================================================================ 12 құралдың ортақ бөліктері
@@ -119,6 +149,12 @@
   const hasNum = (t) => nums(t).length > 0;
   // «сайтым», «ботым» - зат есім, етістік емес: -тым/-тім жалғауын іздегенде алып тасталады
   const noNouns = (t) => String(t || "").replace(/(^|[^\p{L}])(?:бот|сайт|скрипт|чат|макет|клиент|проект|аккаунт|пакет|документ|формат|сертификат|эксперимент|студент|контакт|мақсат|міндет|уақыт|қабілет|құжат|сұхбат|хат|бет|сурет|қызмет|ақпарат|интернет|элемент|объект|агент|талант|байт|код|метод|жад|слайд)(?:ым|ім)(?=$|[^\p{L}])/giu, "$1 ");
+  // Өрістің өзін тексеру: қатесі экран оқығышына да белгіленеді, ондай сан тұрғанда «Сынап көр» есептелмейді (h.tries)
+  function limF(f, ...a) {
+    const out = a[5], n = out.length, x = lim(f.value, ...a);
+    if (out.length > n) f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid");
+    return x;
+  }
   // Сан өрісі: қате не шектен тыс мән үнсіз ауыстырылмайды, out тізіміне хабар түседі. money - «400.000» пен «400,000» мыңдық деп оқылады
   function lim(raw, lo, hi, def, name, unit, out, money) {
     let t = String(raw == null ? "" : raw).trim();
@@ -129,18 +165,6 @@
     if (!isFinite(x)) { out.push(`${name}: тек санмен жаз. Әзірге есепте ${dec(def)}${unit}.`); return def; }
     if (x < lo || x > hi) { const y = x < lo ? lo : hi; out.push(`${name}: ${dec(lo)}-${dec(hi)} аралығында болсын. Әзірге есепте ${dec(y)}${unit}.`); return y; }
     return x;
-  }
-  /* Түйіндеме мен жоспарды басу. printOnly беттің қалған бөлігін көрінбейтін етеді, бірақ орны қалады: PDF-тің соңына бос беттер қосылады.
-     Сондықтан көшірмесі ғана басылады, қалғаны орын алмайды: түйіндеме шынымен бір бет болып шығады. */
-  function printAlone(node) {
-    document.querySelectorAll("[data-solo]").forEach((x) => x.remove());
-    const art = node.closest(".mk"), copy = node.cloneNode(true), box = el('<div class="mk" data-solo></div>');
-    const css = el("<style data-solo>@media screen { div[data-solo] { display: none; } } @media print { body.mk-printing { min-height: 0 !important; } body.mk-printing > :not([data-solo]) { display: none !important; } }</style>");
-    box.setAttribute("style", (art && art.getAttribute("style")) || "");
-    box.append(copy);
-    document.body.append(css, box);
-    printOnly(copy);
-    setTimeout(() => { box.remove(); css.remove(); }, 1100);
   }
   /* Мысал батырмасы. Мысал оқушының мәтінін өшірмейді: қайта басса, өз мәтіні оралады. Тиіспеген мысал оқушының жұмысы болып
      сақталмайды; оқушының бұрынғы мәтіні тұрса, мысалдың өзгергені де сақталмайды. */
@@ -225,7 +249,7 @@
     ]);
     const draw = () => {
       const a = ac.find((x) => x.id === root.querySelector("[name=ac]").value) || ac[0], out = [];
-      const h = lim(root.querySelector("[name=h]").value, 1, 40, 5, "Аптасына сағат", " сағат", out);
+      const h = limF(root.querySelector("[name=h]"), 1, 40, 5, "Аптасына сағат", " сағат", out);
       if (!root.querySelector("[name=h]").value.trim()) out.push("Аптасына неше сағат бөлетініңді жаз: әзірге есепте 5 сағат.");
       const slow = h < 4, span = slow ? 2 : 1, weeks = 12 * span, total = weeks * h, day = h * 60 / 7, each = Math.round(5 * span * h * 60 / a.lab.length);
       const steps = [];
@@ -249,7 +273,7 @@
     };
     root.addEventListener("input", draw);
     root.addEventListener("change", draw);
-    root.querySelector("[data-print]").addEventListener("click", () => printAlone(root.querySelector("[data-o]")));
+    root.querySelector("[data-print]").addEventListener("click", () => printOnly(root.querySelector("[data-o]")));
     draw();
   }
 
@@ -394,9 +418,9 @@
   const CV_EX = { hl: "kk", name: "Айгерім Сейтқали", role: "Junior Backend Developer", email: "aigerim@example.com", city: "Алматы", gh: "github.com/example", sum: "Python мен Flask-та жұмыс істеп тұрған екі жобам бар. Backend бағытында тағылымдама іздеймін.",
     sl: "Python, JavaScript", sf: "Flask", st: "Git, SQLite", p1n: "Village Weather", p1l: "github.com/example/village-weather", p1b: "Ашық API-ден 7 күндік болжам алып, суаруға жарайтын күндерді белгілейтін бет жасадым\nБеттің ашылуын 3 секундтан 1 секундқа қысқарттым",
     p2n: "Duty Bot", p2l: "github.com/example/duty-bot", p2b: "28 оқушыға кезекшілікті еске салуды Telegram-бот арқылы автоматтандырдым\nPytest-пен 20 автотест жаздым", edu: "Мектеп, 11-сынып", spk: "Қазақ (ана тілі), орыс (еркін), ағылшын (B1)" };
-  // Басқандағы A4 беттің неше пайызы толады: көшірмесі дәл басылатын өлшеммен (career.css, @media print: 10,5pt; шеті 10 мм) көзге көрінбей өлшенеді
+  // Басқандағы A4 беттің неше пайызы толады: көшірмесі дәл басылатын өлшеммен (career.css, @media print: 10,5pt; style.css, @page: шеті 14 мм) көзге көрінбей өлшенеді
   function pageShare(sheet) {
-    const box = el('<div class="mk" aria-hidden="true" style="position:absolute;left:0;top:0;width:190mm;height:277mm;overflow:hidden;visibility:hidden"></div>'), c = sheet.cloneNode(true);
+    const box = el('<div class="mk" aria-hidden="true" style="position:absolute;left:0;top:0;width:182mm;height:269mm;overflow:hidden;visibility:hidden"></div>'), c = sheet.cloneNode(true);
     c.style.cssText = "aspect-ratio:auto;max-height:none;overflow:visible;padding:0;width:100%;font-size:10.5pt";
     c.querySelector("h3").style.fontSize = "18pt";
     box.append(c); document.body.append(box);
@@ -460,7 +484,7 @@
     };
     root.addEventListener("input", draw);
     root.addEventListener("change", draw);
-    root.querySelector("[data-print]").addEventListener("click", () => printAlone(root.querySelector("[data-o]")));
+    root.querySelector("[data-print]").addEventListener("click", () => printOnly(root.querySelector("[data-o]")));
     draw();
   }
 
@@ -483,10 +507,9 @@
   function toolBullet(root) {
     const saved = flat("bullet"), MAX = 6000, ROWS = 30;
     root.innerHTML = `<label class="mk-f"><span>Тармақтар (әр жолға біреу)</span><textarea name="t" rows="6" placeholder="Сайттың бэкендіне жауапты болдым&#10;Automated the weekly report with Python, cutting it from 2 hours to 5 minutes"></textarea></label>${EX_BTN("Әлсіз мысалды қою")}
-      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><p class="mk-note" data-w></p><div class="mk-tw" tabindex="0" role="region" aria-label="Тармақтар кестесі" hidden><table class="mk-tab mk-bt"><thead><tr><th scope="col">Тармақ</th><th scope="col">Етістік</th><th scope="col">Сан</th><th scope="col">Ұзындық</th><th scope="col">Кеңес</th></tr></thead><tbody data-o></tbody></table></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><p class="mk-note" data-w></p><ul class="mk-res" data-o></ul></div>`;
     const ta = root.querySelector("textarea");
     ta.value = saved.text || "";
-    ta.style.fontFamily = "inherit"; ta.style.fontSize = "1rem";   // код емес, кәдімгі мәтін
     const smp = sample(root, root, { t: BUL_EX });
     // «12 000», «12,000» және «1,2», «1.2» - бірдей сан
     const same = (x, y) => { const k = (t) => [t.replace(",", "."), t.replace(/[.,](?=\d{3}(?!\d))/g, "")]; return k(x).some((a) => k(y).some((b) => +a === +b)); };
@@ -495,7 +518,7 @@
       ["Етістігі ✓, саны ✓ болса да, құрал күшті демейтін тармақ жаз.", (x) => x.rs.some(([, r]) => r.verb && r.num && !r.len), "Етістік пен сан жеткіліксіз: тым қысқа тармақ нені, немен жасағаныңды жасырады, тым ұзынын оқымай өтеді."],
       ["Бір жетістікті екі тілде жаз: қазақшасы да, ағылшыншасы да үш ✓ алсын, саны бірдей болсын.", (x) => x.ok.some(([a]) => CYR.test(a) && x.ok.some(([b]) => !CYR.test(b) && nums(b).some((n) => nums(a).some((y) => same(n, y))))), "Тіл ауысса, етістіктің орны ауысады: қазақшада сөйлем соңы, ағылшыншада басы. Ал сан екеуінде де сол."],
     ]);
-    const mark = (b) => b ? '<td class="is-ok">✓</td>' : '<td class="is-no">✗</td>';
+    const mark = (b, t) => `<span style="margin-right:14px;white-space:nowrap;font-weight:700;color:var(--${b ? "ok" : "bad"})">${b ? "✓" : "✗"} ${t}</span>`;   // тізім: кесте телефонда экранға сыймайды
     const draw = () => {
       const all = ta.value.split("\n").map((x) => x.trim()).filter(Boolean), ls = all.slice(0, ROWS), rs = ls.map((l) => [l, checkBullet(l)]), ok = rs.filter(([, r]) => r.ok), notes = [];
       root.querySelector("[data-s]").innerHTML = ls.length ? `<b>${ok.length} / ${ls.length}</b> тармақ күшті.` : "Тармақтарыңды жаз не әлсіз мысалды аш: тексеру бірден басталады.";
@@ -504,8 +527,7 @@
       if (all.length > ROWS) notes.push(`Алғашқы ${ROWS} тармақ тексерілді.`);
       if (ta.value.length > MAX) notes.push(`Мәтін тым ұзын: құрылғыда алғашқы ${fmt(MAX)} таңбасы ғана сақталады.`);
       root.querySelector("[data-w]").textContent = notes.join(" ");
-      root.querySelector(".mk-tw").hidden = !ls.length;
-      root.querySelector("[data-o]").innerHTML = rs.map(([l, r]) => `<tr><td>${esc(l)}</td>${mark(r.verb)}${mark(r.num)}${mark(r.len)}<td>${esc(r.tip)}</td></tr>`).join("");
+      root.querySelector("[data-o]").innerHTML = rs.map(([l, r]) => `<li>${esc(l)}<br>${mark(r.verb, "етістік")} ${mark(r.num, "сан")} ${mark(r.len, "ұзындық")}<small>${esc(r.tip)}</small></li>`).join("");
       if (smp.keep()) put("bullet", { text: ta.value.slice(0, MAX), strong: ok.length, total: ls.length });
       tried({ rs, ok });
     };
@@ -526,7 +548,7 @@
       <h3>Өтінімдер кестесі</h3>
       <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required maxlength="80" autocomplete="off"></label><label class="mk-f"><span>Лауазым</span><input name="r" maxlength="80" autocomplete="off"></label>
         <label class="mk-f mk-f-s"><span>Күні</span><input name="d" type="date"></label><p class="mk-f mk-f-b"><button class="btn gold" type="submit">Қосу</button></p></form>
-      <p class="mk-score" data-sum aria-live="polite"></p><p class="mk-note" data-rate></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Лауазым</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
+      <p class="mk-score" data-sum aria-live="polite"></p><p class="mk-note" data-rate></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab mk-cards"><thead><tr><th scope="col">Компания</th><th scope="col">Лауазым</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
     const lf = root.querySelector(".mk-grid2");
     fillForm(lf, flat("letter"));
     const smp = sample(lf, lf, LET_EX);
@@ -785,15 +807,15 @@
     ]);
     let summary = "";
     const draw = () => {
-      const out = [], v = readForm(form);
-      const inc = lim(v.inc, 0, 1e9, 0, "Айлық табыс", " ₸", out, true), exp = lim(v.exp, 0, 1e9, 0, "Айлық шығын", " ₸", out, true), hw = lim(v.hw, 1, 80, 20, "Ақылы сағат", " сағ", out);
-      const tax = lim(v.tax, 0, 90, 0, "Салық және төлемдер", "%", out), buf = lim(v.buf, 0, 300, 25, "Қор", "%", out), pre = lim(v.pre, 0, 100, 50, "Алдын ала төлем", "%", out);
+      const out = [], v = readForm(form), F = (k) => form.querySelector(`[name=${k}]`);
+      const inc = limF(F("inc"), 0, 1e9, 0, "Айлық табыс", " ₸", out, true), exp = limF(F("exp"), 0, 1e9, 0, "Айлық шығын", " ₸", out, true), hw = limF(F("hw"), 1, 80, 20, "Ақылы сағат", " сағ", out);
+      const tax = limF(F("tax"), 0, 90, 0, "Салық және төлемдер", "%", out), buf = limF(F("buf"), 0, 300, 25, "Қор", "%", out), pre = limF(F("pre"), 0, 100, 50, "Алдын ала төлем", "%", out);
       const monthH = hw * 52 / 12;
       const rate = inc > 0 ? (inc + exp) / (1 - tax / 100) / monthH : 0;
       const tasks = [...rows.querySelectorAll(".mk-task")].map((r, i) => {
         const t = r.querySelector("[data-tt]"), h = r.querySelector("[data-th]");
         t.setAttribute("aria-label", `${i + 1}-тапсырма`); h.setAttribute("aria-label", `${i + 1}-тапсырма, сағат`); r.querySelector("button").setAttribute("aria-label", `${i + 1}-тапсырманы өшіру`);
-        return [t.value.trim(), lim(h.value, 0, 1000, 0, `${i + 1}-тапсырма`, " сағ", out)];
+        return [t.value.trim(), limF(h, 0, 1000, 0, `${i + 1}-тапсырма`, " сағ", out)];
       }).filter(([t, h]) => t || h);
       const base = tasks.reduce((s, [, h]) => s + h, 0), total = base * (1 + buf / 100), price = total * rate, weeks = total / hw;
       root.querySelector("[data-h]").innerHTML = rate ? `<b>${fmt(rate)} ₸</b> / сағат` : "Айлық табысты енгіз";
@@ -1156,6 +1178,21 @@
     const glue = (n) => {
       if (n.nodeType === 3) { const p = n.parentElement; if (p && /\d /.test(n.data) && !p.closest("pre,code,option,textarea,style")) { const t = whole(n.data); if (t !== n.data) n.data = t; } } else n.childNodes.forEach(glue);
     };
+    // ---- кең кесте (class="mk-cards"): телефонда әр жол - карточка (career.css). Ұяшықтың атауы тақырыптан алынады, рөлдері экран оқығышқа сақталады
+    const cards = () => root.querySelectorAll("table.mk-cards").forEach((t) => {
+      const H = [...t.tHead.rows[0].cells].map((c) => (c.querySelector(".sr-only,.mk-sr") ? "" : c.textContent.trim()));
+      t.setAttribute("role", "table");
+      [t.tHead, ...t.tBodies].forEach((g) => g.setAttribute("role", "rowgroup"));
+      [...t.rows].forEach((r) => {
+        const top = r.parentElement === t.tHead;
+        r.setAttribute("role", "row");
+        [...r.cells].forEach((c, i) => {
+          c.setAttribute("role", top ? "columnheader" : c.tagName === "TH" ? "rowheader" : "cell");
+          if (!top && c.tagName === "TD" && c.colSpan < 2 && H[i]) c.dataset.l = H[i];
+          if (!top) c.classList.toggle("is-x", !!c.querySelector(".mk-x"));
+        });
+      });
+    });
     // ---- нәтиже
     const strip = () => root.querySelectorAll('[aria-live="polite"]').forEach((x) => { x.removeAttribute("aria-live"); x.setAttribute("data-live", ""); });
     const lines = () => {
@@ -1188,6 +1225,7 @@
     const later = () => { clearTimeout(timer); timer = setTimeout(tell, 700); };
     const act = (e) => { if (!base) base = lines(); if (e.type === "pointerdown") ptr = true; else if (e.type === "keydown") ptr = false; if (e.type !== "pointerdown") mark(e); if (e.type === "input" && timer) later(); if (e.type === "click") { click = true; hot = null; } else if (e.type === "input") click = false; };
     strip();
+    cards();
     glue(root);
     root.querySelectorAll("output").forEach((o) => o.setAttribute("aria-live", "off"));   // жүгірткі мәнін өзі айтады
     root.querySelectorAll("pre.mk-pre:not([tabindex])").forEach((x) => { x.tabIndex = 0; x.setAttribute("role", "group"); x.setAttribute("aria-label", "Дайын мәтін"); });   // биік мәтін өз ішінде жылжиды: пернетақтамен де оқылсын
@@ -1195,6 +1233,7 @@
     ["focusin", "pointerdown"].forEach((t) => document.addEventListener(t, (e) => { if (!root.contains(e.target)) last = null; }, true));
     const mo = new MutationObserver((ms) => {
       strip();
+      cards();
       ms.forEach((m) => { if (m.type === "characterData") glue(m.target); else m.addedNodes.forEach(glue); });
       mo.takeRecords();
       refocus();

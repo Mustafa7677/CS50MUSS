@@ -1,5 +1,5 @@
 // Бизнес мектебі: «Сынап көр» сынақтарының шешімдері (tests/e2e/tries.spec.js)
-const fill = async (a, o) => { for (const [k, v] of Object.entries(o)) await a.locator(`[name=${k}]`).fill(v); };
+const fill = async (a, o) => { for (const [k, v] of Object.entries(o)) { const f = a.locator(`[name=${k}]`); await f.fill(v); await f.blur(); } };
 const row = async (a, sel, i, o) => { for (const [k, v] of Object.entries(o)) { const f = a.locator(sel).nth(i).locator(`[data-${k}]`); if (k === "fc") await f.selectOption(v); else await f.fill(v); } };
 // Сынақ теріп болған соң ғана тексеріледі (900 мс үнсіздік не өрістен шығу): әр қадам дәл өз сынағын орындағанын күтеміз
 const ok = (a, i) => a.locator(`xpath=following-sibling::section[contains(@class, "mk-try")][1]//li[${i}][contains(@class, "is-ok")]`).waitFor();
@@ -68,7 +68,7 @@ module.exports = [
     const t = a.locator("textarea");
     await a.locator("[data-ex]").click();
     await fill(a, { ask: "Мектеп директорынан бір айлық пилотқа рұқсат сұраймыз.", model: "Бірінші ай тегін, содан кейін мектеп айына 15 000 ₸ төлейді." }); await ok(a, 1);
-    for (let i = 0; i < 10; i++) await t.nth(i).fill("бір екі үш төрт бес алты жеті сегіз тоғыз он 12");
+    for (let i = 0; i < 10; i++) await t.nth(i).fill(`${i + 1}-слайд туралы қысқа да анық тоғыз сөзден тұратын бір ой 12`);
   }],
   ["b12", "equity", async (a) => {
     const R = "tbody tr";

@@ -540,8 +540,8 @@
     let released = !!st0.released;
     const s3 = (k, id, n) => `<select name="${k}-${id}" aria-label="${h.esc(n)}: ${k === "L" ? "ықтималдық" : "әсер"}"><option value="">-</option><option>1</option><option>2</option><option>3</option></select>`;
     const RK = ["1.5-тегі өзгеріс", "Соңғы 3 релиздегі ақау", "Пайдаланушы үлесі", "Ақшаға қатысы", "Ықтималдық", "Әсер", "Тәуекел"];   // телефонда әр аймақ - карточка: бағанның аты ұяшықтың өзінде (pro.css)
-    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Аймақтардың дәлелі және тәуекел"><table class="mk-tab qa-risk" role="table"><thead><tr role="row"><th role="columnheader">Аймақ</th>${RK.map((x) => `<th role="columnheader">${x}</th>`).join("")}</tr></thead><tbody role="rowgroup">
-      ${A.map(([id, n, ch, df, us, mo]) => `<tr data-ar="${id}" role="row"><th scope="row" role="rowheader">${h.esc(n)}</th>${[h.esc(ch), df, h.esc(us), h.esc(mo), s3("L", id, n), s3("I", id, n), "-"].map((x, i) => `<td role="cell" data-l="${RK[i]}"${i === 6 ? " data-r" : ""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Аймақтардың дәлелі және тәуекел"><table class="mk-tab qa-risk mk-cards"><thead><tr><th scope="col">Аймақ</th>${RK.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>
+      ${A.map(([id, n, ch, df, us, mo]) => `<tr data-ar="${id}"><th scope="row">${h.esc(n)}</th>${[h.esc(ch), df, h.esc(us), h.esc(mo), s3("L", id, n), s3("I", id, n), "-"].map((x, i) => `<td${i === 6 ? " data-r" : ""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <h3>Тесттер тәуекел бойынша</h3><p class="qa-budget" data-b aria-live="polite"></p><div class="qa-bbar" data-bb><span data-bar></span></div><p class="mk-note" data-w aria-live="polite"></p>
       <ol class="qa-tests" data-tl></ol>
       <p class="mk-cta"><button type="button" class="btn" data-go>Релизді шығару</button></p>

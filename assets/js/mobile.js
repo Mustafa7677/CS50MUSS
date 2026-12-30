@@ -40,15 +40,16 @@
   // Өрістердің шегі: [аты, әдепкісі, ең азы, ең көбі, бүтін бе]. Шектен шыққан мән үнсіз өзгермейді, құрал оны айтады
   const DEV_LIM = { n: ["Батырма саны", 4, 1, 6, 1], w: ["Ені", 96, 8, 1000], s: ["Аралығы", 12, 0, 200], p: ["Шеттен", 16, 0, 200], h: ["Биіктігі", 40, 16, 200], font: ["Әріп өлшемі", 14, 8, 60] };
   function deviceRead(f) {
-    const v = { mode: f.mode, label: f.label, orient: f.orient, scale: num(f.scale, 1) }, notes = [];
+    const v = { mode: f.mode, label: f.label, orient: f.orient, scale: num(f.scale, 1) }, notes = [], bad = [];
     for (const k in DEV_LIM) {
       const [t, d, lo, hi, int] = DEV_LIM[k], x = num(f[k], NaN), y = isNaN(x) ? d : Math.min(hi, Math.max(lo, int ? Math.round(x) : x));
       v[k] = y;
       if (k === "w" && f.mode === "expanded") continue;
+      if (isNaN(x) || y !== x) bad.push(k);
       if (isNaN(x)) notes.push(`«${t}» өрісіне тек сан жаз: әзірге есепке ${r1(d)} алынды.`);
       else if (y !== x) notes.push(`«${t}»: ${r1(lo)} мен ${r1(hi)} аралығындағы ${int ? "бүтін " : ""}сан керек, есепке ${r1(y)} алынды.`);
     }
-    return { v, notes };
+    return { v, notes, bad };
   }
   T.device = (root, h) => {
     const devs = h.DATA.devices || [];
@@ -88,7 +89,8 @@
       return `${at}жазу ені бойынша сыйды, бірақ биіктігі бойынша сыймады: батырманы биіктет.`;
     };
     const draw = () => {
-      const form = h.readForm(root), { v, notes } = deviceRead(form), warn = root.querySelector("[data-w]");
+      const form = h.readForm(root), { v, notes, bad: wrong } = deviceRead(form), warn = root.querySelector("[data-w]");
+      for (const k in DEV_LIM) { const f = root.querySelector(`[name=${k}]`); if (wrong.includes(k)) f.setAttribute("aria-invalid", "true"); else f.removeAttribute("aria-invalid"); }   // қате сан тұрғанда сынақ та саналмайды
       root.querySelector("[name=w]").disabled = v.mode === "expanded";
       warn.hidden = !notes.length; warn.textContent = notes.join(" ");
       const rows = devs.map(([id, name, w, ht, dpr]) => {
@@ -395,7 +397,7 @@
     if (typeof st.cls !== "string") st.cls = def.cls;
     if (!api && typeof st.json !== "string") st.json = def.json;
     root.innerHTML = `<div class="mk-row">${h.field("cls", "Класс атауы", "Habit")}</div>
-      <div class="mk-tw" tabindex="0" role="region" aria-label="Класс өрістері"><table class="mk-tab mb-fields"><thead><tr><th>Өріс (Dart)</th><th>Типі</th><th>null бола ма (?)</th><th>JSON кілті</th><th><span class="sr-only">Өшіру</span></th></tr></thead><tbody data-f></tbody></table></div>
+      <div class="mk-tw" tabindex="0" role="region" aria-label="Класс өрістері"><table class="mk-tab mb-fields mk-cards"><thead><tr><th>Өріс (Dart)</th><th>Типі</th><th>null бола ма (?)</th><th>JSON кілті</th><th><span class="sr-only">Өшіру</span></th></tr></thead><tbody data-f></tbody></table></div>
       <p><button type="button" class="btn secondary" data-addf>+ өріс</button></p><p class="is-no" data-msg aria-live="polite"></p>
       ${api ? `<details class="pro-ans"><summary>Сервердің жауабы (5 жазба, өзгермейді)</summary><pre class="pro-code"><code>${h.esc(D.m07 || "")}</code></pre></details>`
         : `<label class="mk-f"><span>JSON (серверден келген тізім, өзгертуге болады)</span><textarea name="json" rows="7" spellcheck="false" class="mb-mono"${MONO}></textarea></label>`}
@@ -1047,7 +1049,7 @@
         <label class="mk-chk"><input type="checkbox" name="error"> <span>Қате экраны және «Қайталау» батырмасы</span></label>
         <label class="mk-chk"><input type="checkbox" name="cache"> <span>Кэш: соңғы сәтті жауап құрылғыда</span></label>
         <label class="mk-chk"><input type="checkbox" name="banner"> <span>Кэш көрсетілгенде «Желі жоқ, дерек ескі» белгісі</span></label></p>
-      <div class="mk-tw" tabindex="0" role="region" aria-label="Желі профильдері бойынша нәтиже"><table class="mk-tab mb-net"><thead><tr><th>Желі</th><th>10 сұраныс</th><th>Жаңа дерек</th><th>Орташа күту</th><th>Ең ұзақ</th><th>Жаман нәтиже</th></tr></thead><tbody data-t></tbody></table></div>
+      <div class="mk-tw" tabindex="0" role="region" aria-label="Желі профильдері бойынша нәтиже"><table class="mk-tab mb-net mk-cards"><thead><tr><th>Желі</th><th>10 сұраныс</th><th>Жаңа дерек</th><th>Орташа күту</th><th>Ең ұзақ</th><th>Жаман нәтиже</th></tr></thead><tbody data-t></tbody></table></div>
       <p class="mb-leg">${[["fresh", "✓", "жаңа дерек"], ["cache", "⟳", "кэш, ескертумен"], ["err", "!", "қате экраны"], ["bad", "✗", "жаман нәтиже"]].map(([c, i, t]) => `<span style="white-space:nowrap"><span class="mb-o mb-${c}">${i}</span> ${t}</span>`).join("")}</p>
       <p class="mk-note" data-n aria-live="polite"></p><ul class="mk-tips" data-c aria-live="polite"></ul>
       <details class="pro-ans"><summary>Осы саясаттың Dart коды</summary><pre class="pro-code"><code data-code></code></pre></details>`;

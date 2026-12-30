@@ -2,12 +2,13 @@
 // 7-сабақта сол «model» құралы басқа тізіммен («api» кілті) жүреді: оны mobile.spec.js тексереді.
 module.exports = [
   ["m01", "device", async (a) => {
-    await a.locator("[name=n]").fill("3");
+    const n = async (v) => { await a.locator("[name=n]").fill(v); await a.locator("[name=n]").blur(); };   // терілген сан өрістен шыққанда саналады
+    await n("3");
     await a.locator("[name=mode]").selectOption("expanded");
     await a.locator("[name=h]").fill("48");
     await a.locator("[name=scale]").selectOption("2");
-    await a.locator("[name=n]").fill("2");
-    await a.locator("[name=n]").fill("6");
+    await n("2");
+    await n("6");
   }],
   ["m02", "nulls", async (a) => {
     for (const [i, v] of [[5, 1], [6, 1], [2, 0], [4, 0], [10, 0], [3, 2], [7, 2], [11, 2]]) await a.locator(`[name=nl${i}][value="${v}"]`).check();

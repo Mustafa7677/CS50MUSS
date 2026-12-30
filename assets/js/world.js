@@ -26,10 +26,11 @@
     return (t.startsWith("-") ? -1 : 1) * (Number(a) * 100 + Number((b + "00").slice(0, 2)));
   };
   const obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  const txt = (v) => typeof v === "string" || typeof v === "number" ? String(v) : "";   // бүлінген жазба өріске «[object Object]» болып түспейді
   /* Сан өрісін оқу: бос, сан емес не шектен тыс мән үнсіз ауыстырылмайды, себебі say тізіміне түседі.
      o = {lo, hi, def, int, big, u}; big - «10.000» де, «10,000» да он мың. */
   const read = (inp, name, o, say) => {
-    const raw = inp.value.trim(), big = /^[-+]?\d{1,3}(?:[.,]\d{3})+$/, n0 = say.length;
+    const raw = inp.value.trim(), big = /^[-+]?[1-9]\d{0,2}(?:[.,]\d{3})+$/, n0 = say.length;
     let t = raw.replace(/[\s₸$%]/g, "").replace("−", "-");
     t = o.big && big.test(t) ? t.replace(/[.,]/g, "") : t.replace(",", ".");
     let x = /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
@@ -59,20 +60,20 @@
     let last = null, w = 0;
     const draw = (series, ax, label, ref) => {
       last = [series, ax, label, ref]; w = box.clientWidth;
-      const W = Math.max(260, w || 520), H = W < 420 ? 210 : 240, L = ax.l || 42, R = 18, T0 = 12, B = 26;
+      const W = Math.max(260, w || 520), H = W < 420 ? 210 : 240, L = ax.l || 42, R = 24, T0 = 12, B = 26;
       const x0 = ax.x[0], x1 = ax.x[ax.x.length - 1], y0 = ax.y[0], y1 = ax.y[ax.y.length - 1];
       const sx = (x) => (L + (x - x0) / (x1 - x0) * (W - L - R)).toFixed(1), sy = (y) => (H - B - (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0) * (H - T0 - B)).toFixed(1);
       box.innerHTML = `<svg class="fs-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">` +
         ax.y.map((y) => `<line class="g" x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}"/><text x="${L - 6}" y="${+sy(y) + 4}" text-anchor="end">${ax.fy(y)}</text>`).join("") +
         ax.x.map((x) => `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle">${ax.fx(x)}</text>`).join("") +
         `<line class="ref" x1="${L}" x2="${W - R}" y1="${sy(ref)}" y2="${sy(ref)}"/>` +
-        series.map((s) => s.dots ? s.d.filter(([, y]) => y >= y0 && y <= y1).map(([x, y]) => `<circle class="${s.cls}" cx="${sx(x)}" cy="${sy(y)}" r="${s.r || 3.5}"/>`).join("")
+        series.map((s) => s.dots ? s.d.map(([x, y]) => `<circle class="${s.cls}" cx="${sx(x)}" cy="${sy(y)}" r="${s.r || 3.5}"/>`).join("")
           : `<path class="${s.cls}" d="${s.d.map(([x, y], i) => (i ? "L" : "M") + sx(x) + " " + sy(y)).join("")}"/>`).join("") + "</svg>";
     };
     if (window.ResizeObserver) new ResizeObserver(() => { if (last && box.clientWidth && box.clientWidth !== w) draw(...last); }).observe(box);
     return draw;
   };
-  const legend = (items) => `<p class="fs-leg">${items.map(([cls, t]) => `<span><i ${cls === "dot" ? 'style="width:11px;height:11px;box-sizing:border-box;border:0;border-radius:50%;background:#b45309"' : `class="${cls}"`}></i>${t}</span>`).join("")}</p>`;
+  const legend = (items) => S.legend(items);
   const lab = (F, v, base, title) => `<div class="fs-lab"><div><div data-chart></div><div data-leg></div></div><div class="fs-ctl">
         ${F.map((f) => rng(f, v[f[0]])).join("")}
         <p class="fs-btns"><button type="button" data-base>${base}</button></p></div></div>
@@ -88,11 +89,11 @@
         <thead><tr><th scope="col">Валюта</th><th scope="col">Банк сатып алады</th><th scope="col">Банк сатады</th><th scope="col">Спред</th></tr></thead>
         <tbody>${rates.map(([c, n, b, s]) => `<tr><th scope="row"><b>${h.esc(c)}</b> <small>${h.esc(n)}</small></th><td>${h.esc(b.replace(".", ","))}</td><td>${h.esc(s.replace(".", ","))}</td><td>${spread(b, s)}</td></tr>`).join("")}</tbody></table>
       <h3>Барып-қайту: теңге → валюта → теңге</h3>
-      <div class="mk-row">${h.field("lsum", "Бастапқы сома, ₸", "100 000", "number")}
+      <div class="mk-row" style="align-items:flex-start">${h.field("lsum", "Бастапқы сома, ₸", "100 000", "number")}
         <label class="mk-f"><span>Валюта</span><select name="lcur">${rates.map(([c]) => `<option>${h.esc(c)}</option>`).join("")}</select></label>${h.field("ln", "Неше рет барып-қайтады", "1", "number")}</div>
       <div aria-live="polite"><p class="mk-big" data-trip></p><p class="mk-note" data-msg></p>${WARN}</div>
       <h3>Депозит: жарнамадағы сан мен шын табыс</h3>
-      <div class="mk-row">${h.field("lr", "Жылдық мөлшерлеме, %", "10", "number")}
+      <div class="mk-row" style="align-items:flex-start">${h.field("lr", "Жылдық мөлшерлеме, %", "10", "number")}
         <label class="mk-f"><span>Пайыз қалай қосылады</span><select name="lf">${FREQ.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label></div>
       <div aria-live="polite"><p class="mk-big" data-dep></p><p class="mk-note" data-dmsg></p>${WARN.replace("data-w", "data-dw")}</div>
       <h3>Миссия: алты өтінім</h3>
@@ -102,12 +103,12 @@
       <p class="mk-cta"><button type="button" class="btn gold" data-check>Тексеру</button> <button type="button" class="btn secondary" data-reset>Тазалау</button></p>
       <p class="mk-big" data-n aria-live="polite"></p>`;
     const $ = (s) => root.querySelector(s), inputs = [...root.querySelectorAll("input[name^=a]")], LF = { sum: "lsum", cur: "lcur", n: "ln", r: "lr", f: "lf" };
-    inputs.forEach((inp, i) => { inp.value = ans[i] || ""; });
-    Object.keys(LF).forEach((k) => { const e = $(`[name=${LF[k]}]`), was = e.value; e.value = L[k]; if (e.selectedIndex === -1) e.value = was; });
+    inputs.forEach((inp, i) => { inp.value = ans[i] = txt(ans[i]); });
+    Object.keys(LF).forEach((k) => { const e = $(`[name=${LF[k]}]`), was = e.value; e.value = txt(L[k]); if (e.selectedIndex === -1) e.value = was; });
     const tried = h.tries(root, "fx", [
-      ["Бір рет барып-қайтқанда 5 000 ₸-ден көп жоғалт. Сома 100 000 ₸-ден аспасын.", (x) => x.n === 1 && x.sum <= 1e7 && x.lost > 5e5, "Спред неғұрлым кең болса, дәл сол сомадан банкке соғұрлым көп ақша қалады."],
-      ["Еуромен бірнеше рет барып-қайт. Нешінші айналымда ақшаның оннан бірі жоқ болады? Дәл сол санды қой.", (x) => x.cur === "EUR" && x.sum >= 1e5 && x.share >= 0.1 && x.before < 0.1, "1,6% аз көрінеді, бірақ әр айналымда қайта алынады: ұсақ пайыз қайталанғанда ірі шығынға айналады."],
-      ["Жарнамасына 12%-дан артық жазбай, шын табысы 12,6%-дан асатын депозит құр.", (x) => x.r <= 12 && x.eff > 12.6, "Шын табыс мөлшерлеменің өзіне ғана емес, пайыз қаншалықты жиі қосылатынына да байланысты."],
+      ["Бір рет барып-қайтқанда 5 000 ₸-ден көп жоғалт. Сома 100 000 ₸-ден аспасын.", (x) => x.n === 1 && x.sum <= 1e7 && x.lost > 5e5, "Спред неғұрлым кең болса, дәл сол сомадан банкте соғұрлым көп ақша қалады."],
+      ["Еуромен бірнеше рет барып-қайт. Нешінші айналымнан кейін ақшаның кемінде оннан бірі банкте қалады? Дәл сол санды қой.", (x) => x.cur === "EUR" && x.sum >= 1e5 && x.share >= 0.1 && x.before < 0.1, "1,6% аз көрінеді, бірақ әр айналымда қайта алынады: ұсақ пайыз қайталанғанда ірі шығынға айналады."],
+      ["Жарнамасына 12%-дан артық жазбай, тиімді мөлшерлемесі 12,6%-дан асатын депозит құр.", (x) => x.r <= 12 && x.eff > 12.6, "Шын табыс мөлшерлеменің өзіне ғана емес, пайыз қаншалықты жиі қосылатынына да байланысты."],
     ]);
     const play = () => {
       const say = [], say2 = [], c = $("[name=lcur]").value, r = rates.find((x) => x[0] === c) || rates[0];
@@ -120,7 +121,7 @@
         m = m - Math.round(got * sell / 100) + Math.round(got * buy / 100);
       }
       const lost = sum - m, share = lost / sum, once = (sell - buy) / sell;
-      $("[data-trip]").innerHTML = `Қайтқаны: <b>${money(m)}${NB}₸</b><br>Банкке қалғаны: <b>${money(lost)}${NB}₸</b> (${dec(share * 100, 2)}%)`;
+      $("[data-trip]").innerHTML = `Қайтқаны: <b>${money(m)}${NB}₸</b><br>Банкте қалғаны: <b>${money(lost)}${NB}₸</b> (${dec(share * 100, 2)}%)`;
       $("[data-msg]").textContent = n === 1 ? `Бағам өзгерген жоқ, бірақ ақша кеміді. Клиент қымбат алып, арзан сатты: айырмасы - спред. Бұл валютада бір айналым шамамен ${dec(once * 100, 2)}% алады.`
         : `Әр айналым қалған ақшаның шамамен ${dec(once * 100, 2)}%-ын алады.${share >= 0.5 ? " Ақшаның жартысынан көбі енді банкте." : " Бағам бір орнында тұрса да, шығын жинала береді."}`;
       $("[data-w]").textContent = say.join(" ");
@@ -238,7 +239,8 @@
     }));
     root.querySelector("[data-run]").addEventListener("click", () => run(true));
     root.querySelector("[data-reset]").addEventListener("click", () => { sels.forEach((s) => { s.value = ""; }); run(true); });
-    if (pick0.some(Boolean) && st.right === null) { const keep = sels.map((s) => s.value); sels.forEach((s) => { s.value = ""; }); run(false); sels.forEach((s, i) => { s.value = keep[i]; }); } else run(false);
+    if (pick0.some(Boolean) && st.right === null) { const keep = sels.map((s) => s.value); sels.forEach((s) => { s.value = ""; }); run(false); sels.forEach((s, i) => { s.value = keep[i]; });
+      root.querySelector("[data-msg]").textContent = "Таңдауың сақтаулы. Нәтижесін көру үшін «Кітапқа жазу» батырмасын бас."; } else run(false);
   };
 
   // ================================================================ 3. Фрод зертханасы
@@ -255,7 +257,7 @@
       <p class="mk-note"><b>${tx.length} операция</b> (ойдан алынған). «Шынында» бағаны - қауіпсіздік бөлімінің тексерісі.</p>
       <div class="mk-tw fr-wrap" tabindex="0" role="region" aria-label="Операциялар кестесі"><table class="mk-tab fr-tx">
         <thead><tr><th scope="col">ID</th><th scope="col">Жүйе</th><th scope="col">Шынында</th><th scope="col">Сома, ₸</th><th scope="col">Ел</th><th scope="col">Сағат</th><th scope="col">Құрылғы</th><th scope="col">1 сағатта</th></tr></thead>
-        <tbody>${tx.map((t) => `<tr data-id="${h.esc(t[0])}"><td>${h.esc(t[0])}</td><td data-s style="white-space:nowrap"></td><td>${t[6] ? "алаяқтық" : "адал"}</td><td>${dec(t[1])}</td><td>${h.esc(t[2])}</td><td>${String(t[3]).padStart(2, "0")}:00</td><td>${t[4] ? "жаңа" : "таныс"}</td><td>${t[5]}</td></tr>`).join("")}</tbody></table></div>`;
+        <tbody>${tx.map((t) => `<tr data-id="${h.esc(t[0])}"><td>${h.esc(t[0])}</td><td data-s style="white-space:nowrap"></td><td>${t[6] ? "алаяқтық" : "адал"}</td><td>${dec(t[1])}</td><td>${h.esc(t[2])}</td><td>${String(t[3]).padStart(2, "0")}:00</td><td>${t[4] ? "жаңа" : "таныс"}</td><td style="color:inherit;font-weight:inherit">${t[5]}</td></tr>`).join("")}</tbody></table></div>`;
     const f = root.querySelector("fieldset"), el = (n) => f.querySelector(`[name=${n}]`);
     const tried = h.tries(root, "fraud", [
       ["10 алаяқтықтың 9-ын ұста, бірақ тексеруге бірде-бір адал клиент түспесін.", (x) => x.tp >= 9 && x.fp === 0, "Екі тар ереже әртүрлі алаяқтықты ұстап, бірін-бірі толықтырды: тар ереже адал клиентке сирек тиеді."],
@@ -271,22 +273,25 @@
         const hit = (c.a && amt > c.amt) || (c.g && nw && cc !== "KZ") || (c.n && hour >= n0 && hour <= n1) || (c.v && cnt >= c.vel);
         if (hit && y) tp++; else if (hit) fp++; else if (y) fnn++; else tn++;
         const row = root.querySelector(`tr[data-id="${id}"]`);
-        row.querySelector("[data-s]").textContent = hit ? (y ? "ұсталды (TP)" : "бекер (FP)") : (y ? "өтіп кетті (FN)" : "өтті (TN)");
+        const cell = row.querySelector("[data-s]");
+        cell.textContent = hit ? (y ? "ұсталды (TP)" : "бекер (FP)") : (y ? "өтіп кетті (FN)" : "өтті (TN)");
+        cell.style.color = hit && y ? "var(--ok)" : hit || y ? "var(--bad)" : ""; cell.style.fontWeight = hit || y ? "700" : "";
         row.className = hit ? (y ? "is-ok" : "is-no") : (y ? "is-no" : "");
       });
       const on = tp + fp > 0, prec = on ? tp / (tp + fp) : 0, rec = tp + fnn ? tp / (tp + fnn) : 0, ok = rec >= gRec && prec >= gPrec, rules = ["a", "g", "n", "v"].filter((k) => c[k]).length;
       const note = !rules ? "Бірде-бір ереже қосылмаған: жүйе бәрін өткізіп тұр, алаяқтықтың бәрі өтіп кетті. Бір ережені қос."
-        : !on ? "Бұл ереже ешкімді ұстаған жоқ, сондықтан дәлдікті есептейтін ештеңе жоқ. Шегін өзгертіп көр."
+        : !on ? "Қосылған ереже бірде-бір операцияны ұстаған жоқ, сондықтан дәлдікті есептейтін ештеңе жоқ. Шегін өзгертіп көр."
         : `Өтіп кеткен алаяқтық: ${fnn}, бекер тексерілетін адал клиент: ${fp}. ` + (ok ? "Мақсатқа жеттің ✓ Енді бизнеске түсіндір: осы екі санның қайсысы банкке қымбатқа түседі?"
-          : rec < gRec && prec < gPrec ? "Алаяқтықтың көбі өтіп жатыр, адал клиент те көп ілінеді. Басқа белгіні сынап көр."
-          : rec < gRec ? "Ұсталғанның көбі дұрыс, бірақ алаяқтықтың көбі әлі өтіп жатыр. Басқа белгіге қарайтын ереже қос." : "Алаяқтық ұсталып жатыр, бірақ адал клиенттер тым көп ілінеді. Бір ережені тарылт не өшір.");
+          : rec < gRec && prec < gPrec ? "Екі мақсатқа да жетпедің: алаяқтық өтіп жатыр, ал ұсталғанның ішінде адал клиенттің үлесі үлкен. Басқа белгіні сынап көр."
+          : rec < gRec ? `Ұсталғанның көбі дұрыс, бірақ алаяқтықтың ${rec < 0.5 ? "көбі" : "бір бөлігі"} әлі өтіп жатыр. Басқа белгіге қарайтын ереже қос.` : "Алаяқтық ұсталып жатыр, бірақ адал клиенттер тым көп ілінеді. Бір ережені тарылт не өшір.");
       root.querySelector("[data-out]").innerHTML = `<table class="mk-tab fr-cm"><caption>Шатасу матрицасы</caption>
           <thead><tr><td></td><th scope="col">Шынында алаяқтық</th><th scope="col">Шынында адал</th></tr></thead>
           <tbody><tr><th scope="row">Жүйе ұстады</th><td>TP = <b>${tp}</b></td><td>FP = <b>${fp}</b></td></tr><tr><th scope="row">Жүйе өткізді</th><td>FN = <b>${fnn}</b></td><td>TN = <b>${tn}</b></td></tr></tbody></table>
-        <div class="mk-grid2"><p class="mk-big">Толықтық (recall): <b>${pct(rec)}</b><br><small>мақсат ≥ ${pct(gRec)}</small></p><p class="mk-big">Дәлдік (precision): <b>${on ? pct(prec) : "-"}</b><br><small>мақсат ≥ ${pct(gPrec)}</small></p></div>
+        <div class="mk-grid2"><p class="mk-big ${rec >= gRec ? "is-ok" : "is-no"}">Толықтық (recall): <b>${pct(rec)}</b><br><small>мақсат ≥ ${pct(gRec)}</small></p><p class="mk-big ${prec >= gPrec ? "is-ok" : "is-no"}">Дәлдік (precision): <b>${on ? pct(prec) : "-"}</b><br><small>мақсат ≥ ${pct(gPrec)}</small></p></div>
         <p class="mk-note" data-msg>${note}</p>`;
+      // ешкімді ұстамаған шектен кейінгі алғашқы дәлдік «өсті» деп саналмайды: оның алдында дәлдік болмаған
       const only = c.a && rules === 1, both = only && !!last && c.amt < last.amt && prec > last.prec + 1e-9 && rec > last.rec + 1e-9;
-      last = only ? { amt: c.amt, prec, rec } : null;
+      last = only && on ? { amt: c.amt, prec, rec } : null;
       h.put("fraud", { cfg: c, tp, fp, fn: fnn, prec, rec, ok: !!(obj(h.get("fraud", null)) || {}).ok || ok });
       tried({ tp, fp, fn: fnn, both });
     };
@@ -305,18 +310,19 @@
     const PH = { what: "We are launching a school library app...", who: "Students and teachers in...", risk: "The main risk is... To control it, we...", next: "The next review is on Monday, 15 March, at..." };
     root.innerHTML = `<p class="mk-note">Бақылау шаралары (оқуға арналған шартты модель). Шараны белгіле: құны мен қалған тәуекел бірден есептеледі.</p>
       <div class="mk-tw" tabindex="0" role="region" aria-label="Бақылау шаралары"><table class="mk-tab ln-tab">
-        <thead><tr><th scope="col">Шара</th><th scope="col">Құны, млн${NB}₸</th><th scope="col">Тәуекел, ұпай</th><th scope="col">Ұпай / 1${NB}млн${NB}₸</th></tr></thead>
-        <tbody>${ctrl.map((c) => `<tr><td style="width:auto;text-align:left"><label><input type="checkbox" name="${h.esc(c[0])}"${sel0.includes(c[0]) ? " checked" : ""}> ${h.esc(c[1])}</label>${c[5] ? ' <b class="ln-m">міндетті</b>' : ""}<br><small>${h.esc(c[2])}</small></td><td>${c[3]}</td><td>${c[4] ? "−" + c[4] : "0"}</td><td>${c[3] ? short(c[4] / c[3], 2) : "-"}</td></tr>`).join("")}</tbody></table></div>
-      <div data-sum aria-live="polite"></div>
+        <thead><tr><th scope="col">Шара</th><th scope="col">Құны, млн${NB}₸</th><th scope="col">Тәуекел, ұпай</th><th scope="col">1${NB}млн ₸-ге, ұпай</th></tr></thead>
+        <tbody>${ctrl.map((c) => `<tr><td style="width:auto;text-align:left"><label><input type="checkbox" style="scroll-margin-bottom:170px" name="${h.esc(c[0])}"${sel0.includes(c[0]) ? " checked" : ""}> ${h.esc(c[1])}</label>${c[5] ? ' <b class="ln-m">міндетті</b>' : ""}<br><small>${h.esc(c[2])}</small></td><td>${c[3]}</td><td>${c[4] ? "−" + c[4] : "0"}</td><td>${c[3] ? short(c[4] / c[3], 2) : "-"}</td></tr>`).join("")}</tbody></table></div>
+      <div class="mk-grid2" data-sum aria-live="polite" style="position:sticky;bottom:0;z-index:2;margin:10px 0 0;padding:8px 12px;gap:0 20px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"></div>
+      <p class="mk-note" data-msg aria-live="polite"></p>
       <h3 class="ln-h">Launch note: серіктестерге ағылшынша хабарлама</h3>
       <div class="ln-en" lang="en">${en.map(([k, q]) => `<label class="mk-f"><span>${h.esc(q)}</span><textarea name="${h.esc(k)}" rows="3" spellcheck="true" maxlength="2000" placeholder="${h.esc(PH[k] || "")}"></textarea><small data-w="${h.esc(k)}" lang="kk"></small></label>`).join("")}</div>
       <pre class="mk-pre" data-note lang="en" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
       <p class="mk-cta"><button type="button" class="btn gold" data-check>Хабарламаны тексеру</button> <button type="button" class="btn secondary" data-copy hidden>Көшіру</button></p>
       <p class="mk-big" data-n aria-live="polite"></p>`;
     const $ = (s) => root.querySelector(s), area = (k) => $(`textarea[name="${k}"]`), pre = $("[data-note]"), cp = $("[data-copy]");
-    en.forEach(([k]) => { area(k).value = String(note0[k] || ""); });
+    en.forEach(([k]) => { area(k).value = txt(note0[k]); });
     const tried = h.tries(root, "launch", [
-      ["Бюджеттің кемінде 38 млн ₸-сін жұмса, міндетті екі шара да енсін, ал тәуекел 50 ұпайдан түспесін.", (x) => x.cost >= 38 && x.cost <= D.budget && !x.miss && x.risk >= 50, "Көп жұмсау - қауіпсіз болу емес: тәуекелді сома емес, әр миллионның неше ұпай алып тастағаны шешеді."],
+      ["Бюджеттен кемінде 38 млн ₸ жұмса, міндетті екі шара да енсін, ал тәуекел бәрібір 50 ұпайдан төмен түспесін.", (x) => x.cost >= 38 && x.cost <= D.budget && !x.miss && x.risk >= 50, "Көп жұмсау - қауіпсіз болу емес: тәуекелді сома емес, әр миллионның неше ұпай алып тастағаны шешеді."],
       ["Басқарманың барлық шартын орында да, қолда кемінде 10 млн ₸ қалдыр.", (x) => x.ok && D.budget - x.cost >= 10, "Міндетті екеуінен кейін 1 млн ₸-ге ең көп ұпай беретін шаралардан бастасаң, бюджеттің төрттен бірі үнемделеді."],
       ["Бюджеті де, тәуекелі де мақсатқа сай, бірақ реттеуші бәрібір тоқтататын жоспар құр.", (x) => x.cost <= D.budget && x.risk <= D.target && x.miss > 0, "Заң талабы ұпаймен алмастырылмайды: лицензия жоқ жерде жақсы есептің пайдасы жоқ."],
     ]);
@@ -326,22 +332,25 @@
       const miss = ctrl.filter((c) => c[5] && !sel.includes(c)), inB = cost <= D.budget, inR = risk <= D.target, ok = inB && inR && !miss.length;
       const say = [];
       if (miss.length) say.push((inB && inR ? "Сандар мақсатқа сай, бірақ бұл жоспармен іске қосуға болмайды. " : "") + "Реттеушінің міндетті шарасы енгізілмеген: " + miss.map((c) => h.esc(c[1])).join("; ") + ".");
-      if (!inB) say.push(`Бюджеттен артық: ${cost - D.budget}${NB}млн${NB}₸. 1 млн ₸-ге аз ұпай беретін шарадан баста да, біреуін алып таста.`);
+      if (!inB) say.push(`Бюджеттен артық: ${cost - D.budget}${NB}млн${NB}₸. Міндетті емес шаралардың ішінен 1 млн ₸-ге ең аз ұпай беретінін алып таста.`);
       else if (!miss.length && !inR) say.push(`Мақсатқа дейін тағы ${risk - D.target} ұпай қалды, ал қолда ${D.budget - cost}${NB}млн${NB}₸ бар.`);
       if (ok) say.push(`Жоспар басқарманың шартына сай ✓ Қолда қалғаны: ${D.budget - cost}${NB}млн${NB}₸.`);
-      $("[data-sum]").innerHTML = `<div class="mk-grid2"><p class="mk-big ${inB ? "is-ok" : "is-no"}">Құны: <b>${cost} / ${D.budget}${NB}млн${NB}₸</b></p>
-        <p class="mk-big ${inR ? "is-ok" : "is-no"}">Қалған тәуекел: <b>${risk}</b> ұпай <small>(мақсат ≤ ${D.target})</small></p></div>
-        <p class="mk-note" data-msg>${say.join(" ")}</p>`;
+      $("[data-sum]").innerHTML = `<p class="mk-big ${inB ? "is-ok" : "is-no"}" style="margin:0">Құны: <b>${cost} / ${D.budget}${NB}млн${NB}₸</b></p>
+        <p class="mk-big ${inR ? "is-ok" : "is-no"}" style="margin:0">Қалған тәуекел: <b>${risk}</b> <small style="white-space:nowrap">ұпай, мақсат ≤ ${D.target}</small></p>`;
+      $("[data-msg]").innerHTML = say.join(" ");
       tried({ cost, risk, miss: miss.length, ok });
       return { sel: sel.map((c) => c[0]), ok };
     };
-    const cyr = /\p{Script=Cyrillic}/u;
+    // Құны мен тәуекелі тізім бойымен бірге жүреді: телефонда соңғы шараны белгілегенде де көрініп тұрады (төменгі мәзірдің үстінде)
+    const place = () => { const nav = matchMedia("(max-width: 1023px)").matches && document.querySelector(".bnav"); $("[data-sum]").style.bottom = (nav ? nav.offsetHeight : 0) + 8 + "px"; };
+    place(); setTimeout(place, 600); addEventListener("resize", place);
+    const cyr = /\p{Script=Cyrillic}/u, uniq = (t) => new Set(t.toLowerCase().match(/[\p{L}\p{N}]+/gu)).size;
     const noteCheck = (show) => {
       const vals = {}, bad = [];
       en.forEach(([k, q]) => {
         const v = area(k).value.trim(), n = h.words(v);
         vals[k] = v;
-        const why = !v ? "бос" : cyr.test(v) ? "кириллица бар: тек ағылшынша жаз" : n < min ? `сөз саны: ${n}, кемінде ${min} керек` : "";
+        const why = !v ? "бос" : cyr.test(v) ? "кириллица бар: тек ағылшынша жаз" : n < min ? `сөз саны: ${n}, кемінде ${min} керек` : uniq(v) < 4 ? "бір сөз қайталана береді: толық сөйлем жаз" : "";
         const tip = /\b(soon|later|maybe|asap)\b/i.test(v) ? " Кеңес: «soon», «maybe» сияқты сөздің орнына нақты күн не сан жаз." : k === "next" && !/\d/.test(v) ? " Кеңес: күні мен сағатын санмен жаз." : n > 60 ? " Кеңес: ұзақ шықты, екі-үш сөйлемге сыйдыр." : "";
         if (show) $(`[data-w="${k}"]`).textContent = why ? "✗ " + why : `✓ Сөз саны: ${n}.${tip}`;
         if (why) bad.push(q);
@@ -376,7 +385,7 @@
     root.innerHTML = lab(F, v, "Qadam деректері", "Миссия: инвесторға алты жауап");
     const ins = [...root.querySelectorAll("input[type=range]")], draw = plot(root.querySelector("[data-chart]"));
     const tried = h.tries(root, "unit", [
-      ["CAC 29 400 ₸ болып тұрсын. Қарапайым есептегі өтелуді 6 айға не одан азға түсір.", (x) => x.cac === 29400 && x.pay <= 6 + 1e-9, "Өтелуді төлем мен маржа қысқартады. Кетуді қанша өзгертсең де, бұл сан қозғалмайды: оның әсері LTV-де."],
+      ["CAC 29 400 ₸ болып тұрсын. Қарапайым есеппен өтелу 6 ай не одан аз болсын.", (x) => x.cac === 29400 && x.pay < 6.05, "Өтелуді төлем мен маржа қысқартады. Кетуді қанша өзгертсең де, бұл сан қозғалмайды: оның әсері LTV-де."],
       ["LTV/CAC 3-тен жоғары, бірақ тартуға кеткен ақша бір жылдан кеш қайтатын өнім құр.", (x) => x.ratio > 3 && x.pay > 12, "Клиенттер ұзақ қалса, қатынас әдемі шығады. Бірақ алғашқы жыл бойы жарнаманы басқа ақшамен төлеуге тура келеді."],
       ["Қарапайым есеп 12 айдан ерте өтеледі десін, бірақ әр клиент бәрібір шығын әкелсін.", (x) => x.pay < 12 && x.ratio < 1, "Кету жоғары болса, клиенттің көбі өтелу күніне жетпей кетеді. Бір көрсеткішке ғана қарау осылай алдайды."],
     ]);
@@ -432,12 +441,13 @@
       $("[data-g]").textContent = say.length ? "" : g ? `Қорғаныс метрикасы «${g[0]}»: A - ${dec(g[1] * 100, 1)}%, B - ${dec(g[2] * 100, 1)}%. Рұқсат етілген нашарлау: ${dec(g[3], 1)} пайыздық тармақ.` : "Бұл - өз сандарың: қорғаныс метрикасы берілмеген.";
       if (say.length) { $("[data-kv]").innerHTML = ""; $("[data-msg]").textContent = "Төрт сан да дұрыс болғанда нәтиже шығады."; return; }
       const pa = xa / na, pb = xb / nb, p = (xa + xb) / (na + nb), se = Math.sqrt(p * (1 - p) * (1 / na + 1 / nb)), z = se ? (pb - pa) / se : 0;
-      const pv = se ? Math.min(1, erfc(Math.abs(z) / Math.SQRT2)) : 1, se2 = Math.sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb), d = pb - pa, lo = d - 1.96 * se2, hi = d + 1.96 * se2, k = Math.round(pv * 1000);
+      const pv = se ? Math.min(1, erfc(Math.abs(z) / Math.SQRT2)) : 1, se2 = Math.sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb), d = pb - pa, lo = d - 1.96 * se2, hi = d + 1.96 * se2, k = Math.round(pv * 1000), dg = d && Math.min(Math.abs(lo), Math.abs(hi)) < 5e-5 ? 3 : 2;   // шеті нөлге жақын болса, «0,00» емес, «0,004» шығады
       $("[data-kv]").innerHTML = kvs([["A конверсиясы", dec(pa * 100, 2) + "%"], ["B конверсиясы", dec(pb * 100, 2) + "%"], ["z", dec(z, 2)], ["p мәні", pv < 0.0001 ? "&lt; 0,0001" : dec(pv, 4)],
-        ["95% аралық, пайыздық тармақ", dec(lo * 100, 2) + " ... " + dec(hi * 100, 2)], ["Маңызды ма (α = " + dec(AL, 2) + ")", pv < AL ? "иә" : "жоқ"]]);
+        ["95% аралық, пайыздық тармақ", dec(lo * 100, dg) + " ... " + dec(hi * 100, dg)], ["Маңызды ма (α = " + dec(AL, 2) + ")", pv < AL ? "иә" : "жоқ"]]);
       $("[data-msg]").textContent = !se ? "Екі топта да нәтиже бірдей: не ешкім жазылмаған, не бәрі жазылған. Салыстыратын айырма жоқ."
-        : (k ? `Нұсқалар шынымен бірдей болса да, мұндай не одан үлкен айырма 1 000 тәжірибенің шамамен ${dec(k)} жағдайында кездейсоқ шығар еді. ` : "Нұсқалар шынымен бірдей болса, мұндай айырма 1 000 тәжірибеде бір рет те дерлік шықпас еді. ")
+        : !d ? "Екі конверсия дәл бірдей: бұл деректе айырма жоқ. Бірақ одан нұсқалар шынымен бірдей деген қорытынды шықпайды." : (k ? `Нұсқалар шынымен бірдей болса да, мұндай не одан үлкен айырма 1 000 тәжірибеде шамамен ${dec(k)} рет кездейсоқ шығар еді. ` : "Нұсқалар шынымен бірдей болса, мұндай айырма 1 000 тәжірибеде бір рет те дерлік шықпас еді. ")
           + (lo > 0 ? "95% аралық түгел нөлден жоғары: өсімнің ең аз және ең көп шамасын содан көр." : hi < 0 ? "95% аралық түгел нөлден төмен: B нұсқасы A-дан нашар." : "95% аралықтың ішінде нөл бар: шын айырма өсім де, құлдырау да болуы мүмкін.")
+          + ((pv < AL) !== (lo > 0 || hi < 0) ? " Бұл - шекаралық жағдай: p мәні мен аралық екі түрлі формуламен есептеледі, сондықтан бірі «иә», бірі «жоқ» деп тұр. Дерек әлі аз." : "")
           + (Math.min(xa, na - xa, xb, nb - xb) < 10 ? " Топтардың бірінде оқиға саны 10-ға жетпейді, сондықтан z-тест тек шамалап көрсетеді." : "");
       tried({ na, nb, pa, pb, d, p: pv });
     };
@@ -446,7 +456,7 @@
     btns.forEach((b) => b.addEventListener("click", () => choose(+b.dataset.x)));
     N.forEach((n) => f(n).addEventListener("input", () => { g = null; at = null; mark(); calc(); }));
     const was = obj((obj(h.get("abtest", null)) || {}).v);
-    if (was && was.x === null && Array.isArray(was.n)) { N.forEach((n, k) => { f(n).value = String(was.n[k] == null ? "" : was.n[k]); }); calc(); } else choose(was && X[was.x] ? was.x : 0);
+    if (was && was.x === null && Array.isArray(was.n)) { N.forEach((n, k) => { f(n).value = txt(was.n[k]); }); calc(); } else choose(was && X[was.x] ? was.x : 0);
     S.tasks($("[data-tasks]"), h, "abtest", h.DATA.tasks || [], { hint: "формуланы, ережені және қорғаныс метрикасын тексер", done: "Релиз шешімдері дайын" });
   };
 
@@ -464,9 +474,9 @@
     const tried = h.tries(root, "bayes", [
       ["Таралу 2%, ерекшелік 95% болып қалсын. Сезімталдықты 99%-дан асырып, PPV-ге не болғанын қара.", (x) => x.prev === 2 && x.spec === 95 && x.sens > 99, "Ауруды өткізіп алу азайды, ал PPV екі-ақ тармаққа өсті: жалған оң сау адамдардан шығады, олар өзгерген жоқ."],
       ["Енді таралу 2%, сезімталдық 90% тұрғанда PPV-ді 50%-дан асыр.", (x) => x.prev === 2 && x.sens === 90 && x.ppv > 50, "Жалған оңның бәрі 9 800 сау адамнан шығады: ерекшелік сәл ғана өссе де, олардың саны күрт азаяды."],
-      ["Сезімталдығы да, ерекшелігі де 99%-дан төмен емес тест ал, бірақ оң нәтиженің жартысынан көбі жалған болсын.", (x) => x.sens >= 99 && x.spec >= 99 && x.ppv < 49.9, "«Дәлдігі 99%» деген сөз жеткіліксіз: ауру тым сирек болса, ең жақсы тесттің де дабылы көбіне жалған."],
+      ["Сезімталдығы да, ерекшелігі де 99%-дан төмен емес тест ал, бірақ оң нәтиженің жартысынан көбі жалған болсын.", (x) => x.sens >= 99 && x.spec >= 99 && x.ppv < 50 - 1e-9, "«Дәлдігі 99%» деген сөз жеткіліксіз: ауру тым сирек болса, ең жақсы тесттің де дабылы көбіне жалған."],
     ]);
-    root.querySelector("[data-leg]").innerHTML = legend([["", "PPV, таралу 0-50%"], ["dot", "Қазіргі таралу"], ["ref", "50%"]]);
+    root.querySelector("[data-leg]").innerHTML = legend([["", "PPV, таралу 0-50%"], ["b", "Қазіргі таралу", true], ["ref", "50%"]]);
     const calc = () => {
       slide(root, F, v);
       const r = bayesRun(v.prev, v.sens, v.spec, pop), lr = v.sens / (100 - v.spec);
@@ -475,8 +485,9 @@
       root.querySelector("[data-kv]").innerHTML = kvs([["Шын оң", dec(tp)], ["Жалған теріс", dec(fn)], ["Жалған оң", dec(fp)], ["Шын теріс", dec(tn)],
         ["Тест оң шыққан", dec(tp + fp) + NB + "адам"], ["PPV", dec(r.ppv, 2) + "%"], ["NPV", dec(r.npv, 2) + "%"], ["LR+", dec(lr, 2)]]);
       root.querySelector("[data-msg]").textContent = `${dec(pop)} адамның ішінде ауруы: ${dec(sick)}. Тест оң деген адам саны: ${dec(tp + fp)}, оның шынымен ауруы: ${dec(tp)}. `
-        + (Math.abs(r.ppv - 50) < 0.5 ? "Оң нәтиженің шамамен тең жартысы жалған: мұндай жауап тиын лақтырғанмен бірдей, екінші тест керек."
-          : r.ppv < 50 ? "Оң нәтиженің көбі жалған дабыл: адамға «ауырасың» емес, «тағы тексерілейік» деу керек."
+        + (lr < 1 + 1e-9 ? "Бұл тест ештеңе айтпайды: ауру адамда да, сау адамда да бірдей жиі оң шығады, сондықтан PPV таралудың өзіне тең."
+          : Math.abs(r.ppv - 50) < 0.5 ? "Оң нәтиженің шамамен тең жартысы жалған: мұндай жауап тиын лақтырғанмен бірдей, екінші тест керек."
+          : r.ppv < 50 ? "Оң нәтиженің көбі жалған дабыл: адамға «ауырып тұрсың» емес, «тағы тексерілейік» деу керек."
           : r.ppv < 90 ? "Оң нәтиженің көбі шын, бірақ жалған дабыл әлі де бар: шешімді бір тестпен шығаруға ерте."
           : "Бұл топта оң нәтиже өте сенімді. Енді теріс нәтижеге де қара: өткізіп алынған ауру аз ба?");
       const d = [];
@@ -508,25 +519,25 @@
     root.innerHTML = lab(F, v, "Жарық деректері", "Миссия: кезекшілік ұсынысы");
     const ins = [...root.querySelectorAll("input[type=range]")], draw = plot(root.querySelector("[data-chart]"));
     const tried = h.tries(root, "queue", [
-      ["Дәрігер қоспа: c = 6, λ = 12. Орташа күтуді 5 минуттан төмен түсір.", (x) => x.c === 6 && x.lam === 12 && x.q.wq < 5, "Әр науқасқа екі-үш минут аз кетсе, күту екі еседен көп қысқарады: мысалы, құжатты кезекте тұрып толтырса."],
-      ["5 дәрігер, μ = 2,5. 10 минут шегінен шықпай, сағатына ең көбі неше науқас қабылдауға болатынын тап.", (x) => x.c === 5 && x.mu === 2.5 && x.q.wq <= tgt && x.up > tgt, "Бес дәрігердің жалпы қуаты - 12,5 науқас, ал шекке сыятыны содан төрттен бірдей аз: қалғаны - қажетті қор."],
-      ["Науқас екі есе көбейсін: λ = 24, μ = 2,5. 10 минут шегіне 12 не одан аз дәрігермен сыйдыр.", (x) => x.lam === 24 && x.mu === 2.5 && x.c <= 12 && x.q.wq <= tgt, "Науқас екі есе өсті, ал дәрігер екі есе керек болмады: ортақ бір кезек үлкен бөлімде тиімдірек."],
+      ["Дәрігер қоспа: c\u00a0=\u00a06, λ\u00a0=\u00a012. Орташа күтуді 5 минуттан төмен түсір.", (x) => x.c === 6 && x.lam === 12 && x.q.wq < 5, "Әр науқасқа екі-үш минут аз кетсе, күту екі еседен көп қысқарады: мысалы, құжатты кезекте тұрып толтырса."],
+      ["5 дәрігер, μ\u00a0=\u00a02,5. 10 минут шегінен шықпай, сағатына ең көбі неше науқас қабылдауға болатынын тап.", (x) => x.c === 5 && x.mu === 2.5 && x.q.wq <= tgt && x.up > tgt, "Бес дәрігердің жалпы қуаты - 12,5 науқас, ал шекке сыятыны содан төрттен бірдей аз: қалғаны - қажетті қор."],
+      ["Науқас екі есе көбейсін: λ\u00a0=\u00a024, μ\u00a0=\u00a02,5. 10 минут шегіне 12 не одан аз дәрігермен сыйдыр.", (x) => x.lam === 24 && x.mu === 2.5 && x.c <= 12 && x.q.wq <= tgt, "Науқас екі есе өсті, ал дәрігер екі есе керек болмады: ортақ бір кезек үлкен бөлімде тиімдірек."],
     ]);
-    root.querySelector("[data-leg]").innerHTML = legend([["", "Wq, минут (120 минуттан асқаны шетте тұрады)"], ["dot", "Қазіргі дәрігер саны"], ["ref", "Күту шегі " + dec(tgt) + " мин"]]);
+    root.querySelector("[data-leg]").innerHTML = legend([["", "Wq, минут (120 минуттан асқаны шетте тұрады)"], ["b", "Қазіргі дәрігер саны", true], ["ref", "Күту шегі " + dec(tgt) + " мин"]]);
     const calc = () => {
       slide(root, F, v);
-      const a = v.lam / v.mu, q = erlang(v.lam, v.mu, v.c), c0 = Math.floor(a + 1e-9) + 1, cap = v.c * v.mu;
+      const a = v.lam / v.mu, q = erlang(v.lam, v.mu, v.c), c0 = Math.floor(a + 1e-9) + 1, cap = v.c * v.mu, less = v.c > 1 ? erlang(v.lam, v.mu, v.c - 1) : null;
       root.querySelector("[data-kv]").innerHTML = kvs([["Жүктеме a = λ/μ", dec(a, 2)], ["Ең аз c", String(c0)], ["Дәрігер жүктемесі ρ", dec(a / v.c * 100, 2) + "%"]].concat(q
         ? [["P(күту)", dec(q.pw * 100, 2) + "%"], ["Орташа күту Wq", dec(q.wq, 1) + NB + "мин"], ["Бөлімдегі уақыт W", dec(q.w, 1) + NB + "мин"], ["Кезекте орта есеппен", dec(q.lq, 2) + NB + "науқас"]]
         : [["Кезек", "шексіз өседі: ρ ≥ 1"]]));
       root.querySelector("[data-msg]").textContent = !q ? `Кезек тоқтаусыз өседі. Сағатына келетіні: ${short(v.lam, 1)}, қабылдауға болатыны: ${short(cap, 1)}. ` + (c0 > CM ? `Мұнда ${CM} дәрігер де жетпейді: алдымен λ-ны азайт не μ-ды көтер.` : "Қабылдау келуден артық болуы керек, тең болса да жетпейді.")
-        : q.wq > tgt ? `Орташа күту ${dec(tgt)} минут шегінен асты. Артығы: ${dec(q.wq - tgt, 1)}${NB}мин.` + (q.wq >= 60 ? " Дәрігерлер түгел бос емес дерлік: кездейсоқ іркілісті тарқататын уақыт қалмаған." : " Бір жүгірткіні ғана қозғап көр: қайсысы күтуді көбірек қысқартады?")
-        : `Күту ${dec(tgt)} минут шегіне сыяды. Дәрігер уақытының бос бөлігі: ${dec((1 - q.r) * 100)}%. ` + (q.r < 0.4 ? "Бұл тым көп: бір-екі дәрігерді басқа ауысымға қоюға болар еді." : "Ол босқа кеткен уақыт емес: кезекті дәл сол тарқатады.");
+        : q.wq > tgt ? `Орташа күту ${dec(tgt)} минут шегінен асты. Артығы: ${dec(q.wq - tgt, 1)}${NB}мин.` + (q.r >= 0.9 ? " Дәрігерлер түгел бос емес дерлік: кездейсоқ іркілісті тарқататын уақыт қалмаған." : " Бір жүгірткіні ғана қозғап көр: қайсысы күтуді көбірек қысқартады?")
+        : `Күту ${dec(tgt)} минут шегіне сыяды. Дәрігер уақытының бос бөлігі: ${dec((1 - q.r) * 100)}%. ` + (less && less.wq <= tgt ? "Бұл артығымен жетеді: бір дәрігерді басқа ауысымға қойсаң да, күту шектен аспайды." : "Ол босқа кеткен уақыт емес: кезекті дәл сол тарқатады.");
       // бөлгіштер бүтін: ұзындығы 4-ке еселі, қазіргі c әрдайым көрінеді
       const x0 = Math.min(c0, Math.max(1, v.c)), step = Math.max(1, Math.ceil((Math.max(c0 + 4, v.c) - x0) / 6)), n = Math.ceil((Math.max(c0 + 4, v.c) - x0) / step), d = [];
       for (let c = c0; c <= x0 + n * step; c++) { const e = erlang(v.lam, v.mu, c); if (e) d.push([c, e.wq]); }
       draw([{ d, cls: "a" }, { d, cls: "a", dots: true }, { d: q ? [[v.c, q.wq]] : [], cls: "b", dots: true, r: 6 }],
-        { x: Array.from({ length: n + 1 }, (_, i) => x0 + i * step), y: [0, 30, 60, 90, 120], fx: (x) => x, fy: (y) => y + " мин", l: 54 }, "Орташа күту уақыты дәрігер санына қарай", tgt);
+        { x: Array.from({ length: n + 1 }, (_, i) => x0 + i * step), y: [0, 30, 60, 90, 120], fx: (x) => x, fy: (y) => y + " мин", l: 58 }, "Орташа күту уақыты дәрігер санына қарай", tgt);
       h.put("queue", Object.assign(obj(h.get("queue", null)) || {}, { v: { lam: v.lam, mu: v.mu, c: v.c } }));
       if (q) { const up = erlang(v.lam + 0.5, v.mu, v.c); tried({ lam: v.lam, mu: v.mu, c: v.c, q, up: up ? up.wq : Infinity }); }
     };

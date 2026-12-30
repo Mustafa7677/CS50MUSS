@@ -99,6 +99,8 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   await a.locator("[name=cost]").fill("15 минут пен түскі ас");
   await expect(a.locator("[data-s] b")).toHaveText("5 / 5");
   await expect(a.locator("[data-o]")).toHaveText("Үлкен үзілісте асханаға баратын оқушылар күн сайын кезекте 15 минут тұрады, сондықтан тамақсыз сабаққа қайтады. Бұл оларға 15 минут пен түскі ас тұрады.");
+  await a.locator("[name=when]").fill("Күн сайын");   // телефон әр өрісті бас әріптен бастайды: сөйлемнің ортасында кіші әріп
+  await expect(a.locator("[data-o]")).toContainText("оқушылар күн сайын кезекте");
   expect((await store(page)).problem.score).toBe(5);
   expect(await packed("problem")).toBe(true);
 
@@ -270,6 +272,31 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   await page.evaluate(() => localStorage.setItem("ao17:business", "{oops"));
   await page.reload();
   await expect(page.locator("[data-mk-pack]")).toHaveText("0 / 6 дайын");
+  expect(errors).toEqual([]);
+});
+
+test("құралдар: бұзылған дерек құралды құлатпайды; сынақ сан теріп жатқанда кездейсоқ шешілмейді", async ({ page }) => {
+  const errors = collectErrors(page), done = page.locator(".mk-try li.is-ok");
+  await page.goto("academy/business/b01.html");
+  await page.evaluate(() => localStorage.setItem("ao17:business", JSON.stringify({ problem: 5, cust: [null, { who: null }], custScript: "x", vp: 7, canvas: true, price: "x", unit: { cac: {} }, mvp: { rows: "x" }, funnel: { st: [null, 1] },
+    channels: { rows: 3 }, runway: { cash: {}, costs: [null, ["a", {}]] }, pitch: 1, equity: { rows: [5, null] }, tries: 5 })));
+  for (const id of IDS) {
+    await page.goto(`academy/business/${id}.html`);
+    const a = page.locator(".mk-app").first();
+    await expect(a.locator(".mk-nojs"), id).toHaveCount(0);
+    await expect(page.locator(".mk-try li"), id).toHaveCount(3);
+    expect(await a.innerText(), id).not.toMatch(/NaN|undefined|\[object/);
+  }
+  await page.evaluate(() => localStorage.clear());
+  // «50000»-ның алғашқы «5»-і өтелу мерзімін бір сәтке қысқартады: бұл шешім емес
+  await page.goto("academy/business/b06.html");
+  const cac = page.locator("[name=cac]");
+  await cac.fill("");
+  await cac.pressSequentially("50000", { delay: 60 });
+  await page.waitForTimeout(1100);
+  await expect(done).toHaveCount(0);
+  await cac.fill("27000");
+  await expect(done).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

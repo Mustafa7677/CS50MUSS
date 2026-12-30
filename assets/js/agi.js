@@ -12,10 +12,12 @@
     const v = Number(x), s = Math.abs(v).toFixed(d), [a, b] = s.split(".");
     return (v < 0 && Number(s) !== 0 ? "−" : "") + a.replace(/\B(?=(\d{3})+$)/g, "\u00a0") + (b ? "," + b : "");
   };
-  const pct = (p) => dec(p * 100, 1) + "%";
+  const pct = (p) => dec(p * 100, 1) + "%", pct0 = (p) => dec(p * 100, 1).replace(/,0$/, "") + "%";   // кестеде «90,0%», сөйлемде «90%»
   const num = (s) => { const t = String(s || "").replace(/[\s\u00a0]/g, "").replace("−", "-").replace(",", "."); return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null; };
   const S = window.AO17Sim;   // fsim.js осы файлдан бұрын жүктеледі
   const obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  // сақталған тәжірибелер кестесінен бүлінген жолдар алынады: «NaN» бетке шықпайды
+  const isNum = (x) => typeof x === "number" && isFinite(x), clean = (o, ok) => Object.fromEntries(Object.entries(obj(o) || {}).filter(([k, r]) => obj(r) && ok(k, r)));
   function mulberry32(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -53,7 +55,7 @@
   T.gd = (root, h) => {
     const D = h.DATA, X = D.x || [], Y = D.y || [], n = X.length, LO = 0.001, HI = 2;
     const st = obj(h.get("gd", null)) || {};
-    if (!obj(st.runs)) st.runs = {};
+    st.runs = clean(st.runs, (k, r) => +k >= LO && +k <= HI && isNum(r.last) && isNum(r.hit));
     st.ok = !!st.ok;
     const eta = (x) => dec(x, 3).replace(/0$/, "");
     root.innerHTML = `<div class="fs-lab"><div><canvas class="fs-cv" width="480" height="300" data-fit role="img" aria-label="Нүктелер және модельдің түзуі"></canvas>
@@ -81,9 +83,9 @@
     };
     const grew = (r) => !!r && (r.div || r.last > m0);
     const tried = h.tries(root, "gd", [
-      ["η = 0,5-тен үлкен жылдамдық тап: мақсатқа жетеді, бірақ көбірек қадам жасайды.", (x) => x.lr > 0.5001 && x.r.hit > sim(0.5).hit, "Қадам тым кең болса, модель шұңқырдың түбінен әрлі-берлі асып жүреді: жылдамдықты көбейту әрқашан уақыт үнемдемейді."],
+      ["Оқу жылдамдығы 0,5-тен үлкен болсын, бірақ мақсатқа 0,5-тің өзінен көбірек қадаммен жетсін.", (x) => x.lr > 0.5001 && x.r.hit > sim(0.5).hit, "Қадам тым кең болса, модель шұңқырдың түбінен әрлі-берлі асып жүреді: жылдамдықты көбейту әрқашан уақыт үнемдемейді."],
       ["«Өз мәнім» өрісімен рекорд жаса: мақсатқа 26 қадамнан ерте жет.", (x) => x.r.hit > 0 && x.r.hit < 26, "Ең тез мәндер 0,61 мен 0,67 арасында, ал дайын тізімде олар жоқ еді: іздеу торы сирек болса, ең жақсысын өткізіп аласың."],
-      ["Айырмасы 0,05-тен аспайтын екі жылдамдық тап: бірі мақсатқа жетсін, екіншісінде қате басынан да өссін.", (x) => { const k = Object.keys(x.runs); return k.some((a) => x.runs[a].hit && k.some((b) => grew(x.runs[b]) && Math.abs(a - b) < 0.0501)); }, "Жақсы мән мен жарылатын мәннің арасы өте жақын: бұл деректе шек 0,756 маңында жатыр."],
+      ["Айырмасы 0,05-тен аспайтын екі жылдамдықты сына: бірі мақсатқа жетсін, екіншісінде соңғы қате бастапқыдан да үлкен болсын.", (x) => { const k = Object.keys(x.runs); return k.some((a) => x.runs[a].hit && k.some((b) => grew(x.runs[b]) && Math.abs(a - b) < 0.0501)); }, "Жақсы мән мен жарылатын мәннің арасы өте жақын: бұл деректе шек 0,756 маңында жатыр."],
     ]);
     const axes = (g, W, H, L, B, T0, ink) => { g.strokeStyle = ink; g.lineWidth = 1; g.globalAlpha = 0.35; g.strokeRect(L, T0, W - L - 12, H - T0 - B); g.globalAlpha = 1; g.fillStyle = ink; g.font = "12px Inter, sans-serif"; };
     const drawFit = (w, b) => {
@@ -96,13 +98,16 @@
       X.forEach((x, i) => { g.beginPath(); g.arc(sx(x), sy(Y[i]), 4, 0, 7); g.fill(); });
       g.save(); g.beginPath(); g.rect(L, T0, W - L - R, H - T0 - B); g.clip();
       g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); g.moveTo(sx(0), sy(b)); g.lineTo(sx(1), sy(w + b)); g.stroke(); g.restore();
+      // түзу 0,4-1 балл аралығынан шығып кетсе, график бос қалғандай көрінбесін
+      const out = Math.max(b, w + b) < 0.4 ? "модельдің түзуі төменде, графиктен тыс" : Math.min(b, w + b) > 1 ? "модельдің түзуі жоғарыда, графиктен тыс" : "";
+      if (out) { g.fillStyle = acc; g.textAlign = "right"; g.fillText(out, W - R - 6, out.includes("төмен") ? H - B - 8 : T0 + 16); }
       cvF.setAttribute("aria-label", `Он нүкте және модельдің түзуі: w = ${dec(w, 3)}, b = ${dec(b, 3)}`);
     };
     const drawLoss = (ls) => {
       const { g, W, H, ink, acc } = canvas(cvL), L = 52, B = 26, T0 = 26, R = 12, lo = -4.5, hi = 3;
       const sx = (i) => L + i / D.steps * (W - L - R), sy = (m) => { const v = Math.log10(Math.min(Math.max(m, 1e-9), 1e9)); return H - B - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * (H - T0 - B); };
       g.clearRect(0, 0, W, H); axes(g, W, H, L, B, T0, ink);
-      g.textAlign = "left"; g.fillText("MSE, әр белгі 100 есе", 6, 16);
+      g.textAlign = "left"; g.fillText("MSE (әр бөлік - 100 есе айырма)", 6, 16);
       g.textAlign = "right"; [[100, "100"], [1, "1"], [0.01, "0,01"], [0.0001, "0,0001"]].forEach(([m, s]) => g.fillText(s, L - 6, sy(m) + 4)); g.fillText(`${D.steps}-қадам`, W - R, H - 8);
       g.setLineDash([5, 4]); g.strokeStyle = ink; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(L, sy(D.target)); g.lineTo(W - R, sy(D.target)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
       g.fillText("мақсат", W - R - 4, sy(D.target) - 5);
@@ -111,7 +116,7 @@
       if (!ls.length) { g.fillStyle = acc; g.beginPath(); g.arc(sx(0), sy(m0), 4, 0, 7); g.fill(); }
     };
     const table = () => {
-      const ks = Object.keys(st.runs).filter((k) => obj(st.runs[k])).sort((a, b) => a - b);
+      const ks = Object.keys(st.runs).sort((a, b) => a - b);
       $("[data-tw]").hidden = !ks.length;
       $("[data-runs]").innerHTML = ks.map((k) => {
         const r = st.runs[k];
@@ -179,10 +184,10 @@
   T.mlp = (root, h) => {
     const D = h.DATA, TR = D.train || [], TE = D.test || [], [gTr, gTe] = D.goal || [0.95, 0.9];
     const st = obj(h.get("mlp", null)) || {};
-    if (!obj(st.runs)) st.runs = {};
+    st.runs = clean(st.runs, (k, r) => /^\d+\|\d(\.\d+)?$/.test(k) && [r.tr, r.te].every((x) => isNum(x) && x >= 0 && x <= 1));
     st.ok = !!st.ok;
     root.innerHTML = `<div class="fs-lab"><div><canvas class="fs-cv" width="400" height="400" role="img" aria-label="Шешім шекарасы"></canvas><div data-leg></div></div>
-      <div class="fs-ctl"><p class="fs-goal">Мақсат: оқу дәлдігі ≥ ${pct(gTr)}, тест дәлдігі ≥ ${pct(gTe)}</p>
+      <div class="fs-ctl"><p class="fs-goal">Мақсат: оқу дәлдігі ≥ ${pct0(gTr)}, тест дәлдігі ≥ ${pct0(gTe)}</p>
         <label><span>Жасырын нейрон саны</span><select name="h">${(D.h || []).map((x) => `<option value="${x}"${x === 2 ? " selected" : ""}>${x}</option>`).join("")}</select></label>
         <label><span>Оқу жылдамдығы</span><select name="lr">${(D.lrs || []).map((x) => `<option value="${x}"${x === 1 ? " selected" : ""}>${dec(x, 1)}</option>`).join("")}</select></label>
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Үйрету</button></p>
@@ -191,7 +196,7 @@
     const cv = root.querySelector("canvas"), msg = root.querySelector("[data-msg]"), inH = root.querySelector("[name=h]"), inL = root.querySelector("[name=lr]");
     const tried = h.tries(root, "mlp", [
       ["Жасырын нейронды біреу қалдыр да, үш жылдамдықтың бәрін сына: оқу дәлдігі 70%-дан аса ма?", (x) => (D.lrs || []).every((l) => x.runs["1|" + l]), "Үшеуі де 70% берді: кедергі жылдамдықта емес, модельдің сыйымдылығында."],
-      ["Оқу нүктелерінің бәрін дәл табатын, бірақ тест нүктелерінің кемінде 10%-ын шатастыратын желі тап.", (x) => x.tr > 0.9999 && x.te < 0.9001, "40 тест нүктесінің төртеуі қате шықты. Оқу бағанындағы 100% жаңа нүктелер туралы ештеңеге кепіл болмайды."],
+      ["Оқу нүктелерінің бәрін дәл табатын, бірақ тест нүктелерінің кемінде 10%-ын шатастыратын желі тап.", (x) => x.tr > 0.9999 && x.te < 0.9001, "40 тест нүктесінің кемінде төртеуі қате шықты. Оқу бағанындағы 100% жаңа нүктелер туралы ештеңеге кепіл болмайды."],
       ["Кестеге екі желі шығар: оқу дәлдігі төменірегі тестте керісінше жеңсін.", (x) => { const r = Object.values(x.runs); return r.some((a) => r.some((b) => a.tr < b.tr - 0.001 && a.te > b.te + 0.001)); }, "Оқу бағанымен таңдасаң, тестте ұтылғанын алар едің. Бірақ 40 нүктенің біреуі-ақ 2,5%: аз айырмаға қарап асығыс қорытынды жасама."],
     ]);
     let net = null, timer = null, ep = 0;
@@ -238,7 +243,7 @@
       root.querySelector("[data-leg]").innerHTML = dotLeg([[`border:0;background:${ac}`, "1-класс (ішкі)"], ["border:0;background:currentColor", "0-класс (сыртқы)"], ["border:2px solid currentColor", "қуыс дөңгелек: тест"], [`border:0;border-radius:2px;background:${ac};opacity:.45`, "желі «1-класс» дейтін аймақ"]]);
     };
     const table = () => {
-      const ks = Object.keys(st.runs).filter((k) => obj(st.runs[k])).sort((a, b) => parseFloat(a) - parseFloat(b) || a.split("|")[1] - b.split("|")[1]);
+      const ks = Object.keys(st.runs).sort((a, b) => parseFloat(a) - parseFloat(b) || a.split("|")[1] - b.split("|")[1]);
       root.querySelector("[data-tw]").hidden = !ks.length;
       root.querySelector("[data-runs]").innerHTML = ks.map((k) => { const r = st.runs[k], [Hn, lr] = k.split("|");
         return `<tr class="${r.tr >= gTr && r.te >= gTe ? "is-ok" : ""}"><td>${+Hn}</td><td>${dec(+lr, 1)}</td><td>${pct(r.tr)}</td><td>${pct(r.te)}</td></tr>`; }).join("");
@@ -250,8 +255,10 @@
       cv.setAttribute("aria-label", `Шешім шекарасы. Жасырын нейрон саны ${net.H}, ${dec(ep, 0)} дәуір, оқу дәлдігі ${pct(tr)}, тест дәлдігі ${pct(te)}. Толы дөңгелек - оқу нүктесі, қуыс дөңгелек - тест нүктесі.`);
       return { tr, te };
     };
-    const say = ({ tr, te }) => tr >= gTr && te >= gTe ? "Мақсатқа жеттің ✓ Бұдан да аз нейрон жете ме, тексеріп көр."
-      : tr < gTr ? `Модель оқу нүктелерінің ${pct(1 - tr)} бөлігін өзі де ажырата алмай тұр: сыйымдылығы аз (жеткіліксіз үйрену, underfitting).` : `Оқу мен тесттің арасы ${dec((tr - te) * 100, 1)} пайыздық тармақ: жаңа нүктеде әлі сүрінеді.`;
+    // үш нейрон тұйық шекараға жетеді (s2): одан көп болып та үйренбесе, кінә сыйымдылықта емес, қадамның кеңдігінде
+    const say = ({ tr, te }) => tr >= gTr && te >= gTe ? "Мақсатқа жеттің ✓" + (net.H > 3 ? " Бұдан аз нейрон да жеткілікті ме, тексеріп көр." : " Нейронды бұдан да азайтсаң не болатынын тексер.")
+      : tr < gTr ? `Модель оқу нүктелерінің ${pct0(1 - tr)}-ын өзі де дұрыс ажырата алмай тұр. ` + (net.H < 3 ? "Сыйымдылығы аз: бұл - жеткіліксіз үйрену (underfitting)." : "Мұнша нейрон тұйық шекараға жетеді, демек кінә оқу жылдамдығында болуы мүмкін: дәл осы нейрон санымен кішірегін сына.")
+        : `Оқу мен тесттің арасы ${dec((tr - te) * 100, 1)} пайыздық тармақ: жаңа нүктеде әлі сүрінеді.`;
     const fresh = () => {
       if (timer) cancelAnimationFrame(timer);
       timer = null; init(); show();
@@ -319,9 +326,17 @@
     const tried = h.tries(root, "attn", [
       ["Төрт ұпайдың бәрін қолмен есептеп, дұрыс тап. Қайсысы нөлден төмен түсті?", (x) => x.sOk === tok.length, "Теріс ұпай да салмақсыз қалмайды: softmax оны кішкентай, бірақ оң санға айналдырады."],
       [`Карта ашылған соң «${tok[qi]}» сұранысын өзгерт: енді ең көп «${tok[1]}» сөзіне қарасын.`, (x) => x.w && x.w.every((w, j) => j === 1 || w < x.w[1] - 0.001), "K мен V орнында тұр, тек сұраныс бұрылды: кімге қарау Q мен K бағыттарының жақындығына байланысты."],
-      [`T-ны 1-ден асырмай-ақ, «${tok[qi]}» төрт сөзге де тең қарайтын сұраныс тап.`, (x) => x.w && x.temp <= 1 && Math.max(...x.w) - Math.min(...x.w) < 0.01, "Нөлдік сұраныс ешкімді ажыратпайды: ұпайлар тең, сондықтан T қандай болса да әр салмақ 0,25."],
+      [`T мәнін 1-ден асырмай-ақ, «${tok[qi]}» төрт сөзге де тең қарайтын сұраныс тап.`, (x) => x.w && x.temp <= 1 && Math.max(...x.w) - Math.min(...x.w) < 0.01, "Нөлдік сұраныс ешкімді ажыратпайды: ұпайлар тең, сондықтан T қандай болса да әр салмақ 0,25."],
     ]);
     tok.forEach((_, j) => ["s", "a"].forEach((p) => { inp(p + j).maxLength = 12; inp(p + j).value = typeof st.v[p + j] === "string" ? st.v[p + j] : ""; }));
+    // әр өрістің бағасы түспен ғана емес, сөзбен де айтылады; aria-invalid тек санға ұқсамайтын жауапқа қойылады
+    const mark = (el, c, t) => {
+      const box = el.closest(".mk-f"); let m = box.querySelector("small");
+      if (!m) { m = document.createElement("small"); box.append(m); }
+      box.classList.remove("is-ok", "is-no"); if (c) box.classList.add(c);
+      m.textContent = t || ""; m.hidden = !t;
+      if (t === "✗ сан емес") el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+    };
     let sOk = 0;
     const heat = (user) => {
       const temp = +inp("temp").value, q = [+inp("q0").value, +inp("q1").value], R = tok.map((_, i) => row(i === qi ? q : Q[i], temp)), w = R[qi].w;
@@ -330,7 +345,7 @@
         <tbody>${tok.map((t, i) => `<tr><th scope="row">${h.esc(t)}</th>${R[i].w.map((x) => `<td style="background:color-mix(in srgb, var(--a) ${Math.round(x * 60)}%, transparent)${x > 0.5 ? ";font-weight:700" : ""}">${dec(x, 2)}</td>`).join("")}<td>${R[i].o.map((x) => dec(x, 2)).join(";<br>")}</td></tr>`).join("")}</tbody></table></div>`;
       const mx = Math.max(...w), top = tok.filter((_, j) => mx - w[j] < 0.0005);
       root.querySelector("[data-hm]").textContent = top.length === tok.length ? `«${tok[qi]}» ешкімді таңдамады: төрт салмақ тең, нәтиже V векторларының жай орташасы.`
-        : `«${tok[qi]}» ең көп қарайтын сөз: ${top.map((t) => `«${t}»`).join(", ")}, салмағы ${dec(mx, 2)}. ` + (mx > 0.8 ? "Нәтиже дерлік соның V векторына тең." : mx < 0.4 ? "Назар шашыраңқы: нәтиже бірнеше V векторының қоспасы." : "Қалған сөздердің V векторлары да нәтижеге аздап қосылды.");
+        : `«${tok[qi]}» ең көп қарайтын сөз: ${top.map((t) => `«${t}»`).join(", ")}, салмағы ${dec(mx, 2)}. ` + (mx > 0.8 ? "Нәтиже сол сөздің V векторымен бірдей дерлік." : mx < 0.4 ? "Назар шашыраңқы: нәтиже бірнеше V векторының қоспасы." : "Қалған сөздердің V векторлары да нәтижеге аздап қосылды.");
       if (user) { st.temp = temp; st.q = q; h.put("attn", st); }
       tried({ sOk, w, temp });
     };
@@ -339,20 +354,18 @@
       sOk = 0;
       tok.forEach((_, j) => {
         [["s", ref.s[j]], ["a", ref.w[j]]].forEach(([p, want]) => {
-          const el = inp(p + j), box = el.closest(".mk-f"), v = num(el.value);
+          const el = inp(p + j), v = num(el.value);
           st.v[p + j] = el.value;
-          box.classList.remove("is-ok", "is-no"); el.removeAttribute("aria-invalid");
-          if (el.value.trim() === "") return;
+          if (el.value.trim() === "") { mark(el); return; }
           n++;
           const good = v !== null && Math.abs(v - want) <= 0.0101;
           if (good) { ok++; if (p === "s") sOk++; } else if (v === null) bad++; else if (p === "s") sNo++; else aNo++;
-          box.classList.add(good ? "is-ok" : "is-no");
-          el.setAttribute("aria-invalid", good ? "false" : "true");
+          mark(el, good ? "is-ok" : "is-no", good ? "✓ дұрыс" : v === null ? "✗ сан емес" : "✗ қайта есепте");
         });
       });
       const all = ok === tok.length * 2;
       if (all) st.ok = true;
-      const tip = all ? "Attention-ды қолмен есептедің ✓" : bad ? "Санға ұқсамайтын жауап бар: тек цифр мен бір үтір (не нүкте) жаз." : sNo ? "Ұпайды қайта қара: q мен k векторларын мүшелеп көбейтіп қос, сосын √2-ге бөл. Теріс белгіні ұмытпа."
+      const tip = all ? "Attention-ды қолмен есептедің ✓" : bad ? "Санға ұқсамайтын жауап бар: цифр, бір үтір не нүкте және керек болса минус қана жаз." : sNo ? "Ұпайды қайта қара: q мен k векторларын мүшелеп көбейтіп қос, сосын √2-ге бөл. Теріс белгіні ұмытпа."
         : aNo && sOk < tok.length ? "Салмақ төрт ұпайға бірге тәуелді: алдымен ұпайларды түгел тап." : aNo ? "Ұпайлар дұрыс. Салмақта softmax-ты қара: әр e дәрежесін төртеуінің қосындысына бөл." : "Жазғаның дұрыс, енді қалған өрістерді толтыр.";
       root.querySelector("[data-n]").innerHTML = n ? `Дұрыс: <b>${ok} / ${tok.length * 2}</b>. ${tip}` : save ? "Әзірге бәрі бос: ең болмаса бір ұпай жаз." : "";
       root.querySelector("[data-map]").hidden = !st.ok;
@@ -362,8 +375,8 @@
     root.querySelector("[data-ex]").addEventListener("click", () => { inp("s0").value = dec(ref.s[0], 2); check(true); });
     root.querySelector("[data-check]").addEventListener("click", () => check(true));
     root.querySelectorAll('[name^="s"], [name^="a"]').forEach((e) => {
-      e.addEventListener("input", () => { e.closest(".mk-f").classList.remove("is-ok", "is-no"); e.removeAttribute("aria-invalid"); });   // ескі баға жаңа санға қарап тұрмасын
-      e.addEventListener("keydown", (k) => { if (k.key === "Enter") check(true); });
+      e.addEventListener("input", () => mark(e));   // ескі баға жаңа санға қарап тұрмасын
+      e.addEventListener("keydown", (k) => { if (k.key === "Enter") { k.preventDefault(); root.querySelector("[data-check]").click(); } });
     });
     inp("temp").addEventListener("change", () => heat(true));
     ["q0", "q1"].forEach((k) => inp(k).addEventListener("input", () => heat(true)));
@@ -381,7 +394,7 @@
     const M = Object.fromEntries(models.map(([id, , r]) => [id, r])), A = M.A || [0], B = M.B || [0], C = M.C || [0];
     root.innerHTML = `<div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Тәжірибе: тест дәлдігі, % (ойдан алынған)"><table class="mk-tab fs-tab"><caption>Тәжірибе: тест дәлдігі, % (ойдан алынған)</caption>
         <thead><tr><th scope="col">Модель</th><th scope="col">Seed 1</th><th scope="col">Seed 2</th><th scope="col">Seed 3</th><th scope="col">Орташа</th><th scope="col">Аралық</th></tr></thead>
-        <tbody>${models.map(([id, name, r]) => `<tr><th scope="row">${h.esc(id)} <small>${h.esc(name)}</small></th>${r.map((x) => `<td>${dec(x, 1)}</td>`).join("")}<td><b>${dec(mean(r), 1)}</b></td><td>${dec(span(r), 1)}</td></tr>`).join("")}</tbody></table></div>
+        <tbody>${models.map(([id, name, r]) => `<tr><th scope="row">${h.esc(id)}<br><small>${h.esc(name)}</small></th>${r.map((x) => `<td>${dec(x, 1)}</td>`).join("")}<td><b>${dec(mean(r), 1)}</b></td><td>${dec(span(r), 1)}</td></tr>`).join("")}</tbody></table></div>
       <p class="mk-note">Аралық - ең үлкен seed пен ең кіші seed-тің айырмасы, пайыздық тармақпен.</p>
       <h3 class="ln-h">Ойша тәжірибе: B-ға төртінші seed қосылса</h3>
       <div class="fx-in">${h.field("s4", "B, seed 4: тест дәлдігі, %", "87,5", "number")}</div><p class="mk-note" data-s4 aria-live="polite"></p>
@@ -398,10 +411,10 @@
     const sel = (i) => root.querySelector(`[name=c${i}]`), area = (k) => root.querySelector(`textarea[name="${k}"]`), s4 = root.querySelector("[name=s4]");
     const tried = h.tries(root, "claims", [
       ["Ойша тәжірибеде B-ға төртінші seed қос: орташасы C моделінің орташасынан асып кетсін.", (x) => x.b !== null && x.b > mean(C) + 1e-9, "Бір ғана жаңа өлшем C мен B-ның орнын ауыстырып жіберді."],
-      ["Енді B-ның орташасын A-дан төмен түсіретін төртінші seed тап. Ол қаншалықты нашар болуы керек?", (x) => x.b !== null && x.b < mean(A) - 1e-9, "Ол үшін 66,8-ден де төмен сан керек екен: B-ның қалған seed-терінің бәрінен 17 тармақтан астам кем."],
-      ["«Нәтиже» бөлігіне B туралы жаз: орташа мәні де, ең кіші және ең үлкен seed-і де көрінсін.", (x) => {
+      ["Енді B-ның орташасын A-дан төмен түсіретін төртінші seed тап. Ол қаншалықты нашар болуы керек?", (x) => x.b !== null && x.b < mean(A) - 1e-9, "Ол үшін 66,8-ден де төмен сан керек екен: B-ның қалған seed-терінің ең нашарынан да 17 тармақтан астам кем."],
+      ["«Нәтиже» бөлігіне B туралы жаз: орташа мәні қанша, ең кіші және ең үлкен seed-і қанша екені көрінсін.", (x) => {
         const v = (x.note.result || "").replace(/(\d)\.(?=\d)/g, "$1,"), has = (n) => new RegExp(`(?<![\\d,])${dec(n, 1).replace(/,0$/, "(?:,0)?")}(?!,?\\d)`).test(v);
-        return h.words(v) >= min && /(?<!\p{L})[BВ](?!\p{L})/u.test(v) && [mean(B), Math.min(...B), Math.max(...B)].every(has);
+        return h.words(v) >= min && /(?<!\p{L})[BbВ](?!\p{L})/u.test(v) && /орта/i.test(v) && [mean(B), Math.min(...B), Math.max(...B)].every(has);
       }, "Үш сан қатар тұрса, оқырман 87,9-ды жалғыз көргендей алданбайды."],
     ]);
     if (typeof st.s4 === "string") s4.value = st.s4;
@@ -410,15 +423,15 @@
     note.forEach(([k]) => { area(k).value = typeof st.note[k] === "string" ? st.note[k] : ""; });
     const texts = () => Object.fromEntries(note.map(([k]) => [k, area(k).value.trim()]));
     let b4 = null;
-    const two = (x) => dec(x, 2).replace(/0$/, "");
+    const two = (x) => dec(x, 3).replace(/0{1,2}$/, "");   // төрт санның орташасы дәл жазылады: 86,425
     const extra = () => {
       const raw = s4.value.trim(), x = num(raw.replace("%", "")), good = x !== null && x >= 0 && x <= 100;
-      const line = (r) => `B-ның орташасы ${two(mean(r))}, аралығы ${two(span(r))}. Салыстыр: A-ның орташасы ${two(mean(A))}, C-ның орташасы ${two(mean(C))}.`;
+      const line = (r) => `B-ның орташасы ${two(mean(r))}, аралығы ${two(span(r))}. Салыстыр: A-ның орташасы ${two(mean(A))}, C-нің орташасы ${two(mean(C))}.`;
       s4.setAttribute("aria-invalid", String(!!raw && !good));
       b4 = good ? mean([...B, x]) : null;
       root.querySelector("[data-s4]").textContent = !raw ? `Әзірге үш seed: ${line(B)} Төртінші санды өзің ойлап жаз да, не өзгергенін қара.`
         : !good ? `Дәлдік 0 мен 100 аралығындағы сан болсын. Әзірге үш seed есепте: ${line(B)}`
-          : `Төрт seed: ${line([...B, x])} Бір өлшем орташаны ${two(Math.abs(b4 - mean(B)))} тармаққа ${b4 < mean(B) ? "төмен түсірді" : "жоғары көтерді"}.`;
+          : `Төрт seed: ${line([...B, x])} ${Math.abs(b4 - mean(B)) < 0.005 ? "Бұл өлшем орташаны іс жүзінде өзгертпеді." : `Бір өлшем орташаны ${two(Math.abs(b4 - mean(B)))} тармаққа ${b4 < mean(B) ? "төмендетті" : "көтерді"}.`}`;
     };
     const count = () => {
       let full = true;
@@ -484,7 +497,7 @@
     const tried = h.tries(root, "bigram", [
       ["MLE-де ықтималдығы 1 болып тұрған, бірақ Лапласта 0,2-ден төмен түсетін жалғасы бар контекст тап.", (x) => x.lap && V.some((w) => P(x.ctx, w, false) > 0.999 && P(x.ctx, w, true) < 0.2), "Ол жұп корпуста бір-ақ рет кездескен. Дерек аз болған сайын тегістеу бағаны қаттырақ түсіреді."],
       ["Лапласқа ауысқанда нашарлайтын сөйлем жаз: перплексиясы MLE-дегіден кемінде екі есе үлкен болсын.", (x) => x.lap && isFinite(x.pp[0]) && x.pp[1] >= 2 * x.pp[0], "Тегістеу ықтималдықты көрген жұптан алып, көрмегенге береді: таныс сөйлемге модель көбірек таң қалады."],
-      ["Тек корпустағы сөздерден, Лапласта перплексиясы 11-ден асып кететін сөйлем құр.", (x) => x.lap && x.known && x.pp[1] > V.length, "Сөздікте 11 белгі бар: теңдей кездейсоқ болжам дәл 11 берер еді. Модель мұнда одан да қатты жаңылды."],
+      ["Корпустағы сөздерден ғана кемінде үш сөзді сөйлем құр: Лапласта перплексиясы 11-ден асып кетсін.", (x) => x.lap && x.len >= 3 && x.known && x.pp[1] > V.length, "Сөздікте 11 белгі бар: теңдей кездейсоқ болжам дәл 11 берер еді. Модель мұнда одан да қатты жаңылды."],
     ]);
     const steps = (t, l) => t.slice(1).map((w, i) => P(t[i], w, l));
     const perp = (ps) => Math.min(...ps) > 0 ? Math.exp(-ps.reduce((a, p) => a + Math.log(p), 0) / ps.length) : Infinity;
@@ -503,7 +516,7 @@
       const t = read(), kv = root.querySelector("[data-kv]"), say = root.querySelector("[data-say]");
       if (t.length < 3) { kv.innerHTML = "<li><small>Сөйлем</small><b>бос</b></li>"; say.textContent = "Корпустың сөздерінен сөйлем жаз: мысалы, робот жолды табады."; return; }
       const ps = steps(t, lap), pp = perp(ps), prod = ps.reduce((a, b) => a * b, 1), out = [...new Set(t.slice(1).filter((w) => !V.includes(w)))];
-      kv.innerHTML = [["Қадамдар", ps.map((p) => dec(p, 3)).join(" · ")], ["Сөйлемнің ықтималдығы", prod === 0 ? "0" : prod < 0.001 ? tiny(prod) : dec(prod, 4)],
+      kv.innerHTML = [["Қадамдар", ps.map((p) => dec(p, 3)).join("\u00a0· ")], ["Сөйлемнің ықтималдығы", prod === 0 ? "0" : prod < 0.001 ? tiny(prod) : dec(prod, 4)],
         ["Перплексия", isFinite(pp) ? dec(pp, 2) : "∞ (бір қадам нөл)"]].concat(out.length ? [["Сөздікте жоқ", out.map(h.esc).join(", ")]] : [])
         .map(([a, b]) => `<li><small>${a}</small><b style="overflow-wrap:anywhere">${b}</b></li>`).join("");
       const z = ps.findIndex((p) => p === 0);
@@ -511,7 +524,7 @@
         : `Модель әр қадамда шамамен ${dec(pp, 1)} тең нұсқаның бірін таңдағандай қиналды. ` + (pp > V.length ? `Бұл ${V.length} белгінің арасынан көзжұмбай таңдағаннан да нашар.` : pp < 2.5 ? "Сөйлемдегі жұптардың бәрі оған таныс." : lap ? pp < 5.2 ? "Тегістеу кезінде таныс сөйлемнің өзі осыған жақын шығады: MLE-мен салыстыр." : "Тегістеу сөйлемді «мүмкін» деп қалдырды, бірақ модель оған анық таң қалады." : "Сөйлем оған жартылай ғана таныс.");
       if (out.length) say.textContent += " Сөздікте жоқ сөзі бар сөйлемнің бағасына сенуге болмайды.";
     };
-    const now = () => { const t = read(); tried({ ctx, lap, pp: t.length < 3 ? [NaN, NaN] : [perp(steps(t, false)), perp(steps(t, true))], known: t.length > 2 && t.every((w) => w === BOS || V.includes(w)) }); };
+    const now = () => { const t = read(); tried({ ctx, lap, len: t.length - 2, pp: t.length < 3 ? [NaN, NaN] : [perp(steps(t, false)), perp(steps(t, true))], known: t.length > 2 && t.every((w) => w === BOS || V.includes(w)) }); };
     const gen = (rnd) => {
       const out = [];
       let w = BOS;
@@ -558,51 +571,65 @@
     const st = obj(h.get("fit", null)) || {};
     let d = Number.isInteger(st.d) && st.d >= 0 && st.d <= MX ? st.d : 1;
     const seen = new Set(Array.isArray(st.seen) ? st.seen.filter((x) => Number.isInteger(x) && x >= 0 && x <= MX) : []);
-    let opened = Number.isInteger(st.opened) && st.opened >= 0 && st.opened <= MX ? st.opened : null;
+    let ask = false, opened = Number.isInteger(st.opened) && st.opened >= 0 && st.opened <= MX ? st.opened : null;
     const X0 = typeof st.x === "number" && Math.abs(st.x) <= 1 ? st.x : 0, lo = Math.min(...TR.map((p) => p[0])), hi = Math.max(...TR.map((p) => p[0]));
     root.innerHTML = `<div class="fs-lab"><div><div data-chart></div><div data-leg></div>
         <div class="fs-ctl">${S.range("x", "Болжам нүктесі x", -1, 1, 0.01, X0)}<p class="mk-note" data-px aria-live="polite"></p></div></div><div class="fs-ctl">
         <div class="fs-btns" role="group" aria-label="Көпмүшенің дәрежесі">${W.map((_, i) => `<button type="button" data-d="${i}">${i}</button>`).join("")}</div>
         <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Орташа квадраттық қате (MSE)"><table class="mk-tab fs-tab"><caption>Орташа квадраттық қате (MSE)</caption><thead><tr><th scope="col">Дәреже</th><th scope="col">Оқу</th><th scope="col">Тексеру</th><th scope="col">Тест</th></tr></thead><tbody data-tb></tbody></table></div>
-        <p class="mk-note" data-say aria-live="polite"></p><p class="fs-btns"><button type="button" data-open>Тест жиынын ашу</button></p><p class="mk-note" data-note aria-live="polite"></p></div></div>
+        <p class="mk-note" data-say aria-live="polite"></p><p class="fs-btns"><button type="button" data-open>Тест жиынын ашу</button><button type="button" data-again hidden>Басынан бастау</button></p><p class="mk-note" data-note aria-live="polite"></p></div></div>
       <h3>Миссия: төрт тапсырма</h3><div data-tasks></div>`;
     const save = () => h.put("fit", Object.assign(h.get("fit", {}) || {}, { d, seen: [...seen].sort((a, b) => a - b), opened, x: +rx.value }));
     const rx = root.querySelector("[name=x]"), E = W.map((w) => [mse(w, TR), mse(w, VA)]);
     const tried = h.tries(root, "fit", [
-      ["Кестеге көрші екі дәреже шығар: көбірегінің оқу қатесі азайсын, бірақ тексеру қатесі өссін.", (x) => x.pair((a, b) => b[0] < a[0] && b[1] > a[1]), "Қосымша параметр қисықты оқу нүктелеріне жақындатты, бірақ модель көрмеген нүктелерден алыстады."],
-      ["Оқу қателерінің айырмасы 0,001-ден аз, ал тексеру қателерінің айырмасы 10-нан көп көрші екі дәреже тап.", (x) => x.pair((a, b) => Math.abs(a[0] - b[0]) < 0.001 && Math.abs(a[1] - b[1]) > 10), "Оқу бағанына қарасаң, екеуі егіз. Бұрын көрмеген нүктелерде олар мүлде бөлек модель болып шықты."],
+      ["9-дәрежені таңда да, x-ті қуыс дөңгелек (тексеру нүктесі) тұрған жерге қой: қисық оған жақын өтсін, айырмасы 0,3-тен аспасын.", (x) => x.d === MX && VA.some(([a, y]) => Math.abs(a - x.x) < 0.0151 && Math.abs(ev(W[MX], a) - y) <= 0.3), "Тоғыз тексеру нүктесінің екеуінде ғана осылай сәті түседі. Модель бір сәтті нүктемен емес, барлық нүктенің орташа қатесімен бағаланады."],
+      ["Кестеге көрші екі дәреже шығар: оқу қателерінің айырмасы 0,001-ден аз, ал тексеру қателерінің айырмасы 10-нан көп болсын.", (x) => x.pair((a, b) => Math.abs(a[0] - b[0]) < 0.001 && Math.abs(a[1] - b[1]) > 10), "Оқу бағанына қарасаң, екеуі егіз. Бұрын көрмеген нүктелерде олар мүлде бөлек модель болып шықты."],
       ["x-ті жылжытып, 3- және 9-дәреженің болжамы 100-ден көп алшақтайтын жерді тап.", (x) => Math.abs(ev(W[3], x.x) - ev(W[MX], x.x)) > 100, "Оқу нүктелері −0,65 пен 0,76 аралығында ғана. Одан тыс жерде 9-дәрежелі қисықты ұстап тұрған ештеңе жоқ."],
     ]);
-    const now = () => tried({ x: +rx.value, pair: (f) => [...seen].some((k) => seen.has(k - 1) && f(E[k - 1], E[k])) });
+    const now = () => tried({ d, x: +rx.value, pair: (f) => [...seen].some((k) => seen.has(k - 1) && f(E[k - 1], E[k])) });
     // дәл сол x-те үш модель не дейді: шеттегі «ұшып кету» графикте кесіледі, санда көрінеді
     const point = () => {
       const x = +rx.value, big = (v) => dec(v, Math.abs(v) >= 100 ? 0 : 2);
       root.querySelector('[data-o="x"]').textContent = dec(x, 2); rx.setAttribute("aria-valuetext", dec(x, 2));
       root.querySelector("[data-px]").textContent = [...new Set([1, 3, MX, d])].sort((a, b) => a - b).map((k) => `${k}-дәреже: ŷ = ${big(ev(W[k], x))}`).join("; ") + ". "
+        + VA.filter(([a]) => Math.abs(a - x) < 0.0051).map(([, y]) => `Осы жердегі тексеру нүктесі: y = ${dec(y, 2)}. `).join("")
         + (x < lo - 1e-9 || x > hi + 1e-9 ? "Бұл жерде оқу нүктесі жоқ: модель көрмеген аймаққа болжам айтып тұр." : "Бұл жер оқу нүктелерінің арасында.");
     };
     const draw = () => {
       seen.add(d);
       root.querySelectorAll("[data-d]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.d === d)));
-      const cur = [];
-      for (let k = 0; k <= 200; k++) { const x = -1 + k / 100; cur.push([x, ev(W[d], x)]); }
-      const px = +rx.value, ser = [{ d: [[px, -2], [px, 2]], cls: "ref" }, { d: cur, cls: "a" }, { d: TR, cls: "a", dots: true }, { d: VA, cls: "c", dots: true }];
+      // графиктен шыққан бөлігі сызылмайды: әйтпесе қисық шетінде −2 не 2 болып түзеліп қалғандай көрінер еді
+      const runs = [[]], edge = (a, b, y) => [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y], cap = (v) => Math.max(-2, Math.min(2, v));
+      let pv = null;
+      for (let k = 0; k <= 400; k++) {
+        const x = -1 + k / 200, p = [x, ev(W[d], x)], inn = Math.abs(p[1]) <= 2, was = pv && Math.abs(pv[1]) <= 2;
+        if (inn) { if (pv && !was) runs.push([edge(pv, p, cap(pv[1]))]); runs[runs.length - 1].push(p); }
+        else if (was) runs[runs.length - 1].push(edge(pv, p, cap(p[1])));
+        pv = p;
+      }
+      const px = +rx.value, ser = [{ d: [[px, -2], [px, 2]], cls: "ref" }, ...runs.filter((q) => q.length > 1).map((q) => ({ d: q, cls: "a" })), { d: TR, cls: "a", dots: true }, { d: VA, cls: "c", dots: true }];
       if (opened !== null) ser.push({ d: TE, cls: "b", dots: true });
       root.querySelector("[data-chart]").innerHTML = S.chart(ser, { x0: -1, x1: 1, y0: -2, y1: 2, fx: (v) => dec(v, 1), fy: (v) => dec(v, 1) },
         `${d}-дәрежелі көпмүше және нүктелер`);
       root.querySelector("[data-leg]").innerHTML = S.legend([["a", `${d}-дәрежелі көпмүше`], ["ref", "болжам нүктесі x"], ["a", "оқу нүктелері", "dot"], ["c", "тексеру нүктелері", "dot"]].concat(opened !== null ? [["b", "тест нүктелері", "dot"]] : []));
       root.querySelector("[data-tb]").innerHTML = [...seen].sort((a, b) => a - b).map((k) => `<tr${k === d ? ' class="on"' : ""}><td>${k}</td><td>${dec(E[k][0], 3)}</td>` +
         `<td>${dec(E[k][1], 3)}</td><td>${opened === k ? dec(mse(W[k], TE), 3) : "жабық"}</td></tr>`).join("");
-      root.querySelector("[data-open]").disabled = opened !== null;
-      root.querySelector("[data-note]").textContent = opened !== null ? `Тест жиыны ${opened}-дәреже үшін бір рет ашылды. Енді дәрежені өзгерту тестке қарап таңдау болар еді.`
+      const bo = root.querySelector("[data-open]");
+      bo.disabled = opened !== null; bo.textContent = ask ? `Иә, ${d}-дәреже үшін ашу` : "Тест жиынын ашу";
+      root.querySelector("[data-again]").hidden = opened === null;
+      const worse = opened !== null && E.some((e) => e[1] < E[opened][1]);
+      root.querySelector("[data-note]").textContent = ask ? `Тест жиыны бір-ақ рет ашылады. Қазір ${d}-дәреже таңдалып тұр, кестеде ${seen.size} / ${MX + 1} дәреже бар. Таңдауың осы болса, тағы бір бас.`
+        : worse ? `Тест жиыны ${opened}-дәреже үшін ашылды, бірақ тексеру қатесі одан аз дәреже бар. Нағыз зерттеуде тест екінші рет ашылмайды, ал зертханада «Басынан бастау» батырмасын басуға болады.`
+        : opened !== null ? `Тест жиыны ${opened}-дәреже үшін бір рет ашылды. Енді дәрежені өзгерту тестке қарап таңдау болар еді.`
         : seen.size < MX + 1 ? `Кестеде ${seen.size} / ${MX + 1} дәреже. Тест жиыны жабық: дәрежені тексеру қатесі бойынша таңдап, сосын аш.` : "Барлық дәреже кестеде. Енді тексеру қатесі ең аз дәрежені таңда да, тестті аш.";
       const [e0, e1] = E[d], k = e1 / e0;
       root.querySelector("[data-say]").textContent = `${d}-дәреже: ` + (e0 > 0.3 ? "оқу нүктелерінің өзіне де жуымайды, модель тым қарапайым." : k > 5 ? `тексеру қатесі оқу қатесінен ${k >= 100 ? dec(k, 0) : dec(k, 1)} есе үлкен, көрмеген нүктелерде қатты адасады.` : k > 2.5 ? `оқу қатесі аз, ал тексеру қатесі одан ${dec(k, 1)} есе үлкен.` : "оқу мен тексеру қателері бір-біріне жақын.");
       point(); save(); now();
     };
     rx.addEventListener("input", draw);
-    root.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { d = +b.dataset.d; draw(); }));
-    root.querySelector("[data-open]").addEventListener("click", () => { if (opened === null) { opened = d; draw(); } });
+    root.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { d = +b.dataset.d; ask = false; draw(); }));
+    root.querySelector("[data-open]").addEventListener("click", () => { if (opened !== null) return; if (ask) opened = d; ask = !ask; draw(); if (opened !== null) root.querySelector("[data-again]").focus(); });   // өшірілген батырмада фокус жоғалмасын
+    root.querySelector("[data-again]").addEventListener("click", () => { seen.clear(); opened = null; ask = false; d = 1; draw(); root.querySelector('[data-d="1"]').focus(); });
     draw();
     S.tasks(root.querySelector("[data-tasks]"), h, "fit", h.DATA.tasks || [], { hint: "дәрежені тексеру жиынымен таңда және кестеден оқы", done: "Адал баға дайын" });
   };
@@ -649,8 +676,8 @@
       <h3>Зертхана: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
     const tried = h.tries(root, "value", [
-      ["Тек γ-ны кеміт: есеп жинақталғанда V(C1) 0,05-тен төмен түссін, яғни станция старттан «көрінбей» қалсын.", (x) => x.done && base("slip") && base("r") && v.g < G.gamma && x.V[start] < 0.05, "Әр қадам сыйлықты γ есе азайтады: γ = 0,4 болса, бес қадамнан кейін 10-нан 0,1 ғана қалады."],
-      ["Айыппұл қоспай (қадам сыйақысы 0), C2 торындағы жебені басқа жолмен оңға бұр.", (x) => x.done && Math.abs(v.r) < 1e-9 && x.pi(at("C2")) === "R", "Ұзақ айналма жол еден тайғақ әрі алыстағы сыйлық құнды болғанда ғана тиімді. Біреуі жоғалса, робот төтесінен жүреді."],
+      ["Тек γ-ны кеміт: есеп жинақталғанда V(C1) 0,05-тен төмен түссін, яғни станция старттан «көрінбей» қалсын.", (x) => x.done && base("slip") && base("r") && v.g < G.gamma && x.V[start] < 0.05, "Әр қадам сыйлықты γ есе азайтады: γ = 0,4 болса, бес қадамнан кейін 10-нан 0,1 ғана қалады, тайғанау оны тағы кемітеді."],
+      ["Қадам сыйақысы −1 болғанда C2 торындағы жебе оңға қарайды. Айыппұлды өзгертпей, тайғанау мен γ-ны баптап, жебені солға бұр.", (x) => x.done && Math.abs(v.r + 1) < 1e-9 && x.pi(at("C2")) === "L", "Еден тайғақ болса, баспалдақтың жанынан өту қауіпті. γ 1-ге жақын болса, робот алыстағыны да ескереді: сонда ұзақ жолдың айыппұлын төлеген тиімді."],
       ["Сыйақы мен γ-ны сәтсіз қой: робот станцияның іргесіндегі A3-тен де оған қарай жүргісі келмесін.", (x) => x.done && x.pi(at("A3")) !== "R" && x.pi(at("A3")) !== "", "Әр қадамға ұпай берсең, роботқа мақсатқа жетпей жүре берген тиімді: ол ниетіңді емес, жазған сыйақыңды орындайды."],
     ]);
     const say = () => {
@@ -659,7 +686,7 @@
       root.querySelector("[data-say]").textContent = !it ? "Әзірге барлық мән 0: робот ештеңе білмейді. «Бір итерация» басып, станцияның +10-ы көрші торларға қалай тарайтынын бақыла."
         : !done() ? it >= 1000 ? "1 000 итерация өтті, мәндер әлі өзгеріп тұр." : V[start] === 0 ? "Станцияның хабары әлі старт торына жетпеді: тағы итерация керек." : "Мәндер әлі өзгеріп жатыр: тағы итерация бас не «Жинақталғанша» жібер."
           : a3 && a3 !== "R" ? "Жинақталды, бірақ робот станцияға барғысы келмейді: жүре берген оған тиімдірек."
-            : `Жинақталды. Старттан қарағанда алдағы сыйақылардың құны орта есеппен ${dec(V[start], 2)}. ` + (V[start] < 0 ? "Мән теріс: жолдың айыппұлы сыйлықтан қымбатқа түседі." : V[start] < 0.5 ? "Бұл нөлге жақын: станцияның +10-ы мұндай қашықтықтан әрең сезіледі." : "Жебелер - осы мәндерден шыққан саясат.");
+            : `Жинақталды. Старттан қарағанда алдағы сыйақылардың құны орта есеппен ${dec(V[start], 2)}. ` + (V[start] < 0 ? "Мән теріс: жолдың айыппұлы сыйлықтан қымбатқа түседі." : V[start] < 0.5 ? v.r < 0 ? "Бұл нөлге жақын: сыйлықтың бәрі дерлік жолдың айыппұлына кетті." : "Бұл нөлге жақын: станцияның +10-ы мұндай қашықтықтан әрең сезіледі." : "Жебелер - осы мәндерден шыққан саясат.");
     };
     const draw = () => {
       let rows = "";
@@ -674,7 +701,7 @@
         rows += "</tr>";
       }
       root.querySelector("[data-grid]").innerHTML = rows;
-      root.querySelector("[data-kv]").innerHTML = kvs([["Итерация", String(it)], ["Ең үлкен өзгеріс", d === null ? "-" : dec(d, 4)],
+      root.querySelector("[data-kv]").innerHTML = kvs([["Итерация", dec(it, 0)], ["Ең үлкен өзгеріс", d === null ? "-" : dec(d, d < 0.01 ? 6 : 4)],
         ["V(C1)", dec(V[start], 4)], ["V(C1) алғаш өзгерді", first === null ? "әлі жоқ" : first + "-итерацияда"],
         ["Күй", d !== null && d < tol ? "жинақталды (өзгеріс &lt; " + dec(tol, 3) + ")" : "жинақталған жоқ"]]);
       say(); tried({ V, done: done(), pi: best });
@@ -724,7 +751,7 @@
       <h3>Жоба: алты есеп</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
     const tried = h.tries(root, "bandit", [
-      ["Seed 17 орнында тұрсын: ε-ні баптап, ε-ашкөздің өкінішін 30 басудан төмен түсір.", (x) => v.seed === 17 && x.eps.reg < 30, "Аз зерттесе, нашар баннерге ұзақ сеніп қалады, көп зерттесе, кездейсоқ көрсетілімге басу жоғалтады: ең жақсысы ортада."],
+      ["Seed 17 орнында тұрсын: ε-ны баптап, ε-ашкөздің өкінішін 30 басудан төмен түсір.", (x) => v.seed === 17 && x.eps.reg < 30, "Аз зерттесе, нашар баннерге ұзақ сеніп қалады, көп зерттесе, кездейсоқ көрсетілімге басу жоғалтады: ең жақсысы ортада."],
       ["Зерттеуді мүлде өшіріп, ε-ашкөзді кездейсоқ таңдаудан да көп жоғалтатын жағдайға жеткіз.", (x) => v.eps === 0 && x.eps.reg > x.random.reg, "Алғаш басылған баннер бірден «ең жақсы» болып көрінді де, қалғаны қайта сыналмады."],
       ["ε нөлден үлкен болсын, бірақ осы жолы UCB1 ε-ашкөзден аз жоғалтсын.", (x) => v.eps > 0 && x.ucb.reg < x.eps.reg, "Сабақтағы 31 мен 174 - бір ғана жарыстың есебі. ε не seed ауысса, жеңімпаз да ауыса алады."],
     ]);
@@ -746,7 +773,7 @@
       h.put("bandit", Object.assign(h.get("bandit", {}) || {}, { v: { eps: v.eps, seed: v.seed } }));
       const o = [["кездейсоқ таңдау", R.random.reg], ["ε-ашкөз", R.eps.reg], ["UCB1", R.ucb.reg]].sort((a, b) => a[1] - b[1]);
       last = `ε = ${dec(v.eps, 2)}, seed ${v.seed}`;
-      say.textContent = told = `Осы жарыста (${last}) ең аз басу жоғалтқан: ${o[0][0]}, ең көп жоғалтқан: ${o[2][0]}. ` + (v.eps === 0 ? "ε = 0 болғанда ε-ашкөз мүлде зерттемейді." : R.eps.n.indexOf(Math.max(...R.eps.n)) === mu.indexOf(Math.max(...mu)) ? "ε-ашкөз ең жақсы баннерді көбірек көрсетті." : "ε-ашкөз нашарлау баннерге жабысып қалды.");
+      say.textContent = told = `Осы жарыста (${last}) ең аз басу жоғалтқан: ${o[0][0]}, ең көп жоғалтқан: ${o[2][0]}. ` + (v.eps === 0 ? "ε = 0 болғанда ε-ашкөз мүлде зерттемейді." : R.eps.n.indexOf(Math.max(...R.eps.n)) === mu.indexOf(Math.max(...mu)) ? "ε-ашкөз ең жақсы баннерді көбірек көрсетті." : "ε-ашкөз көбіне ең жақсы емес баннерді көрсетті.");
       tried(R);
     };
     ins.forEach((i) => i.addEventListener("input", () => { label(); say.textContent = ins.every((x) => +x.value === v[x.name]) ? told : `Төмендегі сандар мен график әлі ${last} үшін. Нәтижесін болжап көр де, «Симуляция» бас.`; }));

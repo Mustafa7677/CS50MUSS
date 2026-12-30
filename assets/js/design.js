@@ -12,11 +12,6 @@
 
   // Сақталған дерек бүлінген болса, құрал бәрібір ашылады: тек жай мәндер алынады
   const plain = (o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v !== "object")) : null);
-  // «Сынап көр» аяқталған мәнді қарайды: «44» теріліп жатқандағы «4» не таңдағышпен өтіп бара жатқан түс сынақты орындамайды, қате өріс те саналмайды
-  const calm = (tried) => { let t = 0; return (s, bad, e) => {
-    clearTimeout(t); if (bad.length) return;
-    if (e && e.type === "input" && !e.target.matches("select, [type=checkbox]")) t = setTimeout(() => tried(s), 700); else tried(s);
-  }; };
 
   // ---------------------------------------------------------------- өрістер: сан мен HEX коды
   // type="number" емес: үтір де, нүкте де оқылады. ↑↓ пернелері санды бірге, Shift-пен онға өзгертеді
@@ -135,11 +130,11 @@
       <div class="mk-row"><span class="mk-note">SVG коды:</span> <button type="button" class="btn secondary" data-copy>Көшіру</button></div></div></div>`;
     restore(root, h, plain(h.get("ornament", null)));
     const seen = {};
-    const tried = calm(h.tries(root, "ornament", [
+    const tried = h.tries(root, "ornament", [
       ["Элемент санын 12-ге жеткіз, бірақ айналу саны 8-ден аспасын.", (x) => x.count === 12 && x.n <= 8, "Айна әр бұрылыстағы пішінді екі еселейді: бұрылыс аз болса да, өрнек толыға түседі."],
       ["Айналық симметрияны қосып-өшіргенде суреті де, элемент саны да өзгермейтін пішінді тап.", (x) => SYM.has(x.shape) && x.seen.has(true) && x.seen.has(false), "Ромбтың оң жағы мен сол жағы онсыз да бірдей: айнадағы жұбы дәл өзінің үстіне түседі."],
       ["Қою фонға белгі жаса: кіші өлшемдегі үш тексерістен де өтсін.", (x) => x.dark && x.all, "Контрастқа қай түстің ашық екені маңызды емес: арақатынас екі жаққа бірдей есептеледі. Ал сызықты кіші өлшем талап етеді."],
-    ]));
+    ]);
     const draw = (e) => {
       const bad = [], v = Object.assign(h.readForm(root), limits(root, [["n", "Айналу саны", 4, 2, 12, true], ["sw", "Сызық жуандығы", 4, 1, 10]], bad)), n = v.n, sw = v.sw, px = Math.floor(sw * 16 + 1e-6) / 100;   // 32 / 200; дөңгелектеп өткізілмейді
       warn(root, bad);
@@ -158,7 +153,7 @@
         : all ? "Белгі кіші өлшемде де танылады: қосымшаның иконкасына қоюға болады." : cr < 3 ? "Пішін фонмен араласып тұр: алдымен екі түстің бірін қоюлат не ашықтат." : "Үлкен өлшемде жақсы, бірақ кіші белгіге әлі дайын емес: қызыл тармақты түзет.";
       h.put("ornament", { shape: v.shape, n, sw, mir: !!v.mir, fg, bg });
       (seen[v.shape] = seen[v.shape] || new Set()).add(!!v.mir);
-      tried({ n, count, shape: v.shape, seen: seen[v.shape], all, dark: lum(bg) < 0.179 }, bad, e);
+      if (!bad.length) tried({ n, count, shape: v.shape, seen: seen[v.shape], all, dark: lum(bg) < 0.179 });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     h.copyBtn(root.querySelector("[data-copy]"), () => ornSvg(h.readForm(root), 240));
@@ -174,11 +169,11 @@
       <div data-fix></div></div></div>`;
     h.fillForm(root, plain(h.get("contrast", null)));
     const pairs = new Set(), mid = {};
-    const tried = calm(h.tries(root, "contrast", [
+    const tried = h.tries(root, "contrast", [
       ["Мәтін мен фонның түсін орындарымен ауыстыр. Қатынасқа не болады?", (x) => x.fg !== x.bg && pairs.has(`${x.bg} ${x.fg}`), "Қатынас өзгермейді: формулада әрқашан ашық түс қоюына бөлінеді, қайсысы мәтін екені маңызды емес."],
       ["Ірі тақырыпқа жарайтын, ал ұсақ мәтінге жарамайтын жұп тап.", (x) => x.r >= 3 && x.r < 4.5, "Әріп ірілесе, көзге жеңілірек контраст та жетеді. Сол жұппен ұсақ мәтін жазсаң, оқылмай қалады."],
       ["Ақ фонда да, қара фонда да кәдімгі мәтінге (AA) жарайтын бір түс тап.", (x) => Object.values(x.mid).some((m) => m.w && m.k), "Ақпен қатынасы мен қарамен қатынасының көбейтіндісі әрқашан 21. Екеуі де 4,5-тен асатын жер өте тар."],
-    ]));
+    ]);
     const LV = [["AA, кәдімгі мәтін", 4.5], ["AA, ірі мәтін", 3], ["AAA, кәдімгі мәтін", 7], ["AAA, ірі мәтін", 4.5], ["Белгі мен өріс жиегі", 3]];
     const draw = (e) => {
       const bad = []; hexes(root, bad); warn(root, bad);
@@ -201,7 +196,7 @@
       h.put("contrast", { fg, bg, ratio: +r.toFixed(2), pass });
       pairs.add(`${fg} ${bg}`);
       [[fg, bg], [bg, fg]].forEach(([c, o]) => { const k = o === "#ffffff" ? "w" : o === "#000000" ? "k" : ""; if (k && pass) (mid[c] = mid[c] || {})[k] = true; });
-      tried({ fg, bg, r, mid }, bad, e);
+      if (!bad.length) tried({ fg, bg, r, mid });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     hexBlur(root, draw);
@@ -235,11 +230,11 @@
     const css = (r) => `:root {\n${Object.keys(NM).map((k) => `  --color-${k}: ${r[k]};`).join("\n")}\n}`;
     let cur = null;
     const seen = {};
-    const tried = calm(h.tries(root, "palette", [
+    const tried = h.tries(root, "palette", [
       ["Негізгі түске тимей, үш түрлі үйлесімді аш: бес рөлдің қайсысы өзгереді?", (x) => x.seen.size >= 3, "Тек екпін ауысады: қалған төрт рөл негізгі түстің өзінен шығады, сондықтан беттің негізі тыныш қалады."],
       ["Бес жұптың кемінде біреуі AA-дан өтпей қалатын негізгі түс тап.", (x) => x.n < x.all, "Ақ карточкада өткен түс бояулы фонда өтпеуі мүмкін. Сондықтан әр жұп бөлек тексеріледі."],
       ["Негізгісі қызыл, екпіні жасыл болатын палитра құр.", (x) => x.sb > 40 && x.lb > 15 && x.lb < 75 && (x.hb <= 15 || x.hb >= 345) && x.ha >= 85 && x.ha <= 160, "Шеңберде қызылдың қарсысында көгілдір тұр, ал жасылға дейін 120°. Мұндай қадамды триада береді."],
-    ]));
+    ]);
     const draw = (e) => {
       const bad = []; hexes(root, bad); warn(root, bad);
       const v = h.readForm(root), base = okHex(v.base, "#0369a1"), P = roles(base, v.harm), r = P.r; cur = r;
@@ -259,7 +254,7 @@
       h.put("palette", { base, harm: v.harm || "mono", roles: r, ok: n === res.length });
       (seen[base] = seen[base] || new Set()).add(v.harm);
       const [hb, sb, lb] = toHsl(base);
-      tried({ seen: seen[base], n, all: res.length, hb, sb, lb, ha: hue(P.hs[P.hs.length > 1 ? 1 : 0]) }, bad, e);
+      if (!bad.length) tried({ seen: seen[base], n, all: res.length, hb, sb, lb, ha: hue(P.hs[P.hs.length > 1 ? 1 : 0]) });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     hexBlur(root, draw);
@@ -280,11 +275,11 @@
       <p class="mk-score" style="margin-top:14px" data-s></p><p class="mk-note" data-n></p><ul class="mk-res" data-r></ul><pre class="mk-pre" tabindex="0" aria-label="CSS" data-css></pre><div class="mk-row"><button type="button" class="btn secondary" data-copy>Көшіру</button></div></div></div>`;
     restore(root, h, plain(h.get("type", null)));
     let css = "";
-    const tried = calm(h.tries(root, "type", [
+    const tried = h.tries(root, "type", [
       ["Блоктың енін 720 px қалдырып, жол ұзындығының тексерісінен өт.", (x) => x.w === 720 && x.ok, "Әріп ірілесе, сол енге таңба аз сыяды: блок пен қаріпті бірге таңдайды."],
       ["Мәтін 16 px болып қалсын, ал басты тақырып оның бес есесінен үлкен болсын.", (x) => x.b === 16 && x.sz.h1 / x.b > 5, "Басты тақырып мәтіннен төрт қадам жоғары: қатынас төрт рет көбейтіледі, сондықтан аз өзгеріс те қатты сезіледі."],
       ["Қатынасты 1,5 етіп, үш тексерістің бәрінен өт.", (x) => x.q === 1.5 && x.all, "Үлкен қатынас тақырыпты өсіріп қана қоймай, кіші мәтінді де кішірейтеді: негізді қоса көтеруге тура келеді."],
-    ]));
+    ]);
     const draw = (e) => {
       const bad = [], v = Object.assign(h.readForm(root), limits(root, [["base", "Негіз", 16, 10, 32], ["width", "Блоктың ені", 720, 200, 1600]], bad)), b = v.base, q = clamp(num(v.ratio, 1.25), 1.05, 2), w = v.width;
       warn(root, bad);
@@ -303,7 +298,7 @@
       css = `:root {\n${LEVELS.map(([k]) => `  --font-${k}: ${sz[k]}px;`).join("\n")}\n  --lh-body: 1.5;\n  --lh-head: 1.2;\n  --measure: ${Math.min(75, Math.max(45, cpl)) / 2}em; /* ${Math.min(75, Math.max(45, cpl))} таңба */\n}`;
       root.querySelector("[data-css]").textContent = css;
       h.put("type", { base: b, ratio: q, width: w, sizes: sz, cpl, ok });
-      tried({ b, q, w, sz, ok, all: res.every((x) => x[1]) }, bad, e);
+      if (!bad.length) tried({ b, q, w, sz, ok, all: res.every((x) => x[1]) });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     h.copyBtn(root.querySelector("[data-copy]"), () => css);
@@ -318,11 +313,11 @@
       <div class="mk-gridp" data-g aria-hidden="true"></div><p class="mk-note">8 пиксельдік бос орын жүйесі: ${SPACE.join(", ")} px.</p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p class="mk-score" data-c></p><p class="mk-note" data-n></p><ul class="mk-res" data-r></ul></div></div>`;
     restore(root, h, plain(h.get("grid", null)));
-    const tried = calm(h.tries(root, "grid", [
+    const tried = h.tries(root, "grid", [
       ["Телефон торы: контейнер 360 px, 4 баған. 8 пиксельдік жүйеден шықпай, бағанның енін 70 px қыл.", (x) => x.W === 360 && x.C === 4 && Math.abs(x.col - 70) < .05 && x.r4, "Екі өріс пен үш аралыққа барлығы 80 px кетеді: бірін кеңейтсең, екіншісі тарылады."],
       ["Бір қатарға тең бес карточка сыйғыз: соңында бос баған қалмасын.", (x) => x.per === 5 && !x.rest && x.fits, "Он екі баған беске тең бөлінбейді: торды әдетпен емес, карточканың санына қарай таңдайды."],
       ["1200 px контейнер мен 12 бағанды қалдырып, тек аралықты өсір: баған жоғалатын шекті 5 px дәлдікпен тап.", (x) => x.W === 1200 && x.C === 12 && !x.M && !x.fits && x.G <= 114.1, "12 бағанның арасында 11 аралық бар: әрқайсысы 1200 / 11 ≈ 109 px-ке жеткенде, бағанға орын қалмайды."],
-    ]));
+    ]);
     const draw = (e) => {
       const bad = [], v = limits(root, [["w", "Контейнер", 1200, 100, 4000], ["c", "Баған саны", 12, 1, 24, true], ["g", "Аралық", 24, 0, 400], ["m", "Өріс", 0, 0, 400]], bad), W = v.w, C = v.c, G = v.g, M = v.m;
       const k = limits(root, [["k", "Карточканың бағаны", 3, 1, C, true]], bad).k, col = (W - 2 * M - (C - 1) * G) / C, card = k * col + (k - 1) * G, per = Math.floor(C / k), rest = C % k;
@@ -340,7 +335,7 @@
         ["Карточка қатарды тең толтырады", C % k === 0, `${C} баған ${k} бағандық карточкаға тең бөлінбейді: соңында бос орын қалады.`],
       ]);
       h.put("grid", { w: W, c: C, g: G, m: M, k, col: +col.toFixed(1), ok: fits });
-      tried({ W, C, G, M, col, fits, per, rest, r4: r8(G) && r8(M) }, bad, e);
+      if (!bad.length) tried({ W, C, G, M, col, fits, per, rest, r4: r8(G) && r8(M) });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     draw();
@@ -550,11 +545,11 @@
       <div class="mk-row">${nf("tw", "Батырманың ені (px)", 32)}${nf("th", "Биіктігі (px)", 32)}${nf("tp", "Айналасындағы бос орын, padding (px)", 0)}</div>${WARN}</div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p class="mk-score" data-t></p><div data-g></div><p class="mk-note">Ашық түсті жер - басылатын аумақ, қоюы - белгінің өзі. Үзік сызық - салыстыруға 44 × 44 px.</p><h3>Түзетулер</h3><ul class="mk-tips" data-f></ul></div></div>`;
     restore(root, h, plain(h.get("a11y", null)));
-    const tried = calm(h.tries(root, "a11y", [
+    const tried = h.tries(root, "a11y", [
       ["Ені 80 px-тен асатын, бірақ WCAG 2.2 AA-дан өтпей қалатын батырма құр.", (x) => x.tw > 80 && x.mn < 24, "Саусақ нысананың тар жағынан мүлт кетеді, сондықтан енінің үлкені биіктігінің кішісін өтемейді."],
       ["Белгінің өзі 20 × 20 px болып қалсын, ал басылатын аумағын 44 px-ке жеткіз.", (x) => x.tw === 20 && x.th === 20 && x.mn >= 44, "Бос орын екі жақтан қосылады: әр шетіне 12 px берсең, аумақ 24 px-ке кеңейеді, ал сурет өзгермейді."],
       ["Дананың түзетуге дейінгі аудитін қалпына келтір: дәл төрт тармақ белгіленбей қалсын.", (x) => x.open.length === 4 && ["alt", "keyboard", "focus", "color"].every((k) => x.open.includes(k)), "Tab, фокус, сурет сипаттамасы, тек түспен берілген хабар: төртеуін де көзбен қарап отырып байқамайсың, тексеру керек."],
-    ]));
+    ]);
     const draw = (e) => {
       const bad = [], z = limits(root, [["tw", "Батырманың ені", 32, 1, 400], ["th", "Биіктігі", 32, 1, 400], ["tp", "Бос орын", 0, 0, 100]], bad);
       warn(root, bad);
@@ -566,7 +561,7 @@
         + box(aw, ah, 'fill="var(--a2)" fill-opacity=".28"') + box(z.tw, z.th, 'fill="var(--a2)"') + box(44, 44, 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"') + "</svg>";
       root.querySelector("[data-f]").innerHTML = I.filter(([k]) => !v[k]).map(([, t, f]) => `<li><b>${h.esc(t)}.</b> ${h.esc(f)}</li>`).join("") || "<li>Он тармақ та орындалды ✓</li>";
       h.put("a11y", Object.assign({}, v, { score: n, target: mn }));
-      tried({ ...z, mn, open: I.map(([k]) => k).filter((k) => !v[k]) }, bad, e);
+      if (!bad.length) tried({ ...z, mn, open: I.map(([k]) => k).filter((k) => !v[k]) });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     draw();
@@ -684,11 +679,11 @@
     const D0 = roles("#0369a1", "comp").r, P0 = Object.fromEntries(Object.keys(D0).map((k) => [k, okP ? okHex(pal.roles[k], D0[k]) : D0[k]])), main = okHex(P0.primary, "#0369a1");
     h.fillForm(root, { pre: typeof old.pre === "string" && old.pre ? old.pre : "ks", pr: okHex(old.pr, main) });
     let css = "", json = "";
-    const tried = calm(h.tries(root, "tokens", [
+    const tried = h.tries(root, "tokens", [
       ["Әр айнымалы өз жобаңның атынан басталатындай қыл.", (x) => x.pre !== "ks" && /[a-z].*[a-z0-9]/.test(x.pre), "Префикс екі жобаның токендерін шатастырмайды: бір бетте екеуінің де --color-text айнымалысы болуы мүмкін."],
       ["Бір ғана токенді ауыстырып, батырманың жазуын AA-дан өтпейтін қылып бүлдір.", (x) => x.own && x.r < 4.5, "Токен жақсы шешімді де, қатені де бүкіл өнімге бірден таратады: сондықтан ауыстырған сайын контраст қайта тексеріледі."],
       ["Мектептің түсі - жасыл. Негізгі токенді соған ауыстыр, бірақ батырмадағы ақ жазу AA-дан өтсін.", (x) => x.own && x.r >= 4.5 && x.hsl[0] >= 85 && x.hsl[0] <= 165 && x.hsl[1] > 25 && x.hsl[2] >= 12, "CSS-те бір-ақ жол өзгерді, ал батырма жаңа түске көшті. Жасылдың ашық реңктері ақ жазуға жарамайды."],
-    ]));
+    ]);
     const draw = (e) => {
       const bad = []; hexes(root, bad);
       const f = h.readForm(root), pr = okHex(f.pr, main), own = pr !== main, P = Object.assign({}, P0, { primary: pr }), r = ratio("#ffffff", pr);
@@ -719,7 +714,7 @@
       root.querySelector("[data-p]").innerHTML = `<div class="mk-tk" style="${vars}"><p class="mk-tk-h">Физика, 10-сынып</p><p class="mk-tk-t">Кітапханада 3 дана бар. 14 күнге алуға болады.</p>
         <span class="mk-tk-in">Сыныбың: 10 «Ә»</span><span class="mk-tk-b">Брондау</span><span class="mk-tk-a">Жаңа</span></div>`;
       h.put("tokens", Object.assign({ pre, ok: src.every((x) => x[1]) }, own ? { pr } : {}));
-      tried({ pre, own, r, hsl: toHsl(pr) }, bad, e);
+      if (!bad.length) tried({ pre, own, r, hsl: toHsl(pr) });
     };
     root.addEventListener("input", draw); root.addEventListener("change", draw);
     hexBlur(root, draw);

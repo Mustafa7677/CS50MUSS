@@ -1,8 +1,14 @@
-// 8D университеті, IS: «Сынап көр» сынақтарының шешімдері (tests/e2e/tries.spec.js). Жүгірткілер 2D болжамынан кейін ғана ашылады
+// 8D университеті, IS: «Сынап көр» сынақтарының шешімдері (tests/e2e/tries.spec.js). Жүгірткілер 2D болжамынан кейін ғана ашылады.
+// Сынақ жүгірткі 0,6 секунд тұрған соң ғана есептеледі (жолдағы мән саналмайды), сондықтан әр күйден кейін белгісін күтеміз
+const { expect } = require("@playwright/test");
+const done = (a, n) => expect(a.locator("xpath=following-sibling::section[contains(@class, 'mk-try')][1]//li[contains(@class, 'is-ok')]")).toHaveCount(n);
 const set = async (a, ...states) => {
   await a.locator(".w8-pred input").first().check();
   await a.locator("[data-predict]").click();
-  for (const o of states) for (const [k, v] of Object.entries(o)) await a.locator(`.w8-sls input[name=${k}]`).fill(String(v));
+  for (const [i, o] of states.entries()) {
+    for (const [k, v] of Object.entries(o)) await a.locator(`.w8-sls input[name=${k}]`).fill(String(v));
+    await done(a, i + 1);
+  }
 };
 module.exports = [
   ["i01", "sql", (a) => set(a, { c: 5, o: 12 }, { j: 1, o: 8, c: 12 }, { c: 11 })],

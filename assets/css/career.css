@@ -102,17 +102,24 @@
 .mk .mk-tab tbody th { white-space: nowrap; color: var(--mk-ink); }
 .mk .mk-tab :is(th, td) { overflow-wrap: normal; word-break: normal; hyphens: none; }   /* сан мен сөз ортасынан үзілмейді: сыймаса, .mk-tw сырғиды */
 @media (max-width: 640px) { .mk .mk-tab tbody th { white-space: normal; } }
+@media (max-width: 560px) {   /* көп бағаналы кесте телефонға сыймайды: әр жол - ұяшықтарының атауы жазылған карточка (career.js, cards) */
+  .mk .mk-tw > .mk-tab.mk-cards, .mk .mk-cards tbody { display: block; border: 0; }
+  .mk .mk-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mk .mk-cards tbody tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; margin: 0 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+  .mk .mk-tab.mk-cards tbody tr:nth-child(n) > :is(th, td):nth-child(n) { display: block; width: auto; min-width: 0; padding: 0; border: 0; background: none; text-align: left; overflow-wrap: break-word; }
+  .mk .mk-cards tbody tr > :first-child { grid-column: 1 / -1; }
+  .mk .mk-cards td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 2px; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .mk .mk-tab.mk-cards :is(input:not([type=checkbox]), select):nth-child(n) { width: 100%; min-width: 0; max-width: none; min-height: 44px; box-sizing: border-box; }
+  .mk .mk-tab.mk-cards tbody tr:nth-child(n) > td.is-x:nth-child(n) { position: absolute; top: 2px; right: 4px; }
+}
 .mk .mk-tab select { max-width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; }
 .mk .mk-tab .is-ok, .mk .mk-res .is-ok b { color: var(--ok); font-weight: 700; }
 .mk .mk-tab .is-no, .mk .mk-res .is-no b { color: var(--bad); font-weight: 700; }
 .mk .mk-tab td.is-ok, .mk .mk-tab td.is-no { text-align: center; }
-.mk .mk-bt th { white-space: nowrap; }
-.mk .mk-bt td:first-child { min-width: 180px; }
-.mk .mk-bt td:last-child { min-width: 200px; color: var(--muted); }
 
 /* 1. Дағдылар: жүгірткілер және академиялардың жолақтары */
 .mk .mk-sk { display: grid; gap: 10px; }
-.mk .mk-rng { display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(3.4em, max-content); gap: 10px; align-items: center; font-size: .92rem; }
+.mk .mk-rng { display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(3.4em, max-content); gap: 10px; align-items: center; margin-bottom: 10px; font-size: .92rem; }
 .mk .mk-rng input { width: 100%; accent-color: var(--a2); }
 .mk .mk-rng output { white-space: nowrap; font-weight: 800; color: var(--mk-ink); text-align: right; }
 .mk .mk-bars { list-style: none; margin: 0; padding: 0; counter-reset: b; }
@@ -263,10 +270,15 @@
 @media (prefers-reduced-motion: reduce) { .mk .mk-bar i, .mk .mk-star i { transition: none; } }
 :root.reduce-motion .mk .mk-bar i, :root.reduce-motion .mk .mk-star i { transition: none; }
 
+.mk-solo { display: none; }   /* басылатын бөліктің көшірмесі (career.js, printOnly) */
 @media print {
-  body.mk-printing * { visibility: hidden !important; }
-  body.mk-printing .mk-print-target, body.mk-printing .mk-print-target * { visibility: visible !important; }
-  body.mk-printing .mk-print-target { position: absolute; left: 0; top: 0; width: 100%; max-height: none; aspect-ratio: auto; overflow: visible; box-shadow: none; padding: 0; background: #fff; color: #000; }
+  body.mk-printing { min-height: 0 !important; }
+  body.mk-printing > :not(.mk-solo) { display: none !important; }
+  body.mk-printing > .mk-solo { display: block; color-scheme: light; --text: #111; --muted: #444; --border: #999; --surface: #fff; --bg: #fff; --link: #111; --ok: #166534; --bad: #b91c1c; --mk-ink: #111; --mk-tint: #fff; }   /* күңгірт тақырыпта да қағазға қара жазу түседі */
+  body.mk-printing .mk-print-target a:not([href*="//"], [href^="mailto:"], [href^="tel:"]) { display: none; }   /* «Сабаққа оралу» қағазда керек емес */
+  body.mk-printing .mk-print-target ::placeholder { color: transparent; }
+  body.mk-printing .mk-print-target textarea { resize: none; }
+  body.mk-printing .mk-print-target { width: 100%; max-height: none; aspect-ratio: auto; overflow: visible; box-shadow: none; padding: 0; background: #fff; color: #000; }
   body.mk-printing .mk-cv-sheet.mk-print-target { font-size: 10.5pt; }
   body.mk-printing .mk-cv-sheet.mk-print-target h3 { font-size: 18pt; }
   body.mk-printing .mk-print-target a { color: inherit; }

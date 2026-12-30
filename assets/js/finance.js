@@ -76,19 +76,6 @@
   const plain = (x) => ["string", "number", "boolean"].includes(typeof x);
   const old = (h, k) => { const v = h.get(k, null); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
   const fill = (root, h, k) => { const v = old(h, k); h.fillForm(root, Object.fromEntries(Object.keys(v).filter((q) => plain(v[q])).map((q) => [q, v[q]]))); };
-  /* «Сынап көр» жарты терілген санға есептелмейді: «120 000» теріліп жатқанда өріс алдымен «1» болып тұрады. Терудің соңын күтеміз:
-     өрістен шыққанда не 0,9 секунд үзілісте. Қате толтырылған өріс (оқшау жазуы бар) тұрғанда да есептелмейді. */
-  function calm(root, tried) {
-    let t = 0, last = null, typing = false;
-    const go = () => {
-      clearTimeout(t);
-      const s = last; last = null;
-      if (s && ![...root.querySelectorAll("[aria-invalid=true]")].some((i) => i.value.trim())) tried(s);
-    };
-    root.addEventListener("input", (e) => { typing = e.target.matches("input:not([type=radio]),textarea"); }, true);
-    ["change", "click"].forEach((k) => root.addEventListener(k, () => { typing = false; }, true));
-    return (s) => { last = s; clearTimeout(t); if (typing) t = setTimeout(go, 900); else go(); };
-  }
   const high = (h, x) => (x > 10 ? "1 000%-дан жоғары" : pct(h, x, 1));
 
   // ---------------------------------------------------------------- формулалар
@@ -167,12 +154,12 @@
     root.querySelector("[name=name]").maxLength = 120;
     fill(root, h, "goal");
     const read = reader(root, h, F);
-    const tried = calm(root, h.tries(root, "goal", [
+    const tried = h.tries(root, "goal", [
       ["Ержанның мысалынан баста: бағасын, қолдағы ақшаны не мерзімді өзгертіп, айлық жарнаны дәл 15 000 ₸ ет.", (x) => eq(x.m, 15000, 0.5), "Бір жарнаға үш жол апарады: бағасы, қолдағы ақша және мерзімі. Қайсысын өзгерту оңай екенін өзің шешесің."],
       ["5 000 ₸-ге жетпейтін жарнаның өзі ауыр болатын мақсат құр: ол табыстың жартысынан ассын.", (x) => x.m > 0 && x.m < 5000 && x.share > 0.5, "Аз сома да ауыр болуы мүмкін: жарнаны көлемімен емес, табыстағы үлесімен бағала."],
       ["Табыс 120 000 ₸, мерзімі 8 ай, қолда 0 ₸. Жарнасы шектен аспайтын ең қымбат бағаны тап (5 000 ₸ дәлдікпен).",
         (x) => x.inc === 120000 && x.n === 8 && x.have === 0 && x.share <= 0.5 && x.A >= 475000, "Шек = табыстың жартысы × ай саны: 60 000 × 8 = 480 000 ₸. Баға емес, айлық жарна шешеді."],
-    ]));
+    ]);
     const draw = () => {
       const [v, x] = read(), A = x.amount, have = x.have, n = x.months, inc = x.income, ready = A > 0 && n > 0;
       const rest = Math.max(0, A - have), m = n > 0 ? rest / n : 0, share = inc > 0 ? m / inc : 0;
@@ -205,24 +192,24 @@
     let rows = (Array.isArray(st.rows) ? st.rows.slice(0, N) : []).filter((r) => r && typeof r === "object").map((r) => ({ n: str(r.n), a: str(r.a), b: KEYS.includes(r.b) ? r.b : "need" }));
     root.innerHTML = `<div class="fn-bud"><div class="mk-row">${input(h, "income", F.income)}
       <p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-add>Жол қосу</button></p><p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-ex>Ержанның мысалы</button></p></div>
-      <div class="mk-tw" tabindex="0" role="region" aria-label="Шығындар"><table class="mk-tab fn-rows"><caption class="sr-only">Шығындар</caption><thead><tr><th scope="col">Атауы</th><th scope="col">Сомасы, ₸</th><th scope="col">Себеті</th><th scope="col"><span class="sr-only">Жою</span></th></tr></thead><tbody data-b></tbody></table></div>${LIM}
+      <div class="mk-tw" tabindex="0" role="region" aria-label="Шығындар"><table class="mk-tab fn-rows mk-cards"><caption class="sr-only">Шығындар</caption><thead><tr><th scope="col">Атауы</th><th scope="col">Сомасы, ₸</th><th scope="col">Себеті</th><th scope="col"><span class="sr-only">Жою</span></th></tr></thead><tbody data-b></tbody></table></div>${LIM}
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p class="mk-score" data-n></p><ol class="mk-bars" data-o></ol><ul class="mk-res" data-r></ul></div></div>`;
     const inc0 = root.querySelector("[name=income]"), tbody = root.querySelector("[data-b]");
     inc0.value = str(st.income);
     const read = reader(root, h, F);
-    const tried = calm(root, h.tries(root, "budget", [
+    const tried = h.tries(root, "budget", [
       ["Ержанның мысалында кірісті 105 600 ₸ ет. Қажеттілікке тимей, жинақты да сақтап, қалдықты 0 қыл.", (x) => x.inc === 105600 && x.need === 54000 && x.save > 0 && eq(x.bal, 0, 0.5),
         "Кіріс азайса, қажеттілік сол күйі қалады: бар ауырлық қалау мен жинаққа түседі. Екеуінің арасында өзің таңдайсың."],
       ["50/30/20 бағдарын дәл орында: әр себеттің үлесі бағдардан ең көбі 1%-ға ауытқысын (мысалы, жинақ 19-21% болса жарайды).", (x) => x.inc > 0 && B.every(([k, , aim]) => eq(x[k] / x.inc * 100, aim, 1 + 1e-9)),
         "Бағдарды кез келген табысқа қоюға болады: ол теңгемен емес, үлеспен берілген."],
       ["Жинағы кірістің 40%-ынан асатын, бірақ бәрібір тапшылықта тұрған бюджет құр.", (x) => x.inc > 0 && x.save / x.inc > 0.4 && x.bal < 0,
         "Жинақтың үлкен үлесі жеткіліксіз: тапшылықты қарызбен жапсаң, жинағаның шын мәнінде көбеймейді."],
-    ]));
+    ]);
     const opts = (k) => B.map(([key, t]) => `<option value="${key}"${key === k ? " selected" : ""}>${h.esc(t)}</option>`).join("");
     const paint = () => {
       tbody.innerHTML = rows.length ? rows.map((r, i) => `<tr><td><input data-i="${i}" data-k="n" value="${h.esc(r.n)}" maxlength="60" autocomplete="off" aria-label="${i + 1}-жол: атауы"></td>
         <td><input data-i="${i}" data-k="a" type="text" inputmode="decimal" maxlength="24" autocomplete="off" value="${h.esc(r.a)}" aria-label="${i + 1}-жол: сомасы"></td>
-        <td style="min-width:132px"><select data-i="${i}" data-k="b" aria-label="${i + 1}-жол: себеті">${opts(r.b)}</select></td>
+        <td><select data-i="${i}" data-k="b" aria-label="${i + 1}-жол: себеті">${opts(r.b)}</select></td>
         <td><button type="button" class="mk-x" data-del="${i}" aria-label="${i + 1}-жолды жою">×</button></td></tr>`).join("")
         : `<tr><td colspan="4">Әзірге бос: «Жол қосу» не «Ержанның мысалы».</td></tr>`;
       root.querySelector("[data-add]").disabled = rows.length >= N;
@@ -298,12 +285,12 @@
     fill(root, h, "leak");
     const five = (mo, r) => { const i = r / 12; return i > 0 ? mo * (Math.pow(1 + i, 60) - 1) / i : mo * 60; };
     const read = reader(root, h, F);
-    const tried = calm(root, h.tries(root, "leak", [
+    const tried = h.tries(root, "leak", [
       ["Тізімде кемінде төрт шығын қалсын, бірақ олардың жылдық сомасы 150 000 ₸-ден аспасын.", (x) => x.L.length >= 4 && x.mo * 12 <= 150000, "Бәрін өшірудің қажеті жоқ: жиілікті екі есе азайтсаң, сол шығынның жылдық сомасы да екі есе азаяды."],
       ["Бағасы 1 000 ₸-ден арзан бір ғана шығын жылына 200 000 ₸-ден асып кетсін.", (x) => x.L.some((l) => l.a < 1000 && l.a * l.k * 12 > 200000), "Шығынның салмағын бағасы емес, жиілігі шешеді."],
       ["5 жылда пайыз өзің салған ақшадан да көп болатын ең аз бүтін мөлшерлемені тап.", (x) => x.mo > 0 && Number.isInteger(x.r) && five(1, x.r / 100) > 120 && five(1, x.r / 100 - 0.01) <= 120,
         "Ол үшін жылына 26% керек екен. 10%-бен 5 жылда жиналғанның көбі - өз ақшаң: пайызға уақыт керек."],
-    ]));
+    ]);
     const draw = () => {
       let L = [];
       const [v, x] = read((_, o) => {
@@ -339,12 +326,12 @@
     fill(root, h, "cushion");
     const sel = root.querySelector("[name=k]"), read = reader(root, h, F);
     if (!sel.value) sel.value = "3";
-    const tried = calm(root, h.tries(root, "cushion", [
+    const tried = h.tries(root, "cushion", [
       ["Шығын 54 000 ₸, 3 айлық жастық, қолда 12 000 ₸. Жинау дәл 10 айға созылатын жарнаны тап.", (x) => x.need === 54000 && x.k === 3 && x.have === 12000 && x.mon === 10, "Қалған соманы ай санына бөлесің: 150 000 / 10 = 15 000 ₸. Сәл көбірек салсаң да мерзім сол, тек соңғы жарна кішірейеді."],
       ["Жарна 6 000 ₸, қолда 12 000 ₸ болып қалсын: айлық шығынды азайтып, 3 айлық жастықты 18 айға жетпей жинап үлгер.", (x) => x.need > 0 && x.k === 3 && x.add === 6000 && x.have === 12000 && x.mon > 0 && x.mon < 18, "Айлық шығын 1 000 ₸ азайса, мақсат бірден 3 000 ₸ кемиді: үнем мұнда үш есе әсер етеді."],
       ["6 айлық жастық 24 айдан кешікпей дайын болсын, бірақ айлық жарна қажетті шығынның 10%-ынан аспасын.", (x) => x.need > 0 && x.k === 6 && x.add > 0 && x.add <= x.need * 0.1 + 1e-6 && x.mon <= 24,
         "Мұндай жарна 24 айда 2,4 айлық қор ғана береді: қалғаны басында-ақ қолыңда болуы керек екен."],
-    ]));
+    ]);
     const long = (m) => (m >= 12 ? ` (${fmt(h, Math.floor(m / 12))} жыл${m % 12 ? ` ${m % 12} ай` : ""})` : "");
     const draw = () => {
       const [v, x] = read(), need = x.need, k = [1, 3, 6].includes(+v.k) ? +v.k : 3, have = x.have, add = x.add;
@@ -400,11 +387,11 @@
     fill(root, h, "compound");
     const sel = root.querySelector("[name=m]"), read = reader(root, h, F), base = grow(100000, 10000, 0.1, 10, 12).pop().bal;
     if (!sel.value) sel.value = "12";
-    const tried = calm(root, h.tries(root, "compound", [
+    const tried = h.tries(root, "compound", [
       ["Жарна 0 ₸, мерзімі 10 жыл: 100 000 ₸-ні екі есеге жуық өсіретін мөлшерлемені тап (190 000-210 000 ₸ болсын).", (x) => x.P === 100000 && x.add === 0 && x.Y === 10 && x.bal >= 190000 && x.bal <= 210000, "72 / 10 = 7,2%: 72 ережесі мерзімнен мөлшерлемені де табады."],
       ["Бастапқы сома 0 ₸, жарна 5 000 ₸, мөлшерлеме 10%, капиталдандыру ай сайын: бастапқы мысалдағы 2 319 154 ₸-ден асатын ең қысқа мерзімді тап.", (x) => x.m === 12 && x.P === 0 && x.add === 5000 && eq(x.r, 0.1) && x.bal > base && x.prev <= base, "Жарна екі есе аз, бастапқы ақша жоқ, ал қосымша кететіні 6 жыл ғана: соңғы жылдары пайыз жарнадан тез өсіреді."],
       ["Ай сайынғы капиталдандыруда тиімді мөлшерлеме жазылғанынан 1 пайыздық тармақтан да артық болсын (мысалы, 11% орнына 12%-дан көп).", (x) => x.m === 12 && x.eff - x.r > 0.01, "10%-да айырма 0,47 тармақ қана еді. Мөлшерлеме өскен сайын жиілік маңыздырақ: несиеде де солай."],
-    ]));
+    ]);
     live(root, () => {
       const [v, x] = read(), P = x.P, add = x.add, r = x.r / 100, Y = x.y, m = [1, 4, 12].includes(+v.m) ? +v.m : 12, rows = grow(P, add, r, Y, m), last = rows[rows.length - 1];
       const eff = Math.pow(1 + r / m, m) - 1, dbl = eff > 0 ? Math.log(2) / Math.log(1 + eff) : Infinity, sim = simple(P, add, r, Y), won = Math.round(last.bal) - Math.round(last.paid), plus = Math.round(last.bal) - Math.round(sim);
@@ -432,11 +419,11 @@
       <div class="mk-tw" tabindex="0" role="region" aria-label="Жыл сайынғы баға мен депозит"><table class="mk-tab"><caption class="sr-only">Жыл сайын</caption><thead><tr><th scope="col">Жыл</th><th scope="col">Себеттің бағасы</th><th scope="col">Депозитте</th><th scope="col">Депозиттің бүгінгі күші</th></tr></thead><tbody data-t></tbody></table></div></div></div>`;
     fill(root, h, "inflation");
     const read = reader(root, h, F);
-    const tried = calm(root, h.tries(root, "inflation", [
+    const tried = h.tries(root, "inflation", [
       ["Инфляция 9% болып қалсын: депозиттегі ақшаның сатып алу күші өспейтін де, кемімейтін де мөлшерлемені тап.", (x) => eq(x.i, 0.09) && eq(x.real, 0, 5e-5), "Сан өседі, ал алатын затың сол күйі қалады: нақты табыс осындайда 0%."],
       ["Инфляция 9%: қолма-қол жатқан ақшаның күші екі еседен көп азаятын ең қысқа мерзімді тап.", (x) => eq(x.i, 0.09) && Math.pow(1 + x.i, x.t) >= 2 && Math.pow(1 + x.i, x.t - 1) < 2, "72 / 9 = 8: ереже бағаға да жүреді. Дәл есепте 8 жылда сәл жетпейді, ал 9 жылда шектен асады."],
       ["Депозит пен инфляцияның жай айырмасы нақты мөлшерлемеден 3 пайыздық тармақтан артық алшақтасын.", (x) => Math.abs(x.n - x.i - x.real) > 0.03, "Сандар кішкентай кезде жай азайту жарайды, ал инфляция мен айырма үлкейсе, ол қатты жаңылыстырады: сонда Фишер теңдеуі керек."],
-    ]));
+    ]);
     live(root, () => {
       const [v, x] = read(), S = x.S, n = x.n / 100, i = x.i / 100, t = x.t, real = fisher(n, i), at = (r, y) => S * Math.pow(1 + r, y), gap = Math.round(at(n, t)) - Math.round(at(i, t));
       put(root.querySelector("[data-s]"), `Нақты мөлшерлеме: <b>${pct(h, real, 2)}</b>`);
@@ -467,11 +454,11 @@
     const sel = root.querySelector("[name=type]"), read = reader(root, h, F), $ = (q) => root.querySelector(q);
     if (!sel.value) sel.value = "ann";
     const first = (S, r, n) => S / n + S * r / 12, same = (x) => x.S === 600000 && eq(x.r, 0.24);
-    const tried = calm(root, h.tries(root, "loan", [
+    const tried = h.tries(root, "loan", [
       ["600 000 ₸, 24%: аннуитеттің айлық төлемін 40 000 ₸-ден төмен түсір. Артық төлемді де бақыла.", (x) => same(x) && x.a < 40000, "Мерзім ұзарса, айлық төлем жеңілдейді, ал артық төлем өседі: 12 айда ол 80 829 ₸ еді."],
       ["Сол несиенің сараланған түрінде бірінші төлемі 50 000 ₸-ден аспайтын ең қысқа мерзімді тап.", (x) => same(x) && first(x.S, x.r, x.n) <= 50000 && first(x.S, x.r, x.n - 1) > 50000, "16 ай. Аннуитетке 14 ай жетер еді: сараланған төлемнің алғашқы айлары ауырырақ."],
       ["24%-бен алынған несиенің аннуитеттегі артық төлемі алған соманың өзінен асып кетсін.", (x) => x.S > 0 && eq(x.r, 0.24) && x.over > x.S, "Бұл мерзім 80 айға жеткенде болады. Соманы екі есе өзгертсең де, шек сол күйі қалады."],
-    ]));
+    ]);
     live(root, () => {
       const [v, x] = read(), S = x.S, r = x.r / 100, n = x.n;
       if (!(S > 0)) { put($("[data-c]"), ""); put($("[data-t]"), ""); $("[data-s]").textContent = "Несие сомасын жаз."; $("[data-n]").textContent = ""; h.put("loan", Object.assign({}, v, { ann: 0, overA: 0, overD: 0 })); return; }
@@ -507,11 +494,11 @@
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p class="mk-score" data-n></p><div class="mk-tw" tabindex="0" role="region" aria-label="Екі ұсынысты салыстыру"><table class="mk-tab"><caption class="sr-only">Екі ұсынысты салыстыру</caption><thead><tr><th scope="col"><span class="sr-only">Көрсеткіш</span></th><th scope="col">А</th><th scope="col">Б</th></tr></thead><tbody data-t></tbody></table></div><ul class="mk-res" data-r></ul></div></div>`;
     fill(root, h, "apr");
     const read = reader(root, h, F), like = (A, B) => A && B && A.S === 600000 && B.S === 600000 && eq(A.r, 0.22) && eq(B.r, 0.18) && !A.f1 && !A.fm && A.n === B.n;
-    const tried = calm(root, h.tries(root, "apr", [
+    const tried = h.tries(root, "apr", [
       ["Ағасының мысалында Б-ның тек комиссияларын азайтып, оны А-дан арзан ет. Біреуі болса да қалсын.", ({ A, B }) => like(A, B) && A.n === 12 && B.f1 + B.fm > 0 && B.ear < A.ear, "12 айда 18% бен 22%-дың арасы шамамен 12 000 ₸ бір реттік комиссияны ғана көтереді: одан асса, төмен мөлшерлеменің пайдасы жоғалады."],
       ["Б-да тек 30 000 ₸ бір реттік комиссия қалсын. Екі мерзімді бірдей ұзартып, Б-ны арзан ет.", ({ A, B }) => like(A, B) && B.f1 === 30000 && !B.fm && B.ear < A.ear, "Бір реттік комиссия ұзақ мерзімге жайылып, жылдық салмағы азаяды. Бірақ мерзіммен бірге жалпы төлем өседі."],
       ["Б-ның мөлшерлемесі 0% болсын, бірақ сомасы мен мерзімі бірдей А-дан бәрібір қымбат шықсын.", ({ A, B }) => A && B && A.S === B.S && A.n === B.n && B.r === 0 && A.r > 0 && B.ear > A.ear, "«0%» деген жазу тегін несие дегенді білдірмейді: бағаны комиссия мен айлық ақы да құрайды."],
-    ]));
+    ]);
     const draw = () => {
       const [v, x] = read((q) => ["a", "b"].filter((k) => q[k + "S"] > 0 && q[k + "f1"] >= q[k + "S"]).map((k) => [`${k === "a" ? "А" : "Б"}: комиссия несие сомасынан аз болуы керек`, "Әйтпесе қолға ақша тимейді, салыстыратын ештеңе қалмайды."]));
       const has = (k, q) => isFinite(parse(v[k + q]));
@@ -570,13 +557,13 @@
       <p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-ex>Ержанға келген хат</button></p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-score" data-ms></p><ul class="mk-res" data-mr></ul><p class="mk-note">Құрал тек белгілі сөздерді іздейді: ол мәтінді түсінбейді, сондықтан соңғы шешім - сенде.</p></div></div>`;
     const form = root.querySelector("[data-f]"), area = root.querySelector("[name=msg]"), say = root.querySelector("[data-s]"), now = { score: 0, found: [], text: "" };
-    const tried = calm(root, h.tries(root, "scam", [
+    const tried = h.tries(root, "scam", [
       ["Сегіз жағдайдың бәрін дұрыс ажырат.", (x) => C.length > 0 && x.score === C.length, "Арасында қалыпты хабарлама да бар: мақсат - бәрінен қорқу емес, белгіге қарап шешу."],
       ["Ержанға келген хатқа бір-екі сөйлем қосып, құрал табатын түрлі жалаушаның санын беске жеткіз: сабақтағы тізімнен басқа белгі ал.", (x) => x.found.length >= 5, "Алаяқ бірнеше тәсілді бірге қолданады: белгі көбейген сайын тоқтап тексеруге себеп те көбейеді."],
       ["Енді керісінше: досыңның жай хатын жаз да, құралдан қате жалауша шығар (карта, код, ақша туралы болмасын).",
         (x) => x.found.length > 0 && words(x.text).length >= 4 && !/карта|код|sms|смс|pin|пин|cvv|ақша|теңге|₸|\d{4,}|\d \d{3}|аудар(?!ма)|салық|комиссия|ұтып|ұттыңыз|сілтеме|http|құпия|пароль|төле/.test(x.text.toLowerCase()),
         "Құрал сөзді көреді, мағынаны көрмейді: жалауша - тексеруге белгі, үкім емес. Оның үнсіздігі де кепіл емес."],
-    ]));
+    ]);
     area.maxLength = 3000; area.rows = 5;
     saved.forEach((a, k) => { const i = a != null && form.querySelector(`input[name=c${k}][value="${+a}"]`); if (i) i.checked = true; });
     if (plain(st.score)) say.textContent = `Соңғы тексергендегі нәтиже: ${+st.score || 0} / ${C.length}.`;
@@ -631,12 +618,12 @@
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p class="mk-score" data-n></p><div data-c></div><ul class="mk-res" data-r></ul></div></div>`;
     fill(root, h, "risk");
     const read = reader(root, h, F), D = root.querySelector("[name=dep]"), O = root.querySelector("[name=bond]"), sim = (w, Y) => simulate(w, AS, Y, 1, 1000, 2026);
-    const tried = calm(root, h.tries(root, "risk", [
+    const tried = h.tries(root, "risk", [
       ["Тек акция қалсын. Мерзімді өзгертіп, салғанынан аз қалу ықтималдығын 20%-дан асыр.", (x) => x.s === 100 && x.R.loss > 0.2, "Бір-екі жылда құлдыраудан қалпына келуге уақыт тар. Осы модельде 20 жылда ол 1%-дың маңында ғана."],
       ["10 жыл: кемінде жартысы акция болсын, бірақ 1 000 жағдайдың бірде-біреуінде шығын шықпасын.", (x) => x.Y === 10 && x.s >= 50 && x.R.loss === 0, "Қалған бөлігі құлдырауды жұмсартты. Бірақ бұл - модель ғана: нақты нарық ондай уәде бермейді."],
       ["10 жыл: алдымен облигацияны 100% қойып, екі санды көріп ал. Сосын нашар 10% жағдайы да, медианасы да содан жоғары портфель құр.", (x) => { const b = sim([0, 1, 0], 10); return x.Y === 10 && x.R.p10 > b.p10 && x.R.med > b.med; },
         "Аздап акция қосу екеуін де көтерді: бірге құламайтын құралдар бірін-бірі демейді."],
-    ]));
+    ]);
     const draw = (e) => {
       let d = clamp(num(D.value, 50), 0, 100), b = clamp(num(O.value, 30), 0, 100), over = false;
       if (d + b > 100) { over = true; if (e && e.target === O) { d = 100 - b; D.value = d; } else { b = 100 - d; O.value = b; } }
@@ -678,11 +665,11 @@
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p class="mk-score" data-w></p><ol class="mk-tips" data-st></ol><ol class="mk-bars" data-o></ol><p class="mk-note" data-n></p></div></div>`;
     fill(root, h, "payslip");
     const read = reader(root, h, F), usual = (x) => x.pension === D.pension && x.medical === D.medical && x.tax === D.tax;
-    const tried = calm(root, h.tries(root, "payslip", [
+    const tried = h.tries(root, "payslip", [
       ["120 000 ₸ жалақы мен мөлшерлемелерге тиме: табыс салығын 0 ₸-ге түсір.", (x) => x.gross === 120000 && usual(x) && x.X === 0, "Шегерім салық салынатын табысты түгел жапты. Артығы қолға берілмейді: шегерімді әрі қарай өсірсең де, сома сол күйі."],
       ["Шегерімсіз, сол мөлшерлемелермен қолға 150 000 ₸ тиетін есептелген жалақыны тап (500 ₸ дәлдікпен).", (x) => usual(x) && x.deduct === 0 && eq(x.net, 150000, 500), "150 000 / 0,792 ≈ 189 394 ₸. Ұстаулар есептелген сомадан алынады, сондықтан кері есепте қоспайсың, бөлесің."],
       ["Шегерім 129 750 ₸: табыс салығы енді ғана пайда болатын жалақыны тап (салық 500 ₸-ден аспасын).", (x) => usual(x) && x.deduct === 129750 && x.X > 0 && x.X <= 500, "129 750 / 0,88 ≈ 147 443 ₸: салық осы шектен асқан бөліктен ғана алынады."],
-    ]));
+    ]);
     live(root, () => {
       const [v, x] = read((q) => (q.pension + q.medical > 100 ? [["Екі жарнаның қосындысы 100%-дан асып тұр", "Ұстаулар жалақыдан көп бола алмайды: мөлшерлемені тексер."]] : []));
       // әр ұстау бүтін теңгемен: қадамдағы сандар қосылғанда қолға тиетін сомамен дәл шығады
@@ -708,7 +695,7 @@
   const vagueIn = (r, V) => words(r).filter((w, i, a) => V.includes(w) && !(/^(көп|аз|көбірек|азырақ)$/.test(w)
     && ((i && /[дтн][ае]н$/.test(a[i - 1]) && a.slice(0, i).some((q) => /\d/.test(q))) || (a[i + 1] === "дегенде" && a.slice(i).some((q) => /\d/.test(q))))));
   T.plan = (root, h) => {
-    const V = (h.DATA.vague || []).concat(["көбірек", "азырақ", "біраз", "аздап", "барынша", "жиірек"]);
+    const V = h.DATA.vague || [];
     const F = { day: { t: "Жоспарды айдың нешесінде қараймын", lo: 1, hi: 28, int: 1, opt: 1, ph: "1", s: 1 } };
     root.innerHTML = `<div class="mk-grid2"><div><div class="mk-note mk-proj" data-pj></div>
       ${h.field("debt", "Қарыз туралы шешімім", "Тұтынуға несие алмаймын; керек болса, тек тиімді мөлшерлемесін салыстырып аламын")}
@@ -729,11 +716,11 @@
     if (N(ps.net) > 0) P.push(["Жалақы", `қолға тиетіні ${tg(h, N(ps.net))}`]);
     root.querySelector("[data-pj]").innerHTML = P.length ? `<b>Алдыңғы сабақтардан:</b><ul>${P.map(([k, x]) => `<li><b>${h.esc(k)}:</b> ${h.esc(x)}</li>`).join("")}</ul>` : "Алдыңғы сабақтардың құралдарын толтырсаң, мақсатың, бюджетің мен жастығың осында жиналады.";
     const read = reader(root, h, F);
-    const tried = calm(root, h.tries(root, "plan", [
+    const tried = h.tries(root, "plan", [
       ["Үш ереженің үшеуіне де цифрмен жазылған сан енгіз, бірақ бірде-бір бұлыңғыр сөз қалмасын.", (x) => x.R.every((r) => /\d/.test(r) && words(r).length >= 3) && new Set(x.R.map((r) => r.toLowerCase())).size === 3 && !x.vague.length, "Саны бар ережені ай соңында «орындалды ма?» деп тексере аласың: жауабы иә не жоқ."],
       ["Кемінде екі ережені шартпен бер: «егер мынадай жағдай болса, былай істеймін».", (x) => new Set(x.R.filter((r) => isIf(r) && words(r).length >= 4).map((r) => r.toLowerCase())).size >= 2, "Шарты бар ереженің қашан іске қосылатыны белгілі: оны ұмыту да, айналып өту де қиын."],
       ["Қарыз туралы шешіміңе де санмен шек қой, ал жоспарды қарайтын күнді таңда.", (x) => /\d/.test(x.debt) && words(x.debt).length >= 4 && x.day >= 1, "«Керек болса аламын» деген шешім сынаққа шыдамайды, ал саны бар шекті сол сәтте тексеруге болады."],
-    ]));
+    ]);
     let text = "";
     const draw = () => {
       const [v, x] = read(), R = ["r1", "r2", "r3"].map((k) => String(v[k] || "").trim()), debt = String(v.debt || "").trim(), some = R.some(Boolean), day = x.day;

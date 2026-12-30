@@ -99,6 +99,7 @@ for (const [ns, C] of [["se", SE], ["is", IS]]) {
       L.tries.forEach(([task, f, why], j) => {
         assert.ok(task.length <= 110 && why.length <= 160, `${k} ${j + 1}: ${task.length} / ${why.length} таңба`);
         assert.ok(!f(p0), `${k} ${j + 1}: бастапқы күйде орындалып тұр`);
+        for (const q of L.params.filter((x) => (x.max - x.min) / x.step > 3)) for (const d of [-q.step, q.step]) assert.ok(!f({ ...p0, [q.k]: q.v + d }), `${k} ${j + 1}: ${q.k} бір қадам жылжығанда-ақ орындалады`);
         assert.ok(hit[j] > 0 && hit[j] <= Math.max(1, all / 4), `${k} ${j + 1}: ${hit[j]} / ${all} күй`);
       });
       L.formula.slips(p0).forEach(([, say], j) => assert.ok(slip[j] && say.length > 10, `${k}: жиі қате дұрыс жауаптан өзгеше емес: ${say}`));

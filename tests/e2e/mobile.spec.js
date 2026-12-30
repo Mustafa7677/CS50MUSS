@@ -83,6 +83,7 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await expect(dv.locator("[data-w]")).toBeHidden();
   await dv.locator("[name=s]").fill("-5");   // шектен шыққан мән үнсіз өзгермейді
   await expect(dv.locator("[data-w]")).toHaveText("«Аралығы»: 0 мен 200 аралығындағы сан керек, есепке 0 алынды.");
+  await expect(dv.locator("[name=s]")).toHaveAttribute("aria-invalid", "true");
   await dv.locator("[name=s]").fill("12");
   await dv.locator("[name=mode]").selectOption("expanded");
   await dv.locator("[name=h]").fill("48");
@@ -429,7 +430,7 @@ test("сабақ телефонда: бағалау кестесі тізім б
   expect(wide.length).toBeGreaterThan(0);
   expect(wide.every((x) => x.startsWith("local, local, scroll, scroll"))).toBe(true);
   // құрал ішіндегі кестелер де сондай қапта: көлеңкесіз кесілетіні жоқ (әр құралдың өз класы бар)
-  for (const u of ["agi/a08", "quantum/q05", "robotics/r08", "world/w03"]) {
+  for (const u of ["agi/a08", "robotics/r08", "world/w03"]) {
     await page.goto(`academy/${u}.html`);
     await expect(page.locator(".mk-app table").first()).toBeVisible();
     const cut = await page.locator(".mk-app table").evaluateAll((l) => l.map((t) => [t, t.closest(".mk-tw") || t.parentElement]).filter(([t, w]) => Math.max(t.scrollWidth, w.scrollWidth) > w.clientWidth + 1).map(([, w]) => getComputedStyle(w).backgroundAttachment.startsWith("local, local, scroll, scroll")));

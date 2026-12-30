@@ -18,22 +18,13 @@
   const num = (v, d) => { const x = parse(v); return isFinite(x) ? x : d; };
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
 
-  /* Қозғалтқыштың көмекшілерін құралға бермес бұрын екі жерін бекітеміз:
-     get - сақтаулы дерек бұзылған болса (басқа түрдегі мән), құрал құламайды, бос күйден басталады;
-     tries - сынақ теріп жатқанда емес, теріп болған соң тексеріледі: «36 000»-ның алғашқы «3»-і сынақты шешіп қоймасын. */
+  // Сақтаулы дерек бұзылған болса (басқа түрдегі мән), құрал құламайды, бос күйден басталады
   const plain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const guard = (root, h) => ({ ...h,
     get: (k, d) => {
       const v = h.get(k, d);
       if (Array.isArray(d)) return Array.isArray(v) ? v.filter(plain) : d;
       return plain(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && !plain(x))) : d;
-    },
-    tries: (r, id, xs) => {
-      const f = h.tries(r, id, xs);
-      let t = 0, last = null;
-      const go = () => { clearTimeout(t); const x = last; last = null; if (x) f(x); };
-      root.addEventListener("change", go); addEventListener("pagehide", go);
-      return (x) => { clearTimeout(t); last = x; if (x) t = setTimeout(go, 900); };
     },
   });
   // Сақтаулы кесте: жолдары - массив, ұяшықтары - мәтін не сан
@@ -61,6 +52,8 @@
   const list = (xs, h) => xs.map((x) => `<li>${h.esc(x)}</li>`).join("");
   const words = (t) => (String(t || "").match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
   const tidy = (t) => String(t == null ? "" : t).replace(/\s+/g, " ").trim(), bare = (t) => tidy(t).replace(/[\s.,;:!]+$/, "");
+  // Өріске жай бірдеңе тере салу шешім емес: әр мәтінде сөз бар және бәрі әртүрлі
+  const real = (xs) => xs.every((t) => /\p{L}{2}/u.test(t || "")) && new Set(xs.map((t) => tidy(t).toLowerCase())).size === xs.length;
   const off = (b, no, t, full) => { b.disabled = no; b.style.opacity = no ? ".45" : ""; if (t) b.textContent = no ? full : t; };
   const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   // Телефон әр өрісті бас әріптен бастайды: сөйлемнің ортасына түсетін бөлік кіші әріпке ауысады («ЖК», «Telegram», қала аты өзгермейді)
@@ -234,7 +227,7 @@
     const tried = h.tries(root, "vp", [
       ["Басты пайданы ауыртпалықтар тізімімен бірде-бір ортақ сөзі қалмайтындай етіп өзгерт.", (x) => x.full && x.pains >= 3 && !x.link && words(x.v.benefit) >= 2 && tidy(x.v.benefit).length >= 8, "Тізіммен байланысы жоқ пайда клиенттен емес, өз ойыңнан шыққан болуы мүмкін: сұхбатты қайта қара."],
       ["Сол өнімді енді асхананың өзіне сат: клиент те, ауыртпалықтар да, пайда да соныкі болсын.", (x) => x.full && /асхана/i.test(x.v.seg) && !/(?:оқушы|бала|мұғалім|студент|адам|ата-ана)\p{L}*$/iu.test(bare(x.v.seg)) && x.pains >= 3 && x.own >= 2 && x.link && tidy(x.v.benefit) !== X.benefit, "Өнім біреу, бірақ клиент ауысса, пайда да, балама да өзгереді: әр клиентке бөлек сөйлем керек."],
-      ["Өз өнімің үшін толық сөйлем құр: бос орын қалмасын, ұзындығы 22 сөзден аспасын.", (x) => x.full && x.w <= 22 && !/асхана/i.test(x.v.product) && tidy(x.v.seg) !== X.seg && tidy(x.v.benefit) !== X.benefit, "Шек қойылғанда бір ғана пайда қалады. Қайсысын қалдырғаның - команданың басты таңдауы."],
+      ["Өз өнімің үшін толық сөйлем құр: бос орын қалмасын, ұзындығы 22 сөзден аспасын.", (x) => x.full && real(F.map(([k]) => x.v[k])) && words(x.v.seg) >= 2 && x.w <= 22 && !/асхана/i.test(x.v.product) && tidy(x.v.seg) !== X.seg && tidy(x.v.benefit) !== X.benefit, "Шек қойылғанда бір ғана пайда қалады. Қайсысын қалдырғаның - команданың басты таңдауы."],
     ]);
     const phrase = (v) => { const f = (k) => (k === "product" ? bare(v[k]) : low(bare(v[k]))) || "[...]";
       return `${up(f("seg"))} үшін ${f("product")} - ${f("cat")}, ол ${f("benefit")} мүмкіндігін береді. Балама - ${f("alt")}; айырмашылығымыз: ${f("diff")}.`; };
@@ -271,8 +264,8 @@
     const len = (t) => String(t || "").trim().length, SUM = /\d{3}|\d\s*(?:₸|тг|теңге|мың|млн|миллион)/i;   // сома: «7-сынып» пен «2 домен» емес
     const tried = h.tries(root, "canvas", [
       ["«Табыс көзі» мен «Шығындар» ұяшығына айлық сома жаз: бір айда қайсысы көп екені көрінсін.", (x) => SUM.test(x.v.revenue) && SUM.test(x.v.costs), "Екі сан қатар тұрса, шығынды жабуға неше клиент керегі бірден есептеледі."],
-      ["Асхананың орнына басқа төлеуші тап. Ол «Табыс көзінде» де, «Клиент сегментінде» де аталсын.", (x) => len(x.v.revenue) >= 6 && !/асхана/i.test(x.v.revenue) && tidy(x.v.segment) !== X.segment && linked(x.v.revenue, x.v.segment), "Төлеуші ауысса, арна да, баға да, құндылық сөйлемі де қозғалады: ұяшықтар бір-біріне байлаулы."],
-      ["Өз жобаңның тоғыз ұяшығын толтыр, бірақ бір ұяшықта 12 сөзден артық болмасын.", (x) => x.filled === 9 && x.max <= 12 && x.own >= 8, "Қысқа жазылған болжамды клиентке айту да, командамен талқылау да жеңіл."],
+      ["Асхананың орнына басқа төлеуші тап. Ол «Табыс көзінде» де, «Клиент сегментінде» де аталсын.", (x) => len(x.v.revenue) >= 6 && !/асхана/i.test(x.v.revenue) && tidy(x.v.segment) !== X.segment && real([x.v.revenue, x.v.segment]) && linked(x.v.revenue, x.v.segment), "Төлеуші ауысса, арна да, баға да, құндылық сөйлемі де қозғалады: ұяшықтар бір-біріне байлаулы."],
+      ["Өз жобаңның тоғыз ұяшығын толтыр, бірақ бір ұяшықта 12 сөзден артық болмасын.", (x) => x.filled === 9 && real(cells.map(([k]) => x.v[k])) && x.max <= 12 && x.own >= 8, "Қысқа жазылған болжамды клиентке айту да, командамен талқылау да жеңіл."],
     ]);
     const draw = () => {
       const v = h.readForm(root), ex = swap(v);
@@ -475,13 +468,13 @@
     // Алғашқы бағалар сабақтың мысалымен үндес: чат 8, кездесу 7, жарнама 5
     const first = [[5, 7, 8], [7, 8, 9], [5, 5, 6], [5, 4, 6], [9, 6, 6], [6, 4, 5]];
     const base = grid(saved, "rows") || names.map((n, i) => [n, ...(first[i] || [5, 5, 5])]);
-    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Әсері (I)</th><th scope="col">Сенімділік (C)</th><th scope="col">Оңайлығы (E)</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
-      <p><button type="button" class="btn secondary" data-add>Арна қосу</button></p><div class="mk-out" aria-live="polite"><p class="mk-score" data-top></p>${WARN}<h3>30 күндік жоспар</h3><ol class="mk-tips" data-o></ol></div>`;
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice mk-cards"><thead><tr><th scope="col">Арна</th><th scope="col">Әсері (I)</th><th scope="col">Сенімділік (C)</th><th scope="col">Оңайлығы (E)</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
+      <p><button type="button" class="btn secondary" data-add>Арна қосу</button></p><div class="mk-out" aria-live="polite"><p class="mk-score" data-top></p>${WARN}<h3>30 күндік жоспар</h3><ol class="mk-tips" data-o style="list-style:none;padding-left:0"></ol></div>`;
     const tb = root.querySelector("[data-rows]"), add = root.querySelector("[data-add]"), KEYS = [["i", "әсері (I)"], ["c", "сенімділік (C)"], ["e", "оңайлығы (E)"]];
     const addRow = (n, ...v) => { const tr = document.createElement("tr"); tr.innerHTML = `<td><input data-n value="${h.esc(n)}" aria-label="Арнаның атауы" autocomplete="off"></td>${KEYS.map(([k], j) => `<td><input ${NUM} data-${k} value="${h.esc(show(v[j]))}"></td>`).join("")}<td data-ice ${MID}></td><td ${MID}>${DEL}</td>`; tb.appendChild(tr); };
     base.forEach((r) => addRow(...r));
     const tried = h.tries(root, "channels", [
-      ["Тізімге өз өніміңе жарайтын екі жаңа арна қос, біреуі алғашқы екілікке кірсін.", (x) => { const own = x.rank.filter((r) => r[0].length >= 3 && !names.includes(r[0])); return own.length >= 2 && x.rank.slice(0, 2).some((r) => own.includes(r)); }, "Баға - болжам ғана: алғашқы 10 адамның жауабынан кейін үш санды қайта қой."],
+      ["Тізімге өз өніміңе жарайтын екі жаңа арна қос, біреуі алғашқы екілікке кірсін.", (x) => { const own = x.rank.filter((r) => r[0].length >= 3 && !names.includes(r[0])); return own.length >= 2 && real(own.map((r) => r[0])) && x.rank.slice(0, 2).some((r) => own.includes(r)); }, "Баға - болжам ғана: алғашқы 10 адамның жауабынан кейін үш санды қайта қой."],
       ["Екі арнаның ICE бағасы тең болсын, бірақ үш бағасының бірде-біреуі сәйкес келмесін.", (x) => x.rs.some((a, i) => x.rs.some((b, j) => j > i && Math.abs(a[1] + a[2] + a[3] - b[1] - b[2] - b[3]) < 1e-9 && a[1] !== b[1] && a[2] !== b[2] && a[3] !== b[3])), "Бірдей орташаның артында екі бөлек арна тұр: бірі оңай, бірі әсерлі. Қазір қайсысы керегін өзің шешесің."],
       ["Бір арнаның әсері 10 болсын, бірақ ол алғашқы үштікке де кірмесін.", (x) => x.rs.some((a) => a[1] === 10 && x.rs.filter((b) => b[1] + b[2] + b[3] > a[1] + a[2] + a[3] + 1e-9).length >= 3), "Әсер - үш бағаның бірі ғана: сенім мен оңайлық төмен болса, «зор» арна да артта қалады."],
     ]);
@@ -582,8 +575,8 @@
     h.fillForm(root, h.get("pitch", null)); grow(root);
     const tried = h.tries(root, "pitch", [
       ["«Сұрау» мен «Бизнес-модельді» инвесторға емес, мектеп директорына айтатындай етіп қайта жаз.", (x) => /директор|мектеп/i.test(x.v.ask) && tidy(x.v.ask) !== X.ask && tidy(x.v.model) !== X.model && tidy(x.v.ask).length >= 15 && tidy(x.v.model).length >= 15, "Директорға қаражат емес, пилоттың шарты мен бағасы маңызды: тыңдаушы ауысса, сұрау да ауысады."],
-      ["Он слайдты теңестір: ең ұзыны ең қысқасынан екі еседен артық ұзын болмасын.", (x) => x.filled === 10 && x.max <= 2 * x.min, "Тең бөлінген питчте бірде-бір бөлім басқасының уақытын жеп қоймайды."],
-      ["Он слайдтың бәрін толық қалдырып, бүкіл питчті бір минутқа сыйғыз.", (x) => x.filled === 10 && x.sec <= 60, "Бір минуттық нұсқа дәлізде кездескен адамға керек. Қай сөзді қиғаның өзіңе не маңызды екенін көрсетеді."],
+      ["Он слайдты теңестір: ең ұзыны ең қысқасынан екі еседен артық ұзын болмасын.", (x) => x.filled === 10 && x.min >= 3 && real(sl.map(([k]) => x.v[k])) && x.max <= 2 * x.min, "Тең бөлінген питчте бірде-бір бөлім басқасының уақытын жеп қоймайды."],
+      ["Он слайдтың бәрін толық қалдырып, бүкіл питчті бір минутқа сыйғыз.", (x) => x.filled === 10 && x.min >= 3 && real(sl.map(([k]) => x.v[k])) && x.sec <= 60, "Бір минуттық нұсқа дәлізде кездескен адамға керек. Қай сөзді қиғаның өзіңе не маңызды екенін көрсетеді."],
     ]);
     const md = (v) => sl.map(([k, t], i) => `${i + 1}. ${t}\n${(v[k] || "").trim() || "..."}`).join("\n\n");
     const draw = () => {
@@ -608,7 +601,7 @@
   T.equity = (root, h) => {
     const saved = h.get("equity", null), MAX = 6;
     const def = [["Әлия", 15, 3, 2, 0], ["Дәулет", 10, 2, 2, 0], ["Ержан", 15, 3, 2, 0]];
-    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Үлестер кестесі"><table class="mk-tab mk-eq"><thead><tr><th scope="col">Аты</th><th scope="col">Сағат / апта</th><th scope="col">Рөлдің салмағы (1-3)</th><th scope="col">Тәуекел (1-3)</th><th scope="col">Салған ақшасы, ₸</th><th scope="col">Үлес</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Үлестер кестесі"><table class="mk-tab mk-eq mk-cards"><thead><tr><th scope="col">Аты</th><th scope="col">Сағат / апта</th><th scope="col">Рөлдің салмағы (1-3)</th><th scope="col">Тәуекел (1-3)</th><th scope="col">Салған ақшасы, ₸</th><th scope="col">Үлес</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Адам қосу</button></p>
       <div class="mk-out" aria-live="polite"><div class="mk-eqbar" data-bar aria-hidden="true"></div><p class="sr-only" data-sr></p><p class="mk-score" data-top></p>${WARN}<p class="mk-note">Есеп: уақыт (аптасына сағат, ең көбі 40) + рөл × 10 + тәуекел × 5 + салған ақшасының үлесі × 30 ұпай. Бұл - әңгіменің басы, заңгерлік кеңес емес.
         Үлеске әдетте vesting қолданылады: мысалы, төрт жыл бойы біртіндеп, бірінші жыл толмай ештеңе берілмейді (cliff).</p></div>`;

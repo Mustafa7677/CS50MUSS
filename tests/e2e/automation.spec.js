@@ -135,6 +135,8 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   await mx.locator("[name=t]").fill("Ашулы клиентке жауап");
   await mx.getByRole("button", { name: "Қосу" }).click();
   await mx.locator("tbody tr").nth(2).locator('[data-k="rule"]').selectOption("2");
+  await expect(mx.locator("tbody tr").nth(2).locator(".au-dc")).toHaveText("Тағы 4 баға қой");   // бес баға түгел болмай, ұсыныс шықпайды
+  for (const k of ["vol", "data", "stab", "risk"]) await mx.locator("tbody tr").nth(2).locator(`[data-k="${k}"]`).selectOption("4");
   await expect(mx.locator("tbody tr").nth(2).locator(".au-dc")).toHaveText("Автоматтандырма: алдымен процесті стандартта");
   expect((await store(page)).matrix.rows).toHaveLength(3);
   // 5. ROI: мысал сандар сақталмайды; енгізгенде өтелу мерзімі мен нашар сценарий
@@ -164,6 +166,8 @@ test("Workflow Factory, талаптар және автоматтандыру �
   await expect(wf.locator(".mk-kpis li.is-no")).toHaveText("1 қате әрекет");
   await expect(wf.locator(".au-log tr.is-err")).toHaveCount(1);
   await expect(wf.locator(".au-log tr.is-err")).toContainText("Жеткізу ақысы қанша тұрады?");
+  const bg = (n) => wf.locator(".au-log tbody tr").nth(n).locator("td").first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await bg(11)).not.toBe(await bg(9));   // «қызыл жол» жұп жолда да қызыл: кестенің ортақ түсі оны басып кетпейді
   // қайталанғанды тексеру өшірулі: №1042 үшін ақша екі рет қайтарылады
   await wf.locator("[name=dedupe]").uncheck();
   await wf.getByRole("button", { name: "Іске қосу: 12 өтінім" }).click();
@@ -203,7 +207,7 @@ test("Workflow Factory, талаптар және автоматтандыру �
   await page.goto("academy/automation/a10.html");
   const pr = page.locator('[data-tool="proposal"]');
   await expect(pr.locator(".au-parts li.is-ok")).toHaveCount(2);
-  await expect(pr.locator('.au-parts li.is-no a[href="a01.html#tool"]')).toHaveCount(1);
+  await expect(pr.locator('.au-parts li:not(.is-ok) a[href="a01.html#tool"]')).toHaveCount(1);
   await pr.locator("[name=problem]").fill("Клиент өтінімі орта есеппен 8 сағат күтеді");
   await pr.locator("[name=not]").fill("Ашулы клиентпен сөйлесу адамда қалады");
   await pr.locator("[name=risks]").fill("1) аз үлес\n2) қате жіктеу\n3) жүйе тоқтайды");

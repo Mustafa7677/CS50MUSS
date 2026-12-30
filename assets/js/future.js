@@ -8,14 +8,20 @@
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
   const S = window.AO17Sim;   // fsim.js осы файлдан бұрын жүктеледі
-  // бекітілген таңбамен: 1500 -> «1 500», −0.5 -> «−0,5»; −0,0 шықпайды
+  // бекітілген таңбамен: 1500 -> «1 500», −0.5 -> «−0,5»; −0,0 шықпайды; 1e-9: 1180,35 екілік жүйеде сәл кіші болса да, 1 180,4 болып дөңгелектенеді
   const dec = (x, d) => {
-    const v = Number(x), s = Math.abs(v).toFixed(d || 0), [a, b] = s.split(".");
+    const v = Number(x), s = (Math.abs(v) + 1e-9).toFixed(d || 0), [a, b] = s.split(".");
     return (v < 0 && Number(s) !== 0 ? "−" : "") + a.replace(/\B(?=(\d{3})+$)/g, "\u00a0") + (b ? "," + b : "");
   };
   const EPS = 1e-9, near = (a, b, tol) => Math.abs(a - b) <= tol * Math.abs(b);
+  // Сан мен бірлігі жол соңында бөлінбейді: «20,0 млн ₸», «731 кВт·сағ»
+  const nb = (t) => t.replace(/(\d) (?=(?:кВт|МВт|млн|млрд|км|мин|сағ|мс|с|адам|көлік|₸)(?![а-яәғқңөұүһі]))/gi, "$1\u00a0").replace(/(млн|млрд) (?=₸)/g, "$1\u00a0");
   // Күйді түсіндіретін бір сөйлем (бірдей мәтін қайта жазылмайды)
-  const say = (root, t, at) => { const el = root.querySelector(at || "[data-msg]"); if (el.textContent !== t) el.textContent = t; };
+  const say = (root, t, at) => { const el = root.querySelector(at || "[data-msg]"); t = nb(t); if (el.textContent !== t) el.textContent = t; };
+  // Құрылғыдағы жазба: бүлінген болса (мәтін, сан, тізім), бос нысан
+  const rec = (h, k) => { const v = h.get(k, null); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+  // Тапсырмалардың әрқайсысына өз кеңесі: ортақ кеңес таңдау сұрағына не бірінші есепке сай келмейді
+  const hinted = (list, hs) => (list || []).map((t, i) => ({ ...t, h: t.h || hs[i] }));
   const kvl = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
   const MSG = `<p class="mk-note" data-msg aria-live="polite"></p>`;
   // Канвас беттегі шын еніне сай салынады (телефонда жазуы кішіреймейді), айқын пиксельмен; түстер беттің тақырыбынан
@@ -26,20 +32,32 @@
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     const g = cv.getContext("2d");
     g.setTransform(r, 0, 0, r, 0, 0);
-    const cs = getComputedStyle(cv);
-    return { g, W, H, ink: cs.color || "#222", acc: cs.getPropertyValue("--a2").trim() || "#15803d", soft: cs.getPropertyValue("--a").trim() || "#86efac", amber: "#b45309" };   // S.legend-тегі түстер
+    const cs = getComputedStyle(cv), css = (k, d) => cs.getPropertyValue(k).trim() || d;
+    return { g, W, H, ink: cs.color || "#222", acc: css("--fs-a", "#15803d"), amber: css("--fs-b", "#b45309"), red: css("--fs-r", "#b91c1c"), soft: css("--a", "#86efac") };   // түсіндірмедегі (S.legend) түстер: түнгі тақырыпта да бірдей
   }
   // Терезенің ені не тақырып (жарық / түнгі) ауысса, сурет қайта салынады
   function live(cv, redraw) {
     let w = 0;
     if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth && cv.clientWidth !== w) { w = cv.clientWidth; redraw(); } }).observe(cv);
     if (window.MutationObserver) new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const m = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (m && m.addEventListener) m.addEventListener("change", redraw);
   }
-  // Қаланың картасы (өз SVG-сі) телефонда кішірейгенде жазуы кішіреймейді. Графиктердің жазуын S.chart өзі реттейді
-  function mapText(box) {
-    const fit = () => { const z = Math.min(18, Math.max(12, 12 * 560 / (box.clientWidth || 560))); box.querySelectorAll("text").forEach((e) => { e.style.fontSize = z + "px"; }); };
-    if (window.ResizeObserver && !box.dataset.ro) { box.dataset.ro = "1"; new ResizeObserver(fit).observe(box); }
-    fit();
+  /* Қаланың картасы: ені беттегі шын енімен бірдей, сондықтан телефонда да жазуы 12 px, ал түйін саусаққа сияды. Жазулар сызыққа,
+     түйінге және бір-біріне жабысқан орынды өзі айналып өтеді. Қайтарады: түйіннің орны p(n), түйін саны at(n), көшенің саны mid(i). */
+  function plan(XY, E, W) {
+    const NS = Object.keys(XY), xs = NS.map((n) => XY[n][0]), x0 = Math.min(...xs), x1 = Math.max(...xs), put = [];
+    const p = (n) => [28 + (XY[n][0] - x0) / (x1 - x0 || 1) * (W - 56), XY[n][1]];
+    const seg = (q, a, b) => { const [dx, dy] = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+    const free = (q) => q[0] < 12 || q[0] > W - 12 || q[1] < 12 || q[1] > 238 ? -1
+      : Math.min(...NS.map((n) => Math.hypot(q[0] - p(n)[0], q[1] - p(n)[1]) - 14), ...E.map(([u, w]) => seg(q, p(u), p(w))), ...put.map((o) => Math.hypot(q[0] - o[0], q[1] - o[1]) - 8), 14);
+    const best = (qs) => { const v = qs.map(free), q = qs[v.indexOf(Math.max(...v))]; put.push(q); return q; };
+    const at = {}, mid = [];
+    NS.forEach((n) => { const [x, y] = p(n); at[n] = best(Array.from({ length: 16 }, (_, k) => [x + 27 * Math.sin(k * Math.PI / 8), y + 27 * Math.cos(k * Math.PI / 8)])); });
+    E.forEach(([u, w], i) => {
+      const [a, b] = [p(u), p(w)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / L, ny = (a[0] - b[0]) / L;
+      mid[i] = best([0.5, 0.42, 0.58, 0.34, 0.66].flatMap((t) => [12, -12].map((d) => [a[0] + (b[0] - a[0]) * t + nx * d, a[1] + (b[1] - a[1]) * t + ny * d])));
+    });
+    return { p, at, mid };
   }
   const frame = (g, P, W, H, ink) => { g.clearRect(0, 0, W, H); g.strokeStyle = ink; g.globalAlpha = 0.35; g.lineWidth = 1; g.strokeRect(P, P, W - 2 * P, H - 2 * P); g.globalAlpha = 1; g.fillStyle = ink; g.font = "12px Inter, sans-serif"; };
   const line = (g, pts, color, w, dash) => { g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]); };
@@ -77,7 +95,7 @@
     const jam = (C, g) => [g, C - 2 * L - g].map((x, i) => S0 * x < LAM[i] * C - EPS);
     const tried = h.tries(root, "traffic", [
       ["60 секундтық циклді қалдырып, екі бағыттың да кезегі өспейтін жасыл уақытты тап.", (x) => x.C === 60 && !x.jam.some(Boolean), "Екі ағынға бірге 48 с жасыл керек, ал бұл циклде 52 с бар: артығы 4 с қана, сондықтан дұрыс аралық өте тар."],
-      ["Кезек өспейтін, жаяу жүргінші де үлгеретін, бірақ орташа күту 25 секундтан асатын қиылыс құр.", (x) => !x.jam.some(Boolean) && x.ped && x.r.delay > 25, "Көлік сыяды, ал адам бәрібір ызаланады: сыйымдылық пен күту - екі бөлек көрсеткіш, біреуін жақсарту екіншісін нашарлата алады."],
+      ["Кезек өспейтін, жаяу жүргінші де үлгеретін, бірақ орташа күту 25 секундтан асатын қиылыс құр.", (x) => !x.jam.some(Boolean) && x.ped && x.r.delay > 25, "Қиылыс келген көліктің бәрін өткізеді, ал жүргізуші бәрібір ұзақ күтеді: сыйымдылық пен күту - екі бөлек көрсеткіш, біреуін жақсартсаң, екіншісі нашарлауы мүмкін."],
       ["Кезек өсіп жатсын, бірақ жасылды бар болғаны 1 секунд жылжытсаң, екі бағыт та тынышталсын.", (x) => x.jam.some(Boolean) && [-1, 1].some((d) => !jam(x.C, x.g + d).some(Boolean)), "Шектің бойында 1 секунд бәрін шешеді: 60 с циклде әр айналымда жарты көлік үлгермей қалса, сағат соңында 30 көлік жиналады."],
     ]);
     const limits = () => { const C = +sc.value; sg.max = String(C - 2 * L - 5); if (+sg.value > C - 2 * L - 5) sg.value = String(C - 2 * L - 5); };
@@ -86,16 +104,16 @@
       const ped = gns >= PED && r.gew >= PED, okD = r.delay <= goal[0] + EPS, okQ = r.mx <= goal[1] + EPS, ok = ped && okD && okQ, J = jam(C, gns);
       slider(root, "g", gns + " с");
       root.querySelector("[data-ew]").textContent = `Шығыс-батыс жасылы: ${r.gew} с. Сары және бос уақыт: ${2 * L} с.`;
-      root.querySelector("[data-st]").innerHTML = `күту <span class="${okD ? "fs-ok" : "fs-no"}">${dec(r.delay, 1)} с</span> · ең ұзын кезек <span class="${okQ ? "fs-ok" : "fs-no"}">${dec(r.mx, 1)}</span> · жаяу жүргінші <span class="${ped ? "fs-ok" : "fs-no"}">${ped ? "өтеді" : "үлгермейді"}</span>`;
+      root.querySelector("[data-st]").innerHTML = nb(`күту <span class="${okD ? "fs-ok" : "fs-no"}">${dec(r.delay, 1)} с</span> · ең ұзын кезек <span class="${okQ ? "fs-ok" : "fs-no"}">${dec(r.mx, 1)}</span> · жаяу жүргінші <span class="${ped ? "fs-ok" : "fs-no"}">${ped ? "өтеді" : "үлгермейді"}</span>`);
       say(root, ok ? "Мақсатқа жеттің: қиылыс тұрақты, жаяу жүргінші де қауіпсіз." :
         J.some(Boolean) ? `${J[0] && J[1] ? "Екі бағыттың да" : J[0] ? "Солтүстік-оңтүстік" : "Шығыс-батыс"} жасылы келетін көлікке жетпейді: кезек сағат бойы өседі. Сағат соңындағы кезек: ${dec(r.end, 0)} көлік.` :
           !ped ? `Кезек өспейді, бірақ бір бағыттың жасылы ${PED} секундтан қысқа: жаяу жүргінші жолдан өтіп үлгермейді.` :
-            !okD ? "Кезек өспейді, бірақ әр көлік бағдаршамда мақсаттағыдан ұзақ тұрады." : "Кезек өспейді, бірақ қызыл кезінде мақсаттағыдан ұзын болып жиналады.");
-      const { g, W, H, ink, acc, amber } = canvas(cv), P = 30, top = Math.max(12, Math.ceil(Math.max(...r.tr[0], ...r.tr[1]) / 5) * 5);
+            !okD ? "Кезек өспейді, бірақ көлік орта есеппен мақсаттағыдан ұзақ күтеді." : "Кезек өспейді, бірақ қызыл кезінде мақсаттағыдан ұзын болып жиналады.");
+      const { g, W, H, ink, acc, amber, red } = canvas(cv), P = 30, top = Math.max(12, Math.ceil(Math.max(...r.tr[0], ...r.tr[1]) / 5) * 5);
       const sx = (t) => P + t / 600 * (W - 2 * P), sy = (v) => H - P - v / top * (H - 2 * P);
       frame(g, P, W, H, ink); g.fillText("кезек, көлік", 4, P - 10); g.fillText("0", 16, H - P + 4); g.fillText(String(top), 10, P + 12);
       g.textAlign = "right"; g.fillText("10 мин", W - P, H - 10); g.textAlign = "left";
-      line(g, [[P, sy(goal[1])], [W - P, sy(goal[1])]], "#b91c1c", 1.5, [3, 3]);
+      line(g, [[P, sy(goal[1])], [W - P, sy(goal[1])]], red, 1.5, [3, 3]);
       line(g, r.tr[0].map((v, t) => [sx(t), sy(v)]), acc, 2.5); line(g, r.tr[1].map((v, t) => [sx(t), sy(v)]), amber, 2, [6, 4]);
       tried({ C, g: gns, r, ped, jam: J });
       if (save) { st = { c: C, g: gns, ok: !!st.ok || ok }; h.put("traffic", st); }
@@ -138,17 +156,17 @@
       return { share: imp / (load.reduce((a, b) => a + b, 0) * WEEK.length), hours, imp, left };
     };
     const tried = h.tries(root, "solar", [
-      ["Батарея қоспай, желіден алуды 33%-дан төмен түсіріп көр.", (x) => !x.bat && x.r.share < 0.33, "Панель түнде өндірмейді: батареясыз ең үлкен панель де 30%-ға жетпейді. Сол ақшаға панель мен батареяны бірге алып, салыстыр."],
-      ["Батареяны бір саты үлкейтсең де, желіден алу мүлде өзгермейтін жоба тап.", (x) => { const b = (D.bat || []).find((v) => v > x.bat); return x.bat > 0 && b > 0 && Math.abs(sim(x.pv, b, x.sv).share - x.r.share) < 1e-6; }, "Бәрін панель шешеді: артық энергия түгел сыйып болған соң, қосымша орынға құятын ештеңе қалмайды."],
+      ["Батарея қоспай, желіден алуды 33%-дан төмен түсіріп көр.", (x) => !x.bat && x.r.share < 0.33, "Панель түнде өндірмейді: батареясыз ең үлкен панельмен де желіден алу 31%-дан төмен түспейді. Сол ақшаға панель мен батареяны бірге алып, салыстыр."],
+      ["Батареяны бір саты үлкейтсең де, желіден алу мүлде өзгермейтін жоба тап.", (x) => { const b = (D.bat || []).find((v) => v > x.bat); return x.bat > 0 && b > 0 && Math.abs(sim(x.pv, b, x.sv).share - x.r.share) < 1e-6; }, "Батарея энергия өндірмейді: панельдің артығы түгел сыйып тұрса не желіден онсыз да ештеңе алынбаса, қосымша орын бос қалады."],
       ["Тиімділік шарасынсыз желіден алуды 15%-ға дейін түсір, сосын бағасына қара.", (x) => !x.sv && x.r.share <= goal[0] + EPS, "Шарасыз ең арзан жолдың бағасы - 39,2 млн ₸: бюджетке 0,2 млн ₸ жетпейді. Енді шараны қосып, жобаны қайта жина."],
     ]);
     const run = (save) => {
       const pv = +sp.value, bat = +sb.value, sv = ss.checked ? 1 : 0, r = sim(pv, bat, sv), cost = pv * C[0] + bat * C[1] + sv * C[2], over = cost - goal[1];
       const ok = r.share <= goal[0] + 1e-12 && cost <= goal[1];
-      root.querySelector("[data-st]").innerHTML = `желіден <span class="${r.share <= goal[0] + 1e-12 ? "fs-ok" : "fs-no"}">${dec(r.share * 100, 1)}%</span> (${dec(r.imp, 0)} кВт·сағ) · баға <span class="${cost <= goal[1] ? "fs-ok" : "fs-no"}">${dec(cost / 1e6, 1)} млн ₸</span>`;
-      const note = ok ? "Мақсатқа жеттің: мектеп аптаның көп бөлігін өз энергиясымен өтеді." :
+      root.querySelector("[data-st]").innerHTML = nb(`желіден <span class="${r.share <= goal[0] + 1e-12 ? "fs-ok" : "fs-no"}">${dec(r.share * 100, 1)}%</span> (${dec(r.imp, 0)} кВт·сағ) · баға <span class="${cost <= goal[1] ? "fs-ok" : "fs-no"}">${dec(cost / 1e6, 1)} млн ₸</span>`);
+      const note = ok ? "Мақсатқа жеттің: мектеп аптасына керек энергияның көбін өзі өндіреді." :
         (over > EPS ? `Бюджеттен асқаны: ${dec(over / 1e6, 1)} млн ₸. ` : "Бюджетке сыяды, бірақ желіден алу әлі көп. ") +
-        (r.left > 0.25 * r.imp ? `Панельдің ${dec(r.left, 0)} кВт·сағ энергиясы түсте артылып, пайдаланылмай қалды.` : "Панельдің артық энергиясы жоқ дерлік: өндірілгеннің бәрі мектепте қалады.");
+        (r.left >= 0.5 ? `Панельдің ${dec(r.left, 0)} кВт·сағ энергиясы түсте артылып, пайдаланылмай қалды.` : "Панельдің артық энергиясы жоқ: өндірілгеннің бәрі мектепте қалады.");
       say(root, note);
       const { g, W, H, ink, acc, amber } = canvas(cv), P = 30, n = r.hours.length, top = Math.max(30, ...r.hours.map((x) => x[1])) * 1.05, btop = Math.max(bat, 1);
       const sx = (i) => P + i / (n - 1) * (W - 2 * P), sy = (v) => H - P - v / top * (H - 2 * P), sb2 = (v) => H - P - v / btop * (H - 2 * P);
@@ -179,21 +197,21 @@
       <div class="fs-ctl"><p class="fs-goal">Мақсат: төрт есептің жауабы ${dec(1, 0)}% дәлдікпен (геостационар биіктігі - 0,5%)</p>
         <label><span>Биіктік <output data-o="s"></output></span><input type="range" name="s" min="0" max="1000" step="1"></label>
         ${h.field("alt", "Немесе дәл санын жаз, км", dec(400), "number")}<p class="mk-note" data-lim aria-live="polite" hidden></p>
-        <p class="mk-big" data-st aria-live="polite"></p>
-        <h3>Миссия: төрт есеп</h3>
-        ${TK.map((t, i) => `<label class="mk-f"><span>${i + 1}. ${h.esc(t.t)}</span><input name="a${i}" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="${h.esc(t.u)}"><small data-r></small></label>`).join("")}
-        <p class="mk-cta"><button type="button" class="btn" data-check>Тексеру</button></p>${MSG}</div></div>`;
+        <p class="mk-big" data-st aria-live="polite"></p></div></div>
+      <h3>Миссия: төрт есеп</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:0 18px">
+        ${TK.map((t, i) => `<label class="mk-f"><span>${i + 1}. ${h.esc(t.t)}</span><input name="a${i}" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="${h.esc(t.u)}"><small data-r></small></label>`).join("")}</div>
+      <p class="mk-cta"><button type="button" class="btn" data-check>Тексеру</button></p>${MSG}`;
     const cv = root.querySelector("canvas"), rs = root.querySelector("[name=s]"), ra = root.querySelector("[name=alt]"), note = root.querySelector("[data-lim]");
     const orb = (a) => { const r = R + a, Tp = 2 * Math.PI * Math.sqrt(r ** 3 / MU); return { a, Tp, v: Math.sqrt(MU / r), n: 86400 / Tp, ms: 2 * a / 300 }; }, LEO = orb(400);
     const tried = h.tries(root, "orbit", [
-      ["Спутник тәулігіне 6 реттен аз айналсын, бірақ сигналдың барып-келуі 50 мс-тан аспасын.", (x) => x.n < 6 && x.ms <= 50 + EPS, "Биіктеген сайын спутник аспанда ұзағырақ көрінеді, бірақ сигнал кешігеді: әр орбита - осы екеуінің арасындағы келісім."],
-      ["Периоды 400 км-дегіден дәл екі есе ұзақ орбитаны тап (1% дәлдікпен).", (x) => near(x.Tp, 2 * LEO.Tp, 0.01), "Биіктік шамамен 11 есе өсті, ал Жер центрінен қашықтық 1,6 есе ғана: заң биіктікті емес, осы қашықтықты есептейді."],
+      ["Спутник тәулігіне 6 реттен аз айналсын, бірақ сигналдың барып-келуі 50 мс-тан аспасын.", (x) => x.n < 6 && x.ms <= 50 + EPS, "Биіктеген сайын спутник аспанда ұзағырақ көрінеді, бірақ сигнал кешігеді: әр орбита - осы екеуінің арасындағы ымыра."],
+      ["Периоды 400 км-дегіден дәл екі есе ұзақ орбитаны тап (1% дәлдікпен).", (x) => near(x.Tp, 2 * LEO.Tp, 0.01), "Биіктік шамамен 11 есе өсті, ал Жер центрінен қашықтық 1,6 есе ғана: период биіктікке емес, осы қашықтыққа тәуелді."],
       ["Жылдамдықты 400 км-дегі жылдамдықтың дәл жартысына түсір (1% дәлдікпен).", (x) => near(x.v, LEO.v / 2, 0.01), "Жылдамдық қашықтықтың квадрат түбіріне қарай кемиді: оны екі есе азайту үшін Жер центрінен төрт есе алыстау керек."],
     ]);
     const draw = () => {
       const x = orb(alt), r = R + alt, km = dec(alt, 0) + " км";
       slider(root, "s", km);
-      root.querySelector("[data-st]").textContent = `Период ${x.Tp < 7200 ? dec(x.Tp / 60, 1) + " мин" : dec(x.Tp / 3600, 2) + " сағ"} · жылдамдық ${dec(x.v, 2)} км/с · тәулігіне ${dec(x.n, 2)} айналым · сигнал барып-келуі ${dec(x.ms, 1)} мс`;
+      root.querySelector("[data-st]").textContent = nb(`Период ${x.Tp < 7200 ? dec(x.Tp / 60, 1) + " мин" : dec(x.Tp / 3600, 2) + " сағ"} · жылдамдық ${dec(x.v, 2)} км/с · тәулігіне ${dec(x.n, 2)} айналым · сигнал барып-келуі ${dec(x.ms, 1)} мс`);
       say(root, near(x.Tp, 86164, 0.01) ? "Геостационар орбитаның маңы: период Жердің өз айналуына тең дерлік, бірақ сигнал ширек секундқа жуық кешігеді."
         : alt <= 2000 ? "Төмен орбита: сигнал тез жетеді, бірақ спутник бір қаланың үстінен бірнеше минутта өтіп кетеді."
           : "Орта орбита: сигнал төменгідегіден кешірек жетеді, есесіне спутник аспанда ұзағырақ көрінеді.", "[data-now]");
@@ -219,7 +237,7 @@
     });
     ra.addEventListener("change", () => { ra.value = dec(alt, 0); tell(""); });
     const ins = TK.map((_, i) => root.querySelector(`[name=a${i}]`));
-    ins.forEach((inp, i) => { inp.value = st.ans[i] || ""; inp.addEventListener("input", () => { st.ans[i] = inp.value.slice(0, 20); h.put("orbit", st); }); });
+    ins.forEach((inp, i) => { inp.value = ["string", "number"].includes(typeof st.ans[i]) ? st.ans[i] : ""; inp.addEventListener("input", () => { st.ans[i] = inp.value.slice(0, 20); h.put("orbit", st); }); });
     const check = (save) => {
       let right = 0;
       TK.forEach((t, i) => {
@@ -233,6 +251,7 @@
       if (save) { st.ok = !!st.ok || right === TK.length; h.put("orbit", st); }
     };
     root.querySelector("[data-check]").addEventListener("click", () => check(true));
+    ins.forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); check(true); } }));
     if (ins.some((x) => x.value.trim())) check(false);
     draw(); live(cv, draw);
   };
@@ -280,15 +299,15 @@
       });
       const ok = pol && memoOk();
       const lack = goal[0] * D.v0 - V[V.length - 1];
-      root.querySelector("[data-st]").innerHTML = `10-жылы ${pc(V[9] / D.v0)} (${dec(V[9], 1)} км³) · 20-жылы <span class="${end >= goal[0] ? "fs-ok" : "fs-no"}">${pc(end)}</span> (${dec(V[V.length - 1], 1)} км³) · баға <span class="${cost <= D.budget ? "fs-ok" : "fs-no"}">${cost} млрд ₸</span> · өсу <span class="${g >= goal[1] ? "fs-ok" : "fs-no"}">${pc(g)}</span>`;
+      root.querySelector("[data-st]").innerHTML = nb(`10-жылы ${pc(V[9] / D.v0)} (${dec(V[9], 1)} км³) · 20-жылы <span class="${end >= goal[0] ? "fs-ok" : "fs-no"}">${pc(end)}</span> (${dec(V[V.length - 1], 1)} км³) · баға <span class="${cost <= D.budget ? "fs-ok" : "fs-no"}">${cost} млрд ₸</span> · өсу <span class="${g >= goal[1] ? "fs-ok" : "fs-no"}">${pc(g)}</span>`);
       say(root, ok ? "Саясат пен жазба дайын. Миссия орындалды." : pol ? `Саясат мақсатқа жетті. Енді жазбаның әр бөліміне кемінде ${MIN} сөз жаз.` : "Әлі емес. " + [
         lack > 0 && `20-жылы мақсатқа ${dec(lack, 1)} км³ су жетпейді.`, cost > D.budget && `Бюджеттен асқаны: ${cost - D.budget} млрд ₸.`,
         g < goal[1] && `Экономиканың өсуі талаптан төмен (≥ ${pc(goal[1])}).`].filter(Boolean).join(" "));
-      const { g: c, W, H, ink, acc } = canvas(cv), P = 32, top = D.v0 * 1.4;
+      const { g: c, W, H, ink, acc, red } = canvas(cv), P = 32, top = D.v0 * 1.4;
       const sx = (y) => P + y / D.years * (W - 2 * P), sy = (v) => H - P - v / top * (H - 2 * P);
       frame(c, P, W, H, ink); c.fillText("км³", 6, P - 10); c.fillText("0", 18, H - P + 4); c.fillText(String(D.v0), 11, sy(D.v0) + 4);
       c.textAlign = "center"; [0, 5, 10, 15, 20].forEach((y) => c.fillText(y === 20 ? "20-жыл" : String(y), sx(y) - (y === 20 ? 8 : 0), H - P + 16)); c.textAlign = "left";
-      line(c, [[P, sy(goal[0] * D.v0)], [W - P, sy(goal[0] * D.v0)]], "#b91c1c", 1.5, [3, 3]);
+      line(c, [[P, sy(goal[0] * D.v0)], [W - P, sy(goal[0] * D.v0)]], red, 1.5, [3, 3]);
       c.globalAlpha = 0.45; line(c, [[sx(0), sy(D.v0)], ...base.map((v, y) => [sx(y + 1), sy(v)])], ink, 2); c.globalAlpha = 1;
       line(c, [[sx(0), sy(D.v0)], ...V.map((v, y) => [sx(y + 1), sy(v)])], acc, 3);
       tried({ V, end: V[V.length - 1], g, cost });
@@ -298,7 +317,7 @@
       }
     };
     ["d", "r", "g"].forEach((n) => { const el = sel(n); if (el.options[st[n]]) el.value = String(st[n]); el.addEventListener("change", () => run(true)); });
-    MEMO.forEach(([k]) => { const el = sel(`m-${k}`); el.value = st.memo[k] || ""; el.addEventListener("input", () => run(true)); });
+    MEMO.forEach(([k]) => { const el = sel(`m-${k}`); el.value = typeof st.memo[k] === "string" ? st.memo[k] : ""; el.addEventListener("input", () => run(true)); });
     h.copyBtn(root.querySelector("[data-copy]"), () => {
       const di = +sel("d").value, ri = +sel("r").value, gi = +sel("g").value;
       return `Айдын көлі: саясат туралы жазба\nТамшылатып суару: ${pc(D.drip[di])}; қала суын қайта пайдалану: ${pc(D.reuse[ri])}; сұраныстың өсуі: ${pc(D.grow[gi])}/жыл\n` +
@@ -311,7 +330,7 @@
   T.sir = (root, h) => {
     const D = h.DATA, N = D.n || 1e6, I0 = D.i0 || 10, DAYS = D.days || 730, GO = D.goal || 10000, B = D.base || { beta: 0.3, gamma: 0.1, v: 0 };
     const F = [["beta", "β, байланыс/күн", 0.1, 0.5, 0.01, ""], ["gamma", "γ, сауығу/күн", 0.05, 0.25, 0.01, ""], ["v", "Вакцинация", 0, 90, 1, "%"]];
-    const st0 = h.get("sir", null), sv = st0 && st0.v && typeof st0.v === "object" ? st0.v : {};
+    const st0 = rec(h, "sir"), sv = st0.v && typeof st0.v === "object" ? st0.v : {};
     const v = { beta: B.beta, gamma: B.gamma, v: (B.v || 0) * 100 };
     F.forEach(([k, , a, b]) => { const x = Number(sv[k]); if (isFinite(x) && x >= a && x <= b) v[k] = x; });
     // күндік Эйлер қадамы (future_m2.sir-мен бірдей)
@@ -333,8 +352,8 @@
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")], day = (t) => (t ? dec(t, 0) + "-күн" : "0");
     const tried = h.tries(root, "sir", [
-      ["Вакцинациясыз, R0 = 3 күйінде қалсын, бірақ шың 100-күннен кейін келсін.", (x) => !x.v && Math.abs(x.R0 - 3) < 0.02 && x.r.pday > 100, "Шыңның биіктігі өзгерген жоқ дерлік: оны R0 белгілейді. Ал β мен γ-ны бірге азайтсаң, сол оқиға баяу көріледі."],
-      ["γ = 0,1 қалсын, вакцинация 40%-дан аспасын, бірақ аурухана бәріне үлгерсін.", (x) => Math.abs(x.gamma - 0.1) < 0.001 && x.v <= 40 && x.r.peak < GO, "Екі шара бірін-бірі жеңілдетеді: байланыс азайған сайын керек вакцинация үлесі де азаяды."],
+      ["Вакцинациясыз, R0 = 3 күйінде қалсын, бірақ шың 100-күннен кейін келсін.", (x) => !x.v && Math.abs(x.R0 - 3) < 0.02 && x.r.pday > 100, "Шыңның биіктігі өзгерген жоқ дерлік: оны R0 белгілейді. Ал β мен γ-ны бірге азайтсаң, сол эпидемия баяуырақ өтеді."],
+      ["γ = 0,1 қалсын, вакцинация 40%-дан аспасын, бірақ аурухана толып кетпесін.", (x) => Math.abs(x.gamma - 0.1) < 0.001 && x.v <= 40 && x.r.peak < GO, "Екі шара бірін-бірі жеңілдетеді: байланыс азайған сайын керек вакцинация үлесі де азаяды."],
       ["Аурухана ешқашан толмасын, бірақ екі жылда тұрғындардың 20%-дан көбі ауырып шықсын.", (x) => x.r.peak < GO && x.r.tot / N > 0.2, "Қисықты жайпақтату ауруды жоймайды: ауыратын адам аз емес, бірақ олар бір мезгілде келмейді, сондықтан орын жетеді."],
     ]);
     const calc = () => {
@@ -347,23 +366,25 @@
         { x0: 0, x1: DAYS, y0: 0, y1: top, fy: (t) => dec(t / 1000, kt), fx: day }, "Бір мезгілде ауыратындар, мың адаммен, және аурухананың шегі",
         (sx, sy) => `<line class="ref" x1="${sx(0)}" x2="${sx(DAYS)}" y1="${sy(GO)}" y2="${sy(GO)}"/>`);
       say(root, r.pday === 0 ? "Эпидемия өспейді: әр науқас ауруды орта есеппен бір адамға да жұқтырып үлгермейді."
-        : (r.peak < GO ? `Аурухана үлгереді: шыңда бос қалатын орын - ${dec(GO - r.peak, 0)}.` : `Шыңда науқас саны аурухана шегінен ${dec(r.peak / GO, 1)} есе көп: орынның бәрі толады.`)
+        : r.pday === DAYS ? `Науқас саны екі жыл бойы өсіп, шыңына әлі жеткен жоқ: соңғы күні ${dec(I2, 0)} адам ауырып жүр.`
+        : (r.peak < GO ? `Аурухана үлгереді: шыңда бос қалатын орын - ${dec(GO - r.peak, 0)}.` : r.peak < 2 * GO ? `Аурухана толып кетеді: шыңда ${dec(r.peak - GO, 0)} науқасқа орын жетпейді.` : `Шыңда науқас саны аурухана шегінен ${dec(r.peak / GO, 1)} есе көп: орынның бәрі толады.`)
           + (I2 > I0 ? ` Екінші жылдың соңында да ${dec(I2, 0)} адам ауырып жүр: эпидемия әлі біткен жоқ.` : ""));
       root.querySelector("[data-kv]").innerHTML = kvl([["R0 = β/γ", dec(R0, 2)], ["Ұжымдық иммунитет шегі", R0 > 1 ? dec((1 - 1 / R0) * 100, 1) + "%" : "эпидемия өспейді"],
-        ["Шың", r.pday ? `${dec(r.peak, 0)} адам, ${r.pday}-күн` : "шың жоқ"], ["Екі жылда ауырғандар", dec(r.tot / N * 100, 1) + "%"],
+        ["Шың", r.pday ? `${dec(r.peak, 0)} адам, ${r.pday}-күн${r.pday === DAYS ? " (әлі өсіп жатыр)" : ""}` : "шың жоқ"], ["Екі жылда ауырғандар", dec(r.tot / N * 100, 1) + "%"],
         ["Аурухана (≤ " + dec(GO, 0) + ")", r.peak < GO ? "үлгереді ✓" : "толып кетеді"]]);
       tried({ beta: v.beta, gamma: v.gamma, v: v.v, R0, r });
-      h.put("sir", Object.assign(h.get("sir", {}) || {}, { v: Object.assign({}, v) }));
+      h.put("sir", Object.assign(rec(h, "sir"), { v: Object.assign({}, v) }));
     };
     ins.forEach((i) => i.addEventListener("input", calc));
     root.querySelector("[data-base]").addEventListener("click", () => { ins.forEach((i) => { i.value = i.name === "v" ? (B.v || 0) * 100 : B[i.name]; }); calc(); });
     calc();
-    S.tasks(root.querySelector("[data-tasks]"), h, "sir", h.DATA.tasks || [], { hint: "базалық сценарийді (β = 0,3, γ = 0,1) және бірлікті тексер", done: "Басқармаға жауап дайын" });
+    S.tasks(root.querySelector("[data-tasks]"), h, "sir", hinted(h.DATA.tasks, ["β-ны γ-ға бөл", "алдымен 1/R0-ді тап, сосын айырманы пайызға айналдыр", "«Базалық сценарий» батырмасын басып, кестеден шыңның күнін оқы",
+      "базалық сценарийдегі шыңды 1\u00a0000-ға бөл", "базалық сценарийде кестенің «Екі жылда ауырғандар» жолын қара", "β = 0,3, γ = 0,1 күйінде вакцинацияны 1%-дан көтеріп, аурухана алғаш үлгерген үлесті тап"]), { done: "Басқармаға жауап дайын" });
   };
 
   T.route = (root, h) => {
     const XY = h.DATA.nodes || {}, E = h.DATA.edges || [], NS = Object.keys(XY).sort();
-    const st0 = h.get("route", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const st = rec(h, "route");
     let src = NS.includes(st.src) ? st.src : h.DATA.from || "A", dst = NS.includes(st.dst) ? st.dst : h.DATA.to || "F";
     const closed = new Set(Array.isArray(st.closed) ? st.closed.filter((i) => Number.isInteger(i) && i >= 0 && i < E.length) : []);
     // Дейкстра: тең қашықтықта түйін атауы бойынша (Python heapq-тегідей), көршілер атауы бойынша сұрыпталған
@@ -393,17 +414,19 @@
       ["Сегіз көшені жапсаң да, A мен F арасы 26 минут болып қалсын.", (x) => AF(x) && x.now === 26 && x.off.length >= 8, "Бүгінгі сапар үш көшеге ғана сүйенеді. Бірақ қалған сегізін керексіз деме: үшеуінің бірі жабылса, айналма жол солардан құралады."],
       ["Екі көшені жап: бірге жапқандағы кешігу жеке-жеке кешігулердің қосындысынан көп болсын, бірақ жол қалсын.", (x) => x.off.length === 2 && x.now < Infinity && x.now - x.free > trip([x.off[0]]) + trip([x.off[1]]) - 2 * x.free, "Бірінші көше жабылғанда екіншісі айналма жол еді. Екі жөндеуді қатар бастасаң, қосалқы жолдың өзі жоғалады."],
     ]);
+    let mapW = 0, pl = null;
     const draw = () => {
       const r = dij(src), on = new Set(), off = [...closed].sort((a, b) => a - b), free = trip([]), now = dst in r.dist ? r.dist[dst] : Infinity;
       let p = null;
       if (dst in r.dist) { p = [dst]; while (p[p.length - 1] !== src) p.push(r.prev[p[p.length - 1]]); p.reverse(); for (let i = 1; i < p.length; i++) on.add([p[i - 1], p[i]].sort().join()); }
-      const xy = (n) => XY[n] || [0, 0];
-      root.querySelector("[data-map]").innerHTML = `<svg class="fs-svg" viewBox="0 0 560 250" role="img" aria-label="Қаланың жол желісі: ${p ? "ең қысқа жол " + p.join("-") : "жол жоқ"}">` +
-        E.map(([u, w, c], i) => { const [x1, y1] = xy(u), [x2, y2] = xy(w), k = closed.has(i) ? "off" : on.has([u, w].sort().join()) ? "on" : "";
-          return `<line class="edge ${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line data-l="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="22" style="cursor:pointer"/><text style="pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:4px" x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 - 6}">${c}</text>`; }).join("") +
-        NS.map((n) => { const [x, y] = xy(n); return `<circle class="node" cx="${x}" cy="${y}" r="15"/><text class="nl" x="${x}" y="${y + 4.5}" text-anchor="middle">${n}</text>` +
-          (n in r.dist ? `<text x="${x}" y="${y + (y > 180 ? -22 : 30)}" text-anchor="middle" style="font-weight:800;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${r.dist[n]}</text>` : ""); }).join("") + `</svg>`;
-      mapText(root.querySelector("[data-map]"));
+      const box = root.querySelector("[data-map]"), W = Math.max(280, Math.round(box.clientWidth || 560) - 2);
+      if (W !== mapW) { mapW = W; pl = plan(XY, E, W); }
+      const halo = "paint-order:stroke;stroke:var(--bg);stroke-width:4px", tx = ([x, y]) => `x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle"`;
+      box.innerHTML = `<svg class="fs-svg" viewBox="0 0 ${W} 250" role="img" aria-label="Қаланың жол желісі: ${p ? "ең қысқа жол " + p.join("-") : "жол жоқ"}">` +
+        E.map(([u, w, c], i) => { const [x1, y1] = pl.p(u), [x2, y2] = pl.p(w), k = closed.has(i) ? "off" : on.has([u, w].sort().join()) ? "on" : "";
+          return `<line class="edge ${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line data-l="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="22" style="cursor:pointer"/><text style="pointer-events:none;${halo}" ${tx(pl.mid[i])}>${c}</text>`; }).join("") +
+        NS.map((n) => { const [x, y] = pl.p(n); return `<circle class="node" cx="${x}" cy="${y}" r="15"/><text class="nl" x="${x}" y="${y + 4.5}" text-anchor="middle">${n}</text>` +
+          (n in r.dist ? `<text ${tx(pl.at[n])} style="pointer-events:none;font-weight:800;${halo}">${r.dist[n]}</text>` : ""); }).join("") + `</svg>`;
       root.querySelectorAll("[data-e]").forEach((b) => { const i = +b.dataset.e, x = closed.has(i), [u, w, c] = E[i]; b.setAttribute("aria-pressed", String(x)); b.textContent = `${x ? "✕ " : ""}${u}-${w} · ${c} мин`; });
       say(root, src === dst ? "Бастауы мен соңы бір түйін: жүретін жол жоқ, екеуін бөлек таңда." : now === Infinity ? "Желі бөлініп қалды: бұл екі түйіннің арасын ешбір ашық көше жалғамайды."
         : now > free ? `Көшелер жабылғалы бұл сапар ${now - free} мин ұзарды: жедел жәрдем айналма жолмен жүреді.`
@@ -411,7 +434,7 @@
       root.querySelector("[data-kv]").innerHTML = kvl([["Ең қысқа жол", p ? `${p.join("-")}: ${r.dist[dst]} мин` : "жол жоқ: желі бөлініп қалды"], ["Бекіту реті", r.order.join(", ")],
         ["Жабық көшелер", off.length ? off.map((i) => E[i][0] + "-" + E[i][1]).join(", ") : "жоқ"]]);
       tried({ src, dst, off, free, now });
-      h.put("route", Object.assign(h.get("route", {}) || {}, { src, dst, closed: off }));
+      h.put("route", Object.assign(rec(h, "route"), { src, dst, closed: off }));
     };
     root.querySelector("[data-src]").addEventListener("change", (e) => { src = e.target.value; draw(); });
     root.querySelector("[data-dst]").addEventListener("change", (e) => { dst = e.target.value; draw(); });
@@ -419,7 +442,9 @@
     root.querySelectorAll("[data-e]").forEach((b) => b.addEventListener("click", () => toggle(+b.dataset.e)));
     root.querySelector("[data-map]").addEventListener("click", (e) => { const i = e.target.getAttribute("data-l"); if (i !== null) toggle(+i); });
     draw();
-    S.tasks(root.querySelector("[data-tasks]"), h, "route", h.DATA.tasks || [], { hint: "A-дан F-ке, көшелердің бәрі ашық күйде тексер", done: "Әкімдікке ұсыныс дайын" });
+    if (window.ResizeObserver) new ResizeObserver(([e]) => { if (e.contentRect.width && Math.abs(Math.max(280, Math.round(e.contentRect.width) - 2) - mapW) > 3) draw(); }).observe(root.querySelector("[data-map]"));
+    S.tasks(root.querySelector("[data-tasks]"), h, "route", hinted(h.DATA.tasks, ["көшелердің бәрін аш, бастауы A, соңы F болсын", "көшелердің бәрін ашып, A мен F арасындағы қалың сызықты қара", "бастауы A болсын, сосын «Бекіту ретін» A-дан бастап сана",
+      "басқа көшелерді ашып, C-E көшесін ғана жап", "төрт көшенің әрқайсысын жеке жауып, сапар неше минутқа ұзарғанын салыстыр", "Дейкстра бекітілген түйінге қайта орала ма? Соны ойлан"]), { done: "Әкімдікке ұсыныс дайын" });
   };
 
   // ================================================================ 3-модуль (future_m3.py): энергия желісі және электр көлігін зарядтау
@@ -427,7 +452,7 @@
     const D = h.DATA, LD = D.load || [], SN = D.sun || [], WD = D.wind || [], EF = D.eff || 0.9, B0 = D.base || { pv: 150, wind: 60, cap: 200, pw: 50 };
     const F = [["pv", "Күн станциясы", 0, 300, 10, "МВт"], ["wind", "Жел станциясы", 0, 150, 10, "МВт"], ["cap", "Батареяның сыйымдылығы", 0, 400, 20, "МВт·сағ"],
       ["pw", "Батареяның қуаты", 0, 100, 10, "МВт"]];
-    const st0 = h.get("grid", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const st = rec(h, "grid");
     const v = Object.assign({}, B0);
     F.forEach(([k, , a, b]) => { const x = Number(st[k]); if (isFinite(x) && x >= a && x <= b) v[k] = x; });
     // future_m3.grid_run-мен бірдей сағаттық баланс
@@ -449,8 +474,8 @@
     const ins = [...root.querySelectorAll("input[type=range]")], tot = LD.reduce((a, b) => a + b, 0);
     const tried = h.tries(root, "grid", [
       ["Батареясыз жаңартылатын үлесті 75%-дан асыр. Тасталған энергияны да бақылап отыр.", (x) => !(x.cap && x.pw) && x.part > 75, "Екі станцияны да ең үлкен қылсаң, үлес 89,3%-да тоқтайды, ал өндірілгеннің 43%-ы тасталады."],
-      ["Күн станциясын мүлде өшіріп, желіден алуды 900 МВт·сағ-тан төмен түсір.", (x) => !x.pv && x.r.imp < 900, "150 МВт жел мен 150 МВт күн тәулігіне шамалас энергия береді, ал жалғыз күн желіден 1\u00a0180 МВт·сағ алар еді: жел түнде де соғады."],
-      ["Бір МВт·сағ та тасталмайтын, бірақ жаңартылатын үлесі 90%-дан асатын аудан құр.", (x) => x.r.cur < 0.05 && x.part > 90, "Базалық батарея да жеткілікті екен: 120 МВт күн мен 150 МВт жел 95%-ға жеткізеді. Бәрін станциялардың қоспасы шешті."],
+      ["Күн станциясын мүлде өшіріп, желіден алуды 900 МВт·сағ-тан төмен түсір.", (x) => !x.pv && x.r.imp < 900, "150 МВт жел мен 150 МВт күн тәулігіне шамалас энергия береді. Бірақ батареясыз жел болса, желіден 895 МВт·сағ алынады, ал күн болса - 1\u00a0180: жел түнде де соғады."],
+      ["Ештеңе тасталмайтын (0,0 МВт·сағ), бірақ жаңартылатын үлесі 90%-дан асатын аудан құр.", (x) => x.r.cur < 0.05 && x.part > 90, "Базалық батарея да жеткілікті екен: 120 МВт күн мен 150 МВт жел 95%-ға жеткізеді. Бәрін станциялардың қоспасы шешті."],
     ]);
     const calc = () => {
       ins.forEach((i) => { v[i.name] = Number(i.value); slider(root, i.name, `${dec(v[i.name], 0)} ${F.find(([k]) => k === i.name)[5]}`); });
@@ -466,21 +491,22 @@
         ["Желіден алынды", `${dec(r.imp, 1)} МВт·сағ`], ["Тасталды (curtailment)", `${dec(r.cur, 1)} МВт·сағ`],
         ["Жаңартылатын үлес", `${dec(part, 2)}%`], ["Тәулік соңындағы заряд", `${dec(r.soc, 1)} МВт·сағ`]]);
       tried({ ...v, r, part });
-      h.put("grid", Object.assign(h.get("grid", {}) || {}, { pv: v.pv, wind: v.wind, cap: v.cap, pw: v.pw }));
+      h.put("grid", Object.assign(rec(h, "grid"), { pv: v.pv, wind: v.wind, cap: v.cap, pw: v.pw }));
     };
     const setv = (o) => { ins.forEach((i) => { if (o[i.name] !== undefined) i.value = o[i.name]; }); calc(); };
     ins.forEach((i) => i.addEventListener("input", calc));
     root.querySelector("[data-base]").addEventListener("click", () => setv(B0));
     root.querySelector("[data-nobat]").addEventListener("click", () => setv({ cap: 0, pw: 0 }));
     calc();
-    S.tasks(root.querySelector("[data-tasks]"), h, "grid", D.tasks || [], { hint: "базалық жобаны (150, 60, 200, 50) және «Батареясыз» батырмасын қолдан", done: "Әкімдікке энергия жоспары дайын" });
+    S.tasks(root.querySelector("[data-tasks]"), h, "grid", hinted(D.tasks, ["кестедегі «Тәуліктік тұтыну» жолын қара", "күн станциясын 150-ге, желді 0-ге қойып, «Күн мен жел өндірді» жолын оқы", "«Базалық жоба», сосын «Батареясыз» батырмасын басып, желіден алынғанын оқы",
+      "«Базалық жоба», сосын «Батареясыз» батырмасын басып, тасталғанын оқы", "«Базалық жоба» батырмасын басып, желіден алынғанын оқы", "базалық жобадағы жаңартылатын үлесті екі ондық таңбамен жаз"]), { done: "Әкімдікке энергия жоспары дайын" });
   };
 
   T.ev = (root, h) => {
     const D = h.DATA, BL = D.base_load || [], E = D.ev || {}, ARR = E.arr || [], NEED = E.need || 15, P = E.p || 7, LIM = E.lim || 2500;
     const CARS = ARR.reduce((a, x) => a + x[1], 0), tariff = (t) => (t >= 7 && t <= 22 ? E.day || 30 : E.night || 15);
-    const F = [["share", "Ақылды көліктер", 0, 100, 10, "%"], ["start", "Түнгі терезенің басталуы", 0, 23, 1, ""], ["len", "Терезенің ұзақтығы", 1, 10, 1, "сағ"]];
-    const st0 = h.get("ev", null), st = st0 && typeof st0 === "object" ? st0 : {};
+    const F = [["share", "Ақылды көліктер", 0, 100, 10, "%"], ["start", "Түнгі терезенің басталуы", 0, 23, 1, ""], ["len", "Терезенің ұзақтығы", Math.ceil(NEED / P), 10, 1, "сағ"]];   // одан қысқа терезеде 7 кВт зарядтағыш 15 кВт·сағ беріп үлгермейді
+    const st = rec(h, "ev");
     const v = { share: E.share || 0, start: E.start === undefined ? 22 : E.start, len: E.len || 8 };
     F.forEach(([k, , a, b]) => { const x = Number(st[k]); if (Number.isInteger(x) && x >= a && x <= b) v[k] = x; });
     // future_m3.ev_load-пен бірдей
@@ -492,15 +518,15 @@
     };
     root.innerHTML = `<div class="fs-lab"><div><div data-chart></div>${S.legend([["c", "Үйлер, кВт"], ["a", "Үйлер мен көліктер, кВт"], ["ref", "Трансформатордың шегі"]])}${MSG}</div><div class="fs-ctl">
         ${F.map(([k, t, a, b, s]) => S.range(k, t, a, b, s, v[k], "")).join("")}
-        <p class="mk-note">${CARS} көлік, әрқайсысына ${NEED} кВт·сағ, зарядтағыш ${P} кВт. Трансформатор ${dec(LIM, 0)} кВт. Тариф: 07:00-23:00 ${E.day || 30} ₸, түнде ${E.night || 15} ₸.</p>
+        <p class="mk-note">${nb(`${CARS} көлік, әрқайсысына ${NEED} кВт·сағ, зарядтағыш ${P} кВт: бір көлікке кемінде ${Math.ceil(NEED / P)} сағаттық терезе керек. Трансформатор ${dec(LIM, 0)} кВт. Тариф: 07:00-23:00 ${E.day || 30} ₸, түнде ${E.night || 15} ₸.`)}</p>
         <ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
     const FULL = CARS * NEED * (E.day || 30);   // бәрі күндізгі тарифпен зарядталғандағы құн
     const tried = h.tries(root, "ev", [
-      ["Барлық көлік ақылды болсын, трансформатор да шыдасын, бірақ түнгі шот бір теңгеге де азаймасын.", (x) => x.share === 100 && x.pk <= LIM && x.cost >= FULL - 0.5, "Шың мен шот - екі бөлек мақсат. Жүктемені тарату трансформаторды құтқарады, ал тариф тек сағатқа қарайды."],
-      ["Шот арзандасын, бірақ шың бақыланбайтын кештегіден де биік болсын: 3\u00a0200 кВт-тан жоғары.", (x) => x.cost < FULL - 0.5 && x.pk > 3200, "Бәрі арзан сағатты бірге күтсе, кептеліс түнге көшеді де, өсе түседі. Сондықтан ақылды жүйе бастау уақытын ғана емес, таралуын да басқарады."],
-      ["Үш жүгірткіні де пайдаланып, шыңды 1\u00a0250 кВт-тан төмен түсір.", (x) => x.pk < 1250, "Шың үйлердің өз шыңынан 100 кВт қана биік болып қалды: 400 көлік түнгі бос орынға сыйды, жаңа трансформатор керек болмады."],
+      ["Барлық көлік ақылды болсын, трансформатор да шыдасын, бірақ энергия құны 180\u00a0000 ₸ күйінде қалсын.", (x) => x.share === 100 && x.pk <= LIM && x.cost >= FULL - 0.5, "Шың мен құн - екі бөлек мақсат. Жүктемені тарату трансформаторды құтқарады, ал тариф тек сағатқа қарайды."],
+      ["Барлық көлік ақылды болсын, энергия да арзандасын, бірақ трансформатор бәрібір шыдамасын.", (x) => x.share === 100 && x.cost < FULL - 0.5 && x.pk > LIM + EPS, "Бәрі қысқа терезеге жиналса, шың жоғалмайды, басқа сағатқа көшеді. Сондықтан ақылды жүйе зарядтың уақытын ғана емес, таралуын да басқарады."],
+      ["Шыңды 1\u00a0250 кВт-тан төмен түсіретін зарядтау жоспарын тап.", (x) => x.pk < 1250, "Шың үйлердің өз шыңынан 100 кВт қана биік: 400 көлік үйлер аз тұтынатын сағаттарға сыйды, жаңа трансформатор керек болмады."],
     ]);
     const calc = () => {
       ins.forEach((i) => { v[i.name] = Number(i.value); });
@@ -516,11 +542,12 @@
       root.querySelector("[data-kv]").innerHTML = kvl([["Көліктердің энергиясы", `${dec(energy, 0)} кВт·сағ`], ["Шың", `${dec(pk, 0)} кВт, ${ph}:00`],
         ["Трансформатор", `${dec(100 * pk / LIM, 1)}% ${pk <= LIM + EPS ? "✓ шектен аспайды" : "✗ артық жүктеме"}`], ["Бір түнгі энергия құны", `${dec(cost, 0)} ₸`]]);
       tried({ ...v, pk, cost });
-      h.put("ev", Object.assign(h.get("ev", {}) || {}, { share: v.share, start: v.start, len: v.len }));
+      h.put("ev", Object.assign(rec(h, "ev"), { share: v.share, start: v.start, len: v.len }));
     };
     ins.forEach((i) => i.addEventListener("input", calc));
     calc();
-    S.tasks(root.querySelector("[data-tasks]"), h, "ev", D.tasks || [], { hint: "алдымен ақылды үлесті 0-ге, сосын 100-ге (22:00, 8 сағат) қой", done: "Энергия компаниясына ұсыныс дайын" });
+    S.tasks(root.querySelector("[data-tasks]"), h, "ev", hinted(D.tasks, ["көлік санын бір көлікке керек энергияға көбейт", "бір көлікке керек энергияны зарядтағыштың қуатына бөл", "ақылды көліктерді 0%-ға қойып, шыңды оқы",
+      "бақыланбайтын зарядтың шыңын 2\u00a0500-ге бөліп, пайызға айналдыр", "ақылды көліктерді 100%-ға, терезені 22:00-ге, ұзақтығын 8 сағатқа қой", "бір түнгі құнды екі рет оқы: ақылды көлік 0% және 100% (22:00, 8 сағат), сосын айырмасын тап"]), { done: "Энергия компаниясына ұсыныс дайын" });
   };
 
   window.AO17SkillPack = Object.assign(window.AO17SkillPack || {}, {

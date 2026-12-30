@@ -28,3 +28,17 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith(".js"))) {
     expect(errs).toEqual([]);
   });
 }
+
+test("бағыттауышпен жүргізгенде жүгірткінің жолдағы мәні саналмайды, тоқтаған мәні саналады", async ({ page }) => {
+  await page.goto("/academy/future/f01.html");
+  const g = page.locator(".mk-app input[type=range]").first(), third = page.locator(".mk-try li").nth(2);
+  await expect(g).toHaveValue("26");
+  await g.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");   // 29 с жолда қалды
+  await expect(g).toHaveValue("32");
+  await page.waitForTimeout(1200);   // модуль 0,9 секунд тоқтауды күтеді
+  await expect(third).not.toHaveClass(/is-ok/);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+  await expect(g).toHaveValue("29");
+  await expect(third).toHaveClass(/is-ok/);
+});

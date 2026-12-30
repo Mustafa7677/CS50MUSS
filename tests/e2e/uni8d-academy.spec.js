@@ -203,12 +203,40 @@ test("SE 4-сабақ: дөңгелектелмеген жауап қабылд�
   await expect(s.locator('[data-v="v"]')).toHaveText("21");
   await expect(msg).toHaveText("");
   // сынақ жүгірткінің қасында көрінеді, орындалғаны төмендегі тізімде белгіленеді
-  await expect(s.locator("[data-tr]")).toContainText("3-сынақ орындалды ✓");
+  await plus.click();
+  await expect(s.locator("[data-tr]")).toContainText("2-сынақ орындалды ✓ v = 21 болғанда да 7 спринт керек еді");
   await expect(page.locator(".mk-try li.is-ok")).toHaveCount(1);
   await s.locator('[name="teach"]').fill("Velocity - бір спринтте бітетін жұмыс");
   await page.reload();
   await expect(page.locator('.u8 [name="teach"]')).toHaveValue("Velocity - бір спринтте бітетін жұмыс");
-  await expect(page.locator('.u8 [data-v="v"]')).toHaveText("21");
+  await expect(page.locator('.u8 [data-v="v"]')).toHaveText("22");
+  expect(errs).toEqual([]);
+});
+
+test("8D студиясы: пернемен жүріп өткен мән сынақ деп саналмайды, бүлінген жазбамен де студия мен 8D жады ашылады", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page);
+  await page.goto("academy/se/s06.html");
+  const s = page.locator(".u8"), n = s.locator('.w8-sls input[name="n"]');
+  await s.locator('input[name="u8-s06-pr"][value="1"]').check();
+  await s.locator("[data-predict]").click();
+  await n.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");   // 9 -> 15, жолда 12 (2-сынақ)
+  await page.waitForTimeout(900);
+  await expect(page.locator(".mk-try li.is-ok")).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+  await expect(s.locator("[data-tr]")).toContainText("2-сынақ орындалды ✓");
+  for (const bad of [{ srs: { s01: null, s02: 5, s03: { box: "x", due: 7 }, s04: { box: 2, due: "2020-01-01" } }, real: { s06: { lvl: "x", seed: -1, streak: null } }, params: { s06: { n: 5.5 } }, pred: { s06: 99 }, teach: { s06: {} }, d8: { s06: "x" }, tries: 5 }, { srs: "x", real: 5, params: [], pred: null, d8: 7 }, 5]) {
+    await page.evaluate((v) => localStorage.setItem("ao17:se", JSON.stringify(v)), bad);
+    await page.goto("academy/se/s06.html");
+    await expect(s.locator("[data-count]")).toHaveText("0 / 8 өлшем орындалды");
+    await expect(s.locator("[data-real] .w8-lvl")).toContainText("Деңгей 1 / 3");
+    await expect(s.locator('[data-v="n"]')).toHaveText("9");
+    await expect(n).toBeDisabled();
+    await page.goto("academy/se/index.html");
+    await expect(page.locator('[data-tool="map8d"] .w8-map li')).toHaveCount(6);
+    await expect(page.locator('[data-tool="review"]')).toContainText(bad.srs && bad.srs.s04 ? "Бүгін: 1 карта" : "Бүгін қайталайтын карта жоқ");
+  }
   expect(errs).toEqual([]);
 });
 

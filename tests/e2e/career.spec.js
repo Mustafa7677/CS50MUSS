@@ -291,7 +291,7 @@ test("құралдар: түйіндеме, тармақ тексерушісі,
   await page.goto("academy/career/c07.html");
   await page.locator("textarea[name=t]").fill("Сайттың бэкендіне жауапты болдым\nFlask-та тапсырыс API-ін жазып, жауап уақытын 900 мс-тен 120 мс-ке қысқарттым");
   await expect(page.locator("[data-s]")).toHaveText("1 / 2 тармақ күшті.");
-  await expect(page.locator(".mk-bt tbody tr").first()).toContainText("Әлсіз етістік");
+  await expect(page.locator(".mk-app .mk-res li").first()).toContainText("Әлсіз етістік");
   // 8. хат: сөз саны; өтінімдер: қосу, кезеңді ауыстыру, өшіру, қайта ашқанда сақталған
   await page.goto("academy/career/c08.html");
   await page.locator("input[name=co]").fill("Дала Логистика");
@@ -394,6 +394,64 @@ test("мысал батырмасы оқушының мәтінін өшірме
   await expect(page.locator("[data-w]")).toContainText("«біз» түріндегі сөз: 0");
   await page.reload();
   await expect(page.locator("textarea[name=a]")).toHaveValue(/^Екі сағаттық/);   // сақталмаған жауап та жоғалмайды
+});
+
+test("құралдар: бүлінген жазбада да ашылады; түйіндеме бос бетсіз басылады; өшірілген өтінім қайтарылады; сәл өзгерген мысал сынаққа есептелмейді", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = collectErrors(page);
+  const bad = ["x", [null, 1, "a", {}], { q: {}, tasks: [1, null], v: [1], text: {}, h: {}, user: {} }];
+  for (const id of IDS) for (const v of bad) {
+    await page.goto(`academy/career/${id}.html`);
+    await page.evaluate((x) => localStorage.setItem("ao17:career", JSON.stringify(Object.fromEntries(["skills", "plan", "idea", "readme", "case", "cv", "bullet", "letter", "apps", "star", "star_now", "iv", "rate", "phrases", "tries"].map((k) => [k, x])))), v);
+    await page.reload();
+    await expect(page.locator(".mk-app .mk-nojs"), `${id} ${JSON.stringify(v)}`).toHaveCount(0);
+    expect(await page.locator(".mk-app").innerText(), id).not.toMatch(/NaN|undefined|\[object/);
+  }
+  const ok = page.locator(".mk-try li.is-ok");
+  // 6. басу: көшірмесі ғана, беттің басқа бөлігі орын алмайды. Беттің қанша бөлігін алатыны өлшенеді
+  await page.evaluate(() => localStorage.removeItem("ao17:career"));
+  await page.goto("academy/career/c06.html");
+  await page.locator("[data-ex]").click();
+  await expect(page.locator("[data-z]")).toHaveText(/^Мәтіні: 5\d\d таңба\. Басып шығарғанда бір А4 беттің шамамен [45]\d%-ын алады\.$/);
+  await page.evaluate(() => { window.print = () => {}; const st = window.setTimeout; window.setTimeout = (f, t, ...a) => t >= 1000 ? 0 : st(f, t, ...a); });
+  await page.locator(".mk-app [data-print]").click();
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.reload();
+  await page.locator("textarea[name=p1b]").fill("Built a Flask page for bus routes, 4 stops\n".repeat(60));
+  await page.locator("input[name=p1n]").fill("Bus");
+  await expect(page.locator("[data-w]")).toContainText("Мәтін бір беттен асып тұр");
+  // 8. өтінім қателесіп өшірілсе, орнына қайтады; мысалға бір сөз қосу өз жобаң емес
+  await page.goto("academy/career/c08.html");
+  for (const c of ["Alfa", "Beta"]) { await page.locator("[data-add] input[name=c]").fill(c); await page.locator("[data-add] button").click(); }
+  await page.getByRole("button", { name: "Beta: өшіру" }).click();
+  await page.locator("[data-apps] [data-undo]").click();
+  expect((await store(page)).apps.map((a) => a.c)).toEqual(["Beta", "Alfa"]);
+  await page.locator("[data-ex]").click();
+  await page.locator("textarea[name=proj]").press("End");
+  await page.locator("textarea[name=proj]").pressSequentially(" ғой");
+  await expect(ok).toHaveCount(0);
+  await page.goto("academy/career/c05.html");
+  await page.locator("[data-ex]").click();
+  for (const k of ["solution", "result"]) await page.locator(`textarea[name=${k}]`).pressSequentially(" ғой");
+  await expect(ok).toHaveCount(0);
+  // 9. бір сөйлемді қайталап ұзарту жарамайды; 11. «5-6» үнсіз 5 болып оқылмайды; 12. «in two days» - дәл мерзім
+  await page.goto("academy/career/c09.html");
+  await page.locator("[data-ex]").click();
+  const act = await page.locator("textarea[name=a]").inputValue();
+  await page.locator("textarea[name=a]").fill(`${act} ${act}`);
+  await expect(page.locator("[data-t]")).toContainText("Бір сөйлем екі рет тұр");
+  await expect(ok).toHaveCount(1);
+  await page.goto("academy/career/c11.html");
+  await page.locator("input[name=hw]").fill("5-6");
+  await expect(page.locator("[data-t]")).toContainText("Ақылы сағат: тек санмен жаз. Әзірге есепте 20 сағ.");
+  await page.goto("academy/career/c12.html");
+  await page.locator("select[name=k]").selectOption("estimate");
+  await page.locator("input[name=time]").fill("in two days");
+  await expect(page.locator("[data-t] li")).toHaveCount(0);
+  await page.locator("input[name=time]").fill("soon");
+  await expect(page.locator("[data-t] li")).toHaveText(["Мерзімді дәл ата: by Thursday, in two days."]);
+  expect(errors).toEqual([]);
 });
 
 test("«Өтінімге дайын пакет»: алты тармақ құралдардың дерегінен белгіленеді", async ({ page }) => {

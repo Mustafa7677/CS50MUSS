@@ -76,7 +76,7 @@
     const g = cv.getContext("2d");
     g.setTransform(+cv.dataset.dpr, 0, 0, +cv.dataset.dpr, 0, 0);
     const cs = getComputedStyle(cv);
-    return { g, W: +cv.dataset.w, H: +cv.dataset.h, ink: cs.color || "#222", acc: cs.getPropertyValue("--a2").trim() || "#1d4ed8", soft: cs.getPropertyValue("--a").trim() || "#93c5fd" };
+    return { g, W: +cv.dataset.w, H: +cv.dataset.h, ink: cs.color || "#222", acc: cs.getPropertyValue("--fs-a").trim() || "#1d4ed8", soft: cs.getPropertyValue("--a").trim() || "#93c5fd" };
   }
   const near = (a, b) => Math.abs(a - b) < 1e-6;
   const own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
@@ -88,7 +88,8 @@
   const slide = (name, t, min, max, step, v, show) => `<label for="q-${name}"><span>${t} <output data-o="${name}">${show(v)}</output></span>` +
     `<input type="range" id="q-${name}" name="${name}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${t}" style="margin:0;min-height:28px"></label>`;
   const readSlide = (root, i, show) => { const x = Number(i.value), t = show(x); root.querySelector(`[data-o="${i.name}"]`).textContent = t; i.setAttribute("aria-valuetext", t); return x; };
-  const bars = (rows) => `<div class="fs-bars">${rows.map(([lab, v, txt]) => `<div class="fs-bar"><span>${lab}</span><i style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i><span>${txt}</span></div>`).join("")}</div>`;
+  const ON = ' class="on" style="background:color-mix(in srgb, var(--a) 30%, var(--surface));font-weight:700"';   // кестеде таңдалған жол
+  const bars = (rows) => `<div class="fs-bars">${rows.map(([lab, v, txt, neg]) => `<div class="fs-bar"><span>${lab}</span><i style="width:${Math.max(0, Math.min(1, v)) * 100}%${neg ? ";box-sizing:border-box;background:none;border:2px solid var(--fs-a)" : ""}"></i><span>${txt}</span></div>`).join("")}</div>`;
 
   // ================================================================ 1. Бір кубит
   T.qubit = (root, h) => {
@@ -151,13 +152,15 @@
       if (save) h.put("qubit", st);
       tried({ seq: st.seq, p1 });
     };
+    // күндізгі не түнгі түр ауысса, сфера жаңа түспен қайта салынады
+    new MutationObserver(() => draw(state())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     root.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => { if (st.seq.length < MAX) st.seq.push(b.dataset.g); render(true, ""); }));
     root.querySelector("[data-undo]").addEventListener("click", () => { st.seq.pop(); render(true, ""); });
     root.querySelector("[data-reset]").addEventListener("click", () => { st.seq = []; render(true, ""); });
     root.querySelector("[data-shots]").addEventListener("click", () => {
       const p1 = ab2(state()[1]), r = mulberry32(77 + (st.shot = (Number.isInteger(st.shot) ? st.shot : 0) + 1)), sd = Math.sqrt(N * p1 * (1 - p1));
       let ones = 0; for (let i = 0; i < N; i++) if (r() < p1) ones++;
-      render(true, `<p class="mk-note">${N} өлшем: 0 - ${N - ones} рет, 1 - ${ones} рет. ${sd < .01 ? "Мұнда кездейсоқтық жоқ: нәтиже алдын ала белгілі." : `1 орта есеппен ${h.dec(p1 * N)} рет шығуы керек, ал содан ${h.dec(sd)} шамасында ауытқу - қалыпты жағдай.`}</p>`);
+      render(true, `<p class="mk-note">${N} өлшем: 0 - ${N - ones} рет, 1 - ${ones} рет. ${sd < .01 ? "Мұнда кездейсоқтық жоқ: нәтиже алдын ала белгілі." : `Есепте 1-дің орташа саны - ${h.dec(p1 * N)}, одан ${h.dec(sd)} шамасында ауытқу қалыпты жағдай.`}</p>`);
     });
     render(false, "");
   };
@@ -268,8 +271,8 @@
     };
     const render = (save) => {
       const a = amps(st.k), p = a[st.m] * a[st.m], p0 = 1 / (1 << st.n), pc = (x) => dec(x * 100, 1) + "%", b = st.k ? amps(st.k - 1)[st.m] ** 2 : 0;
-      root.querySelector("[data-amp]").innerHTML = `<p class="mk-note">Амплитудалар (бағанның ұзындығы - модулі, сан - таңбасымен)</p>` +
-        bars(a.map((v, i) => [ket(i, st.n) + (i === st.m ? " ★" : ""), Math.abs(v), dec(v, 3)]));
+      root.querySelector("[data-amp]").innerHTML = `<p class="mk-note">Амплитудалар: бағанның ұзындығы - модулі, іші бос баған - теріс</p>` +
+        bars(a.map((v, i) => [ket(i, st.n) + (i === st.m ? " ★" : ""), Math.abs(v), dec(v, 3), v < -5e-4]));
       root.querySelector("[data-st]").textContent = `${st.k} итерация: белгіленгенді табу ықтималдығы ${pc(p)}`;
       root.querySelector("[data-why]").textContent = (!st.k ? `Әзірге барлық элемент тең: көзді жұмып бірін таңдасаң да, дәл осындай мүмкіндік бар.`
         : near(p, b) ? "Соңғы итерация ықтималдықты өзгертпеді." : p > b ? `Соңғы итерация көмектесті: ${pc(b)} → ${pc(p)}.` : `Соңғы итерация зиян келтірді: ${pc(b)} → ${pc(p)}.`)
@@ -368,7 +371,7 @@
   // ================================================================ 2-модуль (quantum_m2.py): телепортация және Шор алгоритмі
   const S = window.AO17Sim;
   T.teleport = (root, h) => {
-    const FN = { I: "I", X: "X", Z: "Z", XZ: "X, сосын Z" };
+    const FN = { I: "Ештеңе (I)", X: "X", Z: "Z", XZ: "X, сосын Z" };
     const st0 = h.get("teleport", null), st = st0 && typeof st0 === "object" ? st0 : {};
     const v = { th: 60, ph: 90 };
     ["th", "ph"].forEach((k) => { const x = Number(st[k]); if (isFinite(x) && x >= 0 && x <= (k === "th" ? 180 : 360)) v[k] = x; });
@@ -396,7 +399,7 @@
       s = apply1(s, "H", 1, 3); s = cnot(s, 1, 2, 3); s = cnot(s, 0, 1, 3); s = apply1(s, "H", 0, 3);
       const res = [0, 1, 2, 3].map((k) => { const amp = [s[k << 1], s[(k << 1) | 1]], p = ab2(amp[0]) + ab2(amp[1]), n = Math.sqrt(p); return [p, amp.map((z) => [z[0] / n, z[1] / n])]; });
       root.querySelector("[data-psi]").innerHTML = kv([["Алисаның ψ күйі", q2(a, b)]]);
-      root.querySelector("[data-tb]").innerHTML = res.map(([p, bo], k) => `<tr${k === m ? ' class="on"' : ""}><td>${k.toString(2).padStart(2, "0")}</td><td>${dec(p * 100, 1)}%</td><td>${q2(bo[0], bo[1])}</td></tr>`).join("");
+      root.querySelector("[data-tb]").innerHTML = res.map(([p, bo], k) => `<tr${k === m ? ON : ""}><td>${k.toString(2).padStart(2, "0")}</td><td>${dec(p * 100, 1)}%</td><td>${q2(bo[0], bo[1])}</td></tr>`).join("");
       let bob = res[m][1];
       if (fx === "X" || fx === "XZ") bob = [bob[1], bob[0]];
       if (fx === "Z" || fx === "XZ") bob = [bob[0], [-bob[1][0], -bob[1][1]]];
@@ -527,7 +530,7 @@
     const draw = (e) => {
       ins.forEach((i) => { v[i.name] = readSlide(root, i, String); });
       const b = A.map((r, i) => md(dot(r, SK) + v.k * (E[i] || 0)));
-      root.querySelector("[data-tb]").innerHTML = A.map((r, i) => `<tr${rows.includes(i) ? ' class="on"' : ""}><td>${i + 1}</td><td>(${r.join(", ")})</td><td>${dec(v.k * (E[i] || 0), 0)}</td><td>${b[i]}</td></tr>`).join("");
+      root.querySelector("[data-tb]").innerHTML = A.map((r, i) => `<tr${rows.includes(i) ? ON : ""}><td>${i + 1}</td><td>(${r.join(", ")})</td><td>${dec(v.k * (E[i] || 0), 0)}</td><td>${b[i]}</td></tr>`).join("");
       root.querySelectorAll("button[data-r]").forEach((x) => x.setAttribute("aria-pressed", String(rows.includes(+x.dataset.r))));
       root.querySelectorAll("[data-b]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.b === bit)));
       const u = SK.map((_, j) => md(rows.reduce((t, i) => t + A[i][j], 0))), vb = [0, 1].map((x) => md(rows.reduce((t, i) => t + b[i], 0) + x * Math.floor(Q / 2))), vv = vb[bit];

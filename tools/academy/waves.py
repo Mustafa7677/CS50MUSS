@@ -62,7 +62,7 @@ def extra_html(pre):
         <div class="w8-tw"><table class="mk-tab w8-dims"><caption>Әр сабақтың сегіз өлшемі</caption><thead><tr><th scope="col">Өлшем</th><th scope="col">Атауы</th><th scope="col">Не береді</th></tr></thead><tbody>{rows}</tbody></table></div>
       </section>
       <section class="acx-more" id="map8d" aria-labelledby="h-map8d"><h2 id="h-map8d">Сенің 8D картаң</h2>
-        <p class="acx-gi">Әр сабақтың сегіз бұрышы: орындалған өлшем жанады. Сабақты басып, қалғанын жалғастыр.</p>
+        <p class="acx-gi">Әр сабақтың сегізбұрышы: орындалған өлшем жанады. Сабақты басып, қалғанын жалғастыр.</p>
         <div class="mk-app" data-tool="map8d"><p class="mk-nojs">Карта JavaScript қосулы болғанда көрінеді.</p></div>
       </section>
       <section class="acx-more" id="review" aria-labelledby="h-review"><h2 id="h-review">8D жады: бүгінгі қайталау</h2>

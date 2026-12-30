@@ -38,7 +38,7 @@ module.exports = [
   }],
   ["f08", "ev", async (a) => {
     await slide(a, { share: 100, start: 8 });
-    await slide(a, { start: 23, len: 2 });
-    await slide(a, { len: 8 });
+    await slide(a, { start: 22, len: 3 });
+    await slide(a, { start: 23, len: 8 });
   }],
 ];

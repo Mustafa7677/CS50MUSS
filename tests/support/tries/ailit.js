@@ -43,7 +43,7 @@ module.exports = [
   ["a06", "honest", async (a) => {
     await a.locator("[name=u3]").check();
     await fill(a, { tool: "емле тексергіш", mine: "мәтін мен қорытынды." });
-    await a.locator("[name=u3]").uncheck(); await a.locator("[name=u2]").check();
+    await a.locator("[name=u1]").check(); await a.locator("[name=u4]").check();
     await answer(a, "1-1-1-1-");
   }],
   ["a07", "neuron", async (a) => {
@@ -59,7 +59,7 @@ module.exports = [
     await fill(a, { x: "7.5", y: "0" }); await a.locator("[name=k]").selectOption("3");
   }],
   ["a09", "cipher", async (a) => {
-    await fill(a, { k: "20" }); await press(a, "Шифрла"); await press(a, "Нәтижені өріске қой");
+    await fill(a, { k: "20" }); await press(a, "Нәтижені өріске қой");
     await fill(a, { k: "22" }); await press(a, "Шифрла");
     await fill(a, { t: "мұз, тұз, құм", k: "5" }); await press(a, "Шифрла"); await press(a, "Кілтсіз бұз");
     await fill(a, { xt: "Дала", xk: "Дала" });

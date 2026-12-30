@@ -54,6 +54,10 @@
     return { box, due: addDays(day, ok ? INTERVAL[box] : 1), n: (card.n || 0) + 1 };
   }
   const srsDue = (srs, day) => Object.keys(srs || {}).filter((k) => (srs[k].due || "") <= day).sort();
+  // Құрылғыдағы жазба бүлінсе де студия мен карталар ашылады: қате түрдегі мән алынып тасталады
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const cards = (srs) => Object.fromEntries(Object.entries(isObj(srs) ? srs : {}).filter(([, c]) => isObj(c) && [1, 2, 3, 4, 5].includes(c.box) && /^\d{4}-\d\d-\d\d$/.test(c.due) && !isNaN(Date.parse(c.due))));
+  const whole = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d);
   function adapt(st, ok) {
     const s = Object.assign({ lvl: 1, streak: 0, top: 0 }, st);
     if (ok) {
@@ -182,7 +186,7 @@
   function gen(course, id, level, seed) {
     const C0 = COURSES[course], arr = C0 && C0.gen[id];
     if (!arr) return null;
-    const lv = Math.max(1, Math.min(3, level || 1));
+    const lv = Math.max(1, Math.min(3, Math.round(level) || 1));
     const g = arr[lv - 1](rng(seed >>> 0));
     return Object.assign({ level: lv }, g);
   }
@@ -190,11 +194,11 @@
   function studio(course, key) {
     return function (root, h) {
       const CO = COURSES[course], L = CO.lessons[key], id = L.id, D = h.DATA || {}, esc = h.esc;
-      const obj = (k) => { const v = h.get(k, {}); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+      const obj = (k) => { const v = h.get(k, {}); return isObj(v) ? v : {}; };
       const save = (k, sub, v) => { const o = obj(k); o[sub] = v; h.put(k, o); };
       const dims = () => { const a = obj("d8")[id]; return Array.isArray(a) && a.length === 8 ? a.map(Boolean) : [0, 0, 0, 0, 0, 0, 0, 0].map(Boolean); };
       const p = {}; L.params.forEach((q) => { p[q.k] = q.v; });
-      const saved = obj("params")[id]; if (saved) L.params.forEach((q) => { if (typeof saved[q.k] === "number" && saved[q.k] >= q.min && saved[q.k] <= q.max) p[q.k] = saved[q.k]; });
+      const saved = obj("params")[id]; if (saved) L.params.forEach((q) => { const v = saved[q.k]; if (typeof v === "number" && v >= q.min && v <= q.max && Number.isInteger((v - q.min) / q.step)) p[q.k] = v; });
       const P0 = `u8-${id}`, pr = D.predict || { q: "", opts: [], ok: 0, why: "" }, ro = D.role || { who: "", say: "", opts: [], ok: 0, fb: [] };
       const fmtv = (q) => (q.fmt ? q.fmt(p[q.k]) : q.step < 1 ? dec(p[q.k], q.step < 0.1 ? 2 : 1) : dec(p[q.k], 0));
       // Қадамы көп жүгірткіні телефонда саусақпен дәл қою қиын: жанында бір қадамдық − және + батырмалары тұрады
@@ -206,13 +210,13 @@
       const codeOrder = L.code.opts.map((_, i) => (i + (parseInt(id.replace(/\D/g, ""), 10) || 0)) % L.code.opts.length);
       const card = (n, body) => `<section class="w8-d" id="${P0}-d${n}" data-d="${n}" aria-labelledby="${P0}-h${n}"><h3 id="${P0}-h${n}"><span class="w8-dn">${n}D</span> ${esc(DIMS[n - 1][0])} <span class="w8-ok" data-ok="${n}" aria-hidden="true"></span></h3>${body}</section>`;
       root.innerHTML = `<div class="w8 u8">
-        <div class="w8-head"><div data-oct></div><div><p class="w8-n" data-count aria-live="polite"></p><p class="w8-tip">Бір ұғым - сегіз өлшем. Әр өлшем орындалғанда сегіз бұрыштың бір бөлігі жанады. Ретімен жүр: алдымен болжа, сосын 3D-де өзің басқарып көр, тапсырыс берушімен сөйлес, есепте, кодта, есеп шығар және соңында досыңа түсіндір.</p></div></div>
+        <div class="w8-head"><div data-oct></div><div><p class="w8-n" data-count aria-live="polite"></p><p class="w8-tip">Бір ұғым - сегіз өлшем. Әр өлшем орындалғанда сегізбұрыштың бір бөлігі жанады. Ретімен жүр: алдымен болжа, сосын 3D-де өзің басқарып көр, тапсырыс берушімен сөйлес, формуланы есепте, кодты толықтыр, есептер шығар, ал соңында досыңа түсіндір.</p></div></div>
         ${card(1, `<div class="w8-story">${D.story || ""}</div><p><button type="button" class="btn gold" data-accept>Миссияны қабылдаймын</button></p>`)}
         ${card(2, `<fieldset class="w8-pred"><legend>${esc(pr.q)}</legend>${pr.opts.map((o, i) => `<label class="mk-opt"><input type="radio" name="${P0}-pr" value="${i}"> <span>${esc(o)}</span></label>`).join("")}</fieldset>
           <p><button type="button" class="btn secondary" data-predict>Болжамымды бекітемін</button></p><p class="w8-why" data-why aria-live="polite" hidden></p>`)}
         ${card(3, `<p class="w8-goal"><b>Мақсат:</b> ${esc(D.goal || "")} <span data-goal aria-live="polite"></span></p>
-          <p class="w8-lock" data-lock>Алдымен 2D-де болжа: болжам жасаған ми нәтижені әлдеқайда жақсы есте сақтайды.</p>
-          <div class="u8-stage"><canvas class="w8-cv u8-cv" height="${L.h || 280}" data-h="${L.h || 280}" tabindex="0" role="img" aria-label="${esc(D.see || "3D сахна")}. Айналдыру: тышқанмен не саусақпен сүйре, не көрсеткі пернелері."></canvas>
+          <p class="w8-lock" data-lock>Жүгірткілер 2D-де болжам жасаған соң ашылады: сонда нәтижені өз ойыңмен салыстырасың.</p>
+          <div class="u8-stage"><canvas class="w8-cv u8-cv" height="${L.h || 280}" data-h="${L.h || 280}" tabindex="0" role="img" aria-label="${esc(D.see || "3D сахна")}. Айналдыру: тышқанмен не саусақпен сүйре не көрсеткі пернелерін бас."></canvas>
           <p class="u8-rot"><button type="button" class="btn secondary" data-rot="-1" aria-label="Солға айналдыру">⟲</button> <button type="button" class="btn secondary" data-rot="1" aria-label="Оңға айналдыру">⟳</button> <button type="button" class="btn secondary" data-tilt aria-label="Жоғарыдан / қырынан: көру бұрышын ауыстыру">Жоғарыдан / қырынан</button> <span class="w8-note">3D сахнаны сүйреп айналдыр.</span></p></div>
           <p class="w8-read" data-read aria-live="polite"></p>
           <div class="w8-sls">${sliders}</div>
@@ -235,6 +239,9 @@
       const $ = (s) => root.querySelector(s);
       root.querySelectorAll(".w8-sl .u8-rot").forEach((x) => { x.style.flexWrap = "nowrap"; });
       root.querySelectorAll(".w8-sls input").forEach((x) => { x.style.margin = "0"; });
+      // телефонда бос орын экраннан тыс қалмайды: жол бүктеледі, ал бетке қосылатын «Көшіру» батырмасына жоғарыдан орын бар
+      Object.assign($(".w8-code").style, { whiteSpace: "pre-wrap", overflowWrap: "anywhere", paddingTop: "46px" });
+      Object.assign($(".w8-code code").style, { whiteSpace: "inherit", overflowWrap: "inherit" });
       const setDim = (n) => { const a = dims(); if (a[n - 1]) return; a[n - 1] = true; save("d8", id, a); paint(); };
       function paint() {
         const a = dims();
@@ -249,9 +256,9 @@
 
       // 2D: болжамнан кейін 3D ашылады
       const lock = (on) => { root.querySelectorAll(".w8-sls input, .w8-sls button").forEach((i) => { i.disabled = on; }); $("[data-lock]").hidden = !on; };
-      const prSaved = obj("pred")[id];
+      const prSaved = whole(obj("pred")[id], 0, pr.opts.length - 1, null);
       const showWhy = (i) => { const w = $("[data-why]"); w.hidden = false; w.textContent = (+i === pr.ok ? "Дұрыс болжадың. " : "Болжамың басқа еді, бұл қалыпты: енді 3D-де өзің көр. ") + pr.why; };
-      if (typeof prSaved === "number") { const r = root.querySelector(`input[name="${P0}-pr"][value="${prSaved}"]`); if (r) r.checked = true; showWhy(prSaved); lock(false); } else lock(true);
+      if (prSaved != null) { const r = root.querySelector(`input[name="${P0}-pr"][value="${prSaved}"]`); if (r) r.checked = true; showWhy(prSaved); lock(false); } else lock(true);
       $("[data-predict]").addEventListener("click", () => {
         const c = root.querySelector(`input[name="${P0}-pr"]:checked`);
         if (!c) { const w = $("[data-why]"); w.hidden = false; w.textContent = "Алдымен бір нұсқаны таңда."; return; }
@@ -288,16 +295,22 @@
       });
       root.querySelectorAll("[data-rot]").forEach((b) => b.addEventListener("click", () => { spin = false; cam.yaw += 0.35 * +b.getAttribute("data-rot"); kick(); }));
       $("[data-tilt]").addEventListener("click", () => { spin = false; cam.pitch = cam.pitch > 1 ? 0.42 : 1.4; kick(); });
-      // «Сынап көр» (құрал конфигінің tries өрісі) жүгірткі тұрған соң тексеріледі: бойымен сүйреп өткен мән саналмайды
+      // «Сынап көр» (құрал конфигінің tries өрісі) жүгірткі тұрған соң тексеріледі: сүйреп не пернемен басып өткен мән саналмайды.
+      // Толық тізім студияның астында қалады, сондықтан кезектегі сынақ пен жаңа ғана орындалғанының түйіні жүгірткілердің қасында да тұрады
       const tried = L.tries ? h.tries(root, key, L.tries) : null, box = tried && root.nextElementSibling;
+      let was = null;
       const nextTry = () => {
-        const li = [...box.querySelectorAll("li")], on = li.filter((x) => x.classList.contains("is-ok")).length, i = li.findIndex((x) => !x.classList.contains("is-ok"));
-        const s = box.querySelector(".mk-try-s").textContent, el = $("[data-tr]");
-        el.hidden = false;
-        el.innerHTML = `${s ? `<b>${esc(s)}</b><br>` : ""}${i < 0 ? `Сынақтың бәрін орындадың: түйіндері беттің төменіндегі <a href="#${P0}-try">«Сынап көр»</a> тізімінде.` : `<b>${i + 1}-сынақ:</b> ${li[i].querySelector("span").innerHTML} <a href="#${P0}-try">Бәрі:\u00a0${on}\u00a0/\u00a0${li.length}</a>`}`;
+        const li = [...box.querySelectorAll("li")], on = li.map((x) => x.classList.contains("is-ok")), i = on.indexOf(false), el = $("[data-tr]");
+        if (was && was.join() === on.join()) return;
+        const fresh = was ? li.filter((x, j) => on[j] && !was[j]) : [];
+        was = on; el.hidden = false;
+        el.innerHTML = `${fresh.map((x) => `<b>${li.indexOf(x) + 1}-сынақ орындалды ✓</b> ${x.querySelector("small").innerHTML}<br>`).join("")}${i < 0 ? `Сынақтың бәрін орындадың: түйіндері студияның астындағы <a href="#${P0}-try">«Сынап көр»</a> тізімінде.` : `<b>${i + 1}-сынақ:</b> ${li[i].querySelector("span").innerHTML} <a href="#${P0}-try">Бәрі:\u00a0${on.filter(Boolean).length}\u00a0/\u00a0${li.length}</a>`}`;
         plain(el);
       };
-      if (box) { box.id = `${P0}-try`; box.style.scrollMarginTop = "80px"; nextTry(); }
+      if (box) {
+        box.id = `${P0}-try`; box.style.scrollMarginTop = "80px"; nextTry();
+        new MutationObserver(nextTry).observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+      }
       const readOut = () => { $("[data-read]").textContent = L.read.call(L, p); lastRead = Date.now(); };
       const update = (fromUser) => {
         L.params.forEach((q) => {
@@ -315,10 +328,14 @@
         }
         kick();
       };
-      const settle = () => {
+      let rest = 0;
+      const settled = () => {
+        clearTimeout(rest); rest = 0;
         if (L.goal.call(L, p)) setDim(3);
-        if (tried) { tried({ ...p }); nextTry(); }
+        if (tried) tried({ ...p });
       };
+      const settle = () => { clearTimeout(rest); rest = setTimeout(settled, 600); };   // «+» батырмасын не пернені қатар-қатар басқанда жолдағы мәндер саналмайды
+      G.addEventListener("pagehide", () => { if (rest) settled(); }, true);
       root.querySelectorAll(".w8-sls input").forEach((inp) => {
         inp.addEventListener("input", () => { p[inp.name] = Number(inp.value); update(true); });
         inp.addEventListener("change", settle);
@@ -367,7 +384,7 @@
       // 7D бейімделетін есептер
       const realBox = $("[data-real]");
       function realRender(e) {
-        const st = Object.assign({ lvl: 1, streak: 0, top: 0, seed: 1 + Math.floor(Math.random() * 1e6), miss: 0 }, obj("real")[id]);
+        const r0 = obj("real")[id] || {}, st = { lvl: whole(r0.lvl, 1, 3, 1), streak: whole(r0.streak, 0, 1e6, 0), top: whole(r0.top, 0, 1, 0), seed: whole(r0.seed, 0, 4294967295, 1 + Math.floor(Math.random() * 1e6)), miss: whole(r0.miss, 0, 1, 0) };
         const g = gen(course, id, st.lvl, st.seed);
         realBox.innerHTML = `<p class="w8-lvl">Деңгей ${g.level} / 3 ${"●".repeat(g.level)}${"○".repeat(3 - g.level)} · дұрыс жауаптар сериясы: ${st.streak}</p>
           <p class="w8-q" data-seed="${st.seed}" data-level="${g.level}">${esc(g.q)}</p>
@@ -377,10 +394,13 @@
         const inp = realBox.querySelector('[name="ra"]'), chk = realBox.querySelector("[data-rcheck]");
         onEnter(inp, chk);
         if (e) inp.focus();
+        let last = null;
         chk.addEventListener("click", () => {
           const vs = answers(inp.value, !g.tol), m = realBox.querySelector("[data-rmsg]"), how = realBox.querySelector("[data-how]");
           if (!vs.length) { m.textContent = noNum(inp.value); return; }
           const ok = vs.some((v) => close(v, g.ans, g.tol, g.abs));
+          if (!ok && last === vs[0]) return;   // батырма екі рет басылып кетсе, екінші мүмкіндік жанбайды
+          last = vs[0];
           if (!ok && !st.miss) { st.miss = 1; save("real", id, st); m.textContent = !g.tol && vs.some((v) => v % 1 && Math.abs(v - g.ans) < 1) ? "Жақындадың: мұнда жауап бүтін сан, қай жаққа дөңгелектейтініңді ойла." : "Әлі емес. Тағы бір байқап көр: шартты қайта оқы, бірліктерді тексер."; return; }
           const ns = adapt(st, ok); ns.seed = 1 + Math.floor(Math.random() * 1e6); ns.miss = 0;
           save("real", id, ns);
@@ -403,7 +423,7 @@
         const used = (D.terms || []).filter((x) => x.slice(1).some((stem) => low.indexOf(stem) >= 0)).map((x) => x[0]);
         save("teach", id, txt);
         if (w < 30 || used.length < 2) { m.textContent = `Әзірге ${w} сөз, терминдер: ${used.length ? used.join(", ") : "жоқ"}. Кемінде 30 сөз және 2 термин керек.`; return; }
-        const srs = obj("srs");
+        const srs = cards(obj("srs"));
         if (!srs[id]) { srs[id] = { box: 1, due: addDays(today(), 1), n: 0 }; h.put("srs", srs); }
         m.textContent = `Түсіндірмең сақталды: ${w} сөз, терминдер: ${used.join(", ")} ✓ Ұғым 8D жадына қосылды: курс бетінде ${srs[id].due > today() ? `${dmy(srs[id].due)} күні` : "бүгін"} қайталайсың.`;
         setDim(8);
@@ -431,7 +451,7 @@
     return function (root, h) {
       const T = titles();
       function render(e) {
-        const srs = h.get("srs", {}) || {}, day = today(), due = srsDue(srs, day).filter((k) => T[k]);
+        const srs = cards(h.get("srs", {})), day = today(), due = srsDue(srs, day).filter((k) => T[k]);
         const all = Object.keys(srs).filter((k) => T[k]);
         if (!due.length) {
           const next = all.map((k) => srs[k].due).sort()[0];
@@ -451,7 +471,7 @@
         chk.addEventListener("click", () => {
           const vs = answers(inp.value, !g.tol), m = root.querySelector("[data-rvmsg]");
           if (!vs.length) { m.textContent = noNum(inp.value); return; }
-          const ok = vs.some((v) => close(v, g.ans, g.tol, g.abs)), s2 = h.get("srs", {}) || {};
+          const ok = vs.some((v) => close(v, g.ans, g.tol, g.abs)), s2 = cards(h.get("srs", {}));
           s2[k] = srsAnswer(c, ok, day); h.put("srs", s2);
           const how = root.querySelector("[data-how]"); how.hidden = false; how.textContent = "Шешімі: " + g.how;
           m.textContent = ok ? `Дұрыс ✓ Карта ${s2[k].box}-қорапқа өтті, келесі қайталау ${dmy(s2[k].due)}.` : "Қате: карта 1-қорапқа қайтты, ертең қайталайсың.";
@@ -468,7 +488,7 @@
   G.AO17SkillPack = Object.assign(G.AO17SkillPack || {}, {
     u8one: (s) => fullCount(s) >= 1,
     u8half: (s) => fullCount(s) >= 3,
-    u8srs: (s) => Object.values(s.srs || {}).filter((c) => (c.box || 1) >= 2).length >= 3,
+    u8srs: (s) => Object.values(cards(s.srs)).filter((c) => c.box >= 2).length >= 3,
     u8all: (s) => fullCount(s) >= 6,
   });
 

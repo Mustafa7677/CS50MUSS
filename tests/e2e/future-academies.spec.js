@@ -112,10 +112,22 @@ test("World Simulator: құралдардың саны Python есебімен �
   await expect(t.locator(".lg-inv .is-no")).toContainText(/Данияр, k3.*−30\s400,00\s₸/);
   t = await open("w03", "fraud");   // сабақтың мысалы: сома > 500 000 ₸
   await expect(t.locator("[data-out]")).toContainText(/TP = 1.*FP = 2.*10%.*33,3%/s);
+  t = await open("w04", "launch");   // құны мен тәуекелі тізіммен бірге жүреді; қайталанған сөз хабарлама емес
+  await t.locator("[name=kyc]").check();
+  await expect(t.locator("[data-sum]")).toBeInViewport();
+  await expect(t.locator("[data-sum]")).toContainText(/8\s\/\s40.*85/s);
+  await set(t, { what: "asdf asdf asdf asdf asdf asdf" });
+  await t.locator("[data-check]").click();
+  await expect(t.locator("[data-w=what]")).toContainText("бір сөз қайталана береді");
   t = await open("w05", "unit");
   await expect(t.locator("[data-kv]")).toContainText(/3\s920\s₸.*98\s000\s₸.*3,33.*7,5\sай.*17-ай/);
   t = await open("w08", "queue");
   await expect(t.locator("[data-kv]")).toContainText(/10,4\sмин/);
+  await set(t, { c: "8" });   // 7 дәрігерде де 3,0 минут: біреуі артық
+  await expect(t.locator("[data-msg]")).toContainText("бір дәрігерді басқа ауысымға қойсаң да");
+  await set(t, { lam: "1", mu: "1.5", c: "1" });   // күту 80 минут, бірақ дәрігер уақытының үштен бірі бос
+  await expect(t.locator("[data-msg]")).toContainText(/Артығы: 70,0/);
+  await expect(t.locator("[data-msg]")).not.toContainText("түгел бос емес");
   await set(t, { lam: "16.5", mu: "1.1", c: "15" });   // 16,5 / 1,1 = 14,999...: ρ дәл 1
   await expect(t.locator("[data-kv]")).toContainText("шексіз өседі");
   expect(errors).toEqual([]);
@@ -146,6 +158,37 @@ test("AI Research: η = 0,5 мақсатқа 31-қадамда жетеді, η 
   expect(errors).toEqual([]);
 });
 
+test("AI Research: хабарлар себебін дұрыс айтады, қате салмақ ұпайдың бағасын жаппайды, тест жиыны абайсызда ашылмайды", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("academy/agi/a02.html");
+  let t = page.locator('[data-tool="mlp"]');
+  await t.locator("[name=h]").selectOption("1");
+  await t.locator("[data-run]").click();
+  await expect(t.locator("[data-msg]")).toHaveText("Модель оқу нүктелерінің 30%-ын өзі де дұрыс ажырата алмай тұр. Сыйымдылығы аз: бұл - жеткіліксіз үйрену (underfitting).");
+  await page.goto("academy/agi/a03.html");
+  t = page.locator('[data-tool="attn"]');
+  await t.locator("[name=s0]").fill("2,49");
+  await t.locator("[name=s1]").fill("көп");
+  await t.locator("[name=s3]").fill("1.41");
+  await t.locator("[data-check]").click();
+  await expect(t.locator(".mk-f small:visible")).toHaveText(["✗ қайта есепте", "✗ сан емес", "✓ дұрыс"]);
+  await expect(t.locator('[aria-invalid="true"]')).toHaveCount(1);
+  await page.goto("academy/agi/a06.html");
+  t = page.locator('[data-tool="fit"]');
+  await t.locator("[data-open]").click();
+  await expect(t.locator("[data-note]")).toContainText("Қазір 1-дәреже таңдалып тұр");
+  expect((await store(page, "ao17:agi")).fit.opened).toBeNull();
+  await t.locator("[data-open]").click();
+  await expect(t.locator("[data-note]")).toContainText("тексеру қатесі одан аз дәреже бар");
+  await t.locator("[data-again]").click();
+  await t.locator('[data-d="3"]').click();
+  await t.locator("[data-open]").click();
+  await t.locator("[data-open]").click();
+  await expect(t.locator("[data-tb] tr").nth(1)).toHaveText("30,0740,1470,057");
+  expect(errors).toEqual([]);
+});
+
 test("Robotics: жылжымалы орташа секірісті жасыра алмайды, медиана (N = 3) мақсатқа жетеді", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("academy/robotics/r01.html");
@@ -172,6 +215,8 @@ test("Robotics: PID-тің нәтижесі мен хабары, қолдың б
   await expect(t.locator("[data-msg]")).toContainText("e = 2 / Kp = 10 см");
   await pid("2", "10", "0");
   await expect(t.locator("[data-st]")).toContainText("асып кету 1 933,7%");
+  await pid("10", "10", "2");   // 5,60 с-та орнығады: «әлі тұрақтаған жоқ» деген хабар есепке қайшы болар еді
+  await expect(t.locator("[data-msg]")).toContainText("алтыншы секундта ғана сыйды");
   await pid("10", "5", "4");
   await expect(t.locator("[data-msg]")).toHaveText("Мақсатқа жеттің: робот дәл әрі уақытында тоқтайды.");   // 8% асып кетеді: «тербеліссіз» емес
   await page.reload();
@@ -259,6 +304,14 @@ test("Quantum: 40 гейтте күй секірмейді; шатасу мен 
   await expect(t.locator("[data-sum]")).toContainText("N = 25 үшін ешбір a жарамайды");
   await t.locator("[name=N]").fill("46");
   await expect(t.locator("[data-sum]")).toHaveText("N өрісіне 3 пен 45 аралығындағы бүтін сан жаз.");
+  // жазылуы өзгеше, бірақ сол күй: −0,707|0⟩ + 0,707|1⟩; таңдалған өлшемнің жолы белгіленген
+  await page.goto("academy/quantum/q05.html");
+  t = page.locator('[data-tool="teleport"]');
+  for (const [n, v] of [["th", "90"], ["ph", "180"]]) await t.locator(`[name=${n}]`).evaluate((r, x) => { r.value = x; r.dispatchEvent(new Event("input", { bubbles: true })); }, v);
+  await t.locator('[data-m="1"]').click();
+  await expect(t.locator("[data-kv]")).toContainText("күй жетті");
+  await expect(t.locator("[data-why]")).toContainText("жаһандық фаза ғана");
+  await expect(t.locator("[data-tb] tr.on")).toContainText("01");
   await page.goto("academy/quantum/q08.html");
   t = page.locator('[data-tool="repeater"]');
   await expect(t.getByRole("slider", { name: "Талшықтың шығыны α" })).toHaveAttribute("aria-valuetext", "0,20 дБ/км");
@@ -293,7 +346,7 @@ test("Future Systems: әр құралдың сөйлемі күйді дұрыс
   await t.locator("[name=c]").selectOption("80");   // 40 с жасыл: сыйымдылық дәл жетеді, кезек өспейді, бірақ күту 20,1 с
   await t.locator("[name=g]").fill("40");
   await expect(t.locator("[data-st]")).toContainText("20,1 с");
-  await expect(t.locator("[data-msg]")).toHaveText("Кезек өспейді, бірақ әр көлік бағдаршамда мақсаттағыдан ұзақ тұрады.");
+  await expect(t.locator("[data-msg]")).toHaveText("Кезек өспейді, бірақ көлік орта есеппен мақсаттағыдан ұзақ күтеді.");
   t = await open("f02", "solar");
   await expect(t.locator("[data-st]")).toContainText("40,9% (965 кВт·сағ) · баға 20,0 млн ₸");
   await expect(t.locator("[data-msg]")).toContainText("731 кВт·сағ");
@@ -319,10 +372,15 @@ test("Future Systems: әр құралдың сөйлемі күйді дұрыс
   await expect(t.locator("[data-kv]")).toContainText("312 358 адам, 66-күн");
   await t.locator("[name=v]").fill("67");
   await expect(t.locator("[data-msg]")).toContainText("Эпидемия өспейді");
+  await t.locator("[name=v]").fill("66");   // R0 · S/N = 1,02: шыңы екі жылға сыймайды
+  await expect(t.locator("[data-msg]")).toContainText("шыңына әлі жеткен жоқ");
   t = await open("f06", "route");
   await t.locator('[data-l="1"]').click({ force: true });   // сызбадағы A-C көшесі: батырмамен бірдей
   await expect(t.locator('[data-e="1"]')).toHaveAttribute("aria-pressed", "true");
   await expect(t.locator("[data-msg]")).toContainText("2 мин ұзарды");
+  await t.locator("[name=a4]").selectOption("E-F");   // кеңес сол сұрақтың өзіне айтылады
+  await t.locator("[data-check]").click();
+  await expect(t.locator('li[data-i="4"] [data-r]')).toContainText("жеке жауып");
   t = await open("f07", "grid");
   await t.locator("[data-nobat]").click();
   await expect(t.locator("[data-kv]")).toContainText("803,8 МВт·сағ");
@@ -331,6 +389,7 @@ test("Future Systems: әр құралдың сөйлемі күйді дұрыс
   t = await open("f08", "ev");
   await expect(t.locator("[data-kv]")).toContainText("3 200 кВт, 19:00");
   await expect(t.locator("[data-msg]")).toHaveText("Шың сағаты - 19:00: үйлер 1 100 кВт, көліктер 2 100 кВт. Трансформатордан асқаны: 700 кВт.");
+  await expect(t.locator("[name=len]")).toHaveAttribute("min", "3");   // 7 кВт зарядтағыш 15 кВт·сағ-ты 3 сағаттан тез бермейді
   expect(errors).toEqual([]);
 });
 

@@ -320,19 +320,6 @@
   const obj = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
   const arr = (x) => Array.isArray(x) ? x : [];
   const saved = (root, h, key) => { const v = obj(h.get(key, null)); h.fillForm(root, Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && typeof x !== "object"))); root.querySelectorAll("select").forEach((e) => { if (e.selectedIndex < 0) e.selectedIndex = 0; }); return v; };
-  /* «Сынап көр» жолай орындалмасын: «1000» деп жазып жатқанда өріс бір сәт «100» болады. Әріптеп терілген мән 0,7 секунд тұрса ғана
-     есептеледі; батырма, тізім, сырғытпа, қойылған мәтін мен өрістен шығу - бірден. */
-  function calm(root, tried) {
-    let typing = false, wait = null, t = 0;
-    const flush = () => { clearTimeout(t); const x = wait; wait = null; if (x) tried(x); };
-    root.addEventListener("input", (e) => {
-      const k = e.inputType || "";
-      typing = /^(insertCompositionText|deleteContent)/.test(k) || (k === "insertText" && (e.data || "").length < 2);
-      if (!typing) flush();
-    }, true);
-    ["change", "click"].forEach((k) => root.addEventListener(k, () => { typing = false; }, true));
-    return (x) => { clearTimeout(t); wait = null; if (!typing) { tried(x); return; } wait = x; t = setTimeout(flush, 700); };
-  }
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
   const tg = (h, x) => `${nf0(x, Math.abs(x) < 10 ? 2 : 0)}\u00a0₸`;
   const tgs = (h, x) => `${sg(x, Math.abs(x) < 10 ? 2 : 0)}\u00a0₸`;   // таңбасымен
@@ -395,11 +382,11 @@
       <p class="mk-note">Әр ойыншының шоты 100 000 ₸ (ойын ақшасы), 100 мәміле, 1000 ойыншы. Кездейсоқ сандардың бастапқы саны (seed) бекітілген: нәтиже қайталанады.</p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
     saved(root, h, "edge");
-    const tried = calm(root, h.tries(root, "edge", [
+    const tried = h.tries(root, "edge", [
       ["Комиссия мен спредті 60 ₸ күйінде қалдырып, шығынға шыққан ойыншыларды 15%-дан азайт.", (x) => x.c === 60 && x.loss < 0.15, "Шығынды жабуға жетпейтін ереже топты құтқармайды: күтім едәуір оң болғанда ғана шығынға шыққандар сирейді."],
       ["Ұту ықтималдығын 30%-дан асырмай, күтімі оң ереже құр. Комиссия мен спред 0 болмасын.", (x) => x.p <= 0.3 && x.exp > 0 && x.c > 0, "Сирек ұтатын ереже де орта есеппен өсе алады: ұтыстың мөлшері жиі ұтылудың орнын толтырса болғаны."],
       ["Күтімі оң, бірақ ойыншылардың кемінде 40%-ы шығында қалатын ереже құр.", (x) => x.exp > 0 && x.loss >= 0.4, "Артықшылық аз болса, 100 мәміле оны көрсетуге жетпейді: жақсы ережемен де жүздеген ойыншы шығында қалды."],
-    ]));
+    ]);
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const [p, w, l, c] = b.dataset.p.split(","); h.fillForm(root, { p, w, l, c }); draw(); });
     const read = reader(root, h, "edge", { w: ["Ұтса, қосылады", 0, 1e6, { th: 1 }], l: ["Ұтылса, кемиді", 0, 1e6, { th: 1 }], c: ["Бір мәміленің шығыны", 0, 1e6, { th: 1 }] });
     const draw = () => {
@@ -438,7 +425,7 @@
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     const was = saved(root, h, "book");
     if (L3 && !was.lim) h.fillForm(root, { t: "lim" });
-    const tried = calm(root, L3 ? h.tries(root, "book3", [
+    const tried = (L3 ? h.tries(root, "book3", [
       ["Сатып алуға лимиттік ордер қой: ол күтпей, бірден толық орындалсын.", (x) => x.lim && x.side === "buy" && x.R.filled > 0 && !x.R.rest, "Лимит - ең нашар рұқсат етілген баға. Стаканда одан жақсы өтінім тұрса, ордер сол жақсы бағамен орындалады."],
       ["Лимиттік ордердің бір бөлігі бірден орындалып, қалғаны стаканда күтіп қалсын.", (x) => x.lim && x.R.filled > 0 && x.R.rest > 0, "Рұқсат етілген бағадағы өтінім таусылған соң, қалған дана сенің бағаңда кезекке тұрады."],
       ["Бірден орындалмай, өз жағындағы бүкіл кезекте бәрінен бірінші тұратын ордер қой.", (x) => x.lim && !x.R.filled && x.R.rest > 0 && !x.R.queue && !x.R.before, "Спредтің ішіне тұрдың: ең жақсы баға енді сенікі, сол сәтте спредтің өзі де тарылды."],
@@ -493,11 +480,11 @@
       <p class="mk-note">Бір шам - сигнал емес: оны тренд пен деңгейдің контексінде оқиды.</p></div>
       <div class="mk-out" aria-live="polite"><div class="tr-candle" data-g></div><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol></div></div>`;
     saved(root, h, "candle");
-    const tried = calm(root, h.tries(root, "candle", [
+    const tried = h.tries(root, "candle", [
       ["Ең жоғары 1012, ең төмен 960 болып тұрсын: төменгі көлеңкесі мүлде жоқ шам құр.", (x) => x.hi === 1012 && x.lo === 960 && x.dn < 0.005, "Ашылу не жабылу дәл ең төмен бағада тұрса, төменгі көлеңке жоқ: баға одан әрі түсіп, қайтып келген емес."],
       ["Балғаның түсін қызылға айналдыр, бірақ ол балға болып қалсын.", (x) => x.c < x.o && x.k === "hammer", "Балғаны түсі емес, ұзын төменгі көлеңкесі анықтайды: баға төменнен қайтып келген."],
       ["Диапазоны 100 ₸-ден кең, ал денесі 5 ₸-ден аспайтын шам құр.", (x) => x.rg > 100 + 1e-9 && x.body <= 5 + 1e-9, "Баға ұзақ жол жүріп, бастаған жеріне дерлік оралды: ашылу мен жабылудың өзі кезеңдегі тербелісті көрсетпейді."],
-    ]));
+    ]);
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const [o, hi, lo, ...c] = b.dataset.p.split(","); h.fillForm(root, { o, hi, lo, c: c.join(",") }); draw(); });
     const P = ["Ашылу", "Ең жоғары", "Ең төмен", "Жабылу"], read = reader(root, h, "candle", { o: [P[0], 0.01, 1e6, { th: 1 }], hi: [P[1], 0.01, 1e6, { th: 1 }], lo: [P[2], 0.01, 1e6, { th: 1 }], c: [P[3], 0.01, 1e6, { th: 1 }] });
     const draw = () => {
@@ -567,11 +554,11 @@
       <p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-show aria-pressed="false">Жауапты көрсету</button></p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ul class="mk-res" data-r></ul></div></div>`;
     saved(root, h, "levels");
-    const tried = calm(root, h.tries(root, "levels", [
+    const tried = h.tries(root, "levels", [
       ["Жауапты ашпай, екі деңгейді де графиктен тап.", (x) => !x.peek && x.okS && x.okR, "Баға екі жиектен бірнеше рет кері бұрылған: деңгейді ең соңғы бір шың емес, осындай қайталану көрсетеді."],
       ["Қолдау ретінде қабылданбайтын, бірақ 25-тен көп рет тиген баға тап.", (x) => x.s > 0 && !x.okS && x.tS > 25, "Диапазонның ортасында да тию көп. Деңгейді тиюдің саны емес, бағаның сол жерден кері бұрылғаны жасайды."],
       ["Екі белгі де ✓ болып тұрғанда, екі деңгейдің арасын 70 ₸-ден тарылт.", (x) => x.okS && x.okR && x.r - x.s < 70, "Дұрыс жауап біреу емес: деңгей - аймақ. Сондықтан стопты аймақтың ішіне емес, сыртына қояды."],
-    ]));
+    ]);
     let show = false, peek = false;   // жауапты бір рет ашып, жасырып қойса да, 1-сынақ өз күшімен табылды деп саналмайды
     const B = root.querySelector("[data-show]");
     B.addEventListener("click", () => { show = !show; peek = true; B.textContent = show ? "Жауапты жасыру" : "Жауапты көрсету"; B.setAttribute("aria-pressed", String(show)); draw(); });
@@ -605,11 +592,11 @@
       <p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-n>Басқа график</button></p></div>${WARN}
       <div data-g></div><div data-rsi></div><div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-say></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div>`;
     const st = saved(root, h, "ind"), seen = {};
-    const tried = calm(root, h.tries(root, "ind", [
+    const tried = h.tries(root, "ind", [
       ["Өсу нарығындағы 1-графикте мәміле санын 1-ден 10-ға не одан көпке жеткіз.", (x) => x.m === "up" && x.k === 0 && x.n >= 10, "Кезең қысқарған сайын орташа шуға да бұрылады: сигнал да, комиссия да көбейеді."],
       ["Өсу нарығындағы 1-графикте жай ұстаудан асып түсетін MA жұбын тап.", (x) => x.m === "up" && x.k === 0 && x.ret > x.hold, "Жұпты дайын графикке қарап таңдадың. Енді соны «Басқа график» арқылы тексер: өткенге жөндеу оңай, болашаққа қиын."],
       ["Бүйір нарықта бір графикте пайда, ал басқасында шығын беретін бір MA жұбын тап.", (x) => x.m === "flat" && x.seen[0] && x.seen[1], "Бір ереже, бір нарық түрі, бірақ нәтижесі қарама-қарсы: бір графиктегі пайда ережені дәлелдемейді."],
-    ]));
+    ]);
     let k = clamp(Math.floor(num(st.g, 0)), 0, NG - 1);
     root.querySelector("[data-n]").addEventListener("click", () => { k = (k + 1) % NG; draw(); });
     const read = reader(root, h, "ind", { f: ["Жылдам MA", 2, 50, { int: true }], s: ["Баяу MA", 3, 150, { int: true }] });
@@ -647,11 +634,11 @@
       ${nf(h, "acc", "Шот, ₸ (ойын)", 1000000)}${nf(h, "rk", "Тәуекел, %", 1, 1)}${nf(h, "k", "Стоп = ATR ×", 2, 1)}</div>${WARN}
       <div data-g></div><div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div>`;
     saved(root, h, "vol");
-    const tried = calm(root, h.tries(root, "vol", [
+    const tried = h.tries(root, "vol", [
       ["Тыныш нарық, шот 1 000 000 ₸, тәуекел 1%: көлемді 300 данадан азайт.", (x) => !x.news && x.acc === 1e6 && Math.abs(x.rk - 1) < 1e-9 && x.qty > 0 && x.qty < 300, "Стоп алыстаған сайын бір данаға түсетін шығын өсті, ал шоттың тәуекелі сол 1% болып қалды."],
       ["Жаңалықты нарықта стопты 1,5 ATR-дан жақындатпай, 300 данадан көп шығар.", (x) => x.news && x.k >= 1.5 && x.qty > 300, "Құбылмалы нарықта мұндай көлем тек үлкенірек шотпен не жоғары тәуекелмен шығады: оның тегін жолы жоқ."],
       ["Тәуекел рұқсат еткен көлемге шоттың ақшасы жетпейтін жағдай құр.", (x) => x.cap, "Стоп тым жақын болса, тәуекел есебі шоттан үлкен позиция сұрайды. Иінсіз шотта мұндай мәміле сыймайды."],
-    ]));
+    ]);
     const M = (news) => { const bars = series(news ? 8080 : 8081, "flat", 100, { vol: news ? 0.024 : 0.006 }), A = atr(bars, 14); return { bars, a: A[A.length - 1], c: bars[bars.length - 1].c }; }, MM = [M(false), M(true)];
     const read = reader(root, h, "vol", { acc: ["Шот", 1000, 1e9, { th: 1 }], rk: ["Тәуекел", 0.1, 5], k: ["ATR көбейткіші", 0.5, 4] });
     const draw = () => {
@@ -680,11 +667,11 @@
       <div class="mk-row">${nf(h, "c", "Бір жақтың шығыны (комиссия, спред, сырғу), %", "0,15")}</div>${WARN}</div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     saved(root, h, "costs");
-    const tried = calm(root, h.tries(root, "costs", [
+    const tried = h.tries(root, "costs", [
       ["Шот 500 000 ₸, мәміле 250 000 ₸, 0,15%, 21 күн: тек мәміле санын өзгертіп, шығынды 5%-дан төмен түсір.", (x) => x.acc === 5e5 && x.sz === 25e4 && x.d === 21 && Math.abs(x.c - 0.0015) < 1e-9 && x.n > 0 && x.sh < 0.05, "Айлық шығын мәміле санына тура пропорционал: сан алты есе азайса, шығын да алты есе азаяды."],
       ["Күніне 10 мәміледен кем жасамай, айлық шығынды шоттың 2%-ынан асырма. Шығын 0 болмасын.", (x) => x.n >= 10 && x.mo > 0 && x.sh <= 0.02, "Жиі сауда өте ұсақ позициямен не өте арзан тарифпен ғана сыяды: екеуі де болмаса, ереженің пайдасын шығын жейді."],
       ["Айлық шығын бүкіл шоттан асып кететін жағдай құр.", (x) => x.sh > 1, "Бағаны дұрыс болжасаң да, мұндай жиі сауданы шот көтермейді: комиссия мен спред ұтысты мәміледен де, ұтылған мәміледен де алынады."],
-    ]));
+    ]);
     const read = reader(root, h, "costs", { acc: ["Шот", 1000, 1e9, { th: 1 }], sz: ["Бір мәміленің көлемі", 0, 1e9, { th: 1 }], n: ["Күніне мәміле", 0, 500], d: ["Сауда күндері", 1, 31, { int: true }], c: ["Бір жақтың шығыны", 0, 5] });
     live(root, () => {
       const { v, n: x, miss } = read(), { acc, sz, n, d } = x, c = (x.c || 0) / 100;
@@ -709,11 +696,11 @@
       ${rngIn(h, "p", "Күтілетін ұту үлесі", 10, 90, 1, 40, "%")}<p class="mk-note">Мақсат кіруден жоғары болса - лонг, төмен болса - шорт. Комиссия бұл есепте жоқ.</p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     saved(root, h, "rr");
-    const tried = calm(root, h.tries(root, "rr", [
+    const tried = h.tries(root, "rr", [
       ["Кіру 1000, стоп 980 тұрсын: шығынсыздыққа керек ұту үлесін 20%-ға не одан төмен түсір.", (x) => x.e === 1000 && x.s === 980 && x.be <= 0.2 + 1e-9, "Қағаздағы талап жеңілдеді, бірақ баға сонша алыс мақсатқа жете ме? Ұту үлесінің өзі енді бұрынғыдай қалмайды."],
       ["Ұту үлесін 60%-дан асырып, күтімі теріс мәміле құр.", (x) => x.p > 0.6 && x.ex < -1e-9, "Жиі ұту аз: бір ұтылыс бірнеше ұтыстың пайдасын жеп қойса, ереже бәрібір шығында."],
       ["Шорт құр: R:R кемінде 1:3, ал күтімі −0,05R мен +0,05R аралығында болсын.", (x) => !x.L && x.rr >= 3 - 1e-9 && Math.abs(x.ex) < 0.055, "Үлкен арақатынас сирек ұтудың орнын әрең толтырды: екі санның біріне ғана қарап, ереже туралы ештеңе айта алмайсың."],
-    ]));
+    ]);
     const read = reader(root, h, "rr", { e: ["Кіру", 0.01, 1e6, { th: 1 }], s: ["Стоп", 0.01, 1e6, { th: 1 }], t: ["Мақсат", 0.01, 1e6, { th: 1 }] });
     live(root, () => {
       outs(root);
@@ -740,11 +727,11 @@
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     saved(root, h, "size");
     const one = (x) => Math.abs(x.rk - 1) < 1e-9;
-    const tried = calm(root, h.tries(root, "size", [
+    const tried = h.tries(root, "size", [
       ["Шот 1 000 000 ₸, тәуекел 1%, кіру 1000 тұрсын: тек стопты жылжытып, көлемді 200 данадан азайт.", (x) => x.acc === 1e6 && one(x) && x.e === 1000 && x.qty > 0 && x.qty < 200, "Көлем кішірейді, ал стоп соғылғандағы шығын баяғы 10 000 ₸ шамасында қалды: екеуі бірін-бірі теңестіреді."],
       ["Шот 300 000 ₸, тәуекел 1%, кіру 1000: дәл 150 дана шығатын стоп қой.", (x) => x.acc === 3e5 && one(x) && x.e === 1000 && x.qty === 150, "Формуланы кері бұрдың: стопқа дейінгі қашықтық = тәуекел сомасы / дана саны."],
       ["Тәуекелді 1%-дан асырмай, шоттың 95%-ынан астамын бір позицияға жұмсат.", (x) => x.rk <= 1 && x.share > 0.95, "Есеп бойынша тәуекел 1%-дан аспайды, бірақ баға стоптан секіріп өтсе (гэп), бүкіл шотқа ашылған позиция әлдеқайда көп жоғалтады."],
-    ]));
+    ]);
     const read = reader(root, h, "size", { acc: ["Шот", 1000, 1e9, { th: 1 }], rk: ["Тәуекел", 0.1, 10], e: ["Кіру бағасы", 0.01, 1e6, { th: 1 }], s: ["Стоп бағасы", 0.01, 1e6, { th: 1 }] });
     live(root, () => {
       const { v, n, miss } = read(), { acc, rk, e, s } = n, P = miss.length ? { qty: 0 } : posSize(acc, rk, e, s), d = Math.abs(e - s), sum = acc * rk / 100, N = nf0(P.qty, 0);
@@ -769,11 +756,11 @@
       ${rngIn(h, "lev", "Иін (тек есеп үшін, ойында жоқ)", 1, 50, 1, 1, "×")}</div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-bars" data-c></ol><p class="mk-note" data-l></p><ul class="mk-res" data-r></ul></div></div>`;
     const st = saved(root, h, "ruin");
-    const tried = calm(root, h.tries(root, "ruin", [
+    const tried = h.tries(root, "ruin", [
       ["Ұту үлесі 45%, R:R 1,5 тұрсын: ортадағы шоттың (медиана) құлдырауы 20%-дан аспайтын ең үлкен тәуекелді тап.", (x) => Math.abs(x.p - 0.45) < 1e-9 && Math.abs(x.rr - 1.5) < 1e-9 && x.med <= 0.2 && x.next > 0.2, "Шек небәрі 2%. Оның үстіне бұл - медиана: шоттардың жартысы бұдан да тереңірек құлдырады."],
       ["Тәуекелді 10% қалдырып, шотының жартысын жоғалтқандарды 10%-дан азайт.", (x) => Math.abs(x.rk - 0.1) < 1e-9 && x.half < 0.1, "Мұндай тәуекелді өте күшті ереже ғана көтереді, ал оның күшін алдын ала ешкім білмейді. Тәуекелді азайту әлдеқайда оңай."],
       ["Бағаның 3%-дан аз қарсы қозғалысы бүкіл шотты жоятын иін таңда.", (x) => x.lev > 1 && 1 / x.lev < 0.03, "Мұнда ереже де, ұту үлесі де құтқармайды: құбылмалы актив мұндай жолды бір күнде жүріп өтуі мүмкін."],
-    ]));
+    ]);
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-rk]"); if (b) { root.querySelector("[name=rk]").value = b.dataset.rk; draw(); } });
     const draw = () => {
       outs(root);
@@ -841,11 +828,11 @@
       <p class="mk-qa"><button type="button" class="btn secondary" data-copy>Көшіру</button> <button type="button" class="btn secondary" data-print>Басып шығару</button></p></div></div>`;
     saved(root, h, "plan");
     const nums = (s) => (String(s || "").match(/\d+(?:[.,]\d+)?/g) || []).length, parts = (s) => String(s || "").split(/[,;.\n]+/).filter((x) => h.words(x) >= 1 && x.trim().length >= 4).length;
-    const tried = calm(root, h.tries(root, "plan", [
+    const tried = h.tries(root, "plan", [
       ["Кіру сигналына кемінде екі сан жаз және бірде-бір бұлыңғыр сөз қолданба.", (x) => nums(x.v.set) >= 2 && h.words(x.v.set) >= 3 && !x.vg(x.v.set).length, "Екі сан бар ережені басқа адам да дәл сен сияқты тексере алады: дауласатын ештеңе қалмайды."],
       ["Стопты да, мақсатты да санмен жаз: мәміленің R:R-ы ордер бермей тұрып белгілі болсын.", (x) => nums(x.v.stp) >= 1 && nums(x.v.tgt) >= 1 && h.words(x.v.stp) >= 2 && !x.vg(`${x.v.stp} ${x.v.tgt}`).length, "Екі сан да алдын ала белгілі болса, шығынсыздыққа керек ұту үлесін де мәміледен бұрын есептеп қоясың."],
       ["Бес белгінің бәрін ✓ қылып, сауда жасамайтын кемінде үш жағдайды үтірмен бөліп жаз.", (x) => x.all && parts(x.v.no) >= 3, "Жоспардың жартысы - не істемеу. Тыйым алдын ала жазылса, қызу сәтте онымен келіспейсің, орындайсың."],
-    ]));
+    ]);
     root.querySelector("[data-ex]").addEventListener("click", () => {
       const v = h.readForm(root), o = {}; let had = 0;
       PL.forEach(([k, , ph]) => { if (String(v[k] || "").trim()) had++; else o[k] = ph; });
@@ -1014,11 +1001,11 @@
       <p class="mk-f mk-f-b"><button type="button" class="btn secondary" data-ex>Мысалды толтыру (Әлияның 12 мәмілесі)</button> <button type="button" class="btn secondary" data-load>Ойыннан соңғы сессияны жүктеу</button> <button type="button" class="btn secondary" data-undo hidden>Алдыңғы жазбамды қайтару</button></p><p class="mk-note" data-m role="status"></p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><p data-n></p><ol class="mk-tips" data-st></ol><ul class="mk-res" data-r></ul></div></div>`;
     saved(root, h, "review");
-    const tried = calm(root, h.tries(root, "review", [
+    const tried = h.tries(root, "review", [
       ["Мәмілелердің 40%-ынан азын ұтып, күтімі оң болатын кемінде 5 мәміле жаз.", (x) => x.n >= 5 && x.win < 0.4 && x.exp > 1e-9, "Ұту үлесі төмен болса да, журнал пайдада: сирек, бірақ үлкен ұтыс шағын шығындарды жауып тұр."],
       ["Барлығы пайдада аяқталатын, бірақ жолында 5R-дан терең құлдырайтын журнал жаз.", (x) => x.sum > 1e-9 && x.dd > 5, "Соңғы сан жолды жасырады: мұндай құлдырауда көп адам ережесін дәл бұрылар алдында тастап кетер еді."],
       ["30-дан аз мәмілемен кездейсоқтық белгісін ✓ қыл.", (x) => x.n > 0 && x.n < 30 && x.exp > 0 && x.z <= 0.05, "Қысқа журналда сәттілік те осылай көрінуі мүмкін: шектен өткен бір нәтиже дәлел емес, ережені тағы тексеруге себеп."],
-    ]));
+    ]);
     const F = root.querySelector("[name=r]"), U = root.querySelector("[data-undo]"), m = root.querySelector("[data-m]");
     let back = null;
     const put = (t, say) => { if (F.value.trim() && F.value !== t && back === null) back = F.value; F.value = t; U.hidden = back === null; m.textContent = say; draw(); };

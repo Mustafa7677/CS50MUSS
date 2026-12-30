@@ -31,7 +31,7 @@
       <p class="mk-cta"><button type="button" class="btn gold" data-check>Тексеру</button></p><p class="mk-big" data-n aria-live="polite"></p>`;
     const hint = (t) => t.h || (t.opts ? o.pick : "") || o.hint || "";   // тапсырманың өз кеңесі, таңдау сұрағына ортақ кеңес, жалпы кеңес
     const els = list.map((_, i) => box.querySelector(`[name="a${i}"]`));
-    els.forEach((e, i) => { const v = raw0[i] != null ? raw0[i] : ans0[i]; if (v != null) e.value = v; });
+    els.forEach((e, i) => { const v = raw0[i] != null ? raw0[i] : ans0[i]; if (typeof v === "string" || typeof v === "number") e.value = v; });
     els.forEach((e, i) => e.addEventListener("input", () => {
       const li = box.querySelector(`li[data-i="${i}"]`), s = cur();
       li.classList.remove("is-ok", "is-no"); li.querySelector("[data-r]").textContent = "";

@@ -202,6 +202,42 @@ test("8D студиясы: дәл қадам батырмасы, бірлік қ
   expect(errs).toEqual([]);
 });
 
+test("8D студиясы: жолай өткен мән саналмайды, жазылып жатқан мәтін сақталады, тең гармоникалар, бүлінген жазба", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page), s = page.locator(".w8"), f = s.locator('.w8-sls input[name="f"]');
+  const put = (el, v) => el.evaluate((e, x) => { e.value = x; e.dispatchEvent(new Event("input", { bubbles: true })); }, v);
+  await page.goto("academy/waves/w01.html");
+  await s.locator('[data-d="2"] input[type=radio]').first().check();
+  await s.locator("[data-predict]").click();
+  await put(f, "440");   // саусақ 440 арқылы өтіп барады
+  await put(f, "700");
+  await f.dispatchEvent("change");
+  await expect(s.locator("[data-read]")).toContainText("f = 700 Гц");
+  await expect(s.locator('[data-ok="3"]')).toHaveText("");
+  await f.fill("440");
+  await expect(s.locator('[data-ok="3"]')).toHaveText("✓");
+  await s.locator('[name="teach"]').fill("Дыбыс - тербеліс");
+  await page.reload();
+  await expect(s.locator('[name="teach"]')).toHaveValue("Дыбыс - тербеліс");
+  // екі гармоника тең күшті: екеуінің жиілігі де дұрыс жауап
+  await page.goto("academy/waves/w05.html");
+  await s.locator('[data-d="2"] input[type=radio]').first().check();
+  await s.locator("[data-predict]").click();
+  await s.locator('.w8-sls input[name="a3"]').fill("1");
+  for (const v of ["660", "220"]) { await s.locator('[name="fa"]').fill(v); await s.locator("[data-fcheck]").click(); await expect(s.locator("[data-fmsg]")).toHaveText(`Дұрыс: ${v} Гц ✓`); }
+  await s.locator('[name="fa"]').fill("440"); await s.locator("[data-fcheck]").click();
+  await expect(s.locator("[data-fmsg]")).toContainText("Әлі емес");
+  // бүлінген жазба: құрал бәрібір ашылады
+  await page.evaluate(() => localStorage.setItem("ao17:waves", JSON.stringify({ d8: { w01: 5 }, params: { w01: { f: "x" } }, pred: { w01: 99 }, real: { w01: { lvl: "x", streak: "<b>", seed: null } }, srs: { w01: null, w02: { box: "x", due: "x" } }, teach: { w01: 7 }, tries: 3 })));
+  await page.goto("academy/waves/w01.html");
+  await expect(s.locator("[data-count]")).toHaveText("0 / 8 өлшем орындалды");
+  await expect(s.locator("[data-real] .w8-lvl")).toContainText("қатарынан дұрыс жауап: 0");
+  await expect(f).toBeDisabled();
+  await page.goto("academy/waves/index.html");
+  await expect(page.locator('[data-tool="review"] .w8-q')).toHaveAttribute("data-lesson", "w02");
+  expect(errs).toEqual([]);
+});
+
 test("басты бет, мәзір мен футер 8D академиясына апарады", async ({ page }) => {
   // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
   await page.goto("academies.html");

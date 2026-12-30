@@ -1,5 +1,5 @@
 // Мансап академиясы: «Сынап көр» сынақтарының шешімдері (tests/e2e/tries.spec.js)
-const fill = async (a, o) => { for (const [k, v] of Object.entries(o)) await a.locator(`[name=${k}]`).fill(v); };
+const fill = async (a, o) => { for (const [k, v] of Object.entries(o)) { const f = a.locator(`[name=${k}]`); await f.fill(v); await f.blur(); } };
 const README = (title, about) => [title, "", about, "", "![Screenshot](docs/screen.png)", "", "Demo: https://example.github.io/duty", "", "## Features", "- Daily reminder", "",
   "## Run", "```bash", "pip install -r requirements.txt", "python app.py", "```", "", "## Built with", "Python, Flask", "", "## License", "MIT", "", "## Author", "Aigerim, aigerim@example.com"].join("\n");
 

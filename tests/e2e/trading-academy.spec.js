@@ -269,6 +269,7 @@ test("Акциялар құралдары: сабақ мысалдарының �
   await expect(a.locator("[data-pe]")).toHaveText(["10", "50", "20"]);
   await a.locator("[name=e0]").fill("-100");
   await expect(a.locator("[data-pe]").first()).toHaveText("жоқ");
+  await expect(a.locator("[data-c] b")).toHaveText(["20", "50"]);   // P/E кестенің астында да көрінеді
   await open("s09");
   await expect(s).toHaveText("Шығынға шығу ықтималдығы: 1 жылда 39%, 10 жылда 18%");
   await a.locator("[name=k]").focus();
@@ -302,6 +303,38 @@ test("Акциялар: жауап ауысқанда ескі баға кете
   await a.locator("[name=yrs]").fill("3");
   await expect(a.locator("[data-r] .is-no")).toHaveCount(1);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ao17:stocks")).iplan.ok)).toBe(false);
+  await a.locator("[name=yrs]").fill("300");   // шектен тыс сан белгіленеді, жоспарда жазылған күйі тұрады
+  await expect(a.locator("[name=yrs]")).toHaveAttribute("aria-invalid", "true");
+  await a.locator("[name=yrs]").fill("10");
+  await a.locator("[name=rev]").fill("Кейде");
+  await expect(a.locator("[data-r] .is-no")).toHaveText(/қарау уақыты нақты.*Ауыстыр: кейде/);
+});
+
+test("Акциялар: «Сынап көр» дұрыс жолды қабылдайды, жақын қатені қабылдамайды; бүлінген жазба құралды тоқтатпайды", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page), a = page.locator(".mk-app[data-tool]"), li = page.locator(".mk-try li");
+  const at = async (id, junk) => { await page.goto(`academy/stocks/${id}.html`); await page.evaluate((j) => { localStorage.clear(); if (j) localStorage.setItem("ao17:stocks", j); }, junk || ""); await page.reload(); };
+  const set = async (o) => { for (const k in o) await a.locator(`[name=${k}]`).fill(String(o[k])); await a.locator(`[name=${Object.keys(o).pop()}]`).dispatchEvent("change"); };
+  for (const [id, n, no, yes] of [
+    ["s03", 2, { d0: 2, d1: 2, d2: 2, d3: 2, d4: "2,3", c0: 100, c1: 100, c2: 100, c3: 100, c4: 100 }, { d0: 7 }],
+    ["s08", 0, { n: 3 }, { n: 4 }],
+    ["s10", 1, { fall: "Нарық 20 пайыз түссе, ештеңе сатпаймын" }, { fall: "Үш ай ештеңе сатпаймын" }],
+    ["s10", 1, { fall: "Біраз күтемін, мүмкін 3 ай" }, { fall: "30 күннен кейін ғана шешім қабылдаймын" }],
+    ["s10", 0, { mon: 1000, yrs: 100 }, { mon: "5 000", yrs: 17 }],
+  ]) {
+    await at(id);
+    await set(no);
+    await page.waitForTimeout(150);
+    await expect(li.nth(n), `${id}: ${JSON.stringify(no)}`).not.toHaveClass(/is-ok/);
+    await set(yes);
+    await expect(li.nth(n), `${id}: ${JSON.stringify(yes)}`).toHaveClass(/is-ok/);
+  }
+  for (const [id, k] of [["s08", "basket"], ["s06", "div"], ["s02", "market"]]) for (const j of ['"x"', "5", '{"ans":[{},9],"v":{},"n":[1],"tried":"x"}']) {
+    await at(id, `{"${k}":${j}}`);
+    await expect(a.locator("[data-s]")).toHaveText(/\S/);
+    await expect(a).not.toContainText(/object|NaN|undefined/);
+  }
+  expect(errs).toEqual([]);
 });
 
 test("басты бет, мәзір мен футер екі академияға апарады", async ({ page }) => {

@@ -70,6 +70,10 @@ test("машинаны үйрету: 2 мысал мен біржақты мыс
   expect((await store(page)).teach.ok).toBe(true);
   for (const c of await app.locator(".al-items input").all()) await c.check();
   await expect(app.locator("[data-s]")).toHaveText("Сынайтын зат қалмады.");
+  // сабақтағы Нұрдың мысалы: сәбізге екі түрдің мысалы бірдей жақын, құрал оны жасырмайды
+  for (const [k, c] of (await app.locator(".al-items input").all()).entries()) await c.setChecked([0, 2, 5, 6].includes(k));
+  await expect(app.locator("[data-s]")).toContainText("7 / 8");
+  await expect(app.locator("[data-m]")).toContainText("Жаңылғаны: Сәбіз. Оған екі түрдің мысалы бірдей жақын тұр.");
 });
 
 test("промпт: бұлыңғыр промпт 0 / 5, мысал промпт 5 / 5, бірақ өз мәтінді өшірмейді және паспортқа саналмайды", async ({ page }) => {
@@ -100,6 +104,7 @@ test("нейрон: перцептрон ЖӘНЕ амалын бірнеше д
   await expect(app.locator("[data-t] tr").first()).toContainText("−0,8");
   await app.locator("[name=w1]").fill("5000");
   await expect(app.locator("[data-w]")).toHaveText("w₁ үшін −100 мен 100 аралығындағы сан жаз. Әзірге есепте: 100.");
+  await expect(app.locator("[name=w1]")).toHaveAttribute("aria-invalid", "true");
   await app.locator("[name=target]").selectOption("xor");
   await expect(app.locator("[data-s]")).toContainText("XOR");
 });
@@ -148,6 +153,45 @@ test("шифр: Цезарь шифрлайды, ашады және кілтс�
   expect(st.cipher.ok).toBe(true);
   expect(JSON.stringify(st)).not.toContain("бала");
   await expect(app.locator("[data-x]")).toContainText("41 4f 31 37");
+  await page.goto("academy/ailit/index.html");
+  await expect(page.locator('[data-pack="cipher"]')).toHaveClass(/is-done/);   // паспорттың жетінші тармағы
+  await expect(page.locator("[data-pack]")).toHaveCount(7);
+});
+
+test("бүлінген жазба: тоғыз құрал да ашылады, өріске бөтен мән түспейді", async ({ page }) => {
+  const errs = collectErrors(page), bad = { spot: { ans: ['"]', {}, 5] }, safe: "x", verify: [1], honest: { note: { u1: true, tool: { a: 1 } } }, teach: { train: [1.5, 1e21, "a]", null] }, prompt: { p: {} },
+    neuron: { v: { w1: {}, target: "z" } }, knn: { v: "x", tried: { a: 1 } }, cipher: "x", tries: "x" };
+  await page.addInitScript((v) => localStorage.setItem("ao17:ailit", v), JSON.stringify(bad));
+  for (const id of IDS) {
+    await page.goto(`academy/ailit/${id}.html`);
+    await expect(page.locator(".mk-try li"), id).toHaveCount(3);
+    await expect(page.locator(".mk-app"), id).not.toContainText(/ашылмады|undefined|NaN|\[object/);
+  }
+  expect(errs).toEqual([]);
+});
+
+test("«Сынап көр» жалған жолмен орындалмайды: мысалдың көшірмесі, орысша мәтін, қате сан; шифрды көшіріп бұзу саналады", async ({ page }) => {
+  const ok = page.locator(".mk-try li.is-ok"), app = page.locator(".mk-app");
+  await page.goto("academy/ailit/a04.html");
+  await app.locator("[name=p]").fill(await app.locator("[name=p]").getAttribute("placeholder"));
+  await expect(app.locator("[data-s]")).toContainText("5 / 5");
+  await app.locator("[name=p]").fill("Объясни мне пожалуйста что такое фотосинтез и как он работает в клетках растений а также почему листья зелёные летом и жёлтые осенью каждый год снова");
+  await app.locator("[name=p]").blur();
+  await page.goto("academy/ailit/a08.html");
+  await app.locator("[name=y]").fill("0");
+  await app.locator("[name=x]").fill("7x");
+  await page.waitForTimeout(1000);
+  await expect(ok).toHaveCount(0);
+  await app.locator("[name=x]").fill("7");
+  await expect(ok).toHaveCount(1);
+  await page.goto("academy/ailit/a04.html");
+  await expect(ok).toHaveCount(0);
+  await page.goto("academy/ailit/a09.html");
+  await app.locator("[name=t]").fill("мұз, тұз, құм");
+  await app.getByRole("button", { name: "Шифрла", exact: true }).click();
+  await app.getByRole("button", { name: "Нәтижені өріске қой" }).click();
+  await app.getByRole("button", { name: "Кілтсіз бұз" }).click();
+  await expect(ok).toHaveCount(1);
 });
 
 test("каталог пен футер ЖИ сауаттылығы академиясына апарады", async ({ page }) => {

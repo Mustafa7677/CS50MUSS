@@ -4,10 +4,11 @@ const zero = (a) => a.locator("[data-reset]").click();
 // ұяшықты керек гейт шыққанша басамыз: cell(q, баған, гейт)
 const cell = async (a, q, k, g) => { const b = a.locator(`[data-q="${q}"][data-k="${k}"]`); for (let i = 0; i < 6 && (await b.textContent()).trim() !== g; i++) await b.click(); };
 const cnot = async (a, k, c, t) => { await cell(a, c, k, "●"); await cell(a, t, k, "⊕"); };
-const slide = (a, o) => a.evaluate((r, v) => { for (const [k, x] of Object.entries(v)) { const i = r.querySelector(`[name="${k}"]`); i.value = String(x); i.dispatchEvent(new Event("input", { bubbles: true })); } }, o);
-const rows = async (a, on) => {
-  for (let i = 0; i < 8; i++) { const b = a.locator(`button[data-r="${i}"]`); if (on.includes(i + 1) !== ((await b.getAttribute("aria-pressed")) === "true") && on.includes(i + 1)) await b.click(); }
-  for (let i = 0; i < 8; i++) { const b = a.locator(`button[data-r="${i}"]`); if (!on.includes(i + 1) && (await b.getAttribute("aria-pressed")) === "true") await b.click(); }
+const slide = (a, o) => a.evaluate((r, v) => { for (const [k, x] of Object.entries(v)) { const i = r.querySelector(`[name="${k}"]`); i.value = String(x); i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); } }, o);
+// жүктеме көп кезде бет жылжып тұрса, бір басу жоғалуы мүмкін: жол керек күйге келгенше қайталаймыз
+const press = async (b, on) => { for (let i = 0; i < 4 && ((await b.getAttribute("aria-pressed")) === "true") !== on; i++) await b.click(); };
+const rows = async (a, on) => {   // алдымен қосамыз, сосын артығын аламыз: соңғы жолды алып тастауға болмайды
+  for (const want of [true, false]) for (let i = 0; i < 8; i++) if (on.includes(i + 1) === want) await press(a.locator(`button[data-r="${i}"]`), want);
 };
 module.exports = [
   ["q01", "qubit", async (a) => {

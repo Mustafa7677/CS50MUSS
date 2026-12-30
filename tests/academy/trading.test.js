@@ -208,6 +208,6 @@ test("Акциялар: өрістегі сан мен сан жазу", () => {
   for (const t of ["", " ", "abc", "12abc", "1e9", "-", "1,2,3"]) assert.ok(Number.isNaN(S.strict(t)), t);
   const F = S.fmt;
   assert.deepStrictEqual([F.ps(4), F.ps(-2), F.ps(0), F.ps(-0.001, 2)], ["+4%", "−2%", "0%", "0%"]);
-  assert.deepStrictEqual([F.big(1e10), F.big(15000), F.big(2.5e12)], ["10\u00a0млрд", "15\u00a0000", "2,5\u00a0трлн"]);
+  assert.deepStrictEqual([F.big(1e10), F.big(15000), F.big(2.5e12), F.big(999999999)], ["10\u00a0млрд", "15\u00a0000", "2,5\u00a0трлн", "1\u00a0млрд"]);
   assert.deepStrictEqual([F.share(1e-5), F.share(3e-11), F.share(0.075), F.share(1999999 / 2e6), F.share(1)], ["0,001%", "0,000000003%", "7,5%", "99,99%", "100%"]);
 });
