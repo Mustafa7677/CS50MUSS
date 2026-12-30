@@ -522,6 +522,14 @@ def sat_road():
     return "".join(out)
 
 
+# JavaScript жоқ болса, бос қара бет емес, финал көрінеді: академияның аты, сілтемесі және басқа фильмдер
+NOSCRIPT = """<noscript><style>
+.sc.fin { visibility: visible; }
+#ui, .hint, .skipb, #dust, #grain, #flash, .letterbox { display: none !important; }
+</style></noscript>
+"""
+
+
 def build_academy(name, out_dir, extra, rng):
     s = (ROOT / "film/src" / f"academy-{name}.html").read_text(encoding="utf8")
     base = (ROOT / "film/src/base.css").read_text(encoding="utf8") + (ROOT / "film/src/academy.css").read_text(encoding="utf8")
@@ -533,6 +541,7 @@ def build_academy(name, out_dir, extra, rng):
         while k in s:   # бірнеше рет кездессе, әрқайсысы өз нұсқасын алады (тізім берілсе)
             s = s.replace(k, v.pop(0) if isinstance(v, list) else v, 1)
     assert "{{" not in s, f"{name}: толтырылмаған орын қалды"
+    s = s.replace("</head>", NOSCRIPT + "</head>", 1)
     out = ROOT / "film" / out_dir / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(s, encoding="utf8")

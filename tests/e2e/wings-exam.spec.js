@@ -54,13 +54,13 @@ async function solve(page, wrong = [], skip = [], hand = false) {
 async function finish(page) { await page.click("[data-fin]"); await page.click(".wx-dlg [data-end]"); await expect(page.locator(".wx-res")).toBeVisible(); }
 
 test("мазмұны бар әр академияда екі бет пен қор бар; бет жүктелгенде ештеңе жазылмайды", async ({ page, context }) => {
-  test.setTimeout(240_000);   // әр академияға екі бет
+  test.setTimeout(600_000);   // 20 академияға дейін, әрқайсысына екі бет
   await blockFonts(context);
   const errs = collectErrors(page), W = path.join(ROOT, "tools/academy/wings");
   const ids = fs.readdirSync(W).filter((d) => fs.statSync(path.join(W, d)).isDirectory() && fs.existsSync(path.join(ROOT, "academy", d, "bank.js")));
   expect(ids).toEqual(expect.arrayContaining(["business", "finance", "agi"]));
   for (const id of ids) for (const f of ["exam.html", "review.html"]) {
-    await page.goto(`academy/${id}/${f}`);
+    await page.goto(`academy/${id}/${f}`, { waitUntil: "domcontentloaded" });   // defer скрипттері осыған дейін орындалады
     await expect(page.locator(".wx-app .wx-panel")).toBeVisible();
     const st = await page.evaluate((k) => { const m = document.getElementById("main"); return { ls: localStorage.getItem(k), run: Object.keys(sessionStorage).filter((x) => x.startsWith("ao17:exam:") || x.startsWith("ao17:review")), key: m.dataset.mkKey, aid: m.dataset.academy, h1: document.querySelectorAll("h1").length, crumb: document.querySelectorAll("p.ac-crumb a").length, a: m.style.getPropertyValue("--a2") }; }, "ao17:" + id);
     expect(st, id).toMatchObject({ ls: null, run: [], key: "ao17:" + id, aid: id, h1: 1, crumb: 2 });
@@ -266,7 +266,7 @@ test("қайталау: карточка жоқта сабақ ұсынады, �
   await expect(page.locator("[data-g]")).toHaveCount(0);
   await page.click("[data-open]");
   await expect(page.locator(".wx-term")).toHaveText(t[0][0]);
-  await expect(page.locator("[data-g] b")).toHaveText(["Білмедім", "Қиын", "Білдім"]);
+  await expect(page.locator("[data-g] b")).toHaveText(["Білмедім", "Қиналдым", "Білдім"]);
   await page.keyboard.press("1");   // бірінші карточка: білмедім, сеанс соңында қайта келеді
   await expect(page.locator(".wx-def")).toHaveText(t[1][2]);
   for (const g of [1, 2, 2, 2, 2, 2]) { await page.click("[data-open]"); await page.click(`[data-g="${g}"]`); }

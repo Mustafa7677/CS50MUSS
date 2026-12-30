@@ -499,7 +499,7 @@
       $("[data-back]").innerHTML = `<div class="wx-open"><p class="wx-term">${esc(t.kk)}</p><p class="wx-en" lang="en">${esc(t.en)}</p>${t.ex ? `<p class="wx-exm">Мысалы: ${esc(t.ex)}</p>` : ""}</div>${m < 0 ? "" : `<p class="wx-typed ${["is-no", "is-mid", "is-ok"][m]}">${ic(m ? "ok" : "no")}<span>${m === 2 ? "Дәл жаздың." : m === 1 ? `Ұғым дұрыс, жазуын салыстыр: «${esc(typed.trim())}».` : typed.trim() ? `Сен жазғаның: «${esc(typed.trim())}».` : "Бұл жолы есіңе түспеді."}</span></p>`}`;
       $("[data-live]").textContent = `Жауабы: ${t.kk}. ${m < 0 ? "" : $(".wx-typed span").textContent}`;   // фокус бағаға көшеді, жауаптың өзі осылай оқылады
       const hint = m < 0 ? -1 : m === 2 ? 2 : m === 1 ? 1 : 0;
-      $("[data-grade]").innerHTML = `<p class="wx-gq" id="wx-gq">Қаншалықты есіңде?</p><div class="wx-grade" role="group" aria-labelledby="wx-gq">${["Білмедім", "Қиын", "Білдім"].map((x, g) => `<button type="button" data-g="${g}"${g === hint ? ' class="is-hint"' : ""}><b>${x}</b><small>${dd(g)}</small></button>`).join("")}</div>`;
+      $("[data-grade]").innerHTML = `<p class="wx-gq" id="wx-gq">Қаншалықты есіңде?</p><div class="wx-grade" role="group" aria-labelledby="wx-gq">${["Білмедім", "Қиналдым", "Білдім"].map((x, g) => `<button type="button" data-g="${g}"${g === hint ? ' class="is-hint"' : ""}><b>${x}</b><small>${dd(g)}</small></button>`).join("")}</div>`;
       $(`[data-g="${hint < 0 ? 2 : hint}"]`).focus({ preventScroll: true });
       const r = $("[data-grade]").getBoundingClientRect();
       if (r.bottom > innerHeight - 70) scrollBy({ top: r.bottom - innerHeight + 84, behavior: still() ? "auto" : "smooth" });

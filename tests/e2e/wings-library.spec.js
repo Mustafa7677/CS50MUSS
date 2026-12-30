@@ -291,13 +291,18 @@ test.describe("Форматтар: ойнатқыш", () => {
     await expect(play.first()).not.toHaveClass(/is-on/);
     expect(await page.evaluate(() => AO17FormatLib.audio.playbackRate)).toBe(1.25);
     // қайта кіргенде жалғастыру түймесі
-    await page.evaluate((s) => { const x = JSON.parse(localStorage.getItem("ao17:lib")); x.last = Object.assign({}, x.last, { src: s, k: "f" }); x.p = { [s]: 20 }; localStorage.setItem("ao17:lib", JSON.stringify(x)); AO17FormatLib.now.over = true; }, src1);
+    await play.first().click();
+    await page.waitForFunction(() => AO17FormatLib.audio.currentTime >= 19.5);
+    await page.evaluate(() => AO17FormatLib.audio.pause());
+    await expect(play.first()).toHaveAttribute("aria-pressed", "false");
     await page.reload();
     const go = panel(page).getByRole("button", { name: /Жалғастыру/ });
-    await expect(go).toContainText("0:20");
+    await expect(go).toContainText(/0:2\d/);
     await go.click();
     await page.waitForFunction(() => AO17FormatLib.audio.currentTime >= 19.5);
-    // соңы: қанат көтеріледі, кезек келесіге өтеді
+    // басынан қайта тыңдап, соңына жетті: қанат көтеріледі, кезек келесіге өтеді
+    await box.getByRole("slider").fill("0");
+    await page.waitForFunction(() => AO17FormatLib.audio.currentTime < 15);
     const [a, l] = await play.first().evaluate((b) => [b.closest("li").dataset.a, b.closest("li").dataset.l]);
     expect(await page.evaluate((k) => localStorage.getItem("ao17:" + k), a)).toBeNull();
     await page.evaluate(() => AO17FormatLib.audio.dispatchEvent(new Event("ended")));
@@ -341,6 +346,7 @@ test.describe("Форматтар: ойнатқыш", () => {
 test.describe("Форматтар: көрініс пен қолжетімділік", () => {
   for (const [w, theme] of [[360, "light"], [390, "dark"], [768, "light"], [1366, "dark"]]) {
     test(`${w} px, ${theme}: көлденең асу жоқ, axe таза`, async ({ browser }) => {
+      test.slow();   // сегіз қойындының әрқайсысында axe
       const ctx = await browser.newContext({ viewport: { width: w, height: 850 }, colorScheme: theme, reducedMotion: "reduce", bypassCSP: true });
       const page = await ctx.newPage();
       await page.goto(PAGE);
@@ -353,7 +359,8 @@ test.describe("Форматтар: көрініс пен қолжетімділ�
         expect(await panel(page).locator("[data-list]").evaluate((u) => [...u.querySelectorAll(":scope > li")].filter((li) => [...li.children].some((c) => [c, ...c.children].some((x) => x.getBoundingClientRect().right > li.getBoundingClientRect().right + 1))).length), `${f.s}: элемент ұяшығынан шықпайды`).toBe(0);
         // axe түсі фонымен бірдей жазуды «жасырын» деп аттап кетеді: код белгісінің түсін бөлек өлшейміз
         if (f.s === "qural" && await panel(page).locator(".wlb-code").count()) expect(await panel(page).locator(".wlb-code").first().evaluate((x) => { const L = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((n) => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }, s = getComputedStyle(x), a = L(s.color), b = L(s.backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); })).toBeGreaterThan(7);
-        const v = await page.evaluate(() => axe.run(document.body, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] }).then((r) => r.violations.filter((x) => /serious|critical/.test(x.impact)).map((x) => x.id + ": " + x.nodes.slice(0, 3).map((n) => n.target).join(" | "))));
+        // бірінші қойындыда бүкіл бет, қалғанында кітапхана мен ойнатқыш қана тексеріледі: беттің қаңқасы өзгермейді
+        const v = await page.evaluate((all) => axe.run(all ? document.body : { include: [".wlb", ".wlb-play"].filter((s) => document.querySelector(s)) }, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] }).then((r) => r.violations.filter((x) => /serious|critical/.test(x.impact)).map((x) => x.id + ": " + x.nodes.slice(0, 3).map((n) => n.target).join(" | "))), f === Object.values(DATA.f)[0]);
         expect(v, f.s).toEqual([]);
       }
       await ctx.close();

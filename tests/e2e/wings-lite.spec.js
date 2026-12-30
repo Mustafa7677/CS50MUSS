@@ -39,6 +39,7 @@ test("әр бетте: жолақтың сілтемелері бар бөлім
 });
 
 test("ойын мен дерек басқанша жүктелмейді; бет ашылғанда ештеңе жазылмайды; жеңіл бөлігі 3 КБ-тан аспайды", async ({ page }) => {
+  test.setTimeout(240_000);   // бес бет, біреуі - ең ауыр математика лекциясы
   const zlib = require("zlib");
   expect(zlib.gzipSync(fs.readFileSync(path.join(ROOT, "assets/js/ao-wings-lite.js"))).length).toBeLessThan(3072);
   await blockFonts(page.context());

@@ -26,7 +26,7 @@ for (const f of FILMS) {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`film/${f.dir}/index.html`);
     await page.waitForFunction(() => window.AO17Film);
-    await expect.poll(() => T(page)).toBeGreaterThan(.4);
+    await expect.poll(() => T(page), { timeout: 15000 }).toBeGreaterThan(.4);   // бір кадр ең көбі 0,05 с қосады: баяу машинада ұзағырақ күтеміз
     const n = await page.evaluate(() => window.AO17Film.scenes.length);
     expect(n).toBe(5);
     const end = await page.evaluate(() => window.AO17Film.END);
@@ -114,6 +114,57 @@ for (const d of MORE) test(`${d}: 360 px телефонда әр сахнаны�
   await ctx.close();
 });
 
+for (const d of MORE) test(`${d}: көлденең телефон мен 200% масштаб - мәтін «Өткізу» мен шкаланың арасына сыяды, сызбаны баспайды`, async ({ browser }) => {
+  for (const [width, height] of [[844, 390], [683, 384]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    await blockFonts(ctx);
+    const page = await ctx.newPage();
+    await page.goto(`film/${d}/index.html`);
+    await page.waitForFunction(() => window.AO17Film);
+    await page.evaluate(() => document.fonts.ready);
+    for (let k = 0; k < 5; k++) {
+      await page.evaluate((i) => { const F = window.AO17Film, C = F.CH.concat([F.END]); F.seek(C[i] + .8 * (C[i + 1] - C[i])); }, k);
+      await page.waitForTimeout(150);
+      const bad = await page.evaluate((i) => {
+        const out = [], sc = [...document.querySelectorAll("#stage .sc")][i], box = (e) => e.getBoundingClientRect();
+        const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+        const txt = [...sc.querySelectorAll(".txt > *, .hd > *")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return { r: g.getBoundingClientRect(), s: e.textContent.trim().slice(0, 30) }; });
+        const skip = document.querySelector("#skip"), bar = box(document.querySelector("#ui .bar")), art = [...sc.querySelectorAll(".art text")].map(box).filter((r) => r.width);
+        if (!txt.length) out.push("мәтін жоқ");
+        for (const { r, s } of txt) {
+          if (r.top < 0 || r.bottom > bar.top || r.left < 0 || r.right > innerWidth) out.push(`экраннан шықты: ${s}`);
+          if (hit(r, box(document.querySelector(".brand"))) || (!skip.hidden && hit(r, box(skip)))) out.push(`батырманың астында: ${s}`);
+          if (art.some((a) => hit(a, r))) out.push(`сызбаның үстінде: ${s}`);
+        }
+        return out;
+      }, k);
+      expect(bad, `${width}x${height}, ${k}-сахна`).toEqual([]);
+    }
+    await ctx.close();
+  }
+});
+
+test("JavaScript жоқ болса: фильмнің бүкіл мәтіні мен академияға сілтеме бетте тұрады", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await blockFonts(ctx);
+  const page = await ctx.newPage();
+  for (const f of FILMS) {
+    await page.goto(`film/${f.dir}/index.html`);
+    await expect(page.locator(`${f.fin} .cta a.go`), f.dir).toBeVisible();
+    await expect(page.locator(`${f.fin} .cta a.go`), f.dir).toHaveAttribute("href", f.go);
+    await expect(page.locator("#ui"), f.dir).toBeHidden();        // істемейтін батырма көрінбейді
+    await expect(page.locator("#skip"), f.dir).toBeHidden();
+    if (f.fin !== "#f4") continue;                                // алғашқы алты фильмде тек финал көрінеді
+    for (let k = 0; k < 4; k++) {
+      await expect(page.locator(`#f${k} h2`), `${f.dir}, ${k}-сахна`).toBeVisible();
+      await expect(page.locator(`#f${k} .lead`), `${f.dir}, ${k}-сахна`).toBeVisible();
+    }
+  }
+  await page.locator("#f4 .cta a.go").click();                    // бетті айналдырып, сілтемені басуға болады
+  await expect(page).toHaveURL(/academy\/is\/index\.html$/);
+  await ctx.close();
+});
+
 test("трейдинг пен акция фильмдері: ақша шартты екені мен тәуекел ашық айтылады", async ({ page }) => {
   await blockFonts(page.context());
   for (const [d, words] of [["trading", ["Нақты ақша мен нақты сауда жоқ", "қаржылық кеңес емес", "жоғалтуға болады"]], ["stocks", ["нақты ақша керек емес", "қаржылық кеңес емес", "түсуі мүмкін"]]]) {
@@ -158,7 +209,7 @@ test("бүкіл жол: «Шақыру» → академия бірден аш
   await page.waitForFunction(() => window.AO17Film);
   await page.evaluate(() => window.AO17Film.seek(window.AO17Film.END - .01));
   await page.click("#s8 .w-math");
-  await page.waitForURL(/\/math\/(index\.html)?$/);                     // академия беті де фильмге мәжбүрлеп апармайды
+  await page.waitForURL(/\/math\/(index\.html)?$/, { waitUntil: "domcontentloaded" });                     // академия беті де фильмге мәжбүрлеп апармайды
   await page.waitForTimeout(600);
   expect(page.url()).not.toContain("film/");
   await expect(page.locator("a.ac-film")).toHaveAttribute("href", "../film/math/");
@@ -166,7 +217,7 @@ test("бүкіл жол: «Шақыру» → академия бірден аш
   await page.waitForFunction(() => window.AO17Film);
   await expect.poll(() => page.evaluate(() => window.AO17Film.t)).toBeGreaterThan(.3);
   await page.evaluate(() => window.AO17Film.seek(window.AO17Film.END - .2));
-  await page.waitForURL(/\/math\/(index\.html)?$/, { timeout: 15000 });
+  await page.waitForURL(/\/math\/(index\.html)?$/, { timeout: 15000, waitUntil: "domcontentloaded" });   // ауысудың өзі тексеріледі, суреттердің жүктелуі емес
   await page.waitForTimeout(400);
   expect(page.url()).not.toContain("film/");
 });

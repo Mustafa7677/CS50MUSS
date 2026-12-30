@@ -460,7 +460,7 @@ def film3d_page():
     <div class="um-stage">
       <canvas class="um-cv" aria-hidden="true"></canvas>
       <div class="um-site" aria-label="AO17 сайтының беті">
-        <a class="um-a um-a1" href="{p}index.html#academies">Академияны таңдау</a>
+        <a class="um-a um-a1" href="{p}academies.html">Академияны таңдау</a>
         <a class="um-a um-a2" href="{p}lectures/week-0.html">CS50x-тен бастау</a>
         <a class="um-a um-a0" href="{p}index.html">AO17 басты беті</a>
       </div>

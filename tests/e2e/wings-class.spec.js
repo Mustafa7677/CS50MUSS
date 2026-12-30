@@ -24,6 +24,8 @@ test("20 минуттық сабақ пернемен басынан соңын�
   await openClass(page, "academy/business/b01.html?taqta=20");
   const mins = (await page.locator(".wt-pb li:not(.is-off) b").allInnerTexts()).map((t) => parseInt(t, 10));
   expect(mins.reduce((a, b) => a + b, 0)).toBe(20);
+  // main.js бірінші кірген күнді бет ашылған соң кідіріп жазады: соны күтіп, сосын ғана салыстырамыз
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cs50kz:first"))).not.toBeNull();
   const before = await page.evaluate(() => JSON.stringify(localStorage));
   await page.keyboard.press("ArrowRight");
   const seen = new Set(), bad = [];
@@ -105,7 +107,7 @@ test("пернелер: Esc жауып, фокусты батырмаға қай
 
 for (const [w, h, theme] of [[1366, 768, "light"], [1024, 768, "dark"], [390, 844, "light"], [360, 740, "dark"]]) {
   test(`${w}x${h} ${theme}: көлденең жылжымайды, axe таза, батырмалары 44px`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(240_000);   // тоғыз қадамның әрқайсысында толық axe
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
     await openClass(page, "academy/business/b01.html?taqta=45");

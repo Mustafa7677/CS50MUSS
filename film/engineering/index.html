@@ -219,7 +219,37 @@ a { color: inherit; }
 
 :root { --ac: #fdba74; --ac2: #c2410c; }
 
+.h-m, .h-l { text-wrap: balance; }
+.txt .lead, .fin .lead { text-wrap: pretty; }
+@media (max-height: 500px) and (orientation: landscape) {
+  html .art, html .lay-c .art { left: 68%; top: 44%; width: min(56vw, 104vh); }
+  html .lay-l .art { left: 32%; }
+  html .txt, html .lay-c .txt { left: max(18px, 3%); bottom: 96px; width: 35%; --cx: 0px; text-align: left; }
+  html .lay-l .txt { left: auto; right: max(18px, 3%); }
+  .txt .h-m { font-size: clamp(19px, 2.8vw, 25px); }
+  .txt .lead, .fin .hd .lead { font-size: 14px; line-height: 1.42; margin-top: 8px; }
+  .txt .kicker { font-size: 13px; margin: 0 0 6px; }
+  .cap { min-height: 0; }
+  .hint { top: 26px; }
+  .fin .hd { top: 41%; }
+  .fin .hd .h-l, .fin .hd .h-l.lg { font-size: clamp(24px, 4vw, 34px); }
+  .fin .hd .kicker { margin: 0 0 6px; }
+  .cta { margin-top: 14px; }
+  .more { margin-top: 10px; }
+}
+
 </style>
+<noscript><style>
+html, body { height: auto; overflow: visible; }
+body { touch-action: auto; }
+#ui, .hint, .skipb, #dust, #grain, #flash, .letterbox, .fin .emb, .art [data-a*="out "], .art [data-a*="along"] { display: none !important; }
+.top { position: static; padding-bottom: 14px; }
+#stage { position: static; overflow: visible; contain: none; }
+.sc { position: static; visibility: visible; contain: none; padding: 36px 5vw; }
+html .cam, html .sc .lyr { position: static; width: auto; max-width: 760px; margin: 0 auto; translate: none; text-align: left; }
+html .sc .art { margin-bottom: 22px; }
+html .fin .hd { text-align: center; }
+</style></noscript>
 </head>
 <body>
 <a class="sr" href="#stage" id="skipLink">Фильмді өткізіп, академияға өту</a>
@@ -285,7 +315,7 @@ a { color: inherit; }
     <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Фильмнің уақыты" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="fill"></div></div>
   </div>
 </div>
-<script type="application/json" id="film-cfg">{"lang": "kk", "dur": [7.5, 8, 8.5, 8.5, 9], "drone": [43.7, 65.4, 87.3]}</script>
+<script type="application/json" id="film-cfg">{"lang": "kk", "dur": [7.5, 8, 8.5, 8.5, 9], "drone": [43.7, 65.4, 87.3], "i18n": {"stillHint": "Тарауды шкаладан не ← → пернелерімен ауыстыр"}}</script>
 <script>
 /* © 2026 AO17 командасы. AO17 фильмдерінің ортақ қозғалтқышы (академия фильмдері осыны қолданады).
    «Шақыру» фильмінің (film/src/film.html) архитектурасы, деректермен басқарылатын түрде:

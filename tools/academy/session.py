@@ -58,12 +58,14 @@ def _shell(view, inner):
 
 
 def index_html():
+    import film_kit as FK   # tools/film_kit.py: академия фильмінің сілтемесі
     return """      <header class="ss-hero">
         <div>
           <h1>Сессия академиясы</h1>
           <p class="ss-sub">1-рубежка, 2-рубежка және сессия: бағдарламалау мен математика</p>
           <p class="ss-lede">Университеттегі әр бақылауға жоспармен дайындал. Бақылаудың күнін қосасың, академия қанша күн қалғанын, дайындық деңгейіңді және бүгін қай тақырыпты оқу керегін көрсетеді. Сынақ нағыз бақылаудай өтеді: уақыт өлшенеді, кеңес жоқ, соңында 100 балдық баға мен әріптік баға, ал қате тақырыптар «Әлсіз тақырыптар» тізіміне түседі.</p>
           <p class="ss-act"><a class="btn gold" href="math.html">Математика рубежкасы</a> <a class="btn secondary" href="code.html">Бағдарламалау рубежкасы</a></p>
+          <!--film-->
         </div>
         <aside class="ss-book" aria-labelledby="h-book">
           <h2 id="h-book">Рубежка қалай құралады</h2>
@@ -117,7 +119,7 @@ def index_html():
           <li>Тексеру ереже негізінде: дұрыс жауап алдын ала белгілі. Жасанды интеллект қолданылмайды.</li>
         </ul>
         <p class="ss-act"><button type="button" class="btn secondary" data-ss-reset>Деректі өшіру</button></p>
-      </section>"""
+      </section>""".replace("<!--film-->", FK.link_html("session", "../../"))
 
 
 def code_html():

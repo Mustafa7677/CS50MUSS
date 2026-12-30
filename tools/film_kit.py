@@ -236,7 +236,7 @@ SHORT = {   # «Басқа фильмдер» тізіміндегі қысқа 
     "mobile": "Мобильді қосымша", "qa": "QA және тест", "examlab": "Exam Lab", "codeexam": "Code Exam",
     "ailit": "ЖИ сауаттылығы", "session": "Сессия", "world": "World Simulator", "agi": "AI Research", "robotics": "Робототехника",
     "quantum": "Кванттық есептеу", "future": "Future Systems", "trading": "Трейдинг", "stocks": "Акциялар", "waves": "Толқын мен дыбыс",
-    "se": "8D: SE", "is": "8D: IS", "math": "Математика",
+    "se": "8D университеті: SE", "is": "8D университеті: IS", "math": "Математика",
     "cs": "CS Universe", "ielts": "IELTS", "sat": "Digital SAT", "code": "Бағдарламалау",
 }
 
@@ -282,6 +282,43 @@ def scene_html(i, sc, last, colors, lang):
             f'    </div>\n  </section>\n')
 
 
+# Барлық kit фильміне ортақ қосымша (film/src/kit.css үстіне). Тақырыптың соңғы сөзі жалғыз қалмайды; аласа экранда (көлденең
+# телефон, 200% масштаб) мәтін «Өткізу» мен шкаланың арасына сыяды, маршрут та сызба мен мәтін қатар тұратын түрге көшеді.
+FIT_CSS = """
+.h-m, .h-l { text-wrap: balance; }
+.txt .lead, .fin .lead { text-wrap: pretty; }
+@media (max-height: 500px) and (orientation: landscape) {
+  html .art, html .lay-c .art { left: 68%; top: 44%; width: min(56vw, 104vh); }
+  html .lay-l .art { left: 32%; }
+  html .txt, html .lay-c .txt { left: max(18px, 3%); bottom: 96px; width: 35%; --cx: 0px; text-align: left; }
+  html .lay-l .txt { left: auto; right: max(18px, 3%); }
+  .txt .h-m { font-size: clamp(19px, 2.8vw, 25px); }
+  .txt .lead, .fin .hd .lead { font-size: 14px; line-height: 1.42; margin-top: 8px; }
+  .txt .kicker { font-size: 13px; margin: 0 0 6px; }
+  .cap { min-height: 0; }
+  .hint { top: 26px; }
+  .fin .hd { top: 41%; }
+  .fin .hd .h-l, .fin .hd .h-l.lg { font-size: clamp(24px, 4vw, 34px); }
+  .fin .hd .kicker { margin: 0 0 6px; }
+  .cta { margin-top: 14px; }
+  .more { margin-top: 10px; }
+}
+"""
+# JavaScript жоқ болса: сахналар бірінен кейін бірі тұратын кәдімгі бет, сызбасы дайын күйінде, академияға сілтеме ашық.
+NOSCRIPT = """<noscript><style>
+html, body { height: auto; overflow: visible; }
+body { touch-action: auto; }
+#ui, .hint, .skipb, #dust, #grain, #flash, .letterbox, .fin .emb, .art [data-a*="out "], .art [data-a*="along"] { display: none !important; }
+.top { position: static; padding-bottom: 14px; }
+#stage { position: static; overflow: visible; contain: none; }
+.sc { position: static; visibility: visible; contain: none; padding: 36px 5vw; }
+html .cam, html .sc .lyr { position: static; width: auto; max-width: 760px; margin: 0 auto; translate: none; text-align: left; }
+html .sc .art { margin-bottom: 22px; }
+html .fin .hd { text-align: center; }
+</style></noscript>
+"""
+
+
 def build(film, chrome_top, chrome_ui, home):
     """film: tools/film_*.py-дағы сипаттама. home: басты беттің академиялары {href: (атау, ағылшынша атау, --a, --a2)}."""
     import make_academy_posters as MAP
@@ -301,13 +338,12 @@ def build(film, chrome_top, chrome_ui, home):
     src = (ROOT / "film/src/academy-kit.html").read_text(encoding="utf8")
     base = (ROOT / "film/src/base.css").read_text(encoding="utf8") + (ROOT / "film/src/academy.css").read_text(encoding="utf8")
     cfg = {"lang": lang, "dur": list(dur), "drone": film.get("drone", [55, 82.4, 110])}
-    if lang == "en":
-        cfg["i18n"] = ENGINE_EN
+    cfg["i18n"] = ENGINE_EN if lang == "en" else {"stillHint": "Тарауды шкаладан не ← → пернелерімен ауыстыр"}   # сайт оқушымен «сен» деп сөйлеседі
     stage_label = f"{title}: {name} {I18N[lang]['stage']}" if lang == "en" else f"«{title}»: {name} фильмі"
     rep = {
         "{{LANG}}": lang, "{{TITLE}}": esc(f"{title}: {name} - AO17"), "{{DESC}}": esc(film["desc"]), "{{STAGE_LABEL}}": esc(stage_label),
         "/*{{BASE}}*/": base, "/*{{KIT_CSS}}*/": (ROOT / "film/src/kit.css").read_text(encoding="utf8"),
-        "/*{{FILM_CSS}}*/": f":root {{ --ac: {a1}; --ac2: {a2}; }}\n" + film.get("css", ""),
+        "/*{{FILM_CSS}}*/": f":root {{ --ac: {a1}; --ac2: {a2}; }}\n" + film.get("css", "") + FIT_CSS,
         "<!--{{CHROME_TOP}}-->": chrome_top(lang), "<!--{{SCENES}}-->": body, "<!--{{CHROME_UI}}-->": chrome_ui(lang),
         "{{CFG}}": json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c"),
         "/*{{ENGINE}}*/": (ROOT / "film/src/engine.js").read_text(encoding="utf8"), "/*{{KIT}}*/": (ROOT / "film/src/kit.js").read_text(encoding="utf8"),
@@ -316,6 +352,7 @@ def build(film, chrome_top, chrome_ui, home):
         assert k in src, f"{aid}: үлгіде {k} жоқ"
         src = src.replace(k, v)
     assert "{{" not in src, f"{aid}: толтырылмаған орын қалды"
+    src = src.replace("</head>", NOSCRIPT + "</head>", 1)
     assert len(re.findall(r'class="sc[ "]', src)) == 5
     out = ROOT / "film" / aid / "index.html"
     out.parent.mkdir(exist_ok=True)
@@ -355,7 +392,7 @@ def _name(film, home):
 def posters_html(names):
     """Афишаның (posters.html) академия фильмдері: топ-топ бойынша карточка, кадры assets/img/posters/films/<id>.jpg."""
     out = [POSTERS_BEGIN, '      <p class="ps-note" id="films-academies">Фильмі бар академиялар: әр фильм 35 секунд, бес сахна - пәннің басты идеясы, академияның өз құралы, '
-                          'оқу маршруты және академияға кіру. Сандар сол академияның сабақтары мен зертханаларынан алынған, дерек көзі әр сахнада жазылған.</p>']
+                          'оқу маршруты және академияға кіру. Сандар сол академияның сабақтары мен зертханаларынан алынған.</p>']
     for g, gname in GROUP_KK.items():
         items = []
         for aid, grp, title, lang in FILMS:
