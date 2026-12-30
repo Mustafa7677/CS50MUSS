@@ -55,7 +55,7 @@ window.CS50KZ_COURSE_LECTURES["cpp"] = [
     "id": "exercises"
    }
   ],
-  "minutes": 39,
+  "minutes": 40,
   "quiz": 8,
   "tasks": 3,
   "task": "exercises"
@@ -119,7 +119,7 @@ window.CS50KZ_COURSE_LECTURES["cpp"] = [
     "id": "exercises"
    }
   ],
-  "minutes": 49,
+  "minutes": 50,
   "quiz": 8,
   "tasks": 3,
   "task": "exercises"
@@ -495,7 +495,7 @@ window.CS50KZ_COURSE_LECTURES["cpp"] = [
     "id": "exercises"
    }
   ],
-  "minutes": 54,
+  "minutes": 55,
   "quiz": 8,
   "tasks": 4,
   "task": "exercises"
