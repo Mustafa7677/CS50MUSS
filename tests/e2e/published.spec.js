@@ -93,7 +93,7 @@ test("кірген оқушы: жабық сабақтар, формат ойы�
   await page.goto(BASE + "sql/lectures/week-0.html");
   await expect(page.locator("#main h1").first()).toBeVisible({ timeout: 20_000 });
   const pre = page.locator("pre[data-dbsrc]").first();
-  await pre.locator(".run-btn", { hasText: "Іске қосу" }).click();
+  await pre.locator(".run-btn", { hasText: "Іске қосу" }).click({ timeout: 30_000 });
   await expect(page.locator(".sql-output table").first()).toBeVisible({ timeout: 20_000 });   // курстың өз базасы жабық қоймадан келеді
   for (const u of ["academy/m01/l01.html", "math/lectures/week-1.html", "en/lectures/week-1.html"]) {
     await page.goto(BASE + u);
@@ -107,9 +107,8 @@ test("кірген оқушы: жабық сабақтар, формат ойы�
     await expect(page.locator(".mx-count"), u).toHaveText(/: [1-9]\d{2,}/, { timeout: 30_000 });
     expect(+(await page.locator(".mx-count").textContent()).replace(/\D/g, ""), u).toBeGreaterThan(n);
   }
-  await page.goto(BASE + "games.html");
-  await page.locator("button", { hasText: "Word Match" }).first().click();
-  await page.locator("button:visible", { hasText: "Бастау" }).first().click();
+  await page.goto(BASE + "games.html#enmatch");
+  await page.locator(".ga-go").click({ timeout: 20_000 });
   await expect.poll(() => page.evaluate(() => Object.keys(window.CS50KZ_EN_VOCAB || {}).length), { timeout: 20_000 }).toBe(6);   // деңгейлердің сөздігі, қосалқы шағын қор емес
   for (const u of ["python/lectures/week-1.html", "lectures/week-1.html", "practice.html", "exam.html", "glossary.html", "flashcards.html"]) {
     await page.goto(BASE + u);
