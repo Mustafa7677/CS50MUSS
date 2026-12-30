@@ -257,6 +257,23 @@ test("сақтау бүлінсе де ойналады; қос басу кел�
   expect(errs).toEqual([]);
 });
 
+test("бір жерді тоқтамай тез басу ойынды тоқтатып қоймайды: әр 0,4 секунд сайын бір басу есепке алынады", async ({ page, context }) => {
+  const errs = await openGames(page, context);
+  await page.locator('[data-game="bestas"]').click();
+  const at = await page.evaluate(async () => {
+    const hand = () => document.querySelector(".ug-hand b").textContent, out = [], t0 = performance.now();
+    while (performance.now() - t0 < 1800) {   // басқа тасты қолға алу: әр есепке алынған басуда қолдағы тас ауысады
+      const was = hand(), e = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, clientX: 300, clientY: 500 });
+      document.querySelector(".ug-stone").dispatchEvent(e); if (hand() !== was) out.push(e.timeStamp);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    return out;
+  });
+  expect(at.length).toBeGreaterThanOrEqual(3);
+  at.slice(1).forEach((t, i) => expect(t - at[i]).toBeGreaterThanOrEqual(400));
+  expect(errs).toEqual([]);
+});
+
 test("аласа экран (200% масштаб): келесі сұрақ жолақтың дәл астынан басталады; бос жерді басқан соң да пернелер жұмыс істейді; топ есебі экран оқитын құралға айтылады", async ({ page, context }) => {
   await page.setViewportSize({ width: 683, height: 384 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -394,42 +411,44 @@ test("сабақ қозғалтқышы: маршрут комикстен ка�
   expect(errs).toEqual([]);
 });
 
-test("сабақ қозғалтқышы: «Құрал» қанаты бір басқаннан көтерілмейді, үш өрісі мен уақытты не «Сынап көр» тапсырмаларын қажет етеді", async ({ page, context }) => {
+test("сабақ қозғалтқышы: «Құрал» қанаты басқаннан да, өріс толтырғаннан да көтерілмейді, «Сынап көр» тапсырмаларының бәрін қажет етеді", async ({ page, context }) => {
   await page.clock.install();
-  await openLesson(page, context, "academy/business/b01.html");
-  const F = page.locator("#tool .mk-app").locator("input, textarea, select"), t = async () => (((await fmt(page)).w || {}).b01 || {}).t;
-  await F.first().click();
-  await page.clock.runFor(130000);
-  expect(await t()).toBeUndefined();
-  for (let i = 0; i < 3; i++) await F.nth(i).fill("Асханада кезек ұзын");
-  await page.clock.runFor(130000);
-  expect(await t()).toBeGreaterThan(0);
-  await expect(page.locator("#tool .wg-on")).toContainText("«Құрал» қанаты көтерілді");
-  await page.goto("academy/business/b06.html");
+  await openLesson(page, context, "academy/business/b06.html");
   await expect(page.locator(".wg-tq")).toContainText("«Сынап көр»");
   const N = (n) => page.locator(`#tool [name="${n}"]`), up = async () => !!((((await fmt(page)).w || {}).b06 || {}).t);
+  await N("arpu").click();
+  await page.clock.runFor(130000);
+  expect(await up()).toBe(false);
+  for (const [n, v] of [["arpu", "9000"], ["gm", "50"], ["cac", "30000"]]) await N(n).fill(v);
+  await page.clock.runFor(130000);
+  await expect(page.locator("#tool .mk-try li.is-ok")).toHaveCount(0);
+  expect(await up()).toBe(false);   // өріс толтырылды, бірақ бірде-бір тапсырма шешілген жоқ
   for (const [n, v] of [["arpu", "15000"], ["gm", "60"], ["cac", "20000"], ["churn", "2"]]) await N(n).fill(v);
   await page.clock.runFor(130000);
+  await expect(page.locator("#tool .mk-try li.is-ok")).toHaveCount(2);
   expect(await up()).toBe(false);   // екі тапсырма шешілді, үшіншісі қалды
   await N("cac").fill("1000000");
   await page.clock.runFor(2000);
   await expect(page.locator("#tool .mk-try li.is-ok")).toHaveCount(3);
   expect(await up()).toBe(true);
+  await expect(page.locator("#tool .wg-on")).toContainText("«Құрал» қанаты көтерілді");
   await expect(page.locator(".wg-tq")).toHaveCount(0);
 });
 
-test("сабақ қозғалтқышы: өрісі аз құралда бір мәнін өзгерту жетеді (айналатын кестесі өріс емес), ал өрісті жай басу саналмайды", async ({ page, context }) => {
-  await page.clock.install();
-  await openLesson(page, context, "academy/finance/f03.html");
-  const F = page.locator("#tool .mk-app textarea").first(), t = async () => (((await fmt(page)).w || {}).f03 || {}).t;
-  await expect(page.locator("#tool .mk-app [tabindex]").first()).toBeAttached();
-  await F.click();
-  await page.clock.runFor(130000);
-  expect(await t()).toBeUndefined();
-  await F.pressSequentially("5");
-  await F.scrollIntoViewIfNeeded();
-  await page.clock.runFor(130000);
-  expect(await t()).toBeGreaterThan(0);
+test("сабақ қозғалтқышы: тапсырмалары бұрын орындалған сабақта «Құрал» қанаты бет ашылғанда емес, құралға тигенде көтеріледі", async ({ page, context }) => {
+  await openLesson(page, context, "academy/business/b06.html");
+  const up = async () => !!((((await fmt(page)).w || {}).b06 || {}).t);
+  await page.evaluate(() => {
+    const k = document.querySelector("[data-mk-key]").getAttribute("data-mk-key"), s = JSON.parse(localStorage.getItem(k) || "{}");
+    localStorage.setItem(k, JSON.stringify({ ...s, tries: { ...(s.tries || {}), unit: [1, 1, 1] } }));
+  });
+  await page.reload();
+  await expect(page.locator("#tool .mk-try li.is-ok")).toHaveCount(3);
+  await expect(page.locator(".wg-tq")).toHaveCount(1);
+  expect(await up()).toBe(false);
+  await page.locator('#tool [name="arpu"]').click();
+  await expect(page.locator(".wg-tq")).toHaveCount(0);
+  expect(await up()).toBe(true);
 });
 
 test("сабақ қозғалтқышы: телефонда фильмнен кейінгі формат басынан ашылады, аудиодан кейінгі келесі қадам экранда көрінеді", async ({ page, context }) => {

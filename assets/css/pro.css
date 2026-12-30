@@ -173,7 +173,7 @@
 .mk .au-tabs button { padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
 .mk .au-tabs button.on { background: var(--a2); color: #fff; }
 .mk .au-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-.mk .au-bt tr.is-bn td { background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.mk .au-bt tbody tr.is-bn:nth-child(n) td:nth-child(n) { background: color-mix(in srgb, var(--bad) 9%, transparent); }
 .mk .au-bt td[data-cap] { min-width: 150px; white-space: nowrap; font-weight: 700; }
 .mk .au-bt td[data-cap] b { color: var(--bad); font-size: .82rem; }
 .mk .au-capb { display: block; height: 6px; width: var(--w); margin: 0 0 4px; border-radius: 99px; background: linear-gradient(90deg, var(--a2), var(--a)); }
@@ -198,7 +198,7 @@
 .mk .au-log td:nth-child(2) { min-width: 14rem; }
 .mk .au-log td:nth-child(3), .mk .au-log td:nth-child(4) { min-width: 8rem; }
 .mk .au-log td:last-child { min-width: 12rem; }
-.mk .au-log tr.is-err td { background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.mk .au-log tbody tr.is-err:nth-child(n) td:nth-child(n) { background: color-mix(in srgb, var(--bad) 10%, transparent); }
 .mk .au-log tr.is-human td:nth-child(4) { color: color-mix(in srgb, var(--ph4) 62%, var(--text)); font-weight: 700; }
 .mk .au-log tr.is-skip td:nth-child(4) { color: var(--muted); font-weight: 700; }
 
@@ -217,7 +217,7 @@
 .mk .au-parts p { margin: 2px 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 
 /* ================================================================ Mobile App Engineering құралдары (.mb-*), Virtual Phone виджеттері (.fx-*) */
-.mk .mb-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+.mk .mb-mono, .mk .mk-f textarea.mb-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86rem; line-height: 1.5; tab-size: 2; white-space: pre; }
 .mk .mb-res, .mk .mb-res code { color: var(--text); }
 .mk .mb-res { margin: 6px 0; max-width: 100%; overflow-x: auto; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: .84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mk .pro-code, .mk .mb-mono, .mk .mb-res, .mk .mb-chip, .mk .mb-guess, .mk .mb-qs ul { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
@@ -328,8 +328,6 @@
 .mk .fx-check.is-off.is-on > span { background: #d6d3db; border-color: #d6d3db; color: #3f3d44; }
 .mk .fx-div { position: relative; width: 100%; }
 .mk .fx-div::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--t, 1px); background: var(--dc, #cac4d0); }
-.mk .fx-red { height: 100%; padding: 16px; box-sizing: border-box; background: #b91c1c; color: #fef08a; font: 600 15px/1.45 "JetBrains Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
-.mk .fx-red b { display: block; margin-bottom: 8px; color: #fff; }
 .mk .fx-blank { display: grid; place-items: center; height: 100%; padding: 24px; box-sizing: border-box; color: #6b7280; text-align: center; }
 
 /* 8. Желі симуляторы */
@@ -450,6 +448,12 @@
 .mk .qa-reps li, .mk .qa-cases li, .mk .qa-tests li { margin: 0 0 8px; }
 .mk .qa-reps small, .mk .qa-cases small, .mk .qa-tests small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .mk .qa-risk select { min-width: 4rem; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+@media (max-width: 560px) {   /* карточкалардың (career.css, .mk-cards) өз реті */
+  .mk .qa-risk td:nth-child(2), .mk .mb-net .mb-cells { grid-column: 1 / -1; }
+  .mk .mb-fields tbody tr > :first-child { grid-column: auto; }
+  .mk .mb-fields td:nth-child(3) { order: 1; }
+  .mk .mb-fields td:nth-child(5) { order: 2; align-self: end; }
+}
 .mk .qa-budget { margin: 0 0 6px; }
 .mk .qa-bbar { height: 10px; margin: 0 0 12px; border-radius: 99px; background: var(--border); overflow: hidden; }
 .mk .qa-bbar span { display: block; width: 0; height: 100%; background: #3f3f46; transition: width .2s; }

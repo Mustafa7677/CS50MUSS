@@ -545,37 +545,18 @@
     });
   }
 
-  /* ---------------------------------------------------------------- құрал: қанат бір басқаннан емес, жұмыстан көтеріледі.
-     Құралдың өз белгісі: «Сынап көр» түгел орындалды, нәтижесі академияның қорытынды пакетіне жарады (career.js, PACK) не күйінде ok бар. Белгісі жоқ
-     құралда - кемінде үш түрлі өрісі (өрісі одан аз құралда - біреуі) қолданылып, құрал экранда 40 секунд тұрғанда; белгісі оқушыға көрінбейтін құралда ол әлі шықпаса - 2 минут жұмыстан кейін. «Сынап көр» болса, тек сонымен. */
+  /* ---------------------------------------------------------------- құрал: қанат бір басқаннан емес, «Сынап көр» тапсырмаларының бәрі орындалғанда көтеріледі.
+     Әр сабақтың құралында олар бар: тапсырманы career.js (tries) тексереді, белгісі құрылғыда сақталады. */
   function Tool(app) {
-    const T = app.getAttribute("data-tool"), FIELD = "button, input, select, textarea", used = new Set();
-    const hint = el(`<p class="wg-tq">${$("#tool .mk-try") ? "Бұл қанат «Сынап көр» тапсырмаларының бәрін орындағанда көтеріледі." : "Бұл қанат құралмен жұмыс істегенде көтеріледі: мәндерін не жауаптарын өзгертіп көр де, нәтижесін бір-екі минут зертте."}</p>`);
+    const hint = el('<p class="wg-tq">Бұл қанат «Сынап көр» тапсырмаларының бәрін орындағанда көтеріледі.</p>');
     app.before(hint);
-    const own = () => {   // true - өз белгісі шықты, false - әлі жоқ, null - ондай белгісі мүлде жоқ
-      const li = $$("#tool .mk-try li"), s = load(), P = (window.AO17Career || {}).PACK || {}, f = P[T] || P[{ interview: "iv", swimlane: "asis", bottleneck: "tobe", workflow: "flow", model: "api" }[T]];
-      if (li.length) return li.every((x) => x.classList.contains("is-ok"));
-      if (f) try { return !!f(s); } catch (e) { return false; }
-      return s[T] && typeof s[T].ok === "boolean" ? s[T].ok : null;
+    const look = () => {
+      const li = $$("#tool .mk-try li");
+      if (!raised().t && li.length && li.every((x) => x.classList.contains("is-ok"))) { raise("t"); after("t"); }
+      if (raised().t) hint.remove();
     };
-    const name = (c) => [c.tagName, c.name, c.id, ...Object.entries(c.dataset).flat(), c.tagName === "BUTTON" ? c.textContent.trim().slice(0, 24) : ""].join("|");
-    let h = 0, sec = 0, was = null;
-    document.addEventListener("ao17:wing", () => { if (raised().t) { clearInterval(h); hint.remove(); } });   // қанатты код зертханасы да көтереді
-    const tick = () => {
-      const r = app.getBoundingClientRect();
-      if (document.hidden || r.bottom < 0 || r.top > innerHeight) return;
-      sec++;
-      const all = new Set($$(FIELD, app).map(name)).size < 3 ? 1 : 3;   // бір ғана жазу өрісі бар құрал да бар
-      if (!(own() === true && was !== true) && !(used.size >= all && sec >= (was !== false ? 40 : $("#tool .mk-try") ? Infinity : 120))) return;
-      clearInterval(h); raise("t"); after("t"); hint.remove();
-    };
-    const on = (e) => {
-      const c = e.isTrusted && e.target.closest(`${FIELD}, canvas, svg, [tabindex]`);
-      if (!c || !app.contains(c) || raised().t) return;
-      if (!h) { was = own(); h = setInterval(tick, 1000); }   // бұрыннан дұрыс тұрған күй (басқа сабақтан не бастапқы мәннен) белгі емес
-      if (!/click|pointerdown/.test(e.type) || !c.matches("input, select, textarea")) used.add(name(c));   // өрісті басу - әлі жұмыс емес, мәні өзгергенде саналады
-    };
-    ["input", "change", "click", "pointerdown"].forEach((t) => app.addEventListener(t, on));
+    ["ao17:tried", "ao17:wing"].forEach((t) => document.addEventListener(t, look));   // қанатты код зертханасы да көтереді
+    app.addEventListener("click", look);   // тапсырмалар бұрын орындалған: белгі басқа құрылғыдан не ескі нұсқадан келген
   }
 
   // ================================================================ 4. карточка: Лейтнер (1, 3, 7, 14, 30 күн)

@@ -1,7 +1,7 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* AO17 академиясының басты беті (tools/academy/structure.py, skillacad.py, academies.py): «Жалғастыру», прогресс пен қанаттардың белгісі,
    маршруттың аккордеоны, бүгінгі қайталау саны және «Жолда тыңда» ойнатқышы. JavaScript-сіз бет толық ашық тұрады: модульдер ашық, аудио - сілтемелер.
-   Дерек тек оқылады: дағды академиясы - localStorage[data-mk-key] (lessons, fmt.w, fmt.srs), технология академиясы - «ao17:lab3d».
+   Дерек тек оқылады: дағды академиясы - localStorage[data-mk-key] (lessons, fmt.w, fmt.srs), технология академиясы - «ao17:lab3d», карточкасы - «ao17:<академия>».fmt.srs.
    Бет жүктелгенде ештеңе жазылмайды. Жазылатыны: тыңдағанда fmt.pl = {k: бөлім, t: секунд, r: жылдамдық, m: түрі} және бітірген бөлімнің fmt.w.<сабақ>.a. */
 (function () {
   "use strict";
@@ -14,7 +14,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const mmss = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const still = () => document.documentElement.classList.contains("reduce-motion") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const KEY = main.getAttribute("data-mk-key"), LAB = "ao17:lab3d";
+  const KEY = main.getAttribute("data-mk-key"), LAB = "ao17:lab3d", CARDS = KEY || "ao17:" + main.getAttribute("data-academy");
   const rows = $$("a[data-mk-lid], a[data-lid]");
 
   // ================================================================ 1. сабақтардың күйі
@@ -103,18 +103,18 @@
     if (due) {
       due.dataset.t = due.dataset.t || due.textContent;
       const now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-      const srs = Object.values(obj(obj(read(KEY).fmt).srs)).filter((c) => c && c.due), n = srs.filter((c) => c.due <= now).length;
+      const srs = Object.values(obj(obj(read(CARDS).fmt).srs)).filter((c) => c && c.due), n = srs.filter((c) => c.due <= now).length;
       due.innerHTML = n ? `<strong>Бүгін ${n} карточка күтіп тұр.</strong>` : srs.length ? "Бүгінге карточка жоқ: келесісі кезегі келгенде шығады." : esc(due.dataset.t);
       due.closest("a").classList.toggle("is-due", !!n);
     }
   }
   paint();
   // «Артқа» басқанда бет жадтан сол күйінде шығады: сабақта прогресс өзгерсе, бет толық жаңарады (career.js пен lab3d.js белгілері де)
-  const raw = () => { try { return localStorage.getItem(KEY || LAB); } catch (e) { return null; } };
+  const raw = () => { try { return (localStorage.getItem(KEY || LAB) || "") + (localStorage.getItem(CARDS) || ""); } catch (e) { return null; } };
   let left = null;
   addEventListener("pagehide", () => { left = raw(); });
   addEventListener("pageshow", (e) => { if (e.persisted && raw() !== left) location.reload(); });
-  addEventListener("storage", (e) => { if (!e.key || e.key === KEY || e.key === LAB) paint(); });
+  addEventListener("storage", (e) => { if (!e.key || e.key === CARDS || e.key === LAB) paint(); });
 
   // ================================================================ 2. аккордеон: ағымдағы модуль ашық, қалғаны бір басу жерде
   const mods = $$(".acx-stage > details, .acx-lab > details"), here = (cur || L[0] || {}).a;

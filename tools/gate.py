@@ -18,6 +18,7 @@ upload үшін орта айнымалылары (ешқашан репозит
 Басты бет, каталог, курс туралы беттер, кіру, кабинет - жария. Жария бет сүйенетін файл жабық болса, check() жинақты тоқтатады.
 """
 import collections
+import concurrent.futures
 import html
 import json
 import os
@@ -322,13 +323,13 @@ def _req(method, url, key, body=None, ctype="application/json", extra=None):
     h.update(extra or {})
     data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
     import time
-    for attempt in range(4):   # 5xx (мысалы Cloudflare 520) және желі үзілісі - уақытша: 2, 4, 8 с кейін қайталау
+    for attempt in range(4):   # 5xx (мысалы Cloudflare 520), 429 (тым жиі сұрау) және желі үзілісі - уақытша: 2, 4, 8 с кейін қайталау
         r = urllib.request.Request(url, data=data, method=method, headers=h)
         try:
             with urllib.request.urlopen(r, timeout=60) as res:
                 return res.status, res.read()
         except urllib.error.HTTPError as e:
-            if e.code >= 500 and attempt < 3:
+            if (e.code >= 500 or e.code == 429) and attempt < 3:
                 time.sleep(2 ** (attempt + 1))
                 continue
             raise SystemExit(f"{method} {url.split('?')[0]} -> {e.code}: {e.read()[:300].decode('utf-8', 'replace')}")
@@ -361,12 +362,20 @@ def upload():
                  "Supabase -> Settings -> API Keys -> Legacy -> service_role (secret) кілтін қойыңыз.")
     cat = json.loads((PRIV / "catalog.json").read_text(encoding="utf-8"))
     files = [p["path"] for p in cat["pages"]] + [a["asset"] for a in cat["assets"]]
-    for i, rel in enumerate(files, 1):
+
+    def put(rel):
         ctype = "text/html; charset=utf-8" if rel.endswith(".html") else "text/javascript; charset=utf-8"
         _req("POST", f"{url}/storage/v1/object/ao-content/{urllib.parse.quote(rel)}", key,
              (PRIV / rel).read_bytes(), ctype, {"x-upsert": "true", "cache-control": "no-store"})
-        if i % 50 == 0:
-            print(f"  {i}/{len(files)}")
+    # Алты файл қатар жүктеледі (бір-бірден жібергенде 700 файл 10 минут алатын). Бірі жүктелмесе, _req тоқтатады да, төмендегі каталог жазылмайды
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        try:
+            for i, _ in enumerate(pool.map(put, files), 1):
+                if i % 100 == 0:
+                    print(f"  {i}/{len(files)}", flush=True)
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     rest = url + "/rest/v1/"
     up = {"Prefer": "resolution=merge-duplicates,return=minimal"}
     _req("POST", rest + "ao_pages?on_conflict=path", key, cat["pages"], extra=up)

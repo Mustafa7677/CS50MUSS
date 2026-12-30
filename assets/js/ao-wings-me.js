@@ -132,12 +132,12 @@
       let after = -1, top = 0;
       rows.forEach((r, i) => { if (r.done && r.pass > top) { top = r.pass; after = i; } });
       const next = open || rows.find((r, i) => i > after && !r.done) || rows.find((r) => !r.done) || null, best = num(x.best);
-      // Дағды академиясының карточкасы бір бетте (review.html) қайталанады; жеңіл форматта карточка сабақтың өзінде тұр: сілтеме карточкасы ең көп сабаққа апарады.
+      // Дағды және технология академияларының карточкасы бір бетте (review.html) қайталанады; қалған жеңіл форматта карточка сабақтың өзінде тұр: сілтеме карточкасы ең көп сабаққа апарады.
       // Сабағы белгісіз карточка саналмайды: оқушыны ол жоқ бетке жібермейміз.
       const cards = dueIds(f.srs, today), old = dueIds(st.srs, today).length, spot = new Map();
       if (a.type !== "skill") cards.forEach((c) => { const id = c.replace(/-[^-]*$/, ""), x = byId.find((y) => (y[0] instanceof RegExp ? y[0].test(id) : y[0] === id)); if (x) spot.set(x[1], (spot.get(x[1]) || 0) + 1); });
-      const at = [...spot].sort((p, q) => q[1] - p[1])[0], due = a.type === "skill" ? cards.length : [...spot.values()].reduce((n, x) => n + x, 0);
-      const wrong = a.type === "skill" ? missOpen(f.m) : [], miss = wrong.filter((k) => !(f.m[k].due > today)).length;   // miss - бүгін қайта келетіні, missAll - түзетілмегеннің бәрі
+      const deck = a.type === "skill" || a.type === "lab", at = deck ? null : [...spot].sort((p, q) => q[1] - p[1])[0], due = a.type === "skill" ? cards.length : [...spot.values()].reduce((n, x) => n + x, 0);
+      const wrong = deck ? missOpen(f.m) : [], miss = wrong.filter((k) => !(f.m[k].due > today)).length;   // miss - бүгін қайта келетіні, missAll - түзетілмегеннің бәрі
       return Object.assign(R, { id: a.id, kk: a.kk, type: a.type, page: a.page, a: a.a, a2: a.a2, icon: a.icon, order, total: rows.length,
         exam: best !== null && best >= 0 ? { best: Math.min(100, Math.round(best)), n: num(x.n) || 0, at: when(x.at, now) } : null,
         due: due + old, dueN: at ? at[1] : due || old, dueHref: at ? `${at[0].href}#wl-play` : due ? `academy/${a.id}/review.html` : a.page,   // dueN - сілтеме ашатын беттегі саны

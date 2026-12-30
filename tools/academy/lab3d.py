@@ -230,10 +230,12 @@ def film(L, lab):
 
 
 # ------------------------------------------------------------------ сабақ бетінің блоктары
-def quiz_block(q, qid, kind="quiz"):
+def quiz_block(q, qid, kind="quiz", key=""):
+    """key - сұрақтың академия қорындағы кілті (techexam.exam_key): қате жауап берілсе, «Қайталау» бетінде қайта келеді."""
     opts = "".join(f'<button type="button" class="l3-opt" data-i="{k}">{inline(o)}</button>' for k, o in enumerate(q["options"]))
     hint = f' data-hint="{E(q["wrongHint"])}"' if q.get("wrongHint") else ""
     right = q["options"][q["answer"]] if 0 <= q.get("answer", -1) < len(q["options"]) else ""
+    hint += f' data-xk="{E(key)}"' if key else ""
     return (f'<div class="l3-q l3-{kind}" data-answer="{q["answer"]}" data-qid="{E(qid)}"{hint}>'
             f'<p class="l3-qt">{inline(q["question"])}</p><div class="l3-opts" role="group" aria-label="Жауап нұсқалары">{opts}</div>'
             f'<p class="l3-fb" role="status" aria-live="polite"></p>'
@@ -241,6 +243,7 @@ def quiz_block(q, qid, kind="quiz"):
 
 
 def step_html(L, i, s, comic="", film=""):
+    import techexam as TX   # academies.py lab3d-ні жүктейді, сондықтан осында
     lid = L["id"]
     parts = [f'<section class="l3-step" id="s{i}" aria-labelledby="s{i}-h"><h2 id="s{i}-h"><span class="l3-n">{i}</span>{inline(s["title"])}</h2>',
              comic, f'<div class="l3-body">{body_html(s.get("body", ""))}</div>']
@@ -274,7 +277,7 @@ def step_html(L, i, s, comic="", film=""):
                      f'<details class="l3-ans"><summary>Жақсы түсіндірмеде болатын ойлар</summary><ul>'
                      + "".join(f'<li>{inline(x["label"])}</li>' for x in se.get("concepts", [])) + "</ul></details></div>")
     if s.get("quiz"):
-        parts.append('<div class="l3-box l3-quiz"><h3>Өзіңді тексер</h3>' + "".join(quiz_block(q, f"{lid}:{s['id']}:{q['id']}") for q in s["quiz"]) + "</div>")
+        parts.append('<div class="l3-box l3-quiz"><h3>Өзіңді тексер</h3>' + "".join(quiz_block(q, f"{lid}:{s['id']}:{q['id']}", key=TX.exam_key(L, q) if TX.home_of(L["labId"]) else "") for q in s["quiz"]) + "</div>")
     parts.append(film)   # шешім фильмі: практикадан кейін, қадамның соңында (INSIDE TECH-тегідей)
     parts.append("</section>")
     return "".join(parts)
@@ -293,7 +296,8 @@ def lite_of(lab, L, cx, bf, tz):
     fm += ([("v", "Шешім фильмі", "#s-board", "")] if bf else []) + ([("q", "Тест", f"#s{qi}", f"{nq} сұрақ")] if qi else [])
     own = sum(1 for s in steps for _ in s.get("quiz", []))
     note = "Екі топтық ойынға алдыңғы сабақтардың сұрақтары да қосылды." if D and "arqan" in WL.games(D) and len(D["quiz"]) > own else ""
-    link = (f'<p class="l3-exam"><a href="../../{a["id"]}/exam.html">Академия емтиханы</a>: {E(a["kk"])}, {TX.size(TX.bank(a))} сұрақтық қор.</p>') if a else ""
+    link = (f'<p class="l3-exam"><a href="../../{a["id"]}/exam.html">Академия емтиханы</a>: {E(a["kk"])}, {TX.size(TX.bank(a))} сұрақтық қор. '
+            f'<a href="../../{a["id"]}/review.html">Карточкаларды қайталау</a></p>') if a else ""
     return WL.section(D, WL.data_rel("lab", lab["id"]), sty, note), WL.strip(D, fm, aid, L["id"], sty, f"lab|{nq}"), link
 
 
@@ -320,12 +324,15 @@ def lesson_page(lab, L, idx, prev_l, next_l, page):
                  f'<details class="cn-tr"><summary>Фильмнің мәтіні (сабақтың қадамдарынан құрастырылған)</summary><ol>{film_tr}</ol></details>'
                  f'<script type="application/json" id="cn-data">{film_json}</script>')
     lite, strip_html, exam = lite_of(lab, L, cx, bf, tz)
+    import techexam as TX
+    home = TX.home_of(lab["id"])
+    mk = f' data-mk="ao17:{home["id"]}"' if home else ""   # қате кеткен сұрақ осы академияның қайталауына түседі (assets/js/lab3d.js)
     cv = cover(lab["id"], "../../../")
     lab_kk = LAB_KK.get(lab["id"], lab["title"])
     cv_html = (f'<a class="l3-cov" href="../../../posters.html#cs-3d-{lab["id"]}" aria-label="«{E(lab_kk)}» зертханасының комикс-мұқабасы (афиша)">'
                f'<img src="{cv}" alt="" width="240" height="360"></a>') if cv else ""
     body = f"""  <div class="layout single">
-    <article class="content l3" id="main" data-lesson="{E(L['id'])}" style="--lc:{LAB_COLOR.get(lab['id'], '#0a4c7a')};--mh:{LAB_COLOR.get(lab['id'], '#0a4c7a')}">
+    <article class="content l3" id="main" data-lesson="{E(L['id'])}"{mk} style="--lc:{LAB_COLOR.get(lab['id'], '#0a4c7a')};--mh:{LAB_COLOR.get(lab['id'], '#0a4c7a')}">
       <p class="ac-crumb"><a href="../../../{AC.LAB_HOME[lab['id']][0]}">{E(AC.LAB_HOME[lab['id']][1])}</a> / <a href="../index.html#{lab['id']}">3D зертхана: {E(LAB_KK.get(lab['id'], lab['title']))}</a></p>
       <header class="l3-head{" l3-hc" if cv_html else ""}">{cv_html}
         <p class="l3-k">{E(LAB_KK.get(lab['id'], lab['title']))} · {idx}-сабақ · ≈{L.get('estimatedMinutes', 10)} мин · {len(steps)} қадам · {nq} сұрақ</p>

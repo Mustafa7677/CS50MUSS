@@ -154,6 +154,90 @@ test("барлық сабақтың 8D студиясы қатесіз ашыл�
   expect(errs).toEqual([]);
 });
 
+test("8D студиясы: дәл қадам батырмасы, бірлік қатесі, кездейсоқ сәйкес код, нөл спектр, үнсіз жазба", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page), s = page.locator(".w8");
+  const open = async (id) => {
+    await page.goto(`academy/waves/${id}.html`);
+    await expect(s.locator("[data-goal]"), `${id}: мақсат ашыла сала орындалып тұр`).toHaveText("");
+    await s.locator('[data-d="2"] input[type=radio]').first().check();
+    await s.locator("[data-predict]").click();
+  };
+  await open("w02");
+  await s.locator('.w8-sls input[name="T"]').fill("-20");
+  await expect(s.locator('[data-v="T"]')).toHaveText("−20");
+  await expect(s.locator("[data-fshow]")).toContainText("0,606 · (−20)");
+  // 331,3 + 0,606 · (−20) = 319,18; 319,18 / 440 = 0,7254 м = 72,54 см
+  await s.locator('[name="fa"]').fill("0,725");
+  await s.locator('[name="fa"]').press("Enter");
+  await expect(s.locator("[data-fmsg]")).toHaveText("Әлі емес. Цифрлары дұрыс, бірақ бірлігі басқа: керегі - см.");
+  await s.locator('[name="fa"]').fill("72.5");
+  await s.locator('[name="fa"]').press("Enter");
+  await expect(s.locator("[data-fmsg]")).toHaveText("Дұрыс: 72,541 см ✓");
+  await s.getByRole("button", { name: "Жиілік f: бір қадам арттыру" }).click();
+  await expect(s.locator("[data-read]")).toContainText("f = 441 Гц");
+  await expect(s.locator("[data-fmsg]")).toHaveText("");
+  // көлік тұрғанда v − vₛ пен v + vₛ бірдей: қате өрнек «өзгеше» делінбейді, бірақ өлшем де жанбайды
+  await open("w07");
+  await s.locator('.w8-sls input[name="vs"]').fill("0");
+  await s.locator('[name="code"]').selectOption({ label: "v + vs" });
+  await s.locator("[data-run]").click();
+  await expect(s.locator("[data-cout] .w8-bad")).toContainText("сәйкес келіп қалды");
+  await s.locator('[name="code"]').selectOption({ label: "v * vs" });
+  await s.locator("[data-run]").click();
+  await expect(s.locator("[data-cout] tbody td").nth(1)).toHaveText("∞");
+  await expect(s.locator('[data-ok="6"]')).toHaveText("");
+  await open("w05");
+  await s.locator('.w8-sls input[name="a1"]').fill("0");
+  await expect(s.locator("[data-mean]")).toContainText("Барлық гармоника нөлде");
+  await s.locator('[name="fa"]').fill("220");
+  await s.locator("[data-fcheck]").click();
+  await expect(s.locator("[data-fmsg]")).toContainText("біреуін көтер");
+  await open("w08");
+  await s.locator('.w8-sls input[name="fs"]').fill("880");
+  await expect(s.locator("[data-read]")).toContainText("жазбада тон жоқ");
+  await expect(s.locator("[data-goal]")).toHaveText("");
+  await s.getByRole("button", { name: "Дискретизация fₛ: бір қадам арттыру" }).click();
+  await expect(s.locator("[data-goal]")).toContainText("Мақсатқа жеттің");
+  expect(errs).toEqual([]);
+});
+
+test("8D студиясы: жолай өткен мән саналмайды, жазылып жатқан мәтін сақталады, тең гармоникалар, бүлінген жазба", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = collectErrors(page), s = page.locator(".w8"), f = s.locator('.w8-sls input[name="f"]');
+  const put = (el, v) => el.evaluate((e, x) => { e.value = x; e.dispatchEvent(new Event("input", { bubbles: true })); }, v);
+  await page.goto("academy/waves/w01.html");
+  await s.locator('[data-d="2"] input[type=radio]').first().check();
+  await s.locator("[data-predict]").click();
+  await put(f, "440");   // саусақ 440 арқылы өтіп барады
+  await put(f, "700");
+  await f.dispatchEvent("change");
+  await expect(s.locator("[data-read]")).toContainText("f = 700 Гц");
+  await expect(s.locator('[data-ok="3"]')).toHaveText("");
+  await f.fill("440");
+  await expect(s.locator('[data-ok="3"]')).toHaveText("✓");
+  await s.locator('[name="teach"]').fill("Дыбыс - тербеліс");
+  await page.reload();
+  await expect(s.locator('[name="teach"]')).toHaveValue("Дыбыс - тербеліс");
+  // екі гармоника тең күшті: екеуінің жиілігі де дұрыс жауап
+  await page.goto("academy/waves/w05.html");
+  await s.locator('[data-d="2"] input[type=radio]').first().check();
+  await s.locator("[data-predict]").click();
+  await s.locator('.w8-sls input[name="a3"]').fill("1");
+  for (const v of ["660", "220"]) { await s.locator('[name="fa"]').fill(v); await s.locator("[data-fcheck]").click(); await expect(s.locator("[data-fmsg]")).toHaveText(`Дұрыс: ${v} Гц ✓`); }
+  await s.locator('[name="fa"]').fill("440"); await s.locator("[data-fcheck]").click();
+  await expect(s.locator("[data-fmsg]")).toContainText("Әлі емес");
+  // бүлінген жазба: құрал бәрібір ашылады
+  await page.evaluate(() => localStorage.setItem("ao17:waves", JSON.stringify({ d8: { w01: 5 }, params: { w01: { f: "x" } }, pred: { w01: 99 }, real: { w01: { lvl: "x", streak: "<b>", seed: null } }, srs: { w01: null, w02: { box: "x", due: "x" } }, teach: { w01: 7 }, tries: 3 })));
+  await page.goto("academy/waves/w01.html");
+  await expect(s.locator("[data-count]")).toHaveText("0 / 8 өлшем орындалды");
+  await expect(s.locator("[data-real] .w8-lvl")).toContainText("қатарынан дұрыс жауап: 0");
+  await expect(f).toBeDisabled();
+  await page.goto("academy/waves/index.html");
+  await expect(page.locator('[data-tool="review"] .w8-q')).toHaveAttribute("data-lesson", "w02");
+  expect(errs).toEqual([]);
+});
+
 test("басты бет, мәзір мен футер 8D академиясына апарады", async ({ page }) => {
   // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
   await page.goto("academies.html");

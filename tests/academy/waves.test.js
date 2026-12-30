@@ -44,6 +44,22 @@ test("физика: Доплер, алиасинг, бит, файлдың кө�
   assert.strictEqual(P.oddHarmonicsBelow(2500, 20000), 4);
 });
 
+test("физика: кванттау, үнсіз жазба, өтіп бара жатқан көздің естілетін жиілігі", () => {
+  const P = W.P;
+  for (const b of [2, 3, 8]) {
+    const seen = new Set();
+    for (let i = 0; i <= 5000; i++) { const x = -1 + i / 2500, q = P.quant(x, b); assert.ok(Math.abs(q) < 1 && Math.abs(q - x) <= 1 / 2 ** b + 1e-6, `${b} бит, x=${x}: ${q}`); seen.add(q); }
+    assert.strictEqual(seen.size, 2 ** b, `${b} бит: деңгей саны`);
+  }
+  assert.ok(P.silent(440, 880) && P.silent(440, 440) && P.silent(1500, 1000));
+  assert.ok(!P.silent(440, 890) && !P.silent(440, 4000) && !P.silent(100, 8000));
+  near(P.dopplerPass(700, 25, 1e7, 100), P.dopplerApproach(700, 25), 1e-3, "алыстан жақындап келеді");
+  near(P.dopplerPass(700, 25, -1e7, 100), P.dopplerRecede(700, 25), 1e-3, "алыстап барады");
+  near(P.dopplerPass(700, 0, 50, 100), 700, 1e-9, "көз тұр");
+  // дәл тұсында шыққан дыбыс (r = d) көз M·d жол жүріп үлгергенде жетеді: ығысу жоқ
+  near(P.dopplerPass(700, 25, -100 * 25 / 343, 100), 700, 1e-6, "тұсында шыққан дыбыс");
+});
+
 test("7D: әр сабақтың үш деңгейлі есептері шекті, шешімді және қайталанады", () => {
   assert.deepStrictEqual(W.LESSONS, ["w01", "w02", "w03", "w04", "w05", "w06", "w07", "w08"]);
   for (const id of W.LESSONS) {
@@ -65,6 +81,14 @@ test("7D: әр сабақтың үш деңгейлі есептері шект�
   }
   assert.strictEqual(W.gen("w01", 9, 1).level, 3, "деңгей 3-тен аспайды");
   assert.strictEqual(W.gen("w01", 0, 1).level, 1);
+});
+
+test("7D: жиі қате формуланың жауабы қабылданбайды", () => {
+  for (let seed = 1; seed <= 60; seed++) for (const lv of [1, 2]) {
+    const g = W.gen("w07", lv, seed), f = Number(g.q.match(/(\d+) Гц/)[1]), vs = Number(g.q.match(/(\d+) м\/с/)[1]);
+    assert.ok(!W.close(f * (343 + (lv === 1 ? vs : -vs)) / 343, g.ans, g.tol, g.abs), g.q);   // f · (v ± vₛ) / v - қозғалған тыңдаушының формуласы
+    assert.ok(W.close(Math.round(g.ans), g.ans, g.tol, g.abs), "бүтінге дөңгелектеген жауап дұрыс");
+  }
 });
 
 test("7D бейімделу: екі дұрыс - деңгей жоғары, қате - төмен, 3-деңгейдегі дұрыс жауап өлшемді орындайды", () => {
@@ -92,6 +116,9 @@ test("8D жады: Лейтнер қораптары және қайталау �
   c = W.srsAnswer(c, false, "2027-03-08"); assert.deepStrictEqual([c.box, c.due], [1, "2027-03-09"], "қате - бірінші қорап");
   const srs = { w02: { box: 1, due: "2026-12-14" }, w01: { box: 2, due: "2026-12-13" }, w03: { box: 1, due: "2026-12-15" } };
   assert.deepStrictEqual(W.srsDue(srs, day), ["w01", "w02"]);
+  // бүлінген жазба: карта емес мән алынады, қорап пен күн қалпына келеді
+  assert.deepStrictEqual(W.srsClean({ w01: null, w02: 5, w03: { box: "x", due: "ертең" }, w04: { box: 3, due: day, n: 2 } }, day), { w03: { box: 1, due: day, n: 0 }, w04: { box: 3, due: day, n: 2 } });
+  for (const bad of [null, "abc", [1], 7]) assert.deepStrictEqual(W.srsClean(bad, day), {});
 });
 
 test("сандар: үтірмен де, нүктемен де оқылады, қазақша жазылады", () => {
@@ -99,6 +126,12 @@ test("сандар: үтірмен де, нүктемен де оқылады, �
   assert.strictEqual(W.num(" 1 029 "), 1029);
   assert.strictEqual(W.num("−3.5"), -3.5);
   assert.strictEqual(W.num("abc"), null);
+  for (const bad of ["1,2,3", "2 мс", "1e5", "-", ",", "12abc"]) assert.strictEqual(W.num(bad), null, bad);
+  assert.strictEqual(W.num(",5"), 0.5);
+  assert.strictEqual(W.num("+4."), 4);
+  assert.strictEqual(W.dec(1 / 0), "∞");
+  assert.strictEqual(W.dec(-1234567.5, 1), "−1 234 567,5");
+  assert.strictEqual(W.dec(-0.001, 1), "0");
   assert.strictEqual(W.num(""), null);
   assert.strictEqual(W.dec(2.2727, 2), "2,27");
   assert.strictEqual(W.dec(31752000, 0), "31 752 000");
@@ -114,6 +147,7 @@ test("8D куәлігі және студиялар тіркелген", () => {
   assert.ok(!K.d8half({ d8: { w01: full, w02: full, w03: full, w04: part } }));
   assert.ok(K.d8half({ d8: { w01: full, w02: full, w03: full, w04: full } }));
   assert.ok(!K.srs3({ srs: { w01: { box: 2 }, w02: { box: 2 }, w03: { box: 1 } } }));
+  assert.ok(!K.srs3({ srs: { w01: null, w02: "x" } }));
   assert.ok(K.srs3({ srs: { w01: { box: 2 }, w02: { box: 3 }, w03: { box: 5 } } }));
   const all = {}; W.LESSONS.forEach((id) => { all[id] = full; });
   assert.ok(K.d8all({ d8: all }));

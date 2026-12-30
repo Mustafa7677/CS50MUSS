@@ -44,7 +44,7 @@
 .mk .fs-ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .mk .fs-ctl label { display: grid; gap: 4px; font-size: .9rem; }
 .mk .fs-ctl label > span { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-.mk .fs-ctl label output { flex: none; white-space: nowrap; }
+.mk .fs-ctl label > span > b { flex: none; white-space: nowrap; }
 .mk .fs-ctl input[type=range] { width: 100%; accent-color: var(--a2, #0f766e); }
 .mk .fs-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .mk .fs-btns button { min-width: 2.8rem; padding: 7px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font: 700 .92rem/1 Inter, InterA, InterR, sans-serif; cursor: pointer; }
@@ -53,7 +53,7 @@
 .mk .fs-goal { margin: 0 0 10px; padding: 10px 14px; border-left: 4px solid var(--a2, #0f766e); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--a) 14%, var(--surface)); }
 .mk .fs-bars { display: grid; gap: 4px; margin: 8px 0; }
 .mk .fs-bar { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 4.2rem; gap: 8px; align-items: center; font: .86rem/1.2 ui-monospace, Menlo, monospace; }
-.mk .fs-bar i { display: block; height: 12px; border-radius: 6px; background: var(--a2, #0f766e); min-width: 1px; }
+.mk .fs-bar i { display: block; height: 12px; border-radius: 6px; background: var(--fs-a); min-width: 1px; }
 .mk .fs-grid { display: grid; gap: 2px; width: 100%; max-width: 440px; }
 .mk .fs-grid button { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--text) 9%, var(--surface)); cursor: pointer; font-size: .7rem; color: var(--text); }
 .mk .fs-grid button.w { background: #334155; }
@@ -96,27 +96,33 @@
 .mk .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* 2-модуль: ортақ сызба (assets/js/fsim.js), кестелер және граф */
+/* Сызбаның түстері: академияның қою түсі қараңғы тақырыптың фонында көрінбей кетеді, сондықтан ол жерде ашық түсі алынады */
+.mk { --fs-a: var(--a2, #0f766e); --fs-b: #b45309; --fs-r: #b91c1c; }
+:root[data-theme="dark"] .mk { --fs-a: var(--a, #5eead4); --fs-b: #f59e0b; --fs-r: #f87171; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk { --fs-a: var(--a, #5eead4); --fs-b: #f59e0b; --fs-r: #f87171; } }
 .mk .fs-svg { display: block; width: 100%; height: auto; margin: 6px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); }
-.mk .fs-svg text { fill: currentColor; font: 11px Inter, InterA, InterR, sans-serif; }
+.mk .fs-svg text { fill: currentColor; font: 12px Inter, InterA, InterR, sans-serif; }
 .mk .fs-svg .g { stroke: currentColor; stroke-opacity: .14; }
 .mk .fs-svg path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
-.mk .fs-svg .a { stroke: var(--a2, #0f766e); }
-.mk .fs-svg .b { stroke: #b45309; stroke-dasharray: 6 4; }
+.mk .fs-svg .a { stroke: var(--fs-a); }
+.mk .fs-svg .b { stroke: var(--fs-b); stroke-dasharray: 6 4; }
 .mk .fs-svg .c { stroke: currentColor; stroke-opacity: .55; }
-.mk .fs-svg circle.a { fill: var(--a2, #0f766e); stroke: none; }
-.mk .fs-svg circle.b { fill: #b45309; stroke: none; }
+.mk .fs-svg circle.a { fill: var(--fs-a); stroke: none; }
+.mk .fs-svg circle.b { fill: var(--fs-b); stroke: none; }
 .mk .fs-svg circle.c { fill: none; stroke: currentColor; stroke-width: 1.5; }
-.mk .fs-svg .ref { stroke: #b91c1c; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.mk .fs-svg .ref { stroke: var(--fs-r); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .mk .fs-svg .edge { stroke: currentColor; stroke-opacity: .45; stroke-width: 3; cursor: pointer; }
-.mk .fs-svg .edge.on { stroke: var(--a2, #0f766e); stroke-opacity: 1; stroke-width: 5; }
-.mk .fs-svg .edge.off { stroke: #b91c1c; stroke-dasharray: 6 5; stroke-opacity: .8; }
-.mk .fs-svg .node { fill: var(--surface); stroke: var(--a2, #0f766e); stroke-width: 2; }
+.mk .fs-svg .edge.on { stroke: var(--fs-a); stroke-opacity: 1; stroke-width: 5; }
+.mk .fs-svg .edge.off { stroke: var(--fs-r); stroke-dasharray: 6 5; stroke-opacity: .8; }
+.mk .fs-svg .node { fill: var(--surface); stroke: var(--fs-a); stroke-width: 2; }
 .mk .fs-svg .nl { font: 700 13px Inter, InterA, InterR, sans-serif; }
 .mk .fs-leg { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 8px; font-size: .86rem; }
-.mk .fs-leg i { display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--a2, #0f766e); }
-.mk .fs-leg i.b { border-top: 3px dashed #b45309; }
+.mk .fs-leg i { display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--fs-a); }
+.mk .fs-leg i.b { border-top: 3px dashed var(--fs-b); }
 .mk .fs-leg i.c { border-top-color: currentColor; opacity: .55; }
-.mk .fs-leg i.ref { border-top: 2px dashed #b91c1c; }
+.mk .fs-leg i.dot { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--fs-a); }
+.mk .fs-leg i.dot.b { background: var(--fs-b); } .mk .fs-leg i.dot.c { box-sizing: border-box; background: none; border: 1.5px solid currentColor; opacity: 1; }
+.mk .fs-leg i.ref { border-top: 2px dashed var(--fs-r); }
 .mk .fs-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
 .mk .fs-kv li { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
 .mk .fs-kv small { display: block; color: var(--muted); font-size: .8rem; }

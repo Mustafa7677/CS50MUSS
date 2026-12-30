@@ -75,6 +75,16 @@ test("құралдар 1-6: ою, контраст, палитра, қаріп �
   await a.locator("[name=sw]").fill("2");
   await expect(a.locator("[data-r] .is-no")).toContainText("Сызық 32 пиксельде жоғалмайды");
   expect((await store(page)).ornament).toMatchObject({ n: 6, mir: false, sw: 2 });
+  await a.locator("[name=n]").fill("99");   // шектен шыққан сан үнсіз түзетілмейді
+  await expect(a.locator("[data-w]")).toContainText("Есепке алынған мән: 12.");
+  await a.locator("[name=n]").fill("5");
+  await a.locator("[name=n]").press("ArrowUp");
+  await expect(a.locator("[name=n]")).toHaveValue("6");
+  await expect(a.locator("[data-w] li")).toHaveCount(0);
+  await a.locator("[name=mir]").check();
+  await a.locator("[name=shape]").selectOption("romb");   // ромбтың айнадағы жұбы өзінің үстіне түседі: элемент қосылмайды
+  await expect(a.locator("[data-s]")).toContainText("Элемент саны: 6.");
+  await expect(a.locator("[data-o] path")).toHaveCount(6);
 
   // 2. контраст: ақ мәтін ашық көкте 2.14:1 - AA-дан өтпейді; ұсынылған фон өтеді
   await page.goto("academy/design/d02.html");
@@ -89,6 +99,13 @@ test("құралдар 1-6: ою, контраст, палитра, қаріп �
   await expect(a.locator("[data-s]")).toHaveText("Контраст: 5,93:1");
   await expect(a.locator("[data-t] tr").nth(2)).toContainText("✗ өтпейді");   // AAA 7:1
 
+  await a.locator("[data-hex=bg]").fill("38bdf8");                          // HEX кодын теруге де болады
+  await expect(a.locator("[data-s]")).toHaveText("Контраст: 2,14:1");
+  await a.locator("[data-hex=bg]").fill("#38b");
+  await expect(a.locator("[name=bg]")).toHaveValue("#3388bb");
+  await a.locator("[data-hex=bg]").fill("көк");
+  await expect(a.locator("[data-w]")).toContainText("HEX коды толық емес");
+
   // 3. палитра: көк + комплементар - бес рөл, бес жұп AA
   await page.goto("academy/design/d03.html");
   a = page.locator(".mk-app");
@@ -99,17 +116,28 @@ test("құралдар 1-6: ою, контраст, палитра, қаріп �
   let s = (await store(page)).palette;
   expect(s.ok).toBe(true);
   expect(Object.keys(s.roles)).toEqual(["primary", "bg", "surface", "text", "accent"]);
+  expect(s.roles.primary).toBe("#0369a1");   // ақ мәтінді көтеретін түс өзгеріссіз алынады
+  await a.locator("[data-hex=base]").fill("#808080");
+  await expect(a.locator(".mk-tone-h").first()).toHaveText("Негізгі түс: реңксіз");   // сұрдан қызғылт шкала шықпайды
+  s = (await store(page)).palette;
+  expect(s.roles.accent).toMatch(/^#(..)\1\1$/);
+
+  await a.locator("[data-hex=base]").fill("#dc2626");   // кеңес жүзеге асады: ұсынылған тон бес жұптан да өтеді
+  const deep = (await a.locator("[data-r] .is-no small").textContent()).match(/тоны жарайды: (#[0-9a-f]{6})/)[1];
+  await a.locator("[data-hex=base]").fill(deep);
+  await expect(a.locator("[data-s]")).toHaveText("5 / 5 жұп AA-дан өтеді.");
 
   // 4. қаріп шкаласы: 16 × 1.25; 720 px блокта 90 таңба - ұзын; 600 px - 75
   await page.goto("academy/design/d04.html");
   a = page.locator(".mk-app");
   await expect(a.locator("[data-t] tr").first()).toHaveText("Басты тақырып39 px1,2");
-  await expect(a.locator("[data-s]")).toHaveText("Жолға шамамен 90 таңба сияды.");
+  await expect(a.locator("[data-s]")).toHaveText("Жолға шамамен 90 таңба сыяды.");
   await expect(a.locator("[data-r] .is-no").first()).toContainText("Жол ұзындығы 45-75 таңба");
   await expect(a.locator("[data-r]")).toContainText("Блокты 600 px-ке дейін тарылт");
   await a.locator("[name=width]").fill("600");
-  await expect(a.locator("[data-s]")).toHaveText("Жолға шамамен 75 таңба сияды.");
+  await expect(a.locator("[data-s]")).toHaveText("Жолға шамамен 75 таңба сыяды.");
   await expect(a.locator("[data-css]")).toContainText("--font-h2: 31px;");
+  await expect(a.locator("[data-css]")).toContainText("--measure: 37.5em;");   // 600 px / 16
   s = (await store(page)).type;
   expect(s).toMatchObject({ ok: true, cpl: 75, sizes: { small: 13, body: 16, h4: 20, h3: 25, h2: 31, h1: 39 } });
 
@@ -117,7 +145,7 @@ test("құралдар 1-6: ою, контраст, палитра, қаріп �
   await page.goto("academy/design/d05.html");
   a = page.locator(".mk-app");
   await expect(a.locator("[data-s]")).toHaveText("Бағанның ені: 78 px");
-  await expect(a.locator("[data-c]")).toHaveText("Карточка 3 баған: 282 px, қатарға 4 карточка сияды.");
+  await expect(a.locator("[data-c]")).toHaveText("Карточка 3 баған: 282 px, қатарға 4 карточка сыяды.");
   await a.locator("[name=k]").fill("5");
   await expect(a.locator("[data-r] .is-no")).toContainText("Карточка қатарды тең толтырады");
   await expect(a.locator("[data-r] .is-no")).toContainText("12 баған 5 бағандық карточкаға тең бөлінбейді");
@@ -154,22 +182,33 @@ test("құралдар 7-12 және «Портфолиоға дайын диз�
   await expect(a.locator("[data-r] .is-no")).toContainText("Шешім сөзі жоқ");
   await a.getByRole("button", { name: "Тізімге қосу" }).click();
   await expect(a.locator("[data-l] li")).toHaveCount(0);
-  await a.locator("[name=q]").fill("тақырыпқа сай кітаптың бар-жоғын білгім келеді");
+  for (const [q, no] of [["экрандағы тізімді көргім келеді", 1], ["қосымшада кітап тапқым келеді", 1], ["қосымша сабаққа кітап тапқым келеді", 0], ["ешкім хабарламады деп уайымдамасам", 0]]) {
+    await a.locator("[name=q]").fill(q);     // жалғау жалғанған шешім сөзі де табылады, ал сын есім мен етістік қате саналмайды
+    await expect(a.locator("[data-r] .is-no"), q).toHaveCount(no);
+  }
+  await a.locator("[name=q]").fill("мен тақырыпқа сай кітаптың бар-жоғын білгім келеді.");
   await expect(a.locator("[data-r] .is-no")).toHaveCount(0);
   await a.getByRole("button", { name: "Тізімге қосу" }).click();
   await expect(a.locator("[data-l] li")).toHaveCount(1);
   await expect(a.locator("[data-l] li")).toContainText("Қашан сабаққа реферат жазып отырғанда, мен тақырыпқа сай кітаптың бар-жоғын білгім келеді, сонда үзілісте барып алып үлгеремін.");
   await expect(a.locator("[name=w]")).toHaveValue("");
 
-  // 8. жол: Дананың алғашқы жолы - 8 қадам, 1 тұйық тармақ; қысқартылған жол - бәрі орындалды
+  // 8. жол: Дананың алғашқы жолы - 9 қадам, қысқартылғаны - 5 (сабақтың мысалындағы сандар); оқушының мәтіні үлгіден кейін қайтады
   await page.goto("academy/design/d08.html");
   a = page.locator(".mk-app");
   await a.getByRole("button", { name: "Дананың алғашқы жолы" }).click();
-  await expect(a.locator("[data-s]")).toHaveText("8 қадам, 1 шешім, 1 тұйық тармақ.");
+  await expect(a.locator("[data-s]")).toHaveText("9 қадам, 1 шешім, 1 тұйық тармақ.");
   await expect(a.locator("[data-o] .dead")).toHaveCount(1);
-  await a.locator("[name=t]").fill("Іздеу\nНәтиже\n? Кітап бар ма?\n- Иә → Кітап беті\n- Жоқ → Кезекке тұру\nКүн таңдау\nРастау\nХабар");
+  await expect(a.locator("[data-n]")).toContainText("«Жоқ» деген адам әрі қарай не істерін білмейді");
+  const short = "Кіру\nІздеу\nНәтиже\n? Кітап бар ма?\n- Иә -> Кітап беті\n- Жоқ → Кезекке тұру\nКітап беті\nХабар";
+  await a.locator("[name=t]").fill(short);
   await expect(a.locator("[data-s]")).toHaveText("5 қадам, 1 шешім, 0 тұйық тармақ.");
   await expect(a.locator("[data-r] .is-no")).toHaveCount(0);
+  await a.getByRole("button", { name: "Дананың алғашқы жолы" }).click();
+  await a.getByRole("button", { name: "Өз мәтініме қайту" }).click();
+  await expect(a.locator("[name=t]")).toHaveValue(short);
+  await a.locator("[name=t]").fill("Іздеу\n- Иә → Брондау");
+  await expect(a.locator("[data-w]")).toContainText("Сұрақсыз қалған тармақ саны: 1");
 
   // 9. қолжетімділік: 0 / 10, 32 px нысана; бәрі белгіленсе 10 / 10
   await page.goto("academy/design/d09.html");
@@ -247,6 +286,38 @@ test("құралдар 7-12 және «Портфолиоға дайын диз�
   await page.evaluate(() => localStorage.setItem("ao17:design", "[broken"));
   await page.reload();
   await expect(page.locator("[data-mk-pack]")).toHaveText("0 / 6 дайын");
+  expect(errors).toEqual([]);
+});
+
+test("«Сынап көр» жартылай терілген санды да, бірдей ниетті де санамайды; бүлінген дерекпен құрал ашылады", async ({ page }) => {
+  const errors = collectErrors(page), li = page.locator(".mk-try li");
+  await page.goto("academy/design/d09.html");
+  let a = page.locator(".mk-app");
+  await a.locator("[name=tw]").fill("100");
+  await a.locator("[name=th]").fill("");
+  await a.locator("[name=th]").pressSequentially("44", { delay: 100 });   // «4» деген аралық мән сынақты орындамауы керек
+  await a.locator("[name=th]").blur();
+  await expect(li.nth(0)).not.toHaveClass(/is-ok/);
+  await a.locator("[name=th]").fill("20");
+  await expect(li.nth(0)).toHaveClass(/is-ok/);
+
+  await page.goto("academy/design/d07.html");
+  a = page.locator(".mk-app");
+  const add = async (q, s) => { for (const [k, v] of [["w", "автобус күтіп тұрғанда"], ["q", q], ["s", s]]) await a.locator(`[name=${k}]`).fill(v); await a.locator("[data-add]").click(); };
+  await add("келесі рейсті білгім келеді", "суықта тұрмай шығамын");
+  await add("келесі рейсті білгім келеді", "сабаққа кешікпей барамын");
+  await expect(a.locator("[data-l] li")).toHaveCount(2);
+  await expect(li.nth(2)).not.toHaveClass(/is-ok/);                       // нәтижесі ғана бөлек: ниет біреу
+  await add("досыма хабар бергім келеді", "ол алаңдамай күтеді");
+  await expect(li.nth(2)).toHaveClass(/is-ok/);
+
+  const tools = ["ornament", "contrast", "palette", "type", "grid", "wire", "jobs", "flow", "a11y", "heur", "sus", "tokens"];
+  for (const bad of ["abc", 5, { base: {}, f: "x", tasks: [1, {}], pre: {}, roles: "x", sizes: "x", blocks: ["constructor"], draft: "x", list: [null] }]) for (const [i, id] of IDS.entries()) {
+    await page.evaluate(([t, v]) => localStorage.setItem("ao17:design", JSON.stringify(Object.fromEntries(t.map((k) => [k, v])))), [tools, bad]);
+    await page.goto(`academy/design/${id}.html`);
+    await expect(li, `${tools[i]} ${JSON.stringify(bad)}`).toHaveCount(3);
+    expect(await page.locator(".mk-app").first().evaluate((x) => x.innerText + [...x.querySelectorAll("input, textarea")].map((f) => f.value).join(" ")), tools[i]).not.toMatch(/NaN|undefined|\[object/);
+  }
   expect(errors).toEqual([]);
 });
 

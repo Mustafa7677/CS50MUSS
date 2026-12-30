@@ -45,7 +45,8 @@ test("27 академия: бөлімдер бір ретпен, сабақ пе
       expect(pool, id).toBeGreaterThan(q * 0.8);
       expect(pool, id).toBeLessThanOrEqual(q);
       expect(main, id).toMatch(new RegExp(`<a href="exam\\.html">.*?Қорында ${pool} сұрақ`));
-      expect(main, id).not.toContain("review.html");
+      const deck = w.AO17Bank[id].lessons.reduce((n, l) => n + l.cards.filter((c) => c.length === 2).length, 0);
+      expect(main, id).toMatch(new RegExp(`<a href="review\\.html">.*?${deck} карточка: ұмыта`));
     }
     // ұқсас академиялар: үштен төртке дейін, өзі жоқ, файлы бар
     const oth = [...main.slice(at[5], main.indexOf("</ul>", at[5])).matchAll(/<li><a href="([^"]+)" style=/g)].map((m) => m[1]);

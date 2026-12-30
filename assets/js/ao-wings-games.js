@@ -526,11 +526,12 @@
 
     // ================================================================ 5. басқару: тек ойынның өз ішінде
     // қос басу жаңа шыққан сұраққа жауап болып кетпесін: сол жерді 0,4 секундтан тез қайта басу есепке алынбайды (жүк арту мен баптаудан басқасы)
-    let tap = [-1e4, 0, 0];
+    let tap = [-1e4, 0, 0];   // соңғы есепке алынған басу: өткізілген басу уақытты созбайды, әйтпесе тоқтамай басқан оқушының жауабы ешқашан өтпейді
     ug.addEventListener("click", (e) => {
       if (!e.detail) return;   // перне мен скрипт
-      const [t, x, y] = tap; tap = [e.timeStamp, e.clientX, e.clientY];
+      const [t, x, y] = tap;
       if (e.timeStamp - t < 400 && Math.hypot(e.clientX - x, e.clientY - y) < 14 && !e.target.closest("[data-on], [data-off], [data-tg], [data-full], summary")) { e.preventDefault(); e.stopPropagation(); }
+      else tap = [e.timeStamp, e.clientX, e.clientY];
     }, true);
     ug.addEventListener("click", (e) => {
       const a = e.target.closest("a[href]"); if (a) { if (isFull()) full(false); return; }
