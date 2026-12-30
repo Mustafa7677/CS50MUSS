@@ -2,7 +2,7 @@
 // AO17 QA & Test Automation академиясы (tools/academy/qa.py, assets/js/qa.js). Тексереміз: 1-модульдің 10 сабағы 7 кезеңнен тұрады;
 // он құрал нақты нәтиже береді (сапа картасы, талап сүзгісі, шекаралық мәндер мен мутанттар, шешім кестесі, тест пирамидасының уақыты мен
 // ықтималдығы, Bug Arena стендіндегі 8 ақау мен баг-репорт, тәуекелге негізделген релиз, трассаланым матрицасы, промокод валидаторы);
-// стратегия мен пакет құралдардың дерегінен («ao17:qa»); басты бет, мәзір, футер; 360px және axe.
+// стратегия мен пакет құралдардың дерегінен («ao17:qa»); каталог, мәзір, футер; 360px және axe.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -72,7 +72,7 @@ test("құралдар: сапа картасы, талап сүзгісі, ше
     await rq.getByRole("button", { name: w, exact: true }).click();
   }
   await expect(rq.getByRole("button", { name: "тез", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await rq.getByRole("button", { name: "Тексеру" }).click();
+  await rq.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(rq.locator("[data-n]")).toContainText("Табылды: 10 / 10, артық белгі: 1. Талап сүзгісі өтті ✓");
   await expect(rq.locator(".qa-seg.is-fp")).toHaveCount(1);
   await expect(rq.locator(".qa-fix").first()).toContainText("2 секундтан аз");
@@ -99,11 +99,11 @@ test("құралдар: сапа картасы, талап сүзгісі, ше
   const dt = page.locator('[data-tool="dtable"]');
   const ans = [0, 0, 2, 0, 0, 0, 3, 1];
   for (let i = 0; i < 8; i++) await dt.locator(`[name=dt${i}]`).selectOption(String(ans[i]));
-  await dt.getByRole("button", { name: "Тексеру" }).click();
+  await dt.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(dt.locator("[data-n]")).toContainText("Дұрыс: 7 / 8");
   await expect(dt.locator("td.is-no")).toHaveCount(1);
   await dt.locator("[name=dt4]").selectOption("3");
-  await dt.getByRole("button", { name: "Тексеру" }).click();
+  await dt.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(dt.locator("[data-n]")).toContainText("Дұрыс: 8 / 8. Кесте дайын ✓");
   await expect(dt.locator(".qa-gwt li")).toHaveCount(8);
   await expect(dt.locator(".qa-gwt li").first()).toHaveText("TC-DT-1. Given: клиент - клуб мүшесі, тауарлар сомасы 15 000 ₸ не көп. When: экспресс жеткізу таңдалды. Then: жеткізу құны 0 ₸.");
@@ -300,11 +300,13 @@ test("стратегия мен пакет құралдардың дерегін
 });
 
 test("басты бет, мәзір, футер QA академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('#pro-academies a#qa-academy[data-skill="qa"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="qa"]');
   await expect(card).toHaveAttribute("href", "academy/qa/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("QA және тестілеуді автоматтандыру академиясы");
-  await expect(page.locator('.footer a[href="academy/qa/index.html"]')).toHaveText("QA және тестілеуді автоматтандыру");
+  await expect(card.locator(".acat-name")).toHaveText("QA және тестілеуді автоматтандыру");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/qa\/index\.html"[^\n]*<span class="hw-an">QA және тестілеуді автоматтандыру<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/qa/index.html"]')).toHaveCount(1);
   await page.goto("academy/qa/q01.html");
@@ -323,8 +325,8 @@ test("360px: академия мен сабақтар көлденең жылж�
     await page.goto(u);
     if (u.endsWith("q01.html")) await page.locator('[data-tool="quality"] [name=q0]').selectOption("0");
     const tool = page.locator(".mk-tool [data-tool]");
-    if (u.endsWith("q02.html")) { await tool.getByRole("button", { name: "тез", exact: true }).click(); await tool.getByRole("button", { name: "Тексеру" }).click(); }
-    if (u.endsWith("q04.html")) await tool.getByRole("button", { name: "Тексеру" }).click();
+    if (u.endsWith("q02.html")) { await tool.getByRole("button", { name: "тез", exact: true }).click(); await tool.getByRole("button", { name: "Тексеру", exact: true }).click(); }
+    if (u.endsWith("q04.html")) await tool.getByRole("button", { name: "Тексеру", exact: true }).click();
     if (u.endsWith("q06.html")) {
       await page.locator(".qa-prods li", { hasText: "Кесе жиынтығы" }).getByRole("button", { name: "Себетке" }).click();
       const box = await page.locator(".qa-app").boundingBox();

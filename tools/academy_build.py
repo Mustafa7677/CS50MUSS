@@ -7,6 +7,7 @@
 
 Сабақ «дайын» деп тек барлық тексеруден өтсе саналады. Жоспар (curriculum.py) дайын сан ретінде көрсетілмейді.
 """
+import copy
 import html
 import json
 import os
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LT = "\\u003c"   # JSON-LD ішіндегі «<»: скрипт тегі ерте жабылмасын
 sys.path.insert(0, str(ROOT / "tools" / "academy"))
 sys.path.insert(0, str(ROOT / "tools" / "academy" / "content"))
 import curriculum as C  # noqa: E402
@@ -51,6 +53,10 @@ import platform_catalog as PC  # noqa: E402  жабық платформаның
 import registry as RG  # noqa: E402  барлық академияның бірыңғай тізімі (academies.html, басты беттің саны)
 import ldepth as DP  # noqa: E402  AO17 түсіндіру стандартының тереңдік қабаты (tools/academy/depth/, docs/EXPLANATION-STANDARD.md)
 import passport as PSP  # noqa: E402  «Дағдылар паспорты» (academy/passport.html, assets/js/ao-passport.js)
+import techexam as TX  # noqa: E402  технология академияларының емтиханы: зертхана сұрақтарынан
+import wingplan as WP  # noqa: E402  мұғалімнің сабақ жоспары (komekshi.html?lesson=): academy/*/plan.js, academy/plan-index.js
+import winglite as WL  # noqa: E402  сегіз қанаттың жеңіл нұсқасы: формат жолағы мен «Ойын мен карточка»
+import wingexam as WX  # noqa: E402  академия емтиханы мен карточка қайталауы (academy/<академия>/exam.html, review.html, bank.js)
 sys.path.insert(0, str(ROOT / "assets" / "py"))
 import ao_judge as JG  # noqa: E402
 import math  # noqa: E402,F401  (number.check өрнектері үшін)
@@ -77,7 +83,7 @@ LABS = {"truthtable", "equiv", "argument", "tree", "normal", "quant", "search", 
 GROWTH = {"1", "log2(n)", "sqrt(n)", "n", "n*log2(n)", "n^2", "n^3", "2^n", "100*n", "n!"}
 ARITH_PROPS = set(AR.PROPS)
 QUANT_PREDS = {"even", "odd", "prime", "positive", "gt3", "square"}
-REVIEW = {"draft", "author-checked", "peer-reviewed"}
+REVIEW = {"draft": "қолжазба", "author-checked": "автор тексерген", "peer-reviewed": "әріптес тексерген"}
 
 
 def load_lessons():
@@ -204,17 +210,18 @@ def check_exercise(ex, where, errs):
         elif t in ("convert", "encode", "bitop"):
             bits_key(ex)
         elif t == "pycode":
-            spec = {k: ex[k] for k in ("mode", "func", "tests", "suffix", "files") if k in ex}
+            # көшірме: тексерілетін код аргументті өзгертсе (мысалы items.append), жарияланатын тесттер бүлінбейді
+            spec = lambda: {k: copy.deepcopy(ex[k]) for k in ("mode", "func", "tests", "suffix", "files") if k in ex}  # noqa: E731, B023
             if len(ex["tests"]) < (1 if ex["mode"] == "io" else 2) and ex["mode"] == "func":
                 errs.append(f"{where}: pycode - func үшін кемінде 2 тест")
             big = [v for v in json.loads(json.dumps(ex["tests"]), parse_int=int) for v in [v] if any(isinstance(x, int) and abs(x) > 2 ** 53 for x in _ints(v))]
             if big:
                 errs.append(f"{where}: pycode - тестте |n| > 2^53 бүтін сан бар (браузерде JSON дәлдігі жоғалады)")
-            r = JG.judge(ex["solution"], spec)
+            r = JG.judge(ex["solution"], spec())
             if not r["ok"]:
                 bad = next(x for x in r["results"] if not x["passed"])
                 errs.append(f"{where}: pycode - эталон шешім тесттен өтпеді: {bad}")
-            if JG.judge(ex.get("starter", ""), spec)["ok"]:
+            if JG.judge(ex.get("starter", ""), spec())["ok"]:
                 errs.append(f"{where}: pycode - бастапқы код (starter) тесттерден өтіп кетеді (мағынасыз)")
         elif t == "coutput":
             c_check(ex, where, errs, ex["answer"])
@@ -410,7 +417,7 @@ def validate(lessons, run_code=True):
             if pre not in plan:
                 errs.append(f"{lid}: белгісіз алғышарт {pre}")
         if L.get("reviewStatus") not in REVIEW:
-            errs.append(f"{lid}: reviewStatus {REVIEW} ішінен болуы керек")
+            errs.append(f"{lid}: reviewStatus {sorted(REVIEW)} ішінен болуы керек")
         if not (1 <= L.get("difficulty", 0) <= 5):
             errs.append(f"{lid}: difficulty 1..5")
         for th in L.get("theory", []):
@@ -530,22 +537,21 @@ SECTIONS = [("a", "Оқу мақсаттары"), ("b", "Алғышарттар"
             ("m", "Рефлексия"), ("n", "Тереңірек")]
 
 
-def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", styles=()):
+# CS Universe сабағының өз скрипттері: формула, дәлелдеу, псевдокод, кино, визуализация. Дағды академиялары мен емтиханға керек емес (lean=True).
+CORE_JS = ("academy-logic", "academy-arith", "academy-disc", "academy-pseudo", "academy-bits", "academy", "academy-cine", "ao-viz", "ao-viz2")
+
+
+def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", styles=(), lean=False):
     pre = "../" * rel.count("/")
-    intro_js = ("\n  <script>/* Академияға кірер алдында - оның фильм-прологы: әр келушіге бір рет (localStorage). Сілтемеде #… болса, ?nofilm, іздеу роботы не автотест болса - жоқ. */\n"
-                "  (function () { try {\n"
-                f'    var k = "ao17-intro-{intro}";\n'
-                "    if (localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || /nofilm/.test(location.search) || navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent) || matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n"
-                "    sessionStorage.setItem(k, \"1\"); localStorage.setItem(k, \"1\");\n"
-                f'    location.replace("{pre}film/{intro}/?intro=1");\n'
-                "  } catch (e) {} })();\n  </script>") if intro else ""
-    sc = "".join(f'\n  <script src="{pre}{s}" defer></script>' for s in scripts)
-    css = "".join(f'\n  <link rel="stylesheet" href="{pre}{s}">' for s in styles)
+    # ao-wings.js жүктелмесе, оны күтіп жасырылған форматтар ашылады (assets/css/ao-wings.css: .has-js .wg:not(.js))
+    fail = lambda x: ' onerror="document.documentElement.classList.remove(\'has-js\')"' if x == "assets/js/ao-wings.js" else ""
+    sc = "".join(f'\n  <script src="{pre}{s}" defer{fail(s)}></script>' for s in (*(() if lean else (f"assets/js/{x}.js" for x in CORE_JS)), *scripts))
+    css = "".join(f'\n  <link rel="stylesheet" href="{pre}{s}">' for s in (*(() if lean else ("assets/css/ao-viz.css", "assets/css/ao-labs.css")), "assets/css/comic.css", *styles))
     return f"""<!DOCTYPE html>
 <html lang="kk">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">{intro_js}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{E(title)} - AO17</title>
   <!-- build:head -->
   <!-- /build:head -->
@@ -553,20 +559,8 @@ def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", style
   <meta name="author" content="AO17 командасы">
   <link rel="stylesheet" href="{pre}assets/fonts/fonts.css">
   <link rel="stylesheet" href="{pre}assets/css/style.css">
-  <link rel="stylesheet" href="{pre}assets/css/academy.css">
-  <link rel="stylesheet" href="{pre}assets/css/ao-viz.css">
-  <link rel="stylesheet" href="{pre}assets/css/ao-labs.css">
-  <link rel="stylesheet" href="{pre}assets/css/comic.css">{css}
-  <script src="{pre}assets/js/main.js"></script>
-  <script src="{pre}assets/js/academy-logic.js" defer></script>
-  <script src="{pre}assets/js/academy-arith.js" defer></script>
-  <script src="{pre}assets/js/academy-disc.js" defer></script>
-  <script src="{pre}assets/js/academy-pseudo.js" defer></script>
-  <script src="{pre}assets/js/academy-bits.js" defer></script>
-  <script src="{pre}assets/js/academy.js" defer></script>
-  <script src="{pre}assets/js/academy-cine.js" defer></script>
-  <script src="{pre}assets/js/ao-viz.js" defer></script>
-  <script src="{pre}assets/js/ao-viz2.js" defer></script>{sc}
+  <link rel="stylesheet" href="{pre}assets/css/academy.css">{css}
+  <script src="{pre}assets/js/main.js"></script>{sc}
 </head>
 <body class="{body_cls}">
   <a class="skip-link" href="#main">Мазмұнға өту</a>
@@ -583,6 +577,14 @@ def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", intro="", style
 """
 
 
+def lite_formats(L, comic):
+    """CS сабағында шынымен бар форматтар (winglite.strip)."""
+    ex = L["exercises"]
+    return ([("r", "Мәтін", "#s-c", ""), ("f", "Фильм", "#s-film", "")] + ([("c", "Комикс", "#s-comic", "")] if comic else [])
+            + [("v", "Модель", "#s-e", "")] + ([("code", "Код", "#s-g", f"{len(L['examples'])} мысал")] if L["examples"] else [])
+            + ([("e", "Жаттығу", "#s-i", f"{len(ex)} тапсырма")] if ex else []) + [("q", "Тест", "#s-l", f"{len(L['assessment'])} сұрақ")])
+
+
 def lesson_html(L, plan_by_id, prev_l, next_l):
     rel = f"academy/{L['moduleId']}/{L['slug']}.html"
     mod = next(m for m in C.ALL_MODULES if m[0] == L["moduleId"])
@@ -591,7 +593,7 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
     pre_links = "".join(
         f'<li><a href="../{plan_by_id[p]["module"]}/{plan_by_id[p]["slug"]}.html">{E(plan_by_id[p]["title"])}</a></li>' if p in DONE
         else f'<li>{E(plan_by_id[p]["title"])} <small>(жоспарда)</small></li>' for p in L["prerequisites"]) or "<li>Алғышарт жоқ: бұл - бастапқы сабақ.</li>"
-    theory = "".join(f'<div class="ac-th ac-{t["kind"]}"><div class="ac-th-k">{KIND[t["kind"]]}</div><h4>{E(t["title"])}</h4>{t["body"]}</div>' for t in L["theory"])
+    theory = "".join(f'<div class="ac-th ac-{t["kind"]}"><div class="ac-th-k">{KIND[t["kind"]]}</div><h4 aria-level="3">{E(t["title"])}</h4>{t["body"]}</div>' for t in L["theory"])
     examples = "".join(
         f'<figure class="ac-ex"><figcaption>{E(x["title"])}</figcaption><pre data-lang="{x.get("lang", "python")}"><code class="language-{x.get("lang", "python").replace("-local", "")}">{E(x["code"])}</code></pre>'
         + (f'<div class="ac-out"><span>stdin</span><pre>{E(x["stdin"])}</pre></div>' if x.get("stdin") else "")
@@ -613,7 +615,7 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
     film = data["cine"]
     film_tr = "".join(f"<li><b>{E(c)}.</b> {E(t)}</li>" for c, t in CN.transcript(film))
     film_html = (f'<section class="ac-cine" id="s-film" data-cine data-title="{E(L["title"])}" data-img="../../assets/img/" aria-label="Кино-түсіндіру: {E(L["title"])}">'
-                 f'<p class="ac-note">Кино-түсіндіру: сабақтың өзегі бір минуттық мультфильмде. Мәтіні төменде.</p></section>'
+                 f'<p class="ac-note">Кино-түсіндіру: сабақтың өзегі қысқа мультфильмде. Мәтіні төменде.</p></section>'
                  f'<details class="cn-tr"><summary>Фильмнің мәтіні ({"авторлық сценарий" if film["kind"] == "авторлық" else "сабақ қадамдарынан құрастырылған"})</summary><ol>{film_tr}</ol></details>')
     comic_html, ep = "", CXE.BY_LESSON.get(L["id"])
     if ep:
@@ -634,9 +636,13 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
     toc = ('<li><a href="#s-film" data-k="▶">Кино-түсіндіру</a></li>' + ('<li><a href="#s-comic" data-k="•">Комикс</a></li>' if comic_html else '')
            + "".join(f'<li><a href="#s-{k}" data-k="{k.upper()}">{E(t)}</a></li>'
                      + "".join(f'<li class="ad-toc"><a href="#{a}" data-k="{lv}">{E(tt)}</a></li>' for a, lv, tt in dtoc.get(k, ()))
-                     for k, t in SECTIONS))
+                     for k, t in SECTIONS)
+           + ('<li><a href="#wl-play" data-k="•">Ойын мен карточка</a></li>' if LITE.get(L["id"]) else ''))
     nav = (f'<nav class="ac-pager">' + (f'<a href="{prev_l["slug"]}.html">← {E(prev_l["title"])}</a>' if prev_l else '<span></span>')
            + f'<a href="../index.html#{L["moduleId"]}">Модуль картасы</a>' + (f'<a href="{next_l["slug"]}.html">{E(next_l["title"])} →</a>' if next_l else '<span></span>') + "</nav>")
+    D8, sty, short = LITE.get(L["id"]), WL.style_of("cs"), L["id"].split(".", 1)[1]
+    note = "Екі топтық ойынға осы модульдің алдыңғы сабақтарының сұрақтары да қосылды." if D8 and "arqan" in WL.games(D8) and len(D8["quiz"]) > len(WL.cs_quiz(L)) else ""
+    lite = WL.section(D8, WL.data_rel("cs", L["moduleId"]), sty, note)
     sec = lambda k, inner: f'<section class="ac-sec" id="s-{k}"><h2><span class="ac-n">{k.upper()}</span>{dict(SECTIONS)[k]}</h2>{inner}</section>'  # noqa: E731
     body = f"""  <div class="ac-layout">
     <aside class="ac-toc" aria-label="Сабақ бөлімдері"><p class="ac-toc-h">Бөлімдер</p><ol>{toc}</ol>
@@ -648,10 +654,10 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
           <p class="ac-folio"><span>{L['moduleId'].upper() if L['moduleId'][0] in 'sc' else L['moduleId'][1:]}</span><i>·</i><span>{n:02d}</span><small>{E(mod[1])}</small></p>
           <h1>{E(L['title'])}</h1>
           <ul class="ac-chips"><li>{DIFF[L['difficulty']]}</li><li>≈ {L['minutes']} мин</li><li>{len(L['objectives'])} мақсат</li><li>{len(L['exercises']) + len(L['assessment'])} тапсырма</li></ul>
-          <p class="ac-meta">нұсқа {E(L['version'])} · тексеру: {E(L['reviewStatus'])}</p>
         </div>
         {EM.svg(L['moduleId'])}
-      </header>{dpx('nav')}
+      </header>
+      {WL.strip(D8, lite_formats(L, comic_html), "cs", short, sty, f"cs|{L['id']}")}{dpx('nav')}
       {film_html}
       {comic_html}
       {sec('a', '<ul class="ac-obj">' + ''.join(f'<li>{E(o)}</li>' for o in L['objectives']) + '</ul>')}
@@ -669,17 +675,30 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
       {sec('m', '<div data-ac-reflect></div>')}
       {sec('n', '<h3>Honors</h3><ul>' + ''.join(f'<li>{E(x)}</li>' for x in L['further']['honors']) + '</ul><h3>Research</h3><ul>' + ''.join(f'<li>{E(x)}</li>' for x in L['further']['research']) + '</ul>')}
       {proj}
+      {lite}
       <section class="ac-sec ac-src"><h2>Дереккөз және лицензия</h2><ul>{''.join(f'<li>{E(r)}</li>' for r in L['references'])}</ul>
-        <p>Сабақ мәтіні, мысалдары мен тапсырмалары AO17 үшін жаңадан жазылған (авторлық: Sagid Mustafa, All Rights Reserved). Дереккөздер ұғымдарды салыстыру үшін пайдаланылды, мәтін көшірілмеген. ID: <code>{E(L['id'])}</code></p></section>
+        <p>Сабақ мәтіні, мысалдары мен тапсырмалары AO17 үшін жаңадан жазылған (авторлық: Sagid Mustafa, All Rights Reserved). Дереккөздер ұғымдарды салыстыру үшін пайдаланылды, мәтін көшірілмеген. ID: <code>{E(L['id'])}</code></p>
+        <p class="ac-meta">Сабақтың {E(L['version'])} нұсқасы, {REVIEW[L['reviewStatus']]}</p></section>
       {nav}
     </article>
   </div>
   <script type="application/json" id="ac-data">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>"""
     return rel, page(rel, L["title"], f"AO17 CS Universe, {lvl}: {L['title']}. {L['objectives'][0]}", body,
-                     scripts=("assets/js/ao-depth.js",) if D else (), styles=("assets/css/ao-depth.css",) if D else ())
+                     scripts=(WL.JS,) + (("assets/js/ao-depth.js",) if D else ()), styles=(WL.CSS,) + (("assets/css/ao-depth.css",) if D else ()))
 
 
 DONE = set()
+LITE = {}   # сабақ id -> winglite дерегі: build() толтырады (load_lite)
+
+
+def lite_files(lessons):
+    import guide_build as GB
+    return {**TX.files(), **WL.files(lessons, GB.load())}
+
+
+def load_lite(lessons):
+    LITE.clear()
+    LITE.update(WL.cs_lessons(lessons))
 
 
 def comics_html(lessons):
@@ -899,17 +918,17 @@ def course_html(lessons, st):
       </section>
       <section class="crs-faq"><h2>Жиі қойылатын сұрақтар</h2>
         <details><summary>Курс кімге арналған?</summary><p>Бағдарламалауды нөлден бастағысы келетін оқушы мен студентке. Алдын ала білім керек емес: бірінші апта логикадан, «иә» мен «жоқтан» басталады.</p></details>
-        <details><summary>Ақылы ма?</summary><p>Жоқ. Курс тегін, тіркеусіз ашылады. Прогресс осы құрылғыда сақталады, оны кабинеттен басқа құрылғыға көшіруге болады.</p></details>
+        <details><summary>Ақылы ма?</summary><p>Жоқ, курс тегін. Осы бет пен 3D зертханалар тіркелусіз ашылады, ал апталық сабақтарға мұғалімнің сыныбына қосылған аккаунт керек. Прогресің осы құрылғыда сақталады, оны «Менің кабинетім» бетінен басқа құрылғыға көшіре аласың.</p></details>
         <details><summary>Екі бөлімнің айырмасы неде?</summary><p>Бірінші бөлім - іргетас: логика, дәлелдеу, алгоритм, Python, C және жад, әр аптада өзің жазатын код пен жоба. Екінші бөлім - {len(LS)} зертхананың {n3_l} сабағы: әрқайсысында кино-түсіндіру, толық дәріс, тест, шешілген мысал және 3D симуляция бар. 3D зертханадағы оқу күндері «Менің шаңырағым» бетіндегі серияға да қосылады.</p></details>
         <details><summary>Тапсырмалар қалай тексеріледі?</summary><p>Браузерде, бірден: Python коды AO17 Judge-де нағыз тестпен тексеріледі, C мысалдарының шығысы сайтты құрастыру кезінде gcc арқылы алынған, 3D зертхананың тесттері жауапты түсіндірмесімен береді. Модуль жобасын мұғалім рубрикамен бағалайды.</p></details>
         <details><summary>Сертификат бере ме?</summary><p>Иә. Қорытынды емтиханда кемінде {AX.PASS}% алсаң, атың жазылған AO17 CS сертификаты ашылады. Ол AO17 платформасындағы оқу нәтижесін растайды; ресми білім туралы құжат емес.</p></details>
-        <details><summary>Прогресім қайда көрінеді?</summary><p>Осы беттің өзінде: әр аптаның және әр зертхананың астында аяқталған сабақтар саны шығады, ал «Жалғастыру» батырмасы тоқтаған жеріңе апарады. Деректер тек осы браузерде сақталады.</p></details>
+        <details><summary>Прогресім қайда көрінеді?</summary><p>Осы беттің өзінде: әр аптаның және әр зертхананың астында аяқталған сабақтар саны шығады, ал «Жалғастыру» батырмасы тоқтаған жеріңе апарады. Деректер осы браузерде сақталады, ал мұғалімнің сыныбына қосылған аккаунтпен кірсең, сол аккаунтқа да жазылады.</p></details>
       </section>
       <p><a href="index.html">CS Universe картасына оралу</a> · <a href="../yurt.html">Менің шаңырағым</a></p>
     </article>
   </div>
   <script type="application/json" id="crs-data">{json.dumps(prog, ensure_ascii=False).replace("</", "<\\/")}</script>
-  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("<", LT)}</script>"""
     return "academy/course.html", page("academy/course.html", "AO17 CS: Компьютерлік ғылымға кіріспе",
                                        f"AO17 CS - екі бөлімді тегін курс қазақ тілінде: 12 апта логикадан жүйеге дейін және {len(LS)} 3D зертхана. {tot_l + n3_l} сабақ, комикстер, 3D симуляциялар.",
                                        body, scripts=("assets/js/ao17-motion.js", "assets/js/course.js"), styles=("assets/css/course.css", "assets/css/ao17-motion.css"))
@@ -930,14 +949,17 @@ ML_JUMP = (("st-today", "Бүгін"), ("st-review", "Қайталау жосп�
 
 
 def my_learning_html():
+    if os.path.join(ROOT, "tools") not in sys.path:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import profile_hub as PH  # әр сабақта қай қанаттар бар: кабинетпен ортақ дерек
     for href, _, _ in ML_TOOLS:
         assert os.path.exists(os.path.normpath(os.path.join(ROOT, "academy", href))), f"«Менің оқуым»: {href} жоқ"
     tools = "".join(f'<li><a href="{h}"><b>{t}</b><span>{d}</span></a></li>' for h, t, d in ML_TOOLS)
     jump = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in ML_JUMP)
     return f"""<section class="ml" id="ml" aria-labelledby="ml-h">
-      <h2 id="ml-h">Қай жерде тоқтадыңыз</h2>
+      <h2 id="ml-h">Қай жерде тоқтадың</h2>
       <div class="ml-top">
-        <div class="ml-resume" id="ml-resume"><p class="ml-empty">Академияларда әлі бірде-бір сабақ басталмаған. Бағыт таңдап, бірінші сабақты ашыңыз: прогресс осы жерде көрінеді.</p>
+        <div class="ml-resume" id="ml-resume"><p class="ml-empty">Академияларда әлі бірде-бір сабақ басталмаған. Бағыт таңдап, бірінші сабақты аш: қанаттарың мен тесттерің осы жерде көрінеді.</p>
           <p class="lab-row"><a class="btn gold" href="../academies.html">Академия таңдау</a> <a class="btn secondary" href="course.html">AO17 CS курсы</a></p></div>
         <a class="ml-streak" id="ml-streak" href="../yurt.html" hidden><b class="ml-sn">0</b><span class="ml-sl"></span><small class="ml-sb"></small><em>Менің шаңырағым</em></a>
       </div>
@@ -946,6 +968,7 @@ def my_learning_html():
       <h3 class="ml-th">Оқу құралдары</h3>
       <ul class="ml-tools">{tools}</ul>
       <nav class="ml-jump" aria-label="Осы беттің бөлімдері"><ul>{jump}</ul></nav>
+      {PH.info_html()}
     </section>"""
 
 
@@ -954,9 +977,9 @@ def study_html(lessons):
     cat = {L["id"]: [f'{L["moduleId"].upper() if L["moduleId"][0] in "sc" else L["moduleId"][1:]}.{L["slug"][1:]} · {L["title"]}', f'{L["moduleId"]}/{L["slug"]}.html'] for L in lessons}
     sec = lambda i, h, note="": f'<section class="ac-sec st-sec"><h2>{h}</h2>{f"<p class=ac-note>{note}</p>" if note else ""}<div id="{i}"></div></section>'  # noqa: E731
     body = f"""  <main class="content ac-home st-home" id="main">
-    <header class="lab-hero"><p class="lab-kicker">AO17 · үш академия</p><h1>Менің оқуым</h1>
-      <p>CS Universe, IELTS және Digital SAT бойынша жеке оқу картаңыз: қай жерде тоқтадыңыз, не меңгерілді, қай ұғым қиын, қандай қателер қайталанады және бүгін нені қайталау керек.</p>
-      <p class="lab-honest">Деректер тек осы браузерде сақталады (тіркелгі қажет емес). Басқа құрылғыға көшіру үшін экспорт/импортты қолданыңыз. Меңгеру ережесі: соңғы үш әрекет көмексіз дұрыс және дәлдік кемінде 80%; бұл - AO17-нің ережесі, ресми емтихан бағасы емес.</p>
+    <header class="lab-hero"><p class="lab-kicker">AO17 · оқу картасы</p><h1>Менің оқуым</h1>
+      <p>Барлық академия мен курстағы жолың: қай жерде тоқтадың, келесі сабақ қайсы. Төменде CS Universe, IELTS және Digital SAT бойынша толығырақ: не меңгерілді, қай ұғым қиын, қандай қате қайталанады, бүгін нені қайталайсың.</p>
+      <p class="lab-honest">Деректер осы браузерде сақталады, тіркелу қажет емес; мұғалімнің сыныбына қосылған аккаунтпен кірсең, сол аккаунтқа да жазылады. Басқа құрылғыға <a href="../profile.html#profile-h">кабинеттегі</a> код не файл арқылы көшіресің. Меңгеру ережесі: соңғы үш әрекет көмексіз дұрыс және дәлдік кемінде 80%; бұл - AO17-нің ережесі, ресми емтихан бағасы емес.</p>
       <p class="lab-row"><a class="btn gold" href="passport.html">Дағдылар паспорты</a> <span class="ac-note">барлық курс пен академиядағы дәлелге негізделген деңгейлер; басып шығаруға және сілтемемен бөлісуге болады</span></p></header>
     <div data-ao-next aria-live="polite"></div>
     {my_learning_html()}
@@ -964,7 +987,7 @@ def study_html(lessons):
     {sec("st-review", "Қайталау жоспары", "Аралықпен қайталау: дұрыс жауаптан кейін аралық ұзарады (1, 2, 4, 8, 16 күн), қатеден кейін қайта басынан.")}
     {sec("st-skills", "Дағдылар картасы")}
     {sec("st-hard", "Қиындық тудыратын ұғымдар")}
-    {sec("st-notebook", "Қателер дәптері", "Әр қатенің себебі - зертхана берген түсіндірме. Қайта оқып, сол зертханаға оралыңыз.")}
+    {sec("st-notebook", "Қателер дәптері", "Әр қатенің себебі - зертхана берген түсіндірме. Қайта оқып, сол зертханаға орал.")}
     {sec("st-history", "Оқу тарихы")}
     <section class="ac-sec st-sec"><h2>Прогресті сақтау</h2>
       <p class="lab-row"><button type="button" class="btn gold" id="st-export">Экспорт (JSON)</button>
@@ -973,8 +996,9 @@ def study_html(lessons):
   </main>
   <script type="application/json" id="study-data">{json.dumps(cat, ensure_ascii=False).replace("</", "<\\/")}</script>"""
     return "academy/study.html", page("academy/study.html", "Менің оқуым", "AO17 оқушы кабинеті: CS Universe, IELTS және Digital SAT бойынша меңгеру картасы, қателер дәптері, қайталау жоспары және прогресс экспорты.", body,
-                                      scripts=("assets/js/ao-tutor.js", "assets/js/ao-study.js", "assets/js/ao-catalog.js", "assets/js/ao-acad.js",
-                                               "assets/js/ao-student.js", "assets/js/yurt.js", "assets/js/my-learning.js"))
+                                      scripts=("assets/js/ao-tutor.js", "assets/js/ao-study.js", "assets/js/ao-catalog.js",
+                                               "assets/js/ao-wings-me.js", "assets/js/yurt.js", "assets/js/my-learning.js"),
+                                      styles=("assets/css/ao-wings-me.css",))
 
 
 def index_html(lessons, st):
@@ -1024,7 +1048,7 @@ def index_html(lessons, st):
     <section class="ac-sec"><h2>Әр сабақтың құрылымы</h2><ol class="ac-struct">{"".join(f"<li><b>{k.upper()}</b> {E(t)}</li>" for k, t in SECTIONS)}</ol></section>
     <section class="ac-sec"><h2>Прогресс</h2><div data-ac-progress></div></section>
   </main>"""
-    return "academy/index.html", page("academy/index.html", "CS Universe", "AO17 Computer Science Universe: қазақ тіліндегі бес деңгейлі информатика академиясы. Логика, дәлелдеу, алгоритмдер, Python, C.", body, intro="cs")
+    return "academy/index.html", page("academy/index.html", "CS Universe", "AO17 Computer Science Universe: қазақ тіліндегі бес деңгейлі информатика академиясы. Логика, дәлелдеу, алгоритмдер, Python, C.", body)
 
 
 # ---------- Академия 2.0: бағыттар × сатылар (tools/academy/tracks.py) ----------
@@ -1183,7 +1207,8 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate((ROOT / RG.SOURCE).read_text(encoding="utf-8"), [a["id"] for a in PC.catalog()["academies"]])
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate([a["id"] for a in PC.catalog()["academies"]])
+    errs += TX.validate() + WL.validate(lessons)
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
         sys.exit(1)
@@ -1194,6 +1219,7 @@ def build(write=True):
         lessons = [L for L in lessons if L["reviewStatus"] != "draft"]
     DONE.clear()
     DONE.update(L["id"] for L in lessons)
+    load_lite(lessons)
     st = stats(lessons)
     if not write:
         # жабық платформаның каталогы мазмұнмен бірге жаңарады: ескірсе - тексеруден өтпейді
@@ -1201,11 +1227,19 @@ def build(write=True):
         if not cat_fp.exists() or cat_fp.read_text(encoding="utf-8") != PC.js_text():
             print(f"academy: ТЕКСЕРУДЕН ӨТПЕДІ:\n  {PC.REL} ескірген: python3 tools/academy_build.py іске қосыңыз")
             sys.exit(1)
+        old_plans = WP.check()
+        if old_plans:
+            print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *old_plans, sep="\n  ")
+            sys.exit(1)
+        old_banks = WX.stale(ROOT) + [rel for rel, text in lite_files(lessons).items() if not (ROOT / rel).exists() or (ROOT / rel).read_text(encoding="utf-8") != text]   # емтихан мен қайталаудың дерегі (academy/<академия>/bank.js) форматтардың мазмұнымен бірге жаңарады
+        if old_banks:
+            print(f"academy: ТЕКСЕРУДЕН ӨТПЕДІ:\n  ескірген: {', '.join(old_banks)}. python3 tools/academy_build.py іске қосыңыз")
+            sys.exit(1)
         print(f"academy check: OK ({st['complete_lessons']} сабақ, {st['auto_checked_tasks']} тапсырма, {st['python_examples']} мысал)")
         return
     plan_by_id = {p["id"]: p for p in C.plan()}
     pages = [index_html(lessons, st), lab_html(), map_html(lessons), models_html(), study_html(lessons), PSP.passport_html(lessons, page), comics_html(lessons), course_html(lessons, st),
-             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + XL.pages(page) + CE.pages(page) + SS.pages(page) + BKP.pages(page) + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + AC.skill_pages(page) + [track_html(t) for t in TR.TRACKS]
+             AX.exam_html(lessons, page), AX.cert_html(lessons, page), AP.plan_html(lessons, titles, page), AM.methods_html(lessons, page), OY.oyu_html(page), BT.bota_html(page), XR.xray_html(page), MO.morph_html(page), L3.IX.learn_html(page)] + XL.pages(page) + CE.pages(page) + SS.pages(page) + BKP.pages(page) + IP.pages(page) + TC.pages(lessons, page, answer_key) + L3.pages(page) + AC.pages(page) + AC.skill_pages(page) + WX.pages(page) + TX.pages(page) + [track_html(t) for t in TR.TRACKS]
     by_mod = {}
     for L in lessons:
         by_mod.setdefault(L["moduleId"], []).append(L)
@@ -1220,6 +1254,10 @@ def build(write=True):
         # build.py басты (head/nav/footer) бөлікті өңдеп қойған болса, мазмұн өзгермесе файлды қозғамаймыз
         if old is None or _core(old) != _core(text):
             fp.write_text(text, encoding="utf-8")
+    for rel, text in lite_files(lessons).items():   # технология академияларының банкі, ойын мен карточка дерегі
+        if not (ROOT / rel).exists() or (ROOT / rel).read_text(encoding="utf-8") != text:
+            (ROOT / rel).write_text(text, encoding="utf-8")
+    WX.write_banks(ROOT)   # academy/<академия>/bank.js: сұрақтар мен ұғымдар қоры
     # SAT пен IELTS хабы қолмен жазылған: «Әдіс пен техника» бөлімі <!-- acad:method --> белгілерінің арасына қойылады
     for aid in ("sat", "ielts"):
         fp = ROOT / "academy" / aid / "index.html"
@@ -1236,6 +1274,7 @@ def build(write=True):
         "window.AO17_MODULES = " + json.dumps(names, ensure_ascii=False, sort_keys=True) + ";\n", encoding="utf-8")
     # Жабық платформа (admin.html, student.html): академия сабақтарын тапсырма етіп беру және журнал (assets/js/ao-acad.js)
     (ROOT / PC.REL).write_text(PC.js_text(), encoding="utf-8")
+    WP.write()   # сабақ жоспарының дерегі: мәтін өзгерсе, бірге жаңарады
     (ROOT / "docs" / "academy").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "academy" / "status.json").write_text(json.dumps(st, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (ROOT / "docs" / "academy" / "curriculum.md").write_text(curriculum_md(st), encoding="utf-8")
@@ -1266,7 +1305,8 @@ def curriculum_md(st):
 def _core(s):
     """Генератор жауап беретін бөлік: head/nav/footer/body атрибуттарын (build.py толтырады) есепке алмай салыстыру."""
     s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", "", s, flags=re.S)
-    s = re.sub(r'<nav class="nav">.*?</nav>', "", s, count=1, flags=re.S)
+    s = re.sub(r'<nav class="nav"[^>]*>.*?</nav>', "", s, count=1, flags=re.S)
+    s = s.replace(' role="main">', ">", 1)
     s = re.sub(r'<footer class="footer">.*?</footer>', "", s, count=1, flags=re.S)
     s = re.sub(r"<body[^>]*>", "<body>", s, count=1)
     s = re.sub(r'<a class="skip-link"[^>]*>.*?</a>', "", s, count=1)

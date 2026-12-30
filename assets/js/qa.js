@@ -182,7 +182,7 @@
       root.querySelector("[data-m]").innerHTML = mut.map(([id, d], i) => `<li class="${killed.has(id) ? "is-ok" : "is-no"}"><b>${i + 1}-мутант: ${killed.has(id) ? "✓ ұсталды" : "тірі"}</b>${killed.has(id) ? `<small>${h.esc(d)}</small>` : ""}</li>`).join("");
       const inv = st.tests.filter((t) => t.invalid).length, n = st.tests.length;
       const ok = killed.size === mut.length && inv === 0 && n <= max;
-      root.querySelector("[data-n]").innerHTML = `Ұсталды: <b>${killed.size} / ${mut.length}</b>, тест: ${n}, қате тест: ${inv}` + (ok ? `. Тапсырма орындалды ✓` : killed.size === mut.length && inv === 0 ? `. Мутанттың бәрі ұсталды, бірақ тест ${max}-ден көп: артығын өшір.` : `. Пакетке: ${mut.length} мутант, қате тест жоқ, ${max}-ден аспайтын тест.`);
+      root.querySelector("[data-n]").innerHTML = `Ұсталды: <b>${killed.size} / ${mut.length}</b>, тест: ${n}, қате тест: ${inv}` + (ok ? `. Тапсырма орындалды ✓` : killed.size === mut.length && inv === 0 ? `. Мутанттың бәрі ұсталды, бірақ тест тым көп (ең көбі ${max}): артығын өшір.` : `. Пакетке: ${mut.length} мутант, қате тест жоқ, тест саны ең көбі ${max}.`);
       if (cfg.key === "bva") root.querySelector("[data-viz]").innerHTML = lineViz(h, st.tests);
       root.querySelector("[data-code]").textContent = cfg.code(st.tests.filter((t) => !t.invalid));
       h.put(cfg.key, { tests: st.tests.map(({ invalid, killed: k, ...rest }) => rest), killed: killed.size, invalid: inv, count: n, ok });
@@ -469,7 +469,7 @@
         <label class="mk-f"><span>Қадамдар (әр жолға бір қадам)</span><textarea name="steps" rows="3" placeholder="1. Санын 21 етіп жаз&#10;2. Enter бас"></textarea></label>
         <div class="mk-row">${h.field("data", "Тест дерегі", "21")}${h.field("expected", "Күтілетін нәтиже", "«Ең көбі 20 дана» хабары шығады, себетте 20 дана қалады")}</div>
         <p class="mk-cta"><button class="btn" type="submit">Тест жағдайын қосу</button></p><ul class="mk-tips" data-msg aria-live="polite"></ul></form>
-      <h3>Трассаланым матрицасы</h3><div class="mk-tw" tabindex="0" role="region" aria-label="Трассаланым матрицасы"><table class="mk-tab"><thead><tr><th>Талап</th><th>Позитив</th><th>Негатив</th><th>Шекаралық мән</th><th>Тест жағдайлары</th><th>Күйі</th></tr></thead><tbody data-rtm></tbody></table></div>
+      <h3>Талаптардың қадағалану матрицасы (RTM)</h3><div class="mk-tw" tabindex="0" role="region" aria-label="Талаптардың қадағалану матрицасы (RTM)"><table class="mk-tab"><thead><tr><th>Талап</th><th>Позитив</th><th>Негатив</th><th>Шекаралық мән</th><th>Тест жағдайлары</th><th>Күйі</th></tr></thead><tbody data-rtm></tbody></table></div>
       <p class="mk-big" data-n aria-live="polite"></p>
       <h3>Тест жағдайлары</h3><ol class="qa-cases" data-l></ol>
       <p class="mk-cta"><button type="button" class="btn secondary" data-copy>Матрица мен тесттерді көшіру</button></p>`;
@@ -481,7 +481,7 @@
     });
     const md = () => {
       const rows = rtmRows();
-      return "## Трассаланым матрицасы\n\n| Талап | Позитив | Негатив | Шекаралық мән | Тест жағдайлары | Күйі |\n|---|---|---|---|---|---|\n"
+      return "## Талаптардың қадағалану матрицасы (RTM)\n\n| Талап | Позитив | Негатив | Шекаралық мән | Тест жағдайлары | Күйі |\n|---|---|---|---|---|---|\n"
         + rows.map((r) => `| ${r.req}: ${r.text} | ${r.pos} | ${r.neg} | ${r.needB ? r.b : "-"} | ${r.ids.join(", ") || "-"} | ${r.ok ? "қамтылды" : "олқылық"} |`).join("\n")
         + "\n\n## Тест жағдайлары\n\n" + st.list.map((c) => `### ${c.id}: ${c.title}\n\n- Талап: ${c.req}; түрі: ${c.type === "pos" ? "позитив" : "негатив"}; техника: ${c.tech}\n`
           + (c.pre ? `- Алғышарт: ${c.pre}\n` : "") + `- Қадамдар:\n${c.steps.map((s, i) => `  ${i + 1}. ${s.replace(/^\d+[.)]\s*/, "")}`).join("\n")}\n- Тест дерегі: ${c.data}\n- Күтілетін нәтиже: ${c.expected}\n`).join("\n");
@@ -535,11 +535,11 @@
       ["Промокод валидаторы (9-сабақ)", !!pr.ok, pr.count ? `${pr.count} тест, ${pr.killed} / 8 мутант ұсталды.` : "", "q09"],
     ];
     root.innerHTML = `<div class="mb-pass" data-doc>
-      <h3>«Себет» 1.5: тест стратегиясы</h3><p class="mb-sim">Simulated Industry Project: AO17 Technologies (оқу симуляциясы), тапсырыс беруші - «Шебер» кооперативі (ойдан алынған)</p>
+      <h3>«Себет» 1.5: тест стратегиясы</h3><p class="mb-sim">Оқу жобасы: шартты компания (Simulated Industry Project) · AO17 Technologies, тапсырыс беруші - «Шебер» кооперативі (ойдан алынған)</p>
       ${h.field("scope", "Аумақ: қай нұсқа, қай функциялар, қай құрылғылар", "Себет 1.5: каталог, себет, промокод, жеткізу, тапсырыс формасы, төлем; 360 px және 1280 px")}
       <ol class="au-parts">${parts.map(([t, ok, txt, lid]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b><p>${h.esc(txt) || "Әзірге бос."}</p>${ok ? "" : `<a href="${lid}.html#tool">Сабаққа оралу</a>`}</li>`).join("")}</ol>
-      <label class="mk-f"><span>Тексерілмейді: әр жолға бір шектеу және оның тәуекелі (кемінде 3)</span><textarea name="notInScope" rows="4" placeholder="Пікірлер: өзгеріс жоқ, тәуекел төмен&#10;Жүктеме тесті: бұл релизде жоқ&#10;iOS Safari: тек смоук"></textarea></label>
-      <label class="mk-f"><span>Шығу критерийлері: әр жолға бір өлшенетін критерий (кемінде 2)</span><textarea name="exit" rows="3" placeholder="Тәуекелі 6 және жоғары аймақтардың тесттері орындалды&#10;Ашық критикалық және жоғары ақау жоқ"></textarea></label>
+      <label class="mk-f"><span>Тексерілмейді: әр жолға бір шектеу және оның тәуекелі (кемінде 3)</span><textarea name="notInScope" rows="4" placeholder="Пікірлер: өзгеріс жоқ, тәуекел төмен&#10;Жүктеме тесті: бұл релизде жоқ&#10;iOS Safari: тек түтін тест"></textarea></label>
+      <label class="mk-f"><span>Шығу шарттары (критерийлер): әр жолға бір өлшенетін шарт (кемінде 2)</span><textarea name="exit" rows="3" placeholder="Тәуекелі 6 және жоғары аймақтардың тесттері орындалды&#10;Ашық критикалық және жоғары ақау жоқ"></textarea></label>
       <p class="mk-big" data-n aria-live="polite"></p></div>
       <p class="mk-cta"><button type="button" class="btn secondary" data-copy>Көшіру</button> <button type="button" class="btn secondary" data-print>Басып шығару</button> <button type="button" class="btn secondary" data-json>JSON-ға жүктеу</button></p>
       <p class="mk-note">«Көшіру» стратегияны Markdown түрінде көшіреді. Тексеріс тек толықтықты көрсетеді: сапасын рубрика бойынша өзің не мұғалімің бағалайды.</p>`;
@@ -553,14 +553,14 @@
       return v;
     };
     const riskRows = () => (PD.areas || []).map(([id, name]) => { const L = (rl.L || {})[id], I = (rl.I || {})[id]; return `| ${name} | ${L || "-"} | ${I || "-"} | ${L && I ? L * I : "-"} |`; }).join("\n");
-    const md = (v) => `# Себет 1.5: тест стратегиясы\n\n> Simulated Industry Project: AO17 Technologies (оқу симуляциясы). «Шебер» кооперативі мен стендтегі ақаулар ойдан алынған.\n\n`
+    const md = (v) => `# Себет 1.5: тест стратегиясы\n\n> Оқу жобасы, шартты компания (Simulated Industry Project): AO17 Technologies. «Шебер» кооперативі мен стендтегі ақаулар ойдан алынған.\n\n`
       + `## Аумақ\n\n${v.scope || "-"}\n\n## Не дайын\n\n${parts.map(([t, ok, txt]) => `- [${ok ? "x" : " "}] **${t}**: ${txt || "дайын емес"}`).join("\n")}\n\n`
       + (rl.L ? `## Тәуекелдер\n\n| Аймақ | Ықтималдық | Әсер | Тәуекел |\n|---|---|---|---|\n${riskRows()}\n\n` : "")
       + (py2.lv ? `## Тест пирамидасы\n\n${(PD.checks || []).map(([id, t]) => `- ${lvN[py2.lv[id]] || "-"}: ${t}`).join("\n")}\n\n` : "")
       + ((dt.gwt || []).length ? `## Жеткізу ережесі: шешім кестесінің тесттері\n\n${dt.gwt.map((g) => "- " + g).join("\n")}\n\n` : "")
-      + ((cs.rtm || []).length ? `## Трассаланым матрицасы\n\n| Талап | Позитив | Негатив | Шекаралық мән | Күйі |\n|---|---|---|---|---|\n${cs.rtm.map((r) => `| ${r.req}: ${r.text} | ${r.pos} | ${r.neg} | ${r.needB ? r.b : "-"} | ${r.ok ? "қамтылды" : "олқылық"} |`).join("\n")}\n\n` : "")
+      + ((cs.rtm || []).length ? `## Талаптардың қадағалану матрицасы (RTM)\n\n| Талап | Позитив | Негатив | Шекаралық мән | Күйі |\n|---|---|---|---|---|\n${cs.rtm.map((r) => `| ${r.req}: ${r.text} | ${r.pos} | ${r.neg} | ${r.needB ? r.b : "-"} | ${r.ok ? "қамтылды" : "олқылық"} |`).join("\n")}\n\n` : "")
       + (reps.length ? `## Ақаулар (Bug Arena)\n\n${reps.map((r, i) => `${i + 1}. **${r.title}** (${sev[r.sev] || "-"}). Күтілетін: ${r.expected}. Нақты: ${r.actual}.`).join("\n")}\n\n` : "")
-      + `## Тексерілмейді\n\n${lines(v.notInScope).map((x) => "- " + x).join("\n") || "-"}\n\n## Шығу критерийлері\n\n${lines(v.exit).map((x, i) => `${i + 1}. ${x}`).join("\n") || "-"}\n\n`
+      + `## Тексерілмейді\n\n${lines(v.notInScope).map((x) => "- " + x).join("\n") || "-"}\n\n## Шығу шарттары (критерийлер)\n\n${lines(v.exit).map((x, i) => `${i + 1}. ${x}`).join("\n") || "-"}\n\n`
       + "## Шектеу\n\nСтенд пен құралдардағы сандар (уақыт, тұрақсыздық, жасырын ақаулар) - оқуға арналған шартты модель. Нақты жобада олар өлшеніп алынады.\n";
     root.addEventListener("input", draw);
     h.copyBtn(root.querySelector("[data-copy]"), () => md(draw()));

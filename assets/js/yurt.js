@@ -1,6 +1,7 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* AO17: «Менің шаңырағым» - оқу прогресі қазақ үйіне айналады.
-   Әр оқылған лекция, орындалған жаттығу мен сөздік жаттығуы шаңырақты өсіреді; күн қатарынан оқу шаңырақтың жарығын күшейтеді.
+   Әр оқылған лекция, орындалған жаттығу, академияда көтерілген қанат пен тапсырылған сабақ шаңырақты өсіреді; күн қатарынан оқу шаңырақтың жарығын күшейтеді.
+   Академиялардың ізін (ao17:<id>) assets/js/ao-wings-me.js есептейді: ол бұл файлдан бұрын жүктеледі, жүктелмесе академия үлесі 0 болып тұрады.
    Деректің бәрі осы құрылғының localStorage-інен оқылады, ешқайда жіберілмейді. 3D қолданба (AO17 3D) осы origin-де тұрғандықтан,
    оның «inside-tech:activity» күнделігі де есептеледі: 3D зертханадағы оқу да шаңырақты өсіреді. Сурет (canvas) осы құрылғыда салынады.
    Басқа бет те қолдана алуы үшін window.AO17Yurt ашық: read(), stage(), draw(), shareText(). */
@@ -13,10 +14,10 @@
     [3, "Кереге тұрғызылды", "Үйдің қабырғасы өсіп жатыр: әр әрекет бір тор көз қосады."],
     [30, "Уықтар көтерілді", "Қабырға бітті, енді төбеге уықтар қойылады."],
     [70, "Шаңырақ тұтанды", "Төбенің тұтқасы орнында. Есік ашылды, оқ жарық шығады."],
-    [140, "Киіз жабылды", "Үй киізбен жабылды. Енді оны оюлап әшекейлейсіз."],
+    [140, "Киіз жабылды", "Үй киізбен жабылды. Енді оны оюлап әшекейлейсің."],
     [280, "Ақ үй", "Толық Ақ үй: ою, киіз, жарқыраған шаңырақ."]
   ];
-  var PAL = { prog: "#2b9fbd", eng: "#c4506a", math: "#d9a826", lab: "#8b6fe0", gold: "#bfa276", ivory: "#ece8df" };
+  var PAL = { prog: "#2b9fbd", eng: "#c4506a", math: "#d9a826", lab: "#8b6fe0", acad: "#5aa86b", gold: "#bfa276", ivory: "#ece8df" };
 
   // ---------- деректі оқу (қате болса да бет құламайды) ----------
   function J(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -28,7 +29,7 @@
   function readStats() {
     var prog = obj(J("cs50kz:progress", {}));
     var read = obj(prog.read), quiz = obj(prog.quiz);
-    var u = { prog: 0, eng: 0, math: 0, lab: 0 };
+    var u = { prog: 0, eng: 0, math: 0, lab: 0, acad: 0 };
     function kind(id) { return /^en:/.test(id) ? "eng" : /^math:/.test(id) ? "math" : "prog"; }
     Object.keys(read).forEach(function (id) { if (read[id]) u[kind(id)]++; });
     Object.keys(quiz).forEach(function (id) { if (quiz[id]) u[kind(id)]++; });
@@ -52,7 +53,7 @@
     // математика: жаттығулар мен практика
     u.math += size(J("cs50kz:math:ex", {})) + n(obj(J("cs50kz:math:practice", {})).n);
 
-    // серия: бүгін не кеше басталған үзіліссіз күндер (күн белсенді болса - кез келген академия)
+    // қатарынан күн: бүгін не кеше аяқталған үзіліссіз күндер (бір әрекет болған күн белсенді). Есебі AO17Me.streak() - кабинетпен бір ереже
     var days = obj(J("cs50kz:days", {})), act = {};
     Object.keys(days).forEach(function (d) { if (n(days[d])) act[d] = 1; });
     Object.keys(vDays).forEach(function (d) { if (n(obj(vDays[d]).n)) act[d] = 1; });
@@ -64,19 +65,18 @@
       u.lab += Math.floor(Math.min(k, 9999));
       if (k || n(x.focus)) act[d] = 1;
     });
-    var d0 = new Date(), streak = 0, best = 0, run = 0;
-    if (!act[dayKey(d0)]) d0.setDate(d0.getDate() - 1);
-    while (act[dayKey(d0)]) { streak++; d0.setDate(d0.getDate() - 1); }
-    Object.keys(act).sort().forEach(function (d, i, all) {
-      var prev = i ? new Date(all[i - 1] + "T12:00:00") : null, cur = new Date(d + "T12:00:00");
-      run = prev && Math.round((cur - prev) / 86400000) === 1 ? run + 1 : 1; if (run > best) best = run;
-    });
+    // академиялар: тапсырылған сабақ тесті мен көтерілген әр қанат - бір әрекет. 3D зертхананың сабағы жоғарыда саналған, мұнда қайталанбайды
+    var me = window.AO17Me && window.AO17Me.stream(function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } });
+    if (me) { ["prog", "eng", "math", "acad"].forEach(function (k) { u[k] += me.by[k]; }); me.times.forEach(function (t) { act[dayKey(new Date(t))] = 1; }); }
+    var run = { cur: 0, best: 0 };
+    if (me) run = window.AO17Me.streak(act);
+    else { var d0 = new Date(); if (!act[dayKey(d0)]) d0.setDate(d0.getDate() - 1); while (act[dayKey(d0)]) { run.cur++; d0.setDate(d0.getDate() - 1); } run.best = run.cur; }
     // ойындар: ою (әшекей) деңгейі
     var plays = 0, g = obj(J("cs50kz:games", {}));
     Object.keys(g).forEach(function (id) { plays += n(obj(g[id]).plays); });
 
-    var total = u.prog + u.eng + u.math + u.lab;
-    return { total: total, prog: u.prog, eng: u.eng, math: u.math, lab: u.lab, streak: streak, best: Math.max(best, streak), plays: plays, activeDays: Object.keys(act).length };
+    var total = u.prog + u.eng + u.math + u.lab + u.acad;
+    return { total: total, prog: u.prog, eng: u.eng, math: u.math, lab: u.lab, acad: u.acad, streak: run.cur, best: run.best, plays: plays, activeDays: Object.keys(act).length };
   }
 
   function stageOf(total) {
@@ -92,9 +92,9 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function mix(a, b, k) { return a + (b - a) * k; }
 
-  // Академия бөліктері: кереге панельдерінің түсі (бағдарламалау - көк, ағылшын - қызғылт, математика - алтын)
+  // Академия бөліктері: кереге панельдерінің түсі (бағдарламалау - көк, ағылшын - қызғылт, математика - алтын, 3D зертхана - күлгін, академиялар - жасыл)
   function panelColors(st, count) {
-    var parts = [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0]].filter(function (p) { return p[1] > 0; });
+    var parts = [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].filter(function (p) { return p[1] > 0; });
     if (!parts.length) return [];
     var sum = parts.reduce(function (s, p) { return s + p[1]; }, 0), out = [];
     parts.forEach(function (p) { p.q = p[1] / sum * count; p.c = Math.floor(p.q); });
@@ -102,6 +102,27 @@
     parts.slice().sort(function (a, b) { return (b.q - b.c) - (a.q - a.c); }).forEach(function (p) { if (used < count) { p.c++; used++; } });
     parts.forEach(function (p) { for (var i = 0; i < p.c; i++) out.push(PAL[p[0]]); });
     return out;
+  }
+
+  // «Орын таңдалды»: салынатын үйдің сызбасы, қағазы бет тақырыбына сай. Алғашқы бір-екі әрекеттен-ақ керегенің бірінші қанаты өз ағынының түсімен көтеріле бастайды
+  function plan(ctx, w, h, st) {
+    var th = document.documentElement.dataset.theme, dark = th ? th === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, ink = dark ? "#d9b878" : "#a9803a", cx = w / 2, base = h / 2 + 230, a = 372, wall = 236, ty = base - wall, ay = ty - 268, rx = 84, ry = 27, i, x;
+    function line(c, lw, dash, fn) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); fn(); ctx.stroke(); }
+    ctx.fillStyle = dark ? "#2b2319" : "#f8f1e2"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = dark ? "#3a2f20" : "#efe3c9"; ctx.beginPath(); ctx.ellipse(cx, base + 14, a + 96, 58, 0, 0, 6.2832); ctx.fill();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    line(dark ? "#7d6a48" : "#d8c59d", 3, [4, 14], function () {   // кереге торы мен уықтар
+      for (x = -a; x < a; x += 62) { ctx.moveTo(cx + x, base); ctx.lineTo(cx + Math.min(a, x + 124), base - wall * (Math.min(a, x + 124) - x) / 124); ctx.moveTo(cx - x, base); ctx.lineTo(cx - Math.min(a, x + 124), base - wall * (Math.min(a, x + 124) - x) / 124); }
+      for (i = 1; i < 10; i++) { x = i / 5 - 1; ctx.moveTo(cx + x * a, ty); ctx.quadraticCurveTo(cx + x * a * .82, ty - 175, cx + x * rx * .9, ay + ry * .8); }
+    });
+    line(ink, 6, [22, 18], function () {   // қабырға, төбе, есік
+      ctx.moveTo(cx - a, ty); ctx.lineTo(cx - a, base); ctx.lineTo(cx + a, base); ctx.lineTo(cx + a, ty); ctx.lineTo(cx - a, ty);
+      ctx.quadraticCurveTo(cx - a * .82, ty - 196, cx - rx, ay); ctx.moveTo(cx + a, ty); ctx.quadraticCurveTo(cx + a * .82, ty - 196, cx + rx, ay);
+      ctx.moveTo(cx - 68, base); ctx.lineTo(cx - 68, base - 168); ctx.lineTo(cx + 68, base - 168); ctx.lineTo(cx + 68, base);
+    });
+    line(ink, 6, [16, 14], function () { ctx.ellipse(cx, ay, rx, ry, 0, 0, 6.2832); ctx.moveTo(cx - rx, ay); ctx.lineTo(cx + rx, ay); ctx.moveTo(cx, ay - ry); ctx.lineTo(cx, ay + ry); });
+    if (st.total) { i = wall * (.15 + st.total * .3); ctx.save(); ctx.beginPath(); ctx.rect(cx - a, base - i, 124, i); ctx.clip(); line(panelColors(st, 1)[0] || PAL.gold, 7, [], function () { for (x = -a - 124; x < 124 - a; x += 62) { ctx.moveTo(cx + x, base); ctx.lineTo(cx + x + 124, base - wall); ctx.moveTo(cx + x + 124, base); ctx.lineTo(cx + x, base - wall); } }); ctx.restore(); }
+    ctx.setLineDash([]);
   }
 
   /* st: readStats() нәтижесі; o: { t: уақыт (сек), card: true - мәтінмен бөлісу картасы, time: false } */
@@ -112,7 +133,9 @@
     ctx.save(); ctx.scale(S, S); var w = 1080, h = 1350;
     ctx.clearRect(0, 0, w, h);
 
-    // аспан: түн; серия жарықты аспанға да шығарады
+    if (!sg.i) { plan(ctx, w, H / S, st); ctx.restore(); return; }
+
+    // аспан: түн; қатарынан оқу жарықты аспанға да шығарады
     var sky = ctx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, "#06070a"); sky.addColorStop(.55, lit ? mix2("#14100c", "#2a1d10", g) : "#120e0a"); sky.addColorStop(1, "#1d1610");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
@@ -135,7 +158,7 @@
     for (i = 0; i < 70; i++) { var gx = r() * w, gy = base + 12 + r() * 90, gh = 8 + r() * 14, sw = o.time === false ? 0 : Math.sin(t * 1.1 + gx) * 2; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + sw, gy - gh / 2, gx + sw * 1.5 + 3, gy - gh); ctx.stroke(); }
     ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(cx, base + 10, Ww / 2 + 50, 22, 0, 0, 6.2832); ctx.fill();
 
-    // шаңырақтан түсетін жарық (серия): бөлменің ішінен аспанға шоқ, айналаға жылы нұр
+    // шаңырақтан түсетін жарық (қатарынан күн): бөлменің ішінен аспанға шоқ, айналаға жылы нұр
     var K = 1.22, rcx = cx, rcy = ay, rcyA = base + (ay - base) * K;
     if (sg.i >= 3 && lit) {
       var pulse = o.time === false ? 1 : .94 + .06 * Math.sin(t * 1.6);
@@ -149,7 +172,7 @@
     ctx.save(); ctx.translate(cx, base); ctx.scale(K, K); ctx.translate(-cx, -base);   // үй кадрды толтырады
     // кереге: 6 панель; түсі - қай академияда өскені
     var built = clamp((st.total - 0) / 30, 0, 1) * 6, panels = Math.ceil(built - 1e-9), colors = panelColors(st, Math.max(1, panels)), pw = Ww / 6;
-    ctx.fillStyle = "rgba(22,17,12,.5)"; ctx.fillRect(cx - Ww / 2, ty, Ww, Hw); if (panels < 6) { ctx.save(); ctx.setLineDash([10, 9]); ctx.strokeStyle = "rgba(191,162,118,.4)"; ctx.lineWidth = 2; ctx.strokeRect(cx - Ww / 2, ty, Ww, Hw); ctx.restore(); }
+    ctx.fillStyle = "rgba(22,17,12,.5)"; ctx.fillRect(cx - Ww / 2, ty, Ww, Hw); if (panels < 6) { ctx.save(); ctx.setLineDash([10, 9]); ctx.strokeStyle = "rgba(214,184,132,.75)"; ctx.lineWidth = 3; ctx.strokeRect(cx - Ww / 2, ty, Ww, Hw); ctx.restore(); }
     for (i = 0; i < panels; i++) {
       var part = clamp(built - i, 0, 1), px = cx - Ww / 2 + i * pw, ph2 = Hw * part, py = base - ph2;
       ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph2); ctx.clip();
@@ -204,7 +227,7 @@
       ctx.strokeStyle = PAL.gold; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(dx - 5, base); ctx.lineTo(dx - 5, dy + 28); ctx.quadraticCurveTo(dx - 5, dy - 5, cx, dy - 5); ctx.quadraticCurveTo(dx + dw + 5, dy - 5, dx + dw + 5, dy + 28); ctx.lineTo(dx + dw + 5, base); ctx.stroke();
     }
 
-    // шаңырақ: сақина мен айқас; серия болса - алтын жарқырайды
+    // шаңырақ: сақина мен айқас; қатарынан оқыса - алтын жарқырайды
     if (sg.i >= 2) {
       var lim = sg.i >= 3 ? 1 : .55;
       ctx.strokeStyle = lit ? "#e8cf98" : "#7b6945"; ctx.lineWidth = sg.i >= 3 ? 8 : 5;
@@ -214,7 +237,8 @@
         ctx.lineWidth = 2; ctx.strokeStyle = lit ? "rgba(255,240,210,.8)" : "rgba(123,105,69,.6)"; ctx.beginPath(); ctx.ellipse(rcx, rcy, rx * .62, ry * .62, 0, 0, 6.2832); ctx.stroke();
       }
     } else {
-      ctx.fillStyle = "rgba(191,162,118,.55)"; ctx.beginPath(); ctx.arc(cx, ty - 120, 5, 0, 6.2832); ctx.fill();
+      // төбе әлі жоқ: болашақ сұлбасы үзік сызықпен
+      ctx.save(); ctx.setLineDash([12, 10]); ctx.strokeStyle = "rgba(214,184,132,.75)"; ctx.lineWidth = 3; roofPath(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(rcx, rcy, rx, ry, 0, 0, 6.2832); ctx.stroke(); ctx.restore();
     }
     // Ақ үй: туы мен жылтыраған қақпа
     if (sg.i >= 5) {
@@ -230,7 +254,7 @@
       ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
       ctx.fillStyle = "#ece8df"; ctx.font = 'italic 500 70px "Bodoni Moda","PT Serif",Georgia,serif'; ctx.fillText(sg.name, 70, h - 150);
       ctx.fillStyle = "rgba(236,232,223,.78)"; ctx.font = '500 30px Inter,system-ui,sans-serif';
-      ctx.fillText(st.total + " әрекет  ·  " + st.streak + " күн жарық  ·  " + st.activeDays + " белсенді күн", 70, h - 98);
+      ctx.fillText(st.total + " әрекет  ·  " + st.streak + " күн қатарынан  ·  " + st.activeDays + " белсенді күн", 70, h - 98);
       ctx.fillStyle = PAL.gold; ctx.font = '600 28px Inter,system-ui,sans-serif'; ctx.fillText("AO17", 70, h - 46);
       ctx.textAlign = "right"; ctx.fillStyle = "rgba(236,232,223,.6)"; ctx.font = '500 24px Inter,system-ui,sans-serif'; ctx.fillText("Сенің шаңырағың қандай? mustafa7677.github.io/CS50MUSS", w - 70, h - 46);
     }
@@ -240,7 +264,7 @@
 
   function shareText(st) {
     var sg = stageOf(st.total);
-    return "Менің шаңырағым: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық 🔥 Сенікі қандай? " + SITE;
+    return "Менің шаңырағым: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн қатарынан. Сенікі қандай? " + SITE;
   }
 
   window.AO17Yurt = { read: readStats, stage: stageOf, draw: draw, shareText: shareText, STAGES: STAGES, SITE: SITE };
@@ -251,45 +275,61 @@
     var $ = function (id) { return document.getElementById(id); };
     // көрсетілім: #demo=120&streak=9 - нақты прогресс емес, бөлісу өшіріледі
     var m = /[#&]demo=(\d+)/.exec(location.hash), ms = /[#&]streak=(\d+)/.exec(location.hash), demo = !!m;
-    var st = demo ? { total: +m[1], prog: Math.ceil(+m[1] * .5), eng: Math.floor(+m[1] * .3), math: Math.floor(+m[1] * .1), lab: Math.floor(+m[1] * .1), streak: ms ? +ms[1] : 0, best: ms ? +ms[1] : 0, plays: Math.floor(+m[1] / 8), activeDays: Math.floor(+m[1] / 4) } : readStats();
-    var sg = stageOf(st.total);
-    $("yurt-stage").textContent = sg.name; $("yurt-stage-t").textContent = sg.text;
-    $("yurt-total").textContent = st.total; $("yurt-streak").textContent = st.streak; $("yurt-best").textContent = st.best; $("yurt-days").textContent = st.activeDays;
-    $("yurt-next").textContent = sg.next ? "Келесі кезеңге («" + sg.nextName + "») " + sg.left + " әрекет қалды" : "Ең жоғарғы кезеңге жеттіңіз. Енді жарықты сөндірмеңіз: күн сайын бір әрекет.";
-    var bar = $("yurt-bar"); bar.style.width = sg.pct + "%"; bar.parentNode.setAttribute("aria-valuenow", sg.pct);
-    $("yurt-light").textContent = st.streak > 0 ? st.streak + " күн қатарынан: шаңырақ жарқырап тұр" : "Шаңырақ тыныш. Бүгін бір әрекет жасасаңыз, от тұтанады";
-    cv.setAttribute("aria-label", "Қазақ үйі: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық");
-    [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
-    var dn = $("yurt-demo"); if (dn) dn.hidden = !demo;
-    document.querySelectorAll("#yurt-ladder li").forEach(function (li, i) { li.classList.toggle("is-on", i <= sg.i); li.classList.toggle("is-now", i === sg.i); });
+    var st = demo ? { total: +m[1], acad: Math.ceil(+m[1] * .4), prog: Math.floor(+m[1] * .3), eng: Math.floor(+m[1] * .1), math: Math.floor(+m[1] * .1), lab: Math.floor(+m[1] * .1), streak: ms ? +ms[1] : 0, best: ms ? +ms[1] : 0, plays: Math.floor(+m[1] / 8), activeDays: Math.floor(+m[1] / 4) } : readStats();
+    var text = "";
+    function paint() {
+      var sg = stageOf(st.total);
+      $("yurt-stage").textContent = sg.name; $("yurt-stage-t").textContent = sg.text;
+      $("yurt-total").textContent = st.total; $("yurt-streak").textContent = st.streak; $("yurt-best").textContent = st.best; $("yurt-days").textContent = st.activeDays;
+      $("yurt-next").textContent = sg.next ? "Келесі кезеңге («" + sg.nextName + "») " + sg.left + " әрекет қалды" : "Ең жоғарғы кезеңге жеттің. Енді жарықты сөндірме: күн сайын бір әрекет.";
+      var bar = $("yurt-bar"); bar.style.width = sg.pct + "%"; bar.parentNode.setAttribute("aria-valuenow", sg.pct);
+      // Бос орынды бөлісуге шақырмаймыз: сурет пен бөлісу бірінші кезеңнен бастап; оған дейін негізгі батырма - сабақ
+      $("yurt-acts").hidden = !sg.i; $("yurt-go").className = "btn " + (sg.i ? "secondary" : "gold");
+      $("yurt-light").textContent = !sg.i ? "Салынатын үйіңнің сызбасы. " + sg.left + " әрекеттен кейін кереге тұрғызылады" : st.streak > 0 ? st.streak + " күн қатарынан" + (sg.i >= 3 ? ": шаңырақ жарқырап тұр" : " оқып келесің. Шаңырақ орнаса, жарқырап тұрады") : sg.i >= 3 ? "Шаңырақ тыныш. Бүгін бір әрекет жасасаң, от тұтанады" : "Бүгін бір әрекет жасасаң, қатарынан оқыған күн санағы басталады";
+      cv.setAttribute("aria-label", "Қазақ үйі: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн қатарынан");
+      [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
+      var dn = $("yurt-demo"); if (dn) dn.hidden = !demo;
+      document.querySelectorAll("#yurt-ladder li").forEach(function (li, i) { li.classList.toggle("is-on", i <= sg.i); li.classList.toggle("is-now", i === sg.i); });
+
+      cv.classList.toggle("is-plan", !sg.i);
+
+      // бөлісу мәтіні: WhatsApp пен Telegram
+      text = shareText(st);
+      $("yurt-wa").href = "https://wa.me/?text=" + encodeURIComponent(text); $("yurt-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(SITE) + "&text=" + encodeURIComponent(text.replace(" " + SITE, ""));
+    }
+    paint();
 
     // экранға: DPR-ге сай, қозғалыс азайтылса - бір кадр
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
     var raf = 0, t0 = performance.now(), vis = true;
-    function fit() { var k = Math.min(window.devicePixelRatio || 1, 2), cw = cv.clientWidth || 540; cv.width = Math.round(cw * k); cv.height = Math.round(cw * k * 1.25); }
+    function fit() { var k = Math.min(window.devicePixelRatio || 1, 2), cw = cv.clientWidth || 540; cv.width = Math.round(cw * k); cv.height = Math.round(cw * k * (stageOf(st.total).i ? 1.25 : 1)); }   // сызба шаршы: телефонда үй бірінші экранға сыяды
     function frame(now) { raf = 0; draw(cv, st, { t: (now - t0) / 1000, time: !still }); if (!still && vis) raf = requestAnimationFrame(frame); }
     fit(); frame(performance.now());
     addEventListener("resize", function () { fit(); if (!raf) frame(performance.now()); });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf && !still) raf = requestAnimationFrame(frame); }).observe(cv);
 
-    // бөлісу: сурет (Web Share) - болмаса жүктеу; WhatsApp пен Telegram - мәтін мен сілтеме
-    var text = shareText(st);
+    if (still && window.MutationObserver) new MutationObserver(function () { frame(performance.now()); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });   // қозғалыссыз режимде тақырып ауысса, сызба бірге ауысады
+
+    // басқа қойындыда сабақ өтілсе не «Артқа» басып қайтса, үй жаңа деректен қайта салынады (ao-wings-me.js хабарлайды)
+    if (!demo) document.addEventListener("ao17:me", function () { st = readStats(); paint(); fit(); if (!raf) frame(performance.now()); });
+
+    // бөлісу: сурет (Web Share) - болмаса жүктеу
     function cardBlob(cb) {
       var c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
       var go = function () { draw(c, st, { card: true, time: false }); c.toBlob(cb, "image/png"); };
       if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('italic 500 70px "Bodoni Moda"'), new Promise(function (r) { setTimeout(r, 800); })]).then(go, go); else go();
     }
-    var wa = $("yurt-wa"), tg = $("yurt-tg"); wa.href = "https://wa.me/?text=" + encodeURIComponent(text); tg.href = "https://t.me/share/url?url=" + encodeURIComponent(SITE) + "&text=" + encodeURIComponent(text.replace(" " + SITE, ""));
+    var wa = $("yurt-wa"), tg = $("yurt-tg");
     var sh = $("yurt-share"), dl = $("yurt-dl"), msg = $("yurt-msg");
     if (demo) { [sh, dl, wa, tg].forEach(function (b) { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.style.pointerEvents = "none"; b.style.opacity = ".45"; }); return; }
     function save(blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ao17-shanyrak.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-    dl.addEventListener("click", function () { cardBlob(function (b) { if (b) { save(b); msg.textContent = "Сурет жүктелді. Оны Instagram не WhatsApp-қа қоса аласыз."; } }); });
+    dl.addEventListener("click", function () { cardBlob(function (b) { if (b) { save(b); msg.textContent = "Сурет жүктелді. Оны Instagram не WhatsApp-қа қоса аласың."; } }); });
     sh.addEventListener("click", function () {
       cardBlob(function (b) {
         if (!b) return;
         var f = new File([b], "ao17-shanyrak.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: text }).catch(function () { /* пайдаланушы жапты */ });
-        else { save(b); msg.textContent = "Бұл браузер суретпен бөлісуді қолдамайды: сурет жүктелді, оны өзіңіз жіберіңіз."; }
+        else { save(b); msg.textContent = "Бұл браузер суретпен бөлісуді қолдамайды: сурет жүктелді, оны өзің жібер."; }
       });
     });
     if (!(navigator.canShare && window.File)) sh.textContent = "Суретті жүктеу";

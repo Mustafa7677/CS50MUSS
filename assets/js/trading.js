@@ -126,12 +126,15 @@
     return { qty, value: qty * entry, share: qty * entry / acc, risk: qty * d, cap };
   }
   // Нөлдік артықшылық: ұтыс пен шығынның мөлшері сақталып, күтім 0 болатын ойыншылардың қаншасы observed-тен кем емес нәтиже көрсетеді
-  function zeroEdgeShare(n, avgW, avgL, observed, N, seed) {
+  function zeroEdgeShare(n, avgW, avgL, observed) {
     if (!(n > 0) || !(avgW > 0) || !(avgL > 0)) return 0;
-    const R = rng(seed == null ? 41 : seed), p0 = avgL / (avgW + avgL);
-    let k = 0;
-    for (let s = 0; s < N; s++) { let t = 0; for (let i = 0; i < n; i++) t += R() < p0 ? avgW : -avgL; if (t / n >= observed - 1e-9) k++; }
-    return k / N;
+    const p = avgL / (avgW + avgL), q = 1 - p;
+    let sum = 0, lg = n * Math.log(q);   // ln P(0 ұтыс), әрі қарай биномдық үлестірімнің келесі мүшесі
+    for (let k = 0; k <= n; k++) {
+      if ((k * avgW - (n - k) * avgL) / n >= observed - 1e-9) sum += Math.exp(lg);
+      lg += Math.log((n - k) / (k + 1)) + Math.log(p / q);
+    }
+    return Math.min(1, sum);
   }
 
   // ================================================================ нарық ойыны
@@ -283,7 +286,7 @@
   const nf = (h, name, label, v, step) => `<label class="mk-f"><span>${h.esc(label)}</span><input name="${name}" type="number" min="0" step="${step || "any"}" value="${v}" autocomplete="off"></label>`;
   const live = (root, f) => { root.addEventListener("input", f); root.addEventListener("change", f); f(); };
   const rngIn = (h, name, label, min, max, st, v, unit) => `<label class="mk-rng"><span>${h.esc(label)}</span><input type="range" name="${name}" min="${min}" max="${max}" step="${st}" value="${v}"><output data-u="${unit || ""}">${v}${unit || ""}</output></label>`;
-  const outs = (root) => root.querySelectorAll(".mk-rng").forEach((r) => { const i = r.querySelector("input"), u = r.querySelector("output").dataset.u || ""; r.querySelector("output").textContent = String(i.value).replace(".", ",") + u; i.setAttribute("aria-valuetext", i.value + u); });
+  const outs = (root) => root.querySelectorAll(".mk-rng").forEach((r) => { const i = r.querySelector("input"), u = r.querySelector("output").dataset.u || ""; const t = String(i.value).replace(".", ",") + u; r.querySelector("output").textContent = t; i.setAttribute("aria-valuetext", t); });
   const bar = (h, t, x, max, fmtx) => `<li><span>${t}</span><b>${fmtx ? fmtx(x) : tg(h, x)}</b><span class="mk-bar" aria-hidden="true"><i style="width:${clamp(x / (max || 1) * 100, 0, 100).toFixed(1)}%"></i></span></li>`;
 
   // ================================================================ 1. Артықшылық
@@ -291,7 +294,7 @@
     root.innerHTML = `<div class="mk-grid2"><div>${rngIn(h, "p", "Ұту ықтималдығы", 20, 80, 1, 50, "%")}
       <div class="mk-row">${nf(h, "w", "Ұтыс, ₸", 1000)}${nf(h, "l", "Шығын, ₸", 1000)}${nf(h, "c", "Бір мәміленің шығыны, ₸", 60)}</div>
       <div class="mk-row"><button type="button" class="btn secondary" data-p="50,1000,1000,0">Тиын (шығынсыз)</button><button type="button" class="btn secondary" data-p="50,1000,1000,60">Тиын + шығын</button><button type="button" class="btn secondary" data-p="40,2000,1000,60">40% ұту, 2:1</button></div>
-      <p class="mk-note">Әр ойыншының шоты 100 000 ₸ (ойын ақшасы), 100 мәміле, 1000 ойыншы. Модель тұқымды: нәтиже қайталанады.</p></div>
+      <p class="mk-note">Әр ойыншының шоты 100 000 ₸ (ойын ақшасы), 100 мәміле, 1000 ойыншы. Кездейсоқ сандардың бастапқы саны (seed) бекітілген: нәтиже қайталанады.</p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("edge", null));
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const [p, w, l, c] = b.dataset.p.split(","); h.fillForm(root, { p, w, l, c }); draw(); });
@@ -374,13 +377,13 @@
       const ok = hi >= Math.max(o, c) && lo <= Math.min(o, c) && lo > 0;
       if (!ok) {
         root.querySelector("[data-g]").innerHTML = ""; root.querySelector("[data-st]").innerHTML = "";
-        root.querySelector("[data-s]").innerHTML = "Шам мүмкін емес: ең жоғары баға ашылу мен жабылудан төмен болмайды, ең төмені - жоғары емес.";
+        root.querySelector("[data-s]").innerHTML = "Мұндай шам болмайды: ең жоғары баға ашылу мен жабылудан төмен, ал ең төмен баға олардан жоғары бола алмайды.";
         root.querySelector("[data-r]").innerHTML = ""; return;
       }
       const sh = candleShape(o, hi, lo, c), rg = hi - lo, body = Math.abs(c - o);
       root.querySelector("[data-g]").innerHTML = chart([{ o, h: hi, l: lo, c }], { w: 220, h: 220, label: "Шам" });
       root.querySelector("[data-s]").innerHTML = `<b>${h.esc(sh.t)}</b>`;
-      root.querySelector("[data-st]").innerHTML = [`Дене: |${p2(c)} - ${p2(o)}| = ${p2(body)} (${pct(body / rg, 0)} диапазон)`, `Жоғарғы көлеңке: ${p2(hi - Math.max(o, c))}`,
+      root.querySelector("[data-st]").innerHTML = [`Дене: |${p2(c)} - ${p2(o)}| = ${p2(body)}${rg ? ` (диапазонның ${pct(body / rg, 0)}-ы)` : ""}`, `Жоғарғы көлеңке: ${p2(hi - Math.max(o, c))}`,
         `Төменгі көлеңке: ${p2(Math.min(o, c) - lo)}`, `Түсі: ${c > o ? "жасыл (жабылу > ашылу)" : c < o ? "қызыл (жабылу < ашылу)" : "бейтарап"}`].map((x) => `<li>${x}</li>`).join("");
       root.querySelector("[data-r]").innerHTML = checks(h, [["Бір шам - сигнал емес: оны тренд пен деңгейдің контексінде оқы", true]]);
       const seen = (h.get("candle", {}) || {}).seen || [];
@@ -586,7 +589,7 @@
       root.querySelector("[data-l]").textContent = `Иін ×${lev}: бағаның ${pct(1 / lev, 1)} қарсы қозғалысы бүкіл шотты жояды.` + (lev > 1 ? " Иінмен шығын салымнан тезірек өседі." : "");
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Тәуекел 2%-дан аспайды", rk <= 0.02, "Үлкен тәуекелде қатарынан бірнеше шығын шотты терең құлдыратады."],
-        [`Құлдырауды қалпына келтіру: -${pct(S.p90, 0)} кейін +${pct(S.p90 < 1 ? S.p90 / (1 - S.p90) : 99, 0)} керек`, S.p90 <= 0.3, "Құлдырау тереңдеген сайын қалпына келтіру қиындайды."],
+        [`Құлдыраудан қалпына келу: -${pct(S.p90, 0)} түскен шот +${pct(S.p90 < 1 ? S.p90 / (1 - S.p90) : 99, 0)} өсуі керек`, S.p90 <= 0.3, "Құлдырау тереңдеген сайын қалпына келтіру қиындайды."],
       ]);
       const tried = st.tried || [], k = String(Math.round(rk * 1000) / 10);
       st.tried = tried.includes(k) ? tried : tried.concat(k).slice(-20);
@@ -680,7 +683,7 @@
       <div class="mk-out" data-res hidden></div>
       <details class="tr-log"><summary>Мәмілелер журналы</summary><div class="mk-tw" tabindex="0" role="region" aria-label="Журнал"><table class="mk-tab"><caption class="sr-only">Мәмілелер</caption>
         <thead><tr><th scope="col">#</th><th scope="col">Бағыт</th><th scope="col">Дана</th><th scope="col">Кіру</th><th scope="col">Шығу</th><th scope="col">Себеп</th><th scope="col">Нәтиже</th><th scope="col">R</th></tr></thead><tbody data-log></tbody></table></div></details>
-      <p class="mk-note">Баға - жасанды (тұқымды модель), ақша - ойын ақшасы ${h.fmt(CFG.cash || 1000000)} ₸, иін жоқ. Комиссия әр жаққа ${pct(CFG.fee == null ? 0.001 : CFG.fee, 1)}, спред ${pct(CFG.spread == null ? 0.0005 : CFG.spread, 2)}.
+      <p class="mk-note">Баға - жасанды (компьютерлік модель), ақша - ойын ақшасы ${h.fmt(CFG.cash || 1000000)} ₸, иін жоқ. Комиссия әр жаққа ${pct(CFG.fee == null ? 0.001 : CFG.fee, 1)}, спред ${pct(CFG.spread == null ? 0.0005 : CFG.spread, 2)}.
       Стоп пен мақсат шамның ішінде тексеріледі; екеуі бір шамда тисе, алдымен стоп есептеледі. Бұл - білім беру, қаржылық кеңес емес.</p></div>`;
     let mi = clamp(+(saved.mi || 0), 0, MS.length - 1), g;
     const $ = (s) => root.querySelector(s), msg = (t) => { $("[data-msg]").textContent = t || ""; };
@@ -756,7 +759,7 @@
       root.querySelector("[name=r]").value = rs.map((x) => String(x).replace(".", ",")).join(" "); draw();
     });
     const draw = () => {
-      const v = h.readForm(root), rs = parseR(v.r), J = journal(rs), z = zeroEdgeShare(J.n, J.aw || 1, J.al || 1, J.exp, 2000, 41), f = (x) => (x >= 0 ? "+" : "") + x.toFixed(2).replace(".", ",") + "R";
+      const v = h.readForm(root), rs = parseR(v.r), J = journal(rs), z = zeroEdgeShare(J.n, J.aw || 1, J.al || 1, J.exp), f = (x) => (x >= 0 ? "+" : "") + x.toFixed(2).replace(".", ",") + "R";
       root.querySelector("[data-s]").innerHTML = J.n ? `Күтім: <b>${f(J.exp)}</b> бір мәмілеге · ${J.n} мәміле` : "Нәтижелерді жаз не ойыннан жүкте.";
       root.querySelector("[data-st]").innerHTML = J.n ? [`Ұту үлесі: ${pct(J.win, 0)} (орта ұтыс ${f(J.aw)}, орта шығын ${f(-J.al)})`, `Барлығы: ${f(J.sum)}, ең терең құлдырау: ${J.dd.toFixed(2).replace(".", ",")}R`,
         `Артықшылығы жоқ ойыншылардың ${pct(z, 0)}-ы осындай не жақсы нәтиже көрсетеді (ұтыс пен шығынның мөлшері сол, күтім 0)`].map((x) => `<li>${x}</li>`).join("") : "";

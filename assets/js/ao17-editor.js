@@ -51,7 +51,7 @@
     ta.addEventListener("input", changed);
     ta.addEventListener("scroll", function () { gut.scrollTop = ta.scrollTop; place(); });
     ta.addEventListener("keydown", function (e) {
-      if (e.isComposing) return;
+      if (e.isComposing || e.key === "Shift") return;   // Shift - Shift+Tab-тың басы: Esc-ті ұмыттырмайды, әйтпесе артқа шығу мүмкін болмайды
       if (e.key === "Escape") { escTab = true; return; }
       var s = ta.selectionStart, en = ta.selectionEnd, v = ta.value, ls = v.lastIndexOf("\n", s - 1) + 1, cur = v.slice(ls, s);
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (opts.onRun) opts.onRun(); return; }

@@ -1,0 +1,210 @@
+/* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* AO17: оқушының кабинеті (profile.html, academy/study.html): assets/js/ao-wings-me.js, cabinet.js, profile.js салған блоктар.
+   Бет бір кабинет болып оқылуы үшін: бір деңгейлі тақырыптар, қатарлар сызықпен бөлінеді, қорап тек әрекет бар жерде. */
+.me, .me-learn, .cabinet { margin: 0 0 40px; }
+.me-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; margin: 0 0 12px; }
+.content .me h2, .content .cabinet > h2, .content #profile-h, .content #me-hub { margin: 0 0 14px; padding: 0; border: 0; font: 700 clamp(1.45rem, 1.2rem + 1vw, 1.8rem)/1.2 var(--display); }
+.content .me-h h2 { margin: 0; }
+.me-h p, .content .me-note { margin: 0; color: var(--muted); font-size: .95rem; }
+.me-ic { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.me-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- академиялар: қатарлар ---------- */
+.content .me-as, .content .me-rs, .content .me-ch { list-style: none; margin: 0; padding: 0; }
+.content .me-a { display: grid; grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, 1fr) 150px; align-items: center; gap: 6px 28px; margin: 0; padding: 18px 0; border-top: 1px solid var(--border); --ac: var(--a2, var(--accent)); }
+.me-ai { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: color-mix(in srgb, var(--ac) 12%, var(--surface)); color: var(--ac); }
+.me-ai svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.content .me-a h3 { margin: 0; font: 700 1.12rem/1.25 var(--display); }
+.content .me-a h3 a { display: inline-block; padding: 12px 0 10px; margin: -12px 0 -10px; color: var(--text); text-decoration: none; }
+.content .me-a h3 a:hover { text-decoration: underline; text-decoration-color: var(--ac); text-underline-offset: 4px; }
+.content .me-a p { margin: 0; }
+.content .me-a .me-bar { height: 6px; margin: 8px 0 7px; border-radius: 3px; background: color-mix(in srgb, var(--text) 10%, var(--surface)); overflow: hidden; }
+.me-bar i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--ac); }
+.content .me-f, .content .me-k { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.content .me-t { font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
+.me-go { display: flex; flex-direction: column-reverse; gap: 8px; }
+.me-go .btn { min-height: 44px; justify-content: center; text-align: center; }
+.content .me-due { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--gold-soft); color: var(--text); font-weight: 600; font-size: .92rem; text-decoration: none; white-space: nowrap; }
+.me-due .me-ic { color: var(--gold-text); }
+.me-due:hover { text-decoration: underline; }
+/* сабақтың қанаттары: көтерілгені боялған таяқша, соңындағы шеңбер - тест (шаңырақ) */
+.me-w { display: inline-flex; align-items: center; gap: 3px; margin-top: 7px; }
+.me-w i { width: 6px; height: 16px; border-radius: 2px; background: color-mix(in srgb, var(--text) 16%, var(--surface)); }
+.me-w b { width: 13px; height: 13px; margin-left: 5px; border: 2px solid color-mix(in srgb, var(--text) 40%, var(--surface)); border-radius: 50%; }
+.me-w i.on { background: var(--ac, var(--accent)); }
+.me-w b.on { border-color: var(--ac, var(--accent)); background: var(--ac, var(--accent)); }
+.content .me-all { margin: 0; padding-top: 6px; border-top: 1px solid var(--border); }
+.me-all a, .me-try a { font-weight: 600; }
+.me-all a { display: inline-flex; align-items: center; min-height: 44px; }
+.me-more > summary, .cab-more > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; font-weight: 600; list-style: none; }
+.me-more > summary::-webkit-details-marker, .cab-more > summary::-webkit-details-marker { display: none; }
+.me-more > summary::before, .cab-more > summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .18s; }
+.me-more[open] > summary::before, .cab-more[open] > summary::before { transform: rotate(45deg); }
+.me-more[open] > summary, .cab-more[open] > summary { color: var(--gold-text); }
+
+/* ---------- жаңа оқушы: бір нақты сабақ ---------- */
+.me-start { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 34px; padding: 30px 34px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.me-ring { width: 100%; height: auto; fill: none; stroke: color-mix(in srgb, var(--gold-text) 62%, var(--surface)); stroke-width: 1.6; stroke-linecap: round; }
+.me-ring .me-rt { stroke: var(--accent); stroke-width: 2.4; }
+.content .me-start h3 { margin: 0 0 8px; font: 700 clamp(1.3rem, 1.1rem + .8vw, 1.6rem)/1.25 var(--display); }
+.content .me-start p { margin: 0; max-width: 37.9em; }
+.content .me-start .me-sb { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.me-sb .btn { min-height: 44px; }
+.me-new [data-ao-next] { margin-bottom: 28px; }
+/* Басталған сабағы бар оқушы: «Келесі қадам» (ao-next.js) келгенше оның орны бос тұрады, төмендегі тізім секірмейді */
+.me-back [data-ao-next]:empty:has(+ #academies) { min-height: 306px; }
+@media (max-width: 620px) { .me-back [data-ao-next]:empty:has(+ #academies) { min-height: 474px; } }
+.me-new .nx:is([data-ao-next-first="start"], [data-ao-next-first="more"]) { display: none; }   /* бос кабинетте бастау ұсынысы біреу ғана: осы блок; ашылған лекция мен қайталау қадамы қалады */
+
+/* ---------- сегіз қанат пен соңғы сабақтар ---------- */
+.me-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 52px; }
+.me-two > [hidden] + [hidden], .me-two:not(:has(> :not([hidden]))) { display: none; }
+.content .me-ch li { display: grid; grid-template-columns: 20px 92px minmax(0, 1fr) 46px; align-items: center; gap: 12px; margin: 0; padding: 7px 0; font-size: .95rem; }
+.me-ch .me-ic { color: var(--muted); }
+.me-ch b { font-weight: 600; }
+.me-ch em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.me-ch .is-0 :is(b, em) { font-weight: 400; color: var(--muted); }
+.me-cb { display: block; height: 14px; border-left: 1px solid color-mix(in srgb, var(--text) 30%, var(--surface)); }
+/* жолақ - кереге жолағы: бір түс, шаршы торы ақырын білінеді */
+.me-cb i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: repeating-linear-gradient(45deg, transparent 0 5px, rgb(255 255 255 / .2) 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, rgb(255 255 255 / .2) 5px 6px), var(--accent); }
+.content .me-note + .me-ch { margin-top: 10px; }
+.content .me-try { display: flex; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--gold-soft); font-size: .95rem; line-height: 1.5; }
+.me-try .me-ic { margin-top: 2px; color: var(--gold-text); }
+.content .me-rs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin: 0; padding: 9px 0; border-top: 1px solid var(--border); --ac: var(--a2, var(--accent)); }
+.content .me-rs a { display: grid; align-content: center; min-height: 44px; color: var(--text); text-decoration: none; }
+.me-rs a:hover b { text-decoration: underline; text-decoration-color: var(--ac); text-underline-offset: 3px; }
+.me-rs b { font-weight: 600; line-height: 1.35; }
+.me-rs a span, .me-rs time, .me-st { color: var(--muted); font-size: .875rem; }
+.content .me-rs p { display: grid; justify-items: end; gap: 3px; margin: 0; }
+.me-rs .me-w { margin: 0; }
+
+/* ---------- күнтізбе, курстар, сандар ---------- */
+.me-learn { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.me-learn:not(:has(> :not([hidden]))) { display: none; }
+.pf-cal[hidden] { display: none; }
+.me-learn .cal-head h3, .content .me-learn .mc-head h2 { margin: 0; padding: 0; border: 0; font: 700 clamp(1.25rem, 1.1rem + .6vw, 1.45rem)/1.25 var(--display); }
+.me-learn .my-courses { max-width: none; margin: 0; padding: 0; }
+.me-learn .mc-head { margin-bottom: 4px; }
+.me-learn .mc-head a { display: inline-flex; align-items: center; min-height: 44px; }
+.me-learn .mc-grid { gap: 0 40px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.me-learn .mc-card { padding: 14px 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
+.me-learn .mc-ring { background: conic-gradient(var(--c) calc(var(--pct) * 1%), color-mix(in srgb, var(--text) 10%, var(--bg)) 0); }
+.me-learn .mc-ring b { background: var(--bg); }
+.me-learn .mc-body p { margin: 2px 0 4px; font-size: .875rem; }
+.content .me-learn .mc-card .mc-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; color: var(--link); font-size: .95rem; }
+.content .me-learn .mc-card .mc-exam { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 0 16px; border: 0; color: var(--muted); font-size: .9rem; }
+.me-learn .pf-stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0; }
+.me-learn .pf-stats[hidden] { display: none; }
+.me-learn .pf-stats div { padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
+.me-learn .pf-stats b, .cabinet .cab-stats b { font: 700 1.7rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.me-learn .pf-stats small, .cabinet .cab-stats span { color: var(--muted); font-size: .875rem; }
+.pf-cal { --c: 14px; --empty: color-mix(in srgb, var(--text) 8%, var(--bg)); }
+@media (min-width: 1000px) { .pf-cal { --c: 17px; } }
+.pf-cal :is(.cal-g, .cal-leg) i { background: var(--empty); }
+.pf-cal .cal-g i.fut { background: none; }
+.pf-cal :is(.cal-g, .cal-leg) i.l1 { background: color-mix(in srgb, var(--accent) 32%, var(--bg)); }
+.pf-cal :is(.cal-g, .cal-leg) i.l2 { background: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.pf-cal :is(.cal-g, .cal-leg) i.l3 { background: color-mix(in srgb, var(--accent) 78%, var(--bg)); }
+.pf-cal :is(.cal-g, .cal-leg) i.l4 { background: var(--accent); }
+.pf-cal .cal-kpi { font-size: .9rem; }
+.pf-cal .cal-kpi b { font: 700 1.15rem var(--display); }
+.pf-cal .cal-m, .pf-cal .cal-d { font-size: 12px; }
+.pf-cal .cal-leg { font-size: 12px; }
+
+/* ---------- шаңырақ пен жетістіктер ---------- */
+.cab-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: center; gap: 22px 40px; padding-bottom: 10px; }
+.cabinet .cab-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.cabinet .cab-stats div { border: 0; border-radius: 0; background: none; text-align: left; display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.cabinet .cab-stats div:last-child { border: 0; }
+.cabinet .cab-yurt { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 24px; margin: 0; color: var(--text); font-size: 1rem; }
+.cab-cv { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; }
+.content .cab-yurt :is(p, h3) { margin: 0; }
+.content .cab-yurt h3 { font: 700 1.35rem/1.25 var(--display); margin: 2px 0 6px; }
+.content .cab-k { color: var(--muted); font-size: .875rem; }
+.content .cab-yurt .cab-go { margin-top: 12px; }
+.cab-go .btn { min-height: 44px; }
+.content .cabinet > h3 { margin: 26px 0 4px; font: 700 1.15rem/1.3 var(--display); }
+.content .cab-me, .content .cabinet .cab-ach { list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 36px; }
+.content .cab-me li, .content .cabinet .cab-ach li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 2px 14px; margin: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; line-height: 1.4; }
+.content .cab-me li { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.cab-me .me-ic { grid-row: 1 / span 2; align-self: center; width: 26px; height: 26px; color: color-mix(in srgb, var(--muted) 75%, var(--bg)); }
+.cab-me .done .me-ic { color: var(--gold-text); }
+.content .cabinet .cab-ach li > span, .cab-me span { display: block; grid-column: 1 / -1; font-size: .875rem; color: var(--muted); opacity: 1; }
+.cab-me span { grid-column: 2 / -1; }
+.cab-me b, .cab-ach b { font-weight: 600; }
+.cab-me li:not(.done) b, .cab-ach li:not(.done) b { font-weight: 500; }
+.cab-me small, .cabinet .cab-ach small { grid-row: 1; grid-column: -2; font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cab-me .done small { color: var(--gold-text); font-weight: 600; }
+.cabinet .cab-note { font-size: .95rem; color: var(--muted); }
+
+/* ---------- профиль және көшіру ---------- */
+.profile { display: grid; gap: 16px; margin-bottom: 22px; }
+.profile :is(.pf-card, .pf-box) { box-shadow: none; border-radius: var(--radius); margin: 0; }
+.profile .pf-card::before { display: none; }
+.profile .pf-avatar { width: 104px; }
+.profile .pf-label { text-transform: none; letter-spacing: 0; font-size: .9rem; }
+.content .profile .pf-id { font-weight: 700; font-size: 1.15rem; letter-spacing: .04em; overflow-wrap: anywhere; }
+.profile .pf-name { min-height: 44px; box-sizing: border-box; width: 100%; max-width: 420px; }
+.profile .btn { min-height: 44px; }
+.content .profile h4 { margin: 22px 0 6px; padding-top: 18px; border-top: 1px solid var(--border); font: 700 1.05rem var(--display); }
+.content .pf-qnote { margin: 0 0 12px; font-weight: 600; }
+.pf-qnote:empty { display: none; }
+.profile .pf-small { font-size: .875rem; }
+.pf-upload { position: relative; }
+.pf-cloud :is(input, summary) { min-height: 44px; box-sizing: border-box; }
+.pf-upload input { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); opacity: 0; cursor: pointer; }
+.pf-upload:focus-within, .pf-code:focus-visible, .cal-wrap:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.content .aa-cta { margin: 0 0 40px; }
+.aa-cta a { display: inline-flex; align-items: center; min-height: 44px; }
+
+:is(.me, .me-learn, .cabinet) :is(a, summary):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- қараңғы түр: академияның ашық реңі ---------- */
+:root[data-theme="dark"] :is(.me-a, .me-rs li) { --ac: var(--a, var(--accent)); }
+:root[data-theme="dark"] .me-cb i { background: repeating-linear-gradient(45deg, transparent 0 5px, rgb(0 0 0 / .22) 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, rgb(0 0 0 / .22) 5px 6px), var(--accent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.me-a, .me-rs li) { --ac: var(--a, var(--accent)); }
+  :root:not([data-theme="light"]) .me-cb i { background: repeating-linear-gradient(45deg, transparent 0 5px, rgb(0 0 0 / .22) 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, rgb(0 0 0 / .22) 5px 6px), var(--accent); }
+}
+
+@media (max-width: 960px) {
+  .content .me-a { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr); }
+  .me-go { grid-column: 2 / -1; margin-top: 6px !important; flex-flow: row-reverse wrap; justify-content: flex-end; }
+  .cab-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .me-two { grid-template-columns: minmax(0, 1fr); }
+  .me-start { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px 20px; }
+  .me-ring { width: 132px; }
+}
+@media (max-width: 620px) {
+  .content .me-a { grid-template-columns: 44px minmax(0, 1fr); gap: 10px 14px; align-items: start; }
+  .me-ai { width: 44px; height: 44px; border-radius: 12px; }
+  .me-ai svg { width: 26px; height: 26px; }
+  .me-an, .me-go { grid-column: 1 / -1; }
+  .me-go > * { flex: 1 1 130px; }
+  .me-sb .btn { flex: 1 1 100%; text-align: center; }
+  .cabinet .cab-yurt { grid-template-columns: 108px minmax(0, 1fr); gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .me-more > summary::before, .cab-more > summary::before { transition: none; } }
+html.reduce-motion :is(.me-more, .cab-more) > summary::before { transition: none; }
+@media (forced-colors: active) { .me-w i.on, .me-w b.on, .me-bar i, .me-cb i { background: CanvasText; } }
+
+/* ---------- «Менің оқуым» (academy/study.html): кабинетпен бір стиль ---------- */
+.ml .ml-resume, .ml .ml-resume.ml-on { border: 1px solid var(--border); box-shadow: none; padding: 20px 24px; gap: 6px 20px; }
+.ml .ml-rk { text-transform: none; letter-spacing: 0; font-size: .9rem; }
+.content .ml .ml-resume :is(p, h3) { margin: 0 !important; }
+.content .ml .ml-rt { font-size: 1.35rem; }
+.ml .ml-streak { border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: none; }
+.ml .ml-sn { color: var(--accent); }
+.ml .ml-sb { color: var(--muted); }
+.ml .ml-streak em { color: var(--gold-text); }
+.ml .mc-card { border-left: 1px solid var(--border); box-shadow: none; }
+.content .ml .ml-acads h3 { margin: 18px 0 10px; }
+.content .ml :is(.ml-acads ul, .ml-tools, .ml-jump ul), .content.st-home .st-kpi { margin-left: 0; padding-left: 0; }   /* мақаланың ортақ ul шегінісі торға керек емес */
+.ml .me-more ul { margin-top: 10px; }
+.st-home [data-ao-next] { margin-top: 26px; }
+@media (max-width: 400px) { .ml .ml-tools a { padding: 12px 10px; } }
+
+/* сертификат тізімі картаның шетінен басталады: мақаланың ортақ ul шегінісі бұған керек емес */
+.pf-certs ul.pfc-list.pfc-list { padding: 0; margin-left: 0; }

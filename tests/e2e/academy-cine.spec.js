@@ -80,3 +80,31 @@ for (const scheme of ["light", "dark"]) {
     await c.close();
   });
 }
+
+test("фильмнің мәтіні телефонда сахнаға сыяды: бір-бірінің үстіне шықпайды, ұзын көрініс қысқармайды", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const c = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" });
+  await blockFonts(c);
+  const p = await c.newPage(), problems = [];
+  for (const url of ["academy/sat/lesson-ratios-rates-units.html", "academy/ielts/lesson-writing-criteria.html", "academy/3d/sec/sec-8-injection.html", "academy/m05/l01.html"]) {
+    await p.goto(url);
+    const film = p.locator("[data-cine]");
+    await film.locator("[data-a=start]").click();
+    for (let i = 0; i < 40; i++) {
+      const cont = film.locator(".cn-opts button");
+      if (await cont.count()) { await cont.first().click(); await film.locator("[data-a=cont]").click(); }
+      (await p.evaluate(() => {
+        const svg = document.querySelector("[data-cine] .cn-stage svg"), V = svg.getBoundingClientRect(), out = [];
+        const T = [...svg.querySelectorAll(".cn-in text")].map((t) => [t.textContent.trim(), t.getBoundingClientRect()]).filter(([t, r]) => t && r.width > 2);
+        T.forEach(([t, r]) => { if (r.left < V.left - 1 || r.right > V.right + 1 || r.top < V.top - 1 || r.bottom > V.bottom + 1) out.push(`сахнадан шықты: «${t.slice(0, 30)}»`); });
+        T.forEach(([a, x], i) => T.slice(i + 1).forEach(([b, y]) => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 4 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > Math.min(x.height, y.height) * .5) out.push(`үстіне шықты: «${a.slice(0, 24)}» мен «${b.slice(0, 24)}»`); }));
+        return out;
+      })).forEach((x) => problems.push(`${url} ${i}: ${x}`));
+      if (await film.evaluate((f) => f.classList.contains("cn-end"))) break;
+      await film.locator("[data-a=next]").click();
+    }
+    await expect(film).toHaveClass(/cn-end/);
+  }
+  expect([...new Set(problems)]).toEqual([]);
+  await c.close();
+});

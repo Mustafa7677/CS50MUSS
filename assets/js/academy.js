@@ -33,7 +33,7 @@
   const PY_FAIL = "Python жүктелмеді (интернет қажет, бірінші рет ~10 секунд). Байланысты тексеріп, қайта басыңыз.";
   function codeArea(value, rows) {
     const ta = document.createElement("textarea");
-    ta.className = "ac-pyed"; ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.setAttribute("aria-label", "Код өрісі (Tab - шегініс)"); ta.rows = rows || Math.min(18, Math.max(4, String(value).split("\n").length + 1));
+    ta.className = "ac-pyed"; ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.setAttribute("aria-label", "Код өрісі (Tab - шегініс; Esc, сосын Tab - шығу)"); ta.rows = rows || Math.min(18, Math.max(4, String(value).split("\n").length + 1));
     ta.value = value;
     ta.addEventListener("keydown", (e) => {
       if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const a = ta.selectionStart; ta.setRangeText("    ", a, ta.selectionEnd, "end"); }
@@ -87,6 +87,7 @@
     try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { d = null; }
     if (!d || typeof d !== "object" || d.v !== VERSION) d = { v: VERSION, lessons: {} };
     d.lessons = d.lessons || {};
+    Object.keys(d.lessons).forEach((id) => { const r = d.lessons[id]; if (!r || typeof r !== "object") delete d.lessons[id]; else { r.ex = r.ex || {}; r.reflect = r.reflect || {}; } });   // бүлінген жазба бетті құлатпайды
     return d;
   }
   function save(d) {
@@ -951,8 +952,9 @@
       const f = e.target.files[0]; if (!f) return;
       const msg = $("[data-imp-msg]", box);
       try {
-        const x = JSON.parse(await f.text());
-        if (!x || x.v !== VERSION || typeof x.lessons !== "object") throw new Error("файл AO17 прогресі емес не нұсқасы басқа");
+        if (!window.AO17Shape) await window.CS50KZ.loadScript("assets/js/ao-shape.js").catch(() => { throw new Error("тексеру файлы жүктелмеді, интернетті тексеріңіз"); });
+        const x = window.AO17Shape.academy(JSON.parse(await f.text()));   // пішінге сай келмеген өрістер алынып тасталады
+        if (!x) throw new Error("файл AO17 прогресі емес не нұсқасы басқа");
         const cur = load();
         Object.entries(x.lessons).forEach(([id, r]) => { if (!cur.lessons[id] || (r.mastered && !cur.lessons[id].mastered) || (r.score || 0) > (cur.lessons[id].score || 0)) cur.lessons[id] = r; });
         save(cur);
@@ -994,7 +996,7 @@
     const open = (id) => {
       const m = mods.find((x) => x.id === id);
       det.innerHTML = `<h2>${esc(m.kk)} <small>${esc(m.en)}</small></h2><p>Алғышарт модульдер: ${m.pre.map((p) => esc(mods.find((x) => x.id === p).kk)).join(", ") || "жоқ"}</p><ol class="ac-mlist">${m.lessons.map((x) => { const r = ls(x.id); const c = !x.done ? "plan" : r && r.mastered ? "mastered" : r ? "started" : "ready";
-        return `<li class="${c}">${x.done ? `<a href="${x.href}">${esc(x.t)}</a>` : esc(x.t)} <small>${c === "plan" ? "жоспарда" : c === "mastered" ? "меңгерілді" : c === "started" ? (r.score || 0) + "%" : "ашық"}</small></li>`; }).join("")}</ol>`;
+        return `<li class="${c}">${x.done ? `<a href="${x.href}">${esc(x.t)}</a>` : esc(x.t)} <small>${c === "plan" ? "жоспарда" : c === "mastered" ? "меңгерілді" : c === "started" ? (+r.score || 0) + "%" : "ашық"}</small></li>`; }).join("")}</ol>`;
     };
     $$("g.mn", box).forEach((g) => { g.addEventListener("click", () => open(g.dataset.m)); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(g.dataset.m); } }); });
     open("m01");

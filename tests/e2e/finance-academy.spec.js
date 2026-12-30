@@ -201,7 +201,7 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   a = page.locator(".mk-app");
   await expect(a.locator(".fn-case")).toHaveCount(8);
   for (let k = 0; k < 8; k++) await a.locator(`input[name=c${k}][value="${k === 1 || k === 4 || k === 6 ? 0 : 1}"]`).check();
-  await a.getByRole("button", { name: "Тексеру" }).click();
+  await a.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(a.locator("[data-s]")).toHaveText("7 / 8 дұрыс. Түсіндірмені оқып, қайта қара.");
   await expect(a.locator(".fn-case.is-bad")).toHaveCount(1);
   await expect(a.locator(".fn-case").first().locator(".mk-why")).toContainText("Белгілері:");
@@ -218,6 +218,7 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   await expect(a.locator("[data-s]")).toHaveText(tg("Медиана: 282 966 ₸"));
   await expect(a.locator("[data-w]")).toHaveText("Акция: 20% (қалғаны)");
   await a.getByRole("button", { name: "Тек акция" }).click();
+  await expect(a.locator("[data-c] .mk-score")).toHaveText(/\(1\s000 жағдайдың ішінде: \d+\)$/);   // айнымалы санға жалғау тіркелмейді
   await expect(a.locator("[data-w]")).toHaveText("Акция: 100% (қалғаны)");
   let s = (await store(page)).risk;
   expect(s.loss).toBeGreaterThan(0);
@@ -233,7 +234,9 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   await expect(a.locator("[data-s]")).toHaveText(tg("Қолға тиеді: 95 040 ₸"));
   await expect(a.locator("[data-st] li").nth(3)).toHaveText(tg("Табыс салығы: 105 600 ₸ × 10,0% = 10 560 ₸"));
   await expect(a.locator("[data-n]")).toContainText("Бюджетіңдегі кіріс");
-  expect((await store(page)).payslip.net).toBe(95040);
+  expect((await store(page)).payslip).toBeUndefined();                  // бет ашылғаны - оқушының жұмысы емес
+  await a.locator("[name=gross]").fill("120000");
+  await expect.poll(async () => ((await store(page)).payslip || {}).net).toBe(95040);
 
   // 12. жоспар: бұлыңғыр сөз ұсталады; алдыңғы сабақтар жиналады
   await page.goto("academy/finance/f12.html");
@@ -269,15 +272,16 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Қаржылық сауаттылық академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('a#finance-academy[data-skill="finance"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-money a.acat-card[data-id="finance"]');
   await expect(card).toHaveAttribute("href", "academy/finance/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Қаржылық сауаттылық академиясы");
-  await expect(card.locator(".ac-en")).toHaveText("Financial Literacy Academy");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator('.footer a[href="academy/finance/index.html"]')).toHaveText("Қаржылық сауаттылық академиясы");
+  await expect(card.locator(".acat-name")).toHaveText("Қаржылық сауаттылық");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/finance\/index\.html"[^\n]*<span class="hw-an">Қаржылық сауаттылық<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/finance/index.html"]')).toContainText("Қаржылық сауаттылық");
+  await expect(page.locator('.course-menu .cm-money .cm-ac[href$="academy/finance/index.html"]')).toContainText("Қаржылық сауаттылық");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Қаржылық сауаттылық академиясы" }) });
   await expect(sec.locator('a[href="academy/finance/index.html"]')).toHaveCount(1);
@@ -297,11 +301,44 @@ test("360px: академия беті мен сабақтар көлденең 
     const app = page.locator(".mk-app");
     if (id === "f02") await app.getByRole("button", { name: "Ержанның мысалы" }).click();
     if (id === "f08") await app.getByRole("button", { name: "Ағасының мысалы" }).click();
-    if (id === "f09") { await app.locator("input[name=c0][value='0']").check(); await app.getByRole("button", { name: "Тексеру" }).click(); }
+    if (id === "f09") { await app.locator("input[name=c0][value='0']").check(); await app.getByRole("button", { name: "Тексеру", exact: true }).click(); }
     await page.addScriptTag({ content: AXE });
     const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
       .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
     expect(v, id).toEqual([]);
   }
   await ctx.close();
+});
+
+test("сабақтың көрінісі: кесте жиегін толтырады, блоктардың оң шеті бір сызықта, қате жауап жасыл емес, жалғау дефистен үзілмейді", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.setViewportSize({ width: 1366, height: 850 });
+  await page.goto("academy/finance/f07.html");
+  const r = await page.evaluate(() => {
+    document.querySelectorAll("#main details").forEach((d) => (d.open = true));
+    const right = document.querySelector("#main").getBoundingClientRect().right, w = (e) => e.getBoundingClientRect();
+    return {
+      row: [...document.querySelectorAll(".mk-sec .wg-tb")].map((b) => Math.round(b.clientWidth - w(b.querySelector("tr")).width)),
+      edge: [...document.querySelectorAll(".mk-q, .mk-ex, .wb-l, .wg-dt, .mk-cl label")].filter((e) => e.offsetParent).map((e) => Math.round(right - w(e).right)).filter((x) => x > 1),
+      sum: [...document.querySelectorAll(".wg-dt details > summary, .wb details > summary")].map((s) => parseFloat(getComputedStyle(s).paddingLeft)).filter((x) => x < 12),
+      nb: [...document.querySelectorAll("#main .nb")].filter((e) => getComputedStyle(e).whiteSpace !== "nowrap" || /flex|grid/.test(getComputedStyle(e.parentElement).display)).length,
+      n: document.querySelectorAll("#main .nb").length,
+      th: getComputedStyle(document.querySelector(".mk-sec th")).backgroundColor,
+    };
+  });
+  expect(Math.max(...r.row)).toBeLessThanOrEqual(2);
+  expect(r.edge).toEqual([]);
+  expect(r.sum).toEqual([]);
+  expect(r.n).toBeGreaterThan(0);
+  expect(r.nb).toBe(0);
+  for (const q of await page.locator(".mk-qf .mk-q").all()) await q.locator("input").last().check();
+  await page.locator(".mk-qf [type=submit]").click();
+  await expect(page.locator(".mk-qf .mk-q.is-bad").first()).toBeVisible();
+  const c = await page.evaluate(() => {
+    const p = document.createElement("i"); document.querySelector("#main").append(p);
+    const col = (v) => { p.style.color = v; return getComputedStyle(p).color; };
+    return { res: getComputedStyle(document.querySelector("[data-mk-qres]")).color, text: col("var(--text)"), radio: getComputedStyle(document.querySelector(".mk-q.is-bad input")).accentColor, bad: col("var(--bad)") };
+  });
+  expect(c.res).toBe(c.text);
+  expect(c.radio).toBe(c.bad);
 });

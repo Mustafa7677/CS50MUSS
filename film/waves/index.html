@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0806">
+<meta name="color-scheme" content="dark only">
+<link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<title>Соғу тынғанша: 8D академиясы: толқын мен дыбыс - AO17</title>
+<meta name="description" content="AO17 8D академиясының фильмі: концерт алдында домбырасын құлақпен келтірген Аружан, 2,5 соғу және өтіп бара жатқан сиренаның дыбысы. Толқын мен дыбыстың сегіз сабақтық маршруты.">
+<meta name="copyright" content="© 2026 AO17 командасы. All Rights Reserved.">
+<!-- © 2026 AO17 командасы. Бастапқы мәтін: film/src/academy-kit.html, сахналар tools/film_*.py ішінде; жинау: python3 tools/make_film.py -->
+<style>
+/* © 2026 AO17 командасы. AO17 фильмдерінің ортақ дизайн жүйесі: түс, әріп, материалдар, басқару.
+   Қолданатындар: академия фильмдері (film/src/academy-*.html). «Шақыру» (film/src/film.html) осы жүйенің түпнұсқасы. */
+/* Фильм өзі қараңғы. Samsung Internet пен Chrome-ның «күшпен қараңғылау» режимі қағаз бен суретті күңгірттемесін:
+   бет қараңғы тақырыпты өзі қолдайтынын осылай хабарлайды. */
+:root { color-scheme: dark only; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark only; --paper: #e8dcc2; --paper-hi: #f3ead6; } }
+:root {
+  --black: #0b0806; --ink: #1f1812; --gold: #c9a24a; --gold-hi: #e6c47c; --gold-lo: #8a6634; --paper: #e8dcc2; --paper-hi: #f3ead6; --wine: #7a1f2b;
+  --serif: "PT Serif", Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--black); color: var(--paper); overflow: hidden; overscroll-behavior: none; }
+body { font-family: var(--serif); -webkit-font-smoothing: antialiased; touch-action: none; }
+a { color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Сахна: барлық кадр бір экранда, әр сахна өз камерасымен */
+#stage { position: fixed; inset: 0; overflow: hidden; contain: strict; }
+.sc { position: absolute; inset: 0; visibility: hidden; contain: layout paint; }
+.sc.on { visibility: visible; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.lyr { position: absolute; will-change: transform; translate: calc(var(--cx, 0px) + var(--ppx, 0px) * var(--d, 0)) calc(var(--cy, 0px) + var(--ppy, 0px) * var(--d, 0)); }
+.h-m { font: 700 clamp(28px, 3.3vw, 54px)/1.06 var(--serif); color: var(--paper-hi); margin: 0; }
+
+/* Жалпы материалдар */
+.paper { background:
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .13 0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+  radial-gradient(120% 90% at 50% 40%, var(--paper-hi), var(--paper) 55%, #cbb98f);
+  color: var(--ink); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .85), 0 2px 0 rgb(255 255 255 / .1) inset; }
+.desk { position: absolute; inset: -10%; background:
+  radial-gradient(60% 55% at 56% 42%, rgb(240 200 120 / .22), transparent 70%),
+  repeating-linear-gradient(92deg, rgb(255 255 255 / .012) 0 2px, transparent 2px 9px),
+  linear-gradient(180deg, #1b130d, #120c08 60%, #0b0705); }
+.vign { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(0 0 0 / .78)); }
+.lamp { position: absolute; left: 50%; top: -20%; width: 120vmax; height: 140vmax; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(50% 45% at 50% 30%, rgb(243 213 138 / .26), rgb(224 182 100 / .07) 55%, transparent 72%); }
+.tag { position: absolute; font: italic 400 12px/1.3 var(--serif); letter-spacing: .04em; color: rgb(232 220 194 / .62); }
+.tag b { font-style: normal; font-weight: 700; color: var(--gold-hi); letter-spacing: .08em; }
+
+/* Типографика */
+.kicker { font: italic 400 clamp(14px, 1.5vw, 19px)/1.3 var(--serif); color: var(--gold-hi); letter-spacing: .04em; }
+.h-xl { font: 700 clamp(46px, 9vw, 150px)/.95 var(--serif); letter-spacing: -.01em; color: var(--paper-hi); margin: 0; }
+.h-l { font: 700 clamp(34px, 5.2vw, 84px)/1.02 var(--serif); color: var(--paper-hi); margin: 0; }
+.lead { font: 400 clamp(16px, 1.45vw, 21px)/1.6 var(--serif); color: rgb(232 220 194 / .86); margin: 0; max-width: 34em; }
+.gold { color: var(--gold-hi); }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
+
+/* Фото: үстелде жатқан баспа сурет (2.5D: тереңдік, жарық жолағы, көлеңке) */
+.print { position: absolute; margin: 0; padding: 0; container-type: inline-size; background: #efe6d1; box-shadow: 0 2px 0 rgb(255 255 255 / .4) inset, 0 40px 60px -24px rgb(0 0 0 / .9), 0 8px 18px rgb(0 0 0 / .5);
+  transform-style: preserve-3d; will-change: transform; }
+.print .ph { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #222; margin: 6cqw 6cqw 17cqw; }   /* жиек картаның өз енінен (cqw), сахнадан емес */
+.print.wide .ph { aspect-ratio: 1100 / 676; margin: 4cqw 4cqw 10cqw; }
+.print .ph img { object-position: 50% 22%; }
+.print img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.35) contrast(1.06) brightness(.97); will-change: transform; }
+.print .ph::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, rgb(255 240 200 / .22) 50%, transparent 58%); transform: translateX(var(--sweep, -60%)); mix-blend-mode: screen; }
+.print figcaption { position: absolute; left: 0; right: 0; bottom: 4cqw; text-align: center; font: italic 400 clamp(11px, 1vw, 14px)/1.25 var(--serif); color: #3a2a1a; }
+
+/* Кесу (монтаж) сәтіндегі жұқа жарқыл - тек ырғақ үшін */
+#flash { position: fixed; inset: 0; pointer-events: none; background: #fff2d6; opacity: 0; mix-blend-mode: soft-light; z-index: 5; }
+#grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .09; mix-blend-mode: overlay; z-index: 6; image-rendering: pixelated; }
+#dust { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.letterbox { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 7; pointer-events: none; }
+
+/* ==== Басқару: тарау шкаласы, ойнату, дыбыс, өткізу ==== */
+#ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 0 max(18px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom)); display: grid; gap: 10px;
+  background: linear-gradient(0deg, rgb(0 0 0 / .7), transparent); pointer-events: none; }
+#ui > * { pointer-events: auto; }
+.cap { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-height: 22px; }
+.cap .ch { font: 700 15px var(--serif); color: var(--paper-hi); letter-spacing: .03em; }
+.cap .src { font: italic 400 12.5px var(--serif); color: rgb(232 220 194 / .62); }
+.bar { display: flex; align-items: center; gap: 12px; }
+.btn { flex: 0 0 auto; min-width: 44px; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgb(217 180 104 / .45); background: rgb(11 8 6 / .55); color: var(--gold-hi); font: 700 14px var(--serif); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .2s, border-color .2s; }
+.btn:hover { border-color: var(--gold-hi); background: rgb(40 28 18 / .7); }
+.btn:focus-visible, .tl:focus-visible, .chips button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.tl { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; }
+.tl .track { position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%; background: rgb(232 220 194 / .18); }
+.tl .fill { position: absolute; left: 0; top: 50%; height: 2px; translate: 0 -50%; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); width: 0; }
+.tl .tick { position: absolute; top: 50%; width: 7px; height: 7px; translate: -50% -50%; rotate: 45deg; background: var(--black); border: 1px solid rgb(217 180 104 / .7); }
+.tl .tick.done { background: var(--gold-hi); }
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand svg { height: 26px; width: auto; }
+.top .r { display: flex; gap: 8px; }
+.hint { position: fixed; left: 50%; bottom: 112px; translate: -50% 0; z-index: 9; font: italic 400 13px var(--serif); color: rgb(232 220 194 / .7); letter-spacing: .04em; transition: opacity .8s; pointer-events: none; text-align: center; }
+.hint.off { opacity: 0; }
+
+.portrait .hint { bottom: 120px; }
+.portrait .tag { display: none; }
+.still .cam, .still .lyr, .still .print { transition: none !important; }
+@media print { #ui, .top, #grain, #dust { display: none; } }
+/* © 2026 AO17 командасы. Академия фильмдерінің ортақ бөлігі: финал (академияға кіру), басқа фильмдер.
+   Әр академияның өз түсі бар: --ac (негізгі), --ac-hi (жарық). Алаш алтыны бәріне ортақ жіп болып қалады. */
+.fin { background: radial-gradient(70% 60% at 50% 34%, var(--fin-bg, #231a12), var(--black) 72%); }
+.fin .hd { left: 50%; top: 46%; --cx: -50%; --cy: -50%; width: min(88vw, 760px); text-align: center; }
+.fin .hd .kicker { margin: 0 0 14px; }
+.fin .hd .h-l { font-size: clamp(36px, 5.6vw, 76px); }
+.fin .hd .lead { margin: 18px auto 0; text-align: center; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.cta a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 24px; font: 700 16px var(--serif); text-decoration: none; letter-spacing: .02em;
+  border: 1px solid rgb(217 180 104 / .5); color: var(--gold-hi); transition: background .2s, border-color .2s; }
+.cta a.go { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #1b130d; border-color: transparent; }
+.cta a:hover { border-color: var(--gold-hi); background: rgb(40 28 18 / .7); }
+.cta a.go:hover { background: linear-gradient(180deg, #f3d897, var(--gold-hi)); }
+.cta a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.more { margin-top: 22px; font: italic 400 14px/1.6 var(--serif); color: rgb(232 220 194 / .66); }
+.more a { color: var(--gold-hi); text-decoration: none; border-bottom: 1px solid rgb(217 180 104 / .4); margin: 0 6px; white-space: nowrap; }
+.more a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.txt { max-width: 30em; }
+.portrait .fin .hd { width: 88vw; top: 44%; }
+.portrait .fin .hd .lead { font-size: 15px; }
+.portrait .cta a { width: 100%; justify-content: center; }
+.hint { top: calc(max(14px, env(safe-area-inset-top)) + 58px); bottom: auto; }
+.portrait .hint { bottom: auto; }
+
+/* Таза кадр: басқару жасырылады, шетте тек «Өткізу». Дерек көзі жолы фильм кезінде көрсетілмейді. */
+.cap .src { display: none; }
+#ui, .top .brand { transition: opacity .7s var(--ease); }
+.idle #ui, .idle .top .brand { opacity: 0; }
+.idle #ui, .idle #ui * { pointer-events: none; }
+#ui > * { pointer-events: none; }
+#ui .bar > * { pointer-events: auto; }
+.skipb { height: 40px; min-width: 44px; padding: 0 16px; border-radius: 20px; border: 1px solid rgb(217 180 104 / .3); background: rgb(11 8 6 / .35); color: rgb(243 234 214 / .82); font: italic 400 14px var(--serif); letter-spacing: .04em; cursor: pointer; transition: color .3s, border-color .3s; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.skipb:hover { color: var(--gold-hi); border-color: var(--gold-hi); }
+.skipb:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.portrait .skipb { height: 44px; }
+/* Пролог біткенде: «Академияға кіру» астында 4 с толатын алтын сызық, сосын академия ашылады */
+.cta a.go { position: relative; overflow: hidden; }
+.cta a.go::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #1b130d; opacity: .55; }
+.auto .cta a.go::after { width: 100%; transition: width 4s linear; }
+/* Мәтін суреттің үстінде қара қорапсыз оқылады: тек жұмсақ көлеңке */
+.txt .h-m, .txt .lead, .txt .kicker, .txt .fx { text-shadow: 0 2px 14px rgb(0 0 0 / .9), 0 0 40px rgb(0 0 0 / .65), 0 1px 2px rgb(0 0 0 / .95); }
+
+/* © 2026 AO17 командасы. Академия фильмдерінің деректі сахналары (kit): орналасу және сызбаның материалдары.
+   Әр фильм өзі береді: --ac (академияның жарық түсі), --ac2 (қою түсі), сахна фоны --bg1/--bg2, финал фоны --fin-bg.
+   Сызба бір өлшемде салынады (viewBox 0 0 1000 560), сондықтан орналасу барлық фильмде бірдей. */
+:root { --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --ink-box: #14100c; }
+.sc:not(.fin) { background: radial-gradient(78% 72% at 58% 44%, var(--bg1, #1d160f), var(--bg2, #0b0806) 80%); }
+.svgw svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* Орналасу: lay-r - сызба оңда, мәтін солда; lay-l - керісінше; lay-c - сызба ортада, мәтін астында */
+.art { left: 64%; top: 46%; width: min(57vw, 100vh); --cx: -50%; --cy: -50%; }
+.lay-l .art { left: 36%; }
+.lay-c .art { left: 50%; top: 36%; width: min(58vw, 84vh); }
+.txt { left: 5.5%; bottom: 17%; width: 30%; }
+.lay-l .txt { left: auto; right: 5.5%; }
+.lay-c .txt { left: 50%; --cx: -50%; bottom: 15%; width: min(82vw, 780px); text-align: center; max-width: none; }
+.lay-c .txt .lead { margin-left: auto; margin-right: auto; }
+.txt .kicker { margin: 0 0 10px; }
+.txt .lead { margin-top: 12px; }
+
+/* Сызбаның материалдары */
+.k-ln { fill: none; stroke: var(--gold-hi); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-ac { fill: none; stroke: var(--ac); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-thin { fill: none; stroke: rgb(232 220 194 / .26); stroke-width: 1.5; }
+.k-dash { fill: none; stroke: rgb(232 220 194 / .4); stroke-width: 2; stroke-dasharray: 6 8; }
+.k-box { fill: var(--ink-box); stroke: rgb(232 220 194 / .28); stroke-width: 2; transition: fill .5s, stroke .5s; }
+.k-box.lit { fill: color-mix(in srgb, var(--ac2) 38%, #0b0806); stroke: var(--ac); }
+.k-gbox { fill: color-mix(in srgb, var(--gold) 16%, #0b0806); stroke: var(--gold-hi); stroke-width: 2.5; }
+.k-fill { fill: var(--ac); }
+.k-fill2 { fill: var(--ac2); }
+.k-gold { fill: var(--gold-hi); }
+.k-paper { fill: var(--paper-hi); }
+.k-dim { fill: rgb(232 220 194 / .22); }
+.k-bad { fill: #f08a7e; }
+.k-badl { fill: none; stroke: #f08a7e; stroke-width: 3; stroke-linecap: round; }
+.k-ok { fill: #9fdcb4; }
+.k-okl { fill: none; stroke: #9fdcb4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.k-t { font: 400 28px var(--serif); fill: var(--paper-hi); }
+.k-ti { font: italic 400 23px var(--serif); fill: rgb(232 220 194 / .8); }
+.k-ts { font: italic 400 21px var(--serif); fill: rgb(232 220 194 / .7); }
+.k-tb { font: 700 31px var(--serif); fill: var(--gold-hi); }
+.k-ta { font: 700 30px var(--serif); fill: var(--ac); }
+.k-big { font: 700 68px var(--serif); fill: var(--gold-hi); }
+.k-m { font: 500 22px var(--mono); fill: #ece4d2; }
+.k-ms { font: 400 17px var(--mono); fill: rgb(236 228 210 / .7); }
+.k-mb { font: 700 26px var(--mono); fill: var(--ac); }
+.lit.k-t, .lit.k-ti { fill: var(--gold-hi); }
+/* Код ligature-сыз: <= белгісі ≤ болып көрінсе, оқушы оны C++/Java синтаксисі деп қалуы мүмкін */
+.k-m, .k-ms, .k-mb { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.k-dot { fill: var(--ac); transition: fill .4s; }
+.k-dot.lit { fill: var(--gold-hi); }
+.k-halo { fill: var(--ac); opacity: .16; }
+[data-a] { transform-box: fill-box; transform-origin: 50% 50%; }
+.k-up { transform-origin: 50% 100% !important; }
+.k-left { transform-origin: 0 50% !important; }
+
+/* Финал: академияның бейнесі (постер эмблемасы) күңгірт фонда */
+.fin .emb { left: 50%; top: 46%; width: min(86vh, 92vw); --cx: -50%; --cy: -50%; opacity: .2; }
+.fin .emb svg { width: 100%; height: auto; display: block; }
+/* Финалдың эмблемасы мәтіннің астында қалады: «Басқа фильмдер» жолы оның сызықтарынан бөлек оқылсын. */
+.fin .more { text-shadow: 0 0 6px var(--fin-bg), 0 0 14px var(--fin-bg); }
+.fin .hd .h-l.lg { font-size: clamp(28px, 4.1vw, 58px); }
+
+/* ==== Телефон ==== */
+.portrait .art, .portrait .lay-l .art, .portrait .lay-c .art { left: 50%; top: 29%; width: 96vw; }   /* камера сахна соңында 1,06 есе жақындайды: 106vw болғанда шеттегі жазулар кесілетін */
+.portrait .txt, .portrait .lay-l .txt, .portrait .lay-c .txt { left: 6%; right: 6%; bottom: 19%; width: auto; --cx: 0px; text-align: left; }
+.portrait .lay-c .txt .lead { margin-left: 0; }
+.portrait .txt .lead { font-size: 14.5px; line-height: 1.5; }
+.portrait .txt .h-m { font-size: 26px; }
+.portrait .fin .hd .h-l.lg { font-size: 27px; }
+
+:root { --ac: #c4b5fd; --ac2: #6d28d9; }
+.k-t{font-size:37px}.k-ti,.k-ts{font-size:35px}.k-tb{font-size:40px}.k-ta{font-size:38px}.k-big{font-size:80px}.k-m,.k-ms{font-size:35px}.k-mb{font-size:40px}.k-red{fill:#f08a7e}.k-green{fill:#9fdcb4}.k-man{fill:rgb(232 220 194 / .5);transition:fill .5s}.k-man.lit{fill:var(--gold-hi)}.k-bad.k-man,.k-man.bad{fill:#f08a7e}.art{width:min(56vw,102vh)}.lay-c .art{width:min(60vw,88vh)}
+.h-m, .h-l { text-wrap: balance; }
+.txt .lead, .fin .lead { text-wrap: pretty; }
+@media (max-height: 500px) and (orientation: landscape) {
+  html .art, html .lay-c .art { left: 68%; top: 44%; width: min(56vw, 104vh); }
+  html .lay-l .art { left: 32%; }
+  html .txt, html .lay-c .txt { left: max(18px, 3%); bottom: 96px; width: 35%; --cx: 0px; text-align: left; }
+  html .lay-l .txt { left: auto; right: max(18px, 3%); }
+  .txt .h-m { font-size: clamp(19px, 2.8vw, 25px); }
+  .txt .lead, .fin .hd .lead { font-size: 14px; line-height: 1.42; margin-top: 8px; }
+  .txt .kicker { font-size: 13px; margin: 0 0 6px; }
+  .cap { min-height: 0; }
+  .hint { top: 26px; }
+  .fin .hd { top: 41%; }
+  .fin .hd .h-l, .fin .hd .h-l.lg { font-size: clamp(24px, 4vw, 34px); }
+  .fin .hd .kicker { margin: 0 0 6px; }
+  .cta { margin-top: 14px; }
+  .more { margin-top: 10px; }
+}
+
+</style>
+<noscript><style>
+html, body { height: auto; overflow: visible; }
+body { touch-action: auto; }
+#ui, .hint, .skipb, #dust, #grain, #flash, .letterbox, .fin .emb, .art [data-a*="out "], .art [data-a*="along"] { display: none !important; }
+.top { position: static; padding-bottom: 14px; }
+#stage { position: static; overflow: visible; contain: none; }
+.sc { position: static; visibility: visible; contain: none; padding: 36px 5vw; }
+html .cam, html .sc .lyr { position: static; width: auto; max-width: 760px; margin: 0 auto; translate: none; text-align: left; }
+html .sc .art { margin-bottom: 22px; }
+html .fin .hd { text-align: center; }
+</style></noscript>
+</head>
+<body>
+<a class="sr" href="#stage" id="skipLink">Фильмді өткізіп, академияға өту</a>
+<div class="top">
+  <a class="brand" href="../../index.html" aria-label="AO17 басты беті"><svg viewBox="0 0 462 136" aria-hidden="true"><g transform="translate(6 10) scale(2.4)"><g fill="none" stroke="#d9b468" stroke-width="2.6" stroke-linecap="round"><path d="M24 44 V26"/><path d="M24 26 C24 14 12 8 7 14 C3 19 9 25 13 21 C15.5 18.5 13 15.5 11 17"/><path d="M24 26 C24 14 36 8 41 14 C45 19 39 25 35 21 C32.5 18.5 35 15.5 37 17"/><path d="M24 36 C20 32 15 33 15 37 M24 36 C28 32 33 33 33 37"/><path d="M24 4 L28 9 L24 14 L20 9 Z"/></g></g>
+  <path fill="#efe6d3" d="M160.7742734375 94.1374921875V78.1441171875H210.32950390625V94.1374921875ZM199.0204765625 36.0 231.79494921875 108.0H210.54086328124998L183.06550390625 44.48625H188.82546875L161.350109375 108.0H140.0960234375L172.87049609375 36.0Z M278.1823671875 109.574390625Q265.37598828125 109.574390625 255.74720117187502 104.870390625Q246.11841406250002 100.166390625 240.76162109375002 91.70879296875Q235.40482812500002 83.2511953125 235.40482812500002 72.0Q235.40482812500002 60.7488046875 240.76162109375002 52.291207031249996Q246.11841406250002 43.833609374999995 255.74720117187502 39.129609374999994Q265.37598828125 34.42560937499999 278.1823671875 34.42560937499999Q290.98874609375 34.42560937499999 300.61753320312505 39.129609374999994Q310.2463203125 43.833609374999995 315.60311328125 52.291207031249996Q320.95990625 60.7488046875 320.95990625 72.0Q320.95990625 83.2511953125 315.60311328125 91.70879296875Q310.2463203125 100.166390625 300.61753320312505 104.870390625Q290.98874609375 109.574390625 278.1823671875 109.574390625ZM278.1823671875 91.795453125Q285.19043750000003 91.795453125 290.2592890625 89.405021484375Q295.328140625 87.01458984375 298.08337109375 82.569732421875Q300.8386015625 78.124875 300.8386015625 72.0Q300.8386015625 65.875125 298.08337109375 61.430267578125Q295.328140625 56.98541015625 290.2592890625 54.594978515625Q285.19043750000003 52.204546875 278.1823671875 52.204546875Q271.21269921875 52.204546875 266.12464648437503 54.594978515625Q261.03659375 56.98541015625 258.28136328125004 61.430267578125Q255.5261328125 65.875125 255.5261328125 72.0Q255.5261328125 78.124875 258.28136328125004 82.569732421875Q261.03659375 87.01458984375 266.12464648437503 89.405021484375Q271.21269921875 91.795453125 278.1823671875 91.795453125Z"/>
+  <path fill="#d9b468" d="M367.32775390625 36.0V108.0H347.62883984375003V42.9502734375L356.90234375 51.45577734375L325.83678125 56.9085703125V41.5295859375L352.6975625 36.0Z M386.27847265625 108.0 425.88809375 46.21426171875 425.84969140625003 51.7437890625H375.69918359375004V36.0H444.0510078125V51.858972656249996L409.03009765625 108.0Z"/></svg></a>
+  <div class="r">
+    <button class="skipb" id="skip" type="button">Өткізу</button>
+  </div>
+</div>
+
+<main id="stage" aria-label="«Соғу тынғанша»: 8D академиясы: толқын мен дыбыс фильмі">
+  <section class="sc lay-r" id="f0" data-title="Ішек" data-src="3-сабақ: Аружанның ішегі (0,7 м, 60 Н); тербелісі үлкейтіп салынған" data-cam="1 1.05 -8 8 0 0" style="--bg1:#2d1a2e;--bg2:#0a0705">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><path class="k-fill" d="M600 280C640 190 740 140 840 150Q960 165 965 280Q960 395 840 410C740 420 640 370 600 280Z" style="fill:#8a5a2b"/><path class="k-ln" d="M600 280C640 190 740 140 840 150Q960 165 965 280Q960 395 840 410C740 420 640 370 600 280Z" style="stroke:#c98d4e"/><circle class="k-fill" cx="800" cy="280" r="26" style="fill:#2a190b"/><path class="k-fill" d="M50 266H620V294H50Z" style="fill:#5b3a1a"/><path class="k-ln" d="M50 250H12V310H50M20 250v-22M40 310v22" style="stroke:#c98d4e"/><rect class="k-gold" x="884" y="232" width="12" height="96" rx="3"/><line class="k-thin" x1="97.745" y1="266" x2="97.745" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="142.81" y1="266" x2="142.81" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="185.346" y1="266" x2="185.346" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="225.495" y1="266" x2="225.495" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="263.39" y1="266" x2="263.39" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="299.158" y1="266" x2="299.158" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="332.919" y1="266" x2="332.919" y2="294" style="stroke:#c98d4e"/><line class="k-thin" x1="364.785" y1="266" x2="364.785" y2="294" style="stroke:#c98d4e"/><path class="k-ln" d="M50.0 280.0 L84.8 264.3 L119.5 248.9 L154.2 234.1 L189.0 220.0 L223.8 206.9 L258.5 195.1 L293.2 184.8 L328.0 176.1 L362.8 169.1 L397.5 164.1 L432.2 161.0 L467.0 160.0 L501.8 161.0 L536.5 164.1 L571.2 169.1 L606.0 176.1 L640.8 184.8 L675.5 195.1 L710.2 206.9 L745.0 220.0 L779.8 234.1 L814.5 248.9 L849.2 264.3 L884.0 280.0" data-a="in 0.132 0.246" style="stroke-width:4;stroke-opacity:0.95" data-focus/><path class="k-ln" d="M50.0 280.0 L84.8 269.0 L119.5 258.3 L154.2 247.9 L189.0 238.0 L223.8 228.9 L258.5 220.6 L293.2 213.4 L328.0 207.3 L362.8 202.4 L397.5 198.9 L432.2 196.7 L467.0 196.0 L501.8 196.7 L536.5 198.9 L571.2 202.4 L606.0 207.3 L640.8 213.4 L675.5 220.6 L710.2 228.9 L745.0 238.0 L779.8 247.9 L814.5 258.3 L849.2 269.0 L884.0 280.0" data-a="in 0.106 0.211" style="stroke-width:2;stroke-opacity:0.5"/><path class="k-ln" d="M50.0 280.0 L84.8 274.3 L119.5 268.6 L154.2 263.2 L189.0 258.0 L223.8 253.2 L258.5 248.9 L293.2 245.1 L328.0 241.9 L362.8 239.3 L397.5 237.5 L432.2 236.4 L467.0 236.0 L501.8 236.4 L536.5 237.5 L571.2 239.3 L606.0 241.9 L640.8 245.1 L675.5 248.9 L710.2 253.2 L745.0 258.0 L779.8 263.2 L814.5 268.6 L849.2 274.3 L884.0 280.0" data-a="in 0.088 0.194" style="stroke-width:2;stroke-opacity:0.3"/><path class="k-ln" d="M50.0 280.0 L84.8 285.7 L119.5 291.4 L154.2 296.8 L189.0 302.0 L223.8 306.8 L258.5 311.1 L293.2 314.9 L328.0 318.1 L362.8 320.7 L397.5 322.5 L432.2 323.6 L467.0 324.0 L501.8 323.6 L536.5 322.5 L571.2 320.7 L606.0 318.1 L640.8 314.9 L675.5 311.1 L710.2 306.8 L745.0 302.0 L779.8 296.8 L814.5 291.4 L849.2 285.7 L884.0 280.0" data-a="in 0.088 0.194" style="stroke-width:2;stroke-opacity:0.3"/><path class="k-ln" d="M50.0 280.0 L84.8 291.0 L119.5 301.7 L154.2 312.1 L189.0 322.0 L223.8 331.1 L258.5 339.4 L293.2 346.6 L328.0 352.7 L362.8 357.6 L397.5 361.1 L432.2 363.3 L467.0 364.0 L501.8 363.3 L536.5 361.1 L571.2 357.6 L606.0 352.7 L640.8 346.6 L675.5 339.4 L710.2 331.1 L745.0 322.0 L779.8 312.1 L814.5 301.7 L849.2 291.0 L884.0 280.0" data-a="in 0.106 0.211" style="stroke-width:2;stroke-opacity:0.5"/><path class="k-ln" d="M50.0 280.0 L84.8 295.7 L119.5 311.1 L154.2 325.9 L189.0 340.0 L223.8 353.1 L258.5 364.9 L293.2 375.2 L328.0 383.9 L362.8 390.9 L397.5 395.9 L432.2 399.0 L467.0 400.0 L501.8 399.0 L536.5 395.9 L571.2 390.9 L606.0 383.9 L640.8 375.2 L675.5 364.9 L710.2 353.1 L745.0 340.0 L779.8 325.9 L814.5 311.1 L849.2 295.7 L884.0 280.0" data-a="in 0.132 0.246" style="stroke-width:4;stroke-opacity:0.95"/><text class="k-big" x="330" y="96" text-anchor="end" data-a="in 0.176 0.246; count 0.387 0.598 226 220">226</text><text class="k-tb" x="350" y="96" data-a="in 0.176 0.246">Гц</text><text class="k-ts" x="180" y="500" data-a="in 0.387 0.475">ішекті босатқан сайын дыбыс төмендейді</text></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">8D академиясы: толқын мен дыбыс</p><h2 class="h-m">Концерт алдында</h2><p class="lead">Аружанның домбырасы 226 герц береді, ал оған 220 керек. Ішекті қаншаға босату керек? Мұны формуламен де, құлақпен де табуға болады.</p></div>
+    </div>
+  </section>
+  <section class="sc lay-l" id="f1" data-title="Соғу" data-src="4-сабақ: 220 Гц пен 222,5 Гц; толқын сиретіп салынған" data-cam="1.02 1.05 6 -6 0 0" style="--bg1:#231039;--bg2:#0b0610">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><text class="k-t" x="30" y="58" data-a="in 0.018 0.088">220 Гц және 222,5 Гц</text><path class="k-ac" d="M30.0 190.0 L31.8 141.3 L33.6 106.1 L35.4 94.1 L37.2 108.6 L39.0 145.5 L40.8 194.6 L42.7 242.3 L44.5 275.4 L46.3 284.9 L48.1 268.1 L49.9 229.9 L51.7 180.9 L53.5 134.7 L55.3 103.9 L57.1 97.1 L58.9 115.9 L60.7 155.0 L62.5 203.4 L64.3 247.7 L66.2 275.7 L68.0 279.9 L69.8 259.4 L71.6 220.0 L73.4 172.8 L75.2 130.8 L77.0 105.6 L78.8 103.9 L80.6 125.9 L82.4 165.1 L84.2 210.7 L86.0 249.8 L87.8 272.0 L89.7 271.4 L91.5 248.4 L93.3 209.8 L95.1 166.5 L96.9 130.4 L98.7 111.3 L100.5 114.1 L102.3 137.6 L104.1 175.0 L105.9 215.7 L107.7 248.4 L109.5 264.5 L111.3 259.8 L113.2 236.2 L115.0 200.5 L116.8 162.9 L118.6 133.7 L120.4 120.6 L122.2 126.8 L124.0 150.1 L125.8 183.5 L127.6 217.7 L129.4 243.3 L131.2 253.5 L133.0 246.1 L134.8 223.7 L136.7 192.9 L138.5 162.5 L140.3 140.7 L142.1 133.1 L143.9 141.3 L145.7 162.4 L147.5 190.0 L149.3 216.4 L151.1 234.5 L152.9 239.6 L154.7 231.1 L156.5 211.9 L158.3 187.8 L160.2 165.6 L162.0 151.2 L163.8 148.1 L165.6 156.5 L167.4 173.4 L169.2 193.7 L171.0 211.6 L172.8 222.4 L174.6 223.8 L176.4 216.0 L178.2 201.8 L180.0 185.7 L181.8 172.1 L183.7 164.6 L185.5 164.6 L187.3 171.4 L189.1 182.4 L190.9 194.1 L192.7 203.4 L194.5 207.8 L196.3 206.9 L198.1 201.6 L199.9 194.1 L201.7 186.9 L203.5 181.9 L205.3 180.2 L207.2 181.6 L209.0 184.9 L210.8 188.6 L212.6 191.2 L214.4 192.1 L216.2 191.4 L218.0 190.0 L219.8 189.0 L221.6 189.4 L223.4 191.4 L225.2 194.4 L227.0 197.1 L228.8 198.1 L230.7 196.3 L232.5 191.7 L234.3 185.1 L236.1 178.5 L237.9 174.2 L239.7 174.1 L241.5 179.0 L243.3 188.1 L245.1 199.1 L246.9 208.9 L248.7 214.3 L250.5 213.1 L252.3 204.9 L254.2 191.4 L256.0 176.1 L257.8 163.4 L259.6 157.3 L261.4 160.2 L263.2 172.1 L265.0 190.0 L266.8 209.3 L268.6 224.4 L270.4 230.7 L272.2 225.7 L274.0 210.1 L275.8 187.8 L277.7 164.9 L279.5 147.7 L281.3 141.7 L283.1 149.1 L284.9 168.6 L286.7 195.0 L288.5 221.3 L290.3 240.0 L292.1 245.3 L293.9 235.2 L295.7 211.9 L297.5 181.4 L299.3 152.2 L301.2 132.5 L303.0 128.3 L304.8 141.3 L306.6 168.5 L308.4 202.6 L310.2 234.3 L312.0 254.6 L313.8 257.3 L315.6 241.2 L317.4 210.3 L319.2 172.8 L321.0 139.1 L322.8 118.8 L324.7 118.0 L326.5 137.2 L328.3 171.7 L330.1 212.1 L331.9 247.2 L333.7 267.1 L335.5 265.9 L337.3 243.5 L339.1 205.6 L340.9 162.7 L342.7 126.6 L344.5 107.6 L346.3 111.2 L348.2 136.8 L350.0 177.6 L351.8 222.5 L353.6 259.1 L355.4 276.9 L357.2 270.8 L359.0 242.1 L360.8 198.6 L362.6 152.2 L364.4 115.7 L366.2 99.5 L368.0 108.2 L369.8 139.8 L371.7 185.6 L373.5 233.0 L375.3 268.9 L377.1 283.2 L378.9 271.8 L380.7 237.6 L382.5 190.0 L384.3 142.1 L386.1 107.3 L387.9 95.1 L389.7 109.2 L391.5 145.7 L393.3 194.6 L395.2 242.4 L397.0 275.8 L398.8 285.6 L400.6 268.9 L402.4 230.4 L404.2 180.7 L406.0 133.6 L407.8 102.0 L409.6 94.7 L411.4 113.8 L413.2 153.9 L415.0 203.8 L416.8 249.9 L418.7 279.3 L420.5 283.9 L422.3 262.7 L424.1 221.5 L425.9 171.8 L427.7 127.4 L429.5 100.5 L431.3 98.3 L433.1 121.5 L434.9 163.3 L436.7 212.2 L438.5 254.6 L440.3 278.8 L442.2 278.4 L444.0 253.7 L445.8 211.7 L447.6 164.2 L449.4 124.3 L451.2 102.9 L453.0 105.6 L454.8 131.6 L456.6 173.2 L458.4 218.9 L460.2 256.0 L462.0 274.4 L463.8 269.5 L465.7 242.8 L467.5 202.1 L469.3 158.7 L471.1 124.7 L472.9 109.2 L474.7 116.1 L476.5 143.1 L478.3 182.4 L480.1 222.9 L481.9 253.6 L483.7 266.3 L485.5 257.7 L487.3 230.9 L489.2 193.6 L491.0 156.2 L492.8 129.0 L494.6 119.1 L496.4 128.9 L498.2 155.1 L500.0 190.0 L501.8 223.9 L503.6 247.5 L505.4 254.7 L507.2 244.1 L509.0 219.1 L510.8 187.0 L512.7 156.9 L514.5 136.9 L516.3 132.1 L518.1 143.2 L519.9 166.5 L521.7 195.3 L523.5 221.3 L525.3 237.8 L527.1 240.5 L528.9 229.5 L530.7 208.3 L532.5 183.2 L534.3 161.3 L536.2 148.3 L538.0 147.3 L539.8 157.9 L541.6 176.5 L543.4 197.6 L545.2 215.2 L547.0 224.9 L548.8 224.6 L550.6 214.9 L552.4 199.3 L554.2 182.5 L556.0 169.1 L557.8 162.4 L559.7 163.8 L561.5 172.0 L563.3 184.2 L565.1 196.6 L566.9 205.8 L568.7 209.7 L570.5 207.8 L572.3 201.5 L574.1 193.1 L575.9 185.2 L577.7 180.1 L579.5 178.6 L581.3 180.5 L583.2 184.6 L585.0 189.0 L586.8 192.2 L588.6 193.5 L590.4 192.9 L592.2 191.3 L594.0 190.0 L595.8 189.9 L597.6 191.2 L599.4 193.6 L601.2 195.8 L603.0 196.5 L604.8 194.8 L606.7 190.5 L608.5 184.6 L610.3 178.9 L612.1 175.6 L613.9 176.1 L615.7 181.2 L617.5 190.0 L619.3 200.2 L621.1 208.8 L622.9 213.0 L624.7 210.7 L626.5 202.0 L628.3 188.7 L630.2 174.3 L632.0 163.2 L633.8 158.8 L635.6 163.1 L637.4 175.7 L639.2 193.4 L641.0 211.6 L642.8 224.9 L644.6 229.1 L646.4 222.4 L648.2 205.8 L650.0 183.7 L651.8 162.1 L653.7 147.1 L655.5 143.5 L657.3 153.0 L659.1 173.5 L660.9 199.8 L662.7 224.6 L664.5 240.7 L666.3 243.2 L668.1 230.8 L669.9 206.3 L671.7 176.1 L673.5 148.6 L675.3 131.8 L677.2 130.7 L679.0 146.3 L680.8 174.8 L682.6 208.5 L684.4 238.2 L686.2 255.3 L688.0 254.6 L689.8 235.7 L691.6 203.4 L693.4 166.5 L695.2 135.1 L697.0 118.2 L698.8 121.0 L700.7 143.2 L702.5 179.1 L704.3 218.8 L706.1 251.4 L707.9 267.6 L709.7 262.4 L711.5 236.9 L713.3 197.8 L715.1 155.7 L716.9 122.4 L718.7 107.3 L720.5 115.0 L722.3 143.8 L724.2 185.9 L726.0 229.8 L727.8 263.3 L729.6 276.9 L731.4 266.5 L733.2 234.7 L735.0 190.0 L736.8 144.8 L738.6 111.6 L740.4 99.8 L742.2 112.9 L744.0 147.6 L745.8 194.4 L747.7 240.5 L749.5 272.9 L751.3 282.6 L753.1 266.7 L754.9 229.4 L756.7 180.9 L758.5 134.7 L760.3 103.4 L762.1 96.0 L763.9 114.6 L765.7 154.1 L767.5 203.8 L769.3 249.8 L771.2 279.4 L773.0 284.4 L774.8 263.2 L776.6 221.8 L778.4 171.6 L780.2 126.3 L782.0 98.7 L783.8 96.3 L785.6 119.7 L787.4 162.6 L789.2 212.9 L791.0 256.9 L792.8 282.2 L794.7 282.1 L796.5 256.6 L798.3 212.8 L800.1 162.9 L801.9 120.7 L803.7 97.8 L805.5 100.5 L807.3 127.8 L809.1 172.0 L810.9 220.9 L812.7 261.0 L814.5 281.2 L816.3 276.1 L818.2 247.4 L820.0 203.2 L821.8 155.8 L823.6 118.3 L825.4 100.9 L827.2 108.2 L829.0 137.9 L830.8 181.5 L832.6 226.9 L834.4 261.5 L836.2 276.1 L838.0 266.8 L839.8 236.6 L841.7 194.1 L843.5 151.1 L845.3 119.6 L847.1 107.9 L848.9 118.9 L850.7 149.1 L852.5 190.0 L854.3 230.1 L856.1 258.3 L857.9 267.3 L859.7 254.9 L861.5 225.1 L863.3 186.4 L865.2 149.6 L867.0 124.7 L868.8 118.3 L870.6 131.7 L872.4 160.5 L874.2 196.6 L876.0 229.9 L877.8 251.3 L879.6 255.3 L881.4 241.4 L883.2 214.0 L885.0 181.0 L886.8 151.5 L888.7 133.6 L890.5 131.6 L892.3 145.6 L894.1 171.1 L895.9 200.7 L897.7 226.2 L899.5 240.7 L901.3 240.9 L903.1 227.3 L904.9 204.2 L906.7 178.4 L908.5 157.1 L910.3 145.7 L912.2 147.0 L914.0 159.7 L915.8 179.9 L917.6 201.6 L919.4 218.9 L921.2 227.2 L923.0 224.9 L924.8 213.5 L926.6 196.5 L928.4 179.2 L930.2 166.1 L932.0 160.5 L933.8 163.3 L935.7 173.0 L937.5 186.3 L939.3 199.2 L941.1 208.3 L942.9 211.4 L944.7 208.5 L946.5 201.0 L948.3 191.7 L950.1 183.3 L951.9 178.1 L953.7 177.0 L955.5 179.6 L957.3 184.4 L959.2 189.6 L961.0 193.4 L962.8 194.9 L964.6 194.3 L966.4 192.5 L968.2 190.7 L970.0 190.0" data-a="draw 0.053 0.37" style="stroke-width:2.5"/><path class="k-ln" d="M30.0 90.0 L39.4 90.3 L48.8 91.2 L58.2 92.8 L67.6 94.9 L77.0 97.6 L86.4 100.9 L95.8 104.7 L105.2 109.1 L114.6 114.0 L124.0 119.3 L133.4 125.1 L142.8 131.2 L152.2 137.8 L161.6 144.6 L171.0 151.7 L180.4 159.1 L189.8 166.7 L199.2 174.4 L208.6 182.2 L218.0 190.0 L227.4 182.2 L236.8 174.4 L246.2 166.7 L255.6 159.1 L265.0 151.7 L274.4 144.6 L283.8 137.8 L293.2 131.2 L302.6 125.1 L312.0 119.3 L321.4 114.0 L330.8 109.1 L340.2 104.7 L349.6 100.9 L359.0 97.6 L368.4 94.9 L377.8 92.8 L387.2 91.2 L396.6 90.3 L406.0 90.0 L415.4 90.3 L424.8 91.2 L434.2 92.8 L443.6 94.9 L453.0 97.6 L462.4 100.9 L471.8 104.7 L481.2 109.1 L490.6 114.0 L500.0 119.3 L509.4 125.1 L518.8 131.2 L528.2 137.8 L537.6 144.6 L547.0 151.7 L556.4 159.1 L565.8 166.7 L575.2 174.4 L584.6 182.2 L594.0 190.0 L603.4 182.2 L612.8 174.4 L622.2 166.7 L631.6 159.1 L641.0 151.7 L650.4 144.6 L659.8 137.8 L669.2 131.2 L678.6 125.1 L688.0 119.3 L697.4 114.0 L706.8 109.1 L716.2 104.7 L725.6 100.9 L735.0 97.6 L744.4 94.9 L753.8 92.8 L763.2 91.2 L772.6 90.3 L782.0 90.0 L791.4 90.3 L800.8 91.2 L810.2 92.8 L819.6 94.9 L829.0 97.6 L838.4 100.9 L847.8 104.7 L857.2 109.1 L866.6 114.0 L876.0 119.3 L885.4 125.1 L894.8 131.2 L904.2 137.8 L913.6 144.6 L923.0 151.7 L932.4 159.1 L941.8 166.7 L951.2 174.4 L960.6 182.2 L970.0 190.0" data-a="draw 0.211 0.422" style="stroke-width:4"/><text class="k-tb" x="970" y="58" text-anchor="end" data-a="in 0.352 0.422">секундына 2,5 соғу</text><text class="k-t" x="30" y="366" data-a="in 0.44 0.51">220 Гц және 220 Гц</text><path class="k-ac" d="M30.0 450.0 L31.8 419.6 L33.6 397.6 L35.4 390.0 L37.2 399.0 L39.0 422.1 L40.8 452.9 L42.7 482.9 L44.5 503.8 L46.3 509.8 L48.1 499.4 L49.9 475.3 L51.7 444.2 L53.5 414.7 L55.3 395.0 L57.1 390.4 L58.9 402.3 L60.7 427.4 L62.5 458.7 L64.3 487.6 L66.2 506.1 L68.0 509.1 L69.8 495.9 L71.6 469.9 L73.4 438.5 L75.2 410.2 L77.0 392.9 L78.8 391.4 L80.6 406.1 L82.4 432.8 L84.2 464.4 L86.0 491.9 L87.8 507.9 L89.7 507.9 L91.5 491.9 L93.3 464.4 L95.1 432.8 L96.9 406.1 L98.7 391.4 L100.5 392.9 L102.3 410.2 L104.1 438.5 L105.9 469.9 L107.7 495.9 L109.5 509.1 L111.3 506.1 L113.2 487.6 L115.0 458.7 L116.8 427.4 L118.6 402.3 L120.4 390.4 L122.2 395.0 L124.0 414.7 L125.8 444.2 L127.6 475.3 L129.4 499.4 L131.2 509.8 L133.0 503.8 L134.8 482.9 L136.7 452.9 L138.5 422.1 L140.3 399.0 L142.1 390.0 L143.9 397.6 L145.7 419.6 L147.5 450.0 L149.3 480.4 L151.1 502.4 L152.9 510.0 L154.7 501.0 L156.5 477.9 L158.3 447.1 L160.2 417.1 L162.0 396.2 L163.8 390.2 L165.6 400.6 L167.4 424.7 L169.2 455.8 L171.0 485.3 L172.8 505.0 L174.6 509.6 L176.4 497.7 L178.2 472.6 L180.0 441.3 L181.8 412.4 L183.7 393.9 L185.5 390.9 L187.3 404.1 L189.1 430.1 L190.9 461.5 L192.7 489.8 L194.5 507.1 L196.3 508.6 L198.1 493.9 L199.9 467.2 L201.7 435.6 L203.5 408.1 L205.3 392.1 L207.2 392.1 L209.0 408.1 L210.8 435.6 L212.6 467.2 L214.4 493.9 L216.2 508.6 L218.0 507.1 L219.8 489.8 L221.6 461.5 L223.4 430.1 L225.2 404.1 L227.0 390.9 L228.8 393.9 L230.7 412.4 L232.5 441.3 L234.3 472.6 L236.1 497.7 L237.9 509.6 L239.7 505.0 L241.5 485.3 L243.3 455.8 L245.1 424.7 L246.9 400.6 L248.7 390.2 L250.5 396.2 L252.3 417.1 L254.2 447.1 L256.0 477.9 L257.8 501.0 L259.6 510.0 L261.4 502.4 L263.2 480.4 L265.0 450.0 L266.8 419.6 L268.6 397.6 L270.4 390.0 L272.2 399.0 L274.0 422.1 L275.8 452.9 L277.7 482.9 L279.5 503.8 L281.3 509.8 L283.1 499.4 L284.9 475.3 L286.7 444.2 L288.5 414.7 L290.3 395.0 L292.1 390.4 L293.9 402.3 L295.7 427.4 L297.5 458.7 L299.3 487.6 L301.2 506.1 L303.0 509.1 L304.8 495.9 L306.6 469.9 L308.4 438.5 L310.2 410.2 L312.0 392.9 L313.8 391.4 L315.6 406.1 L317.4 432.8 L319.2 464.4 L321.0 491.9 L322.8 507.9 L324.7 507.9 L326.5 491.9 L328.3 464.4 L330.1 432.8 L331.9 406.1 L333.7 391.4 L335.5 392.9 L337.3 410.2 L339.1 438.5 L340.9 469.9 L342.7 495.9 L344.5 509.1 L346.3 506.1 L348.2 487.6 L350.0 458.7 L351.8 427.4 L353.6 402.3 L355.4 390.4 L357.2 395.0 L359.0 414.7 L360.8 444.2 L362.6 475.3 L364.4 499.4 L366.2 509.8 L368.0 503.8 L369.8 482.9 L371.7 452.9 L373.5 422.1 L375.3 399.0 L377.1 390.0 L378.9 397.6 L380.7 419.6 L382.5 450.0 L384.3 480.4 L386.1 502.4 L387.9 510.0 L389.7 501.0 L391.5 477.9 L393.3 447.1 L395.2 417.1 L397.0 396.2 L398.8 390.2 L400.6 400.6 L402.4 424.7 L404.2 455.8 L406.0 485.3 L407.8 505.0 L409.6 509.6 L411.4 497.7 L413.2 472.6 L415.0 441.3 L416.8 412.4 L418.7 393.9 L420.5 390.9 L422.3 404.1 L424.1 430.1 L425.9 461.5 L427.7 489.8 L429.5 507.1 L431.3 508.6 L433.1 493.9 L434.9 467.2 L436.7 435.6 L438.5 408.1 L440.3 392.1 L442.2 392.1 L444.0 408.1 L445.8 435.6 L447.6 467.2 L449.4 493.9 L451.2 508.6 L453.0 507.1 L454.8 489.8 L456.6 461.5 L458.4 430.1 L460.2 404.1 L462.0 390.9 L463.8 393.9 L465.7 412.4 L467.5 441.3 L469.3 472.6 L471.1 497.7 L472.9 509.6 L474.7 505.0 L476.5 485.3 L478.3 455.8 L480.1 424.7 L481.9 400.6 L483.7 390.2 L485.5 396.2 L487.3 417.1 L489.2 447.1 L491.0 477.9 L492.8 501.0 L494.6 510.0 L496.4 502.4 L498.2 480.4 L500.0 450.0 L501.8 419.6 L503.6 397.6 L505.4 390.0 L507.2 399.0 L509.0 422.1 L510.8 452.9 L512.7 482.9 L514.5 503.8 L516.3 509.8 L518.1 499.4 L519.9 475.3 L521.7 444.2 L523.5 414.7 L525.3 395.0 L527.1 390.4 L528.9 402.3 L530.7 427.4 L532.5 458.7 L534.3 487.6 L536.2 506.1 L538.0 509.1 L539.8 495.9 L541.6 469.9 L543.4 438.5 L545.2 410.2 L547.0 392.9 L548.8 391.4 L550.6 406.1 L552.4 432.8 L554.2 464.4 L556.0 491.9 L557.8 507.9 L559.7 507.9 L561.5 491.9 L563.3 464.4 L565.1 432.8 L566.9 406.1 L568.7 391.4 L570.5 392.9 L572.3 410.2 L574.1 438.5 L575.9 469.9 L577.7 495.9 L579.5 509.1 L581.3 506.1 L583.2 487.6 L585.0 458.7 L586.8 427.4 L588.6 402.3 L590.4 390.4 L592.2 395.0 L594.0 414.7 L595.8 444.2 L597.6 475.3 L599.4 499.4 L601.2 509.8 L603.0 503.8 L604.8 482.9 L606.7 452.9 L608.5 422.1 L610.3 399.0 L612.1 390.0 L613.9 397.6 L615.7 419.6 L617.5 450.0 L619.3 480.4 L621.1 502.4 L622.9 510.0 L624.7 501.0 L626.5 477.9 L628.3 447.1 L630.2 417.1 L632.0 396.2 L633.8 390.2 L635.6 400.6 L637.4 424.7 L639.2 455.8 L641.0 485.3 L642.8 505.0 L644.6 509.6 L646.4 497.7 L648.2 472.6 L650.0 441.3 L651.8 412.4 L653.7 393.9 L655.5 390.9 L657.3 404.1 L659.1 430.1 L660.9 461.5 L662.7 489.8 L664.5 507.1 L666.3 508.6 L668.1 493.9 L669.9 467.2 L671.7 435.6 L673.5 408.1 L675.3 392.1 L677.2 392.1 L679.0 408.1 L680.8 435.6 L682.6 467.2 L684.4 493.9 L686.2 508.6 L688.0 507.1 L689.8 489.8 L691.6 461.5 L693.4 430.1 L695.2 404.1 L697.0 390.9 L698.8 393.9 L700.7 412.4 L702.5 441.3 L704.3 472.6 L706.1 497.7 L707.9 509.6 L709.7 505.0 L711.5 485.3 L713.3 455.8 L715.1 424.7 L716.9 400.6 L718.7 390.2 L720.5 396.2 L722.3 417.1 L724.2 447.1 L726.0 477.9 L727.8 501.0 L729.6 510.0 L731.4 502.4 L733.2 480.4 L735.0 450.0 L736.8 419.6 L738.6 397.6 L740.4 390.0 L742.2 399.0 L744.0 422.1 L745.8 452.9 L747.7 482.9 L749.5 503.8 L751.3 509.8 L753.1 499.4 L754.9 475.3 L756.7 444.2 L758.5 414.7 L760.3 395.0 L762.1 390.4 L763.9 402.3 L765.7 427.4 L767.5 458.7 L769.3 487.6 L771.2 506.1 L773.0 509.1 L774.8 495.9 L776.6 469.9 L778.4 438.5 L780.2 410.2 L782.0 392.9 L783.8 391.4 L785.6 406.1 L787.4 432.8 L789.2 464.4 L791.0 491.9 L792.8 507.9 L794.7 507.9 L796.5 491.9 L798.3 464.4 L800.1 432.8 L801.9 406.1 L803.7 391.4 L805.5 392.9 L807.3 410.2 L809.1 438.5 L810.9 469.9 L812.7 495.9 L814.5 509.1 L816.3 506.1 L818.2 487.6 L820.0 458.7 L821.8 427.4 L823.6 402.3 L825.4 390.4 L827.2 395.0 L829.0 414.7 L830.8 444.2 L832.6 475.3 L834.4 499.4 L836.2 509.8 L838.0 503.8 L839.8 482.9 L841.7 452.9 L843.5 422.1 L845.3 399.0 L847.1 390.0 L848.9 397.6 L850.7 419.6 L852.5 450.0 L854.3 480.4 L856.1 502.4 L857.9 510.0 L859.7 501.0 L861.5 477.9 L863.3 447.1 L865.2 417.1 L867.0 396.2 L868.8 390.2 L870.6 400.6 L872.4 424.7 L874.2 455.8 L876.0 485.3 L877.8 505.0 L879.6 509.6 L881.4 497.7 L883.2 472.6 L885.0 441.3 L886.8 412.4 L888.7 393.9 L890.5 390.9 L892.3 404.1 L894.1 430.1 L895.9 461.5 L897.7 489.8 L899.5 507.1 L901.3 508.6 L903.1 493.9 L904.9 467.2 L906.7 435.6 L908.5 408.1 L910.3 392.1 L912.2 392.1 L914.0 408.1 L915.8 435.6 L917.6 467.2 L919.4 493.9 L921.2 508.6 L923.0 507.1 L924.8 489.8 L926.6 461.5 L928.4 430.1 L930.2 404.1 L932.0 390.9 L933.8 393.9 L935.7 412.4 L937.5 441.3 L939.3 472.6 L941.1 497.7 L942.9 509.6 L944.7 505.0 L946.5 485.3 L948.3 455.8 L950.1 424.7 L951.9 400.6 L953.7 390.2 L955.5 396.2 L957.3 417.1 L959.2 447.1 L961.0 477.9 L962.8 501.0 L964.6 510.0 L966.4 502.4 L968.2 480.4 L970.0 450.0" data-a="draw 0.458 0.651" style="stroke-width:2.5"/><line class="k-ln" x1="30" y1="390" x2="970" y2="390" data-a="draw 0.528 0.669" data-focus style="stroke-width:4"/><text class="k-tb" x="970" y="366" text-anchor="end" data-a="in 0.598 0.669">соғу тынды</text></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">Құлақпен келтіру</p><h2 class="h-m">Соғу тынғанша бұра</h2><p class="lead">Екі ішек сәл алшақ болса, дыбыс бірде күшейіп, бірде басылады. Аружан соғу баяулаған жаққа бұрайды. Соғу тынған сәтте екі ішек бір үнге келеді.</p></div>
+    </div>
+  </section>
+  <section class="sc lay-r" id="f2" data-title="Сирена" data-src="7-сабақ: f = 700 Гц, v = 25 м/с; толқындар үлкейтіп салынған" data-cam="1 1.05 6 -6 0 0" style="--bg1:#1f0e30;--bg2:#0b0610">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><line class="k-ln" x1="20" y1="390" x2="980" y2="390" style="stroke-width:2;opacity:.5"/><clipPath id="road"><path d="M0 -80H1000V388H0Z"/></clipPath><g clip-path="url(#road)"><circle class="k-ac" cx="540" cy="250" r="44" data-a="in 0.29 0.343; grow 0.29 0.396 .3" style="stroke-opacity:1.00"/><circle class="k-ac" cx="523" cy="250" r="78" data-a="in 0.246 0.299; grow 0.246 0.352 .3" style="stroke-opacity:0.87"/><circle class="k-ac" cx="506" cy="250" r="112" data-a="in 0.202 0.255; grow 0.202 0.308 .3" style="stroke-opacity:0.74"/><circle class="k-ac" cx="489" cy="250" r="146" data-a="in 0.158 0.211; grow 0.158 0.264 .3" style="stroke-opacity:0.61"/><circle class="k-ac" cx="472" cy="250" r="180" data-a="in 0.114 0.167; grow 0.114 0.22 .3" style="stroke-opacity:0.48"/><circle class="k-ac" cx="455" cy="250" r="214" data-a="in 0.07 0.123; grow 0.07 0.176 .3" style="stroke-opacity:0.35"/></g><rect class="k-gbox" x="480" y="330" width="130" height="44" rx="10"/><path class="k-gbox" d="M502 330l16 -30h54l22 30"/><circle class="k-box" cx="512" cy="378" r="16"/><circle class="k-box" cx="582" cy="378" r="16"/><rect class="k-bad" x="534" y="286" width="24" height="14" rx="4"/><path class="k-man lit" d="M904.6 290.4a20.4 20.4 0 1 0 40.8 0a20.4 20.4 0 1 0 -40.8 0ZM891.4 390.0V354.0Q891.4 318.0 925.0 318.0T958.6 354.0V390.0Z"/><text class="k-tb" x="970" y="190" text-anchor="end" data-a="in 0.317 0.387" data-focus>755 Гц</text><text class="k-ts" x="970" y="148" text-anchor="end" data-a="in 0.317 0.387">жақындағанда</text><text class="k-tb" x="30" y="190" data-a="in 0.422 0.493">652 Гц</text><text class="k-ts" x="30" y="148" data-a="in 0.422 0.493">алыстағанда</text><text class="k-t" x="500" y="460" text-anchor="middle" data-a="in 0.176 0.246">сиренаның өзі: 700 Гц</text><text class="k-ts" x="500" y="510" text-anchor="middle" data-a="in 0.211 0.282">көлік сағатына 90 км жүреді</text></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">Доплер эффектісі</p><h2 class="h-m">Сирена неге әнін ауыстырды?</h2><p class="lead">Сиренаның өзі өзгерген жоқ. Көлік жақындағанда толқындар тығыздалып, алыстағанда созылады. Айырмасы жүз герцтен асады, оны құлақпен анық естисің.</p></div>
+    </div>
+  </section>
+  <section class="sc lay-c" id="f3" data-title="Маршрут" data-src="AO17 8D академиясы: толқын мен дыбыс. Кезеңдер мен сабақтар (академияның өз дерегі)" data-cam="1 1.05 0 0 6 -6" style="--bg1:#261141;--bg2:#0b0610">
+    <div class="cam">
+      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true"><line class="k-thin" x1="20" y1="270" x2="980" y2="270"/><path class="k-thin" d="M100.0 270.0 L108.9 258.4 L117.8 247.0 L126.7 236.0 L135.6 225.4 L144.4 215.5 L153.3 206.4 L162.2 198.3 L171.1 191.2 L180.0 185.4 L188.9 180.7 L197.8 177.4 L206.7 175.5 L215.6 175.0 L224.4 175.9 L233.3 178.2 L242.2 181.9 L251.1 186.9 L260.0 193.1 L268.9 200.5 L277.8 208.9 L286.7 218.3 L295.6 228.4 L304.4 239.1 L313.3 250.2 L322.2 261.7 L331.1 273.3 L340.0 284.9 L348.9 296.2 L357.8 307.1 L366.7 317.5 L375.6 327.2 L384.4 336.0 L393.3 343.8 L402.2 350.6 L411.1 356.1 L420.0 360.4 L428.9 363.3 L437.8 364.8 L446.7 364.9 L455.6 363.6 L464.4 360.8 L473.3 356.8 L482.2 351.4 L491.1 344.9 L500.0 337.2 L508.9 328.5 L517.8 318.9 L526.7 308.6 L535.6 297.8 L544.4 286.5 L553.3 275.0 L562.2 263.4 L571.1 251.9 L580.0 240.6 L588.9 229.9 L597.8 219.7 L606.7 210.2 L615.6 201.7 L624.4 194.1 L633.3 187.7 L642.2 182.6 L651.1 178.7 L660.0 176.2 L668.9 175.1 L677.8 175.4 L686.7 177.1 L695.6 180.2 L704.4 184.6 L713.3 190.3 L722.2 197.2 L731.1 205.2 L740.0 214.2 L748.9 223.9 L757.8 234.4 L766.7 245.4 L775.6 256.8 L784.4 268.3 L793.3 279.9 L802.2 291.4 L811.1 302.5 L820.0 313.1 L828.9 323.1 L837.8 332.3 L846.7 340.6 L855.6 347.8 L864.4 353.9 L873.3 358.7 L882.2 362.2 L891.1 364.3 L900.0 365.0" style="stroke-width:22;stroke:rgb(232 220 194 / .07);stroke-linejoin:round"/><path class="k-ac" d="M100.0 270.0 L108.9 258.4 L117.8 247.0 L126.7 236.0 L135.6 225.4 L144.4 215.5 L153.3 206.4 L162.2 198.3 L171.1 191.2 L180.0 185.4 L188.9 180.7 L197.8 177.4 L206.7 175.5 L215.6 175.0 L224.4 175.9 L233.3 178.2 L242.2 181.9 L251.1 186.9 L260.0 193.1 L268.9 200.5 L277.8 208.9 L286.7 218.3 L295.6 228.4 L304.4 239.1 L313.3 250.2 L322.2 261.7 L331.1 273.3 L340.0 284.9 L348.9 296.2 L357.8 307.1 L366.7 317.5 L375.6 327.2 L384.4 336.0 L393.3 343.8 L402.2 350.6 L411.1 356.1 L420.0 360.4 L428.9 363.3 L437.8 364.8 L446.7 364.9 L455.6 363.6 L464.4 360.8 L473.3 356.8 L482.2 351.4 L491.1 344.9 L500.0 337.2 L508.9 328.5 L517.8 318.9 L526.7 308.6 L535.6 297.8 L544.4 286.5 L553.3 275.0 L562.2 263.4 L571.1 251.9 L580.0 240.6 L588.9 229.9 L597.8 219.7 L606.7 210.2 L615.6 201.7 L624.4 194.1 L633.3 187.7 L642.2 182.6 L651.1 178.7 L660.0 176.2 L668.9 175.1 L677.8 175.4 L686.7 177.1 L695.6 180.2 L704.4 184.6 L713.3 190.3 L722.2 197.2 L731.1 205.2 L740.0 214.2 L748.9 223.9 L757.8 234.4 L766.7 245.4 L775.6 256.8 L784.4 268.3 L793.3 279.9 L802.2 291.4 L811.1 302.5 L820.0 313.1 L828.9 323.1 L837.8 332.3 L846.7 340.6 L855.6 347.8 L864.4 353.9 L873.3 358.7 L882.2 362.2 L891.1 364.3 L900.0 365.0" data-a="draw 0.026 0.616" id="k-road" style="stroke-width:4"/><circle class="k-halo" cx="214.286" cy="175" r="32" data-a="in 0.053 0.141"/><circle class="k-dot" cx="214.286" cy="175" r="14" data-a="lit 0.053"/><text class="k-tb" x="214.286" y="83" text-anchor="middle" data-a="in 0.053 0.141"><tspan x="214.286" dy="0">Дыбыстың әліппесі</tspan></text><text class="k-ts" x="214.286" y="123" text-anchor="middle" data-a="in 0.088 0.176">3 сабақ</text><circle class="k-halo" cx="442.857" cy="365" r="32" data-a="in 0.229 0.317"/><circle class="k-dot" cx="442.857" cy="365" r="14" data-a="lit 0.229"/><text class="k-tb" x="442.857" y="439" text-anchor="middle" data-a="in 0.229 0.317"><tspan x="442.857" dy="0">Музыканың физикасы</tspan></text><text class="k-ts" x="442.857" y="479" text-anchor="middle" data-a="in 0.264 0.352">3 сабақ</text><circle class="k-halo" cx="671.429" cy="175" r="32" data-a="in 0.405 0.493"/><circle class="k-dot" cx="671.429" cy="175" r="14" data-a="lit 0.405"/><text class="k-tb" x="671.429" y="83" text-anchor="middle" data-a="in 0.405 0.493"><tspan x="671.429" dy="0">Әлем мен цифр</tspan></text><text class="k-ts" x="671.429" y="123" text-anchor="middle" data-a="in 0.44 0.528">2 сабақ</text><circle class="k-halo" cx="900" cy="365" r="32" data-a="in 0.581 0.669"/><rect class="k-gbox" x="878" y="343" width="44" height="44" rx="8" data-a="in 0.581 0.651; grow 0.581 0.669 .4; lit 0.616" data-focus/><path class="k-ln" d="M891.0 365.0l7 8l13 -15" data-a="draw 0.634 0.704"/><text class="k-ta" x="926" y="439" text-anchor="end" data-a="in 0.581 0.669"><tspan x="926" dy="0">8D куәлігі</tspan></text><text class="k-ts" x="926" y="479" text-anchor="end" data-a="in 0.616 0.704">4 тармақ</text><circle class="k-gold" cx="0" cy="0" r="10" data-a="along 0.026 0.634 k-road; out 0.651 0.704" style="filter:drop-shadow(0 0 8px #f6e2b0)"/></svg></div>
+      <div class="lyr txt" data-depth="1"><p class="kicker">Маршрут</p><h2 class="h-m">Толқынның бойымен</h2><p class="lead">8 сабақ, 8 студия, 32 тест сұрағы. Дыбысты 3D кеңістікте көресің, құлақпен тыңдайсың, формуласын өзің есептейсің.</p></div>
+    </div>
+  </section>
+  <section class="sc fin" id="f4" data-title="8D академиясы: толқын мен дыбыс" data-src="AO17 академиясы · 8D Academy: Waves and Sound" data-cam="1.05 1 0 0 0 0" style="--fin-bg:#2e1452">
+    <div class="cam">
+      <div class="lyr emb" data-depth="0.2" aria-hidden="true"><svg viewBox="0 0 600 600"><polygon points="212.0,57.5 388.0,57.5 357.4,131.4 242.6,131.4" fill="#f6e2b0" stroke="#e6c47c" stroke-width="3"/><text x="300.0" y="89.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#0b0806">1D</text><polygon points="388.0,57.5 512.5,182.0 438.6,212.6 357.4,131.4" fill="#f6e2b0" stroke="#e6c47c" stroke-width="3"/><text x="434.35028842544403" y="144.649711574556" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#0b0806">2D</text><polygon points="512.5,182.0 512.5,358.0 438.6,327.4 438.6,212.6" fill="#f6e2b0" stroke="#e6c47c" stroke-width="3"/><text x="490.0" y="279.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#0b0806">3D</text><polygon points="512.5,358.0 388.0,482.5 357.4,408.6 438.6,327.4" fill="#f6e2b0" stroke="#e6c47c" stroke-width="3"/><text x="434.35028842544403" y="413.350288425444" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#0b0806">4D</text><polygon points="388.0,482.5 212.0,482.5 242.6,408.6 357.4,408.6" fill="#f6e2b0" stroke="#e6c47c" stroke-width="3"/><text x="300.0" y="469.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#0b0806">5D</text><polygon points="212.0,482.5 87.5,358.0 161.4,327.4 242.6,408.6" fill="#0b0806" stroke="#e6c47c" stroke-width="3"/><text x="165.649711574556" y="413.35028842544403" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#e6c47c">6D</text><polygon points="87.5,358.0 87.5,182.0 161.4,212.6 161.4,327.4" fill="#0b0806" stroke="#e6c47c" stroke-width="3"/><text x="110.0" y="279.0" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#e6c47c">7D</text><polygon points="87.5,182.0 212.0,57.5 242.6,131.4 161.4,212.6" fill="#0b0806" stroke="#e6c47c" stroke-width="3"/><text x="165.64971157455594" y="144.649711574556" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="700" fill="#e6c47c">8D</text><circle cx="300" cy="270" r="138" fill="#0b0806" stroke="#8a6634" stroke-width="2"/><polyline points="190.0,270.0 194.0,262.2 198.0,254.5 202.0,247.4 206.0,240.9 210.0,235.2 214.0,230.6 218.0,227.1 222.0,224.9 226.0,224.0 230.0,224.5 234.0,226.3 238.0,229.3 242.0,233.6 246.0,238.9 250.0,245.1 254.0,252.1 258.0,259.6 262.0,267.4 266.0,275.2 270.0,283.0 274.0,290.3 278.0,297.0 282.0,303.0 286.0,308.0 290.0,311.8 294.0,314.5 298.0,315.8 302.0,315.8 306.0,314.5 310.0,311.8 314.0,308.0 318.0,303.0 322.0,297.0 326.0,290.3 330.0,283.0 334.0,275.2 338.0,267.4 342.0,259.6 346.0,252.1 350.0,245.1 354.0,238.9 358.0,233.6 362.0,229.3 366.0,226.3 370.0,224.5 374.0,224.0 378.0,224.9 382.0,227.1 386.0,230.6 390.0,235.2 394.0,240.9 398.0,247.4 402.0,254.5 406.0,262.2 410.0,270.0" fill="none" stroke="#f6e2b0" stroke-width="5"/><polyline points="190.0,270.0 194.0,277.8 198.0,285.5 202.0,292.6 206.0,299.1 210.0,304.8 214.0,309.4 218.0,312.9 222.0,315.1 226.0,316.0 230.0,315.5 234.0,313.7 238.0,310.7 242.0,306.4 246.0,301.1 250.0,294.9 254.0,287.9 258.0,280.4 262.0,272.6 266.0,264.8 270.0,257.0 274.0,249.7 278.0,243.0 282.0,237.0 286.0,232.0 290.0,228.2 294.0,225.5 298.0,224.2 302.0,224.2 306.0,225.5 310.0,228.2 314.0,232.0 318.0,237.0 322.0,243.0 326.0,249.7 330.0,257.0 334.0,264.8 338.0,272.6 342.0,280.4 346.0,287.9 350.0,294.9 354.0,301.1 358.0,306.4 362.0,310.7 366.0,313.7 370.0,315.5 374.0,316.0 378.0,315.1 382.0,312.9 386.0,309.4 390.0,304.8 394.0,299.1 398.0,292.6 402.0,285.5 406.0,277.8 410.0,270.0" fill="none" stroke="#8a6634" stroke-width="2.5"/><circle cx="190.0" cy="270" r="7" fill="#e6c47c"/><circle cx="263.3" cy="270" r="7" fill="#e6c47c"/><circle cx="336.7" cy="270" r="7" fill="#e6c47c"/><circle cx="410.0" cy="270" r="7" fill="#e6c47c"/><text x="300" y="560" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="400" fill="#e6c47c">f = n / 2L · √(F / μ)</text></svg></div>
+      <div class="lyr hd" data-depth="0.8">
+        <p class="kicker">AO17 · Соғу тынғанша</p>
+        <h1 class="h-l lg">8D академиясы: толқын мен дыбыс</h1>
+        <p class="lead">Тербелістен цифрлық жазбаға дейін: домбыра, сирена және телефон бір толқынның тілінде сөйлейді.</p>
+        <nav class="cta" aria-label="Әрі қарай"><a class="go" href="../../academy/waves/index.html">Академияға кіру</a><a href="../../academy/waves/w01.html">Бірінші сабақ</a></nav>
+        <p class="more">Басқа фильмдер: <a href="../se/">8D университеті: SE</a> <a href="../is/">8D университеті: IS</a> <a href="../engineering/">Инженерия</a> <a href="../">«Шақыру»</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<canvas id="dust" aria-hidden="true"></canvas>
+<canvas id="grain" width="160" height="160" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<div class="letterbox" id="lbT" aria-hidden="true"></div><div class="letterbox" id="lbB" aria-hidden="true"></div>
+<p class="hint" id="hint">Фильм өзі жүреді · скролл не сырғыту камераны алға-артқа жүргізеді</p>
+<div id="ui">
+  <div class="cap" aria-live="polite"><span class="ch" id="capCh"></span><span class="src" id="capSrc"></span></div>
+  <div class="bar">
+    <button class="btn" id="play" type="button" aria-label="Тоқтату"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIco" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button class="btn" id="snd" type="button" aria-pressed="false" aria-label="Дыбыс: өшірулі"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button>
+    <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Фильмнің уақыты" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="fill"></div></div>
+  </div>
+</div>
+<script type="application/json" id="film-cfg">{"lang": "kk", "dur": [7.5, 8, 8.5, 8.5, 9], "drone": [55, 110, 137.5], "i18n": {"stillHint": "Тарауды шкаладан не ← → пернелерімен ауыстыр"}}</script>
+<script>
+/* © 2026 AO17 командасы. AO17 фильмдерінің ортақ қозғалтқышы (академия фильмдері осыны қолданады).
+   «Шақыру» фильмінің (film/src/film.html) архитектурасы, деректермен басқарылатын түрде:
+   - Бір уақыт ойнатқышы: бүкіл кадр render(t), t секундпен. Autoplay, скролл/тач/перне және шкала бір t-ны басқарады;
+     әрекет біткен соң 0.9 с кейін фильм сол жерден жалғасады.
+   - Сахна = {a, b}. Көршілер T секунд қабаттасады: шығатын камера өз [data-focus] элементіне кіреді, келесі сахна
+     сол нүктеден дөңгелек терезе болып ашылады.
+   - Әр фильм өзі береді: DUR (сахна ұзақтығы), inner[i](p, s) (сахна ішіндегі қозғалыс, камераны қайтарады),
+     setup() (бір реттік дайындық), beat(ch) (тарау басындағы ұрма), drone (дыбыс жиіліктері), ambient (шаң түсі). */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const io = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const eo = (k) => 1 - Math.pow(1 - k, 3);
+  const ei = (k) => k * k * k;
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  window.AO17Kit = { $, $$, clamp, lerp, io, eo, ei, seg };
+
+  window.AO17Engine = function (cfg) {
+    const root = document.documentElement;
+    // Интерфейс мәтіні: әдепкіде қазақша, ағылшынша фильм (film/codeexam/) өзінікін береді
+    const L = Object.assign({ play: "Ойнату", pause: "Тоқтату", sndOn: "Дыбыс: қосулы", sndOff: "Дыбыс: өшірулі", stillHint: "Тарауларды шкаладан не ← → пернелерімен ауыстырыңыз" }, cfg.i18n || {});
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) root.classList.add("still");
+    const BEAT = 60 / (cfg.bpm || 72), BAR = BEAT * 4, T = 1.6;
+    const scenes = $$(".sc").map((el, i) => ({ el, i, cam: $(".cam", el), lyrs: $$(".lyr", el), focus: $("[data-focus]", el) }));
+    let acc = 0;
+    scenes.forEach((s, i) => { s.a = acc; s.b = acc + cfg.dur[i]; acc = s.b - (i < scenes.length - 1 ? T : 0); });
+    const LAST = scenes.length - 1, END = scenes[LAST].b;
+    const CH = scenes.map((s) => s.a + (s.i ? T * .5 : 0));
+    const ctx = { BEAT, T, still, get portrait() { return portrait; }, get W() { return W; }, get H() { return H; }, flash };
+
+    // ---------- Ойнатқыш ----------
+    let t = 0, target = 0, playing = !still, lastInput = -1e9, interacting = false, wasPlaying = false;
+    const now = () => performance.now() / 1000;
+    function seek(v, smooth = true) { target = clamp(v, 0, END); if (!smooth) t = target; lastInput = now(); interacting = true; }
+    function setPlaying(v) {
+      playing = v;
+      $("#play").setAttribute("aria-label", v ? L.pause : L.play);
+      $("#playIco").setAttribute("d", v ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z");
+    }
+    const chapterAt = (x) => { let c = 0; CH.forEach((v, i) => { if (x >= v - .01) c = i; }); return c; };
+
+    // ---------- Енгізу ----------
+    const K_WHEEL = 0.0065, K_TOUCH = 0.022, SAFE = "#ui, .top, .cta";
+    addEventListener("wheel", (e) => { if (e.target.closest && e.target.closest(".cta")) return; e.preventDefault(); seek(target + e.deltaY * K_WHEEL * (e.deltaMode === 1 ? 30 : 1)); hideHint(); }, { passive: false });
+    let ty = null, tvel = 0, tlast = 0;
+    addEventListener("touchstart", (e) => { if (e.target.closest(SAFE)) return; ty = e.touches[0].clientY; tvel = 0; tlast = now(); seek(t); }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (ty == null) return;
+      const y = e.touches[0].clientY, dy = ty - y, n = now();
+      tvel = dy / Math.max(.008, n - tlast); tlast = n; ty = y;
+      seek(target + dy * K_TOUCH); hideHint();
+    }, { passive: true });
+    addEventListener("touchend", () => { if (ty == null) return; ty = null; seek(target + clamp(tvel * K_TOUCH * .12, -3, 3)); });
+    addEventListener("keydown", (e) => {
+      if (e.target.closest && e.target.closest("a, input")) return;
+      const cur = chapterAt(t);
+      if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); setPlaying(!playing); }
+      else if (["ArrowDown", "ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); seek(CH[Math.min(LAST, cur + 1)]); }
+      else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); seek(t - CH[cur] > 1.2 ? CH[cur] : CH[Math.max(0, cur - 1)]); }
+      else if (e.key === "End") seek(END - .01);
+      else if (e.key === "Home") seek(0);
+    });
+    const tl = $("#tl");
+    const tlSeek = (x) => { const r = tl.getBoundingClientRect(); seek(clamp((x - r.left) / r.width) * END, false); };
+    tl.addEventListener("pointerdown", (e) => { tl.setPointerCapture(e.pointerId); tlSeek(e.clientX); });
+    tl.addEventListener("pointermove", (e) => { if (tl.hasPointerCapture(e.pointerId)) tlSeek(e.clientX); });
+    CH.forEach((c) => { const d = document.createElement("i"); d.className = "tick"; d.style.left = (c / END * 100) + "%"; tl.appendChild(d); });
+    const ticks = $$(".tick", tl);
+    $("#play").addEventListener("click", () => setPlaying(!playing));
+    // Академияға кірер алдындағы пролог (?intro=1): «Өткізу» бірден академияға апарады,
+    // фильм біткен соң академия 4 с кейін өзі ашылады (кез келген әрекет мұны тоқтатады - таңдау адамда қалады).
+    const intro = /[?&]intro=1/.test(location.search), home = $(".cta a.go") && $(".cta a.go").href;
+    $("#skip").addEventListener("click", () => { if (intro && home) location.href = home; else seek(CH[LAST]); });
+    let autoGo = 0, autoOff = false;
+    function armAuto() {
+      if (!intro || !home || autoOff || autoGo) return;
+      root.classList.add("auto");
+      autoGo = setTimeout(() => { location.href = home; }, 4000);
+    }
+    function cancelAuto() { clearTimeout(autoGo); autoGo = 0; root.classList.remove("auto"); }
+    // Басқару фильм жүріп тұрғанда жасырылады; тышқан, тач не перне қайта көрсетеді. Шетте тек «Өткізу» қалады.
+    let idleT = 0;
+    function wake(e) {
+      root.classList.remove("idle"); clearTimeout(idleT);
+      if (e && e.type !== "focusin" && t > END - .3) { autoOff = true; cancelAuto(); }
+      idleT = setTimeout(() => { if (playing && chapterAt(t) < LAST && !$("#ui").contains(document.activeElement)) root.classList.add("idle"); else wake(); }, 2600);
+    }
+    ["pointerdown", "keydown", "touchstart", "wheel", "focusin"].forEach((ev) => addEventListener(ev, wake, { passive: true }));
+    addEventListener("pointermove", () => { root.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => wake(), 0); }, { passive: true });
+    $("#skipLink").addEventListener("click", (e) => { e.preventDefault(); seek(END - .01, false); setTimeout(() => $(".cta a").focus(), 50); });
+    let hinted = false;
+    function hideHint() { if (!hinted) { hinted = true; $("#hint").classList.add("off"); } }
+    setTimeout(hideHint, 7000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { wasPlaying = playing; setPlaying(false); } else if (wasPlaying) setPlaying(true); });
+
+    // ---------- Композиция ----------
+    let W = innerWidth, H = innerHeight, portrait = H > W * 1.05;
+    function resize() { W = innerWidth; H = innerHeight; portrait = H > W * 1.05; root.classList.toggle("portrait", portrait); sizeCanvas(); scenes.forEach((s) => s.fRect = null); }
+    addEventListener("resize", resize);
+
+    // ---------- Рендер ----------
+    let px = 0, py = 0, lastCh = -1, irisX = 50, irisY = 50;
+    if (matchMedia("(pointer: fine)").matches && !still) addEventListener("pointermove", (e) => { px = e.clientX / W - .5; py = e.clientY / H - .5; });
+    const stage = $("#stage");
+    function render(tt, rt) {
+      if (!still) { stage.style.setProperty("--ppx", (px * -26).toFixed(2) + "px"); stage.style.setProperty("--ppy", (py * -18).toFixed(2) + "px"); }
+      scenes.forEach((s, i) => {
+        const vis = tt >= s.a - .001 && tt <= s.b + .001;
+        s.el.classList.toggle("on", vis);
+        if (!vis) return;
+        const p = clamp((tt - s.a) / (s.b - s.a));
+        const c = (cfg.inner[i] && cfg.inner[i](p, s, ctx, rt)) || { z: 1, x: 0, y: 0 };
+        let z = c.z, x = c.x, y = c.y, op = 1, clip = "none", origin = "50% 50%";
+        if (i > 0 && tt < s.a + T) {
+          const q = (tt - s.a) / T;
+          clip = still ? "none" : `circle(${io(seg(q, .42, 1)) * 150}% at ${irisX.toFixed(1)}% ${irisY.toFixed(1)}%)`;
+          op = still ? seg(q, .45, .55) : 1;
+          z *= still ? 1 : lerp(1.35, 1, eo(q));
+        }
+        if (i < LAST && tt > s.b - T && s.focus && !still) {
+          const q = (tt - (s.b - T)) / T;
+          const f = s.fRect || (s.fRect = s.focus.getBoundingClientRect());
+          const fx = f.left + f.width / 2, fy = f.top + f.height / 2;
+          origin = `${fx}px ${fy}px`;
+          const fill = clamp(Math.max(W / Math.max(8, f.width), H / Math.max(8, f.height)) * 1.4, 2, 16);
+          const e = ei(q);
+          z *= lerp(1, fill, e);
+          x += (W / 2 - fx) * e; y += (H / 2 - fy) * e;
+          irisX = (fx + (W / 2 - fx) * e) / W * 100; irisY = (fy + (H / 2 - fy) * e) / H * 100;
+        } else s.fRect = null;
+        s.cam.style.transformOrigin = origin;
+        s.cam.style.transform = still ? "none" : `translate3d(${x + px * -14}px, ${y + py * -10}px, 0) scale(${z})`;
+        s.el.style.clipPath = clip;
+        s.el.style.opacity = op;
+        s.el.style.zIndex = i;
+      });
+      const lb = (1 - seg(tt, scenes[LAST].a, scenes[LAST].a + T)) * seg(tt, 1, 4) * (portrait ? 0 : 1);
+      $("#lbT").style.height = $("#lbB").style.height = (lb * 5.2) + "vh";
+      $("#fill").style.width = (tt / END * 100) + "%";
+      const ch = chapterAt(tt);
+      tl.setAttribute("aria-valuenow", Math.round(tt / END * 100));
+      tl.setAttribute("aria-valuetext", scenes[ch].el.dataset.title);
+      ticks.forEach((k, i) => k.classList.toggle("done", i <= ch));
+      if (ch !== lastCh) { if (ch > 0) hideHint(); lastCh = ch; $("#skip").hidden = ch === LAST; $("#capCh").textContent = scenes[ch].el.dataset.title; $("#capSrc").textContent = scenes[ch].el.dataset.src; if (cfg.beat) cfg.beat(ch, thump); }
+    }
+
+    // ---------- Монтаж жарқылы ----------
+    function flash() { if (still) return; $("#flash").animate([{ opacity: .55 }, { opacity: 0 }], { duration: 260, easing: "ease-out" }); thump(640, .25, .08); }
+
+    // ---------- Шаң мен түйіршік ----------
+    const dc = $("#dust"), dx = dc.getContext("2d"), gc = $("#grain"), gx = gc.getContext("2d");
+    const mote = cfg.ambient || "246,226,176";
+    let motes = [];
+    function sizeCanvas() {
+      const r = Math.min(devicePixelRatio || 1, 1.5);
+      dc.width = W * r; dc.height = H * r; dx.setTransform(r, 0, 0, r, 0, 0);
+      motes = Array.from({ length: still ? 0 : Math.round(Math.min(60, W * H / 24000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .4 + Math.random() * 1.5, v: .05 + Math.random() * .22, ph: Math.random() * 6.28 }));
+    }
+    const grainImg = gx.createImageData(160, 160);
+    function drawAmbient(rt, tt) {
+      dx.clearRect(0, 0, W, H);
+      if (tt < scenes[LAST].a + T * .5) motes.forEach((m) => {
+        m.y -= m.v; m.x += Math.sin(rt * .4 + m.ph) * .15;
+        if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+        const a = (.1 + .5 * Math.max(0, 1 - Math.abs(m.x - W * .55) / (W * .4))) * (.6 + .4 * Math.sin(rt * 1.3 + m.ph));
+        dx.fillStyle = `rgba(${mote},${a.toFixed(3)})`; dx.beginPath(); dx.arc(m.x, m.y, m.r, 0, 6.283); dx.fill();
+      });
+      if ((rt * 24 | 0) % 2 === 0) {
+        const d = grainImg.data;
+        for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+        gx.putImageData(grainImg, 0, 0);
+      }
+    }
+
+    // ---------- Дыбыс (WebAudio, әдепкіде өшірулі) ----------
+    let ac = null, master = null;
+    function audioOn() {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+      master.gain.linearRampToValueAtTime(.5, ac.currentTime + 2);
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.connect(master);
+      (cfg.drone || [55, 82.4, 110.2]).forEach((f, i) => { const o = ac.createOscillator(); o.type = i ? "triangle" : "sine"; o.frequency.value = f; o.detune.value = (i - 1) * 6; const g = ac.createGain(); g.gain.value = i ? .05 : .09; o.connect(g); g.connect(lp); o.start(); });
+    }
+    function audioOff() { if (master) { master.gain.linearRampToValueAtTime(0, ac.currentTime + .6); const m = master; setTimeout(() => m.disconnect(), 700); master = null; } }
+    function thump(freq = 52, dur = 1.1, vol = .5) {
+      if (!master) return;
+      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(freq * 2, ac.currentTime); o.frequency.exponentialRampToValueAtTime(freq, ac.currentTime + .12);
+      g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + dur);
+    }
+    $("#snd").addEventListener("click", (e) => {
+      const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+      e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.setAttribute("aria-label", on ? L.sndOn : L.sndOff);
+      on ? audioOn() : audioOff();
+    });
+
+    // ---------- Цикл ----------
+    let prev = now(), lastBar = -1;
+    function frame() {
+      const n = now(), dt = Math.min(.05, n - prev); prev = n;
+      if (interacting) {
+        t += (target - t) * (1 - Math.pow(.0009, dt));
+        if (n - lastInput > .9 && Math.abs(target - t) < .01) interacting = false;
+      } else if (playing) { t = Math.min(END, t + dt); target = t; if (t >= END) { setPlaying(false); armAuto(); } }
+      const bar = Math.floor(t / BAR);
+      if (bar !== lastBar) { if (playing && !interacting && master && bar > lastBar) thump(49, .9, .16); lastBar = bar; }
+      render(t, n);
+      drawAmbient(n, t);
+      requestAnimationFrame(frame);
+    }
+
+    $$(".lyr").forEach((l) => { if (l.dataset.depth) l.style.setProperty("--d", l.dataset.depth); });
+    $$("[data-draw]").forEach((p) => { p.setAttribute("pathLength", 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; });
+    resize();
+    if (cfg.setup) cfg.setup(ctx);
+    setPlaying(playing);
+    wake();
+    if (still) $("#hint").textContent = L.stillHint;
+    Promise.all([document.fonts ? document.fonts.ready : 0, ...$$("img").map((i) => i.decode ? i.decode().catch(() => 0) : 0)]).then(() => { prev = now(); requestAnimationFrame(frame); });
+    window.AO17Film = { seek: (v) => seek(v, false), get t() { return t; }, END, CH, scenes };
+  };
+})();
+
+/* © 2026 AO17 командасы. Академия фильмдерінің деректі сахна жинағы (kit): film/src/academy-kit.html осыны қолданады.
+   Сахна мен сызба Python-да жиналады (tools/film_kit.py, tools/film_*.py), бұл файл тек оларды жүргізеді.
+   Әр элемент өз қозғалысын data-a атрибутында жазады; p - сахнаның прогресі, 0-ден 1-ге дейін:
+     in a b               пайда болады (мөлдірлік 0 -> 1, p ∈ [a, b])
+     out a b              жоғалады (1 -> 0)
+     draw a b             сызық сызылады (pathLength = 1)
+     lit a                p ≥ a болса .lit класы қосылады
+     count a b x y [d]    мәтіндегі сан x-тен y-ке жетеді (d - үтірден кейінгі таңба саны)
+     move a b dx dy       (dx, dy) ығысудан өз орнына келеді
+     grow a b [s0]        s0 (әдепкі 0) масштабтан 1-ге өседі; бастау нүктесі CSS-те (transform-origin)
+     rot a b d0 d1        d0°-тан d1°-қа бұрылады
+     along a b id         id жолымен жүреді (элемент 0,0 нүктесінде салынады)
+     type a b             мәтін әріптеп жазылады
+   Бір элементте бірнеше әрекет болуы мүмкін: data-a="in .1 .2; move .1 .3 0 40".
+   Камера: сахнаның data-cam="z0 z1 x0 x1 y0 y1". Қозғалыс азайтылса, әр сахна бірден толық күйінде көрінеді (p = 1). */
+(() => {
+  "use strict";
+  const { $, $$, seg, lerp, io, eo } = window.AO17Kit;
+  const cfg = JSON.parse($("#film-cfg").textContent);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sep = cfg.lang === "en" ? [",", "."] : [" ", ","];
+  const nf = (v, d) => {
+    const s = Math.abs(v).toFixed(d), [i, f] = s.split(".");
+    return (v < 0 ? "−" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, sep[0]) + (f ? sep[1] + f : "");
+  };
+
+  function parse(el) {
+    const ops = el.dataset.a.split(";").map((s) => s.trim().split(/\s+/)).filter((x) => x[0]).map(([k, ...a]) => ({ k, a: a.map((v) => (isNaN(+v) ? v : +v)) }));
+    const it = { el, ops, last: {}, fade: ops.some((o) => o.k === "in" || o.k === "out"), tf: ops.some((o) => ["move", "grow", "rot", "along"].includes(o.k)) };
+    for (const o of ops) {
+      if (o.k === "draw") { el.setAttribute("pathLength", 1); el.style.strokeDasharray = 1; el.style.strokeDashoffset = 1; }
+      if (o.k === "type") it.full = el.textContent;
+      if (o.k === "along") { o.path = document.getElementById(o.a[2]); o.len = o.path.getTotalLength(); }
+    }
+    return it;
+  }
+  function set(it, key, v, fn) { if (it.last[key] !== v) { it.last[key] = v; fn(v); } }
+  function apply(it, p) {
+    let op = 1, tx = 0, ty = 0, sc = 1, rot = 0;
+    for (const o of it.ops) {
+      const k = seg(p, o.a[0], o.a[1]);
+      switch (o.k) {
+        case "in": op *= eo(k); break;
+        case "out": op *= 1 - k; break;
+        case "draw": set(it, "d", (1 - eo(k)).toFixed(4), (v) => { it.el.style.strokeDashoffset = v; }); break;
+        case "lit": set(it, "l", p >= o.a[0], (v) => it.el.classList.toggle("lit", v)); break;
+        case "count": set(it, "t", nf(lerp(o.a[2], o.a[3], eo(k)), o.a[4] || 0), (v) => { it.el.textContent = v; }); break;
+        case "move": { const e = 1 - eo(k); tx += o.a[2] * e; ty += o.a[3] * e; break; }
+        case "grow": sc *= lerp(o.a.length > 2 ? o.a[2] : 0, 1, eo(k)); break;
+        case "rot": rot += lerp(o.a[2], o.a[3], io(k)); break;
+        case "along": { const pt = o.path.getPointAtLength(o.len * io(k)); tx += pt.x; ty += pt.y; break; }
+        case "type": set(it, "t", it.full.slice(0, Math.round(it.full.length * k)), (v) => { it.el.textContent = v; }); break;
+      }
+    }
+    if (it.fade) set(it, "o", op.toFixed(3), (v) => { it.el.style.opacity = v; });
+    if (it.tf) set(it, "f", `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`, (v) => { it.el.style.transform = v; });
+  }
+
+  const inner = $$("#stage .sc").map((sc) => {
+    const items = $$("[data-a]", sc).map(parse);
+    const c = (sc.dataset.cam || "1 1.06 0 0 0 0").split(/\s+/).map(Number);
+    return (p, s, ctx) => {
+      const q = still ? 1 : p;
+      for (const it of items) apply(it, q);
+      return { z: lerp(c[0], c[1], io(p)), x: lerp(c[2], c[3], p) * (ctx.portrait ? .3 : 1), y: lerp(c[4], c[5], p) };
+    };
+  });
+  window.AO17Engine({
+    dur: cfg.dur, drone: cfg.drone, ambient: cfg.ambient, i18n: cfg.i18n, inner,
+    beat: (ch, thump) => thump(ch === inner.length - 1 ? 41 : 52, ch === inner.length - 1 ? 2.2 : 1.1, ch === inner.length - 1 ? .7 : .4),
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -6,7 +6,14 @@
   const KEY = "cs50kz:games";
   const MUTE_KEY = "cs50kz:games:mute"; // "0" = дыбыс қосулы; жоқ/"1" = өшірулі (әдепкі)
   const defs = [];
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
+  // Рекорд, ойын саны, XP бетке шығады: бәрі санға келтіріледі, сан емесі - 0 (бүлінген не бөтен дерек бетке мәтін болып шықпайды)
+  const read = () => {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) { v = null; }
+    const out = {}, num = (x) => (Number.isFinite(+x) ? +x : 0);
+    if (v && typeof v === "object") Object.entries(v).forEach(([id, g]) => { if (g && typeof g === "object") out[id] = Object.assign({}, g, { best: num(g.best), plays: num(g.plays), xp: num(g.xp) }); });
+    return out;
+  };
   const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -141,7 +148,7 @@
         <div class="gx-hero-body">
           <p class="gx-eyebrow">Аркада</p>
           <h2 class="gx-hero-title">Ойна. Үйрен. <span>Деңгейіңді өсір.</span></h2>
-          <p class="gx-hero-sub">Python, C, C++, Java, SQL, веб және алгоритмдер: қысқа раундтар, рекордтар мен XP. Интернетсіз, тіркелусіз.</p>
+          <p class="gx-hero-sub">Python, C, C++, Java, SQL, веб және алгоритмдер: қысқа раундтар, рекордтар мен XP.</p>
         </div>
         <div class="gx-panel" role="status">
           <div class="gx-lvl" style="--p:${li.pct}%" aria-hidden="true"><span>${li.level}</span></div>
@@ -158,7 +165,7 @@
       <div class="gx-filters" role="group" aria-label="Ойын санаттары">${CATS.map(([k, n], i) => `<button type="button" class="gx-chip" data-cat="${k}" aria-pressed="${i === 0 ? "true" : "false"}">${n}</button>`).join("")}</div>
       <div class="games-grid gx-grid">${defs.map((d) => card(d, t, d0 && d.id === d0.id)).join("") || "<p>Ойындар жүктелуде…</p>"}</div>
       <p class="gx-empty" hidden>Бұл санатта ойын жоқ.</p>
-      <p class="games-note">Барлық ойын интернетсіз, тіркелусіз, ақысыз жұмыс істейді. Нәтижелер тек осы құрылғыда сақталады.</p>`;
+      <p class="games-note">Барлық ойын тегін. Нәтижең осы құрылғыда сақталады.</p>`;
     const chips = [...root.querySelectorAll(".gx-chip")];
     chips.forEach((c) => (c.onclick = () => {
       chips.forEach((x) => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
@@ -295,7 +302,7 @@
       },
     };
     stage.focus();
-    try { def.start(stage, ctx); } catch (e) { stage.innerHTML = '<p class="game-err">Ойынды іске қосу мүмкін болмады. Бетті жаңартып көріңіз.</p>'; }
+    try { def.start(stage, ctx); } catch (e) { stage.innerHTML = '<p class="game-err">Ойынды іске қосу мүмкін болмады. Бетті жаңартып көр.</p>'; }
   }
 
   function route() { if (!root) return; const id = location.hash.replace("#", ""); if (id) open(id); else { current = null; hub(); } }

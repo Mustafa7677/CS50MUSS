@@ -29,9 +29,15 @@
     const get = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
     const put = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* жеке режим */ } };
     const msg = root.querySelector(".ol-msg");
-    try { if (!W.AO17_OLIMP && K.loadScript) await K.loadScript("assets/data/olimp.js"); } catch (e) { /* төменде */ }
+    let fail = null;
+    try { if (!W.AO17_OLIMP && K.loadScript) await K.loadScript("assets/data/olimp.js"); } catch (e) { fail = e; }
     const D = W.AO17_OLIMP;
-    if (!D) { msg.textContent = "Есептер ашылмады. Сайтқа кіріп, бетті жаңартыңыз."; return; }
+    if (!D) {
+      // Есептер - жабық мазмұн (tools/gate.py). Себебі екеу: рұқсат керек не желі үзілген
+      const shut = (W.AO_GATED || []).includes("assets/data/olimp.js") && ([401, 403].includes((fail || {}).status) || !(W.AO && W.AO.hasSession()));
+      msg.innerHTML = shut ? `Есептер мұғалімнің сыныбына қосылған аккаунтпен ашылады: <a href="${esc(K.ROOT_URL || "")}login.html?next=olimp.html">кіру</a>.` : "Есептер жүктелмеді. Интернет байланысын тексеріп, бетті жаңарт.";
+      return;
+    }
     const LV = Object.fromEntries(D.levels);
     const list = root.querySelector(".ol-list"), view = root.querySelector(".ol-view");
     const me = document.querySelector('script[src*="assets/js/ao-olimp.js"]');
@@ -67,7 +73,7 @@
       view.innerHTML = `<p class="ol-meta">${esc(LV[p.lvl])} · ${esc(p.topic)}</p><h2 tabindex="-1">${esc(p.title)}</h2>${p.text}
         <h3>Кіріс</h3><p>${esc(p.input)}</p><h3>Шығыс</h3><p>${esc(p.output)}</p>
         <h3>Мысалдар</h3>${p.examples.map((e, i) => `<div class="ol-ex"><div><b>Кіріс ${i + 1}</b><pre>${esc(e.stdin)}</pre></div><div><b>Шығыс ${i + 1}</b><pre>${esc(e.stdout)}</pre></div></div>`).join("")}
-        <label class="ol-ed"><span>Python-дағы шешімің</span><textarea spellcheck="false" autocapitalize="off" rows="14" aria-label="Шешімнің коды (Tab - шегініс)"></textarea></label>
+        <label class="ol-ed"><span>Python-дағы шешімің</span><textarea spellcheck="false" autocapitalize="off" rows="14" aria-label="Шешімнің коды (Tab - шегініс; Esc, сосын Tab - шығу)"></textarea></label>
         <p class="ol-act"><button type="button" class="btn secondary" data-run="ex">Мысалдармен тексеру</button> <button type="button" class="btn gold" data-run="all">Жіберу (${p.tests.length} тест)</button> <button type="button" class="btn secondary" data-hint>Кеңес</button></p>
         <div class="ol-res" aria-live="polite"></div><p class="ol-hint" hidden>${esc(p.hint)}</p>
         <details class="ol-idea"${(st.solved || {})[p.id] ? "" : " hidden"}><summary>Шешімнің идеясы</summary><p>${esc(p.idea)}</p></details>`;

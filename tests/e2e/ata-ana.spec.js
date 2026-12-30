@@ -15,6 +15,7 @@ test("оқушы есеп жасайды, ата-ана басқа құрылғ�
     const d = new Date(), key = (k) => { const x = new Date(d); x.setDate(x.getDate() - k); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
     localStorage.setItem("cs50kz:days", JSON.stringify({ [key(0)]: 4, [key(1)]: 2, [key(3)]: 5 }));
     localStorage.setItem("cs50kz:goal", "3");
+    localStorage.setItem("ao17:finance", JSON.stringify({ lessons: { f01: { quiz: true, t: Date.now() } } }));
   });
   await page.reload();
   await page.locator(".aa-make [name=name]").fill("Айгерім");
@@ -33,6 +34,7 @@ test("оқушы есеп жасайды, ата-ана басқа құрылғ�
   await expect(pp.locator(".aa-report .aa-day")).toHaveCount(7);
   await expect(pp.locator(".aa-report .aa-day.is-goal")).toHaveCount(2);
   await expect(pp.locator(".aa-report .aa-tips li").first()).toContainText("3 күн оқыды");
+  await expect(pp.locator(".aa-report .aa-courses li").first()).toContainText(/Қаржылық сауаттылық академиясы\s*1 \/ 12/);   // академиядағы прогресс те жетеді
   await pp.goto("ata-ana.html#KZP1.bro");
   await pp.reload();
   await expect(pp.locator(".aa-report")).toContainText("Сілтеме бүлінген");

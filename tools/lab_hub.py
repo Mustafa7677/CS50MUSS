@@ -7,9 +7,12 @@
 """
 import html
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools/academy"))
+import registry as RG   # noqa: E402 - «кіру керек» белгісі: ережесі gate.page_rule, көрінісі каталогтағыдай
 E = html.escape
 
 # (санат кілті, атауы, түсі, [(бет, атауы), ...])
@@ -92,7 +95,7 @@ def hub_html(prefix=""):
     for k, name, c, items in LAB:
         cards = "\n".join(f'''          <a class="lh-card" href="{prefix}{E(page)}" style="--a:{c}">
             <span class="lh-name">{E(title)}</span>
-            <span class="lh-desc">{E(describe(page))}</span>
+            <span class="lh-desc">{E(describe(page))}</span>{RG.lock_html("acat-lock") if RG.AC.gated(page) else ""}
           </a>''' for page, title in items)
         secs.append(f'''      <section class="lh-sec" id="lh-{k}" aria-labelledby="lh-{k}-h">
         <h2 id="lh-{k}-h" style="--a:{c}">{E(name)} <span class="lh-n">{len(items)}</span></h2>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <!-- © 2026 AO17 командасы. All Rights Reserved.
+       Сақталмаған беттің орнында шығатын офлайн беті. Оны sw.js сұралған мекенжайдың өзінде береді (мысалы, academy/finance/f05.html),
+       сондықтан <base> мәнін сайттың түбіріне ауыстырады, ал стилі мен скрипті осы файлдың ішінде: бөлек файл сұралмайды. -->
+  <base href="./">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бұл бет сақталмаған - AO17</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Интернетсіз ашылған, бірақ осы құрылғыға сақталмаған беттің орнында шығады.">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta name="color-scheme" content="light dark">
+  <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* сақтау қолжетімсіз */ }</script>
+  <style>
+    :root { color-scheme: light; --bg: #f3ecde; --card: #fbf8f1; --text: #1c1712; --muted: #5b5041; --line: #ddd0b6; --accent: #7a1f2b; --on: #fff; --gold: #a8763e; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0f0c09; --card: #17130e; --text: #efe6d3; --muted: #b9ab92; --line: #3a2f23; --accent: #e3b46c; --on: #1a1209; --gold: #d2ab55; } }
+    :root[data-theme="dark"] { color-scheme: dark; --bg: #0f0c09; --card: #17130e; --text: #efe6d3; --muted: #b9ab92; --line: #3a2f23; --accent: #e3b46c; --on: #1a1209; --gold: #d2ab55; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 24px 18px; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { width: 100%; max-width: 560px; min-width: 0; }
+    svg { display: block; width: 76px; height: 76px; color: var(--gold); }
+    h1 { margin: 14px 0 10px; font: 700 clamp(1.7rem, 7vw, 2.3rem)/1.15 "PT Serif", Georgia, "Times New Roman", serif; text-wrap: balance; }
+    p { margin: 0 0 12px; } .m { color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    .go { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+    .go > * { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border: 1.5px solid var(--accent); border-radius: 12px; background: none; color: var(--accent); font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; }
+    .go > button { background: var(--accent); color: var(--on); }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    section { margin: 28px 0 0; padding: 16px 20px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    h2 { margin: 0 0 4px; font-size: 1.1rem; } ul { margin: 0; padding: 0; list-style: none; }
+    li + li { border-top: 1px solid var(--line); } li a { display: flex; align-items: center; min-height: 48px; font-weight: 600; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="13"/><path d="M32 5v54M5 32h54M13 13l10 10M51 13 41 23M13 51l10-10M51 51 41 41"/></svg>
+    <h1>Бұл бет сақталмаған</h1>
+    <p>Интернетке қосылу мүмкін болмады, ал бұл бет осы құрылғыға жүктелмеген. Байланыс қосылғанда бет өзі ашылады.</p>
+    <p class="m">Мұғалімнің сыныбына қосылған аккаунтпен ашылатын беттерге де интернет керек.</p>
+    <div class="go"><button type="button" id="again">Қайта ашып көру</button><a href="index.html">Басты бет</a><a href="auyl.html#pack">Интернетсіз жүктеу</a></div>
+    <section id="have" hidden><h2>Осы құрылғыда сақталған</h2><ul></ul></section>
+  </main>
+  <script>
+    (async () => {
+      const again = () => location.reload();
+      document.getElementById("again").addEventListener("click", again);
+      addEventListener("online", again);
+      // Wi-Fi қосулы тұрып та интернет болмауы мүмкін (онда «online» оқиғасы келмейді): сервер жауап бере бастаса, бет өзі ашылады. HEAD сұрауына sw.js араласпайды
+      setInterval(async () => {
+        if (document.hidden) return;
+        const r = await fetch(location.href, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).catch(() => null);
+        if (r && r.status < 500) again();
+      }, 10000);
+      // Сақталған академиялар: тізімін assets/js/ao-auyl.js жазады, басты беті кэште жоғы көрсетілмейді
+      const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, M = read("ao17:packs");
+      const box = document.getElementById("have"), ul = box.querySelector("ul");
+      const add = (t, h) => { const li = document.createElement("li"), a = document.createElement("a"); a.href = h; a.textContent = t; li.append(a); ul.append(li); box.hidden = false; };
+      if (!("caches" in window)) return;
+      for (const id of Object.keys(M)) {
+        const m = M[id];
+        if (m && typeof m.t === "string" && /^[a-z0-9][\w./-]*$/i.test(m.h) && (await caches.has("ao17-pack-a-" + id)) && (await (await caches.open("ao17-pack-a-" + id)).match(m.h))) add(m.t, m.h);
+      }
+      if (read("ao17:packs:site").ok && (await caches.has("ao17-pack-v2"))) add("Бүкіл сайт: академиялар тізімі", "academies.html");
+    })();
+  </script>
+</body>
+</html>

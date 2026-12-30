@@ -63,7 +63,7 @@ test("Super Admin: мұғалім тағайындайды және мұғалі
   await expect(page.locator(".ao-who")).toContainText("Super Admin");
   await expect(page.locator('[data-list="teachers"] li')).toHaveCount(1);
   await expect(page.locator('[data-list="teachers"] li')).toContainText("Айгүл Серікқызы");
-  await expect(page.locator('[data-list="teachers"] li')).toContainText("aigul@school.kz · 2 класс");
+  await expect(page.locator('[data-list="teachers"] li')).toContainText("aigul@school.kz · 2 сынып");
   await page.locator('[data-form="teacher"] input').fill(" new.teacher@school.kz ");
   await page.locator('[data-form="teacher"] button').click();
   await expect(page.locator("[data-gmsg]")).toHaveText("new.teacher@school.kz енді мұғалім ✓");

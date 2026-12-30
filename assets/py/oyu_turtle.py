@@ -7,10 +7,17 @@
 setposition, setheading/seth, home, circle, dot, pencolor/color, pensize/width, fillcolor, begin_fill/end_fill, position/pos,
 heading, xcor, ycor, speed, hideturtle/showturtle, done. «import turtle», «from turtle import *» және тікелей шақыру жұмыс істейді.
 Шектеу: 50 000 қозғалыс және 400 000 орындалған жол (шексіз цикл бетті қатырмасын).
+Код сілтемемен де келеді (oyu.html#k=), яғни оны бөтен адам жазған болуы мүмкін, ал Pyodide-те «import js» бүкіл бетті
+(прогресс, кіру сессиясы) ашады. Сондықтан код жабық ортада орындалады: guard() ағашты тексереді (қос астыңғы сызықты
+атаулар, кадр мен генератордың ішкі өрістері жоқ), builtins пен модульдердің тізімі шектеулі (SAFE, modules()).
 """
+import ast
+import builtins
 import json
 import math
+import random
 import sys
+import time
 import types
 
 MAX_MOVES = 50000
@@ -187,6 +194,77 @@ def hint(e):
     return ""
 
 
+# ------------------------------------------------------------------ жабық орта: код беттің өзіне жетпейді
+SAFE = """abs all any ascii bin bool bytearray bytes callable chr classmethod complex dict divmod enumerate filter float format
+frozenset hash hex id input int isinstance issubclass iter len list map max min next object oct ord pow print property range repr
+reversed round set slice sorted staticmethod str sum super tuple type zip NotImplemented Ellipsis __build_class__""".split()
+# Кадр, генератор, traceback арқылы сыртқы globals-қа шығатын өрістер
+INNER = {"mro", "tb_frame", "tb_next", "f_back", "f_builtins", "f_code", "f_globals", "f_locals", "f_trace", "f_generator",
+         "gi_frame", "gi_code", "gi_yieldfrom", "cr_frame", "cr_code", "cr_await", "cr_origin", "ag_frame", "ag_code", "ag_await"}
+BANNED = (ast.TryStar, ast.MatchClass, ast.AsyncFunctionDef, ast.AsyncFor, ast.AsyncWith, ast.Await)
+FMT = "_ou_format"   # .format() осы функцияға ауыстырылады: "{0.__globals__}" сияқты өріс те тексеріледі
+
+
+def _bad(name):
+    return isinstance(name, str) and (name in INNER or name == FMT or (name.startswith("__") and name.endswith("__") and name not in ("__name__", "__init__")))
+
+
+def _stop(name, line):
+    e = OyuError("«%s» студияда жұмыс істемейді: мұнда тек сурет салатын код орындалады." % name)
+    e.line = line
+    raise e
+
+
+def _format(v, name):
+    f = getattr(v, name)
+    if not isinstance(v, str) and not (isinstance(v, type) and issubclass(v, str)):
+        return f
+
+    def call(*a, **k):
+        s = v if isinstance(v, str) else a[0] if a else ""
+        if isinstance(s, str) and (str.__contains__(s, ".__") or any(str.__contains__(s, "." + w) for w in INNER)):
+            _stop("{.__}", 0)
+        return f(*a, **k)
+    return call
+
+
+class _Guard(ast.NodeTransformer):
+    def generic_visit(self, n):
+        line = getattr(n, "lineno", 0)
+        if isinstance(n, BANNED):
+            _stop(type(n).__name__, line)
+        for k in ("id", "attr", "name", "asname", "arg", "rest"):   # FunctionDef-тен басқасы: класс ішінде __str__ анықтауға болады
+            if not isinstance(n, ast.FunctionDef) and _bad(getattr(n, k, None)):
+                _stop(getattr(n, k), line)
+        if isinstance(n, (ast.Global, ast.Nonlocal)) and any(_bad(x) for x in n.names):
+            _stop("global", line)
+        super().generic_visit(n)
+        if isinstance(n, ast.Attribute) and n.attr in ("format", "format_map"):
+            if not isinstance(n.ctx, ast.Load):
+                _stop(n.attr, line)
+            return ast.copy_location(ast.Call(ast.Name(FMT, ast.Load()), [n.value, ast.Constant(n.attr)], []), n)
+        return n
+
+
+def guard(code):
+    return ast.fix_missing_locations(_Guard().visit(ast.parse(code, "<ою>")))
+
+
+def modules(mod):
+    """Студиядағы модульдер. Нақты модульдің көшірмесі беріледі: ішкі атаулары (random._os) көрінбейді, өзгерткені сыртқа шықпайды."""
+    out = {"turtle": mod}
+    for m in (math, random):
+        c = types.ModuleType(m.__name__)
+        for n in dir(m):
+            if not n.startswith("_"):
+                setattr(c, n, getattr(m, n))
+        out[m.__name__] = c
+    t = types.ModuleType("time")
+    t.sleep, t.time, t.perf_counter = _noop, time.time, time.perf_counter
+    out["time"] = t
+    return out
+
+
 def lint(code):
     """Жақшасыз команда (forward, turtle.left): Python оны қате демейді, бірақ ештеңе салынбайды."""
     import ast
@@ -211,7 +289,15 @@ def run(code):
     mod = types.ModuleType("turtle")
     for n in NAMES:
         setattr(mod, n, globals()[n])
-    sys.modules["turtle"] = mod
+    mods = modules(mod)
+
+    def imp(name, *a, **k):
+        if name not in mods:
+            raise OyuError("Студияда «%s» модулі жоқ: turtle, math, random, time ғана бар." % str(name)[:40])
+        return mods[name]
+    safe = {n: getattr(builtins, n) for n in SAFE}
+    safe.update({n: v for n, v in vars(builtins).items() if isinstance(v, type) and issubclass(v, BaseException) and not issubclass(v, BaseExceptionGroup)})
+    safe.update({"__import__": imp, FMT: _format})
     out, err, lines = io.StringIO(), None, [0]
 
     def tracer(frame, event, arg):
@@ -220,18 +306,18 @@ def run(code):
             if lines[0] > MAX_LINES:
                 raise OyuError("Код тым ұзақ орындалды: шексіз цикл болуы мүмкін.")
         return tracer
-    ns = {"__name__": "__main__"}
+    ns = {"__name__": "__main__", "__builtins__": safe}
     for n in NAMES:
         ns[n] = globals()[n]
     old_out = sys.stdout
     sys.stdout = out
     sys.settrace(tracer)
     try:
-        exec(compile(code, "<ою>", "exec"), ns)
+        exec(compile(guard(code), "<ою>", "exec"), ns)
     except SyntaxError as e:
         err = {"msg": "Синтаксис қатесі: " + str(e.msg), "line": e.lineno or 0, "hint": hint(e)}
     except BaseException as e:  # noqa: BLE001 - оқушы кодының кез келген қатесін көрсетеміз
-        tb, line = e.__traceback__, 0
+        tb, line = e.__traceback__, getattr(e, "line", 0) if isinstance(e, OyuError) else 0
         while tb is not None:
             if tb.tb_frame.f_code.co_filename == "<ою>":
                 line = tb.tb_lineno

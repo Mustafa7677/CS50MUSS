@@ -52,6 +52,7 @@ jobs:
           node --test tests/academy/ailit.test.js  # ЖИ сауаттылығы академиясы: жақын көрші, перцептрон, Цезарь, XOR, промпт
           node --test tests/academy/komekshi.test.js  # Мұғалімнің көмекшісі: тест банкінен таңдау, екі нұсқа, ҚМЖ, HTML тазарту
           node --test tests/academy/olimp.test.js  # Олимпиадаға дайындық: вердикт, деңгейлер, есептердің құрылымы
+          node --test tests/academy/shape.test.js  # Бөтен дерек (код, файл, бұлт): әр кілттің пішіні, уланған мән мен кілт, CSV формуласы
           node --test tests/academy/ata.test.js  # Ата-анаға апталық есеп: деректі жинау, сілтеменің коды, қатаң тексеру, кеңестер
           node --test tests/academy/outcomes.test.js  # Ашық нәтиже тақтасы: себет, жиынтық, кемінде 20 нәтиже, тек бірінші талпыныс
           node --experimental-strip-types --test tests/academy/bota-ai.test.mjs  # Бота 2 функциясы: кілтсіз 503, кіру, шектеу, оқушы мәтінінің тегтері
@@ -64,6 +65,7 @@ jobs:
           node --test tests/academy/passport.test.js  # дағдылар паспорты: деңгей тек тексерілген дәлелден, бөлісу сілтемесі
           node --test tests/academy/student.test.js  # оқушы кабинеті: «Жалғастыру», тапсырмалар реті, күнтізбе, хабарламалар, сынақ нәтижелері
           node --test tests/academy/quiz.test.js  # мұғалім тесттері: тексеру, мәтіннен импорт, сұрақ талдауы, журнал
+          node --test tests/academy/wings-games.test.js tests/academy/wings-exam.test.js tests/academy/wings-me.test.js tests/academy/wings-class.test.js tests/academy/wings-lite.test.js  # сегіз қанат: ойын ережелері, емтихан мен қайталау, шаңырақ пен профиль, тақта режимі мен QR тапсырма, жеңіл нұсқа
       - name: "Жабық платформа: жария нұсқада жабық мазмұн жоқ (gate)"
         run: python3 tools/gate.py build
       - name: Лицензиялық реестр толық, COPYRIGHT.md жаңа
@@ -83,13 +85,30 @@ jobs:
         run: python3 -c "import zipfile; z = zipfile.ZipFile('assets/vendor/flask/flask-bundle.zip'); assert z.testzip() is None; assert 'flask/__init__.py' in z.namelist()"
 
   e2e:
-    name: Браузерлік тесттер (Playwright ${{ matrix.shard }}/8)
-    # Тесттер 8 параллель бөлікке бөлінген: бір жүйеде ~2 сағат 20 минут, бөліктермен ~25-30 минут.
+    name: Браузерлік тесттер (${{ matrix.part }} ${{ matrix.n }}/${{ matrix.of }})
+    # Тесттер 16 параллель бөлікке бөлінген: бір машинада ~3 сағат, бөліктермен ~15 минут.
+    # pages - барлық бетті аралайтын екі ұзақ тест (a11y, robustness), rest - қалғаны (tests/playwright.config.js, E2E_PART).
     # Әр бөліктің өз Postgres-і бар, тесттер бір-біріне тәуелсіз (fullyParallel).
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        include:
+          - { part: rest, n: 1, of: 10 }
+          - { part: rest, n: 2, of: 10 }
+          - { part: rest, n: 3, of: 10 }
+          - { part: rest, n: 4, of: 10 }
+          - { part: rest, n: 5, of: 10 }
+          - { part: rest, n: 6, of: 10 }
+          - { part: rest, n: 7, of: 10 }
+          - { part: rest, n: 8, of: 10 }
+          - { part: rest, n: 9, of: 10 }
+          - { part: rest, n: 10, of: 10 }
+          - { part: pages, n: 1, of: 6 }
+          - { part: pages, n: 2, of: 6 }
+          - { part: pages, n: 3, of: 6 }
+          - { part: pages, n: 4, of: 6 }
+          - { part: pages, n: 5, of: 6 }
+          - { part: pages, n: 6, of: 6 }
     # ubuntu-latest енді 26.04: Playwright 1.56.1 оған chromium тәуелділіктерін орната алмайды - бекітілген образ
     runs-on: ubuntu-24.04
     services:
@@ -103,6 +122,7 @@ jobs:
     env:
       CLOUD_DSN: host=127.0.0.1 port=5432 user=postgres password=postgres dbname=postgres
       CLOUD_MOCK: http://127.0.0.1:8799
+      E2E_PART: ${{ matrix.part }}
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
@@ -134,10 +154,10 @@ jobs:
           pip install sympy
       - name: Тесттер
         working-directory: tests
-        run: npx playwright test --shard=${{ matrix.shard }}/8
+        run: npx playwright test --shard=${{ matrix.n }}/${{ matrix.of }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.part }}-${{ matrix.n }}
           path: tests/playwright-report
           retention-days: 7

@@ -23,6 +23,9 @@ test("промо беті: бейне, постер, MP4 файл, жүктеу 
   expect(body.subarray(4, 8).toString("latin1")).toBe("ftyp");
   await expect(page.locator('a[download="AO17-promo.mp4"]')).toHaveAttribute("href", "../../assets/video/ao17-promo.mp4");
   await expect(page.locator(".pr-acts a.gold")).toHaveAttribute("href", "../../academies.html");
+  // роликтегі сандар түсірілген күнге тиесілі: бет күнін айтады, өзі ескі санды қайталамайды
+  await expect(page.locator(".pr-date")).toContainText("2026 жылғы 17 желтоқсанда");
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", /34 академия/);
 });
 
 test("«Қосу» батырмасы: басқанда жасырылады, ойнатылмаса қайта шығады", async ({ page }) => {
@@ -47,8 +50,8 @@ test("сілтемелер: AO17 әлемінен, жаңалықтардан ж
   await page.goto("world.html");
   await expect(page.locator('#cinema a.hh-wcard[href="film/promo/"]')).toBeVisible();
   await page.goto("platform.html");
-  await expect(page.locator('a.hh-news:not(.hh-show)[href="film/promo/"]')).toContainText("Промо-ролик: Шақыру жалғасады");
-  await expect(page.locator('a.hh-news.hh-show[href="film/promo/"]')).toContainText("Ролик: Шақыру жалғасады");
+  await expect(page.locator('.pl-news ol a[href="film/promo/"], .pl-news details a[href="film/promo/"]')).toContainText("Шақыру жалғасады");
+  await expect(page.locator('.pl-shows a[href="film/promo/"]')).toContainText("Шақыру жалғасады");
   await page.goto("posters.html");
   const a = page.locator('#promo + .ps-promo a[href="film/promo/"]');
   await expect(a).toBeVisible();

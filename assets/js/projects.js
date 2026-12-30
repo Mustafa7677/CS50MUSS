@@ -81,7 +81,7 @@
     if (finale) finale.hidden = !allDone;
     if (allDone && !state.finished.all) {
       state.finished.all = Date.now();
-      if (opts.celebrate && K) setTimeout(() => K.toast && K.toast("Капстоун толық аяқталды! Сіз Python → Web → AI жолын өттіңіз 🏆"), 600);
+      if (opts.celebrate && K) setTimeout(() => K.toast && K.toast("Капстоун толық аяқталды! Сен Python → Web → AI жолын өттің 🏆"), 600);
     }
     if (!allDone && state.finished.all) delete state.finished.all;
     const pct = total ? Math.round((100 * done) / total) : 0;
@@ -203,7 +203,7 @@
           }
         } catch (e) {
           live.textContent = "Жүктелмеді";
-          text("Қажетті файл не Python жүктелмеді. Интернет байланысын тексеріп, қайта көріңіз.", true);
+          text("Қажетті файл не Python жүктелмеді. Интернет байланысын тексеріп, қайта көр.", true);
         }
         run.disabled = false;
       }
@@ -216,7 +216,7 @@
     const btn = $("[data-reset]");
     if (!btn) return;
     btn.addEventListener("click", () => {
-      if (!confirm("Жобалардағы барлық прогресс жойылсын ба? Кодтарыңыз бен автотексеруші нәтижелері тазаланады.")) return;
+      if (!confirm("Жобалардағы барлық прогресс жойылсын ба? Кодтарың бен автотексеруші нәтижелері тазаланады.")) return;
       const keys = $$(".pj-step[data-check]").map((st) => st.dataset.check);
       const graded = read("cs50kz:graded", {});
       keys.forEach((k) => { delete graded[k]; try { localStorage.removeItem("ag:" + k); localStorage.removeItem("jg:" + k); } catch (e) {} });

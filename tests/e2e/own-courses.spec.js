@@ -95,20 +95,13 @@ test("нав pill: курсты ауыстырады, авторлық курс�
 
 test("витрина: басты бет пен courses.html-де C++ және Java карточкалары, авторлық белгі", async ({ page }) => {
   await blockFonts(page.context());
+  // «Платформа туралы»: курс саны бір санда; тоғыз курстың карточкасы courses.html-де
   await page.goto("platform.html");
-  // басты бет: бағдарламалау академиясының жеті тілі тақтайша болып көрінеді, авторлық C++ мен Java белгіленген;
-  // ағылшын мен математика - өз академиясының карточкасында (бағдарламалаудың бөлімі емес)
-  await expect(page.locator(".kh-tile")).toHaveCount(7);
-  await expect(page.locator(".kh-tile.own")).toHaveCount(2);
-  await expect(page.locator('.kh-tile[data-course="en"], .kh-tile[data-course="math"]')).toHaveCount(0);
-  await expect(page.locator('.ac-card[href="en/"]')).toHaveCount(1);
-  await expect(page.locator('.ac-card[href="math/"]')).toHaveCount(1);
-  await expect(page.locator('.kh-tile[data-course="cpp"]')).toHaveAttribute("href", "cpp/");
-  await expect(page.locator('.kh-tile[data-course="java"] .kh-code')).toHaveText("Авторлық курс");
-  await expect(page.locator('.kh-tile[data-course="cpp"] .kh-glyph')).toBeVisible();
   await expect(page.locator("[data-site-stats]")).toContainText("9 курс");
   await page.goto("courses.html");
   await expect(page.locator(".cx-card.own")).toHaveCount(4);
+  await expect(page.locator('.cx-card.own[data-course="cpp"]')).toHaveAttribute("href", "cpp/");
+  for (const c of ["java", "en", "math"]) await expect(page.locator(`.cx-card.own[data-course="${c}"]`)).toHaveCount(1);
 });
 
 test("сертификат: C++/Java өз мәтінімен, Harvard оговоркасыз, «Бейресми» жоқ", async ({ page }) => {

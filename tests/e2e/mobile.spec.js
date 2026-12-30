@@ -82,7 +82,7 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await dv.locator("[name=mode]").selectOption("expanded");
   await dv.locator("[name=h]").fill("48");
   await dv.locator("[name=scale]").selectOption("1.3");
-  await expect(dv.locator("[data-t] tr").first()).toContainText("≈80.1 dp");   // 8 әріп × 0,55 × 14 × 1,3; батырма 73 dp
+  await expect(dv.locator("[data-t] tr").first()).toContainText("≈80,1 dp");   // 8 әріп × 0,55 × 14 × 1,3; батырма 73 dp
   await dv.locator("[name=n]").fill("3");
   await expect(dv.locator("[data-n]")).toContainText("✓");
   await expect(dv.locator(".mb-dev.is-bad")).toHaveCount(0);
@@ -133,11 +133,11 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await page.goto("academy/mobile/m05.html");
   const p1 = page.locator('[data-tool="loop"] [data-p="0"]'), p4 = page.locator('[data-tool="loop"] [data-p="3"]');
   for (const o of ["1", "2", "3", "4"]) await p1.locator(`[data-o="${o}"]`).click();
-  await p1.getByRole("button", { name: "Тексеру" }).click();
+  await p1.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(p1.locator("[data-msg]")).toContainText("✗ Рет басқа");
   await p1.getByRole("button", { name: "Тазалау" }).click();
   for (const o of ["1", "4", "3", "2"]) await p1.locator(`[data-o="${o}"]`).click();
-  await p1.getByRole("button", { name: "Тексеру" }).click();
+  await p1.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(p1.locator("[data-msg]")).toContainText("✓ Дұрыс");
   await p1.getByRole("button", { name: "Қадамдап көру" }).click();
   await expect(p1.locator(".mb-stn")).toContainText("1 / 8");
@@ -145,7 +145,7 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await expect(p1.locator(".mb-stn")).toContainText("8 / 8");
   await expect(p1.locator(".mb-qs > div").nth(3).locator("li")).toHaveText(["1", "4", "3", "2"]);
   for (const o of ["a", "f", "c", "d", "b", "e"]) await p4.locator(`[data-o="${o}"]`).click();
-  await p4.getByRole("button", { name: "Тексеру" }).click();
+  await p4.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(p4.locator("[data-msg]")).toContainText("✓ Дұрыс");
   await expect(page.locator('[data-tool="loop"] [data-n]')).toContainText("2 / 4");
   expect((await store(page)).loop.solved).toEqual({ p1: true, p4: true });
@@ -304,11 +304,13 @@ test("паспорт пен пакет құралдардың дерегінен
 });
 
 test("басты бет, мәзір, футер Mobile академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('#pro-academies a#mobile-academy[data-skill="mobile"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="mobile"]');
   await expect(card).toHaveAttribute("href", "academy/mobile/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Мобильді қосымша инженериясы академиясы");
-  await expect(page.locator('.footer a[href="academy/mobile/index.html"]')).toHaveText("Мобильді қосымша инженериясы");
+  await expect(card.locator(".acat-name")).toHaveText("Мобильді қосымша инженериясы");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/mobile\/index\.html"[^\n]*<span class="hw-an">Мобильді қосымша инженериясы<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/mobile/index.html"]')).toHaveCount(1);
   await page.goto("academy/mobile/m01.html");
@@ -336,4 +338,43 @@ test("360px: академия мен сабақтар көлденең жылж�
     expect(v, u).toEqual([]);
   }
   await ctx.close();
+});
+
+test("сабақ телефонда: бағалау кестесі тізім болады, сыймаған кестенің шеті көлеңкеленеді, карточка соңындағы батырмалар жабыспайды", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("academy/robotics/r01.html");
+  const rub = page.locator(".wr .wg-tb"), row = rub.locator("tbody tr").first();
+  expect(await rub.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  await expect(row.locator("button small")).toHaveText(["Бастапқы", "Жақсы", "Өте жақсы"]);
+  const b = await row.locator("button").evaluateAll((l) => l.map((x) => { const r = x.getBoundingClientRect(); return [r.top, r.bottom, r.right]; }));
+  b.forEach((r, i) => { expect(r[1] - r[0]).toBeGreaterThanOrEqual(44); expect(r[2]).toBeLessThanOrEqual(360); if (i) expect(r[0]).toBeGreaterThan(b[i - 1][1] + 4); });
+  await row.locator("button").nth(1).click();
+  await expect(row.locator("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(row.locator("button").nth(1)).toHaveAccessibleName(/^Кодтың дұрыстығы\. Жақсы үшеуі де жүреді/);   // кең экранда да, экран оқығышта да деңгейі айтылады
+  // карточканың соңы
+  await page.locator('.wg-nav [data-wing="k"]').click();
+  const k = page.locator("#wp-k"), end = k.locator(".wk-e");
+  for (let i = 0; i < 40 && !(await end.count()); i++) { await k.locator(".wk-c").click(); await k.locator('.wk-a [data-g="2"]').click(); }
+  const [p, q] = await end.locator(".btn").evaluateAll((l) => l.map((x) => { const r = x.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+  expect(Math.max(q.t - p.b, q.l - p.r)).toBeGreaterThanOrEqual(8);
+  // сыймаған кесте: көлеңке қабаты орнында, кесте сырғиды; кең экранда бағалау кестесі кесте күйінде қалады
+  await page.goto("academy/business/b04.html");
+  const wide = await page.locator(".wg-tb").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => getComputedStyle(e).backgroundAttachment));
+  expect(wide.length).toBeGreaterThan(0);
+  expect(wide.every((x) => x.startsWith("local, local, scroll, scroll"))).toBe(true);
+  // құрал ішіндегі кестелер де сондай қапта: көлеңкесіз кесілетіні жоқ (әр құралдың өз класы бар)
+  for (const u of ["agi/a08", "quantum/q05", "robotics/r08", "world/w03"]) {
+    await page.goto(`academy/${u}.html`);
+    await expect(page.locator(".mk-app table").first()).toBeVisible();
+    const cut = await page.locator(".mk-app table").evaluateAll((l) => l.map((t) => [t, t.closest(".mk-tw") || t.parentElement]).filter(([t, w]) => Math.max(t.scrollWidth, w.scrollWidth) > w.clientWidth + 1).map(([, w]) => getComputedStyle(w).backgroundAttachment.startsWith("local, local, scroll, scroll")));
+    expect(cut.length, u).toBeGreaterThan(0);
+    expect(cut.every(Boolean), u).toBe(true);
+  }
+  // ұзын кестенің жабысқақ тақырыбы мөлдір емес: астынан сырғыған жолдар көрінбейді
+  await page.goto("academy/finance/f07.html");
+  expect(await page.locator(".fn-sched thead th").first().evaluate((e) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).backgroundColor; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[3]; })).toBe(255);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("academy/robotics/r01.html");
+  await expect(row.locator("button small").first()).toBeHidden();
+  expect(await rub.locator("tr").nth(1).evaluate((e) => getComputedStyle(e).display)).toBe("table-row");
 });

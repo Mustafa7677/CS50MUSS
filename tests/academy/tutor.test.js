@@ -7,12 +7,14 @@ const vm = require("vm");
 const fs = require("fs");
 const path = require("path");
 const SRC = fs.readFileSync(path.join(__dirname, "../../assets/js/ao-tutor.js"), "utf8");
+const SHAPE = fs.readFileSync(path.join(__dirname, "../../assets/js/ao-shape.js"), "utf8");
 const DAY = 86400000;
 
 function fresh(now = 1_000_000_000_000) {
   const store = {};
   const ctx = { window: {}, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, Date: { now: () => ctx._now }, _now: now, JSON, Math, Object, Set, Error };
   vm.createContext(ctx);
+  vm.runInContext(SHAPE, ctx);   // импорт бөтен файлды осы тексергіштен өткізеді
   vm.runInContext(SRC, ctx);
   return { T: ctx.window.AO17Tutor, ctx, store };
 }
@@ -75,6 +77,11 @@ test("экспорт → импорт деректі сақтайды; бөте�
   b.T.importJSON(json);
   assert.strictEqual(b.T.notebook()[0].error, "ng-as-false");
   assert.throws(() => b.T.importJSON('{"hello":1}'));
+  // басқаның файлы: javascript: сілтемесі, сан орнындағы скрипт, бөтен кілт алынбайды
+  const x = "<img src=x onerror=alert(1)>";
+  b.T.importJSON(JSON.stringify({ v: 1, skills: { "cs.a": { title: "А", url: "javascript:alert(1)", tries: ["1", x], n: 2, ok: 1 }, [x]: { tries: [], n: 1, ok: 1 }, "cs.b": { tries: ["1"], n: x, ok: 1 } }, mistakes: [{ skill: x, error: "e", t: 1 }], log: [x], extra: x }));
+  assert.deepStrictEqual(b.T.skills().map((s) => [s.id, s.url, s.n]), [["cs.a", "", 2]]);
+  assert.ok(!b.store["ao17:tutor:v1"].includes("onerror"));
   b.T.clear();
   assert.strictEqual(b.T.skills().length, 0);
 });

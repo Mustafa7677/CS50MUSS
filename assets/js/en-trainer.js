@@ -165,7 +165,7 @@
       again.addEventListener("click", function () { newSession(); });
       var kids = [h("div", { class: "en-empty", role: "status" },
         h("p", { class: "en-empty-t", text: "Дайын! Дұрыс: " + st.ok + " / " + total }),
-        h("p", { text: "Бүгін: " + tdy.n + " / " + goal + (tdy.n >= goal ? " ✓ мақсат орындалды" : "") + " · серия: 🔥 " + S.streak() + " күн" }),
+        h("p", { text: "Бүгін: " + tdy.n + " / " + goal + (tdy.n >= goal ? " ✓ мақсат орындалды" : "") + " · 🔥 " + S.streak() + " күн қатарынан" }),
         st.miss.length ? h("p", { class: "en-info", text: "Қайталайтын сөздер: " + st.miss.map(function (w) { return w.w; }).join(", ") + ". Олар 1-қорапқа оралды, ертең қайта шығады." }) : h("p", { text: "Қатесіз! Білмеген сөздер ертең қайта шығады." }))];
       var row = h("div", { class: "en-ex-ctrl" }, again);
       if (st.miss.length) { var re = h("button", { type: "button", class: "btn secondary", text: "Қателерді қайта жасау" }); re.addEventListener("click", function () { newSession(st.miss.slice()); }); row.append(re); }

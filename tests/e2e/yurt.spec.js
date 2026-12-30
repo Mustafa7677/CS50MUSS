@@ -25,8 +25,23 @@ test("бос прогресс: «Орын таңдалды», 0 әрекет, с
   await expect(p.locator("#yurt-stage")).toHaveText("Орын таңдалды");
   await expect(p.locator("#yurt-total")).toHaveText("0");
   await expect(p.locator("#yurt-streak")).toHaveText("0");
-  await expect(p.locator("#yurt-light")).toContainText("Шаңырақ тыныш");
-  expect((await fingerprint(p)).lit, "аспандағы жұлдыздар мен ай салынған").toBeGreaterThan(20);
+  await expect(p.locator("#yurt-light")).toContainText("3 әрекеттен кейін кереге тұрғызылады");
+  expect((await fingerprint(p)).lit, "ашық қағаздағы сызба: қара төртбұрыш емес").toBeGreaterThan(54 * 68 * .8);
+  // бос орынды бөлісуге шақырмайды: алтын батырма - сабақ, сурет пен бөлісу бірінші кезеңнен бастап
+  await expect(p.locator("#yurt-go")).toHaveClass("btn gold");
+  await expect(p.locator("#yurt-go")).toHaveText("Бір сабақ оқып, үйді өсіру");
+  await expect(p.locator("#yurt-go"), "каталогқа емес, бірден сабаққа").toHaveAttribute("href", /academy\/business\/b01\.html$/);
+  // сызба шаршы әрі тақырыпқа сай: қозғалыссыз режимде де тақырыппен бірге ауысады
+  const light = (await fingerprint(p)).hash;
+  expect(await p.locator("#yurt-cv").evaluate((c) => Math.abs(c.width - c.height))).toBeLessThan(3);
+  await p.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await expect.poll(async () => (await fingerprint(p)).hash).not.toBe(light);
+  for (const id of ["share", "dl", "wa", "tg"]) await expect(p.locator("#yurt-" + id)).toBeHidden();
+  await p.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1, "week-2": 1 }, quiz: {} })));
+  await p.reload();
+  await expect(p.locator("#yurt-stage")).toHaveText("Кереге тұрғызылды");
+  await expect(p.locator("#yurt-share")).toBeVisible();
+  await expect(p.locator("#yurt-go")).toHaveClass("btn secondary");
   expect(errors).toEqual([]);
   await c.close();
 });
@@ -81,6 +96,7 @@ test("көрсетілім режимі: ескерту көрінеді, бөл
 test("бөлісу: сурет жүктеледі (PNG, 1080×1350), WhatsApp/Telegram сілтемесінде мәтін мен сайт мекенжайы бар", async ({ browser }) => {
   const c = await browser.newContext({ acceptDownloads: true, reducedMotion: "reduce" });
   await blockFonts(c);
+  await c.addInitScript(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1, "week-2": 1 }, quiz: {} })));   // бөлісу бірінші кезеңнен бастап
   await c.addInitScript(() => { try { delete Navigator.prototype.canShare; Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }); } catch (e) { /* */ } });
   const p = await c.newPage(); const errors = collectErrors(p);
   await p.goto("yurt.html");
@@ -135,6 +151,36 @@ test("INSIDE TECH (бір origin): 3D зертханадағы сабақтар 
   await expect(p.locator("#yurt-total")).toHaveText("6");
   await expect(p.locator("#yurt-streak")).toHaveText("2");     // бүгін және кеше (кешегі - қайталау мен фокус)
   await expect(p.locator("#yurt-stage")).toHaveText("Кереге тұрғызылды");
+  expect(errors).toEqual([]);
+  await c.close();
+});
+
+test("академиялар: өтілген сабақ пен әр көтерілген қанат бір әрекет, өз түсі мен жолы бар; бұрынғы сан кемімейді", async ({ browser }) => {
+  const now = Date.now(), D = 86400000;
+  const c = await browser.newContext({ reducedMotion: "reduce" });
+  await blockFonts(c);
+  const p = await c.newPage(); const errors = collectErrors(p);
+  await p.goto("yurt.html");
+  await p.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1 }, quiz: {} })));
+  await p.reload();
+  await expect(p.locator("#yurt-total")).toHaveText("2");
+  await expect(p.locator("#yurt-acad")).toHaveText("0");
+  const a = await fingerprint(p);
+  await p.evaluate(({ now, D }) => {
+    const w = {}; "rfactsgk".split("").forEach((k, i) => { w[k] = now - D + i * 60000; });
+    localStorage.setItem("ao17:business", JSON.stringify({ lessons: { b01: { quiz: true, t: now - D } }, fmt: { w: { b01: w, b02: { r: now } } } }));
+    localStorage.setItem("ao17:finance", "{ақаулы json");
+    localStorage.setItem("ao17:lab3d", JSON.stringify({ "ai-1-data": ["q0", "q1"] }));   // 3D зертхана ағынында саналады, мұнда қосылмайды
+  }, { now, D });
+  await p.reload();
+  await expect(p.locator("#yurt-acad")).toHaveText("10");                              // 1 тест + 8 + 1 қанат
+  await expect(p.locator("#yurt-total")).toHaveText("12");
+  await expect(p.locator("#yurt-prog")).toHaveText("2");
+  await expect(p.locator("#yurt-streak")).toHaveText("2");                             // кеше және бүгін: қанаттың өз уақытынан
+  await expect(p.locator("#yurt-stage")).toHaveText("Кереге тұрғызылды");
+  await expect(p.locator('.yurt-parts a[href="academies.html"]')).toBeVisible();
+  await expect(p.locator(".yurt-how")).toContainText("Көтерілген әр қанат - 1");
+  expect((await fingerprint(p)).hash).not.toBe(a.hash);
   expect(errors).toEqual([]);
   await c.close();
 });

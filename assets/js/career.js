@@ -10,9 +10,18 @@
   "use strict";
   const KEY = ((document.querySelector("[data-mk-key]") || {}).dataset || {}).mkKey || "ao17:career";
   const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
-  const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим: құрал жұмыс істей береді, тек сақталмайды */ } };
-  const get = (k, d) => { const v = load()[k]; return v === undefined ? d : v; };
-  const put = (k, v) => { const s = load(); s[k] = v; store(s); };
+  const unsaved = () => { const K = window.CS50KZ; if (K && K.unsaved) K.unsaved(); };   // құрал жұмыс істей береді, бірақ нәтижесі сақталмағанын оқушы білсін
+  const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { unsaved(); } };
+  // Құрал бет ашылғанда өзін бос өрістермен сызып, put шақырады. Оқушы құралға тимей тұрып ештеңе сақталмайды: мәндер жадта (held) күтеді
+  let held = {};
+  const get = (k, d) => { const v = held && k in held ? held[k] : load()[k]; return v === undefined ? d : v; };
+  const save = (k, v) => { const s = load(); s[k] = v; store(s); };
+  const put = (k, v) => { if (held) held[k] = v; else save(k, v); };
+  const touch = (e) => {
+    if (!held || !e.target.closest || !e.target.closest(".mk-app[data-tool]")) return;
+    const s = Object.assign(load(), held); held = null; store(s);
+  };
+  ["pointerdown", "keydown", "click", "input", "change"].forEach((t) => document.addEventListener(t, touch, true));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const words = (t) => (String(t || "").match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
@@ -24,7 +33,7 @@
   function copyBtn(btn, getText) {
     btn.addEventListener("click", () => {
       const t = getText();
-      const done = () => { btn.textContent = "Көшірілді ✓"; setTimeout(() => { btn.textContent = "Көшіру"; }, 1600); };
+      const done = () => { btn.textContent = "Көшірілді ✓"; const app = btn.closest(".mk-app"), say = app && app.nextElementSibling; if (say && say.matches("[data-say]")) say.textContent = "Көшірілді"; setTimeout(() => { btn.textContent = "Көшіру"; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => {});
       else {
         const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
@@ -57,12 +66,45 @@
   }
   const field = (name, label, ph, type) => type === "area"
     ? `<label class="mk-f"><span>${esc(label)}</span><textarea name="${name}" rows="3" placeholder="${esc(ph || "")}"></textarea></label>`
-    : `<label class="mk-f"><span>${esc(label)}</span><input name="${name}" type="${type || "text"}" placeholder="${esc(ph || "")}" autocomplete="off"></label>`;
+    // сан өрісі type="number" емес: ағылшынша интерфейсте браузер «2,2»-ні «22» деп оқиды. Үтірді де, нүктені де num() түсінеді
+    : `<label class="mk-f"><span>${esc(label)}</span><input name="${name}" ${type === "number" ? 'type="text" inputmode="decimal"' : `type="${type || "text"}"`} placeholder="${esc(ph || "")}" autocomplete="off"></label>`;
+
+  const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[\s\u00a0₸$%]/g, "")); return isFinite(x) ? x : d; };
+  const dec = (x, d) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d === undefined ? 1 : d }).format(x);   // 1234.56 -> «1 234,6»
+  const whole = (t) => t.replace(/(\d) (?=\d{3}(?!\d)|[₸%$])/g, "$1\u00a0");   // «400 000 ₸» жол соңында бөлінбейді
+  const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+
+  /* «Сынап көр»: құралдың шағын сынақтары. list = [[тапсырма, (күй) => орындалды ма, түйіні], ...]. Қайтарған функцияны құрал әр есептен кейін
+     өз күйімен шақырады. Оқушы құралға тимейінше ештеңе белгіленбейді; орындалғаны «tries» өрісінде тек 1/0 болып сақталады. */
+  function tries(root, id, list) {
+    const old = (get("tries", {}) || {})[id], done = list.map((_, i) => (Array.isArray(old) && old[i] ? 1 : 0));
+    const nb = (t) => whole(esc(t));
+    const box = el(`<section class="mk-try" aria-label="Сынап көр"><p class="mk-try-h"><b>Сынап көр</b> <span></span></p>
+      <ol>${list.map(([t, , why]) => `<li><span>${nb(t)}</span><small hidden>${nb(why)}</small></li>`).join("")}</ol><p class="mk-try-s" role="status"></p></section>`);
+    const li = [...box.querySelectorAll("li")];
+    let touched = false;
+    const paint = () => {
+      li.forEach((x, i) => { x.classList.toggle("is-ok", !!done[i]); x.querySelector("small").hidden = !done[i]; });
+      box.querySelector(".mk-try-h span").textContent = `${done.filter(Boolean).length} / ${list.length}`;
+    };
+    ["input", "change", "click", "keydown", "pointerdown"].forEach((t) => root.addEventListener(t, () => { touched = true; }, true));
+    paint();
+    root.after(box);
+    return (state) => {
+      if (!touched) return;
+      const now = [];
+      list.forEach(([, f], i) => { let ok = false; if (!done[i]) try { ok = !!f(state); } catch (e) { ok = false; } if (ok) { done[i] = 1; now.push(i); } });
+      if (!now.length) return;
+      put("tries", { ...(get("tries", {}) || {}), [id]: done });
+      paint();
+      box.querySelector(".mk-try-s").textContent = done.every(Boolean) ? "Барлық сынақ орындалды ✓" : `${now[0] + 1}-сынақ орындалды ✓`;
+    };
+  }
 
   // ================================================================ 1. Дағдылар
   function toolSkills(root) {
     const sk = DATA.skills || [], W = DATA.w || {}, AC = DATA.ac || {};
-    const saved = get("skills", {});
+    const old = get("skills", {}) || {}, saved = Object.fromEntries(sk.map(([k]) => [k, Math.min(5, Math.max(1, +old[k] || 3))]));
     root.innerHTML = `<div class="mk-grid2"><div class="mk-sk">${sk.map(([k, t]) => `<label class="mk-rng"><span>${esc(t)}</span>
       <input type="range" min="1" max="5" step="1" name="${k}" value="${saved[k] || 3}" aria-valuetext="${saved[k] || 3} / 5"><output>${saved[k] || 3}</output></label>`).join("")}</div>
       <div class="mk-out" aria-live="polite"><h3>Саған жақын академиялар</h3><ol class="mk-bars" data-o></ol><p class="mk-note" data-n></p></div></div>`;
@@ -110,7 +152,7 @@
       chunks(a.lab, 5).forEach((c) => steps.push(["3D зертхана", brief(c)]));
       chunks(a.deep, 2).forEach((c) => steps.push(["Тереңдету", brief(c)]));
       steps.push(["Жоба", `${a.project}: алғашқы екі қадам`]);
-      steps.push(["Жоба", "соңғы екі қадам, README мен кейс-стади"]);
+      steps.push(["Жоба", "соңғы екі қадам, README мен жобаның сипаттамасы (кейс-стади)"]);
       const rows = steps.map(([k, t], i) => {
         const w = span === 1 ? `${i + 1}` : `${i * 2 + 1}-${i * 2 + 2}`;
         const c = car[i] || ["", ""];
@@ -201,7 +243,7 @@
       `**Нәтиже.** ${v.result || "..."}`, "", `**Не үйрендім.** ${v.learned || "..."}`, ...(v.link ? ["", `Жоба: ${v.link}`] : [])].join("\n");
     const draw = () => {
       const v = readForm(root);
-      const filled = CASE.filter(([k]) => (v[k] || "").trim().length >= 15).length;
+      const filled = CASE.filter(([k]) => (v[k] || "").trim().length >= (k === "title" ? 3 : 15)).length;   // атауы қысқа бола береді
       const notes = [];
       if (v.result && !/\d/.test(v.result)) notes.push("Нәтижеде сан жоқ: уақыт, саны не көлемі - тек өлшегеніңді жаз.");
       root.querySelector("[data-s]").innerHTML = `<b>${filled} / ${CASE.length}</b> бөлім толтырылды. ${esc(notes.join(" "))}`;
@@ -222,7 +264,7 @@
     const pr = (i) => `<fieldset class="mk-pj-f"><legend>${i}-жоба</legend>${field(`p${i}n`, "Атауы", i === 1 ? "Village Weather" : "")}${field(`p${i}l`, "Сілтеме", "https://...")}${field(`p${i}b`, "Тармақтар (әр жолға біреу)", i === 1 ? "Built a Flask app that marks watering days from a 7-day forecast" : "", "area")}</fieldset>`;
     root.innerHTML = `<div class="mk-cvw"><div class="mk-cvf">
       <label class="mk-f mk-f-s"><span>Тақырыптар тілі</span><select name="hl"><option value="kk">Қазақша</option><option value="en">English</option></select></label>
-      ${field("name", "Аты-жөні", "Айгерім Сейтқали")}${field("role", "Қалаған рөл", "Junior Frontend Developer")}
+      ${field("name", "Аты-жөні", "Айгерім Сейтқали")}${field("role", "Қалаған лауазым", "Junior Frontend Developer")}
       <div class="mk-row">${field("email", "Email", "name@example.com", "email")}${field("phone", "Телефон", "+7 ...")}${field("city", "Қала", "Алматы")}</div>
       <div class="mk-row">${field("gh", "GitHub", "github.com/...")}${field("li", "LinkedIn", "linkedin.com/in/...")}${field("web", "Портфолио", "")}</div>
       ${field("sum", "Қысқаша (2 сөйлем)", "", "area")}
@@ -299,18 +341,18 @@
   function toolApps(root) {
     root.innerHTML = `<h3>Ілеспе хат</h3><div class="mk-grid2"><div>
       <label class="mk-f mk-f-s"><span>Тілі</span><select name="lg"><option value="kk">Қазақша</option><option value="en">English</option></select></label>
-      ${field("co", "Компания", "Дала Логистика")}${field("ro", "Рөл", "Junior Data Analyst")}${field("fact", "Неге осы компания: нақты дерек", "Маршрут дерегін ашық API-мен беретініңізді блогтарыңыздан оқыдым.", "area")}
+      ${field("co", "Компания", "Дала Логистика")}${field("ro", "Лауазым", "Junior Data Analyst")}${field("fact", "Неге осы компания: нақты дерек", "Маршрут дерегін ашық API-мен беретініңізді блогтарыңыздан оқыдым.", "area")}
       ${field("proj", "Не әкелесің: жоба және нәтиже", "Деректер академиясында 12 000 жазбалық журналдан апталық есеп жасадым: екі сағаттық жұмыс бес минутқа қысқарды.", "area")}${field("nm", "Атың", "Дәулет")}</div>
       <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><pre class="mk-pre" data-o></pre><p><button type="button" class="btn secondary" data-copy>Көшіру</button></p></div></div>
       <h3>Өтінімдер кестесі</h3>
-      <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required autocomplete="off"></label><label class="mk-f"><span>Рөл</span><input name="r" autocomplete="off"></label>
+      <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required autocomplete="off"></label><label class="mk-f"><span>Лауазым</span><input name="r" autocomplete="off"></label>
         <label class="mk-f mk-f-s"><span>Күні</span><input name="d" type="date"></label><p class="mk-f mk-f-b"><button class="btn gold" type="submit">Қосу</button></p></form>
-      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Рөл</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
+      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Лауазым</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
     const lf = root.querySelector(".mk-grid2");
     fillForm(lf, get("letter", null));
     const letter = (v) => v.lg === "en"
       ? `Hello,\n\nI'm applying for the ${v.ro || "[role]"} position at ${v.co || "[company]"}. ${v.fact || ""}\n\n${v.proj || ""}\n\nI'd be glad to talk in a short interview at any time.\n\nBest regards,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n")
-      : `Сәлеметсіз бе!\n\n${v.co || "[компания]"} компаниясындағы ${v.ro || "[рөл]"} рөліне өтінім беріп отырмын. ${v.fact || ""}\n\n${v.proj || ""}\n\nҚысқа сұхбатқа кез келген уақытта дайынмын.\n\nҚұрметпен,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n");
+      : `Сәлеметсіз бе!\n\n${v.co || "[компания]"} компаниясындағы ${v.ro || "[лауазым]"} лауазымына өтінім беріп отырмын. ${v.fact || ""}\n\n${v.proj || ""}\n\nҚысқа сұхбатқа кез келген уақытта дайынмын.\n\nҚұрметпен,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n");
     const drawL = () => {
       const v = readForm(lf), t = letter(v), n = words(t);
       root.querySelector("[data-o]").textContent = t;
@@ -421,9 +463,9 @@
     const stop = () => { if (timer) clearInterval(timer); timer = null; };
     const stats = () => {
       const iv = get("iv", []);
-      if (!iv.length) { root.querySelector("[data-st]").textContent = "Әзірге сессия жоқ. Бес сессиядан кейін өтінімге дайын пакеттің тармағы белгіленеді."; root.querySelector("[data-weak]").innerHTML = ""; return; }
+      if (!iv.length) { root.querySelector("[data-st]").textContent = "Әзірге жаттығу жоқ. Бес жаттығудан кейін өтінімге дайын пакеттің тармағы белгіленеді."; root.querySelector("[data-weak]").innerHTML = ""; return; }
       const avg = iv.reduce((s, x) => s + x.sc, 0) / iv.length;
-      root.querySelector("[data-st]").innerHTML = `<b>${iv.length}</b> сессия, орташа баға <b>${avg.toFixed(1)} / 12</b>.`;
+      root.querySelector("[data-st]").innerHTML = `<b>${iv.length}</b> жаттығу, орташа баға <b>${avg.toFixed(1).replace(".", ",")} / 12</b>.`;
       const last = {};
       iv.forEach((x) => { if (!(x.q in last)) last[x.q] = x.sc; });
       const weak = Object.keys(last).filter((q) => last[q] <= 6).slice(0, 3);
@@ -486,10 +528,10 @@
     };
     (saved.tasks && saved.tasks.length ? saved.tasks : [["Құрылым мен мәтінді келісу", 3], ["Бет жасау", 6], ["Телефонға бейімдеу", 4]]).forEach(([t, h]) => addRow(t, h));
     fillForm(root.querySelector(".mk-grid2 > div"), saved);
-    const num = (n, d) => { const v = parseFloat(root.querySelector(`[name=${n}]`).value); return isFinite(v) && v >= 0 ? v : d; };
+    const val = (n, d) => { const v = num(root.querySelector(`[name=${n}]`).value, d); return v >= 0 ? v : d; };
     let summary = "";
     const draw = () => {
-      const inc = num("inc", 0), exp = num("exp", 0), hw = num("hw", 20) || 20, tax = Math.min(num("tax", 0), 90), buf = num("buf", 25), pre = Math.min(num("pre", 50), 100);
+      const inc = val("inc", 0), exp = val("exp", 0), hw = val("hw", 20) || 20, tax = Math.min(val("tax", 0), 90), buf = val("buf", 25), pre = Math.min(val("pre", 50), 100);
       const monthH = hw * 52 / 12;
       const rate = inc > 0 ? (inc + exp) / (1 - tax / 100) / monthH : 0;
       const tasks = [...rows.querySelectorAll(".mk-task")].map((r) => [r.querySelector("[data-tt]").value.trim(), parseFloat(r.querySelector("[data-th]").value) || 0]).filter(([t, h]) => t || h);
@@ -561,9 +603,60 @@
   const TOOLS = { skills: toolSkills, plan: toolPlan, idea: toolIdea, readme: toolReadme, case: toolCase, cv: toolCv, bullet: toolBullet,
     apps: toolApps, star: toolStar, interview: toolInterview, rate: toolRate, phrases: toolPhrases };
 
+  // ================================================================ қате кеткен сұрақ: fmt.m[кілт] = {box, due, n}
+  // Кілт - bank.js-тегі сұрақтың кілті (ao-wings-exam.js pool()), сондықтан ол review.html-де нақты сұрақ болып қайта келеді. Мәтін де, таңдаған жауап та жазылмайды.
+  const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const hash = (t) => { let x = 2166136261; for (const c of t) x = Math.imul(x ^ c.charCodeAt(0), 16777619); x ^= x >>> 15; x = Math.imul(x, 2246822507); return (x ^ x >>> 13) >>> 0; };
+  const qkey = (lid, t, s) => `${lid}.${t}${hash(String(s).replace(/\u00a0/g, " ")).toString(36)}`;
+  const day = (n) => { const d = new Date(Date.now() + n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  /** ao-wings-exam.js missed()-пен бірдей: қате - ертең, мерзімінде дұрыс - 3 күннен кейін, екінші дұрыс - жабылды (box 3 қалады: екі құрылғы біріккенде қате қайта тірілмейді). */
+  function missed(m, k, good) {
+    const c = isObj(m[k]) ? m[k] : {}, box = +c.box || 0, n = (+c.n || 0) + 1;
+    if (!good) m[k] = { box: 1, due: day(1), n };
+    else if (box && box < 3 && !(c.due > day(0))) m[k] = { box: box + 1, due: day(box > 1 ? 0 : 3), n };
+    else return false;
+    return true;
+  }
+  const seen = new Set();   // осы бетте жауабы ашылған сұрақтар: орнына қайта берілмейді
+  /** Жауапты есепке алу: t - сұрақтың түрі (b тест, q қолдану, f тұжырым, t ұғым), s - мәтіні (ұғымда - id-і). */
+  function note(t, s, good) {
+    const art = document.querySelector("[data-mk-lesson]");
+    if (!art) return;
+    const k = qkey(art.getAttribute("data-mk-lesson"), t, s), all = load();
+    seen.add(k);
+    if (!isObj(all.fmt)) all.fmt = {};
+    const m = isObj(all.fmt.m) ? all.fmt.m : {};
+    if (missed(m, k, good)) { all.fmt.m = m; store(all); }
+  }
+  const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /** Қате кеткен сұрақтың орнына берілетін сұрақтар: беттегі wg-data-дан, сол сабақ туралы. [{t, s, q, o: [[мәтін, дұрыс па, түсіндірме]]}].
+      Алдымен қолдану сұрақтары, сосын тұжырымдар мен ұғымдар кезектесіп. Тұжырымда дұрысы біреу ғана екені facts-тегі белгіден шығады, ұғымда - анықтамасынан. */
+  function spares(D) {
+    const yes = mix(D.facts.filter((f) => f[1])), no = mix(D.facts.filter((f) => !f[1])), F = [], T = [];
+    for (let odd = 1; ; odd ^= 1) {   // «қайсысы рас?» пен «қайсысы жалған?» кезектеседі
+      const one = odd ? yes : no, two = odd ? no : yes;
+      if (!one.length || two.length < 2) break;
+      const x = one.pop();
+      F.push({ t: "f", s: x[0], q: odd ? "Қай тұжырым рас?" : "Қай тұжырым жалған?", o: mix([x, two.pop(), two.pop()]).map((f) => [f[0], f === x, f[2]]) });
+    }
+    mix(D.terms).forEach((x) => {
+      const o = mix(D.terms.filter((y) => y[4] !== x[4] && y[2] !== x[2])).slice(0, 3);
+      if (o.length > 1) T.push({ t: "t", s: `${D.id}-${x[4]}`, q: `«${x[0]}» нені білдіреді?`, o: mix([x, ...o]).map((y) => [y[2], y === x, y === x ? (x[3] ? `Мысалы: ${x[3]}` : "") : `Бұл - «${y[0]}» ұғымының анықтамасы.`]) });
+    });
+    const Q = mix(D.quiz).map(([q, o, r, w]) => { const l = o.map((x, i) => [x, i === r, w[i]]); return { t: "q", s: q, q, o: o.every((x) => /^[\d\s\u00a0.,:%₸+−-]+$/.test(x)) ? l : mix(l) }; });
+    const rest = [];
+    while (F.length || T.length) rest.push(...[F.shift(), T.shift()].filter(Boolean));
+    return [...Q, ...rest];
+  }
+
   // ================================================================ сабақ: тест пен тізім
-  function lessonState(id) { return (get("lessons", {})[id]) || {}; }
-  function setLesson(id, patch) { const ls = get("lessons", {}); ls[id] = { ...(ls[id] || {}), ...patch }; put("lessons", ls); }
+  const lessons = () => { const l = get("lessons"); return isObj(l) ? l : {}; };   // бүлінген жазба бетті тоқтатпайды
+  function lessonState(id) { const s = lessons()[id]; return isObj(s) ? { ...s, ck: Array.isArray(s.ck) ? s.ck : [] } : {}; }
+  function setLesson(id, patch) {
+    const ls = lessons();
+    ls[id] = { ...(isObj(ls[id]) ? ls[id] : {}), ...patch }; save("lessons", ls);
+    document.dispatchEvent(new CustomEvent("ao17:lesson", { detail: { id } }));   // сабақ жолағы (main.js) мен киіз үй сақинасы (ao-wings.js) жаңарады
+  }
   function initLesson(art) {
     const id = art.getAttribute("data-mk-lesson");
     const stEl = art.querySelector("[data-mk-state]");
@@ -580,28 +673,105 @@
       showState();
     });
     const form = art.querySelector("[data-mk-quiz]");
-    form && form.addEventListener("submit", (e) => {
+    if (form) initTest(form, id, showState);
+    showState();
+  }
+
+  /** Сабақ тесті. Бірінші толық әрекет - төрт сұрақ: бәрі дұрыс болса, сабақ аяқталды. Қате кетсе, дұрысы түсіндірмесімен ашылады, бірақ жауабы көрінген
+      сұрақ енді есептелмейді: орнына сол сабақтың басқа сұрағы шығады, соның бәрі дұрыс болғанда сабақ аяқталады. wg-data жоқ бетте сол төрт сұрақ қайта шешіледі. */
+  function initTest(form, id, showState) {
+    let D = null;
+    try { D = JSON.parse(document.getElementById("wg-data").textContent); } catch (e) { /* форматы жоқ сабақ */ }
+    const base = [...form.querySelectorAll(".mk-q")], res = form.querySelector("[data-mk-qres]"), N = base.length, ask = new Map(), next = D && [D.quiz, D.facts, D.terms, D.base].every(Array.isArray) ? spares(D) : null;
+    const tell = el('<p class="mk-again" tabindex="-1"></p>');
+    let live = base, tries = 0, passed = false;
+    if (next) base.forEach((q, i) => ask.set(q, { t: "b", s: (D.base[i] || [""])[0] }));
+    const picked = (q) => q.querySelector("input:checked"), right = (q) => q.querySelector(`input[value="${q.getAttribute("data-a")}"]`).closest(".mk-opt");
+    const dot = (s) => (/[.!?]$/.test(s) ? s : s + ".");
+
+    function mark(q) {
+      const pick = picked(q), good = !!pick && pick.value === q.getAttribute("data-a"), why = q.querySelector(".mk-why"), x = ask.get(q);
+      q.classList.toggle("is-ok", good);
+      q.classList.toggle("is-bad", !!pick && !good);
+      why.hidden = !pick;
+      // wg-data жоқ бетте дұрыс нұсқа бірінші қатеде ашылмайды: түсіндірмені оқып, өзің табасың; екінші толық әрекеттен кейін көрсетіледі
+      q.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", !!pick && (good || !!x || tries > 1) && o === right(q)));
+      if (x) {
+        const r = +q.getAttribute("data-a"), w = x.o ? x.o[r][2] : why.textContent, mine = x.o && !good ? ` ${esc(x.o[+pick.value][2])}` : "";
+        why.innerHTML = good ? `<b>Дұрыс.</b> ${esc(w)}` : `${mine ? `<b>Бұл нұсқа емес.</b>${mine} <br>` : ""}<b>Дұрысы: ${esc(dot(right(q).textContent.trim()))}</b> ${esc(w)}`;
+        note(x.t, x.s, good);
+      }
+      return good;
+    }
+    // Жаңа сұрақ сол қалыпта, қате кеткен сұрақтың дәл астында; одан бұрынғысы жиналады
+    function swap(q) {
+      let i = next.findIndex((x) => !seen.has(qkey(D.id, x.t, x.s)));
+      if (i < 0) {   // қор түгел өтілді: қайта басталады, бірақ қазір ғана көргені бірден келмейді
+        const now = live.map((p) => ask.get(p)).map((x) => qkey(D.id, x.t, x.s));
+        seen.clear(); next.push(...spares(D).filter((x) => !now.includes(qkey(D.id, x.t, x.s)))); i = 0;
+      }
+      const x = next.splice(i, 1)[0], no = q.querySelector(".mk-qn").textContent, name = `q${no}-${tries}`;
+      const f = el(`<fieldset class="mk-q is-new" data-a="${x.o.findIndex((o) => o[1])}"><legend><span class="mk-qn">${no}</span> <span><small>Жаңа сұрақ</small>${esc(x.q)}</span></legend>${x.o.map((o, j) => `<label class="mk-opt"><input type="radio" name="${name}" value="${j}"> <span>${esc(o[0])}</span></label>`).join("")}<p class="mk-why" hidden></p></fieldset>`);
+      ask.set(f, x); ask.get(q).f = f;
+      if (q.matches(".is-new")) q.querySelector("legend small").textContent = "Қате кеткен сұрақ";
+      base.concat([...form.querySelectorAll(".is-new")]).forEach((p) => { if ((ask.get(p) || {}).f === q) p.hidden = true; });
+      q.after(f);
+      return f;
+    }
+    // Бетті жаңартса не ертең қайтып келсе де, жауабы ашылған сұрақ (fmt.m-де әлі түзетілмегені) есептелмейді: орнында бірден жаңасы тұрады
+    const M = (load().fmt || {}).m, open = (k) => isObj(M) && isObj(M[k]) && [1, 2].includes(M[k].box);
+    if (next && !lessonState(id).quiz) {
+      Object.keys(isObj(M) ? M : {}).filter((k) => k.startsWith(id + ".") && open(k)).forEach((k) => seen.add(k));
+      live = base.map((q) => { if (!open(qkey(id, "b", ask.get(q).s))) return q; const f = swap(q); q.disabled = q.hidden = true; return f; });
+      const was = live.filter((q) => !base.includes(q));
+      if (was.length) { tell.textContent = `Өткен жолы қате кеткен ${was.length > 1 ? "сұрақтардың" : "сұрақтың"} орнына жаңа сұрақ берілді.`; was[0].before(tell); }
+    }
+
+    // Жауапсыз сұрақ туралы хабар ескірмейді: әр жауаптан кейін саны азаяды, бәрі белгіленсе - батырмаға шақырады
+    const left = (n) => { res.textContent = tell.textContent = n ? `Жауапсыз сұрақ: ${n}. Бәріне жауап берсең, бірге тексереміз.` : "Бәріне жауап бердің. Енді «Тексеру» батырмасын бас."; };
+    form.addEventListener("change", () => { if (/^Жауапсыз/.test(tell.textContent)) left(live.filter((q) => !picked(q)).length); });
+    form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const qs = [...form.querySelectorAll(".mk-q")];
-      let ok = 0, empty = 0;
-      qs.forEach((q) => {
-        const pick = q.querySelector("input:checked");
-        const good = pick && pick.value === q.getAttribute("data-a");
-        q.classList.toggle("is-ok", !!good);
-        q.classList.toggle("is-bad", !!pick && !good);
-        q.querySelector(".mk-why").hidden = !pick;
-        q.querySelectorAll(".mk-opt").forEach((o) => o.classList.toggle("is-right", !!pick && o.querySelector("input").value === q.getAttribute("data-a")));
-        if (good) ok++;
-        if (!pick) empty++;
-      });
-      const res = form.querySelector("[data-mk-qres]");
-      if (ok === qs.length) {
-        setLesson(id, { quiz: true, at: today(), t: lessonState(id).t || Date.now() });   // t - алғаш тапсырылған уақыты (мұғалім журналы, assets/js/ao-acad.js)
-        res.textContent = `${ok} / ${qs.length} дұрыс. Сабақ аяқталды ✓`;
-      } else res.textContent = `${ok} / ${qs.length} дұрыс.` + (empty ? ` Жауапсыз сұрақ: ${empty}.` : " Түсіндірмені оқып, қайта байқап көр.");
+      if (passed) return;
+      const empty = live.filter((q) => !picked(q));
+      if (next && empty.length) {   // толық емес жауап тексерілмейді: әйтпесе дұрысын бір-бірлеп байқап табуға болады
+        left(empty.length);   // нәтиже жолы телефонда төменгі мәзірдің астында қалады: себебі сұрақтың үстінде де тұрады
+        empty[0].before(tell);
+        tell.scrollIntoView({ block: "start" });
+        empty[0].querySelector("input").focus({ preventScroll: true });
+        return;
+      }
+      if (!empty.length) tries++;
+      const bad = live.filter((q) => !mark(q)), ok = N - bad.length;
+      if (!bad.length) {
+        const s = lessonState(id), K = window.CS50KZ;
+        setLesson(id, { quiz: true, at: today(), t: s.t || Date.now() });   // t - алғаш тапсырылған уақыты (мұғалім журналы, assets/js/ao-acad.js)
+        if (!s.quiz && K && K.bump) K.bump("trainer", 1);   // бүгінгі әрекет: сабақ тесті алғаш тапсырылғанда бір рет
+        res.textContent = tries > 1 && next ? `${live.length > 1 ? "Жаңа сұрақтардың бәрі дұрыс" : "Жаңа сұрақтың жауабы дұрыс"}. Сабақ аяқталды ✓` : `${ok} / ${N} дұрыс. Сабақ аяқталды ✓`;
+        if (next) {
+          passed = true; tell.remove();
+          form.querySelectorAll(".mk-q").forEach((q) => { q.disabled = true; });
+          const qa = res.closest(".mk-qa"), top = document.querySelector(".wg-ring .wg-top");
+          if (tries > 1) qa.after(el('<p class="mk-later">Қате кеткен сұрақтар ертең <a href="review.html">карточкаларды қайталау</a> бетінде қайта келеді.</p>'));
+          qa.classList.add("is-won");
+          qa.querySelector("button").hidden = true;
+          qa.prepend(el(`<b tabindex="-1">${top ? `<svg viewBox="36 36 48 48" aria-hidden="true">${top.outerHTML}</svg>` : ""}Шаңырақ ${s.quiz ? "орнында" : "көтерілді"}!</b>`));
+          qa.firstChild.focus({ preventScroll: true });
+          qa.scrollIntoView({ block: "start" });   // астындағы «Келесі сабақ» та экранға сыяды
+        }
+      } else if (next) {
+        bad.forEach((q) => { q.disabled = true; });
+        live.filter((q) => !bad.includes(q)).forEach((q) => { q.disabled = true; });
+        live = bad.map(swap);
+        res.textContent = `${ok} / ${N} дұрыс. Жаңа сұрақ: ${bad.length}.`;
+        tell.textContent = `${ok} / ${N} дұрыс. ` + (bad.length > 1 ? `Қате кеткен ${bad.length} сұрақтың дұрыс жауабы ашылды. Түсіндірмесін оқы да, әрқайсысының астындағы жаңа сұраққа жауап бер: бәрі дұрыс болса, тест өтеді.`
+          : "Қате кеткен сұрақтың дұрыс жауабы ашылды. Түсіндірмесін оқы да, астындағы жаңа сұраққа жауап бер: дұрыс болса, тест өтеді.");
+        bad[0].before(tell);
+        tell.scrollIntoView({ block: "start" });
+        tell.focus({ preventScroll: true });
+      } else res.textContent = `${ok} / ${N} дұрыс.` + (empty.length ? ` Жауапсыз сұрақ: ${empty.length}.` : " Түсіндірмені оқып, қайта байқап көр.");
       showState();
     });
-    showState();
   }
 
   // ================================================================ академия беті: прогресс және пакет
@@ -636,12 +806,105 @@
   }
 
   // Басқа академиялардың құралдарына ортақ көмекшілер (business.js: (root, h) => ...)
-  const H = { get, put, esc, field, readForm, fillForm, copyBtn, printOnly, words, fmt, today, ROOT, DATA, KEY };
+  const H = { get, put, esc, field, readForm, fillForm, copyBtn, printOnly, words, fmt, num, dec, tries, today, ROOT, DATA, KEY };
+  /* Пернетақта мен экран оқығышына ортақ көмек: 20 академияның әр құралы оны init()-те өзі алады, құралдың өз кодында ештеңе керек емес.
+     1. Фокус. Құрал тізімін қайта сызғанда басылған батырма жоғалады да, фокус бет басына түсіп қалады. Сонда ол өз орнына қайтады: жылжыған
+        жолдың сол батырмасына, өшірілсе - келесі жолдың батырмасына, тізім бос болса - «қосу» батырмасына. Фокусты құрал өзі берсе, тиіспейміз.
+     2. Нәтиже. Панель әр таңбадан кейін түгел оқылмайды: aria-live оның өзінен алынады, ал өзгеріс басылған соң 0,7 секундтан кейін
+        тек өзгерген жолдар (алдымен негізгі сан мен хабар) бір қысқа role="status" жолымен айтылады. */
+  const FOC = "button,select,textarea,input,summary,a[href],[tabindex]", can = (e) => !e.disabled && e.tabIndex >= 0 && !!e.getClientRects().length;
+  function assist(root) {
+    const say = el('<p class="sr-only" role="status" data-say></p>'), LIVE = "[data-live]", KEYS = ".mk-big,.mk-score,.mk-msg,.mk-qres,[data-msg]";
+    let last = null, base = null, timer = 0, click = false, hot = null, ptr = false;
+    root.after(say);
+    // ---- фокус
+    const kind = (c) => { const t = c.textContent.trim(); return [c.tagName, c.type, [...c.attributes].map((a) => a.name).filter((n) => n.startsWith("data-")), c.classList.contains("mk-x"), t.length < 3 ? t.replace(/\d/g, "") : ""].join("|"); };
+    const peers = (k) => [...root.querySelectorAll(FOC)].filter((c) => kind(c) === k);
+    const rowOf = (c, all) => { let r = c; while (all.length > 1 && r.parentElement !== root && all.filter((x) => r.parentElement.contains(x)).length === 1) r = r.parentElement; return r; };
+    const sig = (r) => r.textContent.trim().replace(/^\d+/, "") + [...r.querySelectorAll("input,select,textarea")].map((f) => "|" + f.value).join("");
+    const mark = (e) => {
+      const c = e.target.closest && e.target.closest(FOC);
+      if (!c || !root.contains(c)) { last = null; return; }
+      const k = kind(c), all = peers(k), up = [];
+      for (let p = c.parentElement; p && root.contains(p); p = p.parentElement) up.push(p);
+      last = { c, k, n: all.length, i: all.indexOf(c), s: c.tagName === "BUTTON" ? sig(rowOf(c, all)) : "", up, del: /өшір|алып таста/i.test((c.getAttribute("aria-label") || "") + c.textContent) };
+    };
+    const refocus = () => {
+      const a = document.activeElement;
+      if (!last || (last.c.isConnected && can(last.c)) || (a && a !== document.body && a !== last.c)) return;
+      const { k, n, s, up, del } = last, all = peers(k);
+      let i = Math.min(last.i, all.length - 1);
+      if (s && all.length === n) all.map((x, j) => [Math.abs(j - last.i), j]).sort((x, y) => x[0] - y[0]).some(([, j]) => sig(rowOf(all[j], all)) === s && ((i = j), true));
+      let t = all[i];
+      if (t && !can(t)) t = [...t.parentElement.querySelectorAll("button")].find((b) => can(b) && s) || all.slice(i).find(can) || all.find(can);   // шеткі жолда «жоғары» өшулі: қасындағы «төмен»
+      if (!t && del) t = [...root.querySelectorAll("button")].find((b) => can(b) && /қосу|^\s*\+/i.test(b.textContent));
+      if (ptr && !(t && t.tagName === "BUTTON")) return;   // тінтуір мен саусақ: экран пернетақтасы өзі ашылмайды, бет секірмейді
+      if (!t) { const p = up.find((x) => x.isConnected && x.textContent.trim()) || root; t = [...p.querySelectorAll(FOC)].find(can) || p; if (t === p) p.tabIndex = -1; }
+      t.focus({ preventScroll: true });
+      const r = t.getBoundingClientRect();
+      if (!ptr && (r.top < 70 || r.bottom > innerHeight - 90)) t.scrollIntoView({ block: "center" });
+      if (document.activeElement === t) mark({ target: t });
+    };
+    // ---- сан: құрал шығарған сома мен пайыз тар экранда ортасынан бөлінбейді
+    const glue = (n) => {
+      if (n.nodeType === 3) { const p = n.parentElement; if (p && /\d /.test(n.data) && !p.closest("pre,code,option,textarea,style")) { const t = whole(n.data); if (t !== n.data) n.data = t; } } else n.childNodes.forEach(glue);
+    };
+    // ---- нәтиже
+    const strip = () => root.querySelectorAll('[aria-live="polite"]').forEach((x) => { x.removeAttribute("aria-live"); x.setAttribute("data-live", ""); });
+    const lines = () => {
+      const out = [];
+      root.querySelectorAll(LIVE).forEach((x) => {
+        if (x.parentElement.closest(LIVE) && root.contains(x.parentElement.closest(LIVE))) return;
+        const L = [...x.querySelectorAll("p,li,tr,pre,h3,h4,dt,dd")].filter((q) => !q.querySelector("p,li,tr,pre"));
+        (L.length ? L : [x]).forEach((q) => {
+          if (!q.getClientRects().length) return;
+          const c = q.cloneNode(true);
+          c.querySelectorAll("button,svg,canvas,[aria-hidden=true]").forEach((b) => b.remove());
+          c.querySelectorAll("td,th,b,br,small,span").forEach((b) => b.after(" "));
+          (q.tagName === "PRE" ? c.textContent.split("\n") : [c.textContent]).forEach((t) => { t = t.replace(/\s+/g, " ").replace(/ ([,.;:!?])/g, "$1").replace(/(\d) %/g, "$1%").trim(); if (t) out.push([t, q.matches(KEYS) ? 0 : q.tagName === "TR" ? 2 : 1, q]); });
+        });
+      });
+      return out;
+    };
+    const tell = () => {
+      timer = 0;
+      const now = lines(), old = new Set(base.map((x) => x[0]));
+      let ch = now.filter((x) => !old.has(x[0]));
+      if (!ch.length && hot) ch = now.filter((x) => x[2] === hot || hot.contains(x[2])).slice(0, 1);   // сол жауап қайта берілді: хабарын қайталаймыз
+      base = now; click = false; hot = null;
+      if (!ch.length) return;
+      let t = "";
+      ch.sort((x, y) => x[1] - y[1]).some((x) => { if (t && t.length + x[0].length > 160) return true; t += (t ? (/[.,!?:;]$/.test(t) ? " " : ". ") : "") + x[0]; return false; });
+      if (t.length > 220) t = t.slice(0, 220).replace(/\s\S*$/, "") + "...";
+      say.textContent = ""; say.textContent = t;
+    };
+    const later = () => { clearTimeout(timer); timer = setTimeout(tell, 700); };
+    const act = (e) => { if (!base) base = lines(); if (e.type === "pointerdown") ptr = true; else if (e.type === "keydown") ptr = false; if (e.type !== "pointerdown") mark(e); if (e.type === "input" && timer) later(); if (e.type === "click") { click = true; hot = null; } else if (e.type === "input") click = false; };
+    strip();
+    glue(root);
+    root.querySelectorAll("output").forEach((o) => o.setAttribute("aria-live", "off"));   // жүгірткі мәнін өзі айтады
+    root.querySelectorAll("pre.mk-pre:not([tabindex])").forEach((x) => { x.tabIndex = 0; x.setAttribute("role", "group"); x.setAttribute("aria-label", "Дайын мәтін"); });   // биік мәтін өз ішінде жылжиды: пернетақтамен де оқылсын
+    ["focusin", "pointerdown", "keydown", "click", "change", "input"].forEach((t) => root.addEventListener(t, act, true));
+    ["focusin", "pointerdown"].forEach((t) => document.addEventListener(t, (e) => { if (!root.contains(e.target)) last = null; }, true));
+    const mo = new MutationObserver((ms) => {
+      strip();
+      ms.forEach((m) => { if (m.type === "characterData") glue(m.target); else m.addedNodes.forEach(glue); });
+      mo.takeRecords();
+      refocus();
+      if (!base) return;   // оқушы құралға әлі тимеді
+      const m = ms.filter((x) => x.attributeName !== "disabled").map((x) => (x.target.closest ? x.target : x.target.parentElement)).find((x) => x && x.closest(LIVE));
+      if (!m) return;
+      if (click && m.matches(KEYS)) hot = m;
+      later();
+    });
+    mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "hidden"] });
+  }
+
   function init() {
     Object.assign(TOOLS, window.AO17SkillTools || {});
     document.querySelectorAll(".mk-app[data-tool]").forEach((root) => {
       const f = TOOLS[root.getAttribute("data-tool")];
-      if (f) { try { f(root, H); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
+      if (f) { try { f(root, H); setTimeout(() => assist(root)); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
     });
     const art = document.querySelector("[data-mk-lesson]");
     if (art) initLesson(art);
@@ -649,5 +912,5 @@
     if (home) initHome(home);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  window.AO17Career = { checkBullet, fill };   // тесттер мен басқа беттер үшін
+  window.AO17Career = { checkBullet, fill, note, missed, qkey, spares, PACK };   // тесттер мен басқа беттер үшін (PACK - ao-wings.js: «Құрал» қанаты)
 })();

@@ -82,4 +82,16 @@ async function settleLogin(page, url) {
   await page.waitForURL(/login\.html/, { timeout: 15_000 }).catch(() => {});
   await page.waitForLoadState("load").catch(() => {});
 }
-module.exports = { OWN, ownLectures, ROOT, PAGES, routePyodide, blockFonts, routeSupabase, collectErrors, addAxe, settleLogin };
+// Түс пен орын орныққанша күтеді (axe мен өлшеу алдында). Ата элементтің түсі ауысқанда балаларында жаңа transition басталады:
+// сондықтан бір рет емес, төрт кадр қатарынан тыныш болғанша қараймыз. Шегі - 4 с.
+async function calm(page) {
+  await page.evaluate(() => new Promise((done) => {
+    const end = performance.now() + 4000;
+    let quiet = 0;
+    const live = () => document.getAnimations().some((a) => a.playState === "running" && a.timeline === document.timeline && a.effect && Number.isFinite(a.effect.getComputedTiming().endTime));
+    const tick = () => { quiet = live() ? 0 : quiet + 1; if (quiet > 3 || performance.now() > end) done(); else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }));
+}
+
+module.exports = { OWN, ownLectures, ROOT, PAGES, routePyodide, blockFonts, routeSupabase, collectErrors, addAxe, calm, settleLogin };

@@ -219,6 +219,27 @@ test("дәлел іздеуші: дұрыс жауап + қате дәлел, д
   expect(errs).toEqual([]);
 });
 
+test("дәлел іздеуші: нұсқалар араласады, түсіндірмедегі әріп экрандағымен бірдей", async ({ page }) => {
+  await page.goto("academy/sat/evidence.html");
+  await page.evaluate(() => { Math.random = () => 0; });   // келесі мәтіннен бастап рет белгілі: 1, 2, 3, 0
+  const solve = async () => {
+    const it = await page.evaluate((q) => window.SAT_EVIDENCE.find((x) => x.q === q), await page.locator("#ev-q").innerText());
+    await page.click(`#ev-opts [data-c="${it.ans}"]`);
+    for (const k of it.sets[0]) await page.click(`#ev-text [data-i="${k}"]`);
+    await page.click("#ev-check");
+  };
+  await solve();
+  await page.click("#ev-next");
+  expect(await page.locator("#ev-opts button").evaluateAll((l) => l.map((b) => [b.dataset.c, b.querySelector("i").textContent]))).toEqual([["1", "A"], ["2", "B"], ["3", "C"], ["0", "D"]]);
+  await solve();
+  await expect(page.locator("#ev-fb")).toContainText("D нұсқасын 5-сөйлем тікелей дәлелдейді");
+  for (let k = 0; k < 4; k++) { await page.click("#ev-next"); if (k < 3) await solve(); }
+  await page.click('#ev-opts [data-c="0"]');   // e6: ескертпе қате нұсқаны әрпімен атайды
+  await page.click('#ev-text [data-i="2"]');
+  await page.click("#ev-check");
+  await expect(page.locator("#ev-fb")).toContainText("қате нұсқаны (A) қолдайды");
+});
+
 test("емтихан банкі: құрылым, түсіндірмелер, grid-in жауап пішімдері", async ({ page }) => {
   await page.goto("academy/sat/exam.html");
   const r = await page.evaluate(() => {

@@ -1,0 +1,74 @@
+/* © 2026 AO17 командасы. All Rights Reserved. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
+/* Формат жолағы мен «Ойын мен карточка» бөлімінің қаңқасы (tools/academy/winglite.py). Карточканың өзі - ao-wings-lite-cards.css, батырма басылғанда. */
+.wl-strip { --wl: var(--a2, var(--accent)); margin: 14px 0 20px; }
+.wl-strip ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wl-strip li { margin: 0; }
+.wl-strip a { height: 100%; }
+.wl-strip a, .content .wl-strip a { position: relative; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 6px 14px 6px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: 600 .92rem/1.2 var(--font, Inter, InterA, InterR, sans-serif); text-decoration: none; transition: border-color .15s, background .15s; }
+.wl-strip a:hover, .content .wl-strip a:hover { border-color: var(--wl); text-decoration: none; }
+.wl-strip a:focus-visible, .wl .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.content .wl-strip a span, .content .wl-strip a small { text-decoration: none; }
+.wl-strip small { display: block; margin-top: 2px; color: var(--muted); font-size: .78rem; font-weight: 500; }
+.wl-i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.wl-strip .wl-i { color: var(--wl); }
+/* аяқталған формат: түс емес, белгі айтады */
+.wl-strip a.is-on { border-color: var(--ok); padding-right: 34px; }
+.wl-strip a.is-on::after { content: ""; position: absolute; right: 13px; top: 50%; width: 11px; height: 6px; margin-top: -6px; border: solid var(--ok); border-width: 0 0 2.4px 2.4px; transform: rotate(-45deg); }
+.wl { margin: 40px 0 28px; padding: 24px 0 0; border-top: 2px solid var(--a2, var(--accent)); scroll-margin-top: 24px; }
+.content .wl .wl-h { margin: 0 0 6px; padding: 0; border: 0; font: 700 1.45rem/1.25 var(--display); }
+.content .wl .wl-h::before { content: none; }
+.wl .wl-p { max-width: 42.9em; margin: 0 0 14px; color: var(--muted); }
+.wl .wl-acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.wl .wl-acts .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin: 0; }
+.wl-box { scroll-margin-top: 48px; }
+/* жолақтан секіргенде тақырып жабысқақ сабақ жолағының (academy.js: .lbar) астында қалмайды */
+.gd-sec, .l3-comic, .l3-step, #s-film, #s-comic { scroll-margin-top: 60px; }
+@media (scripting: none) { .wl-acts, .wl-box { display: none !important; } }
+:root[data-theme="dark"] .wl-strip, :root[data-theme="dark"] .wl { --wl: var(--a, var(--accent)); }
+:root[data-theme="dark"] .wl { border-top-color: var(--a, var(--accent)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wl-strip, :root:not([data-theme="light"]) .wl { --wl: var(--a, var(--accent)); }
+  :root:not([data-theme="light"]) .wl { border-top-color: var(--a, var(--accent)); }
+}
+@media (max-width: 560px) {
+  .wl-strip ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wl-strip li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .wl-strip a { padding-left: 10px; }
+  .wl .wl-acts .btn { flex: 1 1 40%; justify-content: center; padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .wl-strip a { transition: none; } }
+html.reduce-motion .wl-strip a { transition: none; }
+@media print { .wl-strip, .wl { display: none; } }
+/* Кино-түсіндірудің батырмалары телефонда саусаққа сай (academy.css-тегі 38 px) */
+@media (max-width: 860px) {
+  .ac-cine .cn-b { min-width: 44px; min-height: 44px; }
+  .ac-cine .cn-tabs button { min-height: 44px; }
+}
+.ac-cine .cn-tabs button span { font-size: 12px; }
+@media (max-width: 560px) {
+  /* 3D зертхана лекциясындағы «Көшіру» мен CS зертханасының батырмалары (лекциядағысы - style.css, pointer: coarse); бит қатары айналмай, келесі жолға түседі */
+  .l3-steps pre .copy-btn, .l3-step pre .copy-btn, .l3-blk pre .copy-btn { top: 2px; right: 2px; min-width: 44px; min-height: 44px; padding: 0 12px; }
+  .ac-lab button, .ac-lab input, .ac-lab select, .ac-worked button, .content .ac-proof-btn, .content .ac-setin, .content .aov-ctl input[type="range"] { min-height: 44px; }
+  .content .ac-ex pre :is(.copy-btn, .run-btn) { top: 2px; min-width: 44px; min-height: 44px; padding: 0 12px; }
+  .content .ac-ex pre { padding-top: 52px; }
+  .content .ac-ex pre .copy-btn { right: 6px; }
+  .content .ac-ex pre .run-btn { right: 84px; }
+  .content .ac-ex pre[data-lang]::before { right: auto; left: 14px; }
+  .ac-bits > div { flex-wrap: wrap; }
+}
+/* Лекция телефонда: кестедегі сөз ортасынан бөлінбейді (сыймаса, кесте өз ішінде айналады), PDF батырмасы саусаққа сай */
+@media (max-width: 560px) {
+  .content:has(.lecture-head) :is(td, th), .content:has(.lecture-head) :is(td, th) :is(p, li) { overflow-wrap: break-word; }
+  .content:has(.lecture-head) table :is(td, th) { padding-inline: 8px; }
+  .lecture-meta .print-btn { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Гид (IELTS/SAT): кестедегі сөз ортасынан бөлінбейді, кең кесте өз қорабында айналады */
+.gd-tab { max-width: 100%; margin: 10px 0; overflow-x: auto; }
+.gd-part .gd-tab table { display: table; max-width: none; margin: 0; overflow: visible; }
+.gd-tab :is(td, th), .gd-tab :is(td, th) * { overflow-wrap: normal; word-break: normal; }
+.gd-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .gd .gd-predict button, .gd .gd-form input, .gd .gd-form select, .gd .gd-form button, .gd .tt-hints button { min-height: 44px; }
+}
+.aov .cell :is(span, small), .ac-float .bt { font-size: 12px; }
+.gd-exs { grid-template-columns: minmax(0, 1fr); }

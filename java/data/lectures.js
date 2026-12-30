@@ -235,7 +235,7 @@ window.CS50KZ_COURSE_LECTURES["java"] = [
     "id": "exercises"
    }
   ],
-  "minutes": 42,
+  "minutes": 43,
   "quiz": 8,
   "tasks": 5,
   "task": "exercises"

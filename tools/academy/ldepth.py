@@ -752,7 +752,7 @@ def _cli():
         if not page.exists():
             errs.append(f"{lid}: academy/{mod}/{slug}.html беті жоқ (атауы <модуль>_<сабақ>.py, мысалы m09_l02.py)")
             continue
-        html_ = page.read_text(encoding="utf-8")
+        html_ = re.sub(r'<span class="nb">([^<]*)</span>', r"\1", page.read_text(encoding="utf-8"))   # жол бөлмейтін қаптаманы build.py кейін қосады
         for k, block in ({} if e else blocks(D, key)).items():
             if block not in html_:
                 errs.append(f"{lid}: бетте «{k}» блогы дерекпен сәйкес емес - python3 tools/build.py іске қосыңыз")

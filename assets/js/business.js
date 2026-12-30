@@ -6,11 +6,16 @@
 (function () {
   "use strict";
   const num = (v, d) => { const x = parseFloat(String(v).replace(",", ".").replace(/\s/g, "")); return isFinite(x) ? x : d; };
-  const pct = (x) => `${Math.round(x * 1000) / 10}%`;
+  const pct = (x) => `${Math.round(x * 1000) / 10}%`.replace(".", ",");
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
 
   // ================================================================ 1. Мәселенің сипаттамасы
-  const SOLUTION = /(қосымша|бот|сайт|платформа|app\b|приложение|AI|блокчейн)/i;
+  // Шешім сөздері - бүтін сөз ретінде, қазақша жалғауымен («ботты», «сайттың», «қосымшалар»). \b кирилл әрпін сөз деп санамайды,
+  // сондықтан шекара \p{L} арқылы. «Ботқа» (тамақ), «ботаника» және «қосымша 20 минут» шешім емес.
+  const SOLUTION = (() => {
+    const end = "(?:лар|дар|тар|лер|дер|тер)?(?:ымыз|ыңыз|мыз|ңыз|сы|ым|ың|ы|м|ң)?(?:ның|дың|тың|нің|дің|тің|нда|нан|дан|тан|мен|бен|пен|ны|ды|ты|на|ға|да|та|н)?";
+    return new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:(?:бот|сайт|платформа|блокчейн)${end}|сайтқа|қосымша(?!\\s+(?:\\p{N}|уақыт|ақша|шығын|сабақ|жұмыс|күш|төле))${end}|приложени[еяй]|app|AI)(?![\\p{L}\\p{N}])`, "iu");
+  })();
   T.problem = (root, h) => {
     const F = [["who", "Кім (нақты топ)", "үлкен үзілісте асханаға баратын 7-11 сынып оқушылары"], ["when", "Қашан, қаншалықты жиі", "күн сайын, үлкен үзілісте"],
       ["pain", "Не қиын", "кезекте 10-15 минут тұрады"], ["now", "Қазір не істейді", "көбі тамақсыз сабаққа қайтады"], ["cost", "Бұл оларға не тұрады", "күнде түскі ас пен 15 минут"]];
@@ -21,17 +26,17 @@
       const v = h.readForm(root), f = (k) => (v[k] || "").trim();
       const checks = [
         ["Нақты адам", f("who").split(/\s+/).length >= 3 && !/^(барлығы|бәрі|адамдар|everyone|all)$/i.test(f("who")), "«Барлығы» емес: кім, қай жерде, қай жағдайда."],
-        ["Жиі қайталанады", /\d|күн|апта|ай\b|сайын|жиі|әр /i.test(f("when")), "Қаншалықты жиі: күн сайын, аптасына, әр сабақта..."],
+        ["Жиі қайталанады", /\d|күн|апта|(?<!\p{L})ай(?:ы|ына|да|дан|лық)?(?!\p{L})|сайын|жиі|(?<!\p{L})әр /iu.test(f("when")), "Қаншалықты жиі: күн сайын, аптасына, әр сабақта..."],
         ["Ауыр және шешімсіз айтылған", f("pain").length >= 12 && !SOLUTION.test(f("pain")), SOLUTION.test(f("pain")) ? "Мұнда шешім сөзі бар: мәселені өнімсіз сипатта." : "Нақты не қиын екенін жаз."],
         ["Қазіргі амалы бар", f("now").length >= 8, "Адамдар қазір не істейді? Кезекте тұрады, басқа жерден алады, ештеңе істемейді..."],
         ["Шығыны айтылған", /\d|уақыт|минут|сағат|ақша|теңге|₸|жүйке/i.test(f("cost")), "Уақыт, ақша не жүйке: санмен болса, тіпті жақсы."],
       ];
-      const n = checks.filter((c) => c[1]).length;
-      root.querySelector("[data-s]").innerHTML = `<b>${n} / 5</b> ${n >= 4 ? "Мәселе анық: енді клиенттермен сөйлесіп тексер." : "Әлсіз белгілерді түзет."}`;
+      const n = checks.filter((c) => c[1]).length, keys = ["who", "when", "pain", "now", "cost"], blank = keys.every((k) => !f(k));
+      root.querySelector("[data-s]").innerHTML = `<b>${n} / 5</b> ${blank ? "Өрістерді толтыра баста: бағасы осында шығады." : n >= 4 ? "Мәселе анық: енді клиенттермен сөйлесіп тексер." : "Әлсіз белгілерді түзет."}`;
       root.querySelector("[data-o]").textContent = f("who") && f("pain")
         ? `${f("who")[0].toUpperCase() + f("who").slice(1)} ${f("when")} ${f("pain")}${f("now") ? `, сондықтан ${f("now")}` : ""}${f("cost") ? `. Бұл оларға ${f("cost")} тұрады` : ""}.`.replace(/\s+/g, " ").replace(/\.\./g, ".")
         : "«Кім» мен «Не қиын» толтырылса, мұнда мәселенің сөйлемі шығады.";
-      root.querySelector("[data-r]").innerHTML = checks.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
+      root.querySelector("[data-r]").innerHTML = checks.map(([t, ok, tip], i) => `<li class="${ok ? "is-ok" : f(keys[i]) ? "is-no" : ""}"><b>${ok ? "✓" : f(keys[i]) ? "✗" : "○"} ${h.esc(t)}</b>${ok ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
       h.put("problem", { ...v, score: n });
     };
     root.addEventListener("input", draw);
@@ -59,7 +64,7 @@
         <td><button type="button" class="mk-x" data-del="${i}" aria-label="${h.esc(r.who)}: өшіру">×</button></td></tr>`).join("");
       if (!log.length) { root.querySelector("[data-sum]").textContent = "Әзірге сұхбат жоқ. Мақсат - он сұхбат."; return; }
       const avg = log.reduce((s, r) => s + r.pain, 0) / log.length, hi = log.filter((r) => r.pain >= 4).length;
-      root.querySelector("[data-sum]").innerHTML = `<b>${log.length}</b> сұхбат · орташа ауырлық <b>${avg.toFixed(1)}</b> · ауыр деп бағалағандар (4-5): <b>${hi}</b> (${Math.round(100 * hi / log.length)}%)`
+      root.querySelector("[data-sum]").innerHTML = `<b>${log.length}</b> сұхбат · орташа ауырлық <b>${avg.toFixed(1).replace(".", ",")}</b> · ауыр деп бағалағандар (4-5): <b>${hi}</b> (${Math.round(100 * hi / log.length)}%)`
         + (log.length >= 10 ? " · Он сұхбат бар ✓" : ` · тағы ${10 - log.length} сұхбат`);
     };
     const form = root.querySelector("[data-add]");
@@ -153,20 +158,26 @@
 
   // ================================================================ 6. Бірлік экономикасы
   T.unit = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${h.field("arpu", "ARPU: клиенттің айлық төлемі, ₸", "15000", "number")}${h.field("gm", "Жалпы маржа, %", "80", "number")}</div>
+    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${h.field("arpu", "ARPU: клиенттің айлық төлемі, ₸", "15000", "number")}${h.field("gm", "Жалпы маржа, %", "60", "number")}</div>
       <div class="mk-row">${h.field("churn", "Айлық кету үлесі (churn), %", "4", "number")}${h.field("cac", "CAC: бір клиентті тарту, ₸", "36000", "number")}</div></div>
       <div class="mk-out" aria-live="polite"><div class="mk-kpis" data-k></div><p class="mk-note" data-n></p></div></div>`;
     h.fillForm(root, h.get("unit", null));
+    const tried = h.tries(root, "unit", [
+      ["Клиенттің өтелу мерзімін 3 айға не одан азға түсір.", (x) => x.pay > 0 && x.pay <= 3, "Өтелу мерзімі = CAC / айлық жалпы пайда: тартуды арзандату да, айлық пайданы көбейту де оны қысқартады."],
+      ["Айлық төлемді 15 000 ₸, маржаны 60% қалдырып, тек кету үлесімен LTV-ді 400 000 ₸-ден асыр.", (x) => x.arpu === 15000 && Math.abs(x.gm - .6) < 1e-9 && x.ltv > 400000, "Кету үлесі екі есе азайса, орташа өмір де, LTV де екі есе өседі."],
+      ["LTV / CAC арақатынасы 1-ден аз болатын жағдай құр.", (x) => x.ratio > 0 && x.ratio < 1, "Мұндайда әр жаңа клиент шығын әкеледі: сатылым өскен сайын залал да өседі."],
+    ]);
     const draw = () => {
       const v = h.readForm(root), arpu = num(v.arpu, 0), gm = num(v.gm, 0) / 100, ch = num(v.churn, 0) / 100, cac = num(v.cac, 0);
       const gp = arpu * gm, life = ch > 0 ? 1 / ch : 0, ltv = gp * life, ratio = cac > 0 ? ltv / cac : 0, pay = gp > 0 ? cac / gp : 0;
-      const k = [["Айлық жалпы пайда", gp ? `${h.fmt(gp)} ₸` : "-"], ["Орташа өмір", life ? `${Math.round(life * 10) / 10} ай` : "-"], ["LTV", ltv ? `${h.fmt(ltv)} ₸` : "-"],
-        ["LTV / CAC", ratio ? (Math.round(ratio * 10) / 10).toFixed(1) : "-"], ["Өтелу мерзімі", pay ? `${Math.round(pay * 10) / 10} ай` : "-"]];
+      const k = [["Айлық жалпы пайда", gp ? `${h.fmt(gp)} ₸` : "-"], ["Орташа өмір", life ? `${h.dec(life)} ай` : "-"], ["LTV", ltv ? `${h.fmt(ltv)} ₸` : "-"],
+        ["LTV / CAC", ratio ? h.dec(ratio, 2) : "-"], ["Өтелу мерзімі", pay ? `${h.dec(pay)} ай` : "-"]];
       root.querySelector("[data-k]").innerHTML = k.map(([t, x]) => `<p><span>${t}</span><b>${x}</b></p>`).join("");
       root.querySelector("[data-n]").textContent = !ratio ? "Төрт санды енгіз." : ratio < 1 ? "LTV CAC-тан аз: әр жаңа клиент шығын әкеледі. Бағаны, маржаны не клиентті ұстап қалуды жақсарт, не арзанырақ арна ізде."
-        : ratio < 3 ? "Клиент тарту ақталады, бірақ қор аз. Жиі айтылатын бағдар - 3:1 шамасы, бірақ ол салаға қарай өзгереді: churn-ді азайту LTV-ді ең тез өсіреді."
+        : ratio < 3 ? "Клиент тарту ақталады, бірақ қор аз. Жиі айтылатын бағдар - 3:1 шамасы, бірақ ол салаға қарай өзгереді. Төрт санды кезекпен 10%-ға жақсартып көр: қайсысы арақатынасты көбірек өсіреді?"
         : "Клиент тарту тиімді. Енді болжам емес, нақты деректермен тексер: алғашқы клиенттердің churn-і мен CAC-ын өлше.";
       h.put("unit", { ...v, ltv: Math.round(ltv), ratio: Math.round(ratio * 100) / 100 });
+      tried({ arpu, gm, ltv, ratio, pay });
     };
     root.addEventListener("input", draw);
     draw();
@@ -237,7 +248,7 @@
   T.channels = (root, h) => {
     const saved = h.get("channels", null);
     const base = saved && saved.rows ? saved.rows : (h.DATA.ch || []).map(([n]) => [n, 5, 5, 5]);
-    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Impact</th><th scope="col">Confidence</th><th scope="col">Ease</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Әсері (I)</th><th scope="col">Сенімділік (C)</th><th scope="col">Оңайлығы (E)</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Арна қосу</button></p><div class="mk-out" aria-live="polite"><h3>30 күндік жоспар</h3><ol class="mk-tips" data-o></ol></div>`;
     const tb = root.querySelector("[data-rows]");
     const sc = (k, v, n) => `<td><input type="number" min="1" max="10" data-${k} value="${v}" aria-label="${h.esc(n)}: ${k.toUpperCase()}"></td>`;
@@ -245,7 +256,7 @@
     base.forEach((r) => addRow(...r));
     const draw = () => {
       const cl = (x) => Math.min(10, Math.max(1, num(x, 5)));
-      const rs = [...tb.querySelectorAll("tr")].map((tr) => { const r = [tr.querySelector("[data-n]").value.trim(), cl(tr.querySelector("[data-i]").value), cl(tr.querySelector("[data-c]").value), cl(tr.querySelector("[data-e]").value)]; tr.querySelector("[data-ice]").textContent = ((r[1] + r[2] + r[3]) / 3).toFixed(1); return r; });
+      const rs = [...tb.querySelectorAll("tr")].map((tr) => { const r = [tr.querySelector("[data-n]").value.trim(), cl(tr.querySelector("[data-i]").value), cl(tr.querySelector("[data-c]").value), cl(tr.querySelector("[data-e]").value)]; tr.querySelector("[data-ice]").textContent = ((r[1] + r[2] + r[3]) / 3).toFixed(1).replace(".", ","); return r; });
       const rank = rs.filter((r) => r[0]).map((r) => [r[0], (r[1] + r[2] + r[3]) / 3]).sort((a, b) => b[1] - a[1]);
       const [a, b] = rank;
       root.querySelector("[data-o]").innerHTML = a ? [
@@ -308,7 +319,7 @@
   T.pitch = (root, h) => {
     const sl = h.DATA.slides || [];
     root.innerHTML = `<div class="mk-grid2"><div>${sl.map(([k, t, tip], i) => h.field(k, `${i + 1}. ${t}`, tip, "area")).join("")}</div>
-      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><pre class="mk-pre" data-o></pre><p><button type="button" class="btn secondary" data-copy>Көшіру</button></p></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><pre class="mk-pre" data-o tabindex="0" role="region" aria-label="Питчтің мәтіні"></pre><p><button type="button" class="btn secondary" data-copy>Көшіру</button></p></div></div>`;
     h.fillForm(root, h.get("pitch", null));
     const md = (v) => sl.map(([k, t], i) => `## ${i + 1}. ${t}\n${(v[k] || "").trim() || "..."}`).join("\n\n");
     const draw = () => {
@@ -331,7 +342,7 @@
     const def = [["Әлия", 15, 3, 2, 0], ["Дәулет", 10, 2, 2, 0], ["Ержан", 15, 3, 2, 0]];
     root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Үлестер кестесі"><table class="mk-tab mk-eq"><thead><tr><th scope="col">Аты</th><th scope="col">Сағат / апта</th><th scope="col">Рөлдің салмағы (1-3)</th><th scope="col">Тәуекел (1-3)</th><th scope="col">Салған ақшасы, ₸</th><th scope="col">Үлес</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Адам қосу</button></p>
-      <div class="mk-out" aria-live="polite"><div class="mk-eqbar" data-bar aria-hidden="true"></div><p class="mk-note">Есеп: уақыт (аптасына сағат, ең көбі 40) + рөл × 10 + тәуекел × 5 + салған ақшасының үлесі × 30 ұпай. Бұл - әңгіменің басы, заңгерлік кеңес емес.
+      <div class="mk-out" aria-live="polite"><div class="mk-eqbar" data-bar aria-hidden="true"></div><p class="sr-only" data-sr></p><p class="mk-note">Есеп: уақыт (аптасына сағат, ең көбі 40) + рөл × 10 + тәуекел × 5 + салған ақшасының үлесі × 30 ұпай. Бұл - әңгіменің басы, заңгерлік кеңес емес.
         Үлеске әдетте vesting қолданылады: мысалы, төрт жыл бойы біртіндеп, бірінші жыл толмай ештеңе берілмейді (cliff).</p></div>`;
     const tb = root.querySelector("[data-rows]");
     const inp = (k, v, n, t) => `<td><input ${t ? `type="number" min="0"` : ""} data-${k} value="${h.esc(v)}" aria-label="${h.esc(n)}: ${k}" autocomplete="off"></td>`;
@@ -347,6 +358,7 @@
       const share = pts.map((p) => p / tot);
       [...tb.querySelectorAll("[data-p]")].forEach((td, i) => { td.textContent = pct(share[i]); });
       root.querySelector("[data-bar]").innerHTML = share.map((s, i) => `<i style="flex-grow:${s};background:${COL[i % COL.length]}" title="${h.esc(rs[i][0])}"><span>${h.esc(rs[i][0])} ${pct(s)}</span></i>`).join("");
+      root.querySelector("[data-sr]").textContent = share.map((s, i) => `${rs[i][0]} ${pct(s)}`).join(", ");
       h.put("equity", { rows: rs, share: share.map((s) => Math.round(s * 1000) / 10) });
     };
     root.addEventListener("input", draw);

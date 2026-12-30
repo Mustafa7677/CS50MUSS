@@ -447,7 +447,7 @@
         okN++; streak++;
         const gain = 10 + Math.min(10, (streak - 1) * 2);
         score += gain;
-        fb.innerHTML = `✅ Дұрыс! +${gain} ұпай${streak > 1 ? ` · серия ${streak}` : ""}. Жылдамдық артты.`;
+        fb.innerHTML = `✅ Дұрыс! +${gain} ұпай${streak > 1 ? ` · қатарынан ${streak}` : ""}. Жылдамдық артты.`;
         ctx.sfx("ok");
         delay = step ? 1200 : 700;
       } else {
@@ -594,13 +594,13 @@
     };
     ctx.intro({
       lead: `<b>${TOTAL} секунд</b> ішінде мүмкіндігінше көп сұраққа жауап бер.`,
-      rules: [["⏱", `${TOTAL} секунд: уақыт бітсе, ойын аяқталады`], ["🔥", "Әр дұрыс жауап +10 ұпай; қатарынан 3+ дұрыс жауап серия бонусын береді"], ["⌨️", "Қате жауап сериясын үзеді. Жауап: 1-4 пернелері немесе батырмалар"]],
+      rules: [["⏱", `${TOTAL} секунд: уақыт бітсе, ойын аяқталады`], ["🔥", "Әр дұрыс жауап +10 ұпай; қатарынан 3 не одан көп дұрыс жауап қосымша ұпай береді"], ["⌨️", "Қате жауап қатарды үзеді. Жауап: 1-4 пернелері немесе батырмалар"]],
     }).onclick = start;
 
     function start() {
       ctx.sfx("tick");
       document.addEventListener("keydown", keyH);
-      stage.innerHTML = `<div class="g-hud gx-bhud"><span>Ұпай: <b class="ga-score">0</b></span><span>Серия: <b class="ga-streak">0</b></span><span class="ga-topic"></span><span class="gx-combo" hidden></span><span class="g-time ga-clock gx-ring" role="timer" aria-live="off" style="--p:100">⏱ ${TOTAL}</span></div>
+      stage.innerHTML = `<div class="g-hud gx-bhud"><span>Ұпай: <b class="ga-score">0</b></span><span>Қатарынан: <b class="ga-streak">0</b></span><span class="ga-topic"></span><span class="gx-combo" hidden></span><span class="g-time ga-clock gx-ring" role="timer" aria-live="off" style="--p:100">⏱ ${TOTAL}</span></div>
         <div class="g-bar" aria-hidden="true"><i class="ga-tbar"></i></div>
         <div class="ga-qbox"></div><div class="g-fb" role="status" aria-live="polite"></div>
         <p class="ga-hint">1-4 пернелері жауап береді</p>`;
@@ -642,7 +642,7 @@
         good++; streak++; best = Math.max(best, streak);
         const bonus = streak >= 3 ? Math.min(10, (streak - 2) * 2) : 0;
         score += 10 + bonus;
-        fb.textContent = `✅ +${10 + bonus}${bonus ? ` (серия бонусы +${bonus})` : ""}`;
+        fb.textContent = `✅ +${10 + bonus}${bonus ? ` (қатарынан дұрыс: +${bonus})` : ""}`;
         ctx.sfx("ok"); d = 350;
       } else { streak = 0; fb.textContent = "❌ Қате. Дұрыс жауап жасыл түспен көрсетілген."; ctx.sfx("bad"); d = 900; }
       $(".ga-score", stage).textContent = score; $(".ga-streak", stage).textContent = streak;
@@ -652,7 +652,7 @@
     }
     function finish() {
       if (ended) return; ended = true; clearInterval(tm); document.removeEventListener("keydown", keyH);
-      ctx.finish({ score, max: 300, title: "Уақыт бітті! ⏱", lines: [`Жауап берілген сұрақ: ${ans}, дұрыс: ${good}`, `Ең ұзақ серия: ${best}`, ans ? `Дәлдік: ${Math.round((good / ans) * 100)}%` : "Жауап берілмеді"] });
+      ctx.finish({ score, max: 300, title: "Уақыт бітті! ⏱", lines: [`Жауап берілген сұрақ: ${ans}, дұрыс: ${good}`, `Қатарынан ең көбі: ${best}`, ans ? `Дәлдік: ${Math.round((good / ans) * 100)}%` : "Жауап берілмеді"] });
     }
   }
 
@@ -774,6 +774,6 @@
 
   G.register({ id: "runner", title: "Code Runner", icon: "🎮", color: "#2563eb", blurb: "Жүгір және дұрыс Python кодының жолына өт. Әр жауаптан кейін жылдамырақ.", start: runner });
   G.register({ id: "bughunt", title: "Bug Hunter", icon: "🐛", color: "#d9480f", blurb: "C, C++, Java, Python, JavaScript кодындағы қате жолды тап, түзетуін оқы.", start: bughunt });
-  G.register({ id: "battle", title: "Code Battle", icon: "⚔️", color: "#c2255c", blurb: "60 секунд: мүмкіндігінше көп сұраққа жауап бер, серия бонусын жина.", start: battle });
+  G.register({ id: "battle", title: "Code Battle", icon: "⚔️", color: "#c2255c", blurb: "60 секунд: мүмкіндігінше көп сұраққа жауап бер, қатарынан дұрыс жауапқа қосымша ұпай ал.", start: battle });
   G.register({ id: "algo", title: "Algorithm Race", icon: "🧠", color: "#0f766e", blurb: "Араласқан алгоритм қадамдарын дұрыс ретке келтір.", start: algo });
 })();

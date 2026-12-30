@@ -4,7 +4,7 @@
 // мұғалім мен оқушыға жабық, дерекқор жаңартылмаса - түсінікті хабар, телефонда бет көлденең жылжымайды.
 // Нақты құқықты дерекқор тексереді: supabase/platform_test.sql. Мұнда Supabase толық моктелген.
 const { test, expect } = require("@playwright/test");
-const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe, calm } = require("../support/helpers");
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
 const now = Date.now();
@@ -93,7 +93,7 @@ async function mock(context, role, over = {}) {
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // кешіккен блоктар (MFA ұсынысы) мен анимациялар орнына келгенше күтеміз: әйтпесе axe аралық түсті өлшейді
-  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
+  await calm(page);
   await page.waitForTimeout(50);
   // тегіс айналу тоқтағанша күтеміз: әйтпесе axe жабысқақ мәзір астындағы түсті өлшейді
   await page.evaluate(() => new Promise((done) => {
@@ -180,7 +180,7 @@ test("басқару орталығы: шолу, пайдаланушылар (�
   await page.locator('[data-form="audit"] select').selectOption("access.grant");
   await page.locator('[data-form="audit"] button').click();
   await expect(au).toHaveCount(1);
-  await expect(au.nth(0)).toContainText("Доступ ашылды");
+  await expect(au.nth(0)).toContainText("Рұқсат ашылды");
   expect(await axeClean(page)).toEqual([]);
   expect(errs).toEqual([]);
 });
@@ -325,7 +325,7 @@ test("Платформа: техникалық жұмыс режимі (қосу
   const data = JSON.parse(require("fs").readFileSync(await file.path(), "utf8"));
   expect(data).toMatchObject({ format: "ao17-backup", version: 1 });
   expect(data.tables.ao_profiles).toHaveLength(4);
-  await expect(pane.locator("[data-emsg]")).toContainText("4 пайдаланушы, 2 класс, 3 тест, 7 әрекет");
+  await expect(pane.locator("[data-emsg]")).toContainText("4 пайдаланушы, 2 сынып, 3 тест, 7 әрекет");
   // хабар мұғалім панелінде де
   await page.goto("admin.html");
   await expect(page.locator(".ao-maint")).toContainText("Дерекқор жаңартылуда, 20:00-ге дейін");

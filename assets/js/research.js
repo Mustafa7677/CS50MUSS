@@ -8,7 +8,7 @@
   "use strict";
   const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/\s/g, "")); return isFinite(x) ? x : d; };
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const f2 = (x) => String(+(+x).toFixed(2));
+  const f2 = (x) => String(+(+x).toFixed(2)).replace(".", ",");   // оқырманға шығатын бөлшек: үтірмен
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
   const tokens = (s) => String(s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
@@ -16,7 +16,13 @@
   const list = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
 
   // ---------------------------------------------------------------- статистика
-  const parseNums = (s) => String(s || "").split(/[\s,;]+/).map((x) => x.trim()).filter((x) => /^[-+]?\d+(\.\d+)?$/.test(x)).map(Number);
+  // Үтірдің екі мағынасы: «16,7 14,2» - ондық бөлшек (сандарды бос орын, «;» не жаңа жол бөледі), «12, 15, 18» мен «12,15,18» - тізім.
+  function parseNums(s) {
+    const t = String(s || "").replace(/^[\s,;]+|[\s,;]+$/g, ""), dec = /[\s;]/.test(t);
+    return t.split(/[\s;]+/).map((x) => x.replace(/^,+|,+$/g, ""))
+      .flatMap((x) => (dec && /^[-+]?\d+,\d+$/.test(x) ? [x.replace(",", ".")] : x.split(",")))
+      .filter((x) => /^[-+]?\d+(\.\d+)?$/.test(x)).map(Number);
+  }
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   const variance = (a) => { const m = mean(a); return a.reduce((s, x) => s + (x - m) * (x - m), 0) / (a.length - 1); };
   function quant(sorted, p) {   // 7-түр (Excel, R әдепкі): h = (n - 1) p
@@ -80,7 +86,7 @@
     const sp = Math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2)), tc = tCrit(df, 0.05);
     return { na, nb, ma, mb, sda: Math.sqrt(va), sdb: Math.sqrt(vb), diff: ma - mb, se, t, df, p: pT(Math.abs(t), df), d: sp ? (ma - mb) / sp : 0, lo: ma - mb - tc * se, hi: ma - mb + tc * se };
   }
-  const fp = (p) => (p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
+  const fp = (p) => (p < 0.001 ? "p < 0,001" : `p = ${p.toFixed(3).replace(".", ",")}`);
 
   // Тұқымды кездейсоқ сандар (mulberry32) және Фишер-Йейтс араластыруы
   function rng(seed) {
@@ -234,8 +240,8 @@
     const ETH = h.DATA.ethics || [];
     root.innerHTML = `<div class="mk-grid2"><div>${h.field("ids", "Қатысушылардың коды (әр жолға біреу)", "Қ1\nҚ2\nҚ3", "area")}
       <div class="mk-row"><label class="mk-f mk-f-s"><span>Топ саны</span><select name="k"><option>2</option><option>3</option><option>4</option></select></label>
-      <label class="mk-f mk-f-s"><span>Тұқым (seed)</span><input type="number" name="seed" min="1" max="999999" value="2024"></label></div>
-      <div class="mk-row"><button type="button" class="btn secondary" data-ex>Мысал: 24 код</button><button type="button" class="btn secondary" data-new>Жаңа тұқым</button></div>
+      <label class="mk-f mk-f-s"><span>Бастапқы сан (seed)</span><input type="number" name="seed" min="1" max="999999" value="2024"></label></div>
+      <div class="mk-row"><button type="button" class="btn secondary" data-ex>Мысал: 24 код</button><button type="button" class="btn secondary" data-new>Жаңа бастапқы сан</button></div>
       <fieldset class="mk-hq"><legend>Этика: алты талап</legend>${ETH.map(([k, t]) => `<label class="mk-chk"><input type="checkbox" name="e_${k}"> ${h.esc(t)}</label>`).join("")}</fieldset></div>
       <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><div class="mk-grp" data-g></div><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("groups", null));
@@ -243,7 +249,7 @@
       const v = h.readForm(root), ids = [...new Set(lines(v.ids))].slice(0, 200), k = clamp(Math.round(num(v.k, 2)), 2, 4), seed = clamp(Math.round(num(v.seed, 2024)), 1, 999999);
       const G = Array.from({ length: k }, () => []);
       shuffle(ids, seed).forEach((x, i) => G[i % k].push(x));
-      root.querySelector("[data-s]").innerHTML = ids.length ? `<b>${ids.length}</b> қатысушы, <b>${k}</b> топ, тұқым <b>${seed}</b>` : "Қатысушылардың кодын жаз.";
+      root.querySelector("[data-s]").innerHTML = ids.length ? `<b>${ids.length}</b> қатысушы, <b>${k}</b> топ, бастапқы сан <b>${seed}</b>` : "Қатысушылардың кодын жаз.";
       root.querySelector("[data-g]").innerHTML = ids.length ? G.map((g, i) => `<section><h3>${i + 1}-топ (${g.length})</h3><ol>${g.map((x) => `<li>${h.esc(x)}</li>`).join("")}</ol></section>`).join("") : "";
       const eth = ETH.filter(([key]) => v["e_" + key]).length;
       const res = [
@@ -288,7 +294,7 @@
       if (rr < 1) st.push(`Жауап беру ${Math.round(rr * 100)}%: ${R.n} / ${f2(rr)} → сауалнаманы <b>${R.inv}</b> адамға жібер`);
       root.querySelector("[data-st]").innerHTML = st.map((x) => `<li>${x}</li>`).join("");
       root.querySelector("[data-r]").innerHTML = checks(h, [
-        ["Қателік шегі 10%-тен аспайды", e <= 0.1, "Қателік 10%-тен үлкен болса, нәтиже тым бұлыңғыр."],
+        ["Қателік шегі 10%-дан аспайды", e <= 0.1, "Қателік 10%-дан үлкен болса, нәтиже тым бұлыңғыр."],
         ["Іріктеме бас жиынтықтан кіші", !(N > 0) || R.n < N, "Іріктеме бас жиынтыққа тең: барлығын сұраған дұрыс (толық санақ)."],
         ["Жауап беру үлесі ескерілді", rr < 1, "Бәрі жауап бермейді: тәжірибеде 50-80% деп ал."],
       ]);
@@ -327,7 +333,7 @@
       return [
         ["Бағыттаушы емес", !f.leading, "«...келісесіз бе?», «...емес пе?» жауапқа итермелейді: «қалай бағалайсыз?» деп сұра."],
         ["Бір сұрақта бір нәрсе", !f.double, "«және», «әрі» екі нәрсені біріктіреді: екі сұраққа бөл."],
-        ["Абсолют сөз жоқ", !f.absolute, "«әрқашан», «ешқашан», «барлық» орнына шкаланы қолдан."],
+        ["Үзілді-кесілді сөз жоқ", !f.absolute, "«әрқашан», «ешқашан», «барлық» орнына шкаланы қолдан."],
         ["Қос терістеу жоқ", !f.neg, "Сұрақты болымды етіп жаз."],
         ["Сұрақ белгісімен аяқталады, 20 сөзге дейін", /[?？]$/.test(q.trim()) && n > 0 && n <= 20, "Қысқа, нақты сұрақ жаз."],
       ];
@@ -370,7 +376,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(`Гистограмма: ${k} аралық, жиіліктері ${bins.join(", ")}`)}">${g}</svg>`;
   }
   T.stats = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div>${h.field("x", "Сандар (бос орын, үтір не жаңа жол арқылы; бөлшекті нүктемен)", "12 14 15 15 16 17 17 18 19 20 21 35", "area")}
+    root.innerHTML = `<div class="mk-grid2"><div>${h.field("x", "Сандар (бос орын не жаңа жол арқылы; бөлшек: 16,7 не 16.7)", "12 14 15 15 16 17 17 18 19 20 21 35", "area")}
       <label class="mk-chk"><input type="checkbox" name="rm"> Шеткі мәндерсіз есепте (себебін есепте жаз)</label></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><div class="mk-tw" tabindex="0" role="region" aria-label="Статистика кестесі" data-t></div>
       <div class="mk-hist" data-hg></div><ul class="mk-res" data-r></ul></div></div>`;
@@ -385,7 +391,7 @@
       }
       root.querySelector("[data-s]").innerHTML = `n = <b>${s.n}</b>, орта = <b>${f2(s.mean)}</b>, SD = <b>${f2(s.sd)}</b>`;
       const rows = [["Мән саны (n)", s.n], ["Арифметикалық орта", f2(s.mean)], ["Медиана", f2(s.med)], ["Стандартты ауытқу (n - 1)", f2(s.sd)], ["Ең кіші / ең үлкен", `${f2(s.min)} / ${f2(s.max)}`],
-        ["Q1 / Q3", `${f2(s.q1)} / ${f2(s.q3)}`], ["IQR = Q3 - Q1", f2(s.iqr)], ["Тьюки шекаралары", `${f2(s.lo)} … ${f2(s.hi)}`], ["Шеткі мәндер", s0.out.length ? s0.out.map(f2).join(", ") + (v.rm && s !== s0 ? " (алынды)" : "") : "жоқ"]];
+        ["Q1 / Q3", `${f2(s.q1)} / ${f2(s.q3)}`], ["IQR = Q3 - Q1", f2(s.iqr)], ["Тьюки шекаралары", `${f2(s.lo)} … ${f2(s.hi)}`], ["Шеткі мәндер", s0.out.length ? s0.out.map(f2).join("; ") + (v.rm && s !== s0 ? " (алынды)" : "") : "жоқ"]];
       root.querySelector("[data-t]").innerHTML = `<table class="mk-tab"><tbody>${rows.map(([a, b]) => `<tr><th scope="row">${h.esc(a)}</th><td>${h.esc(b)}</td></tr>`).join("")}</tbody></table>`;
       root.querySelector("[data-hg]").innerHTML = s.n >= 2 && s.max > s.min ? histSvg(s, h.esc) : "";
       root.querySelector("[data-r]").innerHTML = checks(h, [
@@ -413,13 +419,13 @@
         ["[data-t]", "[data-p]", "[data-i]", "[data-r]"].forEach((q) => { root.querySelector(q).innerHTML = ""; });
         h.put("ttest", Object.assign({}, v, { p: null })); return;
       }
-      root.querySelector("[data-s]").innerHTML = `t = <b>${f2(R.t)}</b>, ${fp(R.p).replace(/([\d.]+)$/, "<b>$1</b>")}`;
+      root.querySelector("[data-s]").innerHTML = `t = <b>${f2(R.t)}</b>, ${fp(R.p).replace(/([\d,]+)$/, "<b>$1</b>")}`;
       root.querySelector("[data-t]").innerHTML = `<table class="mk-tab"><thead><tr><th scope="col">Топ</th><th scope="col">n</th><th scope="col">Орта</th><th scope="col">SD</th></tr></thead><tbody>
         <tr><th scope="row">${h.esc(la)}</th><td>${R.na}</td><td>${f2(R.ma)}</td><td>${f2(R.sda)}</td></tr><tr><th scope="row">${h.esc(lb)}</th><td>${R.nb}</td><td>${f2(R.mb)}</td><td>${f2(R.sdb)}</td></tr></tbody></table>`;
       const ad = Math.abs(R.d), size = ad < 0.2 ? "өте кіші" : ad < 0.5 ? "кіші" : ad < 0.8 ? "орташа" : "үлкен";
       root.querySelector("[data-p]").innerHTML = `Айырма: <b>${f2(R.diff)}</b> (95% сенім аралығы ${f2(R.lo)} … ${f2(R.hi)}), df = ${f2(R.df)}, Коэннің d = <b>${f2(R.d)}</b> (${size} әсер)`;
       root.querySelector("[data-i]").textContent = R.p < 0.05
-        ? `Айырма статистикалық мәнді (p < 0.05): егер шын мәнінде айырма жоқ болса, мұндай айырма сирек шығар еді. Есепте «дерек гипотезаны қолдайды» деп жаз.`
+        ? `Айырма статистикалық мәнді (p < 0,05): егер шын мәнінде айырма жоқ болса, мұндай айырма сирек шығар еді. Есепте «дерек гипотезаны қолдайды» деп жаз.`
         : `Айырма статистикалық мәнді емес: бұл әсердің жоқтығын дәлелдемейді. Мүмкін, іріктеме тым кіші.`;
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Әр топта кемінде 10 мән", R.na >= 10 && R.nb >= 10, "Шағын іріктеме: нәтижені сақ түсіндір, шектеу ретінде жаз."],
@@ -433,7 +439,7 @@
 
   // ================================================================ 10. График
   function parseRows(s) {
-    return lines(s).map((l) => l.match(/^(.*?)[,;\t]\s*([-+]?\d+(?:\.\d+)?)\s*$/)).filter(Boolean).map((m) => [m[1].trim(), +m[2]]).slice(0, 24);
+    return lines(s).map((l) => l.match(/^(.*?)[,;\t]\s*([-+]?\d+(?:[.,]\d+)?)\s*$/)).filter(Boolean).map((m) => [m[1].trim(), +m[2].replace(",", ".")]).slice(0, 24);   // «Желдетілген, 16,7» - 16,7
   }
   function chartSvg(rows, o, esc) {
     const W = 480, H = 280, L = 52, R = 12, TP = 14, B = 52, vals = rows.map((r) => r[1]);
@@ -497,7 +503,8 @@
   function apa(v) {
     const A = lines(v.au).slice(0, 40).map(apaName), yr = String(v.yr || "").trim() || "n.d.";
     let au = "";
-    if (A.length === 1) au = A[0].full;
+    if (!A.length) au = "";
+    else if (A.length === 1) au = A[0].full;
     else if (A.length === 2) au = `${A[0].full}, & ${A[1].full}`;
     else if (A.length <= 20) au = A.slice(0, -1).map((a) => a.full).join(", ") + `, & ${A[A.length - 1].full}`;
     else au = A.slice(0, 19).map((a) => a.full).join(", ") + `, . . . ${A[A.length - 1].full}`;
@@ -582,8 +589,8 @@
     if (rq.q) P.push(`Зерттеу сұрағы: ${rq.q}`);
     if (hy.h1) P.push(`Гипотеза: ${hy.h1}`);
     if (sa.n) P.push(`Іріктеме көлемі: n = ${sa.n}`);
-    if (stt.n) P.push(`Статистика: n = ${stt.n}, орта = ${stt.mean}, SD = ${stt.sd}`);
-    if (tt.p != null && tt.t != null) P.push(`t-тест: ${tt.na} мен ${tt.nb} адам, орталар ${tt.ma} және ${tt.mb}, t = ${tt.t}, ${fp(tt.p)}, d = ${tt.d}`);
+    if (stt.n) P.push(`Статистика: n = ${stt.n}, орта = ${f2(stt.mean)}, SD = ${f2(stt.sd)}`);
+    if (tt.p != null && tt.t != null) P.push(`t-тест: ${tt.na} мен ${tt.nb} адам, орталар ${f2(tt.ma)} және ${f2(tt.mb)}, t = ${f2(tt.t)}, ${fp(tt.p)}, d = ${f2(tt.d)}`);
     if ((ci.list || []).length) P.push(`Дереккөздер: ${ci.list.length}`);
     root.querySelector("[data-pj]").innerHTML = P.length ? `<b>Жобаңнан (алдыңғы сабақтар):</b><ul>${P.map((x) => `<li>${h.esc(x)}</li>`).join("")}</ul>` : "Алдыңғы сабақтардың құралдарын толтырсаң, аннотацияға керек сандар осында шығады.";
     let text = "";
@@ -622,5 +629,5 @@
     cite: (s) => ((s.cite || {}).list || []).length >= 3,
     abstract: (s) => !!(s.abstract || {}).ok,
   });
-  window.AO17Research = { describe, welch, pT, tCrit, sampleSize, shuffle, apa, surveyFlags };   // тесттер үшін
+  window.AO17Research = { describe, welch, pT, tCrit, sampleSize, shuffle, apa, surveyFlags, parseNums, parseRows };   // тесттер үшін
 })();

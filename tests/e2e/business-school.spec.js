@@ -2,7 +2,7 @@
 // AO17 Бизнес мектебі (tools/academy/business.py, assets/js/business.js; қозғалтқыш - skillacad.py мен career.js): академия беті және 12 сабақ.
 // Тексереміз: беттер мен сілтемелер, JSON-LD Course, сандар беттің өз тізімінен; прогресс «ao17:business» кілтінде және Мансап академиясының
 // кілтіне тимейді; 12 құралдың әрқайсысы нақты сан береді; «Іске қосуға дайын пакет» құралдардың дерегінен белгіленеді;
-// басты бет, мәзір, футер, бағдарламалар беті; 360px және axe.
+// каталог, мәзір, футер, бағдарламалар беті; 360px және axe.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -53,11 +53,10 @@ test("прогресс «ao17:business» кілтінде: тест пен ті�
   const qs = page.locator(".mk-q");
   const ans = await qs.evaluateAll((fs) => fs.map((f) => f.getAttribute("data-a")));
   await qs.nth(0).locator(`input:not([value="${ans[0]}"])`).first().check();
-  await page.getByRole("button", { name: "Тексеру" }).click();
-  await expect(qs.nth(0)).toHaveClass(/is-bad/);
-  await expect(qs.nth(0).locator(".mk-why")).toBeVisible();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
+  await expect(page.locator("[data-mk-qres]")).toHaveText("Жауапсыз сұрақ: 3. Бәріне жауап берсең, бірге тексереміз.");
   for (let i = 0; i < 4; i++) await qs.nth(i).locator(`input[value="${ans[i]}"]`).check();
-  await page.getByRole("button", { name: "Тексеру" }).click();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
   await page.goto("academy/business/b02.html");
   await page.locator(".mk-cl input").first().check();
@@ -102,7 +101,7 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
     await a.locator("[data-add] [name=pain]").selectOption(i < 4 ? "5" : "2");
     await a.getByRole("button", { name: "Қосу" }).click();
   }
-  await expect(a.locator("[data-sum]")).toHaveText("10 сұхбат · орташа ауырлық 3.2 · ауыр деп бағалағандар (4-5): 4 (40%) · Он сұхбат бар ✓");
+  await expect(a.locator("[data-sum]")).toHaveText("10 сұхбат · орташа ауырлық 3,2 · ауыр деп бағалағандар (4-5): 4 (40%) · Он сұхбат бар ✓");
   await a.getByRole("button", { name: "Оқушы 10: өшіру" }).click();
   await expect(a.locator("[data-sum]")).toContainText("9 сұхбат");
   await a.locator("[data-add] [name=who]").fill("Оқушы 10");
@@ -143,10 +142,10 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   a = page.locator(".mk-app");
   await a.locator("[name=arpu]").fill("15000"); await a.locator("[name=gm]").fill("80"); await a.locator("[name=churn]").fill("4"); await a.locator("[name=cac]").fill("36000");
   const kp = a.locator("[data-k] p");
-  await expect(kp.nth(0)).toContainText(/12\s000 ₸/);
+  await expect(kp.nth(0)).toContainText(/12\s000\s₸/);
   await expect(kp.nth(1)).toContainText("25 ай");
-  await expect(kp.nth(2)).toContainText(/300\s000 ₸/);
-  await expect(kp.nth(3)).toContainText("8.3");
+  await expect(kp.nth(2)).toContainText(/300\s000\s₸/);
+  await expect(kp.nth(3)).toContainText("8,33");
   await expect(kp.nth(4)).toContainText("3 ай");
   await a.locator("[name=cac]").fill("400000");
   await expect(a.locator("[data-n]")).toContainText("әр жаңа клиент шығын әкеледі");
@@ -167,7 +166,7 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   await page.goto("academy/business/b08.html");
   a = page.locator(".mk-app");
   await expect(a.locator(".mk-fun li.is-worst")).toContainText("Бірінші тапсырыс");
-  await expect(a.locator("[data-n]")).toHaveText(/^Тар жер - «Бірінші тапсырыс» \(25%\)\. Жалпы конверсия: 12\.2%\./);
+  await expect(a.locator("[data-n]")).toHaveText(/^Тар жер - «Бірінші тапсырыс» \(25%\)\. Жалпы конверсия: 12,2%\./);
   await a.locator("[data-sc]").nth(2).fill("100");
   await expect(a.locator(".mk-fun li.is-worst")).toContainText("Қайта тапсырыс");
 
@@ -177,14 +176,14 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   const last = a.locator("tbody tr").last();
   const name = await last.locator("[data-n]").inputValue();
   for (const k of ["i", "c", "e"]) await last.locator(`[data-${k}]`).fill("9");
-  await expect(last.locator("[data-ice]")).toHaveText("9.0");
+  await expect(last.locator("[data-ice]")).toHaveText("9,0");
   await expect(a.locator("[data-o] li").first()).toContainText(`«${name}»`);
 
   // 10. қаржы жоспары: 24 ай, шығынсыздық айы, runway; шығын көп болса - ескерту
   await page.goto("academy/business/b10.html");
   a = page.locator(".mk-app");
   await a.locator("[name=cash]").fill("400000"); await a.locator("[name=rev]").fill("30000"); await a.locator("[name=g]").fill("15");
-  await expect(a.locator("[data-k] p").nth(0)).toContainText(/45\s000 ₸/);
+  await expect(a.locator("[data-k] p").nth(0)).toContainText(/45\s000\s₸/);
   await expect(a.locator("[data-k] p").nth(3)).toContainText("4-ай");
   await expect(a.locator("[data-t] tr")).toHaveCount(24);
   await a.locator("[name=cash]").fill("50000"); await a.locator("[name=g]").fill("0");
@@ -211,12 +210,12 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   // 12. үлес: пайыздардың қосындысы 100, ақша салған адамның үлесі өседі
   await page.goto("academy/business/b12.html");
   a = page.locator(".mk-app");
-  const pcts = async () => (await a.locator("tbody [data-p]").allInnerTexts()).map((x) => parseFloat(x));
+  const pcts = async () => (await a.locator("tbody [data-p]").allInnerTexts()).map((x) => parseFloat(x.replace(",", ".")));
   let p = await pcts();
   expect(Math.abs(p.reduce((s, x) => s + x, 0) - 100)).toBeLessThan(0.3);
   expect(p[0]).toBe(p[2]);
   await a.locator("tbody tr").nth(1).locator("[data-m]").fill("100000");
-  await expect(a.locator("tbody [data-p]").nth(1)).not.toHaveText(`${p[1]}%`);
+  await expect(a.locator("tbody [data-p]").nth(1)).not.toHaveText(`${p[1]}%`.replace(".", ","));
   p = await pcts();
   expect(p[1]).toBeGreaterThan(p[0]);
 
@@ -242,17 +241,17 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Бизнес мектебіне апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const grid = page.locator("#skill-academies .ac-skill-grid");
-  await expect(grid.locator("a.ac-card")).toHaveCount(7);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы
-  const card = page.locator('a#business-academy[data-skill="business"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="business"]');
   await expect(card).toHaveAttribute("href", "academy/business/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Бизнес мектебі");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator(".ac-soon-l li", { hasText: "Business School" })).toHaveCount(0);
-  await expect(page.locator('.footer a[href="academy/business/index.html"]')).toHaveText("Бизнес мектебі");
+  await expect(card.locator(".acat-name")).toHaveText("Бизнес мектебі");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
+  await expect(page.locator("#acat-prof a.acat-card")).toHaveCount(4);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/business\/index\.html"[^\n]*<span class="hw-an">Бизнес мектебі<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/business/index.html"]')).toContainText("Бизнес мектебі");
+  await expect(page.locator('.course-menu .cm-prof .cm-ac[href$="academy/business/index.html"]')).toContainText("Бизнес мектебі");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Бизнес мектебі" }) });
   await expect(sec.locator('a[href="academy/business/index.html"]')).toHaveCount(1);

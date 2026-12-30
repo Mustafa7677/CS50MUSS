@@ -93,7 +93,7 @@ test("әр HTML бетінде талап етілген footer мәтіні ж�
     expect(s, f).toContain("AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey.");
     expect(s, f).toContain("Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады.");
     expect(s, f).toContain("Қазақша аудармалардың авторы: Sagid Mustafa.");
-    expect(s, f).toContain("AO17 — Harvard University-ден тәуелсіз жоба.");
+    expect(s, f).toContain("AO17 - Гарвард университетінен тәуелсіз жоба.");
     expect(s, f).toMatch(/href="(\.\.\/)*copyright\.html">Авторлық құқық және лицензиялар<\/a>/);
     expect(s, f).toContain("https://cs50.harvard.edu/x/");
     expect(s, f).not.toMatch(/Бұл - AO17 командасының авторлық қазақша аудармасы/); // ескі «бәрі CC» тұжырымы жоқ
@@ -136,6 +136,10 @@ test("лицензиялық құжаттар бар, реестр толық (�
   expect(lic).toContain("бір лицензия бүкіл жобаға қолданылмайды");
   expect(read("LICENSE-HARVARD.md")).toContain("CC BY-NC-SA 4.0");
   expect(read("LICENSE-PROPRIETARY.md")).toContain("All Rights Reserved");
+  // Lucide (ISC + Feather MIT): лицензия мәтіні белгішелермен бірге жарияланады; дауыс дерегінің авторы мен CC BY 4.0 сілтемемен
+  expect(read("copyright.html")).toContain('href="assets/img/wings/LICENSE-lucide.txt"');
+  expect(read("assets/img/wings/LICENSE-lucide.txt")).toBe(read("tools/academy/data/wing_icons.LICENSE.txt"));
+  for (const f of ["copyright.html", "formats.html"]) for (const u of ["https://github.com/IS2AI/Kazakh_TTS", "https://creativecommons.org/licenses/by/4.0/"]) expect(read(f), f).toContain(`href="${u}"`);
   expect(read("COPYRIGHT.md")).toMatch(/\| Файл \/ жол \| Компонент \| Құқық иесі \| Лицензия \|/);
 });
 

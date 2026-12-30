@@ -369,7 +369,7 @@
     items.forEach(function (it, i) {
       var li = h("li"), play = sayButton(it.say, "Тыңдау"), reveal = h("span", { class: "en-reveal", lang: "en", hidden: !!TTS.ok, text: it.say });
       var row = { it: it, li: li };
-      li.append(h("span", { class: "en-play" }, play, h("button", { type: "button", class: "en-say slow", "data-say": it.say, "data-rate": "0.7", "aria-label": "Баяу тыңдау: " + it.say, title: "Баяу", text: "🐢" })));
+      li.append(h("span", { class: "en-play" }, play, h("button", { type: "button", class: "en-say slow", "data-say": it.say, "data-rate": "0.7", "aria-label": "Баяу тыңдау: " + it.say, title: "Баяу", text: "0,7×" })));
       if (typeof it.a === "number" && it.o) {
         row.name = ctx.uid + "l" + i;
         row.opts = it.o.map(function (o, k) { return h("label", { class: "en-opt" }, h("input", { type: "radio", name: row.name, value: String(k) }), h("span", { html: rich(o) })); });
@@ -471,7 +471,7 @@
     root.querySelectorAll(".en-ex .en-hint").forEach(function (hint) {
       if (hint.dataset.enHint || hint.textContent.trim().indexOf("Кеңес") !== 0) return;
       hint.dataset.enHint = "1";
-      var id = "enh" + (++UID), btn = h("button", { type: "button", class: "en-hint-btn", "aria-expanded": "false", "aria-controls": id, text: "💡 Кеңес" });
+      var id = "enh" + (++UID), btn = h("button", { type: "button", class: "en-hint-btn", "aria-expanded": "false", "aria-controls": id, text: "Кеңес" });
       hint.id = id; hint.hidden = true;
       btn.addEventListener("click", function () { var open = hint.hidden; hint.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
       hint.before(btn, " ");

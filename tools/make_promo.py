@@ -75,21 +75,21 @@ def F(kind, size):
 # ---------- сайттың дерегі ----------
 
 def site_facts():
-    idx = (ROOT / "index.html").read_text(encoding="utf8")
+    idx = (ROOT / "platform.html").read_text(encoding="utf8")   # сандардың бәрі «Платформа туралы» бетінде
 
     def n(key):
         m = re.search(r"<!--n:%s-->([^<]+)<!--/n-->" % re.escape(key), idx)
-        assert m, f"index.html ішінде <!--n:{key}--> жоқ"
+        assert m, f"platform.html ішінде <!--n:{key}--> жоқ"
         return m.group(1).strip()
 
     import registry  # noqa: E402
     acads = []
-    for e in registry.entries(idx):
+    for e in registry.entries():
         name = chip_name(e["kk"])
         acads.append((name, e.get("a") or "#ffc000"))
     facts = {"academies": len(acads), "courses": int(n("courses")), "lect": int(n("lect")),
              "tasks": int(n("tasks")), "quiz": int(n("quiz")), "acads": acads}
-    assert n("academies_word") == "отыз төрт" or facts["academies"] != 34, "академия саны сөзбен сәйкес емес"
+    assert facts["academies"] == int(n("academies")), "platform.html-дегі академия саны тізілімге сәйкес емес: алдымен build.py"
     return facts
 
 

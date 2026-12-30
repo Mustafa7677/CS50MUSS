@@ -47,7 +47,7 @@
 
   const cell = (v) => {
     let s = String(v);
-    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const btn = ktp.querySelector("[data-ktp-csv]");

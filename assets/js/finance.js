@@ -388,7 +388,7 @@
       ${AS.slice(0, 2).map(([k, t, mu, sd]) => `<label class="mk-rng"><span>${h.esc(t)} <small>(орта ${pct(mu, 0)}, ауытқу ${pct(sd, 0)})</small></span><input type="range" name="${k}" min="0" max="100" step="5" value="${k === "dep" ? 50 : 30}"><output>0</output></label>`).join("")}
       <p class="mk-note" data-w></p>
       <div class="mk-row"><button type="button" class="btn secondary" data-p="100,0">Тек депозит</button><button type="button" class="btn secondary" data-p="50,30">Аралас</button><button type="button" class="btn secondary" data-p="0,0">Тек акция</button></div>
-      <p class="mk-note">Табыс пен ауытқу шартты: бұл нақты нарықтың болжамы емес, тәуекелдің моделі. Әр жылы үлестер қалпына келтіріледі.</p></div>
+      <p class="mk-note">Табыс пен ауытқу шартты: бұл нақты нарықтың болжамы емес, тәуекелдің моделі. Жыл сайын үлестер қалпына келтіріледі.</p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><div data-c></div><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("risk", null));
     const draw = () => {
@@ -402,7 +402,7 @@
       root.querySelector("[data-s]").innerHTML = `Медиана: <b>${tg(h, R.med)}</b>`;
       const max = R.p90 || 1, bar = (t, x) => `<li><span>${t}</span><b>${tg(h, x)}</b><span class="mk-bar" aria-hidden="true"><i style="width:${clamp(x / max * 100, 0, 100).toFixed(1)}%"></i></span></li>`;
       root.querySelector("[data-c]").innerHTML = `<ol class="mk-bars fn-rk">${bar("Нашар 10% жағдай", R.p10)}${bar("Медиана", R.med)}${bar("Жақсы 10% жағдай", R.p90)}</ol>
-        <p class="mk-score">Салғанынан аз қалу ықтималдығы: <b>${pct(R.loss, 1)}</b> (1 000 жағдайдың ${Math.round(R.loss * 1000)}-і)</p>`;
+        <p class="mk-score">Салғанынан аз қалу ықтималдығы: <b>${pct(R.loss, 1)}</b> (1 000 жағдайдың ішінде: ${h.fmt(R.loss * 1000)})</p>`;
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Нәтиженің шашырауын көрдім (нашар мен жақсы 10%)", R.p90 > R.p10, "Тек депозитте нәтиже біреу ғана: тәуекел жоқ, өсуі баяу."],
         ["Мерзім 5 жылдан ұзақ", Y >= 5, "Қысқа мерзімде тәуекелді құрал құлдыраудан қалпына келмей қалуы мүмкін."],
@@ -450,7 +450,7 @@
     root.innerHTML = `<div class="mk-grid2"><div><div class="mk-note mk-proj" data-pj></div>
       ${h.field("debt", "Қарыз туралы шешімім", "Тұтынуға несие алмаймын; керек болса, тек тиімді мөлшерлемесін салыстырып аламын")}
       ${h.field("r1", "1-ереже", "Табыс түскен күні 25%-ын жинаққа аударамын")}${h.field("r2", "2-ереже", "10 000 теңгеден қымбат заттың алдында бір тәулік күтемін")}${h.field("r3", "3-ереже", "SMS-кодты ешкімге айтпаймын")}
-      <label class="mk-f mk-f-s"><span>Жоспарды айдың нешесі қараймын</span><input type="number" name="day" min="1" max="28" placeholder="1"></label></div>
+      <label class="mk-f mk-f-s"><span>Жоспарды айдың нешесінде қараймын</span><input type="number" name="day" min="1" max="28" placeholder="1"></label></div>
       <div class="mk-out" aria-live="polite"><ul class="mk-res" data-r></ul><div class="mk-abs fn-plan" data-o></div>
       <div class="mk-row"><button type="button" class="btn secondary" data-copy>Көшіру</button><button type="button" class="btn secondary" data-print>Басып шығару</button></div></div></div>`;
     h.fillForm(root, h.get("plan", null));
@@ -469,7 +469,7 @@
       const vague = R.flatMap((r) => words(r).filter((w) => VAGUE.includes(w)));
       const res = [
         ["Үш ереже жазылды (әрқайсысы кемінде 3 сөз)", R.every((r) => words(r).length >= 3), "Ереже - өзіңе берген нақты уәде."],
-        ["Кемінде екі ережеде сан бар (%, теңге, күн)", R.filter((r) => /\d/.test(r)).length >= 2, "Сан ережені тексерілетін етеді: «25%-ын», «бір тәулік» емес «24 сағат»."],
+        ["Кемінде екі ережеде сан бар (%, теңге, күн)", R.filter((r) => /\d/.test(r)).length >= 2, "Саны бар ережені тексеруге болады: «25%-ын жинаққа», «24 сағат күтемін»."],
         ["Бұлыңғыр сөз жоқ", !vague.length, `«${[...new Set(vague)].join("», «")}» орнына нақты сан не әрекет жаз.`],
         ["Алдыңғы сабақтардан кемінде екі бөлік бар", P.length >= 2, "Мақсат пен бюджетті толтыр (1-2 сабақ)."],
       ];

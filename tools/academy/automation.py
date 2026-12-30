@@ -27,7 +27,6 @@ OUTCOME = ("1-модульдің соңында: басшылыққа қорға
 KEY = "ao17:automation"
 SCRIPTS = ("assets/js/automation.js",)
 EXTRA_STYLES = ("assets/css/pro.css",)
-HOME_ANCHOR = "pro-academies"   # басты беттегі «Кәсіби IT академиялары» блогы
 TOOLS = ("sipoc", "swimlane", "bottleneck", "matrix", "roi", "workflow", "reqs", "proposal")
 PACK = [
     ("sipoc", "SIPOC: триггер және бес баған толық", "a01"),

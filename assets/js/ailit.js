@@ -153,7 +153,7 @@
       const acc = n ? ok / n : 0, both = new Set(pts.map((p) => p[2])).size === 2;
       root.querySelector("[data-s]").innerHTML = pts.length && n ? `Дәлдік: <b>${ok} / ${n}</b> (${Math.round(acc * 100)}%)` : "Мысал белгіле.";
       const res = [["Кемінде 4 мысал", pts.length >= 4, "Мысал көбейсе, машина дұрысырақ болады."],
-        ["Екі түрдің де мысалы бар", both, "Тек жеміс көрсетсең, машина бәрін жеміс дейді: бұл ығысу."],
+        ["Екі түрдің де мысалы бар", both, "Тек жеміс көрсетсең, машина бәрін жеміс дейді: бұл біржақтылық."],
         ["Дәлдік 80%-дан жоғары", n > 0 && acc >= 0.8, "Ұқсас емес мысалдарды қос."]];
       root.querySelector("[data-r]").innerHTML = checks(h, res);
       h.put("teach", { train, acc: r2(acc), ok: res.every((x) => x[1]) });

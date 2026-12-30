@@ -158,7 +158,7 @@ test("сөздік: дыбыстау жоқ болса, «Дыбыс» режи�
     await page.locator(".en-card-stage .en-ex-ctrl .btn").first().click();
   }
   await expect(page.locator(".en-card-stage")).toContainText("Дайын!");
-  await expect(page.locator(".en-card-stage")).toContainText("серия");
+  await expect(page.locator(".en-card-stage")).toContainText("күн қатарынан");
   expect(errs).toEqual([]);
 });
 

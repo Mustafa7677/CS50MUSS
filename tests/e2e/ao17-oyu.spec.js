@@ -132,6 +132,27 @@ test("сілтемемен бөлісу: код сілтемеде, ашқанд
   await expect(p2.locator("[data-oy-draw] polyline")).toHaveCount(1);
 });
 
+test("бөлісу сілтемесіндегі бөтен код беттің өзіне жетпейді: js модулі мен ішкі атаулар жабық, кәдімгі Python жұмыс істейді", async ({ page }) => {
+  test.setTimeout(150_000);
+  await blockFonts(page.context());
+  await routePyodide(page.context());
+  await page.goto("about.html");
+  await page.evaluate(() => localStorage.setItem("ao17:secret-test", "SESSION"));
+  const steal = "import js\njs.window.__x = js.localStorage.getItem('ao17:secret-test')\n";
+  await page.goto("academy/oyu.html#k=" + Buffer.from(steal).toString("base64url"));   // сілтемедегі код өзі іске қосылады
+  await expect(page.locator("[data-oy-out]")).toHaveText("Қате (1-жол): Студияда «js» модулі жоқ: turtle, math, random, time ғана бар.", { timeout: 90_000 });
+  const evil = ["import sys", "import pyodide", "__import__('js')", "__builtins__", "forward.__globals__", "().__class__.__mro__", "getattr(forward, 'x')", "eval('1')", "open('x')", "globals()",
+    "import random\nrandom._os.system", "print('{0.__globals__}'.format(forward))", "f = str.format\nprint(f('{0.__globals__}', forward))", "print(*map(str.format, ['{0.__class__}'], [1]))",
+    "try:\n    1/0\nexcept Exception as e:\n    e.__traceback__.tb_frame.f_globals", "g = (i for i in [1])\ng.gi_frame", "forward.__g\uff4cobals__", "match forward:\n    case object(__globals__=g): print(g)"];
+  for (const code of evil) {
+    await runCode(page, "print('ок')\n" + code + "\n");
+    await expect(page.locator("[data-oy-out]"), code).toContainText(/Қате \(\d+-жол\)/);
+  }
+  expect(await page.evaluate(() => window.__x)).toBeUndefined();
+  await runCode(page, "import random, math\nclass Гүл:\n    def __init__(self, r): self.r = r\n    def __str__(self): return 'гүл {:.1f}'.format(self.r)\nг = Гүл(math.pi)\ncircle(random.randint(20, 40))\nprint(г, sorted([3, 1]), '__{}__'.format(5))\n");
+  await expect(page.locator("[data-oy-out]")).toHaveText("гүл 3.1 [1, 3] __5__\n");
+});
+
 test("«Суретті болжа»: нұсқа таңдау, тексеру, түсіндірме, студияда ашу - Python-сыз", async ({ page }) => {
   await blockFonts(page.context());
   await page.route(/pyodide/, (r) => r.abort());   // үш сурет build кезінде салынған

@@ -32,7 +32,7 @@ test("курс беті: ескерту, жоспар бойынша карто�
   await expect(page.locator("body")).toHaveAttribute("data-license", "B");
   await expect(page.locator(".course-pill .cp-label")).toHaveText("English");
   await expect(page.locator("#ai-note")).toContainText("AO17 командасы");   // 8b9ad58: ескерту авторлық туралы
-  await expect(page.locator("#ai-note")).toContainText("хабарлаңыз");
+  await expect(page.locator("#ai-note")).toContainText("хабарла: түзетеміз");
   await expect(page.locator("#ai-note")).toContainText("шамамен");
   await expect(page.locator("#ai-note")).toContainText("болжамды");
   await expect(page.locator(".week-card")).toHaveCount(PLAN.total);
@@ -57,7 +57,7 @@ test("лицензия: барлық en беттері B, All Rights Reserved, H
     expect(s, f).not.toMatch(/<meta name="copyright" content="[^"]*(Harvard|CC BY-NC-SA)/);
     expect(s, f).not.toContain('"isBasedOn"');
     expect(s, f).toContain("© 2026 AO17 командасы.");
-    expect(s, f).toContain("AO17 — Harvard University-ден тәуелсіз жоба.");
+    expect(s, f).toContain("AO17 - Гарвард университетінен тәуелсіз жоба.");
   }
   expect(fs.existsSync(path.join(EN, "certificate.html"))).toBe(false);
   const reg = JSON.parse(fs.readFileSync(path.join(ROOT, "licensing/components.json"), "utf8")).components;
@@ -203,6 +203,9 @@ for (const f of READY) {
   test(`сабақ ${f}: құрылым, жаттығулар автотексеріледі, тест, прогресс`, async ({ page }) => {
     test.setTimeout(120_000);
     const errs = collectErrors(page);
+    // html { scroll-behavior: smooth }: бет биіктігі өзгермейді, бірақ Playwright жаттығудан жаттығуға айналдырғанда баяу CI-да
+    // «element is not stable» шығады. Қозғалысы азайтылған режимде айналу лезде болады, тексерілетіні бірдей.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await blockFonts(page.context());
     await page.goto(`en/lectures/${f}`);
     await expect(page.locator("body")).toHaveAttribute("data-license", "B");

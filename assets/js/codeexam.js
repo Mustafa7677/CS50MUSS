@@ -329,7 +329,7 @@
     let t0 = null, timer = null;
     function draw() {
       host.innerHTML = "";
-      const best = P().exam;
+      const b0 = P().exam, best = b0 && { best: +b0.best || 0, max: +b0.max || max };
       if (D.kind === "exam") host.insertAdjacentHTML("beforeend", '<p class="ce-clock"><button type="button" class="btn secondary" data-clock>Start the clock</button> <span data-clock-t aria-live="off">30:00 suggested</span></p>');
       if (best) host.insertAdjacentHTML("beforeend", `<p class="ce-best">Best mark so far: <b>${best.best} / ${best.max}</b>${best.best / best.max >= D.pass_ ? " · passed ✓" : ""}</p>`);
       const ol = el("ol", { class: "ce-qs" });
@@ -421,7 +421,7 @@
       }
       const c = q[0];
       const st = S.cards[c.id];
-      host.innerHTML = `<div class="ce-card"><p class="ce-card-k">${st ? `Review · box ${st.box}` : "New card"} · lesson ${c.lesson || c.id.slice(1, 3).replace(/^0/, "")} · ${q.length} left</p><p class="ce-card-q">${esc(c.q)}</p>` +
+      host.innerHTML = `<div class="ce-card"><p class="ce-card-k">${st ? `Review · box ${+st.box || 1}` : "New card"} · lesson ${c.lesson || c.id.slice(1, 3).replace(/^0/, "")} · ${q.length} left</p><p class="ce-card-q">${esc(c.q)}</p>` +
         `<p class="ce-card-a" hidden>${esc(c.a)}</p><p class="ce-act"><button type="button" class="btn gold" data-rv>Show answer</button>` +
         '<button type="button" class="btn gold" data-ok hidden>I knew it</button> <button type="button" class="btn secondary" data-no hidden>Not yet</button></p></div>';
       $("[data-rv]", host).addEventListener("click", () => { $(".ce-card-a", host).hidden = false; $("[data-rv]", host).hidden = true; $("[data-ok]", host).hidden = false; $("[data-no]", host).hidden = false; $("[data-ok]", host).focus(); });

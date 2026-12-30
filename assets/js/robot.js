@@ -168,7 +168,7 @@
     }
     html += '<ul class="rb-seedres">' + rs.map(function (r) {
       return '<li class="' + (r.ok ? "ok" : "bad") + '"><b>Нұсқа ' + (mission.seeds.indexOf(r.seed) + 1) + ":</b> " + (r.ok ? "өтті" : "өтпеді") + ". " + esc(r.why) +
-        ' <span class="rb-meta">' + r.time.toFixed(1) + " с" + (r.collisions ? ", соқтығыс: " + r.collisions : "") + "</span></li>";
+        ' <span class="rb-meta">' + r.time.toFixed(1).replace(".", ",") + " с" + (r.collisions ? ", соқтығыс: " + r.collisions : "") + "</span></li>";
     }).join("") + "</ul>";
     if (done && a.all && rs.length === a.seeds.length && !err) {
       var s = MS.stars(rs, mission);
@@ -226,14 +226,14 @@
   function sync() {
     if (!frames || !frames.length) return;
     var i = frameAt(playT), f = frames[i];
-    els.scrub.value = String(playT); els.clock.textContent = playT.toFixed(1) + " с";
+    els.scrub.value = String(playT); els.clock.textContent = playT.toFixed(1).replace(".", ",") + " с";
     draw(i);
     var p = sensorPoint(f), col = RB.COLORS[RB.floorAt(world, p[0], p[1])].kk, hits = 0;
     collAt.forEach(function (t) { if (t <= f.t) hits++; });
     var set = function (k, v) { var dd = els.tele.querySelector('[data-k="' + k + '"]'); if (dd) dd.textContent = v; };
-    set("d", f.d >= 249.9 ? "250+ см" : f.d.toFixed(1) + " см");
+    set("d", f.d >= 249.9 ? "250+ см" : f.d.toFixed(1).replace(".", ",") + " см");
     set("line", Math.round(f.l) + " · " + Math.round(f.m) + " · " + Math.round(f.r));
-    set("color", col); set("h", f.h.toFixed(1) + "°"); set("c", String(hits));
+    set("color", col); set("h", f.h.toFixed(1).replace(".", ",") + "°"); set("c", String(hits));
     var shown = logs.filter(function (l) { return l.t <= f.t + 1e-6; });
     els.out.textContent = shown.map(function (l) { return "[" + l.t.toFixed(2) + " с] " + l.s; }).join("\n");
     els.out.scrollTop = els.out.scrollHeight;

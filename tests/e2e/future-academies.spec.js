@@ -50,14 +50,16 @@ test("бес академия: әрқайсында 8 сабақ 7 кезеңн�
   }
 });
 
-test("басты бет пен мәзір: «Болашақ академиялары» тобында бес академия, әрқайсы өз бетіне апарады", async ({ page }) => {
+test("каталог пен мәзір: «Болашақ» бағытында бес академия, әрқайсы өз бетіне апарады", async ({ page }) => {
   await blockFonts(page.context());
   const errors = collectErrors(page);
-  await page.goto("platform.html");
-  const cards = page.locator("#future-academies .ac-card");
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const cards = page.locator("#acat-future a.acat-card");
   await expect(cards).toHaveCount(5);
   expect(await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(Object.keys(ACAD).map((id) => `academy/${id}/index.html`));
   await page.click(".course-pill");
+  await expect(page.locator(".course-menu .cm-future .cm-ac")).toHaveCount(5);
   expect(await page.locator(".course-menu .cm-future .cm-ac").evaluateAll((as) => as.map((a) => new URL(a.href).pathname.replace(/^\//, ""))))
     .toEqual(Object.keys(ACAD).map((id) => `academy/${id}/index.html`));
   await page.keyboard.press("Escape");   // мәзір ашық тұрса, ол беттегі карточкаларды жабады

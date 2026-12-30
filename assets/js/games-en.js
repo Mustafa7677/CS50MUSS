@@ -67,7 +67,9 @@
       let left = files.length;
       if (!left) return resolve();
       const done = () => { if (--left <= 0) resolve(); };
-      files.forEach((src) => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.head.appendChild(s); });
+      // жарияланған сайтта бұл файлдар жабық: ортақ жүктегіш (main.js) оларды кірген аккаунттың рұқсатымен алады
+      const get = (window.CS50KZ || {}).loadScript;
+      files.forEach((src) => { if (get) { get(src).then(done, done); return; } const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.head.appendChild(s); });
       setTimeout(resolve, 5000);
     });
     return loadP;
@@ -241,7 +243,7 @@
     start(stage, ctx) {
       intro(ctx, stage, {
         lead: "Сол жақта <b>ағылшынша сөз</b>, оң жақта <b>қазақша мағына</b>. Біреуін, сосын жұбын бас.",
-        rules: [["🔗", "3 тақта, әр тақтада 5 жұп"], ["⏱", FAST ? "20 секунд" : "90 секунд: жылдам болсаң, қосымша ұпай"], ["❌", "Қате жұп 3 ұпай алып тастайды"], ["🔊", "Сөзді тыңдау үшін 🔊 басыңыз (браузерде дыбыс болса)"]],
+        rules: [["🔗", "3 тақта, әр тақтада 5 жұп"], ["⏱", FAST ? "20 секунд" : "90 секунд: жылдам болсаң, қосымша ұпай"], ["❌", "Қате жұп 3 ұпай алып тастайды"], ["🔊", "Сөзді тыңдау үшін 🔊 бас (браузерде дыбыс болса)"]],
       }, run);
 
       function run(level) {
@@ -326,7 +328,7 @@
     blurb: "Сөзді тыңда, мағынасын оқы да, ағылшынша дұрыс жаз. 10 сөз.",
     start(stage, ctx) {
       intro(ctx, stage, {
-        lead: "10 сөз: қазақша мағынасы көрсетіледі, ағылшынша жазылуын теру керек." + (sayOK ? "" : " <b>Бұл браузерде дыбыстау жоқ</b>, сондықтан тек мағына бойынша жазасыз."),
+        lead: "10 сөз: қазақша мағынасы көрсетіледі, ағылшынша жазылуын теру керек." + (sayOK ? "" : " <b>Бұл браузерде дыбыстау жоқ</b>, сондықтан тек мағына бойынша жазасың."),
         rules: [["🔊", sayOK ? "Дыбыстау батырмасын қанша рет басуға болады" : "Дыбыстау қолжетімсіз: мағына мен мысал көмектеседі"], ["⌨️", "Enter - тексеру"], ["💡", "Кеңес: бірінші әріп (−4 ұпай)"], ["✅", "Дұрыс жауап 10 ұпай, қатарынан дұрыс болса қосымша"]],
       }, run);
 
@@ -352,7 +354,7 @@
           const submit = () => {
             if (locked) return;
             const v = norm(input.value);
-            if (!v) { fb.className = "g-fb gen-fb gb-no"; fb.textContent = "Жауабыңызды жазыңыз."; input.focus(); return; }
+            if (!v) { fb.className = "g-fb gen-fb gb-no"; fb.textContent = "Жауабыңды жаз."; input.focus(); return; }
             locked = true;
             const good = v === norm(w.w);
             input.disabled = true; chk.hidden = true; hintBtn.hidden = true;
@@ -388,7 +390,7 @@
     blurb: "Араласқан сөздерден дұрыс ағылшын сөйлемін құра. Қазақша аудармасы көмектеседі.",
     start(stage, ctx) {
       intro(ctx, stage, {
-        lead: "Қазақша аударманы оқып, сөздерді дұрыс ретпен басыңыз. Қате сөзді жауап жолағынан басып алып тастауға болады.",
+        lead: "Қазақша аударманы оқып, сөздерді дұрыс ретпен бас. Қате сөзді жауап жолағынан басып алып тастауға болады.",
         rules: [["🧱", "8 сөйлем"], ["✅", "Әр сөйлемге 15 ұпайға дейін"], ["💡", "Кеңес келесі сөзді қояды (−3)"], ["🔁", "Бір сөйлемге 3 әрекет"]],
       }, run);
 
@@ -404,7 +406,7 @@
           do { order = shuffle(target.map((_, k) => k)); } while (target.length > 2 && order.every((v, k) => v === k));
           const placed = []; let tries = 0, hints = 0, done = false;
           stage.textContent = "";
-          const ans = h("div", { class: "gen-ans", "aria-label": "Сіздің сөйлеміңіз", "aria-live": "polite" });
+          const ans = h("div", { class: "gen-ans", "aria-label": "Сенің сөйлемің", "aria-live": "polite" });
           const poolEl = h("div", { class: "gen-pool", role: "group", "aria-label": "Сөздер" });
           const fb = h("div", { class: "g-fb gen-fb", role: "status", "aria-live": "polite" });
           const chk = h("button", { type: "button", class: "btn gen-check", text: "Тексеру" });
@@ -414,7 +416,7 @@
           const chips = order.map((k) => { const b = h("button", { type: "button", class: "g-opt gen-chip", "data-k": k, lang: "en", text: target[k] }); b.onclick = () => put(k); return b; });
           function redraw() {
             ans.replaceChildren(...placed.map((k, pos) => { const b = h("button", { type: "button", class: "g-opt gen-chip in", lang: "en", "aria-label": "Алып тастау: " + target[k], text: target[k] }); b.onclick = () => { if (done) return; placed.splice(pos, 1); redraw(); }; return b; }));
-            if (!placed.length) ans.append(h("span", { class: "gen-ph", text: "Сөздерді осы жерге жинаңыз" }));
+            if (!placed.length) ans.append(h("span", { class: "gen-ph", text: "Сөздерді осы жерге жина" }));
             chips.forEach((c) => { c.hidden = placed.includes(+c.dataset.k); });
           }
           function put(k) { if (done || placed.includes(k)) return; placed.push(k); redraw(); }
@@ -427,7 +429,7 @@
           }
           chk.onclick = () => {
             if (done) return;
-            if (placed.length < target.length) { fb.className = "g-fb gen-fb gb-no"; fb.textContent = "Барлық сөзді орналастырыңыз (" + placed.length + " / " + target.length + ")."; return; }
+            if (placed.length < target.length) { fb.className = "g-fb gen-fb gb-no"; fb.textContent = "Барлық сөзді орналастыр (" + placed.length + " / " + target.length + ")."; return; }
             const mine = norm(placed.map((k) => target[k]).join(" ")), want = norm(target.join(" "));
             if (mine === want) return finishRound(true, Math.max(2, 15 - tries * 5 - hints * 3));
             tries++; ctx.sfx("bad");

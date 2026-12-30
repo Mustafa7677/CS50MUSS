@@ -30,7 +30,6 @@ OUTCOME = ("Трейдердің дайындық паспорты: артықш
 KEY = "ao17:trading"
 SCRIPTS = ("assets/js/trading.js",)
 EXTRA_STYLES = ("assets/css/trading.css",)
-HOME_ANCHOR = "market-academies"
 TOOLS = ("edge", "book", "candle", "trend", "levels", "ind", "vol", "costs", "rr", "size", "ruin", "bias", "plan", "game", "review")
 PACK = [
     ("edge", "Артықшылықсыз сауданың нәтижесі симуляторда көрілген", "t01"),
@@ -65,7 +64,8 @@ def tool_data(tool):
 
 def extra_html(pre):
     return f"""      <section class="acx-more tr-safe" aria-labelledby="h-safe"><h2 id="h-safe">Адал ескерту</h2>
-        <p class="acx-gi">Бұл - білім беру, қаржылық кеңес емес. Зерттеулер бойынша жаңадан бастаған трейдерлердің көбі ақша жоғалтады. Ойындағы нәтиже нақты нарықтағы нәтижені болжамайды:
+        <p class="acx-gi">Бұл - білім беру, қаржылық кеңес емес. Жеке трейдерлердің көбі ақша жоғалтады: Еуропалық одақтың реттеушісі ESMA-ның
+        2018 жылғы дерегінше, CFD-мен (баға айырмасына келісімшарт) сауда жасайтын жеке клиент шоттарының 74-89%-ы шығында. Ойындағы нәтиже нақты нарықтағы нәтижені болжамайды:
         баға жасанды, ақша - ойын ақшасы. Академияда брокерге сілтеме, тіркелу және нақты ақшамен сауда жоқ. Нақты ақшамен сауда - тек кәмелетке толғаннан кейін,
         лицензиясы бар брокер арқылы және жоғалтуға дайын ақшамен.</p>
         <p class="acx-gi"><a class="btn gold" href="game.html">Нарық ойынын ашу</a></p></section>
@@ -82,7 +82,7 @@ def game_html(page):
     data = json.dumps(tool_data("game"), ensure_ascii=False).replace("</", "<\\/")
     body = f"""  <div class="layout single">
     <article class="content mk tr-gamepage" id="main" data-mk-key="{KEY}" style="--a:{A1};--a2:{A2}">
-      <p class="ac-crumb"><a href="{pre}index.html#{HOME_ANCHOR}">Академиялар</a> / <a href="index.html">{E(KK)}</a> / Нарық ойыны</p>
+      <p class="ac-crumb"><a href="{pre}academies.html?g=money">Академиялар</a> / <a href="index.html">{E(KK)}</a> / Нарық ойыны</p>
       <header class="mk-hero">
         <h1>Нарық ойыны</h1>
         <p class="mk-en" lang="en">Market Game: Trading Simulator</p>

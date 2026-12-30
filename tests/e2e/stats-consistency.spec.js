@@ -21,6 +21,7 @@ function files() {
 // Harvard бейімдеулері туралы тікелей тұжырымдар (45 = lect_harvard) - құқықтық беттерде қалады
 const LEGAL = /^(copyright\.html|LICENSE.*\.md|COPYRIGHT\.md|THIRD-PARTY-LICENSES\.md|TAKEDOWN\.md|README\.md)$/;
 const text = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/<(script|style)\b(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/\1>/g, " ")
+  .replace(/<span class="wlb-[qm]">[\s\S]*?<\/span>/g, " ")   // formats.html: бір сабақтан алынған дәйексөз (q) не сол сабақтың өз өлшемі (m) - сайттың саны емес
   .replace(/<svg\b[\s\S]*?<\/svg>/g, " ");   // SVG сызбаның координаттары (мысалы, 356.1) - оқушы көретін сан емес
 // «N <бірлік>»: CS50 курсы сияқты сөз ішіндегі санды ұстамау үшін алдында әріп/цифр болмауы керек
 const re = (unit) => new RegExp(`(?<![\\w.])(\\d+)\\+?\\s*(?:${unit})`, "gu");
@@ -103,6 +104,17 @@ test("мета-сипаттамалар (description, og:description, JSON-LD) �
   expect(ld.description).toContain(`${by.x.lect} лекция`);
 });
 
+test("ортақ бөліктер: og мәтіні екі рет экрандалмаған, заңды жол мен тақырып батырмасы таза қазақша", () => {
+  for (const rel of ["index.html", "courses.html", "academy/automation/index.html", "academy/qa/index.html", "academy/robotics/index.html", "academy/pro/index.html"]) {
+    const s = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    for (const m of s.match(/<meta (?:property="og:|name=")[^>]*>/g)) expect(m, rel).not.toMatch(/&amp;(?:quot|amp|lt|gt|#x27|#39);/);
+    expect(s, rel).toContain("AO17 - Гарвард университетінен тәуелсіз жоба.");
+    expect(s, rel).toContain('aria-label="Күндізгі не түнгі режим"');
+  }
+  for (const rel of ["math/index.html", "math/formulas.html"]) expect(fs.readFileSync(path.join(ROOT, rel), "utf8")).toMatch(new RegExp(`<meta name="description" content="[^"]*${F.math_subjects} пән`));
+  expect(fs.readFileSync(path.join(ROOT, "film/cs/index.html"), "utf8")).toContain(`${F.cs_lessons} сабақ`);   // CS фильмінің беті
+});
+
 test("курстар витринасындағы «N лекция · M тапсырма» build-тен", () => {
   const s = fs.readFileSync(path.join(ROOT, "courses.html"), "utf8");
   for (const [code, d] of Object.entries(by)) {
@@ -111,4 +123,11 @@ test("курстар витринасындағы «N лекция · M тапс
     expect(m[1]).toContain(`${d.lect} лекция`);
     expect(m[1]).toContain(d.ex ? `${d.ex} тапсырма` : `${d.projects} жоба`);
   }
+});
+
+test("бөлісу суреті (og.jpg): үлгідегі сандар мен форматтар деректен, қолмен жазылған сан жоқ; 200 КБ-тан жеңіл", () => {
+  const body = fs.readFileSync(path.join(ROOT, "tools/og-main.html"), "utf8").split("<body>")[1];
+  expect(body.replace('AO<b>17</b>', "").replace(/<\/?h\d>/g, "")).not.toMatch(/\d/);
+  for (const [, k] of body.matchAll(/\{\{(\w+)\}\}/g)) if (!["yurt", "formats"].includes(k)) expect(+F[k], k).toBeGreaterThan(0);
+  expect(fs.statSync(path.join(ROOT, "assets/img/og.jpg")).size).toBeLessThan(200 * 1024);
 });

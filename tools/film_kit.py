@@ -3,7 +3,7 @@
 
 Әр фильм - бес сахна: 1) ашылу бейнесі, 2) пәннің басты идеясы, 3) академияның өз құралы не тәсілі, 4) маршрут
 (академияның өз дерегінен: кезең, сабақ, тест саны), 5) финал (академияға кіру). Сахнаның сызбасы мен мәтіні
-tools/film_tech.py, tools/film_skill.py, tools/film_pro.py ішінде, бұл файл оларды film/src/academy-kit.html үлгісіне
+tools/film_tech.py, tools/film_skill.py, tools/film_pro.py, tools/academy/film_more.py ішінде, бұл файл оларды film/src/academy-kit.html үлгісіне
 жинайды. Қозғалыс деректі: әр SVG элементі data-a атрибутында өз әрекетін жазады (film/src/kit.js).
 
 Тізілім (FILMS) жеңіл: академия беттері (tools/academy_build.py) фильмнің атауы мен ұзақтығын осыдан алады.
@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 T = 1.6                      # көрші сахналардың қабаттасуы (film/src/engine.js)
 DUR = (7.5, 8, 8.5, 8.5, 9)  # әдепкі ұзақтық: 41,5 - 4 × 1,6 = 35,1 секунд
 
-# (академия, топ, фильмнің атауы, тілі). Топ: tech - технология, skill - дағды, pro - кәсіби IT, exam - емтихан.
+# (академия, топ, фильмнің атауы, тілі). Топ: tech - технология, skill - дағды, pro - кәсіби IT, exam - емтихан,
+# future - болашақ академиялары, market - нарық, eightd - 8D академиялары.
 FILMS = [
     ("ai", "tech", "Мысалдан ережеге", "kk"),
     ("software", "tech", "Сұраныстан шешімге", "kk"),
@@ -34,20 +35,34 @@ FILMS = [
     ("design", "skill", "Оюдан интерфейске", "kk"),
     ("research", "skill", "Сұрақтан дәлелге", "kk"),
     ("finance", "skill", "Қыстың қамы", "kk"),
+    ("ailit", "skill", "Сенбе, тексер", "kk"),
     ("automation", "pro", "Тар жерді тап", "kk"),
     ("mobile", "pro", "Тізбек үзілмесін", "kk"),
     ("qa", "pro", "Шекарадан ізде", "kk"),
     ("examlab", "exam", "Екі емтиханның айырмасы", "kk"),
     ("codeexam", "exam", "Think Like the Machine", "en"),
+    ("session", "exam", "Соңғы түнге қалдырма", "kk"),
+    ("world", "future", "Шешім сенікі", "kk"),
+    ("agi", "future", "Тұмандағы еңіс", "kk"),
+    ("robotics", "future", "Өз орнын іздеген робот", "kk"),
+    ("quantum", "future", "Тыңдаған із қалдырады", "kk"),
+    ("future", "future", "Айдынның жиырма жылы", "kk"),
+    ("trading", "market", "Алдымен тәуекел", "kk"),
+    ("stocks", "market", "Наубайхананың бір үзімі", "kk"),
+    ("waves", "eightd", "Соғу тынғанша", "kk"),
+    ("se", "eightd", "Жиырма қадам", "kk"),
+    ("is", "eightd", "Дүйсенбі таңғы кезек", "kk"),
 ]
 BY_ID = {f[0]: f for f in FILMS}
-GROUP_KK = {"tech": "Технология академиялары", "skill": "Дағды академиялары", "pro": "Кәсіби IT академиялары", "exam": "Емтихан академиялары"}
+GROUP_KK = {"tech": "Технология академиялары", "skill": "Дағды академиялары", "pro": "Кәсіби IT академиялары", "exam": "Емтихан академиялары",
+            "future": "Болашақ академиялары", "market": "Нарық академиялары", "eightd": "8D академиялары"}
 
 
 # Афишадағы кадр (tools/make_film_stills.py): әр фильмнің ең көрнекі сахнасы.
 STILL = {"ai": 0, "software": 1, "security": 0, "data": 1, "cloud": 2, "gamedev": 2, "engineering": 1,
          "career": 0, "business": 1, "global": 0, "design": 1, "research": 1, "finance": 1,
-         "automation": 1, "mobile": 1, "qa": 1, "examlab": 1, "codeexam": 1}
+         "automation": 1, "mobile": 1, "qa": 1, "examlab": 1, "codeexam": 1,
+         "ailit": 2, "session": 0, "world": 1, "agi": 0, "robotics": 2, "quantum": 0, "future": 1, "trading": 2, "stocks": 0, "waves": 0, "se": 2, "is": 0}
 POSTERS_BEGIN, POSTERS_END = "<!-- academy-films:begin (tools/film_kit.py) -->", "<!-- academy-films:end -->"
 
 
@@ -219,6 +234,9 @@ SHORT = {   # «Басқа фильмдер» тізіміндегі қысқа 
     "gamedev": "Ойын әзірлеу", "engineering": "Инженерия", "career": "Мансап", "business": "Бизнес мектебі", "global": "Әлемдік нарық",
     "design": "Дизайн", "research": "Ғылыми зерттеу", "finance": "Қаржылық сауаттылық", "automation": "AI және автоматтандыру",
     "mobile": "Мобильді қосымша", "qa": "QA және тест", "examlab": "Exam Lab", "codeexam": "Code Exam",
+    "ailit": "ЖИ сауаттылығы", "session": "Сессия", "world": "World Simulator", "agi": "AI Research", "robotics": "Робототехника",
+    "quantum": "Кванттық есептеу", "future": "Future Systems", "trading": "Трейдинг", "stocks": "Акциялар", "waves": "Толқын мен дыбыс",
+    "se": "8D университеті: SE", "is": "8D университеті: IS", "math": "Математика",
     "cs": "CS Universe", "ielts": "IELTS", "sat": "Digital SAT", "code": "Бағдарламалау",
 }
 
@@ -229,16 +247,23 @@ def _more(aid, lang):
         others = ["codeexam", "cs", "sat"]
     elif aid == "codeexam":
         others = ["examlab", "code", "cs"]
+    elif aid == "session":
+        others = ["examlab", "math", "code"]
     else:
         grp = [f[0] for f in FILMS if f[1] == BY_ID[aid][1]]
         k = grp.index(aid)
         others = [grp[(k + j) % len(grp)] for j in range(1, min(4, len(grp)))]
         if len(others) < 3:
-            others += ["ai", "career"][:3 - len(others)]
+            others += [o for o in {"market": ["finance", "business"], "eightd": ["engineering"]}.get(BY_ID[aid][1], ["ai", "career"]) if o not in others][:3 - len(others)]
     L_ = I18N[lang]
     names = {"code": "Programming", "cs": "CS Universe", "examlab": "Exam Lab"} if lang == "en" else {}
     links = " ".join(f'<a href="../{o}/">{esc(names.get(o, SHORT[o]))}</a>' for o in others)   # бос орын: тар экранда жол сілтемелер арасында бөлінеді
     return f'<p class="more">{L_["more"]} {links} <a href="../">{L_["home_film"]}</a></p>'
+
+
+def prose(s):
+    """Мәтін: «500 000» сияқты сан жолдың соңында екіге бөлінбейді (бос орны үзілмейді)."""
+    return esc(re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "\u00a0", str(s)))
 
 
 def scene_html(i, sc, last, colors, lang):
@@ -251,15 +276,52 @@ def scene_html(i, sc, last, colors, lang):
         return (f'  <section class="sc fin" id="f{i}" data-title="{esc(sc["title"])}" data-src="{esc(sc["src"])}" data-cam="1.05 1 0 0 0 0" style="--fin-bg:{mix(a2, "#0b0806", .36)}">\n'
                 f'    <div class="cam">\n      <div class="lyr emb" data-depth="0.2" aria-hidden="true"><svg viewBox="0 0 600 600">{sc["emblem"]}</svg></div>\n'
                 f'      <div class="lyr hd" data-depth="0.8">\n        <p class="kicker">{esc(sc["kicker"])}</p>\n'
-                f'        <h1 class="h-l{" lg" if len(sc["name"]) > 26 else ""}">{esc(sc["name"])}</h1>\n        <p class="lead">{esc(sc["lead"])}</p>\n'
+                f'        <h1 class="h-l{" lg" if len(sc["name"]) > 26 else ""}">{esc(sc["name"])}</h1>\n        <p class="lead">{prose(sc["lead"])}</p>\n'
                 f'        <nav class="cta" aria-label="{"Next" if lang == "en" else "Әрі қарай"}"><a class="go" href="{sc["go"]}">{I18N[lang]["go"]}</a><a href="{sc["second"][1]}">{esc(sc["second"][0])}</a></nav>\n'
                 f'        {sc["more"]}\n      </div>\n    </div>\n  </section>\n')
     assert "data-focus" in sc["art"], f'{sc["title"]}: сахнада data-focus жоқ (келесі сахна осы нүктеден ашылады)'
     kick = f'<p class="kicker">{esc(sc["kicker"])}</p>' if sc.get("kicker") else ""
     return (f'  <section class="sc lay-{sc.get("lay", "r")}" id="f{i}" data-title="{esc(sc["title"])}" data-src="{esc(sc["src"])}" data-cam="{sc.get("cam", "1 1.06 0 0 0 0")}" style="--bg1:{bg1};--bg2:{bg2}">\n'
             f'    <div class="cam">\n      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true">{sc["art"]}</svg></div>\n'
-            f'      <div class="lyr txt" data-depth="1">{kick}<h2 class="h-m">{esc(sc["h"])}</h2><p class="lead">{esc(sc["lead"])}</p></div>\n'
+            f'      <div class="lyr txt" data-depth="1">{kick}<h2 class="h-m">{prose(sc["h"])}</h2><p class="lead">{prose(sc["lead"])}</p></div>\n'
             f'    </div>\n  </section>\n')
+
+
+# Барлық kit фильміне ортақ қосымша (film/src/kit.css үстіне). Тақырыптың соңғы сөзі жалғыз қалмайды; аласа экранда (көлденең
+# телефон, 200% масштаб) мәтін «Өткізу» мен шкаланың арасына сыяды, маршрут та сызба мен мәтін қатар тұратын түрге көшеді.
+FIT_CSS = """
+.h-m, .h-l { text-wrap: balance; }
+.txt .lead, .fin .lead { text-wrap: pretty; }
+@media (max-height: 500px) and (orientation: landscape) {
+  html .art, html .lay-c .art { left: 68%; top: 44%; width: min(56vw, 104vh); }
+  html .lay-l .art { left: 32%; }
+  html .txt, html .lay-c .txt { left: max(18px, 3%); bottom: 96px; width: 35%; --cx: 0px; text-align: left; }
+  html .lay-l .txt { left: auto; right: max(18px, 3%); }
+  .txt .h-m { font-size: clamp(19px, 2.8vw, 25px); }
+  .txt .lead, .fin .hd .lead { font-size: 14px; line-height: 1.42; margin-top: 8px; }
+  .txt .kicker { font-size: 13px; margin: 0 0 6px; }
+  .cap { min-height: 0; }
+  .hint { top: 26px; }
+  .fin .hd { top: 41%; }
+  .fin .hd .h-l, .fin .hd .h-l.lg { font-size: clamp(24px, 4vw, 34px); }
+  .fin .hd .kicker { margin: 0 0 6px; }
+  .cta { margin-top: 14px; }
+  .more { margin-top: 10px; }
+}
+"""
+# JavaScript жоқ болса: сахналар бірінен кейін бірі тұратын кәдімгі бет, сызбасы дайын күйінде, академияға сілтеме ашық.
+NOSCRIPT = """<noscript><style>
+html, body { height: auto; overflow: visible; }
+body { touch-action: auto; }
+#ui, .hint, .skipb, #dust, #grain, #flash, .letterbox, .fin .emb, .art [data-a*="out "], .art [data-a*="along"] { display: none !important; }
+.top { position: static; padding-bottom: 14px; }
+#stage { position: static; overflow: visible; contain: none; }
+.sc { position: static; visibility: visible; contain: none; padding: 36px 5vw; }
+html .cam, html .sc .lyr { position: static; width: auto; max-width: 760px; margin: 0 auto; translate: none; text-align: left; }
+html .sc .art { margin-bottom: 22px; }
+html .fin .hd { text-align: center; }
+</style></noscript>
+"""
 
 
 def build(film, chrome_top, chrome_ui, home):
@@ -269,7 +331,8 @@ def build(film, chrome_top, chrome_ui, home):
     if page_of(aid) in home:
         name, en, a1, a2 = home[page_of(aid)]
     else:   # басты бетте карточкасы жоқ академия (Exam Lab): атауы мен түсі сипаттамада
-        name, en, (a1, a2) = film["name"], film.get("en", film["name"]), film["colors"]
+        name = film.get("name") or film["kk"]
+        en, (a1, a2) = film.get("en", name), film["colors"]
     name = film.get("name") or (en if lang == "en" else name)   # басты беттің карточкасында атау мен ағылшынша жол кейде орын ауыстырады
     dur = film.get("dur", DUR)
     scenes = film["scenes"]
@@ -280,13 +343,12 @@ def build(film, chrome_top, chrome_ui, home):
     src = (ROOT / "film/src/academy-kit.html").read_text(encoding="utf8")
     base = (ROOT / "film/src/base.css").read_text(encoding="utf8") + (ROOT / "film/src/academy.css").read_text(encoding="utf8")
     cfg = {"lang": lang, "dur": list(dur), "drone": film.get("drone", [55, 82.4, 110])}
-    if lang == "en":
-        cfg["i18n"] = ENGINE_EN
+    cfg["i18n"] = ENGINE_EN if lang == "en" else {"stillHint": "Тарауды шкаладан не ← → пернелерімен ауыстыр"}   # сайт оқушымен «сен» деп сөйлеседі
     stage_label = f"{title}: {name} {I18N[lang]['stage']}" if lang == "en" else f"«{title}»: {name} фильмі"
     rep = {
         "{{LANG}}": lang, "{{TITLE}}": esc(f"{title}: {name} - AO17"), "{{DESC}}": esc(film["desc"]), "{{STAGE_LABEL}}": esc(stage_label),
         "/*{{BASE}}*/": base, "/*{{KIT_CSS}}*/": (ROOT / "film/src/kit.css").read_text(encoding="utf8"),
-        "/*{{FILM_CSS}}*/": f":root {{ --ac: {a1}; --ac2: {a2}; }}\n" + film.get("css", ""),
+        "/*{{FILM_CSS}}*/": f":root {{ --ac: {a1}; --ac2: {a2}; }}\n" + film.get("css", "") + FIT_CSS,
         "<!--{{CHROME_TOP}}-->": chrome_top(lang), "<!--{{SCENES}}-->": body, "<!--{{CHROME_UI}}-->": chrome_ui(lang),
         "{{CFG}}": json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c"),
         "/*{{ENGINE}}*/": (ROOT / "film/src/engine.js").read_text(encoding="utf8"), "/*{{KIT}}*/": (ROOT / "film/src/kit.js").read_text(encoding="utf8"),
@@ -295,6 +357,7 @@ def build(film, chrome_top, chrome_ui, home):
         assert k in src, f"{aid}: үлгіде {k} жоқ"
         src = src.replace(k, v)
     assert "{{" not in src, f"{aid}: толтырылмаған орын қалды"
+    src = src.replace("</head>", NOSCRIPT + "</head>", 1)
     assert len(re.findall(r'class="sc[ "]', src)) == 5
     out = ROOT / "film" / aid / "index.html"
     out.parent.mkdir(exist_ok=True)
@@ -309,8 +372,9 @@ def films(check=True):
     import film_tech
     import film_skill
     import film_pro
+    import film_more   # tools/academy/film_more.py
     out = {}
-    for m in (film_tech, film_skill, film_pro):
+    for m in (film_tech, film_skill, film_pro, film_more):
         for f in m.FILMS():
             assert f["id"] in BY_ID, f'{f["id"]}: тізілімде (FILMS) жоқ'
             out[f["id"]] = f
@@ -325,14 +389,15 @@ def _name(film, home):
     if page_of(aid) in home:
         name, en = home[page_of(aid)][:2]
     else:
-        name, en = film["name"], film.get("en", film["name"])
+        name = film.get("name") or film["kk"]
+        en = film.get("en", name)
     return film.get("name") or (en if lang == "en" else name)
 
 
 def posters_html(names):
     """Афишаның (posters.html) академия фильмдері: топ-топ бойынша карточка, кадры assets/img/posters/films/<id>.jpg."""
     out = [POSTERS_BEGIN, '      <p class="ps-note" id="films-academies">Фильмі бар академиялар: әр фильм 35 секунд, бес сахна - пәннің басты идеясы, академияның өз құралы, '
-                          'оқу маршруты және академияға кіру. Сандар сол академияның сабақтары мен зертханаларынан алынған, дерек көзі әр сахнада жазылған.</p>']
+                          'оқу маршруты және академияға кіру. Сандар сол академияның сабақтары мен зертханаларынан алынған.</p>']
     for g, gname in GROUP_KK.items():
         items = []
         for aid, grp, title, lang in FILMS:

@@ -1,36 +1,44 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* AO17 дағды академияларының ортақ стилі (tools/academy/skillacad.py, assets/js/career.js): Мансап академиясы мен Бизнес мектебі. Сабақ беті, құралдар, академия беті және дайын пакет.
    Академия бетінің кіріспесі мен маршруты academies.css-тен (.acx); мұнда тек мансапқа тән бөліктер. Түс: --a (ашық жасыл), --a2 (терең жасыл). */
-.mk { --a: #6ee7b7; --a2: #047857; --mk-ink: color-mix(in srgb, var(--a2) 78%, var(--text)); --mk-tint: color-mix(in srgb, var(--a2) 8%, var(--surface)); }
+.mk { --a: #6ee7b7; --a2: #047857; --mk-ink: color-mix(in srgb, var(--a2) 78%, var(--text)); --mk-tint: color-mix(in srgb, var(--a2) 8%, var(--surface)); --th-bg: color-mix(in srgb, var(--a2) 14%, var(--surface)); }
+/* түнгі тақырыпта терең түс оқылмайды: екпін ашық түстен алынады */
+:root[data-theme="dark"] .mk { --mk-ink: color-mix(in srgb, var(--a) 80%, var(--text)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk { --mk-ink: color-mix(in srgb, var(--a) 80%, var(--text)); } }
 .mk h2 { scroll-margin-top: 80px; }
+/* телефонда шет екі рет қосылмайды: .layout-тың өз 16px шеті бар (academy.css оған тағы 16px қосатын) */
+@media (max-width: 900px) { .ao-acad .layout.single > #main.content.mk:not(.aov-gallery) { padding-inline: 0; } }
 
 /* ================================================================ сабақтың кіріспесі */
 .mk .mk-hero { margin: 8px 0 18px; padding: clamp(20px, 4vw, 36px); border-radius: 18px; color: #f3f4f1;
   background: radial-gradient(130% 150% at 100% 0%, var(--a2) 0%, color-mix(in srgb, var(--a2) 14%, #090c10) 70%); box-shadow: 0 24px 50px -32px rgb(0 0 0 / .7); }
 .mk .mk-hero .mk-k { margin: 0 0 10px; color: var(--a); font-weight: 700; font-size: .92rem; }
-.mk .mk-hero h1 { margin: 0; color: #fff; font: 800 clamp(1.6rem, 4vw, 2.4rem)/1.12 Unbounded, Inter, system-ui, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.mk .mk-hero h1 { margin: 0; color: #fff; font: 700 clamp(1.7rem, 4.2vw, 2.6rem)/1.14 var(--display); letter-spacing: -.01em; text-wrap: balance; }
 .mk .mk-hero .mk-en { margin: 6px 0 14px; color: color-mix(in srgb, var(--a) 45%, #fff); font-weight: 600; }
-.mk .mk-hero .mk-goal { margin: 0 0 14px; max-width: 64ch; padding: 10px 14px; border-left: 4px solid var(--a); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .07); line-height: 1.55; }
+.mk .mk-hero .mk-goal { margin: 0 0 14px; max-width: 40.4em; padding: 10px 14px; border-left: 4px solid var(--a); border-radius: 0 10px 10px 0; background: rgb(255 255 255 / .07); line-height: 1.55; }
 .mk .mk-hero .mk-goal b { color: #fff; }
 .mk .mk-meta { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .mk .mk-meta li { padding: 4px 11px; border: 1px solid rgb(255 255 255 / .2); border-radius: 99px; font-size: .86rem; color: rgb(255 255 255 / .86); }
 .mk .mk-state { margin: 12px 0 0; color: #f2d36b; font-weight: 600; font-size: .92rem; }
 .mk .mk-state:empty { display: none; }
+/* мәтінін скрипт жазады: орны алдын ала сақталады, тақырып пен мақсат секірмейді */
+.has-js .mk .mk-state:empty { display: block; }
+.has-js .mk .mk-state:empty::before { content: "Тест әлі тапсырылмаған · Тізім: 0 / 3"; visibility: hidden; }
 .mk .mk-state.is-done { color: var(--a); }
 
 /* ================================================================ мазмұн, мысал, байланыстар */
-.mk .mk-toc { position: sticky; top: 62px; z-index: 5; display: flex; gap: 6px; margin: 0 0 22px; padding: 8px; overflow-x: auto; scrollbar-width: thin;
+.mk .mk-toc { display: flex; gap: 6px; margin: 0 0 22px; padding: 3px 8px; overflow-x: auto; scrollbar-width: thin;
   border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(6px); }
-.mk .mk-toc a { flex: none; padding: 5px 12px; border-radius: 99px; color: var(--text); font-size: .88rem; font-weight: 600; text-decoration: none; }
+.mk .mk-toc a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 5px 12px; border-radius: 99px; color: var(--text); font-size: .88rem; font-weight: 600; text-decoration: none; }
 .mk .mk-toc a:hover { background: var(--mk-tint); color: var(--mk-ink); }
 .mk .mk-toc a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-.mk .mk-sec { max-width: 72ch; margin: 0 0 26px; }
+.mk .mk-sec { margin: 0 0 26px; } .mk :is(.mk-sec, .mk-ex) > :is(p, ul, ol) { max-width: 45.4em; }   /* оқу ені тек мәтінге: жиегі бар блоктардың оң шеті бір сызықта */
 .mk .mk-sec h2, .mk .mk-tool h2, .mk .mk-quiz h2, .mk .mk-check h2, .mk .mk-rel h2, .mk .mk-ex h2 { margin: 0 0 10px; font-size: 1.32rem; line-height: 1.25; }
 .mk .mk-sec p, .mk .mk-sec li { line-height: 1.68; }
 .mk .mk-sec li + li { margin-top: 4px; }
 .mk .mk-sec pre, .mk .mk-ex pre { max-width: 100%; overflow-x: auto; padding: 12px 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-text); font-size: .88rem; line-height: 1.5; }
 .mk .mk-sec code, .mk .mk-ex code { overflow-wrap: anywhere; }
-.mk .mk-ex { max-width: 72ch; margin: 0 0 30px; padding: 16px 20px; border: 1px solid color-mix(in srgb, var(--a2) 35%, var(--border)); border-left: 6px solid var(--a2); border-radius: 0 14px 14px 0; background: var(--mk-tint); }
+.mk .mk-ex { margin: 0 0 30px; padding: 16px 20px; border: 1px solid color-mix(in srgb, var(--a2) 35%, var(--border)); border-left: 6px solid var(--a2); border-radius: 0 14px 14px 0; background: var(--mk-tint); }
 .mk .mk-ex h2 { font-size: 1.1rem; color: var(--mk-ink); }
 .mk .mk-ex p:last-child { margin-bottom: 0; }
 .mk .mk-rel { margin: 0 0 26px; }
@@ -40,7 +48,7 @@
 
 /* ================================================================ құралдың тақтасы */
 .mk .mk-tool { margin: 0 0 32px; padding: clamp(16px, 3vw, 26px); border: 2px solid color-mix(in srgb, var(--a2) 55%, var(--border)); border-radius: 18px; background: var(--surface); }
-.mk .mk-ti { margin: 0 0 16px; max-width: 70ch; color: var(--muted); line-height: 1.55; }
+.mk .mk-ti { margin: 0 0 16px; max-width: 44.2em; color: var(--muted); line-height: 1.55; }
 .mk .mk-app { min-width: 0; }
 .mk .mk-app h3 { margin: 18px 0 10px; font-size: 1.08rem; }
 .mk .mk-app h3:first-child { margin-top: 0; }
@@ -62,7 +70,7 @@
 .mk .mk-score { margin: 0 0 10px; line-height: 1.5; }
 .mk .mk-score b { color: var(--mk-ink); font-size: 1.12rem; }
 .mk .mk-big { margin: 0 0 6px; font-size: 1.05rem; }
-.mk .mk-big b { color: var(--mk-ink); font: 800 1.4rem/1.2 Unbounded, Inter, sans-serif; }
+.mk .mk-big b { color: var(--mk-ink); font: 800 1.4rem/1.2 Inter, InterA, InterR, system-ui, sans-serif; }
 .mk .mk-big:empty, .mk .mk-note:empty { display: none; }
 .mk .mk-note { margin: 8px 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .mk .mk-tips { margin: 6px 0 0; padding-left: 1.2em; line-height: 1.5; }
@@ -81,10 +89,16 @@
 .mk .mk-badge { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-text); font-size: .76rem; font-weight: 700; }
 .mk .mk-empty { color: var(--muted); list-style: none; margin-left: -1.2em; }
 .mk .mk-tw { position: relative; max-width: 100%; overflow-x: auto; }
+/* сыймаған кестенің шеті көлеңкеленеді: scroll қабаты - көлеңке, local қабаты кестемен бірге жылжып, шетіне жеткенде оны жабады (скриптсіз); ұяшық түсі мөлдір болғаны сондықтан */
+.mk :is(.mk-tw, .wg-tb) { --sh: color-mix(in srgb, var(--mk-ink) 42%, transparent); --th-bg: color-mix(in srgb, var(--a2) 14%, transparent); background: linear-gradient(90deg, var(--tw, var(--surface)) 45%, transparent) 0 0 / 44px 100% no-repeat local, linear-gradient(-90deg, var(--tw, var(--surface)) 45%, transparent) 100% 0 / 44px 100% no-repeat local,
+  linear-gradient(90deg, var(--sh), transparent) 0 0 / 20px 100% no-repeat scroll, linear-gradient(-90deg, var(--sh), transparent) 100% 0 / 20px 100% no-repeat scroll, var(--tw, var(--surface)); }
+.mk :is(.mk-tw:not(.fn-sched), .wg-tb) > table thead th { background: color-mix(in srgb, var(--a2) 9%, transparent); } .mk .mk-out { --tw: var(--mk-tint); } .wt-tool .mk-tool { --tw: var(--bg); } .mk :is(.mk-tw, .wg-tb) tbody tr:nth-child(even) td:nth-child(n) { background: color-mix(in srgb, var(--text) 4%, transparent); }
 .mk .mk-tab { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .92rem; }
 .mk .mk-tab th, .mk .mk-tab td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.mk .mk-tab thead th { font-size: .82rem; color: var(--muted); }
+.mk .mk-tab thead th { background: var(--mk-tint); font-size: .82rem; color: var(--muted); }
 .mk .mk-tab tbody th { white-space: nowrap; color: var(--mk-ink); }
+.mk .mk-tab :is(th, td) { overflow-wrap: normal; word-break: normal; hyphens: none; }   /* сан мен сөз ортасынан үзілмейді: сыймаса, .mk-tw сырғиды */
+@media (max-width: 640px) { .mk .mk-tab tbody th { white-space: normal; } }
 .mk .mk-tab select { max-width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; }
 .mk .mk-tab .is-ok, .mk .mk-res .is-ok b { color: var(--ok); font-weight: 700; }
 .mk .mk-tab .is-no, .mk .mk-res .is-no b { color: var(--bad); font-weight: 700; }
@@ -95,15 +109,20 @@
 
 /* 1. Дағдылар: жүгірткілер және академиялардың жолақтары */
 .mk .mk-sk { display: grid; gap: 10px; }
-.mk .mk-rng { display: grid; grid-template-columns: minmax(0, 1fr) 120px 1.5em; gap: 10px; align-items: center; font-size: .92rem; }
+.mk .mk-rng { display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(3.4em, max-content); gap: 10px; align-items: center; font-size: .92rem; }
 .mk .mk-rng input { width: 100%; accent-color: var(--a2); }
-.mk .mk-rng output { font-weight: 800; color: var(--mk-ink); text-align: right; }
+.mk .mk-rng output { white-space: nowrap; font-weight: 800; color: var(--mk-ink); text-align: right; }
 .mk .mk-bars { list-style: none; margin: 0; padding: 0; counter-reset: b; }
-.mk .mk-bars li { display: grid; grid-template-columns: minmax(0, 1fr) 3.2em; gap: 4px 10px; align-items: center; margin: 0 0 12px; }
+.mk .mk-bars li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3.2em, max-content); gap: 4px 10px; align-items: center; margin: 0 0 12px; }
 .mk .mk-bars a { grid-column: 1 / -1; font-weight: 700; }
+/* сан екі жолға бөлінбейді, ал жолақтардың ені бірдей қалады (әйтпесе салыстыру бұзылады): сан бағаны бүкіл тізімге ортақ */
+@supports (grid-template-columns: subgrid) {
+  .mk .mk-bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3.2em, max-content); column-gap: 10px; }
+  .mk .mk-bars li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+}
 .mk .mk-bar { height: 10px; border-radius: 99px; background: var(--surface); overflow: hidden; border: 1px solid var(--border); }
 .mk .mk-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--a2), var(--a)); transition: width .3s ease; }
-.mk .mk-bars b { text-align: right; color: var(--mk-ink); }
+.mk .mk-bars b { white-space: nowrap; text-align: right; color: var(--mk-ink); }
 
 /* 2. Жоспар */
 .mk .mk-plan-h { margin: 6px 0 8px; font-size: 1.02rem; }
@@ -120,6 +139,14 @@
 .mk .mk-res li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
 .mk .mk-res li:last-child { border-bottom: 0; }
 .mk .mk-res small { display: block; margin-top: 2px; color: var(--muted); line-height: 1.45; }
+/* құралдың «Сынап көр» сынақтары (career.js: h.tries) */
+.mk .mk-try { margin: 14px 0 0; padding: 14px 18px 16px; border: 1.5px dashed color-mix(in srgb, var(--a2) 45%, var(--border)); border-radius: 16px; background: var(--surface); }
+.mk .mk-try-h { margin: 0 0 8px; } .mk-try-h b { font-size: 1.05rem; } .mk-try-h span { margin-left: 8px; color: var(--muted); font-weight: 700; }
+.mk .mk-try ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: tr; }
+.mk .mk-try li { position: relative; margin: 0; padding: 3px 0 3px 40px; line-height: 1.5; counter-increment: tr; }
+.mk-try li::before { content: counter(tr); position: absolute; left: 0; top: 1px; width: 27px; height: 27px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--a2); border-radius: 50%; color: var(--mk-ink); font: 800 .85rem/1 Inter, InterA, InterR, sans-serif; }
+.mk-try li.is-ok::before { content: "✓"; border-color: var(--ok); background: var(--ok); color: var(--surface); } .mk-try small { display: block; color: var(--muted); font-size: .93rem; } .mk .mk-try-s { margin: 8px 0 0; color: var(--ok); font-weight: 700; } .mk-try-s:empty { display: none; }
+@media print { .mk-try { display: none; } }
 .mk .mk-app textarea[name=t] { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88rem; }
 
 /* 6. Түйіндеме: пішін және A4 парақтың алдын ала көрінісі */
@@ -128,7 +155,7 @@
 .mk .mk-pj-f { margin: 0 0 12px; padding: 10px 12px 0; border: 1px solid var(--border); border-radius: 12px; }
 .mk .mk-pj-f legend { padding: 0 6px; font-weight: 700; font-size: .88rem; }
 .mk .mk-cv-sheet { aspect-ratio: 210 / 297; overflow: auto; padding: 7% 8%; border-radius: 4px; background: #fff; color: #1b1f24; box-shadow: 0 10px 30px -14px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .08);
-  font: 11px/1.45 Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
+  font: 11px/1.45 Inter, InterA, InterR, system-ui, sans-serif; overflow-wrap: anywhere; }
 .mk .mk-cv-sheet h3 { margin: 0; font-size: 20px; line-height: 1.2; color: #0b2b22; }
 .mk .mk-cv-sheet .cv-role { margin: 2px 0 4px; font-size: 12.5px; font-weight: 600; color: var(--a2); }
 .mk .mk-cv-sheet .cv-c { margin: 0 0 8px; color: #4a5560; font-size: 10.5px; }
@@ -168,24 +195,36 @@
 
 /* ================================================================ тест */
 .mk .mk-quiz { margin: 0 0 30px; }
-.mk .mk-qf { display: grid; gap: 12px; max-width: 74ch; }
+.mk .mk-qf { display: grid; gap: 12px; }
 .mk .mk-q { margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .mk .mk-q legend { display: flex; gap: 10px; align-items: flex-start; padding: 0; margin: 0 0 8px; font-weight: 700; line-height: 1.45; float: left; width: 100%; }
 .mk .mk-q legend + * { clear: both; }
 .mk .mk-qn { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--a2); color: #fff; font-size: .82rem; }
-.mk .mk-opt { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border-radius: 10px; line-height: 1.45; cursor: pointer; }
+.mk .mk-opt { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; box-sizing: border-box; padding: 10px; border-radius: 10px; line-height: 1.45; cursor: pointer; }
 .mk .mk-opt:hover { background: var(--mk-tint); }
 .mk .mk-opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 1px; }
 .mk .mk-q.is-ok { border-color: var(--ok); background: var(--ok-soft); }
 .mk .mk-q.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+.mk .mk-q.is-ok .mk-opt input { accent-color: var(--ok); } .mk .mk-q.is-bad .mk-opt input { accent-color: var(--bad); }
 .mk .mk-q.is-bad .mk-opt.is-right { box-shadow: inset 0 0 0 2px var(--ok); }
 .mk .mk-why { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--surface); color: var(--text); font-size: .92rem; line-height: 1.5; }
 .mk .mk-qa { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 0; }
-.mk .mk-qres { font-weight: 700; color: var(--mk-ink); }
+.mk .mk-qres { font-weight: 700; color: var(--text); } .mk .mk-qf:has(.mk-q.is-ok):not(:has(.mk-q.is-bad)) .mk-qres { color: var(--ok); }
+/* қате кеткен сұрақтың орнына берілген жаңа сұрақ (career.js initTest) */
+.mk .mk-q[disabled] .mk-opt { cursor: default; } .mk .mk-q[disabled] .mk-opt:has(input:checked) { font-weight: 700; }
+.mk .mk-q[disabled] .mk-opt:hover { background: none; }
+.mk .mk-q.is-new { margin-left: 18px; }
+.mk .mk-q.is-new legend small { display: block; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.mk .mk-again { margin: 0; padding: 12px 16px; border-left: 3px solid var(--a2); background: var(--mk-tint); line-height: 1.5; scroll-margin-top: 44px; }
+.mk .mk-qa.is-won { scroll-margin-top: 44px; gap: 4px 14px; padding: 14px 16px; border: 2px solid var(--gold); border-radius: 16px; background: var(--gold-soft); }
+.mk-qa.is-won > b { display: flex; flex: 1 1 100%; align-items: center; gap: 12px; font-size: 1.25rem; line-height: 1.25; outline: 0; } .mk-qa.is-won svg { flex: none; width: 48px; height: 48px; }
+.mk-qa.is-won .wg-top { fill: none; stroke: var(--gold-text); stroke-width: 2.4; } .mk .mk-qa.is-won .mk-qres { color: var(--text); } .mk .mk-qa .btn[hidden] { display: none; }
+.mk .mk-later { margin: 0; line-height: 1.5; }
+@media (max-width: 620px) { .mk .mk-q.is-new { margin-left: 0; } }
 
 /* ================================================================ тізім және келесі сабақ */
 .mk .mk-check { margin: 0 0 28px; }
-.mk .mk-cl { list-style: none; margin: 0; padding: 0; max-width: 72ch; }
+.mk .mk-cl { list-style: none; margin: 0; padding: 0; max-width: none; }
 .mk .mk-cl label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; margin: 0 0 8px; line-height: 1.45; cursor: pointer; }
 .mk .mk-cl label:has(input:checked) { border-color: var(--ok); background: var(--ok-soft); }
 .mk .mk-cl label:has(input:checked) span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ok) 60%, transparent); }
@@ -198,22 +237,7 @@
 .mk .mk-next { text-align: right; border-right: 4px solid var(--a2) !important; }
 .mk .mk-prev { border-left: 4px solid var(--a2) !important; }
 
-/* ================================================================ академияның беті */
-.mk.mk-home .acx-hero { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); align-items: start; }
-.mk.mk-home .acx-stats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-.mk .mk-pack { min-width: 0; padding: 16px 18px; border-radius: 14px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .18); }
-.mk .mk-pack h2 { margin: 0 0 6px; color: #fff; font-size: 1.12rem; }
-.mk .mk-pack > p { margin: 0 0 10px; color: rgb(255 255 255 / .8); font-size: .88rem; line-height: 1.45; }
-.mk .mk-pack-l { list-style: none; margin: 0 0 10px; padding: 0; counter-reset: pk; }
-.mk .mk-pack-l a { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border-radius: 8px; color: #f3f4f1; text-decoration: none; font-size: .93rem; line-height: 1.35; }
-.mk .mk-pack-l a:hover { background: rgb(255 255 255 / .08); }
-.mk .mk-pack-l a:focus-visible { outline: 3px solid #f2d36b; outline-offset: 1px; }
-.mk .mk-pk { flex: none; width: 18px; height: 18px; border: 2px solid rgb(255 255 255 / .55); border-radius: 5px; }
-.mk .mk-pack-l .is-done .mk-pk { border-color: var(--a); background: var(--a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%231b1f24' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
-.mk .mk-pack-l .is-done a { color: #fff; font-weight: 600; }
-.mk .mk-pack-n { margin: 0; color: var(--a); font-weight: 700; }
-.mk.mk-home .acx-list a.is-done { border-left-color: var(--ok); background: var(--ok-soft); }
-.mk.mk-home .acx-list a.is-started { border-left-style: dashed; }
+/* ================================================================ академияның беті: негізгі стилі ao-wings-hub.css-те */
 .mk .mk-done { color: var(--ok); font-weight: 700; }
 .mk .mk-pj { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
 .mk .mk-pj a { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 11px 14px; border: 1px solid var(--border); border-top: 4px solid var(--a2); border-radius: 10px; color: var(--text); text-decoration: none; }
@@ -228,16 +252,14 @@
   .mk .mk-cvp { position: static; }
 }
 @media (max-width: 720px) {
-  .mk.mk-home .acx-hero { grid-template-columns: minmax(0, 1fr); }
   .mk .mk-toc { top: 56px; }
   .mk .mk-pn { grid-template-columns: minmax(0, 1fr); }
-  .mk .mk-rng { grid-template-columns: minmax(0, 1fr) 96px 1.4em; }
+  .mk .mk-rng { grid-template-columns: minmax(0, 1fr) 96px minmax(3.4em, max-content); }
   .mk .mk-rate p > span { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .mk .mk-bar i, .mk .mk-star i { transition: none; } }
 :root.reduce-motion .mk .mk-bar i, :root.reduce-motion .mk .mk-star i { transition: none; }
 
-@page { margin: 14mm; }
 @media print {
   body.mk-printing * { visibility: hidden !important; }
   body.mk-printing .mk-print-target, body.mk-printing .mk-print-target * { visibility: visible !important; }
@@ -251,8 +273,8 @@
 .mk .mk-script { margin: 0 0 10px; padding-left: 1.4em; line-height: 1.55; }
 .mk .mk-script li + li { margin-top: 5px; }
 .mk .mk-tab input { width: 100%; min-width: 3.5rem; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .9rem; }
-.mk .mk-tab input[type=number] { max-width: 6.5rem; }
-.mk .mk-tab td:first-child input { min-width: 9rem; }
+.mk .mk-tab input:is([type=number], [inputmode=decimal]) { max-width: 6.5rem; }
+.mk .mk-tab td:first-child input { min-width: 9rem; } .mk .mk-tab td input:is([type=checkbox], [type=radio]) { width: 18px; min-width: 0; height: 18px; }
 .mk .mk-tab input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .mk .mk-tab td[data-ice], .mk .mk-tab td[data-p] { font-weight: 700; color: var(--mk-ink); white-space: nowrap; }
 .mk .mk-tab tr.is-neg td { color: var(--bad); }
@@ -274,7 +296,8 @@
 .mk .mk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 8px; }
 .mk .mk-kpis p { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--surface); }
 .mk .mk-kpis span { display: block; color: var(--muted); font-size: .8rem; }
-.mk .mk-kpis b { color: var(--mk-ink); font: 800 1.08rem/1.3 Unbounded, Inter, sans-serif; }
+.mk .mk-kpis b { color: var(--mk-ink); font: 800 1.08rem/1.3 Inter, InterA, InterR, system-ui, sans-serif; }
+@media (max-width: 480px) { .mk div.mk-kpis { display: flex; flex-wrap: wrap; } .mk div.mk-kpis p { flex: 1 1 122px; min-width: min-content; } .mk div.mk-kpis b { white-space: nowrap; } }   /* үлкен сома ортасынан бөлінбей, өз жолын алады */
 /* Воронка: әр кезеңнің жолағы бірінші кезеңге қатысты, ең тар жер қызылмен */
 .mk .mk-fun { list-style: none; margin: 0 0 8px; padding: 0; }
 .mk .mk-fun li { position: relative; margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; overflow: hidden; background: var(--surface); }
@@ -285,6 +308,7 @@
 /* Үлес жолағы */
 .mk .mk-eqbar { display: flex; min-height: 34px; margin: 0 0 8px; border-radius: 10px; overflow: hidden; }
 .mk .mk-eqbar i { display: flex; align-items: center; min-width: 0; padding: 0 8px; color: #fff; font-style: normal; font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+@media (max-width: 640px) { .mk .mk-eqbar i { padding: 5px 7px; line-height: 1.25; white-space: normal; } }
 .mk .mk-det { margin: 14px 0 0; }
 .mk .mk-det summary { cursor: pointer; font-weight: 700; color: var(--mk-ink); }
 .mk .mk-det summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -347,7 +371,7 @@
 .mk .mk-orn-s { display: flex; gap: 10px; align-items: center; margin: 8px 0; color: var(--muted); font-size: .88rem; }
 .mk .mk-orn-s svg { flex: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--border); }
 /* Контраст */
-.mk .mk-cprev svg { display: block; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--border); font-family: Inter, system-ui, sans-serif; }
+.mk .mk-cprev svg { display: block; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--border); font-family: Inter, InterA, InterR, system-ui, sans-serif; }
 .mk .mk-out code { overflow-wrap: anywhere; }
 /* Палитра */
 .mk .mk-tone-h { margin: 10px 0 4px; font-size: .86rem; font-weight: 600; }
@@ -383,7 +407,7 @@
 .mk .mk-wl .mk-x[data-mv] { color: var(--text); }
 .mk .mk-wl .mk-x:disabled { opacity: .35; cursor: default; }
 /* Пайдаланушы жолы */
-.mk .mk-flow svg { display: block; max-width: 100%; height: auto; font: 11px/1 Inter, system-ui, sans-serif; }
+.mk .mk-flow svg { display: block; max-width: 100%; height: auto; font: 11px/1 Inter, InterA, InterR, system-ui, sans-serif; }
 .mk .mk-flow rect, .mk .mk-flow .dm { fill: var(--bg); stroke: var(--a2); stroke-width: 1.5; }
 .mk .mk-flow .dm { fill: color-mix(in srgb, var(--a2) 14%, var(--bg)); }
 .mk .mk-flow .ln { stroke: var(--muted); stroke-width: 1.2; }

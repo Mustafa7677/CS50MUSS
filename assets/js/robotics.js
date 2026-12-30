@@ -1,5 +1,5 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
-/* AO17 Robotics & Autonomous Systems академиясының 6 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
+/* AO17 Robotics & Autonomous Systems академиясының 8 симуляторы (tools/academy/robotics.py). Қозғалтқыш - assets/js/career.js
    (window.AO17SkillTools, window.AO17SkillPack). Барлық есеп браузерде және robotics_content.py-дағы Python есебімен бірдей:
    сенсор сүзгісі, PID, кері кинематика, BFS / A* / ашкөз іздеу. Деректер ойдан алынған, бетке #mk-data ішінде келеді.
    Дерек тек осы құрылғыда (localStorage «ao17:robotics»): sensor, pid, arm, plan.
@@ -81,7 +81,7 @@
         ${sel("kp", D.kp || [], "K<sub>p</sub>")}${sel("ki", D.ki || [], "K<sub>i</sub>")}${sel("kd", D.kd || [], "K<sub>d</sub>")}
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Іске қосу</button></p>
         <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
-        <table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col">Асып кету</th><th scope="col">Орнығу</th><th scope="col">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div>`;
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Сенің тәжірибелерің"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">K<sub>p</sub> / K<sub>i</sub> / K<sub>d</sub></th><th scope="col">Асып кету</th><th scope="col">Орнығу</th><th scope="col">Соңғы қате</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
     const cv = root.querySelector("canvas");
     const sim = (kp, ki, kd) => {
       let x = 0, v = 0, integ = 0, prev = P.target;
@@ -151,9 +151,9 @@
       <div class="fs-ctl"><p class="fs-goal">Мақсат: 3 қорапқа ${dec(tol * 100, 0)} см дәлдікпен жет және жетпейтін 2 қорапты белгіле</p>
         ${rng("t1", st.t1, "θ₁ (иық)")}${rng("t2", st.t2, "θ₂ (шынтақ)")}
         <p class="mk-big" data-st aria-live="polite"></p>
-        <table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col">Қол жетпейді</th></tr></thead>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Қораптар (метр)"><table class="mk-tab fs-tab"><caption>Қораптар (метр)</caption><thead><tr><th scope="col">№</th><th scope="col">x; y</th><th scope="col">Алу</th><th scope="col">Қол жетпейді</th></tr></thead>
           <tbody>${TG.map((t, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${dec(t.x, 1)}; ${dec(t.y, 1)}</td><td><button type="button" class="btn" data-grab="${i}">Осы бұрышпен алу</button></td>
-            <td><label><input type="checkbox" data-no="${i}"> <span class="sr-only">${i + 1}-қорапқа қол жетпейді</span></label></td></tr>`).join("")}</tbody></table>
+            <td><label><input type="checkbox" data-no="${i}"> <span class="sr-only">${i + 1}-қорапқа қол жетпейді</span></label></td></tr>`).join("")}</tbody></table></div>
         <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
     const cv = root.querySelector("canvas");
     const fk = (a, b) => { const r1 = a * Math.PI / 180, r2 = (a + b) * Math.PI / 180; return [L[0] * Math.cos(r1) + L[1] * Math.cos(r2), L[0] * Math.sin(r1) + L[1] * Math.sin(r2), L[0] * Math.cos(r1), L[0] * Math.sin(r1)]; };
@@ -222,7 +222,7 @@
         <div class="fs-btns" role="group" aria-label="Қай алгоритмнің ізі көрінсін">${[["bfs", "BFS"], ["astar", "A*"], ["greedy", "Ашкөз"]].map(([k, t]) => `<button type="button" data-view="${k}" aria-pressed="false">${t}</button>`).join("")}</div></div>
       <div class="fs-ctl"><p class="fs-goal">Мақсат: бастапқы картадағы ең қысқа жолдың ұзындығын тап және ашкөз іздеу ең қысқа жолдан ұзын жол табатын картаны жаса</p>
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Іздеу</button> <button type="button" class="btn" data-reset>Бастапқы карта</button></p>
-        <table class="mk-tab fs-tab"><caption>Нәтиже (осы карта)</caption><thead><tr><th scope="col">Алгоритм</th><th scope="col">Ашылған түйін</th><th scope="col">Жол</th></tr></thead><tbody data-res></tbody></table>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Нәтиже (осы карта)"><table class="mk-tab fs-tab"><caption>Нәтиже (осы карта)</caption><thead><tr><th scope="col">Алгоритм</th><th scope="col">Ашылған түйін</th><th scope="col">Жол</th></tr></thead><tbody data-res></tbody></table></div>
         <label class="mk-f"><span>Бастапқы картадағы ең қысқа жол, қадам</span><input name="len" inputmode="numeric" autocomplete="off"></label>
         <p class="mk-cta"><button type="button" class="btn" data-check>Тексеру</button></p>
         <p class="mk-note" data-msg aria-live="polite"></p></div></div>`;
@@ -350,7 +350,7 @@
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
     const draw = () => {
       root.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.q) === q)));
-      root.querySelectorAll("[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
+      root.querySelectorAll("button[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
       const out = run(), est = out.map((o) => o[0]), e = rmse(est), raw = rmse(Z), ok = e <= G;
       root.querySelector("[data-chart]").innerHTML = S.chart([{ d: TR.map((x, i) => [i + 1, x]), cls: "c" }, { d: Z.map((z, i) => [i + 1, z]), cls: "b", dots: true }, { d: est.map((x, i) => [i + 1, x]), cls: "a" }],
         { x0: 0, x1: 30, y0: -5, y1: 35 }, "Шын орын, өлшемдер және сүзгінің бағасы");
@@ -362,12 +362,12 @@
       h.put("kalman", Object.assign(s, { q, r, goal: !!s.goal || ok }));
     };
     root.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { q = Number(b.dataset.q); draw(); }));
-    root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
+    root.querySelectorAll("button[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
     draw();
     S.tasks(root.querySelector("[data-tasks]"), h, "kalman", h.DATA.tasks || [], { hint: "болжам мен түзету қадамының ретін тексер", done: "Сүзгі бапталды" });
   };
 
-  // ================================================================ 3-модуль (robotics_m3.py): свертка және объектіні табу
+  // ================================================================ 3-модуль (robotics_m3.py): конволюция және объектіні табу
   const kvs = (rows) => rows.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
   // robotics_m3.conv: толтырусыз, қадамы 1 корреляция
   const conv3 = (img, k) => {
@@ -387,8 +387,8 @@
     const F = [["i", "Шығыс жолы", 1, n, 1, ""], ["j", "Шығыс бағаны", 1, n, 1, ""], ["th", "|G| шегі", 0, 400, 10, ""]];
     root.innerHTML = `<div class="fs-lab"><div>
         <div class="fs-btns" role="group" aria-label="Ядро">${modes.map(([k, t]) => `<button type="button" data-k="${k}">${h.esc(t)}</button>`).join("")}</div>
-        <div class="fs-scroll"><table class="fs-tab"><caption>Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)</caption><tbody data-in></tbody></table></div>
-        <div class="fs-scroll"><table class="fs-tab"><caption data-cap></caption><tbody data-out></tbody></table></div></div>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)"><table class="fs-tab"><caption>Кіріс сурет 8×8 (белгіленгені - ядроның терезесі)</caption><tbody data-in></tbody></table></div>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: шығыс карта"><table class="fs-tab"><caption data-cap></caption><tbody data-out></tbody></table></div></div>
       <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
       <h3>Зертхана: алты тапсырма</h3><div data-tasks></div>`;
     const ins = [...root.querySelectorAll("input[type=range]")];
@@ -438,7 +438,7 @@
     ["score", "nms", "match"].forEach((k) => { if (typeof sv[k] === "number" && isFinite(sv[k])) v[k] = sv[k]; });
     const F = [["score", "Сенімділік шегі", 0, 1, 0.05, ""], ["nms", "NMS шегі (IoU)", 0.1, 1, 0.05, ""], ["match", "Сәйкестік шегі (IoU)", 0.1, 0.9, 0.05, ""]];
     root.innerHTML = `<div class="fs-lab"><div><div data-svg></div><p class="fs-leg"><span><i class="b"></i>шын рамка (белгілеуші)</span><span><i class="a"></i>детекция: өтті</span><span><i class="c"></i>өшті не шектен төмен</span></p>
-        <div class="fs-scroll"><table class="fs-tab"><caption>Детектордың алты рамкасы</caption><thead><tr><th scope="col">Рамка</th><th scope="col">Сенімділік</th>
+        <div class="mk-tw fs-scroll" tabindex="0" role="region" aria-label="Кесте: Детектордың алты рамкасы"><table class="fs-tab"><caption>Детектордың алты рамкасы</caption><thead><tr><th scope="col">Рамка</th><th scope="col">Сенімділік</th>
         <th scope="col">Ең жақсы IoU</th><th scope="col">Күйі</th></tr></thead><tbody data-tb></tbody></table></div></div>
       <div class="fs-ctl">${F.map(([k, t, a, b, s2, u]) => S.range(k, t, a, b, s2, v[k], u)).join("")}<ul class="fs-kv" data-kv aria-live="polite"></ul></div></div>
       <h3>Жоба: алты есеп</h3><div data-tasks></div>`;

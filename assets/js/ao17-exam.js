@@ -68,7 +68,7 @@
       var n = count();
       var prev = obj(res[mode]);
       rules.innerHTML = "<li><b>" + n + "</b> сұрақ</li><li><b>" + (M.min ? M.min + " мин" : "шексіз") + "</b> уақыт</li><li><b>" + B.pass + "%</b> өту шегі</li>"
-        + (prev.best != null ? "<li><b>" + prev.best + "%</b> ең жақсы нәтижең</li>" : "");
+        + (Number.isFinite(prev.best) ? "<li><b>" + prev.best + "%</b> ең жақсы нәтижең</li>" : "");
     }
     var run = obj(J(RUN, null));
     var startBtn = root.querySelector("[data-ax-start]");
@@ -321,7 +321,7 @@
       run.cal = cal;
       res = obj(J(KEY, {}));
       var r = obj(res[mode]);
-      var best = Math.max(r.best || 0, pct);
+      var best = Math.max(+r.best || 0, pct);
       var first = r.first != null ? r.first : r.runs ? null : pct, firstAt = r.firstAt != null ? r.firstAt : r.runs ? null : run.doneAt;
       res[mode] = { best: best, last: pct, at: run.doneAt, bestAt: pct >= (r.best || 0) ? run.doneAt : (r.bestAt || r.at), runs: (r.runs || 0) + 1, first: first, firstAt: firstAt };
       S(KEY, res);

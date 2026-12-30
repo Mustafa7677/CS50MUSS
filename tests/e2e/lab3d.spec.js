@@ -105,6 +105,7 @@ test("лекция беті: дәріс Markdown-нан, тапсырма, те�
   await expect(s1.locator(".l3-body h3").first()).toHaveText("Идея");
   await expect(s1.locator(".l3-body pre code")).toHaveCount(1);
   await expect(s1.locator(".l3-body blockquote")).toContainText("Түйін");
+  await expect(p.locator(".l3-body blockquote").filter({ hasText: /💡|⚠/ })).toHaveCount(0);   // эмодзи емес, сызба белгі
   await expect(s1.locator(".l3-task a[href='../app/index.html#arch-1-binary']")).toHaveCount(1);
   // тест: алдымен қате жауап, сосын дұрыс
   const q = s1.locator(".l3-quiz .l3-q").first();
@@ -224,9 +225,13 @@ test("3D сабақтың кино-түсіндіруі: 5 тарау, болж�
   await film.locator('[data-a="next"]').click();
   const opts = film.locator(".cn-opts button");
   await expect(opts).toHaveCount(ask.options.length);
-  await opts.nth((ask.answer + 1) % ask.options.length).click();
+  // нұсқалардың реті build кезінде араласады (lab3d.shuffle), бірақ дұрыс жауаптың мәтіні дерек көзіндегідей
+  const beat = await p.evaluate(() => JSON.parse(document.getElementById("cn-data").textContent).cine.beats.find((b) => b.ask).ask);
+  expect(beat.opts[beat.ans]).toBe(ask.options[ask.answer].replace(/`/g, ""));
+  expect([...beat.opts].sort()).toEqual(ask.options.map((o) => o.replace(/`/g, "")).sort());
+  await opts.nth((beat.ans + 1) % beat.opts.length).click();
   await expect(film.locator(".cn-why")).toBeVisible();
-  await expect(opts.nth(ask.answer)).toHaveClass(/ok/);
+  await expect(opts.nth(beat.ans)).toHaveClass(/ok/);
   await film.locator('[data-a="cont"]').click();
   // Көр: бірінші қадамның атауы мен коды сахнада
   await expect(film.locator(".cn-say")).toContainText("1-қадам, «Сызықтық іздеу»");
@@ -256,4 +261,26 @@ test("160 сабақтың бәрінде кино-түсіндіру бар (с
     }
   }
   expect(n).toBe(DATA.lessons.length);
+});
+
+test("тест сұрақтары: дұрыс жауап бір орында тұрмайды, ал кілт, мәтін мен түсіндірме дерек көзіндегідей", async () => {
+  // беттегі HTML тазаланады; дерек көзі - жай мәтін, ондағы <ul> - жауаптың өзі, сондықтан оған тек белгілер алынады
+  const flat = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
+  const at = {}, bad = [];
+  let n = 0;
+  for (const { labId, lesson: L } of DATA.lessons) {
+    const html = fs.readFileSync(path.join(ROOT, "academy/3d", labId, L.id + ".html"), "utf8"), Q = {};
+    for (const m of html.matchAll(/<div class="l3-q l3-quiz" data-answer="(\d+)" data-qid="([^"]+)"[^>]*>.*?<div class="l3-opts"[^>]*>(.*?)<\/div>/gs)) Q[m[2]] = [+m[1], [...m[3].matchAll(/<button[^>]*>(.*?)<\/button>/gs)].map((x) => flat(x[1]))];
+    for (const s of L.steps) for (const q of s.quiz || []) {
+      const id = `${L.id}:${s.id}:${q.id}`, x = Q[id];
+      if (!x) { bad.push(id + ": бетте жоқ"); continue; }
+      const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, "");
+      if (x[1].length !== q.options.length || letters(x[1][x[0]]) !== letters(q.options[q.answer])) bad.push(`${id}: «${x[1][x[0]]}»`);
+      const k = q.options.length; (at[k] = at[k] || Array(k).fill(0))[x[0]]++; n++;
+    }
+  }
+  expect(bad).toEqual([]);
+  expect(n).toBeGreaterThan(800);
+  // бұрын 67%-да бірінші нұсқа дұрыс еді: енді ешбір орын кездейсоқтан 1,4 еседен артық шықпайды
+  for (const [k, a] of Object.entries(at)) if (a.reduce((x, y) => x + y) > 100) for (const c of a) expect(c / a.reduce((x, y) => x + y), `${k} нұсқа: ${a}`).toBeLessThan(1.4 / k);
 });

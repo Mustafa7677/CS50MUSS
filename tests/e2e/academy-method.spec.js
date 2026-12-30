@@ -51,7 +51,7 @@ test("20 академия: бір бөлім, әдіс, 4 техника, сіл
 
 test("бетте постер жүктеледі, галереяға сілтеме жұмыс істейді", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("academy/career/index.html");
+  await page.goto("academy/career/index.html#method");   // бөлім «Толығырақ» бөлігінде жиналып тұрады, зәкірі өзі ашады
   const sec = page.locator("#method");
   await expect(sec.getByRole("heading", { level: 2, name: "Әдіс пен техника" })).toBeVisible();
   const img = sec.locator(".amt-poster img");
@@ -71,7 +71,7 @@ test("360px: көлденең жылжымайды; axe таза (жарық ж�
     const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce", colorScheme: scheme });
     await blockFonts(ctx);
     const page = await ctx.newPage();
-    for (const u of [...SAMPLE.map((id) => `academy/${id}/index.html`), "posters.html"]) {
+    for (const u of [...SAMPLE.map((id) => `academy/${id}/index.html#method`), "posters.html"]) {
       await page.goto(u);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${scheme} ${u}`).toBe(true);
       await page.addScriptTag({ content: AXE });

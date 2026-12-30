@@ -175,7 +175,7 @@ def mustafa(mood="calm", gesture=None, mirror=False):
     p.append(f'<rect x="-44" y="-36" width="22" height="14" rx="3" fill="#fffdf7" stroke="{INK}" stroke-width="1.8"/>'
              # кейіпкер айналып (солға) тұрса, төсбелгі жазуы қайта айналады: «AO» әрқашан оқылады (айнадағыдай «OA» емес)
              + (f'<text x="33" y="-25.5" transform="scale(-1 1)"' if mirror else '<text x="-33" y="-25.5"')
-             + f' text-anchor="middle" font-family="Unbounded, Inter, sans-serif" font-weight="800" font-size="9" fill="{HOOD}">AO</text>')
+             + f' text-anchor="middle" font-family="AO17 Logo, Unbounded, Inter, sans-serif" font-weight="800" font-size="9" fill="{HOOD}">AO</text>')
     # мойын мен бас
     p.append(f'<path d="M-10 -96 L-10 -72 Q1 -64 12 -72 L12 -96 Z" fill="{MSKIN}" stroke="{INK}" stroke-width="2.6"/>')
     p.append(f'<path d="M-9 -88 Q2 -80 11 -88 L11 -82 Q2 -76 -9 -82 Z" fill="{MSKIN_SH}" opacity=".8"/>')
@@ -789,6 +789,8 @@ def validate(comic, where):
                 errs.append(f"{where} {i + 1}-кадр: белгісіз көңіл-күй {c[1]}")
         if len(cast) > 3 or (len(cast) == 3 and pn.get("prop")):
             errs.append(f"{where} {i + 1}-кадр: үш кейіпкер тек затсыз кадрда (ең көбі 3)")
+        if len({c[2] for c in cast}) < len(cast):   # бір жақтағы екі кейіпкердің сөзі бір адамның бұлты болып шығады
+            errs.append(f"{where} {i + 1}-кадр: екі кейіпкердің жағы бірдей ({', '.join(c[2] for c in cast)}): екеу болса «l», «r», үшеу болса «l», «c», «r»")
         if pn.get("bg", "yurt") not in BGS:
             errs.append(f"{where} {i + 1}-кадр: белгісіз сахна {pn.get('bg')}")
         for who, text in pn.get("say", []):

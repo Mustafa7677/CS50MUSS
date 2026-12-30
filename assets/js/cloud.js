@@ -46,10 +46,24 @@
   }
   // Сайттың жария мекенжайы (файлдан ашылса да QR нағыз сайтқа апарсын)
   const siteUrl = (path) => K.ROOT_URL.replace(/^file:.*/, "https://mustafa7677.github.io/CS50MUSS/") + path;
-  const human = (e) => e.auth ? "ID не код қате" : e.code === "PGRST202" || /Could not find the function/i.test(e.message) ? "бұлт әлі бапталмаған - кейінірек қайталаңыз" : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "интернет жоқ" : e.message;
+  const human = (e) => e.auth ? "ID не код қате" : e.code === "PGRST202" || /Could not find the function/i.test(e.message) ? "бұлт әлі бапталмаған, кейінірек қайталап көру керек" : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "интернет жоқ" : e.message;
 
   let S = null; // profile.js біріктіру функциялары
-  const sync = async () => (S = S || (await K.loadScript("assets/js/profile.js"), window.CS50KZ_SYNC));
+  const sync = async () => {
+    if (!S) { await K.loadScript("assets/js/profile.js"); S = window.CS50KZ_SYNC; }
+    if (!window.AO17Shape) { await S.ready; if (!window.AO17Shape) await K.loadScript("assets/js/ao-shape.js"); }
+    return S;
+  };
+  // Серверден келген сынып деректері де тексеріліп сақталады: тапсырма - лекцияның id-і, мекенжай емес (ao-shape.js: cls)
+  const klass = (r) => { const C = window.AO17Shape.cls; return { cls: C.code(r.class_code), clsTitle: C.title(r.class_title), task: C.task(r.class_task), msg: C.msg(r.class_msg) }; };
+
+  /** Сынып коды бойынша атауы: атау тексеріліп, ұзындығы шектеліп қана сұраққа шығады. Мұндай сынып жоқ болса - null. */
+  const classInfo = async (code) => {
+    const r = await rpc("cs50kz_class_info", { p_code: code });
+    await sync();
+    const C = window.AO17Shape.cls, c = r && C.code(r.code);
+    return c ? { code: c, title: C.title(r.title) || c } : null;
+  };
 
   // ---------- Синхрондау қозғалтқышы ----------
   let busy = null;
@@ -64,7 +78,6 @@
     if (!s.on || !s.secret) return null;
     const X = await sync();
     const snap = X.snapshot(false);
-    delete snap.c;
     const fp = fingerprint(snap);
     if (!force && fp === s.hash) return null;
     const r = await rpc("cs50kz_push", {
@@ -72,7 +85,7 @@
       p_id: K.profile().id, p_secret: s.secret, p_name: snap.n, p_class: s.joining ? s.cls : null,
       p_data: snap.d, p_summary: K.summary(snap.n),
     }, keepalive);
-    setState({ hash: fp, at: Date.now(), cls: r.class_code, clsTitle: r.class_title, task: r.class_task || null, msg: r.class_msg || null, joining: false, err: null });
+    setState({ hash: fp, at: Date.now(), ...klass(r), joining: false, err: null });
     document.dispatchEvent(new CustomEvent("cs50kz:synced"));
     return r;
   }
@@ -81,9 +94,9 @@
     const s = state();
     const X = await sync();
     const r = await rpc("cs50kz_pull", { p_id: K.profile().id, p_secret: s.secret });
-    const res = X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} });
+    const res = X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} }, { account: true });
     const now = state();
-    setState({ pulled: Date.now(), cls: now.joining ? now.cls : r.class_code, clsTitle: now.joining ? now.clsTitle : r.class_title, task: now.joining ? now.task : r.class_task || null, msg: now.joining ? now.msg : r.class_msg || null, err: null });
+    setState({ pulled: Date.now(), ...(now.joining ? {} : klass(r)), err: null });
     return res;
   }
 
@@ -98,7 +111,7 @@
         if (opts.pull || Date.now() - (s.pulled || 0) > 60_000) {
           try {
             const r = await pull();
-            if (r && r.n && !opts.quiet) K.toast && K.toast("☁️ Басқа құрылғыдағы прогресс қосылды");
+            if (r && r.n && !opts.quiet) K.toast && K.toast("Басқа құрылғыдағы прогресс қосылды");
           } catch (e) {
             if (!(e.auth && !s.at)) throw e; // жаңа ID: бұлтта әлі жоқ - бірінші push тіркейді
           }
@@ -124,7 +137,7 @@
     } catch (e) {
       if (e.auth) {
         setState({ on: false, joining: false, lastId: K.profile().id });
-        throw new Error("бұл ID бұлтта бұрыннан бар. Төмендегі «Кіру» арқылы бұрынғы кіру кодыңызды енгізіңіз");
+        throw new Error("бұл ID бұлтта бұрыннан бар. Төмендегі «Кіру» арқылы бұрынғы кіру кодыңды енгіз");
       }
       throw e;
     }
@@ -140,15 +153,19 @@
     if (prof.id !== id) { prof.prev = (prof.prev || []).concat(prof.id); prof.id = id; put("cs50kz:profile", prof); }
     setState({ on: true, secret, hash: null });
     const X = await sync();
-    X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} });
-    setState({ pulled: Date.now(), cls: r.class_code, clsTitle: r.class_title, task: r.class_task || null, msg: r.class_msg || null });
+    X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} }, { account: true });
+    setState({ pulled: Date.now(), ...klass(r) });
     await push(true);
     startAuto();
     K.mark && K.mark("cloud");
     K.check && K.check();
   }
   // Өшіргенде кіру кодын сақтаймыз: қайта қосқанда сол ID-мен жалғасады (жаңа код ID-ді құлыптап тастайды)
-  function disconnect() { const s = state(); put(ST, { on: false, secret: s.secret || null, lastId: K.profile().id, cls: s.cls || null }); }
+  function disconnect() {
+    const s = state();
+    put(ST, { on: false, secret: s.secret || null, lastId: K.profile().id, cls: s.cls || null });
+    document.dispatchEvent(new CustomEvent("cs50kz:synced")); // профильдегі «кодта кіру кілті бар» ескертуі мен басты беттегі тапсырма жасырылады
+  }
 
   // Автоматты: бет ашылғанда, әр 45 секунд сайын (өзгеріс болса) және бет жабылғанда
   let autoOn = false;
@@ -181,14 +198,14 @@
     const days = Math.round((new Date(due + "T00:00:00") - today) / 86_400_000);
     const d = new Date(due + "T12:00:00");
     const when = kzDate(d);
-    if (days > 1) return `${when} дейін · ${days} күн қалды`;
-    if (days === 1) return `${when} дейін · ертең соңғы күн`;
+    if (days > 1) return `Мерзімі: ${when} · ${days} күн қалды`;
+    if (days === 1) return `Мерзімі: ${when} · ертең соңғы күн`;
     if (days === 0) return `${when} · бүгін соңғы күн`;
     return `${when} · мерзімі өтті`;
   }
   function taskBanner(s) {
     const t = s && s.on && s.cls && s.task;
-    if (!t || !t.lecture) return "";
+    if (!t || !/^(?:[a-z]{1,12}:)?[a-z0-9][a-z0-9-]*$/.test(t.lecture || "")) return "";
     let read = false;
     read = !!get("cs50kz:progress", {}).read?.[t.lecture];
     const l = LEC().find((x) => x.id === t.lecture);
@@ -196,8 +213,8 @@
       <span class="tk-ico">${read ? "✅" : "📌"}</span>
       <div><small>${esc(s.clsTitle || "Сынып")} · мұғалім тапсырмасы</small>
         <b>${esc(lecName(t.lecture))}</b>
-        <span class="tk-meta">${read ? "Орындалды - жарайсыз!" : esc(dueText(t.due) || "Мерзімі көрсетілмеген")}${t.note ? " · " + esc(t.note) : ""}</span></div>
-      ${read ? "" : `<a class="btn gold" href="${K.ROOT_URL}${l ? l.url : (t.lecture.includes(":") ? t.lecture.split(":")[0] + "/lectures/" + t.lecture.split(":")[1] : "lectures/" + t.lecture) + ".html"}">Оқу →</a>`}
+        <span class="tk-meta">${read ? "Орындалды - жарайсың!" : esc(dueText(t.due) || "Мерзімі көрсетілмеген")}${t.note ? " · " + esc(t.note) : ""}</span></div>
+      ${read ? "" : `<a class="btn gold" href="${esc(K.ROOT_URL + (l ? l.url : (t.lecture.includes(":") ? t.lecture.split(":")[0] + "/lectures/" + t.lecture.split(":")[1] : "lectures/" + t.lecture) + ".html"))}">Оқу →</a>`}
     </div>`;
   }
   // Мұғалімнің сыныпқа хабарламасы
@@ -232,29 +249,32 @@
 
   // ---------- Сынып көрінісі (аттарсыз): орның, орташа көрсеткіш, тапсырманы орындағандар ----------
   function pulseCard(s) {
-    const p = s.on && s.cls && s.pulse;
-    if (!p || !p.size) return "";
+    const q = s.on && s.cls && s.pulse;
+    if (!q || !q.size) return "";
+    const p = {}; // бетке тек сан шығады
+    ["size", "rank", "my_read", "avg_read", "max_read", "active7"].forEach((k) => (p[k] = Number.isFinite(+q[k]) ? +q[k] : 0));
+    p.task_done = q.task_done == null || !Number.isFinite(+q.task_done) ? null : +q.task_done;
     const total = (K.ORDER || []).length || 12;
     const pct = (n) => Math.round((Math.min(n, total) / total) * 100);
     const diff = Math.round((p.my_read - p.avg_read) * 10) / 10;
-    const note = p.size < 2 ? "Сыныптастарыңыз қосылғанда салыстыру пайда болады."
-      : p.rank === 1 ? "🏆 Сынып көшбасшысысыз! Осы қарқынмен жалғастырыңыз."
-      : diff > 0 ? `Сынып орташасынан ${diff} дәріс алдасыз 💪`
-      : diff < 0 ? `Сынып орташасына жету үшін тағы ${Math.ceil(-diff)} дәріс оқыңыз 📚`
-      : "Сынып орташасы деңгейіндесіз - бір дәріс алға шығарады!";
+    const note = p.size < 2 ? "Сыныптастарың қосылғанда салыстыру пайда болады."
+      : p.rank === 1 ? "Сыныпта бірінші тұрсың. Осы қарқынмен жалғастыр."
+      : diff > 0 ? `Сынып орташасынан ${String(diff).replace(".", ",")} лекция алдасың.`
+      : diff < 0 ? `Сынып орташасына жету үшін тағы ${Math.ceil(-diff)} лекция оқы.`
+      : "Сынып орташасымен теңсің: бір лекция алға шығарады.";
     return `<div class="cp-card" aria-label="Сыныптағы орның">
       <div class="cp-rank"><small>Сыныптағы орның</small><b>${p.rank}<span>/${p.size}</span></b></div>
       <div class="cp-body">
-        <div class="cp-track" role="img" aria-label="Сіз ${p.my_read} дәріс оқыдыңыз, сынып орташасы ${p.avg_read}, ең көбі ${p.max_read}">
+        <div class="cp-track" role="img" aria-label="Сен ${p.my_read} лекция оқыдың, сынып орташасы ${String(p.avg_read).replace(".", ",")}, ең көбі ${p.max_read}">
           <i class="cp-fill" style="width:${pct(p.my_read)}%"></i>
           <i class="cp-avg ${pct(p.avg_read) < 12 ? "l" : pct(p.avg_read) > 88 ? "r" : ""}" style="left:${pct(p.avg_read)}%"><span>орташа ${p.avg_read}</span></i>
         </div>
-        <div class="cp-legend"><span><b>${p.my_read}</b> / ${total} дәріс - сіз</span><span>ең көбі: ${p.max_read}</span></div>
+        <div class="cp-legend"><span><b>${p.my_read}</b> / ${total} лекция - сен</span><span>ең көбі: ${p.max_read}</span></div>
         <p class="cp-note">${note}</p>
         <div class="cp-chips">
-          <span>👥 ${p.size} оқушы</span>
-          <span>🔥 осы аптада белсенді: ${p.active7}</span>
-          ${p.task_done == null ? "" : `<span>📌 тапсырманы орындағандар: ${p.task_done}/${p.size}</span>`}
+          <span>${p.size} оқушы</span>
+          <span>осы аптада белсенді: ${p.active7}</span>
+          ${p.task_done == null ? "" : `<span>тапсырманы орындағандар: ${p.task_done}/${p.size}</span>`}
         </div>
       </div>
     </div>`;
@@ -267,7 +287,8 @@
     pulseAt = Date.now();
     try {
       const p = await rpc("cs50kz_class_pulse", { p_id: K.profile().id, p_secret: s.secret });
-      setState({ pulse: p || null });
+      await sync();
+      setState({ pulse: window.AO17Shape.cls.pulse(p) });
       document.dispatchEvent(new CustomEvent("cs50kz:pulse"));
     } catch (e) { /* бұлт әлі жаңартылмаса - жай көрсетпейміз */ }
   }
@@ -278,9 +299,9 @@
       const s = state(), id = K.profile().id;
       if (!s.on) {
         box.innerHTML = `
-          <h3>☁️ Бұлтта сақтау</h3>
-          <p>Қоссаңыз, прогресіңіз бұлтта сақталады: басқа телефонда <b>ID</b> мен <b>кіру кодын</b> жазсаңыз, бәрі өзі жалғасады. Мұғаліміңіз сынып кодын берсе, ол сіздің нәтижеңізді жанды кестеден көреді. Бұлтқа тек атыңыз бен оқу прогресі жіберіледі.</p>
-          <div class="pf-actions"><button type="button" class="btn gold cl-enable">☁️ Бұлтта сақтауды қосу</button></div>
+          <h3>Бұлтта сақтау</h3>
+          <p>Қоссаң, прогресің бұлтта сақталады: басқа телефонда <b>ID</b> мен <b>кіру кодын</b> жазсаң, бәрі өзі жалғасады. Мұғалімің сынып кодын берсе, ол сенің нәтижеңді жанды кестеден көреді. Бұлтқа тек атың мен оқу прогресің жіберіледі.</p>
+          <div class="pf-actions"><button type="button" class="btn gold cl-enable">Бұлтта сақтауды қосу</button></div>
           <details class="cl-login-wrap"${s.lastId ? " open" : ""}><summary>Бұрын басқа құрылғыда қосқанмын - кіру</summary>
             <div class="cl-login">
               <input class="cl-id" placeholder="KZ-XXXX-XXXX" value="${esc(s.lastId || "")}" autocapitalize="characters" spellcheck="false" aria-label="ID">
@@ -291,20 +312,20 @@
           <p class="cl-msg"></p>`;
         return;
       }
-      const sec = s.secret.slice(0, 4) + "-" + s.secret.slice(4);
+      const sec = String(s.secret).slice(0, 4) + "-" + String(s.secret).slice(4);
       box.innerHTML = `
-        <div class="cl-head"><h3>☁️ Бұлтта сақталады</h3><span class="cl-status ${s.err ? "bad" : "ok"}">${s.err ? "⚠ " + esc(s.err) : "● Синхрондалған · " + ago(s.at)}</span></div>
+        <div class="cl-head"><h3>Бұлтта сақталады</h3><span class="cl-status ${s.err ? "bad" : "ok"}">${s.err ? "⚠ " + esc(s.err) : "● Синхрондалған · " + ago(s.at)}</span></div>
         <div class="cl-cred">
           <div><small>ID</small><code>${esc(id)}</code></div>
           <div><small>Кіру коды</small><code class="cl-sec" data-v="${esc(sec)}">••••-••••</code><button type="button" class="cl-eye" aria-label="Кодты көрсету">👁</button></div>
           <button type="button" class="btn secondary cl-copy">Көшіру</button>
-          <button type="button" class="btn secondary cl-qr-btn">📱 QR</button>
+          <button type="button" class="btn secondary cl-qr-btn">QR-код</button>
         </div>
         <div class="cl-qr" hidden></div>
-        <p class="pf-small">Жаңа телефонда профиль бетін ашып, «Кіру» арқылы ID мен кодты жазыңыз не QR-ды сканерлеңіз. Кодты ешкімге бермеңіз - мұғалімге тек сынып арқылы көрінесіз.</p>
+        <p class="pf-small">Жаңа телефонда профиль бетін ашып, «Кіру» арқылы ID мен кодты жаз не QR-ды сканерле. Кодты ешкімге берме: мұғалімге тек сынып арқылы көрінесің.</p>
         ${msgBanner(s)}${taskBanner(s)}
         <div class="cl-class">${s.cls
-          ? `<span>🏫 Сынып: <b>${esc(s.clsTitle || s.cls)}</b> <code>${esc(s.cls)}</code></span><button type="button" class="btn secondary cl-leave">Сыныптан шығу</button>`
+          ? `<span>Сынып: <b>${esc(s.clsTitle || s.cls)}</b> <code>${esc(s.cls)}</code></span><button type="button" class="btn secondary cl-leave">Сыныптан шығу</button>`
           : `<input class="cl-code" maxlength="6" placeholder="Сынып коды (мұғалімнен)" autocapitalize="characters" spellcheck="false" aria-label="Сынып коды"><button type="button" class="btn gold cl-join">Сыныпқа қосылу</button>`}</div>
         ${pulseCard(s)}
         <div class="pf-actions"><button type="button" class="btn secondary cl-now">↻ Қазір синхрондау</button><button type="button" class="btn secondary cl-off">Бұл құрылғыда өшіру</button></div>
@@ -321,11 +342,11 @@
       try {
         if (t.classList.contains("cl-enable")) {
           t.disabled = true; t.textContent = "Қосылуда…";
-          await enable(); render(); msg("✓ Бұлт қосылды. ID мен кіру кодын сақтап қойыңыз.");
+          await enable(); render(); msg("✓ Бұлт қосылды. ID мен кіру кодын сақтап қой.");
         } else if (t.classList.contains("cl-login-btn")) {
           t.disabled = true;
           await login(box.querySelector(".cl-id").value, box.querySelector(".cl-secret").value);
-          render(); msg("✓ Кірдіңіз. Прогресс осы құрылғыға біріктірілді."); K.celebrate && K.celebrate();
+          render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); K.celebrate && K.celebrate();
         } else if (t.classList.contains("cl-eye")) {
           const c = box.querySelector(".cl-sec"); c.textContent = c.textContent.includes("•") ? c.dataset.v : "••••-••••";
         } else if (t.classList.contains("cl-copy")) {
@@ -339,23 +360,23 @@
             const qr = window.qrcode(0, "M");
             qr.addData(siteUrl(`profile.html#login=${K.profile().id}.${s.secret}`));
             qr.make();
-            q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + `<p class="pf-small">Жаңа телефонның камерасымен сканерлеңіз.</p>`;
+            q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + `<p class="pf-small">Жаңа телефонның камерасымен сканерле.</p>`;
           }
         } else if (t.classList.contains("cl-join")) {
           const code = box.querySelector(".cl-code").value.trim().toUpperCase();
-          const info = await rpc("cs50kz_class_info", { p_code: code });
-          if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңізден қайта сұраңыз.", true);
-          if (!confirm(`«${info.title}» сыныбына қосылу керек пе? Мұғалім атыңыз бен прогресіңізді көреді.`)) return;
+          const info = await classInfo(code);
+          if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңнен қайта сұра.", true);
+          if (!confirm(`«${info.title}» сыныбына қосылу керек пе? Мұғалім атың мен прогресіңді көреді.`)) return;
           setState({ cls: info.code, clsTitle: info.title, joining: true, pulse: null }); pulseAt = 0;
-          await cycle({ force: true, throw: true }); render(); msg("✓ Сыныпқа қосылдыңыз!");
+          await cycle({ force: true, throw: true }); render(); msg("✓ Сыныпқа қосылдың.");
         } else if (t.classList.contains("cl-leave")) {
-          if (!confirm("Сыныптан шығу керек пе? Мұғалім бұдан былай сізді көрмейді.")) return;
+          if (!confirm("Сыныптан шығу керек пе? Мұғалім бұдан былай сені көрмейді.")) return;
           await rpc("cs50kz_leave_class", { p_id: K.profile().id, p_secret: s.secret });
           setState({ cls: null, clsTitle: null, joining: false, hash: null, pulse: null }); render();
         } else if (t.classList.contains("cl-now")) {
           t.disabled = true; await cycle({ pull: true, force: true, throw: true }); await loadPulse(true); render(); msg("✓ Синхрондалды");
         } else if (t.classList.contains("cl-off")) {
-          if (!confirm("Бұл құрылғыда бұлтты өшіру керек пе? Деректер бұлтта қалады, кейін ID мен кодпен қайта кіре аласыз.")) return;
+          if (!confirm("Бұл құрылғыда бұлтты өшіру керек пе? Деректер бұлтта қалады, кейін ID мен кодпен қайта кіре аласың.")) return;
           disconnect(); render();
         }
       } catch (err) {
@@ -372,9 +393,9 @@
       const m = location.hash.match(/login=(KZ-[0-9A-Z]{4}-[0-9A-Z]{4})\.([0-9A-Z]{8})/);
       if (m) {
         history.replaceState(null, "", location.pathname);
-        if (confirm(`${m[1]} ретінде кіріп, прогресті осы құрылғыда жалғастыру керек пе?`)) {
-          login(m[1], m[2]).then(() => { render(); msg("✓ Кірдіңіз. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
-        }
+        // Сілтеме басқаныкі болуы мүмкін: беттің өз сұрағы ID-ді атайды, әдепкісі - «Жоқ» (profile.js: askAccount)
+        const go = () => login(m[1], m[2]).then(() => { render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
+        sync().then((X) => X.askAccount({ id: m[1], s: m[2], mine: K.profile().id }, go)).catch((err) => msg("Қате: " + human(err), true));
       }
       // Мұғалім берген сілтеме не QR: #join=СЫНЫП_КОДЫ → бұлт өзі қосылып, оқушы сыныпқа кіреді
       const j = location.hash.match(/join=([2-9A-Za-z]{6})/);
@@ -382,18 +403,18 @@
         history.replaceState(null, "", location.pathname);
         (async () => {
           try {
-            const info = await rpc("cs50kz_class_info", { p_code: j[1].toUpperCase() });
-            if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңізден сілтемені қайта сұраңыз.", true);
+            const info = await classInfo(j[1].toUpperCase());
+            if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңнен сілтемені қайта сұра.", true);
             const prog = get("cs50kz:progress", {});
             let name = (prog.name || "").trim();
             if (!name) {
-              name = (prompt(`«${info.title}» сыныбына қосыласыз.\nМұғалім сізді тануы үшін аты-жөніңізді жазыңыз:`) || "").trim().slice(0, 40);
-              if (!name) return msg("Сыныпқа қосылу үшін аты-жөніңізді жазу керек.", true);
+              name = (prompt(`«${info.title}» сыныбына қосыласың.\nМұғалім сені тануы үшін аты-жөніңді жаз:`) || "").trim().slice(0, 40);
+              if (!name) return msg("Сыныпқа қосылу үшін аты-жөніңді жазу керек.", true);
               prog.name = name; put("cs50kz:progress", prog);
-            } else if (!confirm(`${name}, «${info.title}» сыныбына қосылу керек пе? Мұғалім атыңыз бен прогресіңізді көреді.`)) return;
+            } else if (!confirm(`${name}, «${info.title}» сыныбына қосылу керек пе? Мұғалім атың мен прогресіңді көреді.`)) return;
             await activate({ cls: info.code, clsTitle: info.title, joining: true });
             render();
-            msg(`✓ «${info.title}» сыныбына қосылдыңыз! Енді прогресіңіз мұғалімге өзі көрінеді.`);
+            msg(`✓ «${info.title}» сыныбына қосылдың. Енді прогресің мұғалімге өзі көрінеді.`);
             K.celebrate && K.celebrate();
           } catch (err) { render(); msg("Қате: " + human(err), true); }
         })();
@@ -415,8 +436,10 @@
     const labOf = (id) => (id === "ai" ? "AI" : id.replace(/^.*week-/, ""));
     const rawSum = (st) => ((st.raw || st).summary) || {};
     const rawR = (st, c) => String(c === "x" ? rawSum(st).r || "" : (((rawSum(st).c || {})[c]) || {}).r || "");
-    const rawQ = (st, c) => String(c === "x" ? rawSum(st).q || "" : (((rawSum(st).c || {})[c]) || {}).q || "");
-    const adapt = (v) => ({ ...v, students: (v.students || []).map((st) => ({ ...st, raw: st.raw || st, summary: { ...rawSum(st), r: rawR(st, vcourse).padEnd(ORDER.length, "0").slice(0, ORDER.length), q: rawQ(st, vcourse) } })) });
+    const okNums = (d) => { const x = window.AO17Shape && window.AO17Shape.row({ ...d, n: "-" }); return x ? { t: x.t, s: x.s, a: x.a, e: x.e } : {}; };   // кестеге «NaN%» шықпасын
+    const okQ = (q) => (window.AO17Shape ? window.AO17Shape.quizzes(q) : String(q || ""));   // жол оқушының құрылғысынан келген
+    const rawQ = (st, c) => okQ(c === "x" ? rawSum(st).q : (((rawSum(st).c || {})[c]) || {}).q);
+    const adapt = (v) => ({ ...v, students: (v.students || []).map((st) => ({ ...st, raw: st.raw || st, summary: { ...rawSum(st), ...okNums(rawSum(st)), r: rawR(st, vcourse).padEnd(ORDER.length, "0").slice(0, ORDER.length), q: rawQ(st, vcourse) } })) });
     const lecCourse = (lec) => (String(lec).includes(":") ? String(lec).split(":")[0] : "x");
     const doneBy = (st, lec) => { const c = lecCourse(lec), i = idsOf(c).indexOf(lec); return i >= 0 && rawR(st, c)[i] === "1"; };
     const start = () => {
@@ -424,8 +447,8 @@
       qrOpen = false;
       onlyFlagged = false;
       box.innerHTML = `
-        <div class="cl-head"><h3>☁️ Бұлттағы сынып - жанды кесте</h3></div>
-        <p>Сынып ашыңыз да, оқушыларға <b>сынып кодын</b> беріңіз. Олар «Профиль» бетінде бұлтты қосып, кодты енгізеді - сол сәттен бастап нәтижелері осында өзі жаңарып тұрады.</p>
+        <div class="cl-head"><h3>Бұлттағы сынып - жанды кесте</h3></div>
+        <p>Сынып ашыңыз да, оқушыларға <b>сынып кодын</b> беріңіз. Олар «Менің кабинетім» бетінде бұлтты қосып, кодты енгізеді - сол сәттен бастап нәтижелері осында өзі жаңарып тұрады.</p>
         ${classes().length ? `<div class="cl-saved">${classes().map((c) => `<button type="button" class="btn secondary cl-open-saved" data-code="${esc(c.code)}">🏫 ${esc(c.title)} <code>${esc(c.code)}</code></button>`).join("")}</div>` : ""}
         <div class="cl-tforms">
           <form class="cl-new"><b>Жаңа сынып</b><input name="title" maxlength="80" placeholder="Мысалы: 10А информатика" required><input name="pw" type="password" minlength="6" placeholder="Мұғалім құпиясөзі (6+ таңба)" required><button class="btn gold">Сынып ашу</button></form>
@@ -481,7 +504,7 @@
       for (let i = 1; i < perLec.length; i++) if (perLec[i - 1] - perLec[i] > drop.d) drop = { d: perLec[i - 1] - perLec[i], i };
       const tiles = [
         ["Оқушы", n, ""],
-        ["Орташа оқылған", avgRead.toFixed(1), `/ ${ORDER.length} лекция`],
+        ["Орташа оқылған", avgRead.toFixed(1).replace(".", ","), `/ ${ORDER.length} лекция`],
         ["Тест нәтижесі", qb ? Math.round((qa / qb) * 100) + "%" : "-", "орташа"],
         ["Емтиханнан өтті", examPass, `/ ${examTaken.length} тапсырған`],
         ["Белсенді", active, "соңғы 24 сағат"],
@@ -567,7 +590,7 @@
           <div><small>Тапсырма</small><b>${+d.t || 0}</b></div>
           <div><small>Емтихан</small><b>${d.e != null ? +d.e + "%" : "-"}</b></div>
           <div><small>Жетістік</small><b>${+d.a || 0}</b></div>
-          <div><small>Стрик</small><b>🔥 ${+d.s || 0}</b></div>
+          <div><small>Қатарынан, күн</small><b>🔥 ${+d.s || 0}</b></div>
         </div>
         <ol class="sc-list">${lines}</ol>
       </div>`;
@@ -661,7 +684,7 @@ footer { margin-top: 24px; color: #8a92a3; font-size: 11px; display: flex; justi
 <header><div><small>AO17 · сынып есебі</small><h1>${esc(v.title)}</h1></div><div style="text-align:right"><div class="code">${esc(v.code)}</div><small>${esc(date)}</small></div></header>
 <div class="kpi">
   <div><small>Оқушы</small><b>${n}</b></div>
-  <div><small>Орташа оқылған</small><b>${n ? avg(S.map((x) => x.read)).toFixed(1) : "-"}</b> <small>/ ${ORDER.length} лекция</small></div>
+  <div><small>Орташа оқылған</small><b>${n ? avg(S.map((x) => x.read)).toFixed(1).replace(".", ",") : "-"}</b> <small>/ ${ORDER.length} лекция</small></div>
   <div><small>Тест нәтижесі</small><b>${qAvg != null ? Math.round(qAvg) + "%" : "-"}</b></div>
   <div><small>Емтиханнан өтті</small><b>${exam.filter((x) => x.d.e >= 70).length}</b> <small>/ ${exam.length} тапсырған</small></div>
   <div><small>Апта ішінде белсенді</small><b>${act7}</b></div>
@@ -709,13 +732,13 @@ ${S.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.st.name || "Аты жоқ")}
             <b>Оқушылар қалай қосылады?</b>
             <p>Ең оңайы - QR-ды тақтаға шығарыңыз не сілтемені чатқа жіберіңіз: оқушы ашып, атын жазса болды.</p>
             <div class="pf-actions"><button type="button" class="btn gold cl-join-qr">📱 QR көрсету</button><button type="button" class="btn secondary cl-join-copy">🔗 Сілтемені көшіру</button></div>
-            <p class="pf-small">Не: Профиль → «☁️ Бұлтта сақтауды қосу» → сынып коды.</p>
+            <p class="pf-small">Не: «Менің кабинетім» → «Бұлтта сақтауды қосу» → сынып коды.</p>
           </div>
         </div>
         <div class="cl-join-qrbox" hidden></div>
         <div class="t-actions"><button type="button" class="btn secondary cl-refresh">↻ Жаңарту</button><button type="button" class="btn secondary cl-print">🖨 Есеп</button><button type="button" class="btn secondary cl-csv">CSV</button><button type="button" class="btn secondary cl-back">← Сыныптар</button>${flagged ? `<button type="button" class="btn ${onlyFlagged ? "gold" : "secondary"} cl-flagged">⚠ Көмек керек: ${flagged}</button>` : ""}<span class="t-count">${v.students.length} оқушы</span></div>
-        <div class="t-table"><table><thead><tr><th>Оқушы</th><th>Лекциялар</th><th>Тест</th><th>Тапсырма</th><th>Емтихан</th><th>Жетістік</th><th>Белсенділік</th><th></th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="8" class="t-empty">Әзірге ешкім қосылмаған. Оқушылар профиль бетінде <b>${esc(v.code)}</b> кодын енгізуі керек.</td></tr>`}</tbody></table></div>`;
+        <div class="t-table" tabindex="0" role="region" aria-label="Сынып: оқушылар кестесі"><table><thead><tr><th>Оқушы</th><th>Лекциялар</th><th>Тест</th><th>Тапсырма</th><th>Емтихан</th><th>Жетістік</th><th>Белсенділік</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="8" class="t-empty">Әзірге ешкім қосылмаған. Оқушылар «Менің кабинетім» бетінде <b>${esc(v.code)}</b> кодын енгізуі керек.</td></tr>`}</tbody></table></div>`;
       box._last = v0;
       drawQr().catch(() => { const q = box.querySelector(".cl-join-qrbox"); if (q) q.innerHTML = "<p>QR жүктелмеді - сілтемені көшіріп жіберіңіз.</p>"; });
     }
@@ -799,7 +822,9 @@ ${S.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.st.name || "Аты жоқ")}
           report(adapt(box._last));
         } else if (t.classList.contains("cl-csv") && box._last) {
           const head = ["Аты", "ID", ...ORDER, "Тест", "Тапсырма", "Емтихан", "Жетістік", "Соңғы белсенділік"];
-          const lines = [head.join(",")].concat(adapt(box._last).students.map((st) => { const d = st.summary || {}; return [JSON.stringify(st.name || ""), st.id, ...(d.r || "").padEnd(ORDER.length, "0").split(""), JSON.stringify(d.q || ""), +d.t || 0, d.e ?? "", +d.a || 0, st.updated_at].join(","); }));
+          await sync();
+          const cell = window.AO17Shape.cell; // атауы не жауабы «=...» болса, Excel оны формула деп орындамасын
+          const lines = [head.map((x) => cell(x)).join(",")].concat(adapt(box._last).students.map((st) => { const d = st.summary || {}; return [st.name || "", st.id, ...(d.r || "").padEnd(ORDER.length, "0").split(""), d.q || "", +d.t || 0, d.e == null ? "" : +d.e || 0, +d.a || 0, st.updated_at].map((x) => cell(x)).join(","); }));
           const a = document.createElement("a");
           a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
           a.download = `cs50kz-${box._last.code}.csv`; a.click();

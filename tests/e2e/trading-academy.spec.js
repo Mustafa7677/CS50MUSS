@@ -94,6 +94,18 @@ test("Нарық ойыны: стоп бағаның дұрыс жағында �
   await expect(g.locator("[data-hud]")).toContainText("Құлдырауда аман қал");
 });
 
+test("Шам: төрт баға тең болса, пайыз жазылмайды (NaN жоқ); кәдімгі шамда дененің үлесі шығады", async ({ page }) => {
+  await blockFonts(page);
+  await page.goto("academy/trading/t04.html");
+  const a = page.locator('[data-tool="candle"]');
+  for (const k of ["o", "hi", "lo", "c"]) await a.locator(`[name=${k}]`).fill("7");
+  await expect(a.locator("[data-s]")).toContainText("баға өзгермеген");
+  await expect(a.locator("[data-st] li").first()).toHaveText("Дене: |7,00 - 7,00| = 0,00");
+  await expect(a).not.toContainText("NaN");
+  await a.getByRole("button", { name: "Балға" }).click();
+  await expect(a.locator("[data-st] li").first()).toHaveText("Дене: |1006,00 - 1000,00| = 6,00 (диапазонның 12%-ы)");
+});
+
 test("Акциялар академиясы: толық баға, себет пен мерзім құралдары нәтиже береді", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
@@ -109,14 +121,17 @@ test("Акциялар академиясы: толық баға, себет п�
 });
 
 test("басты бет, мәзір мен футер екі академияға апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const block = page.locator("#market-academies");
-  await expect(block.locator("a.ac-card")).toHaveCount(2);
-  await expect(page.locator('a#trading-academy[data-skill="trading"]')).toHaveAttribute("href", "academy/trading/index.html");
-  await expect(page.locator("a#trading-academy .ac-name")).toHaveText("Трейдинг академиясы");
-  await expect(page.locator("a#stocks-academy .ac-name")).toHaveText("Акциялар академиясы");
-  await expect(page.locator('.footer a[href="academy/trading/index.html"]')).toHaveText("Трейдинг академиясы");
-  await expect(page.locator('.footer a[href="academy/stocks/index.html"]')).toHaveText("Акциялар академиясы (бонус)");
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  for (const [id, name] of [["trading", "Трейдинг"], ["stocks", "Акциялар"]]) {
+    const card = page.locator(`#acat-money a.acat-card[data-id="${id}"]`);
+    await expect(card).toHaveAttribute("href", `academy/${id}/index.html`);
+    await expect(card.locator(".acat-name")).toHaveText(name);
+  }
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/trading\/index\.html"[^\n]*<span class="hw-an">Трейдинг<\/span>/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/stocks\/index\.html"[^\n]*<span class="hw-an">Акциялар<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/trading/index.html"]')).toContainText("Трейдинг");
 });

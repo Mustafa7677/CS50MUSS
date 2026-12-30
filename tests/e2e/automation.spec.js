@@ -26,7 +26,7 @@ test("кәсіби бағдарламалар: 10 бағдарлама, 990 са
   const hub = read("academy/pro/index.html");
   expect(hub).toContain("<li><b>10</b><span>бағдарлама</span></li><li><b>990</b><span>сабақ (жоспар)</span></li><li><b>2970</b><span>сағат (жоспар)</span></li><li><b>30</b><span>ашық сабақ</span></li>");
   expect([...hub.matchAll(/<li class="pro-card"[^>]*><a class="pro-cl" href="\.\.\/\.\.\/academy\/pro\/([a-z-]+)\.html"/g)].map((m) => m[1])).toEqual(PROGS);
-  expect(hub).toContain("GitHub Pages");
+  expect(hub.replace(/<\/?span[^>]*>/g, "")).toContain("GitHub Pages");   // «GitHub Pages-та» жолдың соңында бөлінбейді: span.nb
   expect(hub).toMatch(/аккредит/);
   let sum = 0;
   for (const f of ["academy/pro/index.html", ...PROGS.map((p) => `academy/pro/${p}.html`)]) {
@@ -109,7 +109,7 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   const bn = page.locator('[data-tool="bottleneck"]');
   await expect(bn.locator('[data-tab="to"]')).toHaveAttribute("aria-selected", "true");
   await expect(bn.locator("[data-out] .mk-big")).toContainText("15 өтінім/сағ · тар жер: Тапсырысты үш жүйеден іздеу");
-  await expect(bn.locator("[data-out]")).toContainText("8 сағатта 180-ге өседі");
+  await expect(bn.locator("[data-out]")).toContainText("кезек ұзара береді: сағатына +22,5 өтінім, 8 сағатта +180 өтінім.");
   await bn.locator('tr[data-i="1"] [name=min]').fill("0.5");
   await expect(bn.locator("[data-out] .mk-big")).toContainText("30 өтінім/сағ · тар жер: Менеджер шешімі");
   await expect(bn.locator("[data-out] .mk-tips")).toContainText("15 → 30");
@@ -127,10 +127,10 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   // 5. ROI: мысал сандар сақталмайды; енгізгенде өтелу мерзімі мен нашар сценарий
   await page.goto("academy/automation/a05.html");
   const roi = page.locator('[data-tool="roi"]');
-  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 4.3 ай");
+  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 4,3 ай");
   expect((await store(page)).roi).toBeUndefined();
   await roi.locator("[name=share]").fill("30");
-  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 10.3 ай");   // 6600 × 30% × 5 мин = 165 сағ; 412 500 - 120 000 = 292 500 ₸; 3 000 000 / 292 500
+  await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: 10,3 ай");   // 6600 × 30% × 5 мин = 165 сағ; 412 500 - 120 000 = 292 500 ₸; 3 000 000 / 292 500
   expect((await store(page)).roi.payback).toBeCloseTo(10.26, 1);
   await roi.locator("[name=run]").fill("900000");
   await expect(roi.locator(".mk-big")).toHaveText("Өтелу мерзімі: өтелмейді");
@@ -202,16 +202,17 @@ test("Workflow Factory, талаптар және автоматтандыру �
 });
 
 test("басты бет, мәзір, футер кәсіби академияға және бағдарламалар картасына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('#pro-academies a#automation-academy[data-skill="automation"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="automation"]');
   await expect(card).toHaveAttribute("href", "academy/automation/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("AI және бизнес автоматтандыру академиясы");
-  await expect(page.locator('#pro-academies a[href="academy/pro/index.html"]')).toHaveCount(1);
-  await expect(page.locator('.footer a[href="academy/automation/index.html"]')).toHaveText("AI және бизнес автоматтандыру");
-  await expect(page.locator('.footer a[href="academy/pro/index.html"]')).toHaveText("Кәсіби IT бағдарламалары");
+  await expect(card.locator(".acat-name")).toHaveText("AI және бизнес автоматтандыру");
+  await expect(card.locator(".acat-facts")).toHaveText(/^10\s+сабақ\s*8\s+құрал/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/automation\/index\.html"[^\n]*<span class="hw-an">AI және бизнес автоматтандыру<\/span>/);
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/automation/index.html"]')).toHaveCount(1);
-  await expect(page.locator('.course-menu .cm-ac[href$="academy/pro/index.html"]')).toHaveCount(1);
+  await expect(page.locator('.course-menu .cm-more a[href$="academy/pro/index.html"]')).toHaveCount(1);
   // сабақтың «Академиялар» сілтемесі басты беттегі кәсіби академиялар блогына
   await page.goto("academy/automation/a01.html");
   await expect(page.locator(".ac-crumb a").first()).toHaveAttribute("href", "../../academies.html?g=uni");

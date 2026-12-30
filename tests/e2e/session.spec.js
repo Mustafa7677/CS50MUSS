@@ -104,10 +104,13 @@ test("математика рубежкасы: сұрақтар құралады
 
 test("басты бет картасы, мәзір мен футер; 360px-те көлденең айналдыру жоқ", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("platform.html");
-  const card = page.locator('#session-academies a#session-academy[data-skill="session"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="session"]');
   await expect(card).toHaveAttribute("href", "academy/session/index.html");
-  await expect(page.locator('.footer a[href$="academy/session/index.html"]')).toHaveCount(1);
+  await expect(card.locator(".acat-name")).toHaveText("Сессия");
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/session\/index\.html"[^\n]*<span class="hw-an">Сессия<\/span>/);
   await page.setViewportSize({ width: 360, height: 760 });
   for (const rel of ["index.html", "code.html", "math.html"]) {
     await page.goto(B + rel);

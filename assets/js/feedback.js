@@ -50,7 +50,7 @@
       <textarea class="fb-msg" rows="4" maxlength="2000" placeholder="${pre.quote ? "Қалай дұрыс болады? Не неге түсініксіз?" : "Сайт туралы пікіріңіз, ұсынысыңыз не тапқан қатеңіз"}" aria-label="Хабарлама"></textarea>
       <div class="pf-actions"><button type="button" class="btn gold fb-send">Жіберу</button><button type="button" class="btn secondary fb-close">Жабу</button></div>
       <p class="fb-result" aria-live="polite"></p>
-      <p class="pf-small">Хабар авторға анонимді түрде жетеді. Бұлтты қосқан болсаңыз, ID-іңіз де тіркеледі.</p>
+      <p class="pf-small">Атыңыз бен поштаңыз сұралмайды. Бұлтты қосқан болсаңыз, ID-іңіз бірге жіберіледі. Спамнан қорғану үшін IP мекенжайдың хэші бір күн сақталады.</p>
     </div>`;
     document.body.appendChild(m);
     const close = () => m.remove();

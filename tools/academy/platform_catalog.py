@@ -8,6 +8,10 @@
   * Code Exam Academy: бекеттер (rule, trace, fade, exam, recall); «x» - модуль емтиханы (rule, exam, recall), «pass» - емтиханның өту үлесі.
 Exam Lab пен Сессия академиясы каталогқа кірмейді: олардың прогресі сабақпен емес, дағды мен емтихан режимімен өлшенеді (docs/PLATFORM.md).
 
+Сол файлда сайт іздеуіне, курс мәзіріне, компасқа және academies.html-ге керек қосымша үш өріс бар (tools/academy/registry.py):
+  * dirs - алты бағыт: [кілт, атауы, мысалдар, белгіше]; * site - 35 академияның бәрі: атауы, сипаттамасы, бағыты, беті, түсі, сандары;
+  * more - жабық каталогқа кірмейтін жеті академияның сабақтары: {id: [[атауы, беті], ...]}. Тапсырма беруге (academies) олар қосылмайды.
+
 Оқушы жағындағы жиынтық (assets/js/ao-acad.js) тек сабақ id-лері мен сандарды жібереді. Осы модуль ao-acad.js-тегі
 дағды академияларының тізімі каталогпен бірдей екенін де тексереді. Файлды tools/academy_build.py жасайды, --check салыстырады.
 """
@@ -16,6 +20,7 @@ import re
 
 import academies as AC
 import codeexam as CE
+import registry as RG
 
 REL = "assets/js/ao-catalog.js"
 ACAD_JS = "assets/js/ao-acad.js"
@@ -43,7 +48,8 @@ def catalog():
         for S in specs:
             out.append({"id": S.ID, "kk": S.KK, "g": g, "type": "skill", "key": S.KEY,
                         "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
-    return {"v": 1, "pass": CE.PASS, "groups": [list(g) for g in GROUPS], "academies": out}
+    return {"v": 1, "pass": CE.PASS, "groups": [list(g) for g in GROUPS], "academies": out,
+            "dirs": [[k, n, ex, RG.ICONS[RG.DIRECTION_ICON[k]]] for k, n, ex in RG.DIRECTIONS], "site": RG.site(), "more": RG.more()}
 
 
 def js_text(cat=None):
@@ -78,6 +84,12 @@ def validate():
                 errs.append(f"{w}/{L['id']}: тест сұрағы жоқ, сабақтың аяқталғанын өлшеу мүмкін емес")
             if not (AC.ROOT / href(a, L)).exists():
                 errs.append(f"{w}/{L['id']}: бет жоқ ({href(a, L)})")
+    own, ids = {a["id"] for a in cat["academies"]}, [s["id"] for s in cat["site"]]
+    if own | set(cat["more"]) != set(ids) or own & set(cat["more"]) or len(ids) != len(set(ids)):
+        errs.append(f"ao-catalog: site, academies және more тізімдері сәйкес емес: {sorted(set(ids) ^ (own | set(cat['more'])))}")
+    for aid, ls in cat["more"].items():
+        if not ls:
+            errs.append(f"ao-catalog: {aid}: сабақ тізімі бос")
     skills = [a["id"] for a in cat["academies"] if a["type"] == "skill"]
     if skill_ids_in_js() != skills:
         errs.append(f"{ACAD_JS}: SKILL тізімі каталогпен бірдей емес: {skill_ids_in_js()} != {skills}")

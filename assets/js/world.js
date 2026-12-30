@@ -134,7 +134,7 @@
         <label><input type="checkbox" name="n"${c.n ? " checked" : ""}> Түнгі уақыт: ${String(n0).padStart(2, "0")}:00-${String(n1).padStart(2, "0")}:59</label>
         <label><input type="checkbox" name="v"${c.v ? " checked" : ""}> Соңғы сағатта ≥ <select name="vel">${opt(D.vel, c.vel, String)}</select> операция</label></fieldset>
       <div data-out aria-live="polite"></div>
-      <div class="fr-wrap"><table class="mk-tab fr-tx"><caption>24 операция (ойдан алынған). Белгі: қауіпсіздік бөлімінің тексерісі</caption>
+      <div class="mk-tw fr-wrap" tabindex="0" role="region" aria-label="Операциялар кестесі"><table class="mk-tab fr-tx"><caption>24 операция (ойдан алынған). Белгі: қауіпсіздік бөлімінің тексерісі</caption>
         <thead><tr><th scope="col">ID</th><th scope="col">Сома, ₸</th><th scope="col">Ел</th><th scope="col">Сағат</th><th scope="col">Құрылғы</th><th scope="col">1 сағатта</th><th scope="col">Шынында</th><th scope="col">Жүйе</th></tr></thead>
         <tbody>${tx.map((t) => `<tr data-id="${h.esc(t[0])}"><td>${h.esc(t[0])}</td><td>${h.fmt(t[1])}</td><td>${h.esc(t[2])}</td><td>${String(t[3]).padStart(2, "0")}:00</td><td>${t[4] ? "жаңа" : "таныс"}</td><td>${t[5]}</td><td>${t[6] ? "алаяқтық" : "адал"}</td><td data-s></td></tr>`).join("")}</tbody></table></div>`;
     const draw = () => {
@@ -168,10 +168,11 @@
     let st = h.get("launch", null);
     if (!st || !Array.isArray(st.sel)) st = { sel: [], note: {} };
     const ratio = (c) => c[3] ? (c[4] / c[3]).toFixed(2).replace(".", ",") : "-";
-    root.innerHTML = `<table class="mk-tab ln-tab"><caption>Бақылау шаралары (оқуға арналған шартты модель)</caption>
+    root.innerHTML = `<p class="mk-note">Бақылау шаралары (оқуға арналған шартты модель)</p>
+      <div class="mk-tw" tabindex="0" role="region" aria-label="Бақылау шаралары"><table class="mk-tab ln-tab">
         <thead><tr><th scope="col">Енгізу</th><th scope="col">Шара</th><th scope="col">Бағыт</th><th scope="col">Құны, млн ₸</th><th scope="col">Тәуекел, ұпай</th><th scope="col">Ұпай / 1 млн ₸</th></tr></thead>
         <tbody>${ctrl.map((c) => `<tr><td><input type="checkbox" name="${h.esc(c[0])}" aria-label="${h.esc(c[1])}"${st.sel.includes(c[0]) ? " checked" : ""}></td>
-          <td>${h.esc(c[1])}${c[5] ? ' <b class="ln-m">міндетті</b>' : ""}</td><td>${h.esc(c[2])}</td><td>${c[3]}</td><td>−${c[4]}</td><td>${ratio(c)}</td></tr>`).join("")}</tbody></table>
+          <td>${h.esc(c[1])}${c[5] ? ' <b class="ln-m">міндетті</b>' : ""}</td><td>${h.esc(c[2])}</td><td>${c[3]}</td><td>−${c[4]}</td><td>${ratio(c)}</td></tr>`).join("")}</tbody></table></div>
       <div data-sum aria-live="polite"></div>
       <h3 class="ln-h">Launch note: серіктестерге ағылшынша хабарлама</h3>
       <div class="ln-en" lang="en">${en.map(([k, q]) => `<label class="mk-f"><span>${h.esc(q)}</span><textarea name="${h.esc(k)}" rows="2" spellcheck="true"></textarea><small data-w="${h.esc(k)}"></small></label>`).join("")}</div>
@@ -269,9 +270,9 @@
       const pa = xa / na, pb = xb / nb, p = (xa + xb) / (na + nb), se = Math.sqrt(p * (1 - p) * (1 / na + 1 / nb)), z = se ? (pb - pa) / se : 0;
       const pv = se ? erfc(Math.abs(z) / Math.SQRT2) : 1, se2 = Math.sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb), d = pb - pa;
       kv.innerHTML = [["A конверсиясы", S.dec(pa * 100, 2) + "%"], ["B конверсиясы", S.dec(pb * 100, 2) + "%"], ["z", S.dec(z, 2)], ["p мәні", S.dec(pv, 4)],
-        ["95% аралық, п.п.", S.dec((d - 1.96 * se2) * 100, 2) + " … " + S.dec((d + 1.96 * se2) * 100, 2)],
+        ["95% аралық, пайыздық тармақ", S.dec((d - 1.96 * se2) * 100, 2) + " … " + S.dec((d + 1.96 * se2) * 100, 2)],
         ["Маңызды ма (α = " + S.dec(AL, 2) + ")", pv < AL ? "иә" : "жоқ"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
-      root.querySelector("[data-g]").textContent = g ? `Қорғаныс метрикасы «${g[0]}»: A - ${S.dec(g[1] * 100, 1)}%, B - ${S.dec(g[2] * 100, 1)}%, рұқсат етілген нашарлау - ${S.dec(g[3], 1)} п.п.` : "Өз сандарың: қорғаныс метрикасы берілмеген.";
+      root.querySelector("[data-g]").textContent = g ? `Қорғаныс метрикасы «${g[0]}»: A - ${S.dec(g[1] * 100, 1)}%, B - ${S.dec(g[2] * 100, 1)}%, рұқсат етілген нашарлау - ${S.dec(g[3], 1)} пайыздық тармақ` : "Өз сандарың: қорғаныс метрикасы берілмеген.";
     };
     root.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", () => {
       const e = X[+b.dataset.x];
@@ -349,7 +350,7 @@
       root.querySelector("[data-chart]").innerHTML = S.chart([{ d, cls: "a" }, { d, cls: "b", dots: true }],
         { x0: c0, x1: c0 + 6, y0: 0, y1: 120, fy: (y) => y + " мин" }, "Орташа күту уақыты дәрігер санына қарай",
         (sx, sy) => `<line class="ref" x1="${sx(c0)}" x2="${sx(c0 + 6)}" y1="${sy(tgt)}" y2="${sy(tgt)}"/>`);
-      root.querySelector("[data-leg]").innerHTML = S.legend([["", "Wq, минут (120-дан жоғары кесілген)"], ["ref", "Күту шегі " + S.dec(tgt, 0) + " мин"]]);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["", "Wq, минут (120 минуттан асқаны көрсетілмейді)"], ["ref", "Күту шегі " + S.dec(tgt, 0) + " мин"]]);
       h.put("queue", Object.assign(h.get("queue", {}) || {}, { v: { lam: v.lam, mu: v.mu, c: v.c } }));
     };
     ins.forEach((i) => i.addEventListener("input", calc));

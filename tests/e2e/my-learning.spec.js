@@ -16,7 +16,7 @@ test("«Менің оқуым»: прогресс жоқта тек бос кү�
   const errs = collectErrors(page);
   await page.goto("academy/study.html");
   const ml = page.locator("#ml");
-  await expect(ml.locator("h2#ml-h")).toHaveText("Қай жерде тоқтадыңыз");
+  await expect(ml.locator("h2#ml-h")).toHaveText("Қай жерде тоқтадың");
   await expect(ml.locator(".ml-empty")).toBeVisible();
   await expect(ml.locator('.ml-resume a[href="../academies.html"]')).toBeVisible();
   await expect(ml.locator("#ml-streak")).toBeHidden();
@@ -56,10 +56,12 @@ test("«Менің оқуым»: нақты прогресс - жалғасты�
   await expect(r).toContainText("Мансап академиясы · 1 / 12 сабақ аяқталды");
   await expect(r.locator(".ml-empty")).toHaveCount(0);
   await expect(r.locator("a.ml-go")).toHaveAttribute("href", /academy\/career\/c02\.html$/);
+  // кабинетпен бір сан: AO17Me есептейді
+  expect(await page.evaluate(() => { const a = AO17Me.local().list.find((x) => x.id === "career"); return [a.done, a.begun, a.total, a.cur.id]; })).toEqual([1, 1, 12, "c02"]);
   const s = ml.locator("#ml-streak");
   await expect(s).toBeVisible();
   await expect(s.locator(".ml-sn")).toHaveText("2");
-  await expect(s.locator(".ml-sb")).toHaveText("Ең ұзын серия: 2 күн · белсенді күн: 3");
+  await expect(s.locator(".ml-sb")).toHaveText("Ең ұзағы: 2 күн · белсенді күн: 3");
   await expect(s).toHaveAttribute("href", "../yurt.html");
   await expect(ml.locator(".my-courses .mc-card")).toHaveCount(1);
   // басталған академиялар: соңғы оқылғаны бірінші, әрқайсысында келесі сабақ

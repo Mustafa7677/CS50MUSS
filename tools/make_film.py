@@ -111,7 +111,7 @@ def code_cols(rng):
 
 
 # ---------------------------------------------------------------- финал: барлық академиялар
-# Тізім басты беттің «Шаңырақтан өтсең - N қақпа» сахнасынан алынады (index.html#academies, tools/build.py жинағаннан кейін),
+# Тізім академиялардың бірыңғай тізімінен алынады (tools/academy/registry.py),
 # сондықтан фильмнің финалы мен басты беттегі академиялар әрдайым бірдей. Үшеуі (бағдарламалау, математика, ағылшын тілі) -
 # үлкен постер-есік; қалғаны топ-топпен кіші қақпа. Бейнесі - академия постерінің бейнесі (tools/make_academy_posters.py).
 WORLDS = ("programming.html", "math/", "en/")
@@ -144,18 +144,14 @@ GRP_SHORT = {"Ағылшын тіліндегі академия": "Ағылшы
 
 
 def home_academies():
-    """index.html#academies: [(топ, [(href, толық атау, ағылшынша атау, --a, --a2)])], ретімен. Бірінші топтың тақырыбы жоқ ("")."""
-    t = (ROOT / "platform.html").read_text(encoding="utf8")   # академиялар оқиғасы басты беттен «Платформа туралы» бетіне көшті
-    s = t[t.index('id="academies"'):t.index('id="scene-code"')]
-    groups, cur = [], None
-    for m in re.finditer(r'<h3 class="ac-tech-h">(.*?)</h3>|<a class="ac-card[^"]*"(?: id="[^"]*")? href="([^"]+)"[^>]*?style="--a:(#[0-9a-f]{6});--a2:(#[0-9a-f]{6})[^>]*>'
-                         r'.*?<span class="ac-name">(.*?)</span>\s*<span class="ac-en">(.*?)</span>', s, re.S):
-        if m.group(1) or cur is None:
-            cur = (m.group(1) or "", [])
-            groups.append(cur)
-        if m.group(2):
-            cur[1].append(m.group(2, 5, 6, 3, 4))
-    return groups
+    """Академиялардың тізімі (tools/academy/registry.py): [(топ, [(href, толық атау, ағылшынша атау, --a, --a2)])], ретімен. Негізгі топтың тақырыбы жоқ ("")."""
+    sys.path.insert(0, str(ROOT / "tools/academy"))
+    import registry as RG
+    groups = {}
+    for e in RG.entries():
+        name = "" if e["g"] == "core" else RG.GROUP_NAME[e["g"]]
+        groups.setdefault(name, []).append((e["href"], html.escape(e["kk"]), html.escape(e["en"]), e["a"], e["a2"]))
+    return list(groups.items())
 
 
 def em_csu():
@@ -522,6 +518,14 @@ def sat_road():
     return "".join(out)
 
 
+# JavaScript жоқ болса, бос қара бет емес, финал көрінеді: академияның аты, сілтемесі және басқа фильмдер
+NOSCRIPT = """<noscript><style>
+.sc.fin { visibility: visible; }
+#ui, .hint, .skipb, #dust, #grain, #flash, .letterbox { display: none !important; }
+</style></noscript>
+"""
+
+
 def build_academy(name, out_dir, extra, rng):
     s = (ROOT / "film/src" / f"academy-{name}.html").read_text(encoding="utf8")
     base = (ROOT / "film/src/base.css").read_text(encoding="utf8") + (ROOT / "film/src/academy.css").read_text(encoding="utf8")
@@ -533,6 +537,7 @@ def build_academy(name, out_dir, extra, rng):
         while k in s:   # бірнеше рет кездессе, әрқайсысы өз нұсқасын алады (тізім берілсе)
             s = s.replace(k, v.pop(0) if isinstance(v, list) else v, 1)
     assert "{{" not in s, f"{name}: толтырылмаған орын қалды"
+    s = s.replace("</head>", NOSCRIPT + "</head>", 1)
     out = ROOT / "film" / out_dir / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(s, encoding="utf8")
@@ -547,7 +552,8 @@ def academies():
                                    "<!--{{WAVE}}-->": wave(), "<!--{{ROOF_LINES}}-->": roof_lines()}, rng)
     build_academy("en", "en", {"<!--{{DOOR}}-->": door(), "<!--{{STAIRS}}-->": stairs(), **{f"<!--{{{{{k}}}}}-->": v for k, v in SKILLS.items()}}, rng)
     order, tree = cs_bfs()
-    build_academy("cs", "cs", {"<!--{{CS_GRAPH}}-->": cs_graph(), "<!--{{CS_GRAPH_FAINT}}-->": cs_graph(True), "<!--{{CS_STEPS}}-->": cs_steps(),
+    n_cs = len(list((ROOT / "academy").glob("[mcs][0-9][0-9]/l*.html")))   # CS Universe сабақтарының саны: сайттағы cs_lessons-пен бірдей
+    build_academy("cs", "cs", {"{{CS_N}}": str(n_cs), "<!--{{CS_GRAPH}}-->": cs_graph(), "<!--{{CS_GRAPH_FAINT}}-->": cs_graph(True), "<!--{{CS_STEPS}}-->": cs_steps(),
                                '<svg viewBox="0 0 1000 520" aria-hidden="true">\n        <defs><radialGradient id="starGlow">':
                                f'<svg viewBox="0 0 1000 520" aria-hidden="true" data-order=\'{json.dumps(order)}\' data-tree=\'{json.dumps(tree)}\'>\n        <defs><radialGradient id="starGlow">'}, rng)
     build_academy("ielts", "ielts", {"<!--{{IE_WAVE}}-->": ie_wave(), "<!--{{IE_WAVE_FAINT}}-->": ie_wave(True), "<!--{{IE_SYL}}-->": ie_syl()}, rng)

@@ -107,7 +107,7 @@ L02 = {
         {"type": "pycode", "q": "add(total, n) - total-ға n қосып, жаңа мәнді қайтарсын (ғаламдық айнымалысыз).", "mode": "func", "func": "add", "starter": "total = 0\n\ndef add(n):\n    global total\n    total = total + n\n    return total\n",
          "tests": [{"args": [0, 5], "expect": 5}, {"args": [10, -3], "expect": 7}, {"args": [2, 0], "expect": 2}], "solution": "def add(total, n):\n    return total + n",
          "hints": ["Параметр ретінде алыңыз, return жасаңыз."]},
-        {"type": "mc", "q": "x = 1; def f(): x = 2; f(); print(x) - не шығады?", "options": ["1", "2", "Қате", "None"], "answer": 0,
+        {"type": "mc", "q": "x = 1; def f(): x = 2; f(); print(x) (әр нұсқау бөлек жолда) - не шығады?", "options": ["1", "2", "Қате", "None"], "answer": 0,
          "why": ["Дұрыс: f ішіндегі x жергілікті.", "Сырттағы x өзгермеді.", "Қате жоқ.", "print x-тің мәнін шығарады."], "hints": ["Меншіктеу жергілікті етеді."]},
         {"type": "mc", "q": "Python атауды қай ретпен іздейді?", "options": ["Global → Local", "Local → Enclosing → Global → Built-in", "Built-in → Global → Local", "Тек Local"], "answer": 1,
          "why": ["Керісінше.", "Дұрыс: LEGB.", "Керісінше.", "Сыртқы атаулар да көрінеді."], "hints": ["LEGB."]},

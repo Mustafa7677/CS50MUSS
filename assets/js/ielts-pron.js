@@ -24,7 +24,9 @@
     if (!TTS) return;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voice ? voice.lang : "en-GB"; if (voice) u.voice = voice; u.rate = rate; speechSynthesis.speak(u); } catch (e) { /* дыбыссыз жалғасады */ }
   }
-  const playBtn = (label, text, rate, extra) => TTS ? h("button", { type: "button", class: "pr-play", "aria-label": extra || `${label}: тыңдау`, onclick: () => say(typeof text === "function" ? text() : text, rate) }, label) : "";
+  // Батырманың аты көрінетін жазудан басталады («Баяу: Сөйлемді баяу тыңдау»): дауыспен басқарғанда табылады; ▶ - белгі, оқылмайды
+  const named = (label, extra) => { const t = label.replace("▶", "").trim(); return !extra ? `${t}: тыңдау` : !t || extra.includes(t) ? extra : `${t}: ${extra}`; };
+  const playBtn = (label, text, rate, extra) => TTS ? h("button", { type: "button", class: "pr-play", "aria-label": named(label, extra), onclick: () => say(typeof text === "function" ? text() : text, rate) }, label) : "";
   if (!TTS) $$(".pr-nottsmsg").forEach((x) => { x.hidden = false; });
 
   /* ---------- Қазақ тілділерге тән қиындықтар ---------- */
@@ -51,7 +53,7 @@
     info.append(h("h3", null, `${c.t} · ${c.name}`), h("p", null, c.kk), h("p", { class: "pr-mouth" }, h("b", null, "Ауыз қалпы: "), c.mouth), lengthViz(c));
     pairsBox.textContent = "";
     c.pairs.forEach(([a, b]) => pairsBox.append(h("li", null,
-      ...[a, b].map((w) => h("span", { class: "pr-wg" }, h("span", { class: "pr-w", lang: "en" }, w, " ", h("small", null, c.ipa[w])), playBtn("▶", w, 0.85, `${w}: тыңдау`), playBtn("0.6×", w, 0.6, `${w}: баяу тыңдау`))))));
+      ...[a, b].map((w) => h("span", { class: "pr-wg" }, h("span", { class: "pr-w", lang: "en" }, w, " ", h("small", null, c.ipa[w])), playBtn("▶", w, 0.85, `${w}: тыңдау`), playBtn("0,6×", w, 0.6, `${w}: 0,6×, баяу тыңдау`))))));
     fillSpeakWords();
     newDrill();
   }

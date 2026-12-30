@@ -3,7 +3,7 @@
 // келесі қадам (ең шұғыл тапсырма + «Жалғастыру»), жиынтық, хабарламалар, 14 күндік күнтізбе, нәтижелер мен сертификат,
 // бөлімдер мәзірі, бос кабинет, мобильді экран. Supabase толық моктелген: нақты дерекқорға сұраныс жоқ.
 const { test, expect } = require("@playwright/test");
-const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe, calm } = require("../support/helpers");
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
 const now = Date.now();
@@ -44,7 +44,7 @@ async function axeClean(page) {
     requestAnimationFrame(tick);
   }));
   // жылжығанда блоктар біртіндеп көрінеді (.reveal): ауысу біткенше күтеміз, әйтпесе axe жартылай мөлдір мәтінді өлшейді
-  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
+  await calm(page);
   await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => {
@@ -133,7 +133,7 @@ test("оқушы кабинеті: бос кабинет - қайдан баст
   await mockStudent(context);
   await page.goto("student.html");
   await expect(page.locator(".stu-step")).toHaveCount(1);
-  await expect(page.locator(".stu-step")).toContainText("класқа қосылыңыз");
+  await expect(page.locator(".stu-step")).toContainText("сыныпқа қосыл.");
   await expect(page.locator(".stu-step a")).toHaveAttribute("href", /academies\.html$/);
   await expect(page.locator(".stu-tile b")).toHaveText(["0", "0", "0", "0"]);
   await expect(page.locator("[data-notes-card]")).toBeHidden();

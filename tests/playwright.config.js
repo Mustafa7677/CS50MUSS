@@ -2,9 +2,12 @@
 const { defineConfig } = require("@playwright/test");
 
 const PORT = process.env.PW_PORT || 4173;
+// CI екі топты бөлек жүргізеді: pages - барлық бетті аралайтын екі ұзақ тест, rest - қалғаны. Айнымалы берілмесе, бәрі жүреді
+const ALL_PAGES = /(^|[\\/])(a11y|robustness)\.spec\.js$/, PART = process.env.E2E_PART;
 
 module.exports = defineConfig({
   testDir: "./e2e",
+  ...(PART === "pages" ? { testMatch: ALL_PAGES } : PART === "rest" ? { testIgnore: ALL_PAGES } : {}),
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

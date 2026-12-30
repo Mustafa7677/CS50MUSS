@@ -1,7 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
 // AO17 Дизайн академиясы (tools/academy/design.py, assets/js/design.js; қозғалтқыш - skillacad.py мен career.js): академия беті және 12 сабақ.
 // Тексереміз: беттер мен сілтемелер, JSON-LD Course; прогресс «ao17:design» кілтінде; 12 құрал нақты нәтиже береді (WCAG контрасты, палитра,
-// шрифт шкаласы, тор, wireframe ережелері, job story, жол, аудит, эвристика, SUS, токендер); «Портфолиоға дайын дизайн пакеті»;
+// қаріп шкаласы, тор, wireframe ережелері, job story, жол, аудит, эвристика, SUS, токендер); «Портфолиоға дайын дизайн пакеті»;
 // басты бет, мәзір, футер, бағдарламалар беті; 360px және axe.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
@@ -60,14 +60,14 @@ test("WCAG контрасты мен HSL: белгілі мәндер", async ({
   expect(r.slice(5)).toEqual([50, 100, 0, null]);
 });
 
-test("құралдар 1-6: ою, контраст, палитра, шрифт шкаласы, тор, wireframe", async ({ page }) => {
+test("құралдар 1-6: ою, контраст, палитра, қаріп шкаласы, тор, wireframe", async ({ page }) => {
   const errors = collectErrors(page);
   // 1. ою: 4 рет айналу + айна = 8 пішін; 6 рет айналу, айнасыз = 6
   await page.goto("academy/design/d01.html");
   let a = page.locator(".mk-app");
   await expect(a.locator("[data-s]")).toHaveText("Айналмалы симметрия: 4 рет, әр бұрылыс 90°. Элемент саны: 8.");
   await expect(a.locator("[data-o] path")).toHaveCount(8);
-  await expect(a.locator("[data-r]")).toContainText("(5.68:1)");
+  await expect(a.locator("[data-r]")).toContainText("(5,68:1)");
   await a.locator("[name=n]").fill("6");
   await a.locator("[name=mir]").uncheck();
   await expect(a.locator("[data-s]")).toHaveText("Айналмалы симметрия: 6 рет, әр бұрылыс 60°. Элемент саны: 6.");
@@ -79,14 +79,14 @@ test("құралдар 1-6: ою, контраст, палитра, шрифт �
   // 2. контраст: ақ мәтін ашық көкте 2.14:1 - AA-дан өтпейді; ұсынылған фон өтеді
   await page.goto("academy/design/d02.html");
   a = page.locator(".mk-app");
-  await expect(a.locator("[data-s]")).toHaveText("Контраст: 2.14:1");
+  await expect(a.locator("[data-s]")).toHaveText("Контраст: 2,14:1");
   await expect(a.locator("[data-t] tr").first()).toContainText("✗ өтпейді");
-  expect((await store(page)).contrast.pass).toBe(false);
+  expect((await store(page)).contrast).toBeUndefined();                     // оқушы құралға тимейінше ештеңе сақталмайды
   await a.locator('[data-use="bg"]').click();
   await expect(a.locator("[data-t] tr").first()).toContainText("✓ өтеді");
   expect((await store(page)).contrast.pass).toBe(true);
   await a.locator("[name=bg]").fill("#0369a1");
-  await expect(a.locator("[data-s]")).toHaveText("Контраст: 5.93:1");
+  await expect(a.locator("[data-s]")).toHaveText("Контраст: 5,93:1");
   await expect(a.locator("[data-t] tr").nth(2)).toContainText("✗ өтпейді");   // AAA 7:1
 
   // 3. палитра: көк + комплементар - бес рөл, бес жұп AA
@@ -100,10 +100,10 @@ test("құралдар 1-6: ою, контраст, палитра, шрифт �
   expect(s.ok).toBe(true);
   expect(Object.keys(s.roles)).toEqual(["primary", "bg", "surface", "text", "accent"]);
 
-  // 4. шрифт шкаласы: 16 × 1.25; 720 px блокта 90 таңба - ұзын; 600 px - 75
+  // 4. қаріп шкаласы: 16 × 1.25; 720 px блокта 90 таңба - ұзын; 600 px - 75
   await page.goto("academy/design/d04.html");
   a = page.locator(".mk-app");
-  await expect(a.locator("[data-t] tr").first()).toHaveText("Басты тақырып39 px1.2");
+  await expect(a.locator("[data-t] tr").first()).toHaveText("Басты тақырып39 px1,2");
   await expect(a.locator("[data-s]")).toHaveText("Жолға шамамен 90 таңба сияды.");
   await expect(a.locator("[data-r] .is-no").first()).toContainText("Жол ұзындығы 45-75 таңба");
   await expect(a.locator("[data-r]")).toContainText("Блокты 600 px-ке дейін тарылт");
@@ -120,6 +120,9 @@ test("құралдар 1-6: ою, контраст, палитра, шрифт �
   await expect(a.locator("[data-c]")).toHaveText("Карточка 3 баған: 282 px, қатарға 4 карточка сияды.");
   await a.locator("[name=k]").fill("5");
   await expect(a.locator("[data-r] .is-no")).toContainText("Карточка қатарды тең толтырады");
+  await expect(a.locator("[data-r] .is-no")).toContainText("12 баған 5 бағандық карточкаға тең бөлінбейді");
+  await a.locator("[name=w]").fill("1210");   // бөлшек оқырманға үтірмен шығады
+  await expect(a.locator("[data-s]")).toHaveText("Бағанның ені: 78,8 px");
   await a.locator("[name=g]").fill("1000");
   await expect(a.locator("[data-s]")).toHaveText("Баған сыймайды");
 
@@ -248,16 +251,16 @@ test("құралдар 7-12 және «Портфолиоға дайын диз�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Дизайн академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('a#design-academy[data-skill="design"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="design"]');
   await expect(card).toHaveAttribute("href", "academy/design/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Дизайн академиясы");
-  await expect(card.locator(".ac-en")).toHaveText("Design Academy");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator(".ac-soon-l li", { hasText: "Design Academy" })).toHaveCount(0);
-  await expect(page.locator('.footer a[href="academy/design/index.html"]')).toHaveText("Дизайн академиясы");
+  await expect(card.locator(".acat-name")).toHaveText("Дизайн");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/design\/index\.html"[^\n]*<span class="hw-an">Дизайн<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/design/index.html"]')).toContainText("Дизайн академиясы");
+  await expect(page.locator('.course-menu .cm-prof .cm-ac[href$="academy/design/index.html"]')).toContainText("Дизайн академиясы");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Дизайн академиясы" }) });
   await expect(sec.locator('a[href="academy/design/index.html"]')).toHaveCount(1);

@@ -7,11 +7,10 @@ const { blockFonts, collectErrors } = require("../support/helpers");
 const T = (page) => page.evaluate(() => window.AO17Film.t);
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
-// басты беттің «Шаңырақтан өтсең - N қақпа» сахнасындағы академиялар (tools/make_film.py финалды осыдан құрады)
+// каталогтағы академиялар (tools/make_film.py финалды сол тізілімнен құрады: tools/academy/registry.py)
 const HOME = (() => {
-  const t = fs.readFileSync(path.join(ROOT, "platform.html"), "utf8");
-  const s = t.slice(t.indexOf('id="academies"'), t.indexOf('id="scene-code"'));
-  return [...s.matchAll(/<a class="ac-card[^"]*"(?: id="[^"]*")? href="([^"]+)"/g)].map((m) => "../" + m[1]);
+  const t = fs.readFileSync(path.join(ROOT, "academies.html"), "utf8");
+  return [...t.matchAll(/<a class="acat-card" href="([^"]+)"/g)].map((m) => "../" + m[1]);
 })();
 
 test("фильм өзі жүреді; скролл алға-артқа жүргізеді, тоқтаған соң сол жерден жалғасады; перне мен «Өткізу»", async ({ page }) => {
@@ -145,11 +144,15 @@ test("телефон: тігінен композиция, көлденең жы
   await ctx.close();
 });
 
-test("сайтқа кірер алдында фильм: бірінші рет басты бет фильмге апарады, «Өткізу» сайтқа қайтарады, екінші рет фильм жоқ", async ({ page }) => {
+test("кіріспе фильм өз еркіңмен: басты бет фильмге мәжбүрлеп апармайды, фильмге сілтеме бар, «Өткізу» сайтқа қайтарады", async ({ page }) => {
   await blockFonts(page.context());
   await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   await page.goto("index.html");
-  await page.waitForURL(/film\/\?intro=1/);
+  await page.waitForTimeout(800);
+  expect(page.url()).toMatch(/\/index\.html$/);
+  await page.goto("platform.html");
+  await expect(page.locator('a[href="film/"]').first()).toBeAttached();
+  await page.goto("film/?intro=1");
   await page.waitForFunction(() => window.AO17Film);
   await page.click("#skip");
   await page.waitForURL(/\/index\.html$/);

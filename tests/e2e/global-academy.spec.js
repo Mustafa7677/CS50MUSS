@@ -121,12 +121,12 @@ test("құралдар 5-8: LinkedIn, мәдениетаралық жағдая�
   const ans = await page.evaluate(() => JSON.parse(document.getElementById("mk-data").textContent).sc.map((x) => x[2]));
   expect(ans.length).toBe(6);
   for (let i = 0; i < 6; i++) await a.locator(`input[name="cq${i}"][value="${i === 0 ? (ans[0] + 1) % 3 : ans[i]}"]`).check();
-  await a.getByRole("button", { name: "Тексеру" }).click();
+  await a.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(a.locator("[data-s]")).toHaveText("5 / 6 дұрыс.");
   await expect(a.locator(".mk-cq").first()).toHaveClass(/is-bad/);
   await expect(a.locator(".mk-cq").first().locator(".mk-why")).toContainText("Жақсырақ жауап бар.");
   await a.locator(`input[name="cq0"][value="${ans[0]}"]`).check();
-  await a.getByRole("button", { name: "Тексеру" }).click();
+  await a.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(a.locator("[data-s]")).toHaveText("6 / 6 дұрыс.");
   expect((await store(page)).culture.best).toBe(6);
 
@@ -146,13 +146,13 @@ test("құралдар 5-8: LinkedIn, мәдениетаралық жағдая�
   a = page.locator(".mk-app");
   await fill(a, { net: "2000", hours: "25", plat: "10", pay: "3", proj: "40" });
   const k = a.locator("[data-k] p");
-  await expect(k.nth(1)).toContainText("$21.15");
+  await expect(k.nth(1)).toContainText("$21,15");
   await expect(k.nth(2)).toContainText("$22 / сағ");
   await expect(k.nth(3)).toContainText("$880");
   await expect(k).toHaveCount(4);
   await expect(a.locator("[data-t]")).toContainText("Салық енгізілмеген");
   await a.locator("[name=kzt]").fill("500");
-  await expect(k.nth(4)).toContainText(/1\s000\s000 ₸/);
+  await expect(k.nth(4)).toContainText(/1\s000\s000\s₸/);
   await a.locator("[name=tax]").fill("10");
   await expect(a.locator("[data-t]")).not.toContainText("Салық енгізілмеген");
   expect((await store(page)).usd.rate).toBeGreaterThan(23);
@@ -213,7 +213,7 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
     await a.getByLabel(String(i % 2 ? 4 : 3), { exact: true }).check();
     await a.getByRole("button", { name: "Сақтау" }).click();
   }
-  await expect(a.locator("[data-s]")).toHaveText("5 жаттығу · орташа баға 3.4 · Бес жаттығу бар ✓");
+  await expect(a.locator("[data-s]")).toHaveText("5 жаттығу · орташа баға 3,4 · Бес жаттығу бар ✓");
   const qs = (await store(page)).iv.map((x) => x.q);
   expect(new Set(qs).size).toBe(5);   // жаңа сұрақтар алдымен
 
@@ -234,21 +234,35 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Әлемдік нарық академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  await expect(page.locator("#skill-academies .ac-skill-grid a.ac-card")).toHaveCount(7);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы
-  const card = page.locator('a#global-academy[data-skill="global"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="global"]');
   await expect(card).toHaveAttribute("href", "academy/global/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Әлемдік нарық академиясы");
-  await expect(card.locator(".ac-en")).toHaveText("Global Academy");
-  await expect(page.locator(".ac-soon-l li", { hasText: "Global Academy" })).toHaveCount(0);
-  await expect(page.locator('.footer a[href="academy/global/index.html"]')).toHaveText("Әлемдік нарық академиясы");
+  await expect(card.locator(".acat-name")).toHaveText("Әлемдік нарық");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
+  // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
+  expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/global\/index\.html"[^\n]*<span class="hw-an">Әлемдік нарық<\/span>/);
   await page.click(".course-pill");
-  await expect(page.locator('.course-menu .cm-career .cm-ac[href$="academy/global/index.html"]')).toContainText("Әлемдік нарық");
+  await expect(page.locator('.course-menu .cm-prof .cm-ac[href$="academy/global/index.html"]')).toContainText("Әлемдік нарық");
   await page.goto("programs.html");
   const sec = page.locator(".sch-grid section", { has: page.locator("h3", { hasText: "Әлемдік нарық академиясы" }) });
   await expect(sec.locator('a[href="academy/global/index.html"]')).toHaveCount(1);
   await expect(page.locator(".prg-en a[href=\"academy/global/index.html\"]")).toHaveText("Global Academy");
   await expect(page.locator('select[name="program"] option', { hasText: "шетелде оқуға дайындық" })).toHaveCount(0);
+});
+
+test("Ғылыми зерттеу құралдары (сол қозғалтқыш): бөлшек оқырманға үтірмен, есеп нүктемен де, үтірмен де енгізіледі", async ({ page }) => {
+  await blockFonts(page);
+  await page.goto("academy/research/r08.html");
+  let a = page.locator('[data-tool="stats"]');
+  await a.locator("[name=x]").fill("16,7 14.2 15 18 16");
+  await expect(a.locator("[data-s]")).toHaveText("n = 5, орта = 15,98, SD = 1,48");
+  await page.goto("academy/research/r09.html");
+  a = page.locator('[data-tool="ttest"]');
+  await a.locator("[name=a]").fill("16 17 18 16 19 17");
+  await a.locator("[name=b]").fill("14 15 13 14 16 15");
+  await expect(a.locator("[data-s] b").last()).toHaveText(/^0,\d{3}$/);
+  await expect(a).not.toContainText(/\d\.\d/);
 });
 
 test("360px: академия беті мен сабақтар көлденең жылжымайды; axe таза", async ({ browser }) => {

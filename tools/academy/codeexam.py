@@ -331,7 +331,7 @@ def _langsw():
 
 
 def _crumb(here):
-    return (f'      <p class="ac-crumb"><a href="../../index.html#intl-academies" lang="kk">Басты бет</a> / '
+    return (f'      <p class="ac-crumb"><a href="../../academies.html?g=uni" lang="kk">Академиялар</a> / '
             + (f'<a href="index.html">{NAME}</a> / {E(here)}' if here else NAME) + "</p>")
 
 
@@ -484,7 +484,7 @@ def pages(page):
     all_cards = []
     out = []
     desc = "Code Exam Academy: C++ and Java from zero for university programming exams, taught in English with the Machine Method."
-    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), intro="codeexam", scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
+    out.append((f"{DIR}/index.html", page(f"{DIR}/index.html", f"{NAME}: C++ and Java from zero", desc, index_html(lessons), scripts=SCRIPTS, styles=STYLES + ("assets/css/amt.css",))))
     for i, (L, d) in enumerate(zip(LESSONS, lessons)):
         all_cards = all_cards + [dict(c, lesson=d["n"]) for c in d["cards"]]
         prev_l = lessons[i - 1] if i else None
@@ -495,14 +495,8 @@ def pages(page):
     return out
 
 
-def card_html(prefix=""):
-    st = stats()
-    return f'''      <a class="ac-card ac-card-x" id="codeexam-academy" href="{prefix}{DIR}/index.html" style="--a:{A1};--a2:{A2};--i:0" data-skill="codeexam">
-        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
-        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true">{ICON}</svg>
-        <span class="ac-name">{NAME}</span>
-        <span class="ac-en">{KK_DESC}</span>
-        <span class="ac-desc">{E(CARD)}</span>
-        <span class="ac-facts"><b>{st["lessons"]}</b> сабақ <b>{st["programs"]}</b> тексерілген бағдарлама</span>
-        <span class="ac-go">Академияға кіру</span>
-      </a>'''
+def card():
+    """Академияның картасы (registry.entries)."""
+    ex = sum(L.get("kind") == "exam" for L in LESSONS)   # модуль емтиханы сабақ болып саналмайды
+    return {"id": "codeexam", "href": f"{DIR}/index.html", "kk": NAME, "en": KK_DESC, "desc": CARD,
+            "facts": f"<b>{len(LESSONS) - ex}</b> сабақ <b>{ex}</b> емтихан", "a": A1, "a2": A2, "icon": ICON}

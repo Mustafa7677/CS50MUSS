@@ -10,7 +10,7 @@
   2. Барлық беттегі навигацияны бірдей етеді.
   3. assets/data/lectures.js - лекциялар тізімі (прогресс панелі үшін).
   4. assets/data/search-index.js - бүкіл сайт бойынша іздеу индексі.
-  5. glossary.html - лекциялардағы терминдерден қазақша–ағылшынша сөздік.
+  5. glossary.html - лекциялардағы терминдерден қазақша-ағылшынша сөздік.
   6. Сандардың ЖАЛҒЫЗ дерекқөзі: site_stats (compute_stats). Беттерде <!--n:КІЛТ-->мән<!--/n--> белгілері, мета-сипаттамалар
      (DESC_TEMPLATES), README.md және курстар витринасы осыдан толтырылады.
 Скрипт идемпотентті: қайта-қайта іске қоса беруге болады.
@@ -97,7 +97,7 @@ GLYPHS = {
 }
 CATALOG = [
     {"id": "x", "code": "CS50x", "href": "lectures.html", "c": "#087a96", "c2": "#0a4c7a", "title": "Информатикаға кіріспе",
-     "desc": "Бағдарламалау әлеміне ең жақсы кіру есігі: алгоритмдерден веб пен жасанды интеллектке дейін.",
+     "desc": "Бағдарламалауды нөлден бастайтын курс: алгоритмдерден веб пен жасанды интеллектке дейін.",
      "tags": ["Scratch", "C", "Python", "SQL", "HTML/CSS/JS", "Flask"], "state": "ready"},
     {"id": "python", "code": "CS50P", "href": "python/", "c": "#3776ab", "c2": "#1d3f66", "title": "Python бағдарламалау",
      "desc": "Python-ды нөлден тереңге: функциялар, ерекше жағдайлар, кітапханалар, тесттер, тұрақты өрнектер, ООП.",
@@ -241,39 +241,6 @@ def courses_block(prefix, skip=()):
     return "<!-- build:courses -->\n" + "\n".join(out) + "\n        <!-- /build:courses -->"
 
 
-# Басты бет: «Бір шаңырақ астында» - барлық курс бірден көрінеді. <!-- build:home-courses --> ... <!-- /build:home-courses -->
-SHORT = {"x": "Алгоритмдерден веб пен жасанды интеллектке дейін: бағдарламалауға ең жақсы кіру есігі.",
-         "python": "Python нөлден тереңге", "sql": "Деректер мен кестелер", "ai": "Іздеуден нейрон желіге дейін",
-         "web": "Django, JavaScript, React", "cpp": "Жад, ООП, STL", "java": "Нысандар, Stream, көп ағын",
-         "en": "A0-ден C1-ге дейін", "math": "Арифметикадан топологияға дейін"}
-
-
-NAME = {"x": "Информатикаға кіріспе", "python": "Python", "sql": "Дерекқор", "ai": "Жасанды интеллект", "web": "Веб",
-        "cpp": "C++", "java": "Java", "en": "Ағылшын тілі", "math": "Математика"}
-
-
-def home_courses_block(prefix=""):
-    """Басты беттегі «Бағдарламалау академиясы: тілдер» тақтайшалары (ағылшын мен математика - өз академиясының карточкасында)."""
-    out = []
-    for c in CATALOG:
-        if c["id"] not in ACADEMIES["code"]:
-            continue
-        n_lec = STATS["by_course"][c["id"]]["lect"]
-        unit = "сабақ" if c["id"] in ("math", "en") else "лекция"
-        feat = " kh-feat" if c["id"] == "x" else ""
-        href = "lectures/week-0.html" if c["id"] == "x" else c["href"]
-        lead = ' <span class="kh-start">Бастау осыдан</span>' if c["id"] == "x" else ""
-        out.append(f"""        <a class="kh-tile{feat}{" own" if c.get("own") else ""}" href="{prefix}{href}" data-course="{c["id"]}" data-total="{n_lec}" style="--c:{c["c"]};--c2:{c["c2"]}">
-          <span class="kh-band" aria-hidden="true"></span>
-          <svg class="kh-glyph" viewBox="0 0 64 64" aria-hidden="true">{GLYPHS[c["id"]]}</svg>
-          <span class="kh-code">{"Авторлық курс" if c.get("own") else ("Гарвард " + c["code"] if c["id"] == "x" else "Гарвард CS50")}{lead}</span>
-          <span class="kh-title">{NAME[c["id"]]}</span>
-          <span class="kh-sub">{SHORT[c["id"]]}</span>
-          <span class="kh-meta">{n_lec} {unit}</span>
-        </a>""")
-    return "<!-- build:home-courses -->\n" + "\n".join(out) + "\n        <!-- /build:home-courses -->"
-
-
 COURSE_LISTS = {}  # main() толтырады: курс коды -> дайын лекциялар (id, title, url) - академия маршруттары үшін
 
 
@@ -374,12 +341,13 @@ def route_block(prefix, code, local=False):
       <ol class="route-line">
 {items}
       </ol>
-      <div class="route-cta"><a class="btn gold route-go" href="{lec(first)}">Бастау: {num(first)} <span aria-hidden="true">→</span></a><p class="route-note" aria-live="polite">Жаңа келдіңіз бе? {num(first)}{"" if code in ("en", "math") else "дан"} бастаңыз: ол ең қысқа жол.</p></div>
+      <div class="route-cta"><a class="btn gold route-go" href="{lec(first)}">Бастау: {num(first)} <span aria-hidden="true">→</span></a><p class="route-note" aria-live="polite">Жаңа келдің бе? {"1-сабақтан" if code in ("en", "math") else num(first) + "дан"} баста: ең қысқа жол осы.</p></div>
     </section>
     <!-- /build:route -->"""
 
 
 def strip_tags(s):
+    s = re.sub(r'<span class="nb">([^<]*)</span>', r"\1", s)
     s = re.sub(r"<(script|style)\b.*?</\1>", " ", s, flags=re.S)
     s = re.sub(r"<[^>]+>", " ", s)
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
@@ -394,7 +362,7 @@ HARVARD_URL = "https://cs50.harvard.edu/"
 #   M - аралас бет (интерфейс - B, Harvard бейімдеулері мен тексерілетін материал - A/R)
 B_PAGES = {"detective.html", "projects.html", "flask.html", "alash.html", "viz.html", "playground.html", "games.html", "profile.html", "yurt.html",
            "teacher.html", "login.html", "admin.html", "control.html", "student.html", "certificate.html", "404.html", "copyright.html", "partners.html", "metrics.html", "posters.html", "team.html",
-           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "lab.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"}
+           "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "lab.html", "formats.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"}
 
 # Негізгі мазмұны ағылшынша беттер: schema.org inLanguage "en" (сайттың навигациясы қазақша қалады, мазмұн блогы lang="en")
 EN_PAGES = {"international.html"}
@@ -424,9 +392,14 @@ def license_meta(kind, prefix):
         copy, lic = TEAM_COPY, f"{prefix}copyright.html"
     else:
         copy = (f"{TEAM_COPY} (бағдарлама, дизайн, авторлық материалдар). "
-                "Harvard CS50 материалдарының қазақша бейімдеулері: CC BY-NC-SA 4.0. Қараңыз: Авторлық құқық және лицензиялар.")
+                "Harvard CS50 материалдарының қазақша бейімдеулері: CC BY-NC-SA 4.0. Толығы: Авторлық құқық және лицензиялар.")
         lic = f"{prefix}copyright.html"
     return copy, lic
+
+
+def ld_safe(s):
+    """JSON-LD скрипт тегінің ішінде тұрады: мәтіндегі «<» тегті ерте жаппасын."""
+    return s.replace("<", "\\u003c")
 
 
 def license_ld(kind, title, url, lang="kk"):
@@ -441,7 +414,7 @@ def license_ld(kind, title, url, lang="kk"):
     else:
         base.update({"license": SITE_URL + "copyright.html", "isBasedOn": HARVARD_URL, "copyrightHolder": TEAM_ORG,
                      "copyrightYear": TEAM["year"], "copyrightNotice": f"{TEAM_COPY} (бағдарлама, дизайн, авторлық материалдар). Harvard CS50 бейімдеулері: CC BY-NC-SA 4.0."})
-    return json.dumps(base, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(base, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 ORG_LD = {"@type": "Organization", "name": "AO17", "url": SITE_URL, "logo": SITE_URL + "assets/img/icon-192.png",
@@ -463,7 +436,7 @@ def extra_ld(rel, title, desc, url):
               "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "inLanguage": "kk"}}
     if m.group(1) in COURSES:
         course["isBasedOn"] = HARVARD_URL
-    return json.dumps(course, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(course, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 # Жабық платформаның беттері (кіру, мұғалім панелі, оқушы кабинеті): Content-Security-Policy.
@@ -485,7 +458,7 @@ def platform_csp():
 
 def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", extra="", csp="", lang="kk"):
     copy, lic = license_meta(kind, prefix)
-    more = f'\n  <script type="application/ld+json">{extra}</script>' if extra else ""
+    more = f'\n  <script type="application/ld+json">{ld_safe(extra)}</script>' if extra else ""
     pol = f'\n  <meta http-equiv="Content-Security-Policy" content="{csp}">' if csp else ""   # бірінші: одан кейінгі барлық жүктеуге әсер етеді
     return f"""<!-- build:head -->{pol}
   <meta name="theme-color" content="#120d0a">
@@ -506,7 +479,7 @@ def head_block(prefix, title, desc, url, image="assets/img/og.jpg", kind="M", ex
   <link rel="canonical" href="{url}">
   <meta name="copyright" content="{html.escape(copy)}">
   <link rel="license" href="{lic}">
-  <script type="application/ld+json">{license_ld(kind, title, url, lang)}</script>{more}
+  <script type="application/ld+json">{ld_safe(license_ld(kind, title, url, lang))}</script>{more}
   <!-- /build:head -->"""
 
 
@@ -544,43 +517,58 @@ def nav_block(prefix, active, course=None):
     def item(href, label, key, extra=""):
         cls = ' class="active' + (" " + extra if extra else "") + '"' if key == active else (f' class="{extra}"' if extra else "")
         return f'<a href="{prefix}{href}"{cls}>{label}</a>'
-    label, color = PILL.get(course, ("Курстар", "#087a96"))
-    pill = (f'<button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="{course or ""}" style="--c:{color}">'
-            f'<span class="cp-dot" aria-hidden="true"></span><span class="cp-label">{label}</span><span class="cp-chev" aria-hidden="true">▾</span></button>')
-    return f"""<nav class="nav">
+    label, color = PILL.get(course, ("Бағыттар", "#087a96"))
+    pill = (f'<button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="{label}: академия не курс таңдау" data-course="{course or ""}" style="--c:{color}">'
+            f'<span class="cp-dot" aria-hidden="true"></span><span class="cp-label">{label}</span><span class="cp-chev" aria-hidden="true"></span></button>')
+    return f"""<nav class="nav" aria-label="Негізгі мәзір">
         {pill}
-        {item("academies.html", "Академиялар", "academies")}
-        <a href="{home}"{' class="active"' if active == "index" else ''}>Лекциялар</a>
+        {item("academies.html", "Академиялар", "academies", "nv-r")}
+        {item("formats.html", "Форматтар", "formats")}
+        {item("lab.html", "Зертхана", "lab", "nv-r")}
         {item("practice.html", "Жаттығу", "practice")}
-        {item("games.html", "Ойындар", "games", "hide-sm")}
-        {item("playground.html", "Сынақ алаңы", "playground", "hide-sm")}
-        {item("glossary.html", "Сөздік", "glossary", "hide-sm")}
-        <button class="search-open" type="button" aria-label="Іздеу"><span class="ico">⌕</span><span class="label">Іздеу</span><kbd>Ctrl K</kbd></button>
+        <a href="{home}"{' class="active"' if active == "index" else ''}>Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
         <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
-        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру">☾</button>
-        <a class="profile-open{' active' if active == 'profile' else ''}" href="{prefix}profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
       </nav>"""
 
 
+def me_link(prefix, active):
+    """Кабинет сілтемесі шапканың басында, брендтің алдында тұрады (белсенді белгісін main.js initBottomNav нақтылайды)."""
+    return (f"""<a class="profile-open is-lead{' active' if active == 'profile' else ''}" href="{prefix}profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>""")
+
+
 def footer_block(p):
-    def col(title, items):
-        lis = "".join(f'<li><a href="{p}{h}">{t}</a></li>' for h, t in items)
-        return f'<div class="ft-col"><h4>{title}</h4><ul>{lis}</ul></div>'
+    """Беттің соңы: төрт баған (телефонда main.js initFooter әр бағанды жиналатын етеді), сосын құқықтық мәтін.
+    Мұнда жоқ беттер (команда, афиша, метрикалар, карта, визуализациялар ...) platform.html, profile.html және lab.html арқылы ашылады."""
+    tools = str(ROOT / "tools" / "academy")
+    if tools not in sys.path:   # функция әр бетке шақырылады: жол қайта-қайта қосылса, кейінгі импорт баяулап, сабақ кодының қадам шегі толады
+        sys.path.insert(0, tools)
+    import gate
+    import registry
+    def col(title, items):   # жабық бетке апаратын сілтемеде құлып тұрады (ережесі gate.page_rule-дан); кірген адамға CSS жасырады
+        lis = "".join(f'<li><a href="{p}{h}"{' class="ft-lk"' if gate.page_rule(re.split("[#?]", h)[0]) else ""}>{t}</a></li>' for h, t in items)
+        return f'      <div class="ft-col"><h2>{title}</h2><ul>{lis}</ul></div>\n'
     return (
         '<footer class="footer">\n    <div class="footer-inner">\n'
-        f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="52" height="52">'
+        f'      <div class="ft-brand"><a class="ft-logo" href="{p}index.html"><img src="{p}assets/img/seal.svg" alt="" width="44" height="44">'
         '<span><b>AO</b>17</span></a>'
-        '<p>Бағдарламалау, математика және ағылшын тілі бір қазақша платформада. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
-        + "      " + col("Академиялар", [("academies.html", "Барлық академиялар"), ("academy/index.html", "CS Universe"), ("academies.html?g=tech", "Технология академиялары"), ("academy/career/index.html", "Мансап академиясы"), ("academy/business/index.html", "Бизнес мектебі"), ("academy/global/index.html", "Әлемдік нарық академиясы"), ("academy/design/index.html", "Дизайн академиясы"), ("academy/research/index.html", "Ғылыми зерттеу академиясы"), ("academy/finance/index.html", "Қаржылық сауаттылық академиясы"), ("academy/ailit/index.html", "ЖИ сауаттылығы академиясы (1-11 сынып)"), ("academy/trading/index.html", "Трейдинг академиясы"), ("academy/stocks/index.html", "Акциялар академиясы (бонус)"), ("academy/waves/index.html", "8D академиясы: толқын мен дыбыс"), ("academy/se/index.html", "8D университеті: SE"), ("academy/is/index.html", "8D университеті: IS"), ("academy/automation/index.html", "AI және бизнес автоматтандыру"), ("academy/mobile/index.html", "Мобильді қосымша инженериясы"), ("academy/qa/index.html", "QA және тестілеуді автоматтандыру"), ("academy/pro/index.html", "Кәсіби IT бағдарламалары"), ("academy/3d/index.html", "3D зертханалар"), ("programming.html", "Бағдарламалау"), ("academy/session/index.html", "Сессия академиясы: рубежка"), ("academy/examlab/index.html", "Exam Lab: C++/Java емтихан"), ("academy/codeexam/index.html", "Code Exam Academy (English)"), ("academy/bank/index.html", "Build a Bank миссиясы"), ("en/", "English Academy"), ("en/skills.html", "Ағылшын: дағдылар"), ("math/", "Математика"), ("academy/ielts/index.html", "IELTS"), ("academy/sat/index.html", "Digital SAT"), ("academy/labs/index.html", "CS зертханалары"), ("academy/study.html", "Менің оқуым")])
-        + col("Оқу", [("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("map.html", "Курс картасы"), ("cheatsheet.html", "Шпаргалка"), ("glossary.html", "Сөздік"), ("exam.html", "Қорытынды емтихан"), ("yurt.html", "Менің шаңырағым")])
-        + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("playground.html", "Сынақ алаңы"), ("viz.html", "Визуализациялар"), ("flashcards.html", "Флэш-карточкалар"), ("games.html", "Ойындар"), ("debug.html", "Қатені тап"), ("detective.html", "SQL детектив"), ("flask.html", "Flask зертханасы"), ("projects.html", "Жобалар шеберханасы")])
-        + col("Жоба", [("about.html", "Курс туралы"), ("team.html", "Команда"), ("alash.html", "Алаш тұлғалары"), ("posters.html", "Афиша: постер мен фильм"), ("certificate.html", "Сертификат"), ("login.html", "Кіру: оқушы мен мұғалім"), ("teacher.html", "Мұғалім беті"), ("profile.html", "Менің кабинетім"), ("programs.html", "Бағдарламалар"), ("schools.html", "Мектептерге"), ("partners.html", "Серіктестерге"), ("international.html", "AO17 in English"), ("metrics.html", "Ашық метрикалар")])
-        + '\n      <div class="ft-legal">'
+        '<p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
+        + col("Академиялар", [("academies.html", "Барлық академиялар")] + [(f"academies.html?g={k}", name) for k, name, _ in registry.DIRECTIONS])
+        + col("Оқу", [("profile.html", "Менің кабинетім"), ("formats.html", "Форматтар"), ("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("glossary.html", "Сөздік"), ("cheatsheet.html", "Қысқа конспект"), ("yurt.html", "Менің шаңырағым"), ("academy/codeexam/index.html", "Code Exam (EN)")])
+        + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("games.html", "Ойындар"), ("flashcards.html", "Карточкалар"), ("exam.html", "Қорытынды емтихан"), ("playground.html", "Сынақ алаңы"), ("academy/bank/index.html", "Build a Bank жобасы"), ("world.html", "Комикс пен фильмдер")])
+        + col("Көмек", [("platform.html", "Платформа туралы"), ("teacher.html", "Мұғалімге"), ("schools.html", "Мектептерге"), ("programs.html", "Бағдарламалар"), ("partners.html", "Серіктестерге"), ("login.html", "Кіру"), ("international.html", "AO17 in English")])
+        + '      <div class="ft-legal">'
         '<p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p>'
+        f'<p class="ft-links"><a href="{p}copyright.html">Авторлық құқық және лицензиялар</a> <a href="{p}privacy.html">Құпиялылық</a> <a href="{p}accessibility.html">Қолжетімділік</a> '
+        f'<a href="{p}terms.html">Пайдалану шарттары</a> '
+        '<a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> '
+        '<a href="#" class="fb-open">Пікір қалдыру</a></p>'
+        '<div class="ft-lic">'
         f'<p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: {TEAM_NAMES}. <a href="{p}team.html">Команда</a></p>'
         '<p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. '
         'Қазақша аудармалардың авторы: Sagid Mustafa.</p>'
-        '<p>AO17 — Harvard University-ден тәуелсіз жоба.</p>'
+        '<p>AO17 - Гарвард университетінен тәуелсіз жоба.</p>'
         '<p class="ft-src">Түпнұсқа (Harvard CS50): '
         '<a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · '
         '<a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · '
@@ -588,10 +576,7 @@ def footer_block(p):
         '<a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · '
         '<a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p>'
         f'<p class="ft-own">Авторлық курстар (AO17 командасы): <a href="{p}cpp/">C++</a> · <a href="{p}java/">Java</a> · <a href="{p}en/">Ағылшын тілі</a> · <a href="{p}math/">Математика</a></p>'
-        f'<p class="ft-links"><a href="{p}copyright.html">Авторлық құқық және лицензиялар</a> · <a href="{p}privacy.html">Құпиялылық</a> · <a href="{p}accessibility.html">Қолжетімділік</a> · '
-        f'<a href="{p}terms.html">Пайдалану шарттары</a> · '
-        '<a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> · '
-        '<a href="#" class="fb-open">💬 Пікір қалдыру</a></p></div>\n'
+        '</div></div>\n'
         '    </div>\n  </footer>')
 
 
@@ -612,13 +597,81 @@ HEAD_STYLE = {
 }
 
 
+NB_KK = "а-яәіңғүұқөһ"
+# «Big-О-дан», «102 000 ₸-ге», «1-сабақ»: дефистен кейінгі жалғау жеке жолға түспейді. «;» тоқтатады: &quot;x-ті сөзінде &quot; бүтін қалады
+NB_TOK = re.compile(rf"(?:[^\s<>«(\[$\\&;]{{0,12}}(?:[0-9A-Za-z%₸)»]|[А-ЯӘІҢҒҮҰҚӨҺ]{{2}})|^)-[{NB_KK}]{{1,9}}(?![{NB_KK}\-])")
+NB_TAG = re.compile(r"""<!--.*?-->|<(/?)([a-zA-Z][\w-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>|[^<]+|<""", re.S)
+NB_IN = {"p", "li", "td", "th", "dd", "h1", "h2", "h3", "h4", "figcaption", "blockquote", "b", "strong", "em", "small", "span"}   # "a" жоқ: батырмалар flex, мәтіні екіге бөлініп кетер еді
+NB_VOID = {"br", "img", "input", "hr", "source", "wbr", "col", "meta", "link", "area", "track"}
+NB_RAW = {"script", "style", "pre", "svg", "textarea", "select", "button", "legend", "label", "template"}
+
+
+def nobreak(s):
+    """Академия беттерінің мәтін түйіндері: бөлінбейтін сөз <span class="nb"> ішіне алынады. U+2011 емес: көшіргенде, Ctrl+F-те,
+    іздеуде және тесттерде мәтін сол күйінде қалады. Код, SVG, JSON, атрибут пен фильм мәтініне тимейді; қайта өтсе де өзгермейді."""
+    a, z = s.find('id="main"'), s.rfind('<footer class="footer"')
+    if a < 0 or z < a:
+        return s
+    a = s.index(">", a) + 1
+    out, st, raw = [], [], 0
+    for m in NB_TAG.finditer(s, a, z):
+        t, tag = m.group(0), (m.group(2) or "").lower()
+        if tag and m.group(1):
+            for i in range(len(st) - 1, -1, -1):
+                if st[i][0] == tag:
+                    raw -= sum(x[1] for x in st[i:])
+                    del st[i:]
+                    break
+        elif tag:
+            if tag not in NB_VOID and not t.endswith("/>"):
+                r = tag in NB_RAW or any(k in t for k in ('class="nb"', 'class="wb-l', "data-film-text", "data-qa", "data-terms"))
+                r = r or (tag in ("h2", "h3") and bool(st) and st[-1][2])   # 3D сабақтың .l3-blk, .l3-step тақырыптары мен .wb-l жолдары - flex
+                st.append((tag, r, 'class="l3-' in t))
+                raw += r
+        elif not raw and st and "-" in t and not t.startswith("<"):
+            if st[-1][0] in NB_IN:
+                t = NB_TOK.sub(lambda x: f'<span class="nb">{x.group(0)}</span>', t)
+            elif st[-1][0] == "code" and len(t) <= 16:   # қысқа код (n-1): дефисінен бөлінбейді
+                t = f'<span class="nb">{t}</span>'
+        out.append(t)
+    return s[:a] + "".join(out) + s[z:]
+
+
+# Навигациялық жол («AO17 › бет») түбір беттерде HTML-дің өзінде тұрады: main.js (initCrumbs) кейін қосса, баяу желіде бүкіл бет төмен секіреді.
+# Скрипт дайын жолды қайталамайды; мәтіні - беттің h1 тақырыбы, скрипттегідей 42 таңбаға дейін.
+CRUMB_SKIP = {"index.html", "404.html", "offline.html", "admin.html", "control.html"}
+
+
+def static_crumbs(s, rel):
+    """Навигациялық жол бетпен бірге келеді (main.js initCrumbs-пен бірдей): скриптпен кейін қосылса, мәтін төмен секіреді.
+    Академия беттерінің өз жолы бар (.ac-crumb); жабық лекцияларда оны main.js қосады."""
+    if rel in CRUMB_SKIP or "lectures/" in rel or 'class="ac-crumb' in s:
+        return s
+    s = re.sub(r'\n[ \t]*<nav class="crumbs"[^>]*>.*?</nav>', "", s, count=1, flags=re.S)
+    m = h = None
+    for box in (r'<(?:article|main|div)\b[^>]*\bid="main"[^>]*>', r"<main\b[^>]*>"):   # lectures.html: id="main" - апта карточкаларының торы, тақырыбы одан жоғары
+        m = h and m or re.search(r"\n([ \t]*)" + box, s)
+        h = h or (re.search(r"<h1\b[^>]*>(.*?)</h1>", s[m.end():], re.S) if m else None)
+    if not h:
+        return s
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip()
+    t = t if len(t) <= 42 else t[:41].rstrip() + "…"
+    own = re.match(r"(en|math)/(?!index\.html$)\w+\.html$", rel)
+    up = {"en": ("English Academy", "en/index.html"), "math": ("Математика", "math/index.html")}[own.group(1)] if own else (
+        ("Бағдарламалау", "programming.html") if rel == "lectures.html" or re.match(r"(?:python|sql|ai|web|cpp|java)/index\.html$", rel) else None)
+    p = "../" * rel.count("/")
+    li = "".join(f'<li><a href="{p}{u}">{n}</a></li>' for n, u in [("AO17", "index.html"), *([up] if up else [])])
+    return (s[:m.end()] + f'\n{m.group(1)}  <nav class="crumbs" aria-label="Навигациялық жол"><ol>{li}'
+            f'<li><span aria-current="page">{html.escape(t, quote=False)}</span></li></ol></nav>' + s[m.end():])
+
+
 def process_page(path, prefix, active):
     s = path.read_text(encoding="utf-8")
-    title = re.search(r"<title>(.*?)</title>", s, re.S).group(1).strip()
+    title = html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1).strip())   # беттегі мәтін экрандалған: head_block оны қайта экрандайды
     m = re.search(r'<meta name="description" content="([^"]*)">', s)
     rel = path.relative_to(ROOT).as_posix()
     own = re.match(rf"({OWN_RE})/", rel)
-    desc = m.group(1) if m else (("Ағылшын тілі A0-C1: авторлық оқу курсы, жаттығулар мен сөздік." if own.group(1) == "en" else "Математика: авторлық оқу курсы, қорытып шығарулар, есептер мен формулалар." if own.group(1) == "math" else f"{OWN_COURSES[own.group(1)]['short']} бағдарламалау: авторлық оқу курсы, тесттер мен жаттығулар.") if own
+    desc = html.unescape(m.group(1)) if m else (("Ағылшын тілі A0-C1: авторлық оқу курсы, жаттығулар мен сөздік." if own.group(1) == "en" else "Математика: авторлық оқу курсы, қорытып шығарулар, есептер мен формулалар." if own.group(1) == "math" else f"{OWN_COURSES[own.group(1)]['short']} бағдарламалау: авторлық оқу курсы, тесттер мен жаттығулар.") if own
                                  else "Гарвардтың CS50 курсы қазақ тілінде: лекциялар, тесттер, тапсырмалар.")
     url = SITE_URL + ("" if rel == "index.html" else rel)
     og = f"assets/img/og/{path.stem}.jpg" if rel.startswith("lectures/") else "assets/img/og.jpg"
@@ -652,35 +705,34 @@ def process_page(path, prefix, active):
     block = head_block(prefix, title, desc, url, og if (ROOT / og).exists() else "assets/img/og.jpg", kind, extra_ld(rel, title, desc, url),
                        platform_csp() if rel in PLATFORM_PAGES else "", page_lang(rel))
     if "<!-- build:head -->" in s:
-        s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", block, s, flags=re.S)
+        s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", lambda _: block, s, flags=re.S)
     else:
         s = s.replace("</title>", "</title>\n  " + block, 1)
-    if "<!-- build:home-courses" in s:
-        s = re.sub(r"<!-- build:home-courses -->.*?<!-- /build:home-courses -->", lambda _: home_courses_block(prefix), s, flags=re.S)
     if "<!-- build:academy-code" in s:
         s = re.sub(r"<!-- build:academy-code -->.*?<!-- /build:academy-code -->", lambda _: academy_code_block(), s, flags=re.S)
     if "<!-- build:courses" in s:
-        skip = ("x",) if rel in ("index.html", "platform.html") else ()
+        skip = ("x",) if rel == "index.html" else ()
         s = re.sub(r"<!-- build:courses -->.*?<!-- /build:courses -->", lambda _: courses_block(prefix, skip), s, flags=re.S)
-    if "<!-- build:tech-academies -->" in s:   # технология академияларының карточкалары (tools/academy/academies.py)
-        import academy_build
-        s = re.sub(r"<!-- build:tech-academies -->.*?<!-- /build:tech-academies -->", lambda _: academy_build.AC.cards_html(prefix), s, flags=re.S)
     if "<!-- build:academy-catalog -->" in s:   # барлық академияның каталогы (tools/academy/registry.py)
         import academy_build
-        idx = (ROOT / academy_build.RG.SOURCE).read_text(encoding="utf-8")
-        s = re.sub(r"<!-- build:academy-catalog -->.*?<!-- /build:academy-catalog -->", lambda _: academy_build.RG.catalog_html(idx, prefix), s, flags=re.S)
+        s = re.sub(r"<!-- build:academy-catalog -->.*?<!-- /build:academy-catalog -->", lambda _: academy_build.RG.catalog_html(prefix), s, flags=re.S)
     if "<!-- build:lab-hub -->" in s:   # «Зертхана» беті: интерактив құралдар бір орталықта (tools/lab_hub.py)
         import lab_hub
         s = re.sub(r"<!-- build:lab-hub -->.*?<!-- /build:lab-hub -->", lambda _: lab_hub.hub_html(prefix), s, flags=re.S)
+    if "<!-- build:wing-library -->" in s:   # «Форматтар» кітапханасы: барлық формат бір бетте (tools/academy/winglib.py)
+        import academy_build  # noqa: F401  (tools/academy жолын қосады)
+        import winglib
+        s = re.sub(r"<!-- build:wing-library -->.*?<!-- /build:wing-library -->", lambda _: winglib.build(prefix), s, flags=re.S)
     if "<!-- build:profile-hub -->" in s:   # «Профиль»: жеке және жоба беттеріне бір жерден кіру (tools/profile_hub.py)
         import profile_hub
         s = re.sub(r"<!-- build:profile-hub -->.*?<!-- /build:profile-hub -->", lambda _: profile_hub.hub_html(prefix), s, flags=re.S)
     if "<!-- build:home-hub -->" in s:   # басты беттің жоғарғы бөлігі: күнделікті оқу орталығы (tools/home_hub.py)
         import home_hub
         s = re.sub(r"<!-- build:home-hub -->.*?<!-- /build:home-hub -->", lambda _: home_hub.hub_html(prefix), s, flags=re.S)
-    if "<!-- build:platform-hub -->" in s:   # «Платформа туралы»: бағыттар, жаңалықтар, сілтемелер (tools/home_hub.py)
+    if "<!-- build:platform-hub -->" in s:   # «Платформа туралы»: бағыттар; жаңалықтар, афиша, сілтемелер (tools/home_hub.py)
         import home_hub
         s = re.sub(r"<!-- build:platform-hub -->.*?<!-- /build:platform-hub -->", lambda _: home_hub.platform_html(prefix), s, flags=re.S)
+        s = re.sub(r"<!-- build:platform-news -->.*?<!-- /build:platform-news -->", lambda _: home_hub.platform_news_html(prefix), s, flags=re.S)
     if "<!-- build:world-hub -->" in s:   # «AO17 әлемі»: комикс пен фильмдер (tools/home_hub.py)
         import home_hub
         s = re.sub(r"<!-- build:world-hub -->.*?<!-- /build:world-hub -->", lambda _: home_hub.world_html(prefix), s, flags=re.S)
@@ -689,7 +741,8 @@ def process_page(path, prefix, active):
     if "<!-- build:route -->" in s:
         rc = "x" if rel in ("index.html", "lectures.html", "courses.html") else rel.split("/")[0]
         s = re.sub(r"<!-- build:route -->.*?<!-- /build:route -->", lambda _: route_block("" if rc != "x" else prefix, rc, rc != "x"), s, flags=re.S)
-    s = re.sub(r'<nav class="nav">.*?</nav>', lambda _: nav_block(prefix, active, course_of(rel)), s, count=1, flags=re.S)
+    s = re.sub(r'<nav class="nav"[^>]*>.*?</nav>', lambda _: nav_block(prefix, active, course_of(rel)), s, count=1, flags=re.S)
+    s = re.sub(r'(<div class="topbar-inner">)(?:\s*<a class="profile-open.*?</a>)?', lambda m: m.group(1) + "\n      " + me_link(prefix, active), s, count=1, flags=re.S)
     s = re.sub(r'<nav class="cx-switch"[^>]*>.*?</nav>', lambda _: switch_block(prefix, course_of(rel)), s, count=1, flags=re.S)
     s = re.sub(r'<footer class="footer">.*?</footer>', lambda _: footer_block(prefix), s, count=1, flags=re.S)
     hs = HEAD_STYLE.get(rel)
@@ -701,8 +754,13 @@ def process_page(path, prefix, active):
         s = s.replace("<body>", '<body>\n  <a class="skip-link" href="#main">Мазмұнға өту</a>', 1)
     if 'id="main"' not in s:
         s = re.sub(r'<(article class="content[^"]*"|main class="weeks")', lambda m: "<" + m.group(1) + ' id="main"', s, count=1)
+    if "<main" not in s and 'role="main"' not in s:   # негізгі аймақ: <article id="main"> экран оқу құралына <main> болып көрінеді (тегі өзгермейді: стиль, генератор мен тест соған сүйенеді)
+        s = re.sub(r'<article (class="content[^"]*"[^>]*\bid="main"[^>]*)>', r'<article \1 role="main">', s, count=1)
     s = s.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>',
                   '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>')
+    if rel.startswith("academy/"):
+        s = nobreak(s)
+    s = static_crumbs(s, rel)
     path.write_text(s, encoding="utf-8")
     return s
 
@@ -786,12 +844,13 @@ def quiz_questions(name, s, meta):
 
 
 def build_cheatsheet(entries):  # entries: (meta, ul, course)
-    """Әр лекцияның «Қорытынды» бөлімінен бір беттік шпаргалка."""
+    """Әр лекцияның «Қорытынды» бөлімінен бір беттік қысқа конспект."""
     tpl = (ROOT / "about.html").read_text(encoding="utf-8")
     top = tpl[:tpl.index('<div class="layout')]
     top = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", "", top, flags=re.S)
-    top = re.sub(r"<title>.*?</title>", "<title>Шпаргалка - AO17</title>", top)
-    top = top.replace('<meta name="author"', '<meta name="description" content="AO17: ' + FLAT["courses_word"] + ' курстың қысқаша конспектісі бір бетте, басып шығаруға ыңғайлы.">\n  <meta name="author"', 1)
+    top = re.sub(r"<title>.*?</title>", "<title>Қысқа конспект - AO17</title>", top)
+    top = re.sub(r'  <meta name="description"[^>]*>\n', "", top)
+    top = top.replace('<meta name="author"', '<meta name="description" content="AO17: ' + FLAT["courses_word"] + ' курстың қысқа конспектісі бір бетте, басып шығаруға ыңғайлы.">\n  <meta name="author"', 1)
     foot = tpl[tpl.index("  <footer"):]
     cards = "\n".join(
         f'''      <section class="cs-card" id="{(c + "-" if c != "x" else "") + m["id"]}" data-c="{c}">
@@ -802,9 +861,9 @@ def build_cheatsheet(entries):  # entries: (meta, ul, course)
     page = top + f"""<div class="layout single wide">
     <article class="content cheatsheet">
       <div class="lecture-head">
-        <div class="num">Шпаргалка</div>
+        <div class="num">Қысқа конспект</div>
         <h1>Барлық курс бір бетте</h1>
-        <p>{FLAT['Courses_word']} курстың әр лекциясының ең маңызды ұғымдары мен синтаксисі. Емтиханға не тапсырмаға дайындалғанда қолданыңыз. Курсты таңдап, тек сол курсты басып шығаруға болады.</p>
+        <p>{FLAT['Courses_word']} курстың әр лекциясының ең маңызды ұғымдары мен синтаксисі. Емтиханға не тапсырмаға дайындалғанда аш. Курсты таңдап, тек сол курсты басып шығаруға болады.</p>
         <button type="button" class="btn gold cs-print" onclick="print()">🖨 Басып шығару / PDF</button>
       </div>
       <div class="seg cs-courses" role="group" aria-label="Курс"><button type="button" data-c="x" class="on">CS50x</button><button type="button" data-c="python">CS50P</button><button type="button" data-c="sql">SQL</button><button type="button" data-c="ai">AI</button><button type="button" data-c="web">Web</button><button type="button" data-c="cpp">C++</button><button type="button" data-c="java">Java</button><button type="button" data-c="en">English</button><button type="button" data-c="all">Барлығы</button></div>
@@ -878,7 +937,8 @@ def build_glossary(terms):
     tpl = (ROOT / "about.html").read_text(encoding="utf-8")
     top = tpl[:tpl.index('<div class="layout')]
     top = re.sub(r"<title>.*?</title>", "<title>Терминдер сөздігі - AO17</title>", top)
-    top = top.replace('<meta name="author"', '<meta name="description" content="Информатика терминдерінің қазақша–ағылшынша сөздігі: CS50 лекцияларынан жиналған.">\n  <meta name="author"', 1) if 'name="description"' not in top else top
+    top = re.sub(r'  <meta name="description"[^>]*>\n', "", top)   # үлгінің (about.html) сипаттамасы емес, осы беттікі
+    top = top.replace('<meta name="author"', '<meta name="description" content="Информатика терминдерінің қазақша-ағылшынша сөздігі: сайттағы курстардың лекцияларынан жиналған.">\n  <meta name="author"', 1) if 'name="description"' not in top else top
     foot = tpl[tpl.index("  <footer"):]
     page = top + f"""<div class="layout single">
     <article class="content glossary">
@@ -887,7 +947,7 @@ def build_glossary(terms):
         <h1>Терминдер сөздігі</h1>
         <p>{FLAT['Courses_word']} курстағы <!--n:terms-->{len(items)}<!--/n--> термин: қазақшасы, ағылшыншасы және алғаш түсіндірілген жері. Курс бойынша сүзуге болады.</p>
       </div>
-      <div class="g-search"><input type="search" placeholder="Терминді іздеңіз: массив, pointer, хэш..." autocomplete="off" aria-label="Терминді іздеу"><span class="g-count"></span></div>
+      <div class="g-search"><input type="search" placeholder="Терминді ізде: массив, pointer, хэш..." autocomplete="off" aria-label="Терминді іздеу"><span class="g-count"></span></div>
       <nav class="g-letters">{"".join(f'<a href="#l-{i + 1}">{html.escape(l)}</a>' for i, l in enumerate(letters))}</nav>
 {chr(10).join(rows)}
     </article>
@@ -977,12 +1037,17 @@ def flat_stats(st):
     pub = [L for L in academy_build.load_lessons() if L["reviewStatus"] != "draft"]   # мұғалімге сабақ жоспарлары (academy/teach/)
     f["teach_plans"] = str(sum(len(ls) for *_x, ls in academy_build.TC.weeks(pub)))
     f["cs_lessons"] = str(len(academy_build.load_lessons()))   # CS Universe (AO17 CS) сабақтарының саны: басты беттің картасы
-    # академия саны: басты беттің академия карталарынан + технология академиялары (серіктестер, метрика, бағдарламалар беттері бірдей санды көрсетеді)
-    n_ac = academy_build.AC.home_marker((ROOT / academy_build.RG.SOURCE).read_text(encoding="utf-8"))
-    assert n_ac > len(academy_build.AC.ACADEMIES), "басты бетте академия карталары табылмады"
+    # академия саны: бірыңғай тізімнің ұзындығы (tools/academy/registry.py), барлық бет бірдей санды көрсетеді
+    n_ac = len(academy_build.RG.entries())
     f["academies"], f["academies_word"] = str(n_ac), academy_build.AC.kk_num(n_ac)
     f["Academies_word"] = f["academies_word"][:1].upper() + f["academies_word"][1:]
+    f["math_subjects"] = str(len(math_plan.SUBJECTS))
     f["tech_academies"] = str(len(academy_build.AC.ACADEMIES))
+    # сегіз форматты сабақтар (tools/academy/wings): about.html, schools.html, partners.html
+    WK = academy_build.WX.WK
+    fm = [c for c in (WK.counts(academy_build.RG._spec(a)) for a in WK.ids()) if c]
+    for k, q in (("fmt_lessons", "n"), ("fmt_panels", "panels"), ("fmt_cards", "cards"), ("fmt_steps", "steps"), ("fmt_aud", "aud"), ("fmt_min", "min")):
+        f[k] = str(sum(c[q] for c in fm))
     return f
 
 
@@ -1002,15 +1067,17 @@ def fill_numbers(text):
 
 # Мета-сипаттамаларда HTML-түсініктеме жұмыс істемейді, сондықтан үлгі осында; {кілт} - flat_stats кілті.
 SITE_DESC = ("{academies} академия, {courses} курс, {lect} лекция, {quiz} тест сұрағы: бағдарламалау, математика, ағылшын тілі, IELTS, SAT, технология, мансап, бизнес, дизайн, ғылым және қаржы қазақ тілінде. "
-             "Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге жабық платформа. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.")
+             "Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге арналған кабинет. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.")
 DESC_TEMPLATES = {
     "index.html": SITE_DESC,
+    "platform.html": "AO17 платформасы туралы: Алаш бастаған білім жолы, төрт қағида, {academies} академия, команда, мұғалімге арналған құралдар және жаңалықтар.",
     "exam.html": "AO17 курсының қорытынды емтиханы: {exam_q} сұрақ, {exam_min} минут, барлық {lect_x} лекция. Нәтиже апталар бойынша талданып, сертификатқа жазылады.",
-    "map.html": "AO17 курсының картасы: {lect_x} лекция, тақырыптар және сіздің прогресіңіз.",
+    "map.html": "AO17 курсының картасы: {lect_x} лекция, тақырыптар және сенің прогресің.",
     "cpp/index.html": "C++ бағдарламалау: авторлық қазақша курс. Жад пен көрсеткіштер, ООП, STL, шаблондар және өз жобаң. {lect_cpp} лекция, тесттер, жаттығулар.",
     "java/index.html": "Java бағдарламалау: авторлық қазақша курс. Нысандар, интерфейстер, Collections, Stream API, көп ағын және өз жобаң. {lect_java} лекция, тесттер, жаттығулар.",
-    "en/index.html": "Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. 24 сабақ, деңгей анықтау тесті.",
-    "math/index.html": "Математика: авторлық қазақша курс. 25 пән: Linear Algebra, Calculus, Probability Theory, Discrete Mathematics, Number Theory, Topology және т.б. Қорытып шығарулар, шешілген мысалдар, интерактивті есептер.",
+    "en/index.html": "Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. {lect_en} сабақ, деңгей анықтау тесті.",
+    "math/index.html": "Математика: авторлық қазақша курс. {math_subjects} пән: Linear Algebra, Calculus, Probability Theory, Discrete Mathematics, Number Theory, Topology және т.б. Қорытып шығарулар, шешілген мысалдар, интерактивті есептер.",
+    "math/formulas.html": "Математика формулаларының анықтамалығы: {math_subjects} пән бойынша іздеу, шарттары және сабаққа сілтеме.",
 }
 INDEX_LD = "Гарвард университетінің CS50x курсы қазақ тілінде: {lect_x} лекция, тесттер, тапсырмалар, интерактив визуализациялар."
 
@@ -1131,7 +1198,7 @@ def main():
             terms += glossary_terms(name, s, labeled, code)
             quiz += [dict(q, c=code) for q in quiz_questions(name, s, meta)]
             sm = re.search(r'<h2 id="summary">.*?</h2>\s*(?:<p>(?:(?!</p>).)*</p>\s*)?(<ul>.*?</ul>|<table>.*?</table>)', s, re.S)
-            if sm and code != "math":  # math: формулалар TeX; шпаргалка беті KaTeX жүктемейді
+            if sm and code != "math":  # math: формулалар TeX; қысқа конспект беті KaTeX жүктемейді
                 sheets.append((meta, sm.group(1), code))
             course_pages.append(meta["url"])
         if (ROOT / code / "index.html").exists():
@@ -1186,7 +1253,7 @@ def main():
                          ("debug.html", "practice"), ("map.html", "practice"),
                          ("detective.html", "practice"), ("flask.html", "practice"), ("projects.html", "practice"), ("exam.html", "practice"), ("profile.html", "profile"), ("yurt.html", "profile"), ("games.html", "games"), ("copyright.html", "about"), ("team.html", "about"), ("alash.html", "about"), ("courses.html", "courses"), ("programming.html", "courses"), ("partners.html", "about"), ("metrics.html", "about"), ("posters.html", "courses"),
                          ("schools.html", "about"), ("privacy.html", "about"), ("accessibility.html", "about"), ("terms.html", "about"), ("programs.html", "about"), ("international.html", "about"),
-                         ("academies.html", "academies"), ("lab.html", ""), ("bota2.html", "practice"), ("ata-ana.html", "profile"), ("olimp.html", "practice"), ("komekshi.html", ""), ("kodpen.html", "practice"), ("auyl.html", ""), ("robot.html", "")]:
+                         ("academies.html", "academies"), ("lab.html", ""), ("formats.html", "formats"), ("bota2.html", "practice"), ("ata-ana.html", "profile"), ("olimp.html", "practice"), ("komekshi.html", ""), ("kodpen.html", "practice"), ("auyl.html", ""), ("robot.html", "")]:
         if (ROOT / page).exists():
             process_page(ROOT / page, "", active)
     for tp in TEAM_PAGES:
@@ -1194,8 +1261,8 @@ def main():
     # Сандар: бір дерекқөз (STATS). Циклдағы нақты есеппен сәйкестігін тексереміз (айырмашылық - build қатесі).
     assert (len(quiz), n, len(lectures) + sum(1 for c, cc in ALL_COURSES.items() for n_ in cc["order"] if is_ready(c, n_))) == \
         (STATS["quiz"], STATS["terms"], STATS["lect"]), "compute_stats() цикл нәтижесімен сәйкес емес"
-    # Барлық бет пен README: <!--n:КІЛТ-->…<!--/n-->
-    targets = [p for p in ROOT.glob("*.html")] + [ROOT / c / "index.html" for c in ALL_COURSES] + [ROOT / "README.md"]
+    # Барлық бет, README және негізгі академиялардың карталары: <!--n:КІЛТ-->…<!--/n-->
+    targets = [p for p in ROOT.glob("*.html")] + [ROOT / c / "index.html" for c in ALL_COURSES] + [ROOT / "README.md", academy_build.RG.CORE]
     for fp in targets:
         if fp.exists():
             t = fp.read_text(encoding="utf-8")
@@ -1212,7 +1279,7 @@ def main():
     (ROOT / "assets/data/quiz.js").write_text(
         "window.CS50KZ_QUIZ = " + json.dumps(quiz, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     pages = ["", "practice.html", "playground.html", "viz.html", "flashcards.html", "glossary.html",
-             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "academies.html", "lab.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
+             "certificate.html", "teacher.html", "about.html", "cheatsheet.html", "debug.html", "map.html", "detective.html", "flask.html", "projects.html", "exam.html", "profile.html", "yurt.html", "games.html", "copyright.html", "alash.html", "courses.html", "programming.html", "partners.html", "metrics.html", "posters.html", "team.html", "schools.html", "privacy.html", "terms.html", "programs.html", "international.html", "academies.html", "lab.html", "formats.html", "bota2.html", "ata-ana.html", "olimp.html", "komekshi.html", "kodpen.html", "auyl.html", "robot.html", "accessibility.html"] + TEAM_PAGES + [l["url"] for l in lectures] + course_pages + academy_pages
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in pages) + "</urlset>\n", encoding="utf-8")
@@ -1234,8 +1301,20 @@ def main():
                       "assets/vendor/katex/katex.min.js", "assets/vendor/katex/auto-render.min.js", "assets/vendor/katex/katex.min.css"]
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/vendor/katex/fonts").glob("*.woff2"))
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("math-*.js"))
+        # Сабақ-фильмнің кейіпкерлері мен көріністері: жолдарын assets/js/ao-wings.js құрастырады, бетте көрінбейді
+        own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/img/wings").glob("*.svg"))
+        # Тақырып қарпі түгел: қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ) cyrillic-ext бөлігінде, ол жоқта тақырып офлайнда екі қаріппен шығады.
+        # Қолжетімділік панелі мен жоспар тізімін скрипт өзі шақырады, бетте көрінбейді
+        own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/fonts").glob("pt-serif-*.woff2")) + ["assets/js/ao-a11y.js", "academy/plan-index.js"]
         own_files = [f for f in own_files if (ROOT / f).exists()]
         sw = swp.read_text(encoding="utf-8")
+        # Кэштегі әр беттің стилі мен скрипті де тізімде болсын: бірі жетпесе, бет офлайнда стильсіз не әрекетсіз ашылады
+        have = set(re.findall(r'"([\w./-]+\.\w+)"', sw.split("/*own-courses:begin*/")[0])) | set(own_files)
+        need = set()
+        for u in (u for u in have if u.endswith(".html") and (ROOT / u).exists()):
+            for a in re.findall(r'<(?:script|link)\b[^>]*?(?:src|href)="(?![a-z]+:|//)([^"#?]+\.(?:js|css))[^"]*"', re.sub(r"<!--.*?-->", "", (ROOT / u).read_text(encoding="utf-8"), flags=re.S)):
+                need.add(os.path.normpath(os.path.join(os.path.dirname(u), a)).replace(os.sep, "/"))
+        own_files += sorted(f for f in need - have if (ROOT / f).exists())
         sw2 = re.sub(r"/\*own-courses:begin\*/.*?/\*own-courses:end\*/",
                      lambda _: "/*own-courses:begin*/" + json.dumps(own_files, ensure_ascii=False) + "/*own-courses:end*/", sw, flags=re.S)
         if sw2 != sw:
