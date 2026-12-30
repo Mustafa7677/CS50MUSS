@@ -1,77 +1,74 @@
 // © 2026 AO17 командасы. All Rights Reserved.
-// Үш академия: басты беттегі анимациялық оқиға, бағдарламалау академиясының маршруттары, ағылшын дағдылар зертханасы, мәзір.
+// Үш академия: «Платформа туралы» беті, бағдарламалау академиясының маршруттары, ағылшын дағдылар зертханасы, мәзір.
 const { test, expect } = require("@playwright/test");
 const { execFileSync } = require("child_process");
+const fs = require("fs");
 const path = require("path");
-const { blockFonts, collectErrors, ROOT } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe, ROOT } = require("../support/helpers");
 
 const { site_stats: S } = JSON.parse(execFileSync("python3", [path.join(ROOT, "tools/build.py"), "--stats"], { encoding: "utf8" }));
 const CODE = ["x", "python", "sql", "ai", "web", "cpp", "java"];
 
-test("оқиға: 1-сахна бірден ойналады, келесі сахналар скролл жеткенде; шаңырақ арқылы өту, үш академия сахнасы", async ({ page }) => {
+test("«Платформа туралы»: бір тақырып, бір жол нұсқағыш, алты бағыт; ескі биіктіктің үштен бірінен аспайды", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
-  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("platform.html");
-  await expect(page.locator("html")).toHaveClass(/st-js/);
-  await expect(page.locator(".st-scene")).toHaveCount(8);
-  await expect(page.locator(".st-s1")).toHaveClass(/is-on/);
-  await expect(page.locator(".ax17")).toHaveCount(0);  // тесттерде кіріспе «көрілген» (helpers.js)
-  await expect(page.locator("#scene-2")).not.toHaveClass(/is-on/);
-  await expect(page.locator("#academies")).not.toHaveClass(/is-on/);
-  await expect(page.locator(".st-s1 h1")).toHaveText("Бір шаңырақ отыз бес академия");
-  // скролл сахнаны тек бастайды: экранға кіргенде is-on, анимация өздігінен соңына дейін ойналады
-  await page.locator("#scene-2").scrollIntoViewIfNeeded();
-  await expect(page.locator("#scene-2")).toHaveClass(/is-on/);
-  // шаңырақ арқылы өту: скролл тек іске қосады, шаңырақ өзі үлкейіп жоғалады, үш қақпа өзі ашылады
-  await page.locator("#academies").scrollIntoViewIfNeeded();
-  await expect(page.locator("#academies")).toHaveClass(/is-on/);
-  await page.locator("#academies .ac-grid:not(.ac-grid-t)").scrollIntoViewIfNeeded();
-  // алты қақпа: үш негізгі академия + CS Universe, IELTS, Digital SAT; астында жеті технология академиясы (tools/academy/academies.py)
-  const main6 = page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card"), tech = page.locator("#tech-academies .ac-card");
-  await expect(page.locator(".ac-card")).toHaveCount(35);   // 6 негізгі + 7 технология + 7 дағды академиясы (Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы) + 3 кәсіби (AI және бизнес автоматтандыру, Мобильді қосымша инженериясы, QA және тестілеуді автоматтандыру) + 5 болашақ (World Simulator, AI Research, Robotics, Quantum, Future Systems) + 1 ағылшын тіліндегі (Code Exam Academy) + 3 8D академиясы (Толқын мен дыбыс, 8D университеті: SE, 8D университеті: IS)
-  await expect(main6).toHaveCount(6);
-  await expect(page.locator("#academies .ac-grid:not(.ac-grid-t) .ac-card.is-open")).toHaveCount(6, { timeout: 10000 });
-  await expect(main6.nth(5)).toHaveCSS("opacity", "1", { timeout: 8000 });
-  expect(await main6.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["programming.html", "en/", "math/", "academy/index.html", "academy/ielts/index.html", "academy/sat/index.html"]);
-  expect(await tech.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["ai", "software", "security", "data", "cloud", "gamedev", "engineering"].map((a) => `academy/${a}/index.html`));
-  await tech.last().scrollIntoViewIfNeeded();
-  await expect(page.locator("#tech-academies .ac-card.is-open")).toHaveCount(7, { timeout: 10000 });
-  await expect(page.locator('.ac-more-f a[href="academy/study.html"]')).toHaveCount(1);
-  await expect(page.locator('.ac-card[href="programming.html"] .ac-facts')).toContainText(`${S.by_course.x.lect + CODE.slice(1).reduce((n, c) => n + S.by_course[c].lect, 0)} лекция`);
-  // Дизайн 6.0: мультфильм кейіпкері жоқ; сахна деректі фильмдегідей ара-жазумен (intertitle) сөйлейді
-  await expect(page.locator(".st-s3 .st-intertitle")).toHaveText("Қай қақпаны ашасыз?");
-  await expect(page.locator(".bota, .bt-actor, .walker")).toHaveCount(0);
-  // үш академия сахнасы: бағдарламалау (7 курс), English (6 деңгей), математика (25 пән)
-  for (const id of ["scene-code", "scene-en", "scene-math", "scene-journey"]) {
-    await page.locator("#" + id).scrollIntoViewIfNeeded();
-    await expect(page.locator("#" + id)).toHaveClass(/is-on/);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Платформа туралы");
+  await expect(page.locator(".crumbs")).toHaveCount(1);
+  // мәзір «Басты» бөлімін белгілемейді
+  await expect(page.locator('.bnav a[data-sec="home"]')).not.toHaveClass(/\bon\b/);
+  // каталог қайталанбайды: алты бағыт сүзгісі ашық каталогқа апарады, сандары каталогпен бірдей
+  const dirs = page.locator("#academies li a");
+  const hrefs = await dirs.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(hrefs).toEqual(["edu", "tech", "prof", "uni", "future", "money"].map((g) => `academies.html?g=${g}`));
+  const cat = fs.readFileSync(path.join(ROOT, "academies.html"), "utf8");
+  for (const [i, g] of ["edu", "tech", "prof", "uni", "future", "money"].entries()) {
+    const n = (cat.match(new RegExp(`<a class="acat-card"[^>]*data-g="${g}"`, "g")) || []).length;
+    await expect(dirs.nth(i)).toContainText(`${n} академия`);
   }
-  await expect(page.locator(".axc-langs a")).toHaveCount(7);
-  await expect(page.locator(".axe-levels a")).toHaveCount(6);
-  await expect(page.locator(".axm-map a")).toHaveCount(25);
-  await expect(page.locator(".axm-map a").first()).toHaveAttribute("href", "math/index.html#subj-25");
-  await expect(page.locator(".axc-code .copy-btn")).toHaveCount(0);
-  await expect(page.locator(".jr-legend li")).toHaveCount(3);
-  // безендірілген код - көшіру батырмасы жоқ
+  // бұрынғы сілтемелер орнынан табылады
+  for (const id of ["story", "academies", "courses", "tech-academies", "skill-academies", "pro-academies", "future-academies", "market-academies", "scene-team", "teachers", "news"]) await expect(page.locator("#" + id), id).toHaveCount(1);
+  // ортақ сипаттама академия санын тізілімнен алады
+  for (const m of ['meta[name="description"]', 'meta[property="og:description"]']) expect(await page.locator(m).getAttribute("content")).toContain("35 академия");
+  await expect(page.locator("main")).not.toContainText("Қай қақпаны ашасыз");
+  for (const [w, max] of [[1366, 5168], [390, 9120], [360, 9500]]) {
+    await page.setViewportSize({ width: w, height: 850 });
+    const m = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, over: document.documentElement.scrollWidth - innerWidth }));
+    expect(m.h, `${w}px: биіктік`).toBeLessThanOrEqual(max);
+    expect(m.over, `${w}px: көлденең жылжу`).toBeLessThanOrEqual(0);
+  }
   expect(errs).toEqual([]);
 });
 
-test("оқиға: қозғалыс азайтылса (жүйе не «Аа» баптауы) бәрі бірден соңғы күйінде көрінеді", async ({ browser }) => {
-  for (const ctxOpts of [{ reducedMotion: "reduce" }, {}]) {
-    const ctx = await browser.newContext(ctxOpts);
+for (const scheme of ["light", "dark"]) {
+  test(`«Платформа туралы»: ${scheme} түсте axe таза, батырмалар саусаққа сай, мәтін 12px-тен кіші емес`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: "reduce" });
     await blockFonts(ctx);
-    if (!ctxOpts.reducedMotion) await ctx.addInitScript(() => localStorage.setItem("cs50kz:prefs", JSON.stringify({ rm: true })));
     const page = await ctx.newPage();
     await page.goto("platform.html");
-    await expect(page.locator("html")).not.toHaveClass(/st-js/);
-    // скроллсыз да 2 мен 3-сахна мәтіні мен карточкалары көрінеді
-    for (const sel of [".st-pillars li >> nth=3", ".ac-card >> nth=2", ".st-s1 .st-acts", ".axc-langs li >> nth=6", ".axe-levels li >> nth=5", ".axm-map li >> nth=24", ".axc-page .w >> nth=5"]) await expect(page.locator(sel)).toHaveCSS("opacity", "1");
-    await expect(page.locator(".ax17")).toBeHidden();  // «АЛАШ 1917» кіріспесі де жоқ
-    expect(await page.locator(".st-s1 .s17-eye").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");  // шаңырақ жарығы да тыныш
+    await page.locator(".pl-news summary").click();
+    await addAxe(page);
+    const bad = await page.evaluate(async () => (await axe.run(document.querySelector("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
+      .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes[0].html.slice(0, 140)}`));
+    expect(bad).toEqual([]);
+    const small = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll("main a, main summary").forEach((a) => {
+        if (a.closest(".crumbs") || (a.closest("p") && !a.closest(".pl-more"))) return;   // ортақ жол нұсқағыш пен мәтін ішіндегі сілтеме
+        const r = a.getBoundingClientRect(); if (r.height && r.height < 44) out.push(`${a.textContent.trim().slice(0, 30)}: ${Math.round(r.height)}px`);
+      });
+      const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        const e = w.currentNode.parentElement;
+        if (w.currentNode.data.trim() && e.offsetParent && !e.closest("svg") && parseFloat(getComputedStyle(e).fontSize) < 12) out.push("ұсақ: " + w.currentNode.data.trim().slice(0, 30));
+      }
+      return out;
+    });
+    expect(small).toEqual([]);
     await ctx.close();
-  }
-});
+  });
+}
 
 test("бағдарламалау академиясы: жеті маршрут, бекеттер лекциялармен сәйкес, прогресс пен мақсат", async ({ page }) => {
   await blockFonts(page.context());

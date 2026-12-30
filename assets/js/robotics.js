@@ -350,7 +350,7 @@
       <h3>Миссия: алты тапсырма</h3><div data-tasks></div>`;
     const draw = () => {
       root.querySelectorAll("[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.q) === q)));
-      root.querySelectorAll("[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
+      root.querySelectorAll("button[data-r]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.r) === r)));
       const out = run(), est = out.map((o) => o[0]), e = rmse(est), raw = rmse(Z), ok = e <= G;
       root.querySelector("[data-chart]").innerHTML = S.chart([{ d: TR.map((x, i) => [i + 1, x]), cls: "c" }, { d: Z.map((z, i) => [i + 1, z]), cls: "b", dots: true }, { d: est.map((x, i) => [i + 1, x]), cls: "a" }],
         { x0: 0, x1: 30, y0: -5, y1: 35 }, "Шын орын, өлшемдер және сүзгінің бағасы");
@@ -362,7 +362,7 @@
       h.put("kalman", Object.assign(s, { q, r, goal: !!s.goal || ok }));
     };
     root.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { q = Number(b.dataset.q); draw(); }));
-    root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
+    root.querySelectorAll("button[data-r]").forEach((b) => b.addEventListener("click", () => { r = Number(b.dataset.r); draw(); }));
     draw();
     S.tasks(root.querySelector("[data-tasks]"), h, "kalman", h.DATA.tasks || [], { hint: "болжам мен түзету қадамының ретін тексер", done: "Сүзгі бапталды" });
   };

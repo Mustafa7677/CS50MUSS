@@ -304,10 +304,11 @@ test("паспорт пен пакет құралдардың дерегінен
 });
 
 test("басты бет, мәзір, футер Mobile академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('#pro-academies a#mobile-academy[data-skill="mobile"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="mobile"]');
   await expect(card).toHaveAttribute("href", "academy/mobile/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Мобильді қосымша инженериясы академиясы");
+  await expect(card.locator(".acat-name")).toHaveText("Мобильді қосымша инженериясы");
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/mobile\/index\.html"[^\n]*<span class="hw-an">Мобильді қосымша инженериясы<\/span>/);
   await page.click(".course-pill");
@@ -337,4 +338,31 @@ test("360px: академия мен сабақтар көлденең жылж�
     expect(v, u).toEqual([]);
   }
   await ctx.close();
+});
+
+test("сабақ телефонда: бағалау кестесі тізім болады, сыймаған кестенің шеті көлеңкеленеді, карточка соңындағы батырмалар жабыспайды", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("academy/robotics/r01.html");
+  const rub = page.locator(".wr .wg-tb"), row = rub.locator("tbody tr").first();
+  expect(await rub.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  await expect(row.locator("button small")).toHaveText(["Бастапқы", "Жақсы", "Өте жақсы"]);
+  const b = await row.locator("button").evaluateAll((l) => l.map((x) => { const r = x.getBoundingClientRect(); return [r.top, r.bottom, r.right]; }));
+  b.forEach((r, i) => { expect(r[1] - r[0]).toBeGreaterThanOrEqual(44); expect(r[2]).toBeLessThanOrEqual(360); if (i) expect(r[0]).toBeGreaterThan(b[i - 1][1] + 4); });
+  await row.locator("button").nth(1).click();
+  await expect(row.locator("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  // карточканың соңы
+  await page.locator('.wg-nav [data-wing="k"]').click();
+  const k = page.locator("#wp-k"), end = k.locator(".wk-e");
+  for (let i = 0; i < 40 && !(await end.count()); i++) { await k.locator(".wk-c").click(); await k.locator('.wk-a [data-g="2"]').click(); }
+  const [p, q] = await end.locator(".btn").evaluateAll((l) => l.map((x) => { const r = x.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+  expect(Math.max(q.t - p.b, q.l - p.r)).toBeGreaterThanOrEqual(8);
+  // сыймаған кесте: көлеңке қабаты орнында, кесте сырғиды; кең экранда бағалау кестесі кесте күйінде қалады
+  await page.goto("academy/business/b04.html");
+  const wide = await page.locator(".wg-tb").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => getComputedStyle(e).backgroundAttachment));
+  expect(wide.length).toBeGreaterThan(0);
+  expect(wide.every((x) => x.startsWith("local, local, scroll, scroll"))).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("academy/robotics/r01.html");
+  await expect(row.locator("button small").first()).toBeHidden();
+  expect(await rub.locator("tr").nth(1).evaluate((e) => getComputedStyle(e).display)).toBe("table-row");
 });

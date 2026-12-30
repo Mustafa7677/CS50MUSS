@@ -291,13 +291,13 @@ test("қайталау карталары: жаңа карта, «білдім»
   expect(errors).toEqual([]);
 });
 
-test("басты бет: #intl-academies картасы, мәзір, футер; академия беттерінде «Көшіру» батырмасы жоқ", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('#intl-academies a#codeexam-academy[data-skill="codeexam"]');
+test("каталог картасы, мәзір, футер; академия беттерінде «Көшіру» батырмасы жоқ", async ({ page }) => {
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="codeexam"]');
   await expect(card).toHaveAttribute("href", "academy/codeexam/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Code Exam Academy");
-  await expect(card.locator(".ac-facts")).toContainText("18 сабақ");
-  await expect(page.locator("#intl-academies .ac-tech-h")).toHaveText("Ағылшын тіліндегі академия");
+  await expect(card.locator(".acat-name")).toHaveText("Code Exam Academy");
+  await expect(card.locator(".acat-facts")).toContainText(/18\s+сабақ/);
   await expect(page.locator('footer a[href="academy/codeexam/index.html"]')).toHaveText("Code Exam (EN)");
   await page.click(".course-pill");
   await expect(page.locator('.course-menu .cm-ac[href$="academy/codeexam/index.html"]')).toContainText("Code Exam Academy");

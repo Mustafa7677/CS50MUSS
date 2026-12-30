@@ -424,7 +424,7 @@
       ins.forEach((i) => { v[i.name] = Number(i.value); root.querySelector(`[data-o="${i.name}"]`).textContent = v[i.name]; });
       const b = A.map((r, i) => md(dot(r, SK) + v.k * (E[i] || 0)));
       root.querySelector("[data-tb]").innerHTML = A.map((r, i) => `<tr${rows.includes(i) ? ' class="on"' : ""}><td>${i + 1}</td><td>(${r.join(", ")})</td><td>${v.k * (E[i] || 0)}</td><td>${b[i]}</td></tr>`).join("");
-      root.querySelectorAll("[data-r]").forEach((x) => x.setAttribute("aria-pressed", String(rows.includes(+x.dataset.r))));
+      root.querySelectorAll("button[data-r]").forEach((x) => x.setAttribute("aria-pressed", String(rows.includes(+x.dataset.r))));
       root.querySelectorAll("[data-b]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.b === bit)));
       const u = SK.map((_, j) => md(rows.reduce((t, i) => t + A[i][j], 0))), vv = md(rows.reduce((t, i) => t + b[i], 0) + bit * Math.floor(Q / 2));
       const d = md(vv - dot(u, SK)), got = d > Q / 4 && d < 3 * Q / 4 ? 1 : 0, noise = v.k * rows.reduce((t, i) => t + (E[i] || 0), 0);
@@ -434,7 +434,7 @@
       h.put("lwe", Object.assign(h.get("lwe", {}) || {}, { rows: rows.slice(), bit, k: v.k }));
     };
     ins.forEach((i) => i.addEventListener("input", draw));
-    root.querySelectorAll("[data-r]").forEach((x) => x.addEventListener("click", () => {
+    root.querySelectorAll("button[data-r]").forEach((x) => x.addEventListener("click", () => {
       const i = +x.dataset.r;
       if (rows.includes(i)) { if (rows.length > 1) rows = rows.filter((j) => j !== i); } else rows = [...rows, i].sort((a, c) => a - c);
       draw();
@@ -465,7 +465,7 @@
       root.querySelector("[data-kv]").innerHTML = kvl([
         ["Шығын", `${S.dec(v.a / 100, 2)} дБ/км, тікелей арна ${S.dec(v.a / 100 * v.L, 0)} дБ`],
         ["Тікелей талшық: өткізу", `${big(100 * eta(v.L))}%`],
-        ["Тікелей: фотон/с", direct >= 1 ? big(direct) : `${big(direct)} (бір фотонды ${yr >= 1 ? S.dec(yr, 0) + " жыл" : 1 / direct >= 86400 ? S.dec(1 / direct / 86400, 0) + " тәулік" : S.dec(1 / direct, 1) + " с"} күту)`],
+        ["Тікелей: фотон/с", direct >= 1 ? big(direct) : `${big(direct)} (бір фотонды ${yr >= 1 ? (yr < 1e4 ? S.dec(yr, 0) : big(yr)) + " жыл" : 1 / direct >= 86400 ? S.dec(1 / direct / 86400, 0) + " тәулік" : S.dec(1 / direct, 1) + " с"} күту)`],
         [`${seg} сегмент, әрқайсысы`, `${S.dec(Ls, 1)} км, өткізу ${S.dec(100 * eta(Ls), 2)}%`],
         ["Ұштардағы жұптың адалдығы", S.dec(F, 4)],
         ["QBER = 2(1 − F)/3", `${S.dec(Qb, 1)}% ${Qb <= TH ? "✓ шектен (" + TH + "%) төмен: кілт таратуға болады" : "✗ шектен (" + TH + "%) жоғары: тазарту (purification) керек"}`]]);

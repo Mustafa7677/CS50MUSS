@@ -219,7 +219,7 @@ def player_html(tracks, credit):
           <header>{_ico("headphones")}<div><h3 id="h-audio">Жолда тыңда</h3><p>{len(tracks)} бөлім, {tot} минут: сабақтардың әңгімесі мен сұрақ-жауабы. Тоқтаған жеріңнен жалғасады.</p></div></header>
           <div data-ui></div>
           <details class="hb-tl"><summary>Бөлімдер тізімі</summary><ol>{li}</ol></details>
-          <p class="hb-cr">{E(credit)}.</p>
+          <p class="hb-cr">{credit}.</p>
         </section>
 """
 

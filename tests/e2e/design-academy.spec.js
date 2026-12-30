@@ -248,13 +248,12 @@ test("құралдар 7-12 және «Портфолиоға дайын диз�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Дизайн академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('a#design-academy[data-skill="design"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="design"]');
   await expect(card).toHaveAttribute("href", "academy/design/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Дизайн академиясы");
-  await expect(card.locator(".ac-en")).toHaveText("Design Academy");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator(".ac-soon-l li", { hasText: "Design Academy" })).toHaveCount(0);
+  await expect(card.locator(".acat-name")).toHaveText("Дизайн");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/design\/index\.html"[^\n]*<span class="hw-an">Дизайн<\/span>/);
   await page.click(".course-pill");

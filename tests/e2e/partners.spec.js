@@ -91,21 +91,13 @@ test("пилот өтінімі: бос форма жіберілмейді, т�
   expect(page.url()).not.toContain("contact=");
 });
 
-test("«Платформа туралы»: hero сандары, «Өзің жазып көр» тірі редакторы, мұғалім сахнасы", async ({ page }) => {
+test("«Платформа туралы»: сандар мен мұғалімнің демо кестесі", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
   await page.goto("platform.html");
-  const proof = page.locator(".st-proof > div");
-  await expect(proof).toHaveCount(5);
-  expect(+(await proof.nth(1).locator("b").textContent())).toBeGreaterThan(200);
-  await page.locator("#scene-code").scrollIntoViewIfNeeded();
-  await page.click(".axc-try");
-  const ta = page.locator(".axc-input");
-  await expect(ta).toBeFocused();
-  await ta.fill("<h1>Сынақ</h1><script>parent.document.title='x'</script>");
-  await expect(page.frameLocator(".axc-frame").locator("h1")).toHaveText("Сынақ");
-  await expect(page.locator(".axc-frame")).toHaveAttribute("sandbox", "");
-  expect(await page.title()).not.toBe("x");
+  const nums = page.locator(".pl-nums li");
+  await expect(nums).toHaveCount(6);
+  expect(+(await nums.nth(2).locator("b").textContent())).toBeGreaterThan(200);
   await page.locator("#teachers").scrollIntoViewIfNeeded();
   await expect(page.locator("#teachers .tb-table tbody tr")).toHaveCount(6);
   await expect(page.locator("#teachers .tb-demo")).toHaveText("Демо деректер");

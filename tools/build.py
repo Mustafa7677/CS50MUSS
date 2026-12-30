@@ -591,7 +591,7 @@ NB_KK = "а-яәіңғүұқөһ"
 # «Big-О-дан», «102 000 ₸-ге», «1-сабақ»: дефистен кейінгі жалғау жеке жолға түспейді
 NB_TOK = re.compile(rf"(?:[^\s<>«(\[$\\&]{{0,12}}(?:[0-9A-Za-z%₸)»]|[А-ЯӘІҢҒҮҰҚӨҺ]{{2}})|^)-[{NB_KK}]{{1,9}}(?![{NB_KK}\-])")
 NB_TAG = re.compile(r"""<!--.*?-->|<(/?)([a-zA-Z][\w-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>|[^<]+|<""", re.S)
-NB_IN = {"p", "li", "td", "th", "dd", "h1", "h2", "h3", "h4", "figcaption", "blockquote", "b", "strong", "em", "small", "span", "a"}
+NB_IN = {"p", "li", "td", "th", "dd", "h1", "h2", "h3", "h4", "figcaption", "blockquote", "b", "strong", "em", "small", "span"}   # "a" жоқ: батырмалар flex, мәтіні екіге бөлініп кетер еді
 NB_VOID = {"br", "img", "input", "hr", "source", "wbr", "col", "meta", "link", "area", "track"}
 NB_RAW = {"script", "style", "pre", "svg", "textarea", "select", "button", "legend", "label", "template"}
 
@@ -614,8 +614,9 @@ def nobreak(s):
                     break
         elif tag:
             if tag not in NB_VOID and not t.endswith("/>"):
-                r = tag in NB_RAW or 'class="nb"' in t or "data-film-text" in t or "data-qa" in t or "data-terms" in t
-                st.append((tag, r))
+                r = tag in NB_RAW or any(k in t for k in ('class="nb"', 'class="wb-l', "data-film-text", "data-qa", "data-terms"))
+                r = r or (tag in ("h2", "h3") and bool(st) and st[-1][2])   # 3D сабақтың .l3-blk, .l3-step тақырыптары мен .wb-l жолдары - flex
+                st.append((tag, r, 'class="l3-' in t))
                 raw += r
         elif not raw and st and "-" in t and not t.startswith("<"):
             if st[-1][0] in NB_IN:
@@ -1256,6 +1257,8 @@ def main():
                       "assets/vendor/katex/katex.min.js", "assets/vendor/katex/auto-render.min.js", "assets/vendor/katex/katex.min.css"]
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/vendor/katex/fonts").glob("*.woff2"))
         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("math-*.js"))
+        # Сабақ-фильмнің кейіпкерлері мен көріністері: жолдарын assets/js/ao-wings.js құрастырады, бетте көрінбейді
+        own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/img/wings").glob("*.svg"))
         own_files = [f for f in own_files if (ROOT / f).exists()]
         sw = swp.read_text(encoding="utf-8")
         sw2 = re.sub(r"/\*own-courses:begin\*/.*?/\*own-courses:end\*/",

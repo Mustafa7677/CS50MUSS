@@ -177,7 +177,7 @@
         <div class="w8-head"><div data-oct></div><div><p class="w8-n" data-count aria-live="polite"></p><p class="w8-tip">Бір ұғым - сегіз өлшем. Әр өлшем орындалғанда сегіз бұрыштың бір бөлігі жанады. Ретімен жүр: алдымен болжа, сосын 3D-де өзің басқарып көр, тапсырыс берушімен сөйлес, есепте, кодта, есеп шығар және соңында досыңа түсіндір.</p></div></div>
         ${card(1, `<div class="w8-story">${D.story || ""}</div><p><button type="button" class="btn gold" data-accept>Миссияны қабылдаймын</button></p>`)}
         ${card(2, `<fieldset class="w8-pred"><legend>${esc(pr.q)}</legend>${pr.opts.map((o, i) => `<label class="mk-opt"><input type="radio" name="${P0}-pr" value="${i}"> <span>${esc(o)}</span></label>`).join("")}</fieldset>
-          <p><button type="button" class="btn secondary" data-predict>Болжамымды бекітемін</button></p><p class="w8-why" data-why hidden></p>`)}
+          <p><button type="button" class="btn secondary" data-predict>Болжамымды бекітемін</button></p><p class="w8-why" data-why aria-live="polite" hidden></p>`)}
         ${card(3, `<p class="w8-goal"><b>Мақсат:</b> ${esc(D.goal || "")} <span data-goal aria-live="polite"></span></p>
           <p class="w8-lock" data-lock>Алдымен 2D-де болжа: болжам жасаған ми нәтижені әлдеқайда жақсы есте сақтайды.</p>
           <div class="u8-stage"><canvas class="w8-cv u8-cv" height="${L.h || 280}" data-h="${L.h || 280}" tabindex="0" role="img" aria-label="${esc(D.see || "3D сахна")}. Айналдыру: тышқанмен не саусақпен сүйре, не көрсеткі пернелері."></canvas>

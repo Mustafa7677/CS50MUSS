@@ -109,7 +109,6 @@ test("курс беттерін бөліскенде - сол курстың б�
 test("«Платформа туралы» бетінде афишаға сілтеме бар", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("platform.html");
-  // «Жаңалықтар мен афиша» қатарында: афиша мен «Шақыру» фильмі
-  await expect(page.locator('.hh-plat .hh-newsrow a.hh-show[href="posters.html"]')).toHaveCount(1);
-  await expect(page.locator('.hh-plat .hh-newsrow a.hh-show[href="film/"]')).toHaveCount(1);
+  await expect(page.locator('.pl-shows a[href="posters.html"]')).toContainText("Афиша");
+  await expect(page.locator('.pl-hero a[href="film/"]')).toBeVisible();
 });

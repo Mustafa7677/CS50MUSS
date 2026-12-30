@@ -185,14 +185,14 @@ test("тірі қолтаңбалар: назардағы кадр ойнайд�
   await expect(page.locator(".uyq-p").nth(3)).not.toHaveClass(/is-act/);
 });
 
-test("«Платформа туралы»: 8-сахна, бес есім, команда бетіне сілтеме", async ({ page }) => {
+test("«Платформа туралы»: команда бөлімі, бес есім, команда бетіне сілтеме", async ({ page }) => {
   await page.goto("platform.html");
   const s = page.locator("#scene-team");
-  await s.scrollIntoViewIfNeeded();
-  await expect(s).toHaveClass(/is-on/);
   await expect(s.locator(".at-names li")).toHaveCount(5);
   await expect(s.locator(".at-dot")).toHaveCount(5);
   await expect(s.locator('a[href="team.html"]')).toBeVisible();
+  // фото көлемі алдын ала белгілі (бет секірмейді)
+  await expect(s.locator("img")).toHaveAttribute("width", /^\d+$/);
 });
 
 test("3D фильм «The Unmade»: постер → ENTER, өзі ойнайды, кейіпкер беті, тарту, «Өткізу» - шынайы фото", async ({ page }) => {
@@ -305,30 +305,6 @@ test("3D фильм: WebGL жоқ болса - титрлер, фото және
 test("команда бетінде 3D фильмге сілтеме бар", async ({ page }) => {
   await page.goto("team.html");
   await expect(page.locator('a.shx-3d[href="team/3d.html"]')).toHaveCount(1);
-});
-
-test("«Платформа туралы»: 1-сахнаның 3D шаңырағы (WebGL), әдепкі автотестте - SVG", async ({ browser }) => {
-  const c = await browser.newContext();
-  await blockFonts(c);
-  await c.addInitScript(() => { try { sessionStorage.setItem("ao17:test-gl", "1"); sessionStorage.setItem("ao17:intro", "1"); } catch (e) { /* */ } });
-  const p = await c.newPage();
-  const errors = collectErrors(p);
-  await p.goto("platform.html?nofilm");
-  const gl = await p.evaluate(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); });
-  if (gl) {
-    await expect(p.locator(".st-s1.st-3d canvas.st-gl[aria-hidden=true]")).toHaveCount(1, { timeout: 15000 });
-    await expect(p.locator(".st-s1 .s17-ring").first()).toHaveCSS("opacity", "0");
-    await expect(p.locator(".st-s1 .s17-mast")).toBeVisible();   // «Қазақ» газеті орнында
-  }
-  expect(errors).toEqual([]);
-  await c.close();
-  const c2 = await browser.newContext({ reducedMotion: "reduce" });
-  await c2.addInitScript(() => { try { sessionStorage.setItem("ao17:test-gl", "1"); } catch (e) { /* */ } });
-  const p2 = await c2.newPage();
-  await p2.goto("platform.html?nofilm");
-  await p2.waitForTimeout(1500);
-  await expect(p2.locator(".st-gl")).toHaveCount(0);
-  await c2.close();
 });
 
 for (const scheme of ["light", "dark"]) {

@@ -234,13 +234,12 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Әлемдік нарық академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  await expect(page.locator("#skill-academies .ac-skill-grid a.ac-card")).toHaveCount(7);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы
-  const card = page.locator('a#global-academy[data-skill="global"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="global"]');
   await expect(card).toHaveAttribute("href", "academy/global/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Әлемдік нарық академиясы");
-  await expect(card.locator(".ac-en")).toHaveText("Global Academy");
-  await expect(page.locator(".ac-soon-l li", { hasText: "Global Academy" })).toHaveCount(0);
+  await expect(card.locator(".acat-name")).toHaveText("Әлемдік нарық");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/global\/index\.html"[^\n]*<span class="hw-an">Әлемдік нарық<\/span>/);
   await page.click(".course-pill");

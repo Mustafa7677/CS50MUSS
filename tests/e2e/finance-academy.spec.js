@@ -271,12 +271,12 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Қаржылық сауаттылық академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('a#finance-academy[data-skill="finance"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-money a.acat-card[data-id="finance"]');
   await expect(card).toHaveAttribute("href", "academy/finance/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Қаржылық сауаттылық академиясы");
-  await expect(card.locator(".ac-en")).toHaveText("Financial Literacy Academy");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
+  await expect(card.locator(".acat-name")).toHaveText("Қаржылық сауаттылық");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/finance\/index\.html"[^\n]*<span class="hw-an">Қаржылық сауаттылық<\/span>/);
   await page.click(".course-pill");
@@ -307,4 +307,37 @@ test("360px: академия беті мен сабақтар көлденең 
     expect(v, id).toEqual([]);
   }
   await ctx.close();
+});
+
+test("сабақтың көрінісі: кесте жиегін толтырады, блоктардың оң шеті бір сызықта, қате жауап жасыл емес, жалғау дефистен үзілмейді", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.setViewportSize({ width: 1366, height: 850 });
+  await page.goto("academy/finance/f07.html");
+  const r = await page.evaluate(() => {
+    document.querySelectorAll("#main details").forEach((d) => (d.open = true));
+    const right = document.querySelector("#main").getBoundingClientRect().right, w = (e) => e.getBoundingClientRect();
+    return {
+      row: [...document.querySelectorAll(".mk-sec .wg-tb")].map((b) => Math.round(b.clientWidth - w(b.querySelector("tr")).width)),
+      edge: [...document.querySelectorAll(".mk-q, .mk-ex, .wb-l, .wg-dt, .mk-cl label")].filter((e) => e.offsetParent).map((e) => Math.round(right - w(e).right)).filter((x) => x > 1),
+      sum: [...document.querySelectorAll(".wg-dt details > summary, .wb details > summary")].map((s) => parseFloat(getComputedStyle(s).paddingLeft)).filter((x) => x < 12),
+      nb: [...document.querySelectorAll("#main .nb")].filter((e) => getComputedStyle(e).whiteSpace !== "nowrap" || /flex|grid/.test(getComputedStyle(e.parentElement).display)).length,
+      n: document.querySelectorAll("#main .nb").length,
+      th: getComputedStyle(document.querySelector(".mk-sec th")).backgroundColor,
+    };
+  });
+  expect(Math.max(...r.row)).toBeLessThanOrEqual(2);
+  expect(r.edge).toEqual([]);
+  expect(r.sum).toEqual([]);
+  expect(r.n).toBeGreaterThan(0);
+  expect(r.nb).toBe(0);
+  for (const q of await page.locator(".mk-qf .mk-q").all()) await q.locator("input").last().check();
+  await page.locator(".mk-qf [type=submit]").click();
+  await expect(page.locator(".mk-qf .mk-q.is-bad").first()).toBeVisible();
+  const c = await page.evaluate(() => {
+    const p = document.createElement("i"); document.querySelector("#main").append(p);
+    const col = (v) => { p.style.color = v; return getComputedStyle(p).color; };
+    return { res: getComputedStyle(document.querySelector("[data-mk-qres]")).color, text: col("var(--text)"), radio: getComputedStyle(document.querySelector(".mk-q.is-bad input")).accentColor, bad: col("var(--bad)") };
+  });
+  expect(c.res).toBe(c.text);
+  expect(c.radio).toBe(c.bad);
 });

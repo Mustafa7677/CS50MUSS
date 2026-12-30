@@ -396,3 +396,17 @@ test("Зертхана: барлық құрал бар бетке апарады
   expect(v).toEqual([]);
   expect(errs).toEqual([]);
 });
+
+test("бет ені бір: жоғарғы жолақ, футер, басты бет, каталог, форматтар мен академия беті бір сызықтан басталады", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 850 });
+  for (const [url, sel] of [["index.html", ".hw-in"], ["academies.html", "main.acat"], ["formats.html", "main.wlb"], ["academy/finance/index.html", "#main"], ["lab.html", ".lhub"]]) {
+    await page.goto(url);
+    const x = await page.evaluate((s) => [".topbar-inner", ".footer-inner", s].map((q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(), c = getComputedStyle(e); return [Math.round(r.left + parseFloat(c.paddingLeft)), Math.round(r.right - parseFloat(c.paddingRight))].join("-"); }), sel);
+    expect(new Set(x).size, `${url}: ${x.join(" | ")}`).toBe(1);
+  }
+  // тақырып пен іздеу белгілері - сызба, қаріптің таңбасы емес
+  await expect(page.locator(".topbar .search-open .ico svg")).toHaveCount(1);
+  await expect(page.locator(".topbar .theme-toggle svg")).toHaveCount(1);
+  await page.click(".theme-toggle");
+  await expect(page.locator(".topbar .theme-toggle svg circle")).toHaveCount(1);   // қараңғыда - күн
+});

@@ -383,7 +383,7 @@
       const sh = candleShape(o, hi, lo, c), rg = hi - lo, body = Math.abs(c - o);
       root.querySelector("[data-g]").innerHTML = chart([{ o, h: hi, l: lo, c }], { w: 220, h: 220, label: "Шам" });
       root.querySelector("[data-s]").innerHTML = `<b>${h.esc(sh.t)}</b>`;
-      root.querySelector("[data-st]").innerHTML = [`Дене: |${p2(c)} - ${p2(o)}| = ${p2(body)} (${pct(body / rg, 0)} диапазон)`, `Жоғарғы көлеңке: ${p2(hi - Math.max(o, c))}`,
+      root.querySelector("[data-st]").innerHTML = [`Дене: |${p2(c)} - ${p2(o)}| = ${p2(body)}${rg ? ` (${pct(body / rg, 0)} диапазон)` : ""}`, `Жоғарғы көлеңке: ${p2(hi - Math.max(o, c))}`,
         `Төменгі көлеңке: ${p2(Math.min(o, c) - lo)}`, `Түсі: ${c > o ? "жасыл (жабылу > ашылу)" : c < o ? "қызыл (жабылу < ашылу)" : "бейтарап"}`].map((x) => `<li>${x}</li>`).join("");
       root.querySelector("[data-r]").innerHTML = checks(h, [["Бір шам - сигнал емес: оны тренд пен деңгейдің контексінде оқы", true]]);
       const seen = (h.get("candle", {}) || {}).seen || [];

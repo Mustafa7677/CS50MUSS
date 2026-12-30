@@ -45,6 +45,8 @@ test("жаңа қолданушы: ұран, іздеу, бірінші саба
   expect(await hub.locator(".hw-ac:has(.hw-lock)").evaluateAll((as) => as.map((a) => a.dataset.id))).toEqual(["programming", "en", "math", "cs"]);
   await expect(hub.locator('.hw-prac a[href="exam.html"] .hw-lock')).toHaveText("кіру керек");
   await expect(hub.locator('.hw-prac a[href="lab.html"] .hw-lock')).toHaveCount(0);
+  // «Ойындар» мен «Карточкалар» қонаққа ашық бетке, форматтың өз қойындысына апарады
+  expect(await hub.locator('.hw-prac a[href^="formats.html#"]').evaluateAll((as) => as.map((a) => [a.getAttribute("href"), !!a.querySelector(".hw-lock")]))).toEqual([["formats.html#oiyn", false], ["formats.html#kartochka", false]]);
   for (const h of ["https://github.com/IS2AI/Kazakh_TTS", "https://creativecommons.org/licenses/by/4.0/"]) await expect(hub.locator(`#dm-a a[href="${h}"]`)).toHaveCount(1);
   for (const sel of ["h1", ".hw-q", "[data-main]", ".yurt"]) {
     const b = await hub.locator(sel).boundingBox();
@@ -241,19 +243,18 @@ test("ештеңе жоғалмады: көшкен бөлімдер өз бет
   // «Платформа туралы»: Алаш оқиғасы, академиялар сахнасы, команда, мұғалімдер, курстар, бағыттар, жаңалықтар
   await page.goto("platform.html");
   await expect(page.locator("#pl-title")).toHaveText("Платформа туралы");
-  for (const sel of ["#story", "#academies", "#scene-team", "#teachers", "#courses", ".st-proof"]) await expect(page.locator(sel), sel).toHaveCount(1);
-  expect(await page.locator("#academies .ac-card .ac-name").count()).toBeGreaterThanOrEqual(35);
-  const links = await page.locator(".pl-links a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-  for (const h of ["#story", "alash.html", "team.html", "partners.html", "metrics.html"]) expect(links).toContain(h);
+  for (const sel of ["#story", "#philosophy", "#academies", "#scene-team", "#teachers", "#news", ".pl-nums"]) await expect(page.locator(sel), sel).toHaveCount(1);
+  const links = await page.locator(".pl-links a, .pl-story a, .pl-team a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  for (const h of ["alash.html", "team.html", "partners.html", "metrics.html", "schools.html", "programs.html"]) expect(links).toContain(h);
   for (const h of links) expect(exists(h) || h.startsWith("#"), h).toBe(true);
-  // каталогты қайталамайды: бағыттар мен ұсынылатын академиялар басты бетте
-  await expect(page.locator(".hh-plat .hh-dir, .hh-plat .hh-card")).toHaveCount(0);
-  await expect(page.locator('.hh-plat a[href="index.html#academies-all"]')).toHaveCount(1);
-  const news = await page.locator(".hh-plat .hh-news:not(.hh-show)").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.querySelector("time").getAttribute("datetime")]));
+  // каталогты қайталамайды: академия карточкалары каталогта, мұнда тек алты бағыт
+  await expect(page.locator("main .ac-card, main .acat-card")).toHaveCount(0);
+  await expect(page.locator('main a[href="academies.html"]').first()).toBeVisible();
+  const news = await page.locator(".pl-news ol li, .pl-news details li").evaluateAll((ls) => ls.map((l) => [l.querySelector("a").getAttribute("href"), l.querySelector("time").getAttribute("datetime")]));
   expect(news.length).toBeGreaterThanOrEqual(4);
   for (const [h] of news) expect(exists(h), h).toBe(true);
   expect(news.map((n) => n[1])).toEqual(news.map((n) => n[1]).sort().reverse());
-  await expect(page.locator('.bnav a[data-sec="home"]')).toHaveClass(/\bon\b/);   // «Платформа туралы» басты бет бөлімінде
+  await expect(page.locator('.bnav a[data-sec="home"]')).not.toHaveClass(/\bon\b/);   // бұл бет «Басты» емес
   // «AO17 әлемі»: комикс пен фильмдер
   await page.goto("world.html");
   await expect(page.locator("h1#wld-title")).toHaveText("AO17 әлемі");

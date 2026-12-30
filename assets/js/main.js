@@ -2258,7 +2258,9 @@
     const crumbs = [...crumb.querySelectorAll("a[href]")];
     const back = mid || crumbs[crumbs.length - 1];
     if (!back) return;
-    const tail = (crumb.lastChild && crumb.lastChild.nodeType === 3 ? crumb.lastChild.textContent : "").replace(/^[\s/]+|\s+$/g, "");
+    let rest = "";   // жол картасының соңғы сілтемесінен кейінгі мәтіні («1-сабақ»): бөлінбес үшін <span class="nb"> ішінде де тұруы мүмкін
+    for (let x = crumbs.length ? crumbs[crumbs.length - 1].nextSibling : crumb.firstChild; x; x = x.nextSibling) rest += x.textContent;
+    const tail = rest.replace(/^[\s/]+|\s+$/g, "");
     const bar = document.createElement("nav");
     bar.className = "lbar";
     bar.setAttribute("aria-label", "Сабақ навигациясы");

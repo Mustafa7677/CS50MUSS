@@ -76,23 +76,19 @@ test("академия беті: маршрут: негіз, зертхана, �
   expect(errs).toEqual([]);
 });
 
-test("басты бет пен мәзір: 13 қақпа, жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
+test("каталог пен мәзір: жеті технология академиясы өз бетіне апарады, сандар академия бетімен бірдей", async ({ page }) => {
   await blockFonts(page.context());
-  await page.goto("platform.html");
-  await expect(page.locator(".st-s1 h1")).toContainText("отыз бес академия");
-  const cards = page.locator("#tech-academies .ac-card");
+  await page.goto("academies.html");
+  const cards = page.locator("#acat-tech a.acat-card");
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {
     const c = cards.nth(i);
     await expect(c).toHaveAttribute("href", `academy/${id}/index.html`);
     const html = read(`academy/${id}/index.html`);
     const n = (label) => (html.match(new RegExp(`<li><b>(\\d+)</b><span>${label}</span></li>`)) || [])[1];
-    await expect(c.locator(".ac-facts")).toHaveText(`${n("3D сабақ")} 3D сабақ ${n("тест сұрағы")} тест сұрағы`);
-    expect(html).toContain(`<h1>${await c.locator(".ac-name").textContent()}</h1>`);
+    await expect(c.locator(".acat-facts")).toHaveText(new RegExp(`^${n("3D сабақ")}\\s+3D сабақ\\s*${n("тест сұрағы")}\\s+тест сұрағы$`));
+    expect(html).toContain(`<h1>${await c.locator(".acat-name").textContent()} академиясы</h1>`);
   }
-  // жоспардағы академиялардың бәрі ашылды (Дизайн мен Ғылыми зерттеу соңғылары): тізім жоқ, келесі академияны ұсынуға шақырады
-  await expect(page.locator(".ac-soon-l")).toHaveCount(0);
-  await expect(page.locator('.ac-soon-f a[href="programs.html#early"]')).toHaveText("Келесі академияны ұсыну");
   await page.click(".course-pill");
   await expect(page.locator(".course-menu .cm-tech .cm-ac")).toHaveCount(7);
   expect(await page.locator(".course-menu .cm-tech .cm-ac").evaluateAll((as) => as.map((a) => new URL(a.href).pathname.replace(/^\//, ""))))

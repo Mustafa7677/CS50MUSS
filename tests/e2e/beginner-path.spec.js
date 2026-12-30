@@ -22,14 +22,13 @@ test("жаңа қолданушы: «Бастау: 0-апта», 5 қадам, �
   await expect(route.locator("[aria-current='step']")).toHaveCount(1);
   await expect(route.locator(".route-step[data-step='1']")).toHaveAttribute("aria-current", "step");
   await expect(page.locator("details.route-later")).toHaveCount(0);
-  // бағдарламалау тілдері «Платформа туралы» бетінде бірден көрінеді; CS50x тақтайшасы бірінші, «Бастау осыдан» белгісімен 0-лекцияға апарады
-  await page.goto("platform.html");
-  const tiles = page.locator(".kh-tile");
-  await expect(tiles).toHaveCount(7);
-  for (let i = 0; i < 7; i++) await expect(tiles.nth(i)).toBeVisible();
+  // тілдердің бәрі курстар бетінде бірден көрінеді, CS50x бірінші
+  await page.goto("courses.html");
+  const tiles = page.locator(".cx-card[data-course]");
+  await expect(tiles).toHaveCount(9);
+  for (let i = 0; i < 9; i++) await expect(tiles.nth(i)).toBeVisible();
   await expect(tiles.first()).toHaveAttribute("data-course", "x");
-  await expect(tiles.first()).toHaveAttribute("href", "lectures/week-0.html");
-  await expect(tiles.first().locator(".kh-start")).toHaveText("Бастау осыдан");
+  await expect(tiles.first()).toHaveAttribute("href", "lectures.html");
   expect(errs).toEqual([]);
 });
 

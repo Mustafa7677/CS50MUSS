@@ -17,7 +17,7 @@
 | ItsDangerous 2.2.0 | сол архив | BSD-3-Clause | Pallets | `licenses/itsdangerous-LICENSE.txt` |
 | MarkupSafe 3.0.2 | сол архив | BSD-3-Clause | Pallets | `licenses/markupsafe-LICENSE.txt` |
 | Blinker 1.9.0 | сол архив | MIT | Jason Kirtland және авторлар | `licenses/blinker-LICENSE.txt` |
-| Lucide белгішелері (337 белгіше) | `tools/academy/data/wing_icons.json`, сабақ беттерінің HTML-і | ISC (бір бөлігі Feather - MIT) | Lucide Contributors (2022), Cole Bemis (2013-2022) | Лицензия: `tools/academy/data/wing_icons.LICENSE.txt`. Сабақ форматтарының сызбаларында қолданылады |
+| Lucide белгішелері (337 белгіше) | `tools/academy/data/wing_icons.json`, беттердің HTML-і | ISC (бір бөлігі Feather - MIT) | Lucide Icons and Contributors (2026), Cole Bemis (2013 жылдан) | Лицензия: `assets/img/wings/LICENSE-lucide.txt` (сайтта да жарияланады). Сабақ форматтарының сызбаларында, каталог пен басты бетте қолданылады |
 
 Flask пакеті `tools/make_flask_bundle.py` арқылы PyPI-дегі ресми пакеттерден жиналған; бағдарламаның өзі өзгертілмеген.
 

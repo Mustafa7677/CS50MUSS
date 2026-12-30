@@ -168,7 +168,8 @@
     let st = h.get("launch", null);
     if (!st || !Array.isArray(st.sel)) st = { sel: [], note: {} };
     const ratio = (c) => c[3] ? (c[4] / c[3]).toFixed(2).replace(".", ",") : "-";
-    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Бақылау шаралары"><table class="mk-tab ln-tab"><caption>Бақылау шаралары (оқуға арналған шартты модель)</caption>
+    root.innerHTML = `<p class="mk-note">Бақылау шаралары (оқуға арналған шартты модель)</p>
+      <div class="mk-tw" tabindex="0" role="region" aria-label="Бақылау шаралары"><table class="mk-tab ln-tab">
         <thead><tr><th scope="col">Енгізу</th><th scope="col">Шара</th><th scope="col">Бағыт</th><th scope="col">Құны, млн ₸</th><th scope="col">Тәуекел, ұпай</th><th scope="col">Ұпай / 1 млн ₸</th></tr></thead>
         <tbody>${ctrl.map((c) => `<tr><td><input type="checkbox" name="${h.esc(c[0])}" aria-label="${h.esc(c[1])}"${st.sel.includes(c[0]) ? " checked" : ""}></td>
           <td>${h.esc(c[1])}${c[5] ? ' <b class="ln-m">міндетті</b>' : ""}</td><td>${h.esc(c[2])}</td><td>${c[3]}</td><td>−${c[4]}</td><td>${ratio(c)}</td></tr>`).join("")}</tbody></table></div>

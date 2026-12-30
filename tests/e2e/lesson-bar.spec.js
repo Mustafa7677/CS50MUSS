@@ -21,6 +21,7 @@ test("мансап академиясы: артқа, 2 / 12, аяқталған�
   await expect(bar.locator(".lb-done")).toHaveText("1 аяқталды");
   await expect(bar.locator(".lb-bar")).toHaveAttribute("aria-valuenow", "8");
   await expect(bar.locator(".lb-next")).toHaveAttribute("href", /academy\/career\/c03\.html$/);
+  await expect(bar.locator(".lb-next")).toHaveText("Келесі сабақ →");   // келесі қадам емес, басқа сабақ ашылатыны жазулы
   // беттің соңына айналдырғанда да шапканың астында тұрады
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.6));
   await page.waitForTimeout(200);
@@ -58,6 +59,7 @@ test("3D зертхана, CS Universe, Code Exam: әр түрлі беттег�
   bar = page.locator("nav.lbar");
   await expect(bar.locator(".lb-pos b")).toHaveText("20 / 20");
   await expect(bar.locator(".lb-next")).toHaveAttribute("href", /academy\/codeexam\/index\.html$/);
+  await expect(bar.locator(".lb-next")).toHaveText("Келесі →");   // бұл - сабақ емес, академияның басты беті
   // академияның басты бетінде жолақ жоқ
   await page.goto("academy/career/index.html");
   await expect(page.locator("nav.lbar")).toHaveCount(0);

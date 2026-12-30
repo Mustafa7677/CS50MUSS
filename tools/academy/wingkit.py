@@ -49,7 +49,9 @@ BGS = ("steppe", "night", "yurt", "city", "class", "lab", "market", "space", "of
 CSS, JS = "assets/css/ao-wings.css", "assets/js/ao-wings.js"
 AUDIO_JSON = Path(__file__).resolve().parent / "data" / "wing_audio.json"
 AUDIO = json.loads(AUDIO_JSON.read_text(encoding="utf-8")) if AUDIO_JSON.exists() else {}
-CREDIT = "Дауыс жасанды: ISSAI KazakhTTS моделі, CC BY 4.0"
+# HTML: дереккөз бен лицензияға сілтеме - CC BY 4.0 талабы (сабақ, форматтар, хабтың плеері, басты бет)
+CREDIT = ('Дауыс жасанды: <a href="https://github.com/IS2AI/Kazakh_TTS">ISSAI KazakhTTS</a> моделі, '
+          '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
 
 # ---------------------------------------------------------------- мәтін: «{жазылуы|айтылуы}»
 SAY = re.compile(r"\{([^{}]+)\|([^{}|]+)\}")   # соңғы сызық бөледі: {|ψ⟩|кет пси} жұмыс істейді

@@ -109,12 +109,13 @@ test("Акциялар академиясы: толық баға, себет п�
 });
 
 test("басты бет, мәзір мен футер екі академияға апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const block = page.locator("#market-academies");
-  await expect(block.locator("a.ac-card")).toHaveCount(2);
-  await expect(page.locator('a#trading-academy[data-skill="trading"]')).toHaveAttribute("href", "academy/trading/index.html");
-  await expect(page.locator("a#trading-academy .ac-name")).toHaveText("Трейдинг академиясы");
-  await expect(page.locator("a#stocks-academy .ac-name")).toHaveText("Акциялар академиясы");
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  for (const [id, name] of [["trading", "Трейдинг"], ["stocks", "Акциялар"]]) {
+    const card = page.locator(`#acat-money a.acat-card[data-id="${id}"]`);
+    await expect(card).toHaveAttribute("href", `academy/${id}/index.html`);
+    await expect(card.locator(".acat-name")).toHaveText(name);
+  }
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/trading\/index\.html"[^\n]*<span class="hw-an">Трейдинг<\/span>/);
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде

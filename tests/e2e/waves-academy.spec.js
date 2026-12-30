@@ -155,11 +155,11 @@ test("барлық сабақтың 8D студиясы қатесіз ашыл�
 });
 
 test("басты бет, мәзір мен футер 8D академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const block = page.locator("#d8-academies");
-  await expect(block.locator("a.ac-card")).toHaveCount(3);   // толқын мен дыбыс + 8D университеті: SE, IS
-  await expect(page.locator('a#waves-academy[data-skill="waves"]')).toHaveAttribute("href", "academy/waves/index.html");
-  await expect(page.locator("a#waves-academy .ac-name")).toHaveText("8D академиясы: толқын мен дыбыс");
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-edu a.acat-card[data-id="waves"]');
+  await expect(card).toHaveAttribute("href", "academy/waves/index.html");
+  await expect(card.locator(".acat-name")).toHaveText("8D: толқын мен дыбыс");
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/waves\/index\.html"[^\n]*<span class="hw-an">8D: толқын мен дыбыс<\/span>/);
   await page.click(".course-pill");

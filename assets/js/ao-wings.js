@@ -70,7 +70,8 @@
     if (q && !still()) { q.classList.add("pop"); setTimeout(() => q.classList.remove("pop"), 900); }
     if (K) {
       if (n === ALL && K.celebrate && !still()) K.celebrate();
-      if (K.toast && (k !== "f" || n === ALL)) K.toast(n === ALL ? "Барлық қанат көтерілді!" : `«${NAME[k]}» қанаты көтерілді: ${n} / ${ALL}`);
+      // қалған форматта хабарды көз алдындағы қатар айтады (foot): қалқымалы хабар оның батырмасын жаппасын
+      if (K.toast && (n === ALL || k === "a" || k === "s")) K.toast(n === ALL ? "Барлық қанат көтерілді!" : `«${NAME[k]}» қанаты көтерілді: ${n} / ${ALL}`);
       if (K.bump) K.bump("trainer", 1);
     }
     document.dispatchEvent(new CustomEvent("ao17:wing", { detail: { id: LID, aid: D.aid, wing: k, n } }));
@@ -175,7 +176,7 @@
     let fs = hi;
     b.style.fontSize = fs + "px";
     while (fs > lo && tight(b)) { fs -= .5; b.style.fontSize = fs + "px"; }
-    if (tight(b)) { b.classList.remove("is-fit"); b.style.fontSize = ""; }
+    if (tight(b)) { b.classList.remove("is-fit"); b.style.fontSize = hi > 16 ? "16px" : ""; }
   }
 
   // Дауыс файлы: алдымен толық алып, жадтан ойнатамыз (орнын ауыстыру серверге тәуелді болмайды, офлайнда да жүреді); үлгермесе, тікелей ағынмен
@@ -327,7 +328,7 @@
     }
     // экран оқу құралы: дауыс ойнап тұрғанда үндемейді; дауыссыз фильмде не тоқтап тұрып жылжытқанда - сөзін, слайдта - бүкіл сахнаны айтады
     const hush = () => cap.setAttribute("aria-live", slide || (v.dataset.st === "play" && !silent) ? "off" : "polite");
-    const tellSlide = () => { const s = S[Math.max(0, si)]; q("[data-sr]").textContent = slide ? `${si + 1}-слайд, барлығы ${S.length}. ${s.h}. ${s.u.map((u) => u.t).join(" ")}` : ""; };
+    const tellSlide = () => { const s = S[Math.max(0, si)]; q("[data-sr]").textContent = slide ? `${si + 1}-слайд, барлығы ${S.length}. ${s.h}${/[.!?]$/.test(s.h) ? "" : "."} ${s.u.map((u) => u.t).join(" ")}` : ""; };
     function state(st) {
       v.dataset.st = st;
       document.body.classList.toggle("wv-on", st === "play" || st === "ask");   // телефонда қалқымалы түйме кейіпкерді жаппайды
@@ -354,11 +355,11 @@
     }
     function play() {
       if (slide) setSlide(false);
-      if (ended) { ended = false; asked = !D.film.ask; seek(0); }
+      if (ended) { ended = false; asked = !D.film.ask; seek(0); } else if (au && !silent && au.ended) return finish();
       if (audio) audio.pause();
       if (A && !au) {
         au = new Audio(blobs[A.src] || ROOT + A.src); au.preload = "auto"; au.playbackRate = rate;
-        au.addEventListener("ended", finish);
+        au.addEventListener("ended", () => { if (v.dataset.st !== "ask") finish(); });   // болжау сұрағы ашық тұрса, жауабын күтеді
         au.addEventListener("error", () => { if (silent) return; clock = au.currentTime || clock; silent = true; last = 0; q("[data-tm]").title = "Дауыс жүктелмеді: мәтінімен ойнап тұр"; });
         au.addEventListener("pause", () => { if (playing && !au.ended && !silent && pend === null) pause(); });
         if (clock) jump(clock);
@@ -711,7 +712,7 @@
     const go = el('<p class="wb-a"><button type="button" class="btn gold" data-chk>Белгілеп болдым</button> <span class="wb-f" aria-live="polite"></span></p>'), out = $(".wb-f", go);
     ol.after(go);
     let tries = 0, over = false;
-    dt.addEventListener("toggle", () => { if (dt.open && !over) { over = true; reveal(); } });
+    dt.addEventListener("toggle", () => { if (dt.open && !over) { over = true; reveal(); out.textContent = "Түсіндірмесі ашылды: қате жолдар белгіленді."; } });
     const reveal = () => $$("[data-ln]", ol).forEach((b) => { if (bad.has(+b.dataset.ln)) { b.classList.add("is-bad"); if (!b.nextElementSibling) b.after(el(`<em>${esc(bad.get(+b.dataset.ln))}</em>`)); } });
     ol.addEventListener("click", (e) => { const b = e.target.closest("[data-ln]"); if (!b || over || b.classList.contains("is-bad")) return; b.classList.remove("is-ok"); b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
     $("[data-chk]", go).addEventListener("click", () => {
@@ -839,7 +840,7 @@
       b.hidden = false;
       b.addEventListener("click", () => {
         b.disabled = true;
-        load().then((C) => { b.disabled = false; b.focus({ preventScroll: true }); return C.open(D); }, () => { b.disabled = false; const K = window.CS50KZ; if (K && K.toast) K.toast("Тақта режимі жүктелмеді: интернетті тексер."); });
+        load().then((C) => { b.disabled = false; b.focus({ preventScroll: true }); return C.open(D); }, () => { b.disabled = false; b.focus({ preventScroll: true }); const K = window.CS50KZ; if (K && K.toast) K.toast("Тақта режимі жүктелмеді: интернетті тексер."); });
       });
     }
     if (new URLSearchParams(location.search).has("taqta")) load().catch(() => {});   // мекенжаймен келсе, файл сабақты өзі ашады
@@ -872,8 +873,10 @@
     open(h && panels[h[1]] ? h[1] : "f", false);
     if (h && panels[h[1]]) setTimeout(() => panels[h[1]].scrollIntoView({ block: "start" }), 60);
     addEventListener("hashchange", () => { const x = /^#wp-([a-z])$/.exec(location.hash); if (x && panels[x[1]]) open(x[1], true); });
-    const figs = $$(".wg-fig .wg-box"), refit = () => figs.forEach((b) => { if (b.firstElementChild) b.firstElementChild.style.fontSize = "1em"; snug(b, 16, 13); });
+    const figs = $$(".wg-fig .wg-box"), fsz = () => +(parseFloat(document.documentElement.style.getPropertyValue("--fs")) || 17), refit = () => figs.forEach((b) => { if (b.firstElementChild) b.firstElementChild.style.fontSize = "1em"; snug(b, 16 + Math.max(0, fsz() - 17) * .94, 13); });
     refit();
+    let fs0 = fsz();   // «Аа» өлшемі өзгерсе, сызбаның жазуы да ілеседі (сыйғанша)
+    new MutationObserver(() => { if (fsz() !== fs0) { fs0 = fsz(); refit(); if (film) film.fit(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
     let rz = 0, wd = innerWidth;
     addEventListener("resize", () => { if (innerWidth === wd) return; wd = innerWidth; clearTimeout(rz); rz = setTimeout(refit, 200); });

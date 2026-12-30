@@ -71,13 +71,14 @@
 
   const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[\s\u00a0₸$%]/g, "")); return isFinite(x) ? x : d; };
   const dec = (x, d) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d === undefined ? 1 : d }).format(x);   // 1234.56 -> «1 234,6»
+  const whole = (t) => t.replace(/(\d) (?=\d{3}(?!\d)|[₸%$])/g, "$1\u00a0");   // «400 000 ₸» жол соңында бөлінбейді
   const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 
   /* «Сынап көр»: құралдың шағын сынақтары. list = [[тапсырма, (күй) => орындалды ма, түйіні], ...]. Қайтарған функцияны құрал әр есептен кейін
      өз күйімен шақырады. Оқушы құралға тимейінше ештеңе белгіленбейді; орындалғаны «tries» өрісінде тек 1/0 болып сақталады. */
   function tries(root, id, list) {
     const old = (get("tries", {}) || {})[id], done = list.map((_, i) => (Array.isArray(old) && old[i] ? 1 : 0));
-    const nb = (t) => esc(t).replace(/(\d) (?=\d{3}(?!\d)|[₸%])/g, "$1\u00a0");   // «400 000 ₸» жол соңында бөлінбейді
+    const nb = (t) => whole(esc(t));
     const box = el(`<section class="mk-try" aria-label="Сынап көр"><p class="mk-try-h"><b>Сынап көр</b> <span></span></p>
       <ol>${list.map(([t, , why]) => `<li><span>${nb(t)}</span><small hidden>${nb(why)}</small></li>`).join("")}</ol><p class="mk-try-s" role="status"></p></section>`);
     const li = [...box.querySelectorAll("li")];
@@ -742,7 +743,7 @@
           qa.querySelector("button").hidden = true;
           qa.prepend(el(`<b tabindex="-1">${top ? `<svg viewBox="36 36 48 48" aria-hidden="true">${top.outerHTML}</svg>` : ""}Шаңырақ ${s.quiz ? "орнында" : "көтерілді"}!</b>`));
           qa.firstChild.focus({ preventScroll: true });
-          qa.scrollIntoView({ block: "center" });
+          qa.scrollIntoView({ block: "start" });   // астындағы «Келесі сабақ» та экранға сыяды
         }
       } else if (next) {
         bad.forEach((q) => { q.disabled = true; });
@@ -829,6 +830,10 @@
       if (r.top < 70 || r.bottom > innerHeight - 90) t.scrollIntoView({ block: "center" });
       if (document.activeElement === t) mark({ target: t });
     };
+    // ---- сан: құрал шығарған сома мен пайыз тар экранда ортасынан бөлінбейді
+    const glue = (n) => {
+      if (n.nodeType === 3) { const p = n.parentElement; if (p && /\d /.test(n.data) && !p.closest("pre,code,option,textarea,style")) { const t = whole(n.data); if (t !== n.data) n.data = t; } } else n.childNodes.forEach(glue);
+    };
     // ---- нәтиже
     const strip = () => root.querySelectorAll('[aria-live="polite"]').forEach((x) => { x.removeAttribute("aria-live"); x.setAttribute("data-live", ""); });
     const lines = () => {
@@ -861,26 +866,30 @@
     const later = () => { clearTimeout(timer); timer = setTimeout(tell, 700); };
     const act = (e) => { if (!base) base = lines(); if (e.type !== "pointerdown") mark(e); if (e.type === "input" && timer) later(); if (e.type === "click") { click = true; hot = null; } else if (e.type === "input") click = false; };
     strip();
+    glue(root);
     root.querySelectorAll("output").forEach((o) => o.setAttribute("aria-live", "off"));   // жүгірткі мәнін өзі айтады
     root.querySelectorAll("pre.mk-pre:not([tabindex])").forEach((x) => { x.tabIndex = 0; x.setAttribute("role", "group"); x.setAttribute("aria-label", "Дайын мәтін"); });   // биік мәтін өз ішінде жылжиды: пернетақтамен де оқылсын
     ["focusin", "pointerdown", "keydown", "click", "change", "input"].forEach((t) => root.addEventListener(t, act, true));
     ["focusin", "pointerdown"].forEach((t) => document.addEventListener(t, (e) => { if (!root.contains(e.target)) last = null; }, true));
-    new MutationObserver((ms) => {
+    const mo = new MutationObserver((ms) => {
       strip();
+      ms.forEach((m) => { if (m.type === "characterData") glue(m.target); else m.addedNodes.forEach(glue); });
+      mo.takeRecords();
       refocus();
       if (!base) return;   // оқушы құралға әлі тимеді
       const m = ms.filter((x) => x.attributeName !== "disabled").map((x) => (x.target.closest ? x.target : x.target.parentElement)).find((x) => x && x.closest(LIVE));
       if (!m) return;
       if (click && m.matches(KEYS)) hot = m;
       later();
-    }).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "hidden"] });
+    });
+    mo.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "hidden"] });
   }
 
   function init() {
     Object.assign(TOOLS, window.AO17SkillTools || {});
     document.querySelectorAll(".mk-app[data-tool]").forEach((root) => {
       const f = TOOLS[root.getAttribute("data-tool")];
-      if (f) { try { f(root, H); assist(root); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
+      if (f) { try { f(root, H); setTimeout(() => assist(root)); } catch (e) { root.innerHTML = '<p class="mk-nojs">Құрал ашылмады: бетті жаңартып көр.</p>'; if (window.console) console.error(e); } }
     });
     const art = document.querySelector("[data-mk-lesson]");
     if (art) initLesson(art);

@@ -182,12 +182,13 @@ test("барлық 12 студия қатесіз ашылады: 3D сахна 
 });
 
 test("басты бет, мәзір мен футер 8D университетіне апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const block = page.locator("#d8-academies");
-  await expect(page.locator('a#se-academy[data-skill="se"]')).toHaveAttribute("href", "academy/se/index.html");
-  await expect(page.locator('a#is-academy[data-skill="is"]')).toHaveAttribute("href", "academy/is/index.html");
-  await expect(block.locator("a#se-academy .ac-name")).toHaveText("8D университеті: бағдарламалық инженерия (SE)");
-  await expect(block.locator("a#is-academy .ac-name")).toHaveText("8D университеті: ақпараттық жүйелер (IS)");
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  for (const [id, name] of [["se", "8D университеті: бағдарламалық инженерия (SE)"], ["is", "8D университеті: ақпараттық жүйелер (IS)"]]) {
+    const card = page.locator(`#acat-uni a.acat-card[data-id="${id}"]`);
+    await expect(card).toHaveAttribute("href", `academy/${id}/index.html`);
+    await expect(card.locator(".acat-name")).toHaveText(name);
+  }
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/se\/index\.html"[^\n]*<span class="hw-an">8D университеті: бағдарламалық инженерия \(SE\)<\/span>/);
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде

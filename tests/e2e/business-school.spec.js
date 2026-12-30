@@ -241,14 +241,13 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Бизнес мектебіне апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const grid = page.locator("#skill-academies .ac-skill-grid");
-  await expect(grid.locator("a.ac-card")).toHaveCount(7);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн, Ғылыми зерттеу, Қаржылық сауаттылық, ЖИ сауаттылығы
-  const card = page.locator('a#business-academy[data-skill="business"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="business"]');
   await expect(card).toHaveAttribute("href", "academy/business/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Бизнес мектебі");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
-  await expect(page.locator(".ac-soon-l li", { hasText: "Business School" })).toHaveCount(0);
+  await expect(card.locator(".acat-name")).toHaveText("Бизнес мектебі");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
+  await expect(page.locator("#acat-prof a.acat-card")).toHaveCount(4);   // Мансап, Бизнес мектебі, Әлемдік нарық, Дизайн
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/business\/index\.html"[^\n]*<span class="hw-an">Бизнес мектебі<\/span>/);
   await page.click(".course-pill");

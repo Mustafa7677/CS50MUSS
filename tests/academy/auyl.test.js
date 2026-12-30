@@ -125,6 +125,10 @@ test("академия бумасы: беттері, дауысының дәл �
   assert.deepStrictEqual(A.lateOf('a{background:url("../img/a.svg")} b{src:url(data:x)} c{background:url(https://z.com/a.png)}', B + "assets/css/a.css", B), [B + "assets/img/a.svg"]);
   assert.deepStrictEqual(A.lateOf('s.src = ROOT + "assets/js/ao-wings-games.js"; x("https://z.com/assets/js/q.js")', B + "assets/js/a.js", B), [B + "assets/js/ao-wings-games.js"]);
   assert.deepStrictEqual(["academy/business/b01.html", "assets/js/a.js", "assets/audio/business/b01.mp3?v=3"].map((u) => A.cacheOf("business", u)), ["ao17-pack-a-business", "ao17-pack-base", "ao17-pack-au-business"]);
+  const wings = fs.readdirSync(path.join(__dirname, "../../assets/img/wings")).filter((f) => f.endsWith(".svg")).map((f) => "assets/img/wings/" + f).sort();
+  assert.deepStrictEqual([...A.FILM].sort(), wings);   // фильмнің әр кейіпкері мен көрінісі бумада
+  for (const f of ["komekshi.html", ...wings]) assert.ok(A.EXTRA("business").includes(f), f);
+  assert.deepStrictEqual([A.isShell('<script data-path="lectures/week-0.html" src="../assets/js/ao-gate.js"></script>'), A.isShell("ao-gate.js" + "x".repeat(5000)), A.isShell("<h1>Сабақ</h1>")], [true, false, false]);
   assert.deepStrictEqual([900, 421 * 1024, 3.7 * 1048576, 352 * 1048576].map(A.size), ["1 КБ", "421 КБ", "3,7 МБ", "352 МБ"]);
 }));
 

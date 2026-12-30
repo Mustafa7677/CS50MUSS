@@ -669,7 +669,7 @@ def library_html(prefix=""):
             pre = '<ul class="wlb-games">' + "".join(f'<li><div class="wlb-gm" data-gm="{g}">{FG.ico(i, "wlb-ic")}<b>{E(t)}</b><span>{T(x)}</span></div></li>' for g, t, i, x in gms) + '</ul><h3 data-gmh>Қай сабақпен ойнайсың?</h3>'
         if c == "a":
             pre = '<p class="wlb-res" data-resume hidden></p>'
-        post = f'<p class="wlb-cr">{E(WK.CREDIT)}.</p>' if c == "a" else ""
+        post = f'<p class="wlb-cr">{WK.CREDIT}.</p>' if c == "a" else ""
         more = "".join(f'<li><a href="{prefix}{E(h)}"><b>{E(t)}</b><span>{E(x)}</span>{RG.lock_html("acat-lock") if AC.gated(h) else ""}</a></li>' for h, t, x in oth.get(c, ()))
         more = f'<div class="wlb-oth"><h3>Осы форматта тағы</h3><ul>{more}</ul></div>' if more else ""
         secs.append(f"""

@@ -119,6 +119,32 @@ test("тест: жауабы ашылған сұрақ есептелмейді,
   expect(errors).toEqual([]);
 });
 
+test("тест телефонда: себебі, қате сұрақ пен «Шаңырақ көтерілді» хабары жабысқақ жолақтардың арасында көрініп тұрады", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("academy/robotics/r01.html");
+  const live = page.locator(".mk-q:not([disabled])"), btn = page.getByRole("button", { name: "Тексеру", exact: true });
+  const fill = async (bad) => { for (let i = 0, n = await live.count(); i < n; i++) { const a = await live.nth(i).getAttribute("data-a"); await live.nth(i).locator(bad.includes(i) ? `input:not([value="${a}"])` : `input[value="${a}"]`).first().check(); } };
+  // жолақтың астынан төменгі мәзірге дейінгі аралықта түгел көріне ме
+  const seen = (sel) => expect.poll(() => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.height > 0 && r.top >= document.querySelector(".lbar").getBoundingClientRect().bottom && r.bottom <= document.querySelector(".bnav").getBoundingClientRect().top; }, sel)).toBe(true);
+  await live.nth(0).locator("input").first().check();
+  await btn.click();
+  await expect(page.locator(".mk-again")).toHaveText("Жауапсыз сұрақ: 3. Бәріне жауап берсең, бірге тексереміз.");
+  await seen(".mk-again");
+  await fill([2]);
+  await btn.click();
+  await expect(page.locator(".mk-again")).toContainText("3 / 4 дұрыс.");
+  await seen(".mk-again");
+  expect(await page.locator(".mk-again").evaluate((e) => e.nextElementSibling.classList.contains("is-bad"))).toBe(true);
+  await fill([]);
+  await btn.click();
+  const won = page.locator(".mk-qa.is-won");
+  await expect(won.locator("b")).toHaveText("Шаңырақ көтерілді!");
+  await expect(won.locator("b")).toBeFocused();
+  await expect(won.locator("svg .wg-top")).toHaveCount(1);
+  await expect(btn).toHaveCount(0);
+  await seen(".mk-qa.is-won");
+});
+
 test("тест: wg-data жоқ бетте сол төрт сұрақ бұрынғыдай қайта шешіледі", async ({ page }) => {
   await page.route("**/academy/career/c01.html", async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('id="wg-data"', 'id="wg-none"') }); });
   await page.goto("academy/career/c01.html");
@@ -315,11 +341,12 @@ test("«Өтінімге дайын пакет»: алты тармақ құра
 });
 
 test("басты бет, мәзір, футер және бағдарламалар беті Мансап академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('a#career-academy[data-skill="career"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-prof a.acat-card[data-id="career"]');
   await expect(card).toHaveAttribute("href", "academy/career/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("Мансап академиясы");
-  await expect(card.locator(".ac-facts")).toHaveText(/12\s+сабақ\s+12\s+интерактив құрал/);
+  await expect(card.locator(".acat-name")).toHaveText("Мансап");
+  await expect(card.locator(".acat-facts")).toHaveText(/^12\s+сабақ\s*12\s+құрал/);
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/career\/index\.html"[^\n]*<span class="hw-an">Мансап<\/span>/);
   await page.click(".course-pill");

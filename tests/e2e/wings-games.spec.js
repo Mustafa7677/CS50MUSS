@@ -90,6 +90,7 @@ test("70%-дан төмен раунд қанатты көтермейді, қа
   await openGames(page, context);
   const D = await data(page), n = D.facts.length, miss = n - Math.ceil(n * 0.7) + 1;
   await page.locator('[data-game="baige"]').click();
+  expect(await page.locator(".g-baige .ug-h").evaluate((h) => h.getBoundingClientRect().left - h.offsetParent.getBoundingClientRect().left)).toBeGreaterThanOrEqual(0);   // бастапқыда ат кесілмейді
   for (let i = 0; i < miss;) { const again = await page.locator(".ug-ag").count(); await answer(page, !!again); if (!again) i++; await next(page); }
   await rest(page);
   await expect(page.locator(".ug-big b")).toHaveText(`${n - miss} / ${n}`);
@@ -321,3 +322,117 @@ for (const url of ["academy/business/b01.html", "academy/finance/f07.html", "aca
     expect(errs).toEqual([]);
   });
 }
+
+// ================================================================ сабақ қозғалтқышы: assets/js/ao-wings.js (форматтың соңы, жағдаят, комикс, құрал, фильм, конспект)
+const openLesson = async (page, context, url) => { await blockFonts(context); const errs = collectErrors(page); await page.goto(url); await expect(page.locator(".wv")).toBeAttached(); return errs; };
+const wing = (page, k) => page.locator(`.wg-nav [data-wing="${k}"]`).click();
+const box = (page, q) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }, q);
+/** Жағдаятты өтеді: at - ұпайы 0 таңдау алынатын қадам (-1 болса, бәрі үздік). check - әр ауысқаннан кейін шақырылады */
+async function walk(page, at, check) {
+  const C = (await data(page)).case;
+  for (const [i, s] of C.steps.entries()) {
+    const j = s.o.findIndex((o) => o[1] === (i === at ? 0 : 2));
+    await page.locator(`#wp-s [data-j="${j}"]`).click();
+    await page.locator("#wp-s [data-n]").click();
+    if (check) await check();
+  }
+  return C;
+}
+
+test("сабақ қозғалтқышы: жағдаятта салдары ауыр таңдаудан кейін үздік соңы берілмейді; телефонда келесі сұрақ жолақтың астында қалмайды", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openLesson(page, context, "academy/finance/f09.html#wp-s"), C = (await data(page)).case, at = C.steps.findIndex((s) => s.o.some((o) => !o[1]));
+  expect(C.steps.length * 2 - 2).toBeGreaterThanOrEqual(C.end[0][0]);   // ұпайы үздік соңына жетеді, бірақ бір қадамда алданды
+  await walk(page, at, () => expect.poll(async () => (await box(page, "#wp-s .wc")).top - (await box(page, ".wg-nav")).bottom).toBeGreaterThanOrEqual(0));
+  await expect(page.locator("#wp-s .wc-t")).toHaveText(C.end[1][1]);
+  await expect(page.locator("#wp-s .wc-r")).toContainText("Үздік соңы");
+  await page.getByRole("button", { name: "Басқаша шешіп көру" }).click();
+  await walk(page, -1);
+  await expect(page.locator("#wp-s .wc-t")).toHaveText(C.end[0][1]);
+  expect((await fmt(page)).s.f09).toBe(C.steps.length * 2);
+  expect(errs).toEqual([]);
+});
+
+test("сабақ қозғалтқышы: маршрут комикстен карточкаға, одан тестке, тесттен келесі сабаққа жетелейді; комикстің қанаты жауаптан кейін көтеріледі", async ({ page, context }) => {
+  const errs = await openLesson(page, context, "academy/business/b01.html"), D = await data(page);
+  await page.getByRole("button", { name: "3 минут" }).click();
+  await page.locator("#wp-c .cx-p").last().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2800);
+  expect(((await fmt(page)).w || {}).b01).toBeUndefined();   // қарап шығу жеткіліксіз
+  await page.locator("#wp-c").getByRole("button", { name: "Рас", exact: true }).click();
+  const f = await page.locator("#wp-c .wc-q").textContent(), why = D.facts.find((x) => x[0] === f)[2];
+  await expect(page.locator("#wp-c .wc-r")).toContainText(why);
+  expect((await fmt(page)).w.b01.c).toBeGreaterThan(0);
+  await expect(page.locator("#wp-c .wg-on")).toContainText("«3 минут» маршруты: 1 / 2 қадам");
+  await page.locator("#wp-c .wg-on").getByRole("link", { name: "Келесі: Карточка" }).click();
+  await expect(page.locator("#h-wk")).toBeFocused();
+  await expect(page).toHaveURL(/#wp-k$/);
+  for (let i = 0; i < D.terms.length; i++) { await page.locator("#wp-k [data-flip]").click(); await page.locator('#wp-k [data-g="2"]').click(); }
+  await expect(page.locator("#wp-k .wg-on")).toContainText("маршруты аяқталды: 2 / 2 қадам");
+  await page.locator("#wp-k .wg-on").getByRole("link", { name: "Келесі: Тест" }).click();
+  await expect(page).toHaveURL(/#quiz$/);
+  for (const q of await page.locator("#quiz .mk-q").all()) await q.locator(`input[value="${await q.getAttribute("data-a")}"]`).check();
+  await page.locator("#quiz [type=submit]").click();
+  const on = page.locator("#quiz .wg-on"), nx = page.locator(".mk-next");
+  await expect(on).toContainText(/Қалған қанат: \d/);
+  await expect(on.locator(".gold")).toHaveText(`Келесі сабақ: ${await nx.locator("b").textContent()}`);
+  await expect(on.locator(".gold")).toHaveAttribute("href", await nx.getAttribute("href"));
+  expect(errs).toEqual([]);
+});
+
+test("сабақ қозғалтқышы: «Құрал» қанаты бір басқаннан көтерілмейді, үш өрісі мен уақытты не «Сынап көр» тапсырмаларын қажет етеді", async ({ page, context }) => {
+  await page.clock.install();
+  await openLesson(page, context, "academy/business/b01.html");
+  const F = page.locator("#tool .mk-app").locator("input, textarea, select"), t = async () => (((await fmt(page)).w || {}).b01 || {}).t;
+  await F.first().click();
+  await page.clock.runFor(130000);
+  expect(await t()).toBeUndefined();
+  for (let i = 0; i < 3; i++) await F.nth(i).fill("Асханада кезек ұзын");
+  await page.clock.runFor(130000);
+  expect(await t()).toBeGreaterThan(0);
+  await expect(page.locator("#tool .wg-on")).toContainText("«Құрал» қанаты көтерілді");
+  await page.goto("academy/business/b06.html");
+  await expect(page.locator(".wg-tq")).toContainText("«Сынап көр»");
+  const N = (n) => page.locator(`#tool [name="${n}"]`), up = async () => !!((((await fmt(page)).w || {}).b06 || {}).t);
+  await N("cac").fill("20000"); await N("churn").fill("2");
+  await page.clock.runFor(2000);
+  expect(await up()).toBe(false);   // екі тапсырма шешілді, үшіншісі қалды
+  await N("cac").fill("1000000");
+  await page.clock.runFor(2000);
+  await expect(page.locator("#tool .mk-try li.is-ok")).toHaveCount(3);
+  expect(await up()).toBe(true);
+  await expect(page.locator(".wg-tq")).toHaveCount(0);
+});
+
+for (const [w, h] of [[360, 640], [390, 664], [768, 1024], [1366, 650], [844, 390]]) {
+  test(`сабақ қозғалтқышы: фильм ойнап тұрғанда ойнатқыш түгел экранда, ${w}x${h}; соңында келесі қадам сол жерде`, async ({ page, context }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const errs = await openLesson(page, context, "academy/finance/f07.html");
+    expect(await page.evaluate(() => { const r = document.createRange(), v = document.querySelector(".wv").getBoundingClientRect(); r.selectNodeContents(document.querySelector(".wv-h")); const a = r.getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - v.left - v.width / 2); })).toBeLessThan(3);   // атауы ортада
+    await page.locator(".wv-big").click();
+    const seen = () => page.evaluate(() => [".wv", ".wv-cap", ".wv-pp", ".wv-segs"].filter((q) => {   // сурет, сөз, батырмалар: экранда және ешнәрсенің астында емес
+      const r = document.querySelector(q).getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + 3), b = document.elementFromPoint(r.left + r.width / 2, r.bottom - 3);
+      return r.top < 0 || r.bottom > innerHeight || !t || !b || !t.closest(".wv") || !b.closest(".wv");
+    }));
+    await expect.poll(seen).toEqual([]);
+    await page.evaluate(() => AO17Wings.film.seek(AO17Wings.film.total - .3));
+    await page.locator("[data-aj]").first().click();
+    await page.locator("[data-ago]").click();
+    await expect(page.locator(".wv")).toHaveAttribute("data-st", "end");
+    await expect.poll(seen).toEqual([]);
+    await page.locator(".wv .wg-on [data-to]").click();
+    await expect(page.locator("body")).not.toHaveClass(/wv-cine/);
+    expect(errs).toEqual([]);
+  });
+}
+
+test("сабақ қозғалтқышы: «Бір беттік конспект» тігінен бір, асса екі бет болып шығады, артында бос бет жоқ", async ({ page, context }) => {
+  await page.addInitScript(() => { window.print = () => {}; const st = setTimeout; window.setTimeout = (f, t, ...a) => (t === 1500 ? 0 : st(f, t, ...a)); });
+  for (const x of ["finance/f07", "se/s01"]) {
+    await openLesson(page, context, `academy/${x}.html`);
+    await page.evaluate(() => document.querySelector("[data-sheet]").click());
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1"), n = (pdf.match(/\/Type\s*\/Page[^s]/g) || []).length, [, w, h] = pdf.match(/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/);
+    expect(n, x).toBeLessThanOrEqual(2);
+    expect(+h, x).toBeGreaterThan(+w);
+  }
+});

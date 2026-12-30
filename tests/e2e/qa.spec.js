@@ -300,10 +300,11 @@ test("стратегия мен пакет құралдардың дерегін
 });
 
 test("басты бет, мәзір, футер QA академиясына апарады", async ({ page }) => {
-  await page.goto("platform.html");
-  const card = page.locator('#pro-academies a#qa-academy[data-skill="qa"]');
+  // академия карталары каталогта: «Платформа туралы» оларды қайталамайды
+  await page.goto("academies.html");
+  const card = page.locator('#acat-uni a.acat-card[data-id="qa"]');
   await expect(card).toHaveAttribute("href", "academy/qa/index.html");
-  await expect(card.locator(".ac-name")).toHaveText("QA және тестілеуді автоматтандыру академиясы");
+  await expect(card.locator(".acat-name")).toHaveText("QA және тестілеуді автоматтандыру");
   // академияның тура сілтемесі енді футерде емес, басты беттің академиялар тізімінде
   expect(await (await page.request.get("index.html")).text()).toMatch(/<a class="hw-ac" href="academy\/qa\/index\.html"[^\n]*<span class="hw-an">QA және тестілеуді автоматтандыру<\/span>/);
   await page.click(".course-pill");

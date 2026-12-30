@@ -60,11 +60,11 @@ AUDIENCE = [
     ("Мектепке", "Информатика сабағына курс, тәжірибе және жабық платформа.", "Мектептерге арналған бет", "schools.html", "school"),
 ]
 
-# Жаттығу қатары: (бет, атауы, бір сөйлем, белгіше). Беті әлі жоқ жол көрсетілмейді.
+# Жаттығу қатары: (бет, атауы, бір сөйлем, белгіше). Беті әлі жоқ жол көрсетілмейді. Ойын мен карточка қонаққа да ашық бетке апарады (жалпы games.html мен flashcards.html жабық).
 PRACTICE = [
     ("lab.html", "Зертхана", "3D, код, SQL және визуализация", "flask-conical"),
-    ("games.html", "Ойындар", "Қысқа ойын, нақты дағды", "dice-5"),
-    ("flashcards.html", "Карточкалар", "Терминді аралықпен қайталау", "layers"),
+    ("formats.html#oiyn", "Ойындар", "Әр сабақтың ұғымдарын ойнап бекіт", "dice-5"),
+    ("formats.html#kartochka", "Карточкалар", "Терминді аралықпен қайталау", "layers"),
     ("exam.html", "Қорытынды емтихан", "24 сұрақ, 30 минут, талдауымен", "clipboard-check"),
     ("formats.html", "Форматтар", "Сегіз форматтың әрқайсысы бөлек", "layout-grid"),
 ]
@@ -101,14 +101,6 @@ def _kk_date(d):
     return f"{day} {MONTHS[m - 1]}"
 
 
-def _short(text, limit=96):
-    """Сипаттаманың бірінші сөйлемі; ұзын болса сөз шекарасында қысқартылады."""
-    s = re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0]
-    if len(s) <= limit:
-        return s
-    return s[:limit].rsplit(" ", 1)[0].rstrip(",;:-") + "..."
-
-
 def validate():
     errs = []
     ents = {e["id"]: e for e in RG.entries()}
@@ -134,7 +126,7 @@ def validate():
             errs.append(f"home_hub: афишаның беті жоқ: {href}")
         if not (ROOT / img).exists():
             errs.append(f"home_hub: сурет жоқ: {img}")
-    for href in [a[3] for a in AUDIENCE] + [p[0] for p in PRACTICE if p[0] != "formats.html"] + [g[2] for g in GOALS] + [a[0] for a in ABOUT_LINKS]:
+    for href in [a[3] for a in AUDIENCE] + [p[0] for p in PRACTICE if not p[0].startswith("formats.html")] + [g[2] for g in GOALS] + [a[0] for a in ABOUT_LINKS]:
         t = _target(href)
         if t is not None and not t.exists():
             errs.append(f"home_hub: бет жоқ: {href}")
@@ -155,6 +147,9 @@ ABOUT_LINKS = [
     ("about.html", "Жоба туралы толық", "Форматтар, курстар, авторлар, лицензия"),
     ("programs.html", "Бағдарламалар", "Әр академияның жолы мен нәтижесі"),
     ("world.html", "AO17 әлемі", "Комикс пен академия фильмдері"),
+    ("academy/pro/index.html", "Global IT Academy", "IT мамандығына апаратын 10 бағдарлама"),
+    ("map.html", "Курс картасы", "Scratch-тан веб-қосымшаға дейін"),
+    ("academy/study.html", "Менің оқуым", "Қателер дәптері мен қайталау жоспары"),
 ]
 
 # Беттің бұрынғы бөлімдеріне берілген сілтемелер (platform.html#tech-academies т.б.) енді сол бағытқа түседі
@@ -422,7 +417,7 @@ def hub_html(prefix=""):
       <nav class="hw-chips" aria-label="Академия бағыттары"><p><b>{total}</b> академия, {len(dirs)} бағыт</p><ul>{"".join(chips)}</ul></nav>
 {_demo(prefix)}
       <section class="hw-all" id="academies-all" aria-labelledby="hw-all-t">
-        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогта іздеп, сүзу</a>. «Кіру керек» белгісі барының сабақтары мұғалім ашқан аккаунтпен ашылады.</p></header>
+        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогта іздеп, сүзу</a>. «Кіру керек» белгісі бар академияның сабақтары мұғалім ашқан аккаунтпен ашылады.</p></header>
 {chr(10).join(dirs)}
       </section>
       <section class="hw-who" aria-labelledby="hw-who-t">

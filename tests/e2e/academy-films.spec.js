@@ -76,10 +76,9 @@ for (const f of FILMS) {
   });
 }
 
-test("35 академияның бәрінің өз фильмі бар (тізім «Платформа туралы» бетінен)", async ({ page }) => {
-  await blockFonts(page.context());
-  await page.goto("platform.html");
-  const pages = (await page.locator("#academies a.ac-card").evaluateAll((a) => a.map((n) => n.getAttribute("href")))).map((h) => h.replace(/\/$/, "/index.html"));
+test("35 академияның бәрінің өз фильмі бар (тізім каталогтан)", async ({ page }) => {
+  await page.goto("academies.html");
+  const pages = (await page.locator("a.acat-card").evaluateAll((a) => a.map((n) => n.getAttribute("href")))).map((h) => h.replace(/\/$/, "/index.html"));
   expect(pages).toHaveLength(35);
   const own = FILMS.filter((f) => f.dir !== "examlab");   // Exam Lab академия емес, емтихан зертханасы, бірақ оның да фильмі бар
   expect(own.map((f) => f.page).sort()).toEqual([...pages].sort());

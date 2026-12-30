@@ -148,7 +148,7 @@
         <div class="gx-hero-body">
           <p class="gx-eyebrow">Аркада</p>
           <h2 class="gx-hero-title">Ойна. Үйрен. <span>Деңгейіңді өсір.</span></h2>
-          <p class="gx-hero-sub">Python, C, C++, Java, SQL, веб және алгоритмдер: қысқа раундтар, рекордтар мен XP. Интернетсіз, тіркелусіз.</p>
+          <p class="gx-hero-sub">Python, C, C++, Java, SQL, веб және алгоритмдер: қысқа раундтар, рекордтар мен XP.</p>
         </div>
         <div class="gx-panel" role="status">
           <div class="gx-lvl" style="--p:${li.pct}%" aria-hidden="true"><span>${li.level}</span></div>
@@ -165,7 +165,7 @@
       <div class="gx-filters" role="group" aria-label="Ойын санаттары">${CATS.map(([k, n], i) => `<button type="button" class="gx-chip" data-cat="${k}" aria-pressed="${i === 0 ? "true" : "false"}">${n}</button>`).join("")}</div>
       <div class="games-grid gx-grid">${defs.map((d) => card(d, t, d0 && d.id === d0.id)).join("") || "<p>Ойындар жүктелуде…</p>"}</div>
       <p class="gx-empty" hidden>Бұл санатта ойын жоқ.</p>
-      <p class="games-note">Барлық ойын интернетсіз, тіркелусіз, ақысыз жұмыс істейді. Нәтижелер тек осы құрылғыда сақталады.</p>`;
+      <p class="games-note">Барлық ойын тегін. Нәтижең осы құрылғыда сақталады.</p>`;
     const chips = [...root.querySelectorAll(".gx-chip")];
     chips.forEach((c) => (c.onclick = () => {
       chips.forEach((x) => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
@@ -302,7 +302,7 @@
       },
     };
     stage.focus();
-    try { def.start(stage, ctx); } catch (e) { stage.innerHTML = '<p class="game-err">Ойынды іске қосу мүмкін болмады. Бетті жаңартып көріңіз.</p>'; }
+    try { def.start(stage, ctx); } catch (e) { stage.innerHTML = '<p class="game-err">Ойынды іске қосу мүмкін болмады. Бетті жаңартып көр.</p>'; }
   }
 
   function route() { if (!root) return; const id = location.hash.replace("#", ""); if (id) open(id); else { current = null; hub(); } }
