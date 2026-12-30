@@ -30,7 +30,7 @@
     // ең жақын үшеуі: басталып қойғаны, үлесі бойынша; ештеңе басталмаса, тізімнің басынан
     const near = ach.filter((a) => !a.done).map((a, i) => [a, a.cur / a.goal, i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).slice(0, 3).map((x) => x[0]);
     const rest = ach.filter((a) => !a.done && !near.includes(a));
-    const rows = ids.sort((a, b) => (+of(b).plays || 0) - (+of(a).plays || 0)).map((id) => `<tr><td>${esc(GAMES[id])}</td><td>${of(id).best || "-"}</td><td>${of(id).plays || 0}</td></tr>`).join("");
+    const rows = ids.sort((a, b) => (+of(b).plays || 0) - (+of(a).plays || 0)).map((id) => `<tr><td>${esc(GAMES[id])}</td><td>${+of(id).best || "-"}</td><td>${+of(id).plays || 0}</td></tr>`).join("");
     const open = [...box.querySelectorAll("details")].map((d) => d.open);
     box.innerHTML = `
       <h2>Шаңырақ пен жетістіктер</h2>

@@ -789,6 +789,8 @@ def validate(comic, where):
                 errs.append(f"{where} {i + 1}-кадр: белгісіз көңіл-күй {c[1]}")
         if len(cast) > 3 or (len(cast) == 3 and pn.get("prop")):
             errs.append(f"{where} {i + 1}-кадр: үш кейіпкер тек затсыз кадрда (ең көбі 3)")
+        if len({c[2] for c in cast}) < len(cast):   # бір жақтағы екі кейіпкердің сөзі бір адамның бұлты болып шығады
+            errs.append(f"{where} {i + 1}-кадр: екі кейіпкердің жағы бірдей ({', '.join(c[2] for c in cast)}): екеу болса «l», «r», үшеу болса «l», «c», «r»")
         if pn.get("bg", "yurt") not in BGS:
             errs.append(f"{where} {i + 1}-кадр: белгісіз сахна {pn.get('bg')}")
         for who, text in pn.get("say", []):

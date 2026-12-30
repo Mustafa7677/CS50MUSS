@@ -30,7 +30,6 @@ OUTCOME = ("1-модульдің соңында: оқу жылдамдығы м�
 KEY = "ao17:agi"
 SCRIPTS = ("assets/js/fsim.js", "assets/js/agi.js",)
 EXTRA_STYLES = ("assets/css/pro.css", "assets/css/future.css")
-HOME_ANCHOR = "future-academies"
 TOOLS = ("gd", "mlp", "attn", "claims") + M2.TOOLS + M3.TOOLS
 PACK = [
     ("gd", "Градиенттік түсу: 60 қадамда MSE ≤ 0,0002", "a01"),

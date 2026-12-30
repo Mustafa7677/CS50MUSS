@@ -93,7 +93,7 @@ test("сабақ жоспары: әр академияның әр сабағын
 
 test("жоспар қадамдары «Тақта режимімен» бір: аты, реті, минуты; форматы жоқ сабақта фильм де, комикс те аталмайды", () => {
   const L = PLAN.business.lessons[0], P = K.wingPlan("business", L, 45, C), have = C.ORDER.filter((k) => k !== "fig" || L.w.fig);
-  assert.deepStrictEqual(P.rows.map((r) => [r[0], r[1]]), C.schedule(C.picks(have, 45), 45, L.w.f[1]).map(([k, m]) => [C.STEPS[k][0], m]));
+  assert.deepStrictEqual(P.rows.map((r) => [r[0], r[1]]), C.schedule(C.picks(have, 45, L.w.s[2]), 45, L.w.f[1], L.w.s[2]).map(([k, m]) => [C.STEPS[k][0], m]));
   assert.ok(P.rows.some((r) => r[2].includes(L.w.f[0])) && P.rows.some((r) => r[4] === L.w.s[3]));
   const N = PLAN.security.lessons[0], S = K.wingPlan("security", N, 45, C);
   assert.ok(!/фильм|комикс|жағдаят/i.test(JSON.stringify(S.rows)));

@@ -1,10 +1,10 @@
 /* © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* Басты бет (index.html, tools/home_hub.py hub_html, assets/css/ao-wings-home.css). Бет JavaScript-сіз де толық оқылады; бұл файл:
      1) киіз үй мен форматтардың қойындыларын байланыстырады: қабырғаны таңдасаң, астындағы үлгі сол форматқа ауысады;
-     2) үлгінің шағын әрекеттері: аудио мен мәтіні, сөйлемді ережемен тексеру, «рас па, жалған ба», карточка;
-     3) прогресі бар оқушыға «Жалғастыру» жолағы: соңғы сабақ, көтерілген қанаттар, бүгінгі карточкалар, келесі қадам.
-   Дерек тек осы құрылғыдағы localStorage-тан оқылады, мұнда ештеңе жазылмайды. Каталог (ao-catalog.js, ao-acad.js, ao-student.js)
-   академияда прогресс бар болса ғана жүктеледі. Лекциялардағы прогресті main.js myCourses() .my-courses-қа салады. */
+     2) үлгінің шағын әрекеттері: аудио мен мәтіні, сөйлемді ережемен тексеру, «рас-жалған», карточка;
+     3) прогресі бар оқушыға «Жалғастыру» жолағы: келесі қадам (assets/js/ao-next.js, кабинетпен бір ереже), бүгінгі мақсат, қатарынан күн, қалған қанаттар.
+   Дерек тек осы құрылғыдағы localStorage-тан оқылады, мұнда ештеңе жазылмайды. Есептейтін файлдар (ao-catalog.js, ao-wings-me.js, ao-next.js)
+   бірдеңе оқылған болса ғана жүктеледі. Лекциялардағы прогресті main.js myCourses() .my-courses-қа салады. */
 (function () {
   "use strict";
   const hub = document.querySelector("main.hw");
@@ -144,7 +144,7 @@
     w.addEventListener("click", (e) => { const b = e.target.closest("[data-put]"); if (b) { t.value = b.dataset.put; draw(); } });
   })();
 
-  // Ойын: рас па, жалған ба
+  // Ойын: рас-жалған
   (function () {
     const ol = $("[data-tf]");
     if (!ol) return;
@@ -204,8 +204,9 @@
   const keys = [];
   try { for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i) || ""); } catch (e) { /* жеке режим */ }
   // «Артқа» басылып, бет жадтан қайта ашылса, жолақ ескі күйінде қалмайды
-  const state = () => keys.filter((k) => /^(ao17:|cs50kz:(progress|last|cloud))/.test(k)).concat("cs50kz:progress").map(get).join();
+  const state = () => keys.filter((k) => /^(ao17:|cs50kz:(progress|last|cloud|days|goal|academy))/.test(k)).concat("cs50kz:progress").map(get).join();
   const seen = state(), count = keys.length;
+  if (get("ao17:auth")) hub.classList.add("is-in");   // кірген адамға «кіру керек» белгісі керек емес
   window.addEventListener("pageshow", (e) => { if (e.persisted && (seen !== state() || localStorage.length !== count)) location.reload(); });
   const p = J("cs50kz:progress"), main = $("[data-main]"), strip = $("[data-back]");
   const name = typeof p.name === "string" && p.name.trim() ? p.name.trim().split(/\s+/)[0] : "";
@@ -215,89 +216,65 @@
   for (const k of keys) {
     const m = k.match(/^cs50kz:last:(python|sql|ai|web|cpp|java|en|math)$/);
     if (!m || lecture) continue;
-    const o = J(k);
-    if (typeof o.id === "string" && /^week-\d{1,3}$/.test(o.id)) lecture = m[1] + ":" + o.id;
+    const w = String(J(k).id || "").replace(m[1] + ":", "");   // main.js «python:week-3» деп жазады
+    if (/^week-\d{1,3}$/.test(w)) lecture = m[1] + ":" + w;
   }
 
-  // Форматтар: академия кілтіндегі fmt.w - {сабақ: {қанат: уақыты}}, fmt.srs - карточкалардың кестесі (assets/js/ao-wings.js)
-  const day = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const now = Date.now(), WINGS = Object.keys(TITLE), when = (v) => (typeof v === "number" && v > 0 && v <= now + 864e5 ? v : 0);
-  const visits = [], due = {};   // visits - форматы ашылған сабақтар (кейін жаңасы алынады), due - {академия: {сабақ: бүгінгі карточка саны}}
-  keys.forEach((k) => {
-    const m = /^ao17:([a-z0-9-]{1,32})$/.exec(k);
-    if (!m) return;
-    const s = J(k), f = obj(s.fmt), W = obj(f.w);
-    Object.keys(W).forEach((lid) => {
-      const w = obj(W[lid]), up = WINGS.filter((x) => when(w[x])), L = obj(obj(s.lessons)[lid]);
-      if (/^[a-z]\d\d$/.test(lid) && up.length) visits.push({ aid: m[1], lid, up, test: !!L.quiz, t: Math.max(when(L.t), ...up.map((x) => w[x])) });
-    });
-    const srs = obj(f.srs);
-    Object.keys(srs).forEach((c) => {
-      const lid = c.split("-")[0], d = obj(srs[c]).due;
-      if (typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) && d <= day && /^[a-z]\d\d$/.test(lid)) { const x = due[m[1]] = due[m[1]] || {}; x[lid] = (x[lid] || 0) + 1; }
-    });
-  });
-  visits.sort((x, y) => y.t - x.t);
-  const acad = keys.some((k) => k.startsWith("ao17:"));
-  const back = acad || read.length > 0 || !!lecture;
+  // Бірдеңе оқыған ба: академия (бетте тұрған 35-тің кілті), лекция, IELTS пен SAT, CS Universe, жаттығу не белсенді күн
+  const some = (o) => Object.keys(obj(o)).length > 0, ids = $$(".hw-ac[data-id]").map((a) => a.dataset.id).concat("prog", "tutor:v1", "lab3d");
+  const back = read.length > 0 || !!lecture || some(p.quiz) || ids.some((id) => some(J("ao17:" + id))) || some(J("cs50kz:academy").lessons)
+    || ["days", "en:ex", "math:ex"].some((k) => some(J("cs50kz:" + k))) || some(J("inside-tech:activity").days);
   if (!back) { if (!still() && !cur) yurt.classList.add("is-rise"); return; }
+
+  // Батырма мен жолақтың орны бірден дайын, сондықтан бет секірмейді; есептейтін файлдар жүктелгенше (не желі жоқта) екеуі соңғы лекцияға не «Менің оқуым» бетіне апарады
+  const fresh = [main.getAttribute("href"), main.textContent], study = base + "academy/study.html", hi = name ? `Қайта қош келдің, ${esc(name)}!` : "Қайта қош келдің!";
+  const BOOK = '<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>';
+  const [lc, lw] = lecture.includes(":") ? lecture.split(":") : ["", lecture], early = lecture ? `${base}${lc ? lc + "/" : ""}lectures/${lw}.html` : study;
   hub.dataset.state = "back";
-  const go = (href, label) => { main.href = href; main.textContent = label || "Жалғастыру"; };
-  if (lecture) {
-    const [c, w] = lecture.includes(":") ? lecture.split(":") : ["", lecture];
-    go(base + (c ? `${c}/lectures/${w}.html` : `lectures/${w}.html`));
-  }
-  if (!acad) return;
+  main.href = early;
+  main.textContent = "Жалғастыру";
+  strip.innerHTML = `${ic(BOOK)}<div><p class="hw-bk">${hi}</p><h2>Тоқтаған жеріңнен жалғастыр</h2></div><div class="hw-ba"><a class="btn gold" href="${esc(early)}">Жалғастыру</a></div><p class="hw-bm"><a href="${esc(study)}">Менің оқуым</a></p>`;
+  strip.hidden = false;
 
   const load = (rel) => new Promise((ok, bad) => { const s = document.createElement("script"); s.src = base + rel; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   // Дауысы әзірге жазылмаған сабақта «Тыңдау» жоқ: бар сабақтардың тізімі бетте тұр (home_hub.py: data-voiced="business finance:f07,f08")
   const voice = (hub.dataset.voiced || "").split(" ").map((x) => x.split(":"));
   const voiced = (aid, lid) => voice.some(([a, l]) => a === aid && (!l || l.split(",").includes(lid)));
-  const need = (g, rel) => () => (window[g] ? null : load(rel));
-  Promise.resolve().then(need("AO_CATALOG", "assets/js/ao-catalog.js")).then(need("AOAcad", "assets/js/ao-acad.js")).then(need("AOStudent", "assets/js/ao-student.js")).then(() => {
-    const X = window.AOAcad, S = window.AOStudent;
-    if (!X || !S) return;
-    const dg = X.fromLocal(window.localStorage);
+  const need = (g, rel) => (window[g] ? null : load(rel));
+  Promise.all([need("AO_CATALOG", "assets/js/ao-catalog.js"), need("AO17Me", "assets/js/ao-wings-me.js"), need("AO17Next", "assets/js/ao-next.js")]).then(() => {
+    // Негізгі әрекет кабинет пен «Менің оқуым» бетіндегімен бір ережеден (ao-next.js); мақсат пен қатарынан күн жолақта бөлек тұр
+    const Me = window.AO17Me, { signals: S, me: R, steps } = window.AO17Next.local({ goalShown: true }), step = steps[0];
+    if (!step || step.id === "start") {   // кілт бар, бірақ ештеңе оқылмаған: бәрі жаңа қолданушыдағыдай
+      hub.dataset.state = "new"; strip.hidden = true; main.setAttribute("href", fresh[0]); main.textContent = fresh[1];
+      return;
+    }
     // академия карточкаларындағы прогресс
-    X.academies().forEach((a) => {
-      const c = $(`.hw-ac[data-id="${a.id}"]`), st = c && X.academyStats(a, dg);
-      if (!st || !st.total || !(st.done || st.started)) return;
-      c.insertAdjacentHTML("beforeend", `<span class="hw-ap" style="--p:${Math.round((100 * st.done) / st.total)}%">${st.done} / ${st.total} сабақ аяқталды<i></i></span>`);
+    R.started.filter((a) => a.type !== "course" && a.total && a.done + a.begun).forEach((a) => {
+      const c = $(`.hw-ac[data-id="${a.id}"]`);
+      if (c) c.insertAdjacentHTML("beforeend", `<span class="hw-ap" style="--p:${Math.round((100 * a.done) / a.total)}%">${a.done} / ${a.total} сабақ аяқталды<i></i></span>`);
     });
-    // соңғы сабақ: форматы ашылған сабақ, ол толық біткен болса - келесісі
-    const ORDER = ["f", "r", "c", "t", "s", "g", "k", "a"], AT = { r: "#s1", t: "#tool" };
-    const last = visits.find((x) => X.find(`${x.aid}/${x.lid}`)), next = S.resume(X, dg);
-    let v = null;
-    if (last && !(next && next.last > last.t)) {   // содан кейін басқа сабақтың тесті тапсырылса, жолақ соны жалғастырады
-      const hit = X.find(`${last.aid}/${last.lid}`), have = ORDER.filter((k) => k !== "a" || last.up.includes("a") || voiced(last.aid, last.lid));
-      const k = have.find((x) => !last.up.includes(x));
-      if (k || !last.test) {
-        v = { a: hit.a, L: hit.L, up: last.up, n: last.up.length, all: have.length, test: last.test, hash: k ? AT[k] || "#wp-" + k : "#quiz",
-          step: k ? `Келесі қадам: ${TITLE[k]}` : "Келесі қадам: тест, шаңырақты көтер", k: "Соңғы сабағың" };
-      }
-    }
-    if (!v && next) v = { a: next.a, L: next.L, hash: "", step: `${next.done} / ${next.total} сабақ аяқталды`, k: next.kind === "started" ? "Басталған сабақ" : "Келесі сабақ" };
-    if (!v) return;
-    const href = base + X.href(v.a, v.L) + v.hash;
-    go(href);
-    if (v.up) {
+    // сабақтың қанаттары: көтерілгені, барлығы, қалғаны
+    const wings = (L) => { const all = ["f", "r", "c", "t", "s", "g", "k", "a"].filter((k) => k !== "a" || L.w.includes("a") || voiced(L.aid, L.id)); return { up: L.w.length, all: all.length, left: all.filter((k) => !L.w.includes(k)) }; };
+    const winged = R.recent.filter((L) => L.type === "skill" && L.w.length), last = winged[0], now = winged.find((L) => step.href.split("#")[0] === L.href);
+    const more = steps.slice(1).map((x) => [x.href, x.title]);
+    if (last) {
+      const w = wings(last);
       yurt.classList.add("is-back");
-      if (v.all < 8) wall("a").classList.add("off");
-      v.up.forEach((k) => $$(`[data-w="${k}"], [data-spill="${k}"]`, yurt).forEach((e) => e.classList.add("on")));
-      if (v.test) wall("top").classList.add("on");
-      rest = `Соңғы сабағыңда <b>${v.n} / ${v.all} қанат</b> көтерілді${v.test ? ", шаңырақ орнында" : ""}.`;
+      if (w.all < 8) wall("a").classList.add("off");
+      last.w.forEach((k) => $$(`[data-w="${k}"], [data-spill="${k}"]`, yurt).forEach((e) => e.classList.add("on")));
+      if (last.done) wall("top").classList.add("on");
+      rest = `Соңғы сабағыңда <b>${w.up} / ${w.all} қанат</b> көтерілді${last.done ? ", шаңырақ орнында" : ""}.`;
       if (!cur) say("");
+      if (last.done && w.left.length) more.push([`${last.href}#${Me.ANCHOR[w.left[0]]}`, `«${last.t}» сабағында ${w.left.length} қанат қалды`]);   // тесті тапсырылған сабақ: қосымша сілтеме ғана
     }
-    // бүгінгі карточка: бір сабақтікі болса - сол сабаққа, бірнешеуінікі болса - академияның қайталау бетіне (саны сол бетте көрінетінімен бірдей)
-    const cards = Object.keys(due).map((aid) => {
-      const l = Object.keys(due[aid]).filter((x) => X.find(`${aid}/${x}`));
-      return { n: l.reduce((n, x) => n + due[aid][x], 0), to: `academy/${aid}/` + (l.length === 1 ? `${l[0]}.html#wp-k` : "review.html") };
-    }).filter((x) => x.n).sort((x, y) => y.n - x.n)[0];
-    strip.innerHTML = `${v.up ? `<div class="hw-bw" aria-hidden="true">${Array.from({ length: v.all }, (_, i) => `<i${i < v.n ? ' class="on"' : ""}></i>`).join("")}</div>` : `<svg class="hw-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>`}
-      <div><p class="hw-bk">${name ? `Қайта қош келдің, ${esc(name)}! ` : ""}${v.k}</p>
-        <h2><a href="${esc(base + X.href(v.a, v.L))}">${esc(v.L.t || v.L.id)}</a></h2>
-        <p class="hw-bm"><span>${esc(v.a.kk)}</span>${v.up ? `<span>${v.n} / ${v.all} қанат${v.test ? ", шаңырақ орнында" : ""}</span>` : ""}${cards ? `<a href="${esc(base + cards.to)}">Бүгін қайталайтын ${cards.n} карточка</a>` : ""}<a href="${esc(base)}academy/study.html">Менің прогресім</a></p></div>
-      <div class="hw-ba"><a class="btn gold" href="${esc(href)}">Жалғастыру</a><span>${esc(v.step)}</span></div>`;
-    strip.hidden = false;
-  }).catch(() => { /* желі жоқ: жолақ жасырын қалады */ });
+    more.push(["academy/study.html", "Менің оқуым"]);
+    const href = base + step.href, bar = now && wings(now);
+    main.href = href;
+    main.setAttribute("aria-label", `Жалғастыру: ${step.title}`);
+    strip.innerHTML = `${bar ? `<div class="hw-bw" aria-hidden="true">${Array.from({ length: bar.all }, (_, i) => `<i${i < bar.up ? ' class="on"' : ""}></i>`).join("")}</div>` : ["cards", "review", "miss"].includes(step.id) ? Me.icon("k", "hw-ic") : ic(BOOK)}
+      <div><p class="hw-bk">${hi}</p><h2>${esc(step.title)}</h2><p>${bar ? `${bar.up} / ${bar.all} қанат. ` : ""}${esc(step.why)}</p></div>
+      <div class="hw-ba"><a class="btn gold" href="${esc(href)}">${esc(step.cta)}</a></div>
+      <div class="hw-day"><p>${S.today >= S.goal ? `Бүгінгі мақсат орындалды: <b>${S.today}</b> әрекет` : `Бүгінгі мақсат: <b>${S.today} / ${S.goal}</b> әрекет`}</p><i style="--p:${Math.min(100, Math.round((100 * S.today) / S.goal))}%" aria-hidden="true"></i>${S.streak ? `<p><b>${S.streak}</b> күн қатарынан</p>` : ""}</div>
+      <p class="hw-bm">${more.map((x) => `<a href="${esc(base + x[0])}">${esc(x[1])}</a>`).join("")}</p>`;
+  }).catch(() => { /* желі жоқ: батырма мен жолақ жоғарыда қойылған күйінде қалады */ });
 })();

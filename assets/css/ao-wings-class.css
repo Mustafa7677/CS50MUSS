@@ -143,17 +143,19 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 
 /* үлгі, құрал, ойын */
 .wt-md { display: grid; gap: .8em; }
+.wt-ld { max-width: 62ch; color: var(--muted); }
 .wt-st { display: flex; gap: 6px; } .wt-st i { flex: 0 1 44px; height: 6px; border-radius: 4px; background: color-mix(in srgb, var(--text) 16%, transparent); } .wt-st .on { background: var(--in); }
 .wt-fx { padding: .8em 1em; border: 2px solid var(--ln); border-radius: 14px; background: var(--surface); font: 600 1.16em/1.45 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: break-word; }
 .wt-fx.is-code { font: 500 1em/1.5 var(--mono, monospace); background: var(--code-bg); color: var(--code-text); }
 .wt-s.is-tool { justify-content: flex-start; }
 .wt-tool { display: grid; gap: .5em; } .wt-tool > .mk { font-size: 1rem; min-width: 0; }
 .wt-tool.wt-tool .mk-tool { margin: 0; padding: 0; border: 0; background: none; transform: none; box-shadow: none; }
-.wt-tool .mk-app { font-size: 1rem; line-height: 1.5; }
-@media (min-width: 900px) and (min-height: 600px) { .wt-tool .mk-app { zoom: 1.6; } }
+.wt-tool .mk-app { font-size: 1rem; line-height: 1.5; } .wt-tool .mk-tool { overflow-x: auto; }
+/* --z экранның өлшемінен шығады (scale); ойын сыймаса, одан әрі кішірейеді (fit) */
+@media (min-width: 900px) and (min-height: 600px) { .wt-tool .mk-app { zoom: var(--z, 1.6); } }
 .wt-s.is-game { justify-content: stretch; } .wt-game { width: 100%; } .wt-game .ug { max-width: none; }
 @media (min-width: 900px) and (min-height: 600px) {
-  .wt-game .ug { zoom: 1.6; font-size: 1.08rem; }
+  .wt-game .ug { zoom: var(--z, 1.6); font-size: 1.08rem; }
   .wt-game .ug:has(.g-arqan) .ug-bar, .wt-game .g-arqan .ug-how { display: none; }
   /* топтың ұпайы арқанның екі жағында тұрады: сұрақ, нұсқалар мен түсіндірме бір экранға сыяды */
   .wt-game .g-arqan { grid-template: "st st" auto "q q" auto "o o" auto "r nx" auto / minmax(0, 1fr) auto; gap: 8px 12px; }
@@ -177,6 +179,9 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 .wt-sum li::before { content: ""; position: absolute; left: 0; top: .52em; width: .42em; height: .42em; border-radius: 50%; background: var(--in); }
 .wt-qr { width: min(46vh, 34vw); } .wt-qi { padding: 10px; border-radius: 12px; background: #fff; } .wt-qi svg { display: block; width: 100%; height: auto; stroke: none; }
 .wt-qr figcaption { margin-top: .5em; font-size: .92em; line-height: 1.36; } .wt-qr b { display: block; } .wt-qr small { display: block; margin-top: .3em; color: var(--muted); font-size: max(15px, .62em); overflow-wrap: anywhere; }
+
+/* қара экран: пульттің «.» не B түймесі */
+.wt .wt-dark { position: absolute; inset: 0; z-index: 5; display: grid; align-items: end; width: 100%; padding: 0 24px 22px; border: 0; border-radius: 0; background: #000; color: #8d8d8d; font-size: 16px; font-weight: 500; text-align: left; outline: none; }
 
 /* ---------------------------------------------------------------- дайындық */
 .wt-s.is-prep { font-size: clamp(17px, min(2.7vh, 2vw), 34px); }
@@ -215,6 +220,6 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 @media (max-height: 480px) {
   .wt-top { flex-wrap: nowrap; padding: 0 8px; } .wt-top nav { order: 0; flex: 1 1 auto; } .wt-rail span { display: none; }
   .wt-ft { flex-wrap: nowrap; min-height: 0; padding: 2px 8px 4px; } .wt-note { flex: 1 1 auto; min-height: 0; max-height: 2.6em; overflow: auto; font-size: 13px; line-height: 1.3; } .wt-ft [data-wta=next] { flex: 0 0 auto; }
+  .wt-ring { display: none; } .wt-o li { grid-template-columns: auto minmax(0, 1fr) auto; } .wt-n { grid-column: auto; } .wt-o { gap: 6px; }
 }
 @media (max-width: 700px), (max-height: 480px) { .wt-keys { display: none; } }
-@media (min-width: 900px) and (min-height: 600px) and (max-aspect-ratio: 3/2) { .wt-game .ug { zoom: 1.45; } }

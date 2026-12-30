@@ -163,7 +163,10 @@ def md(text, hshift=1):
             while i < n and lines[i].startswith(">"):
                 buf.append(lines[i][1:].lstrip())
                 i += 1
-            out.append("<blockquote>" + "".join(f"<p>{inline(b)}</p>" for b in buf if b.strip()) + "</blockquote>")
+            kind = next((c for ch, c in (("💡", "is-tip"), ("⚠", "is-warn")) if buf and buf[0].startswith(ch)), "")   # эмодзи орнына сызба белгі (lab3d.css)
+            if kind:
+                buf[0] = buf[0].lstrip("💡⚠\ufe0f ")
+            out.append(f"<blockquote{f' class={chr(34)}{kind}{chr(34)}' if kind else ''}>" + "".join(f"<p>{inline(b)}</p>" for b in buf if b.strip()) + "</blockquote>")
             continue
         if ln.lstrip().startswith("|"):
             rows = []
@@ -431,14 +434,14 @@ def hub_page(page):
     secnav = "".join(f'<a href="#{h}">{E(t)}</a>' for h, t in [("labs", f"{len(labs)} зертхана"), *[(g, short) for g, _, short, _ in IC.GROUPS], ("all", f"{n_l} сабақ")])
     body = f"""  <div class="layout single">
     <article class="content l3 l3-hub" id="main">
-      <p class="ac-crumb"><a href="../../platform.html#tech-academies">Академиялар</a> / 3D зертханалар</p>
+      <p class="ac-crumb"><a href="../../academies.html?g=tech">Академиялар</a> / 3D зертханалар</p>
       <header class="l3-hero{" l3-hero-x" if home or poster else ""}{" l3-hero-p" if poster else ""}">
         <div class="l3-hx">
           <p class="l3-k">Технология академияларының 3D зертханалары</p>
           <h1>AO17 3D зертханалары</h1>
           <p class="l3-lede">Процессордың, желінің, дерекқордың, нейрон желісінің ішін 3D симуляцияда көріп, өлшейсің. Әр зертхана - бір академияның өзегі: жасанды интеллекттен инженерияға дейін {len(AC.ACADEMIES)} технология академиясы осы зертханаларға сүйенеді. Бұл әрі AO17 CS курсының 2-бөлімі: бірінші бөлімде логикадан жүйеге дейін жүрдің, енді машинаның ішіне кіресің.</p>
           <ul class="l3-stats"><li><b>{len(labs)}</b><span>зертхана</span></li><li><b>{n_l}</b><span>сабақ</span></li><li><b>{n_q}</b><span>тест сұрағы</span></li><li><b>{len(IC.FEATURES)}</b><span>ойын мен құрал</span></li></ul>
-          <p class="l3-cta"><a class="btn gold" href="{first}">Бірінші сабақтан бастау</a> <a class="btn secondary" href="../../platform.html#tech-academies">Академиялар</a> <a class="btn secondary" href="app/index.html">3D қолданбаны ашу</a></p>
+          <p class="l3-cta"><a class="btn gold" href="{first}">Бірінші сабақтан бастау</a> <a class="btn secondary" href="../../academies.html?g=tech">Академиялар</a> <a class="btn secondary" href="app/index.html">3D қолданбаны ашу</a></p>
         </div>
         {(f'<a class="l3-hshot l3-hpos" href="../../posters.html#cs-3d" aria-label="2-бөлімнің комикс-мұқабасы (афиша)"><img src="{poster}" alt="AO17 CS, 2-бөлімнің мұқабасы «AO17 3D зертханалары»: изометриялық чип ішінде ALU, кэш, жад және желі, қасында Төлеген мен Қызжібек" width="1000" height="1500"></a>' if poster
           else f'<a class="l3-hshot" href="app/index.html" aria-label="3D қолданбаның басты бетін ашу"><img src="{home}" alt="AO17 3D қолданбасының басты беті: 3D чип" width="560" height="350"></a>' if home else "")}

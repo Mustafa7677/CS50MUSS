@@ -35,6 +35,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools/academy"))
 import cast as CAST   # noqa: E402
+import inside_fixes   # noqa: E402 - tools/inside_fixes.py (скрипттің өз бумасы sys.path-та тұр)
 APP = ROOT / "academy/3d/app"
 DATA = ROOT / "tools/academy/data/inside_lessons.json"
 MEDIA = ROOT / "tools/academy/data/inside_media.json"
@@ -296,6 +297,7 @@ def main():
     (APP / "SOURCE.json").write_text(json.dumps({"repo": "https://github.com/Mustafa7677/3d-learning-", "commit": commit,
                                                  "build": "FULL_HTML=1 pnpm --filter @inside-tech/web build:artifact",
                                                  "ao17": "Ұстаз кейіпкері алынған (strip_ustaz); тақырып 721-1440px-те бір қатарда (ao17_patches); зертхана мен сабақ атаулары қазақша (kazakh_titles); бренд AO17 (rebrand_bundle); кейіпкерлер Төлеген мен Қызжібек (rename_cast)"}, indent=1) + "\n", encoding="utf-8")
+    inside_fixes.apply()   # AO17-де тексеру кезінде табылған түзетулер (inside_fixes.json): түпнұсқада түзетілгенше қайта қолданылады
     print("sync_inside: дайын ->", APP.relative_to(ROOT), ",", DATA.relative_to(ROOT), "және", MEDIA.relative_to(ROOT))
 
 

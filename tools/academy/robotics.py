@@ -30,7 +30,6 @@ OUTCOME = ("1-модульдің соңында: сенсор қатесіне �
 KEY = "ao17:robotics"
 SCRIPTS = ("assets/js/fsim.js", "assets/js/robotics.js",)
 EXTRA_STYLES = ("assets/css/pro.css", "assets/css/future.css")
-HOME_ANCHOR = "future-academies"
 TOOLS = ("sensor", "pid", "arm", "plan") + M2.TOOLS + M3.TOOLS
 PACK = [
     ("sensor", "Сенсор: RMSE ≤ 5 см және ең үлкен қате ≤ 10 см", "r01"),

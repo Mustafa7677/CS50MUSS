@@ -220,7 +220,7 @@
     const back = undo ? '<p class="au-undo" role="status">Тапсырма өшірілді. <button type="button" class="au-link-b" data-au-undo>Қайтару</button></p>' : "";
     if (!rows.length) { box.innerHTML = back + '<p class="au-empty">Мұғалімнің QR-кодын телефон камерасымен сканерлесең, тапсырма осында жазылады.</p>'; return; }
     box.innerHTML = back + rows.map((r) => {
-      const open = r.s.items.find((it) => !it.done), when = r.t.d ? `${day(r.t.d)} дейін` : "";
+      const open = r.s.items.find((it) => !it.done), when = r.t.d ? `Мерзімі: ${day(r.t.d)}` : "";
       return `<article class="au-task${r.s.complete ? " done" : ""}"><header><h3>${esc(r.t.t)}</h3><p>${[r.t.c, when].filter(Boolean).map(esc).join(" · ")}${r.s.late ? '<em class="au-late">мерзімі өтті</em>' : ""}</p></header>
         ${r.t.m ? `<p class="au-msg">${esc(r.t.m)}</p>` : ""}
         <ol>${r.s.items.map((it) => {
@@ -277,7 +277,7 @@
       const code = encodeTask({ c: v("c"), t: v("t") || one, d: v("d"), m: v("m"), k: ks, f: !film.hidden && $("[name=f]", f).checked ? 1 : 0 });
       if (!code) { out.innerHTML = '<p class="au-err" role="alert">Кемінде бір сабақты белгіле.</p>'; return; }
       const url = ROOT + "auyl.html#task=" + code, t = decodeTask(code) || { t: one || "Тапсырма", c: "", d: "", m: "" };
-      out.innerHTML = `<div class="au-qrbox"><div class="au-qrimg"></div><div class="au-qrt"><h3 tabindex="-1">${esc(t.t)}</h3><p class="au-qm">${[t.c, t.d ? day(t.d) + " дейін" : "", `${ks.length} сабақ`].filter(Boolean).map(esc).join(" · ")}</p>
+      out.innerHTML = `<div class="au-qrbox"><div class="au-qrimg"></div><div class="au-qrt"><h3 tabindex="-1">${esc(t.t)}</h3><p class="au-qm">${[t.c, t.d ? "Мерзімі: " + day(t.d) : "", `${ks.length} сабақ`].filter(Boolean).map(esc).join(" · ")}</p>
           <ul>${ks.slice(0, 8).map((k) => `<li>${esc(label(k)[0])}</li>`).join("")}${ks.length > 8 ? `<li>тағы ${ks.length - 8}</li>` : ""}</ul>
           <p class="au-how">Оқушы телефон камерасымен сканерлейді, тапсырма соның құрылғысына жазылады.</p>
           <label class="au-f au-noprint" for="au-link">Сілтемесі<input id="au-link" class="au-link" readonly value="${esc(url)}"></label>

@@ -27,7 +27,6 @@ OUTCOME = ("1-модульдің соңында: «Себет» 1.5-тің те�
 KEY = "ao17:qa"
 SCRIPTS = ("assets/js/qa.js",)
 EXTRA_STYLES = ("assets/css/pro.css",)
-HOME_ANCHOR = "pro-academies"   # басты беттегі «Кәсіби IT академиялары» блогы
 TOOLS = ("quality", "reqs", "bva", "dtable", "pyramid", "arena", "release", "cases", "promo", "plan")
 PACK = [
     ("reqs", "Талап сүзгісі: 10 екі мағыналы бөліктің кемінде 8-і табылды, артық белгі 2-ден аспайды", "q02"),

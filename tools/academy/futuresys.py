@@ -28,7 +28,6 @@ OUTCOME = ("1-модульдің соңында: кезек пен сыйымд�
 KEY = "ao17:future"
 SCRIPTS = ("assets/js/fsim.js", "assets/js/future.js",)
 EXTRA_STYLES = ("assets/css/pro.css", "assets/css/future.css")
-HOME_ANCHOR = "future-academies"
 TOOLS = ("traffic", "solar", "orbit", "lake") + M2.TOOLS + M3.TOOLS
 PACK = [
     ("traffic", "Бағдаршам: орташа күту ≤ 20 с, кезек ≤ 10 көлік, әр жасыл ≥ 15 с", "f01"),

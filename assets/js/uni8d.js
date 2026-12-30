@@ -148,7 +148,7 @@
       return o.link ? `<a href="#${o.link}-d${i + 1}" aria-label="${i + 1}D: ${d[0]}${done[i] ? ", орындалды" : ""}">${poly}</a>` : poly;
     }).join("");
     const n = done.filter(Boolean).length;
-    return `<svg class="w8-oct" viewBox="0 0 100 100" role="img" aria-label="8D: ${n} / 8 өлшем">${seg}<text x="50" y="55" text-anchor="middle" class="w8-oct-n">${n}D</text></svg>`;
+    return `<svg class="w8-oct" viewBox="0 0 100 100" role="${o.link ? "group" : "img"}" aria-label="8D: ${n} / 8 өлшем">${seg}<text aria-hidden="true" x="50" y="55" text-anchor="middle" class="w8-oct-n">${n}D</text></svg>`;
   }
   const reduce = () => G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -181,7 +181,7 @@
         ${card(3, `<p class="w8-goal"><b>Мақсат:</b> ${esc(D.goal || "")} <span data-goal aria-live="polite"></span></p>
           <p class="w8-lock" data-lock>Алдымен 2D-де болжа: болжам жасаған ми нәтижені әлдеқайда жақсы есте сақтайды.</p>
           <div class="u8-stage"><canvas class="w8-cv u8-cv" height="${L.h || 280}" data-h="${L.h || 280}" tabindex="0" role="img" aria-label="${esc(D.see || "3D сахна")}. Айналдыру: тышқанмен не саусақпен сүйре, не көрсеткі пернелері."></canvas>
-          <p class="u8-rot"><button type="button" class="btn secondary" data-rot="-1" aria-label="Солға айналдыру">⟲</button> <button type="button" class="btn secondary" data-rot="1" aria-label="Оңға айналдыру">⟳</button> <button type="button" class="btn secondary" data-tilt aria-label="Көру бұрышын ауыстыру">Жоғарыдан / қырынан</button> <span class="w8-note">3D сахнаны сүйреп айналдыр.</span></p></div>
+          <p class="u8-rot"><button type="button" class="btn secondary" data-rot="-1" aria-label="Солға айналдыру">⟲</button> <button type="button" class="btn secondary" data-rot="1" aria-label="Оңға айналдыру">⟳</button> <button type="button" class="btn secondary" data-tilt aria-label="Жоғарыдан / қырынан: көру бұрышын ауыстыру">Жоғарыдан / қырынан</button> <span class="w8-note">3D сахнаны сүйреп айналдыр.</span></p></div>
           <p class="w8-read" data-read aria-live="polite"></p>
           <div class="w8-sls">${sliders}</div>`)}
         ${card(4, `<div class="u8-chat"><p class="u8-who">${esc(ro.who)}</p><p class="u8-say">${esc(ro.say)}</p></div>

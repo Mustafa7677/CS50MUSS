@@ -25,8 +25,17 @@ test("бос прогресс: «Орын таңдалды», 0 әрекет, с
   await expect(p.locator("#yurt-stage")).toHaveText("Орын таңдалды");
   await expect(p.locator("#yurt-total")).toHaveText("0");
   await expect(p.locator("#yurt-streak")).toHaveText("0");
-  await expect(p.locator("#yurt-light")).toContainText("Шаңырақ тыныш");
-  expect((await fingerprint(p)).lit, "аспандағы жұлдыздар мен ай салынған").toBeGreaterThan(20);
+  await expect(p.locator("#yurt-light")).toContainText("3 әрекеттен кейін кереге тұрғызылады");
+  expect((await fingerprint(p)).lit, "ашық қағаздағы сызба: қара төртбұрыш емес").toBeGreaterThan(54 * 68 * .8);
+  // бос орынды бөлісуге шақырмайды: алтын батырма - сабақ, сурет пен бөлісу бірінші кезеңнен бастап
+  await expect(p.locator("#yurt-go")).toHaveClass("btn gold");
+  await expect(p.locator("#yurt-go")).toHaveText("Бір сабақ оқып, үйді өсіру");
+  for (const id of ["share", "dl", "wa", "tg"]) await expect(p.locator("#yurt-" + id)).toBeHidden();
+  await p.evaluate(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1, "week-2": 1 }, quiz: {} })));
+  await p.reload();
+  await expect(p.locator("#yurt-stage")).toHaveText("Кереге тұрғызылды");
+  await expect(p.locator("#yurt-share")).toBeVisible();
+  await expect(p.locator("#yurt-go")).toHaveClass("btn secondary");
   expect(errors).toEqual([]);
   await c.close();
 });
@@ -81,6 +90,7 @@ test("көрсетілім режимі: ескерту көрінеді, бөл
 test("бөлісу: сурет жүктеледі (PNG, 1080×1350), WhatsApp/Telegram сілтемесінде мәтін мен сайт мекенжайы бар", async ({ browser }) => {
   const c = await browser.newContext({ acceptDownloads: true, reducedMotion: "reduce" });
   await blockFonts(c);
+  await c.addInitScript(() => localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1, "week-2": 1 }, quiz: {} })));   // бөлісу бірінші кезеңнен бастап
   await c.addInitScript(() => { try { delete Navigator.prototype.canShare; Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }); } catch (e) { /* */ } });
   const p = await c.newPage(); const errors = collectErrors(p);
   await p.goto("yurt.html");

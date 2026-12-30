@@ -273,7 +273,7 @@
       const b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-add")) { if (list.length < 12) list.push(root.querySelector("[name=add]").value); draw(); return; }
       if (b.dataset.mv) { const i = +b.dataset.i, j = i + +b.dataset.mv; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; draw(`[data-i="${j}"][data-mv="${b.dataset.mv}"]`); return; }
-      if (b.dataset.rm) { list.splice(+b.dataset.rm, 1); draw("[data-add]"); }
+      if (b.dataset.rm) { list.splice(+b.dataset.rm, 1); draw(); }
     });
     draw();
   };
@@ -311,7 +311,7 @@
         root.querySelectorAll("textarea").forEach((t) => { t.value = ""; });
         draw(); root.querySelector("[name=w]").focus(); return;
       }
-      if (b.dataset.rm) { saved.splice(+b.dataset.rm, 1); draw(); root.querySelector("[data-add]").focus(); }
+      if (b.dataset.rm) { saved.splice(+b.dataset.rm, 1); draw(); }
     });
     draw();
   };

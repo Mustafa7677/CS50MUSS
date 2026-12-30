@@ -35,7 +35,7 @@ test("20 минуттық сабақ пернемен басынан соңын�
       if (m.scrollWidth > m.clientWidth + 1) out.push("ені асты");
       if (!h.matches(".is-game, .is-film, .is-tool") && m.scrollHeight > m.clientHeight + 2) out.push(`биіктігі асты: ${m.scrollHeight} > ${m.clientHeight}`);
       // Мазмұн мәтіні: көмекші батырма (+1), сілтеме мен фильмнің басқаруы есепке кірмейді
-      if (!h.matches(".is-film, .is-game, .is-fig")) h.querySelectorAll("h2:not(.mk-sr), blockquote, .wt-opt, .wt-say p, .wt-cap, .wt-cq, .wt-ch, .wt-rv, .wt-sum li, .wt-gl").forEach((e) => { const f = parseFloat(getComputedStyle(e).fontSize); if (e.getClientRects().length && f < 28) out.push(`${f}px: ${e.textContent.slice(0, 40)}`); });
+      if (!h.matches(".is-film, .is-game, .is-fig")) h.querySelectorAll("h2:not(.mk-sr), blockquote, .wt-opt, .wt-ld, .wt-say p, .wt-cap, .wt-cq, .wt-ch, .wt-rv, .wt-sum li, .wt-gl").forEach((e) => { const f = parseFloat(getComputedStyle(e).fontSize); if (e.getClientRects().length && f < 28) out.push(`${f}px: ${e.textContent.slice(0, 40)}`); });
       return { k, out };
     });
     seen.add(r.k.replace(/\s*\d+$/, ""));
@@ -44,7 +44,7 @@ test("20 минуттық сабақ пернемен басынан соңын�
     await page.keyboard.press("PageDown");
   }
   expect(bad).toEqual([]);
-  expect([...seen]).toEqual(["Кіріспе", "Фильм", "Жағдаят", "Ойын", "Шығу сұрағы", "Қорытынды"]);
+  expect([...seen]).toEqual(["Кіріспе", "Фильм", "Жағдаят", "Топтық ойын", "Шығу сұрақтары", "Қорытынды"]);
   await expect(page.locator(".wt")).toHaveCount(0);
   expect(page.url()).not.toContain("taqta");
   // Фильм өз орнына қайтты, бет қайтадан белсенді
@@ -66,7 +66,7 @@ test("қол санау: жағдаятта ең көп дауыс алған н
   await expect(page.locator(".wt-ch")).toBeVisible();
   expect(txt).toContain((await page.locator(".wt-ch").innerText()).replace(/\s+/g, " ").slice(0, 20));
   await expect(page.locator(".wt-cq")).not.toBeEmpty();
-  await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').click();
+  await page.locator('.wt-rail [aria-label^="Шығу сұрақтары"]').click();
   for (let i = 0; i < 3; i++) {
     for (const k of ["1", "1", "1", "2"]) await page.keyboard.press(k);
     await expect(page.locator(".wt-rv")).toBeHidden();
@@ -173,7 +173,7 @@ for (const [w, h, theme] of [[1366, 768, "light"], [1024, 768, "dark"], [390, 84
       await look(await step(page).innerText());
     }
     // Жауабы ашылғанда түсіндірмесі экранда көрінеді, кіші экранда да
-    await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').evaluate((b) => b.click());
+    await page.locator('.wt-rail [aria-label^="Шығу сұрақтары"]').evaluate((b) => b.click());
     await page.keyboard.press("PageDown");
     await expect(page.locator(".wt-rv")).toBeInViewport({ ratio: .9 });
     expect(await axe(page), "жауабы ашылған сұрақ").toEqual([]);
@@ -219,7 +219,7 @@ test("артқа қайту мен соңы: браузердің «артқа»
   await expect(page.locator(".wt.is-prep")).toBeVisible();
   await page.locator('[data-wtm="20"]').click();
   await page.locator('[data-wta="begin"]').click();
-  await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').click();
+  await page.locator('.wt-rail [aria-label^="Шығу сұрақтары"]').click();
   // жауабы ашылған соң басылған сан пернесі қолды көбейтпейді
   await page.keyboard.press("1"); await page.keyboard.press("PageDown"); await page.keyboard.press("1"); await page.keyboard.press("1");
   expect((await page.locator(".wt-n input").evaluateAll((x) => x.map((i) => +i.value))).reduce((a, b) => a + b, 0)).toBe(1);
@@ -236,6 +236,7 @@ test("бос жерді басқан соң да пернелер жұмыс і�
   await page.locator('[data-wta="begin"]').click();
   const over = () => page.locator(".wt-m").evaluate((m) => m.scrollHeight - m.clientHeight);
   await expect.poll(over).toBeLessThanOrEqual(1);
+  expect(await page.locator(".wt-gl").evaluate((x) => parseFloat(getComputedStyle(x).fontSize))).toBeGreaterThanOrEqual(28);
   await page.locator(".wt-note").click();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".wt-claim")).toBeVisible();
@@ -245,4 +246,100 @@ test("бос жерді басқан соң да пернелер жұмыс і�
   await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
   await page.setViewportSize({ width: 740, height: 360 });
   await expect.poll(() => page.locator(".wt-m").evaluate((m) => m.clientHeight)).toBeGreaterThan(230);
+});
+
+test("пультпен фильм: бастау, сұрақтың жауабы, жалғастыру, сосын ғана келесі слайд; 1-3 нұсқаны таңдайды; артқа - сахна мен қайта қойылған сұрақ", async ({ page }) => {
+  await openClass(page, "academy/business/b01.html?taqta=1");
+  await page.locator('[data-wta="begin"]').click();
+  await page.locator('.wt-rail [aria-label^="Фильм"]').click();
+  const v = page.locator(".wt .wv"), key = (k) => page.keyboard.press(k), note = page.locator(".wt-note");
+  // Дауысты күтпей, сұрақтың алдына апарамыз
+  const toAsk = () => page.evaluate(() => { const f = window.AO17Wings.film, i = JSON.parse(document.getElementById("wg-data").textContent).film.ask[0]; f.go(i); f.seek(f.__b(i) - .3); });
+  await expect(v).toHaveAttribute("data-st", "poster");
+  await key("PageDown");
+  await expect(v).toHaveAttribute("data-st", "play");
+  await key("PageDown");                                             // ойнап тұрғанда бір рет басу фильмді тастап кетпейді
+  await expect(note).toContainText("тағы бір рет");
+  await expect(step(page)).toContainText("Фильм");
+  await toAsk();
+  await expect(v).toHaveAttribute("data-st", "ask");
+  await expect(note).toContainText("1-3");
+  await key("PageDown");                                             // жауабын ашу
+  await expect(page.locator(".wt .wv-ask .ok")).toHaveCount(1);
+  await expect(page.locator(".wt .wv-ask .no")).toHaveCount(0);
+  await expect(page.locator(".wt .wv-af")).toContainText("Дұрыс жауабы осы.");
+  await key("PageUp");                                               // сұрақтың алдындағы сахна қайта жүреді, сұрақ қайта қойылады
+  await expect(v).toHaveAttribute("data-st", "play");
+  await toAsk();
+  await expect(v).toHaveAttribute("data-st", "ask");
+  await key("2");
+  await expect(page.locator(".wt .wv-ao button").nth(1)).toHaveClass(/ok|no/);
+  await key("PageDown");                                             // жалғасады
+  await expect(v).toHaveAttribute("data-st", "play");
+  await page.evaluate(() => { const f = window.AO17Wings.film; f.seek(f.total - .1); });
+  await expect(v).toHaveAttribute("data-st", "end");
+  await key("PageDown");
+  await expect(step(page)).toContainText("Комикс");
+  await key("PageUp");
+  await expect(step(page)).toContainText("Фильм");
+  await key("PageUp");                                               // біткен фильмнен артқа - алдыңғы слайд
+  await expect(step(page)).toContainText("Кіріспе");
+});
+
+test("бет жаңарса, сабақ сол жерінен жалғасады; пульттің F5, «.» мен B түймелері; сілтемемен жаңадан ашқанда - жаңа сынып", async ({ page }) => {
+  await openClass(page, "academy/business/b01.html?taqta=1");
+  await page.keyboard.press("F5");                                   // «көрсетуді бастау»
+  await expect(page.locator(".wt.is-prep")).toHaveCount(0);
+  await page.locator('.wt-rail [aria-label^="Шығу сұрақтары"]').click();
+  for (const k of ["1", "1", "3"]) await page.keyboard.press(k);
+  const votes = () => page.locator(".wt-n input").evaluateAll((x) => x.map((i) => +i.value)), before = await votes(), full = () => page.evaluate(() => !!document.fullscreenElement);
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+  await expect.poll(full).toBe(false);
+  await page.evaluate(() => { window.__same = 1; });
+  await page.keyboard.press("F5");
+  await expect.poll(full).toBe(true);
+  expect(await page.evaluate(() => window.__same)).toBe(1);          // бет жаңарған жоқ
+  const h = await page.locator(".wt-h").innerText(), dark = page.locator(".wt-dark");
+  for (const [on, off] of [["b", "b"], [".", "PageDown"], ["b", "Escape"]]) {
+    await page.keyboard.press(on);
+    await expect(dark).toBeVisible();
+    await page.keyboard.press(off);
+    await expect(dark).toHaveCount(0);
+    expect(await page.locator(".wt-h").innerText()).toBe(h);
+  }
+  await page.keyboard.press("PageDown");                             // жауабы ашық күйінде жаңарады
+  await page.reload();
+  await expect(step(page)).toContainText("Шығу сұрақтары");
+  await expect(page.locator(".wt-rv")).toBeVisible();
+  expect(await votes()).toEqual(before);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /taqta/.test(k)))).toEqual([]);
+  await page.goto("academy/business/index.html");
+  await page.goto("academy/business/b01.html?taqta=1");
+  await expect(page.locator(".wt.is-prep")).toBeVisible();
+});
+
+test("сабақ басталған соң интернет үзілсе де ойын өз түрімен ашылады; ойынның жазуы экранмен бірге өседі; үлгінің жағдаяты слайдта", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await openClass(page, "academy/business/b01.html?taqta=1");
+  await context.setOffline(true);
+  await page.locator('[data-wta="begin"]').click();
+  const note = page.locator(".wt-note"), jump = (t) => page.locator(`.wt-rail [aria-label^="${t}"]`).click();
+  await jump("Жағдаят");
+  await page.keyboard.press("PageDown");
+  await expect(note).toContainText("Топтар бір жарым минут");       // 10 минут, 4 шешім
+  await jump("Үлгі");
+  await expect(page.locator(".wt-ld")).toBeVisible();
+  await jump("Топтық ойын");
+  await expect(page.locator(".wt-game .ug [data-j]").first()).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".wt-game .ug-tm")).display)).not.toBe("block");
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+  const share = [];
+  for (const [w, h] of [[1280, 720], [1920, 1080]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(400);
+    const [px, over] = await page.evaluate(() => { const g = document.querySelector(".wt-game .ug"), m = document.querySelector(".wt-m"); return [parseFloat(getComputedStyle(g.querySelector(".ug-q p")).fontSize) * +getComputedStyle(g).zoom, m.scrollHeight - m.clientHeight]; });
+    expect(over).toBeLessThanOrEqual(1);
+    share.push(px / h);
+  }
+  for (const x of share) expect(x).toBeGreaterThan(.034);
 });

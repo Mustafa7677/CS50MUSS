@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import math_defs  # noqa: E402
 import math_plan as P  # noqa: E402
 import math_prereq as Q  # noqa: E402
 
@@ -497,6 +498,10 @@ def main():
     if "--check" in sys.argv:
         print("math_pedagogy: оқу жолы мен алғышарттар үйлесімді")
         return 0
+    lost = math_defs.sync()   # глоссарий: дәлелдің басы емес, терминнің өз анықтамасы
+    if lost:
+        print("math_defs: анықтамасы жоқ термин (tools/math_src/defs.json-ға жаз):\n  " + "\n  ".join(lost))
+        return 1
     ready = ready_set()
     minutes = {}
     for n in range(P.TOTAL):

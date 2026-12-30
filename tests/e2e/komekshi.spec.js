@@ -141,7 +141,7 @@ test("жоспардағы кілттің әрпі тақтадағы дұрыс
   expect(keys.length).toBe(3);
   await page.goto("academy/business/b01.html?taqta=20");
   await page.locator('[data-wta="begin"]').click();
-  await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').click();
+  await page.locator('.wt-rail [aria-label^="Шығу сұрақтары"]').click();
   for (const k of keys) {
     await page.keyboard.press("PageDown");
     await expect(page.locator(".wt-s li.is-ok .wt-l")).toHaveText(k);

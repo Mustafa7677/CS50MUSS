@@ -146,9 +146,8 @@
   font: 800 2cqw/1 Unbounded, Inter, sans-serif; letter-spacing: .06em; box-shadow: 0 0 0 .5cqw #fffaf0, 0 0 0 .75cqw var(--g); transform: rotate(-10deg); }
 .xm-cert-note { margin-top: 2cqw !important; font: 400 1.15cqw/1.4 Inter, sans-serif; color: #5a4e40 !important; }
 @media print {
-  @page { size: A4 landscape; margin: 0; }
-  body * { visibility: hidden; }
-  .xm-cert, .xm-cert * { visibility: visible; }
+  body:has(.xm-cert) * { visibility: hidden; }   /* парағы - page: cert (style.css); сертификат жоқ бет өз қалпында басылады */
+  body:has(.xm-cert) :is(.xm-cert, .xm-cert *) { visibility: visible; }
   .xm-cert { position: fixed; inset: 0; max-width: none; width: 100vw; height: 100vh; aspect-ratio: auto; box-shadow: none; border-radius: 0; }
   .xm-noprint { display: none !important; }
 }

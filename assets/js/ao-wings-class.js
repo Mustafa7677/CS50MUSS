@@ -3,32 +3,38 @@
    Слайдтар сабақта шынымен бар бөлімдерден ғана құралады: мақсат пен болжам, фильм (беттің өз ойнатқышы осында көшіп келеді, бөлек код жоқ),
    комикс, сызба, жағдаят (қол санау), талданған үлгі не құрал, топтық ойын (ao-wings-games.js, «Арқан тарту»), үш шығу сұрағы, қорытынды мен үй тапсырмасының QR-ы.
    Ашылуы: AO17Class.open(D) не мекенжайда ?taqta=1 (?taqta=20 - қысқа жоспар). Файл тек сұралғанда жүктеледі.
-   Пернелер: ← → PageUp PageDown (пульт), бос орын, 1-4 (қол қосу), F толық экран, N ескерту, Esc жабу.
-   Оқушылар туралы ештеңе сақталмайды: қол саны тек ашық тұрған беттің жадында. Таза функциялар Node-та тексеріледі: tests/academy/wings-class.test.js. */
+   Пернелер: ← → PageUp PageDown (пульт), бос орын, 1-4 (қол қосу, фильмнің сұрағында нұсқа таңдау), F не F5 толық экран, «.» не B қара экран, N ескерту, Esc жабу.
+   Оқушылар туралы ештеңе сақталмайды: слайдтың орны мен қол саны осы қойындының sessionStorage-ында ғана, бет кездейсоқ жаңарса, сабақ сол жерінен жалғасады. Таза функциялар Node-та тексеріледі: tests/academy/wings-class.test.js. */
 (function () {
   "use strict";
   const DOM = typeof document !== "undefined" && typeof window !== "undefined";
   const W = DOM ? window : globalThis;
 
   // ================================================================ таза функциялар: уақыт жоспары, қол санау
-  // Салмағы - 45 және 20 минуттық сабақтағы үлесі; фильмнің уақыты өз ұзақтығынан шығады
+  // Салмағы - 45 және 20 минуттық сабақтағы үлесі; фильмнің уақыты өз ұзақтығынан, жағдаяттікі шешім санынан шығады (кестеде - төрт шешім).
+  // Академия бетіндегі «Сыныпта қолдану» да осы кестені оқиды: tools/academy/structure.py, schedule
   const STEPS = {
     start: ["Кіріспе", 4, 2], film: ["Фильм", 0, 0], comic: ["Комикс", 5, 3], fig: ["Сызба", 3, 2], case: ["Жағдаят", 10, 6], model: ["Үлгі", 6, 4],
-    tool: ["Құрал", 7, 5], game: ["Ойын", 6, 4], exit: ["Шығу сұрағы", 4, 3], end: ["Қорытынды", 3, 2],
+    tool: ["Құрал", 7, 5], game: ["Топтық ойын", 6, 4], exit: ["Шығу сұрақтары", 4, 3], end: ["Қорытынды", 3, 2],
   };
   const ORDER = Object.keys(STEPS), FIXED = ["start", "exit", "end"];
-  /** Қай қадамдар бірден қосулы тұрады: 45 минутта - бәрі (үлгі болса, құрал қосымша), 20 минутта - фильм, жағдаят, ойын (ойын жоқ болса, комикс). */
-  function picks(have, total) {
-    const on = (k) => FIXED.includes(k) || (total > 30 ? !(k === "tool" && have.includes("model")) : ["film", "case"].includes(k) || k === (have.includes("game") ? "game" : "comic"));
+  /** Қай қадамдар бірден қосулы тұрады: 45 минутта - бәрі (үлгі болса, құрал қосымша), 20 минутта - фильм, жағдаят, ойын (ойын жоқ болса, комикс).
+      Бес шешімді жағдаят 20 минутқа ойынмен бірге сыймайды: ойын өшулі тұрады, мұғалім қаласа, өзі қосады. */
+  function picks(have, total, steps) {
+    const on = (k) => FIXED.includes(k) || (total > 30 ? !(k === "tool" && have.includes("model")) : ["film", "case"].includes(k) || (k === (have.includes("game") ? "game" : "comic") && !(have.includes("case") && steps > 4)));
     return ORDER.filter((k) => have.includes(k) && on(k));
   }
-  /** Әр қадамның минуты: қосындысы дәл total, әр қадам кемінде 1 минут. sec - фильмнің ұзақтығы (секунд). */
-  function schedule(kinds, total, sec) {
-    const long = total > 30, ks = ORDER.filter((k) => kinds.includes(k)), out = {};
-    let left = total;
+  /** Әр қадамның минуты: қосындысы дәл total, әр қадам кемінде 1 минут. sec - фильмнің ұзақтығы (секунд), steps - жағдаяттың шешім саны. */
+  function schedule(kinds, total, sec, steps) {
+    const long = total > 30, ks = ORDER.filter((k) => kinds.includes(k)), out = {}, w = (k) => STEPS[k][long ? 1 : 2];
+    let left = total, rest = ks.filter((k) => k !== "film");
     if (ks.includes("film")) { out.film = Math.max(1, Math.min(Math.ceil((sec || 90) / 60) + (long ? 2 : 1), Math.floor(total / 3))); left -= out.film; }
-    const rest = ks.filter((k) => k !== "film"), w = (k) => STEPS[k][long ? 1 : 2], sum = rest.reduce((s, k) => s + w(k), 0);
-    const raw = rest.map((k) => [k, left * w(k) / sum]);
+    if (ks.includes("case")) {   // рөлге 1 минут, қалғаны әр шешімге тең; басқа қадамдар үшін қысқармайды
+      const need = Math.round(1 + (steps || 4) * (w("case") - 1) / 4);
+      rest = rest.filter((k) => k !== "case");
+      out.case = Math.max(1, Math.min(left - rest.length, Math.max(need, Math.round(left * need / rest.reduce((s, k) => s + w(k), need))))); left -= out.case;
+    }
+    const sum = rest.reduce((s, k) => s + w(k), 0), raw = rest.map((k) => [k, left * w(k) / sum]);
     raw.forEach(([k, v]) => { out[k] = Math.max(1, Math.floor(v)); });
     let d = left - rest.reduce((s, k) => s + out[k], 0);
     const by = raw.slice().sort((a, b) => (b[1] % 1) - (a[1] % 1) || b[1] - a[1]);
@@ -36,6 +42,8 @@
     while (d < 0) { const k = rest.slice().sort((a, b) => out[b] - out[a])[0]; if (out[k] < 2) break; out[k]--; d++; }
     return ks.map((k) => [k, out[k]]);
   }
+  /** Бір шешімді талқылауға қанша секунд қалады: рөлге 1 минут, әр шешімде қол санау мен салдарын оқуға 40 секунд. 30-дан аз болса, 0. */
+  const talk = (min, steps) => { const x = (min - 1) * 60 / steps - 40; return x < 25 ? 0 : Math.min(180, Math.max(1, Math.floor((x + 10) / 30)) * 30); };
   const sum = (a) => a.reduce((s, x) => s + (+x || 0), 0);
   /** Ең көп қол көтерілген нұсқа; қол жоқ болса -1. Тең болса - біріншісі. */
   const top = (votes) => (sum(votes) ? votes.indexOf(Math.max(...votes.map((v) => +v || 0))) : -1);
@@ -49,7 +57,8 @@
   function ending(C, log) {
     const N = C.steps.length, got = sum(log.map((x) => C.steps[x.i].o[x.j][1])), max = log.length * 2;
     const sc = max === N * 2 ? got : Math.round(got / (max || 1) * N * 2);
-    return { got, max, end: C.end.find((x) => sc >= x[0]) || C.end[C.end.length - 1] };
+    const hurt = C.end.length > 1 && log.some((x) => { const o = C.steps[x.i].o[x.j]; return !o[1] || (o[3] < 0 && o[1] < 2); });   // салдары ауыр таңдаудан кейін үздік соңы берілмейді
+    return { got, max, end: C.end.find((x, i) => sc >= x[0] && (i || !hurt)) || C.end[C.end.length - 1] };
   }
 
   /** Нұсқалардың тақтадағы реті: сабақ бетіндегімен бірдей (ao-wings.js, order). Мұғалімнің басылған жоспарындағы әріптер де осыдан шығады (ao-komekshi.js). */
@@ -61,7 +70,7 @@
   /** «10-15 минут» жолдың соңында екіге бөлінбейді: сызықшаның қасына көрінбейтін біріктіргіш қойылады. */
   const glue = (s) => s.replace(/(\d)([-−])(?=\d)/g, "$1\u2060$2\u2060");
 
-  const API = { STEPS, ORDER, FIXED, picks, schedule, top, share, tally, ending, order, glue };
+  const API = { STEPS, ORDER, FIXED, picks, schedule, talk, top, share, tally, ending, order, glue };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   W.AO17Class = API;
   if (!DOM) return;
@@ -85,9 +94,9 @@
   const script = (rel, ready) => (ready() ? Promise.resolve() : new Promise((ok, no) => {
     const s = document.createElement("script"); s.src = ROOT + rel; s.onload = () => (ready() ? ok() : no(new Error(rel))); s.onerror = () => no(new Error(rel)); document.head.append(s);
   }));
-  const style = () => new Promise((ok) => {
-    if ($('link[href*="ao-wings-class.css"]')) return ok();
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = ROOT + "assets/css/ao-wings-class.css"; l.onload = l.onerror = ok; document.head.append(l);
+  const style = (f) => new Promise((ok) => {
+    if ($(`link[rel=stylesheet][href*="${f}"]`)) return ok();
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${ROOT}assets/css/${f}`; l.onload = ok; l.onerror = () => { l.remove(); ok(); }; document.head.append(l);
   });
   /** SVG көшірмесі: ішкі id-лер қайталанбайды, әйтпесе градиент пен қиынды жасырын түпнұсқаға сілтеп, көрінбей қалады. */
   let uid = 0;
@@ -121,14 +130,25 @@
     L.points = $$("#teach details li").map((x) => x.textContent);
     if (!L.points.length) L.points = $$("#check .mk-cl span").map((x) => x.textContent).slice(0, 3);
     L.have = ORDER.filter((k) => FIXED.includes(k) || (k === "comic" ? L.comic.length > 1 : k === "case" ? !!L.D.case : k === "game" ? tug(L.D) : !!L[k]));
-    L.sec = L.D.film && L.D.film.a ? L.D.film.a.d : W.AO17Wings && W.AO17Wings.film ? W.AO17Wings.film.total : 90;
+    L.sec = Math.round(L.D.film && L.D.film.a ? L.D.film.a.d : W.AO17Wings && W.AO17Wings.film ? W.AO17Wings.film.total : 90);   // басылған жоспардағы санмен бірдей (wingplan.py)
+    L.steps = L.D.case ? L.D.case.steps.length : 0;
     return L;
   }
   /** «Арқан тартуға» сұрақ жете ме: шарты ao-wings-games.js-тің өзінікімен бірдей */
   const tug = (D) => { try { return !!W.AO17Games.mount && W.AO17Games.logic.duelPool(D).flat().length >= 6; } catch (e) { return false; } };
 
-  // ================================================================ сақталмайтын күй: тек ашық бет
-  let S = null;   // {L, total, on, plan, at: кадр, t0, st: [қадамға кеткен секунд], votes}
+  // ================================================================ сабақтың күйі: құрылғыға жазылмайды, осы қойынды жабылғанда өшеді
+  let S = null;   // {L, total, on, plan, at: кадр, st: [қадамға кеткен секунд], votes, case, exit, claim}
+  const KEY = "ao17:taqta:" + location.pathname, SAVED = ["total", "on", "at", "st", "votes", "case", "exit", "claim", "quiet"];
+  const keep = () => { if (S && S.started) try { sessionStorage.setItem(KEY, JSON.stringify(SAVED.reduce((o, k) => ({ ...o, [k]: S[k] }), { ms: Date.now() }))); } catch (e) { /* жад жабық: күй тек ашық бетте */ } };
+  const forget = () => { try { sessionStorage.removeItem(KEY); } catch (e) { /* жад жабық */ } };
+  /** Бет жаңарған не «артқа» арқылы қайтқан болса - үзілген сабақ. Сілтемемен жаңадан келгенде - жаңа сынып, жаңа жоспар. */
+  function recall() {
+    try {
+      const x = JSON.parse(sessionStorage.getItem(KEY)), nav = performance.getEntriesByType("navigation")[0];
+      return x && nav && nav.type !== "navigate" && Date.now() - x.ms < 36e5 ? x : null;
+    } catch (e) { return null; }
+  }
   let box = null, frames = [], live = null, tick = 0, opener = null, inertd = [];
 
   /** Қол санау: әр нұсқаның жолы - сан өрісі мен «қосу, азайту» батырмалары. Саны тек жадта. */
@@ -137,16 +157,16 @@
     const u = el(`<ul class="wt-o">${opts.map((o, j) => `<li><i class="wt-bar"></i><b class="wt-l" aria-hidden="true">${LET[j]}</b>${pick ? `<button type="button" class="wt-tx" data-p="${j}">${esc(o)}</button>` : `<span class="wt-tx">${esc(o)}</span>`}
       <span class="wt-n" role="group" aria-label="${LET[j]} нұсқасына көтерілген қол"><button type="button" data-d="-1" data-v="${j}" aria-label="Бір қол азайту">−</button><input type="text" inputmode="numeric" maxlength="3" value="${v[j] || 0}" data-v="${j}" aria-label="${LET[j]}: қол саны"><button type="button" data-d="1" data-v="${j}" aria-label="Бір қол қосу">+</button></span></li>`).join("")}</ul>`);
     const paint = () => { const all = sum(v); $$("li", u).forEach((li, j) => { $(".wt-bar", li).style.transform = `scaleX(${all ? v[j] / all : 0})`; const f = $("input", li); if (document.activeElement !== f || +f.value !== v[j]) f.value = v[j]; }); };
-    const set = (j, n) => { v[j] = Math.max(0, Math.min(999, n || 0)); paint(); };
+    const set = (j, n) => { v[j] = Math.max(0, Math.min(999, n || 0)); paint(); }, told = (j) => tell(`${LET[j]}: ${v[j]} қол`);
     u.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.d) set(+b.dataset.v, v[+b.dataset.v] + +b.dataset.d); else if (pick) pick(+b.dataset.p);
+      if (b.dataset.d) { set(+b.dataset.v, v[+b.dataset.v] + +b.dataset.d); told(+b.dataset.v); } else if (pick) pick(+b.dataset.p);
     });
     u.addEventListener("input", (e) => { const n = parseInt(e.target.value.replace(/\D/g, ""), 10); v[+e.target.dataset.v] = Math.max(0, Math.min(999, n || 0)); paint(); });
     u.addEventListener("focusin", (e) => { if (e.target.matches("input")) e.target.select(); });
     paint();
-    return { u, v, add: (j) => { if (j < v.length) set(j, v[j] + 1); } };
+    return { u, v, add: (j) => { if (j < v.length) { set(j, v[j] + 1); told(j); } } };
   }
   const head = (t, x) => `<h2 class="wt-h${x ? " " + x : ""}" tabindex="-1">${esc(t)}</h2>`;
 
@@ -157,18 +177,52 @@
         h.append(el(`<div class="wt-goal"><div><p class="wt-ac">${esc(L.ac)}</p>${head(L.kk, "is-xl")}${L.goal ? `<p class="wt-gl"><b>Бүгінгі мақсат</b>${esc(L.goal)}</p>` : ""}</div></div>`));
         const r = $(".wg-ring"); if (r) { const g = copy(r); $$(".wg-q", g).forEach((q) => q.classList.remove("on", "off", "pop")); g.classList.remove("is-top"); const w = el('<div class="wt-ring"></div>'); w.append(g); $(".wt-goal", h).append(w); }
       } }];
-      if (L.claim) out.push({ note: "Дұрыс жауабын айтпа: сабақ соңында осы сөйлемге қайта ораласыңдар.", draw(h) {
+      if (L.claim) out.push({ note: "Дұрыс жауабын айтпаңыз: сабақ соңында осы сөйлемге қайта ораласыздар.", draw(h) {
         h.append(el(`<div class="wt-claim">${head("Келісесің бе?")}<blockquote>${esc(L.claim[0])}</blockquote></div>`));
         const a = hands("claim0", ["Келісемін", "Келіспеймін"]); a.u.classList.add("is-2"); h.append(a.u); return { add: a.add };
       } });
       return out;
     },
     film(L) {
-      return [{ cls: "is-film", note: "Бос орын - ойнату мен тоқтату. Ортасында фильм өзі тоқтап сұрақ қояды: жауабын алдымен сынып айтсын.", draw(h) {
+      const ask = (L.D.film || {}).ask;
+      const note = "«Келесі» фильмді бастайды, бос орын тоқтатады." + (ask ? " Ортасында фильм өзі тоқтап, сұрақ қояды." : "");
+      return [{ cls: "is-film", note, draw(h) {
         const v = L.film, at = document.createComment("wv"), w = el(`<div class="wt-film mk"><h2 class="mk-sr wt-h" tabindex="-1">Сабақ-фильм</h2><div class="wg-p"></div></div>`), f = W.AO17Wings && W.AO17Wings.film;
         v.before(at); $(".wg-p", w).append(v); h.append(w);
         setTimeout(() => { if (f) f.fit(); }, 80);
-        return { space() { if (!f || $(".wv-ask:not([hidden])", v)) return; if (f.playing) f.pause(); else f.play(); }, fit() { if (f) f.fit(); }, leave() { if (f) f.pause(); at.replaceWith(v); if (f) f.fit(); } };
+        if (!f) return { leave() { at.replaceWith(v); } };
+        const st = () => v.dataset.st, bx = $(".wv-ask", v), segs = $$(".wv-s", v), scene = () => segs.findIndex((b) => b.hasAttribute("aria-current")), slide = () => v.classList.contains("is-slide");
+        const pick = (b) => { if (!b || b.disabled) return false; b.click(); say("Неге солай? Бір оқушы түсіндірсін. «Келесі» фильмді жалғастырады."); return true; };
+        let hint = 0;
+        const eye = new MutationObserver(() => { hint = 0; say({ ask: "Алдымен сынып жауап берсін: 1-3 - сынып таңдаған нұсқа, «Келесі» - дұрыс жауабы.", end: "Фильм бітті. Басты ойын бір оқушы бір сөйлеммен айтсын." }[st()] || note); });
+        eye.observe(v, { attributes: true, attributeFilter: ["data-st"] });
+        const ctl = {
+          // Пультпен: бастау, сұрақтың жауабын ашу, жалғастыру; келесі слайд - фильм біткенде не екі рет басқанда
+          next() {
+            if (st() === "ask") {
+              const on = $("[data-ago]", bx);
+              if (on) on.click(); else if (pick($(`[data-aj="${ask[3]}"]`, bx))) $(".wv-af b", bx).textContent = "Дұрыс жауабы осы.";
+              return true;
+            }
+            if (slide()) { const i = scene(); if (i >= segs.length - 1) return false; f.go(i + 1); return true; }
+            if (st() === "poster" || st() === "pause") { f.play(); return true; }
+            if (st() === "end" || Date.now() - hint < 6e3) return false;
+            hint = Date.now(); say("Фильм әлі жүріп жатыр. Келесі қадамға өту үшін тағы бір рет басыңыз.");
+            return true;
+          },
+          // Артқа: сұрақтан - оның алдындағы сахнаға (сұрақ қайта қойылады), сахнадан - алдыңғы сахнаға, бірінші сахнадан - алдыңғы слайдқа
+          prev() {
+            const i = scene();
+            if (st() === "ask") { f.go(i); if (!slide()) f.play(); return true; }
+            if (st() === "poster" || st() === "end" || i < 1) return false;
+            f.go(i - 1); return true;
+          },
+          add(j) { if (st() === "ask") pick($$("[data-aj]", bx)[j]); },
+          space() { if (st() === "ask") ctl.next(); else if (f.playing) f.pause(); else f.play(); },
+          pause() { f.pause(); },
+          fit() { f.fit(); }, leave() { eye.disconnect(); f.pause(); at.replaceWith(v); f.fit(); },
+        };
+        return ctl;
       } }];
     },
     comic(L) {
@@ -178,7 +232,7 @@
       P.forEach((p, i) => {
         if (i === n - 1) {
           const who = [...new Set(p.say.map((s) => s[0]).filter(Boolean))];
-          out.push({ note: "Бір минут жұппен ойлансын, екі-үш болжам тыңда. Содан кейін соңғы кадрды аш.", draw(h) {
+          out.push({ note: "Бір минут жұппен ойлансын, екі-үш болжамды тыңдаңыз. Содан кейін соңғы кадрды ашыңыз.", draw(h) {
             const w = el(`<div class="wt-cx is-ask"><div class="wt-pic"></div><div>${head("Не дер едің?")}<p>Соңғы кадрда ${esc(who.join(" пен ") || "кейіпкер")} сөйлейді. Ол не айтады деп ойлайсың? Көршіңе бір сөйлеммен айт.</p></div></div>`);
             if (who.length > 1) $("p", w).textContent = `Соңғы кадрда ${who.slice(0, -1).join(", ")} және ${who[who.length - 1]} сөйлейді. Олар не айтады деп ойлайсың? Көршіңе бір сөйлеммен айт.`;
             h.append(w); return pic(P[i - 1], w);
@@ -201,7 +255,8 @@
     },
     case(L) {
       const C = L.D.case;
-      const run = { note: "Топтар екі минут талқылап, қол көтереді. «Келесі» ең көп дауыс алғанын ашады, нұсқаның өзін басуға да болады.", draw(h) {
+      const sec = talk((S.plan.find((x) => x[0] === "case") || [0, 10])[1], C.steps.length);
+      const run = { note: (sec ? `Топтар ${{ 30: "30 секунд", 60: "бір минут", 90: "бір жарым минут", 120: "екі минут", 150: "екі жарым минут", 180: "үш минут" }[sec]} ақылдасып, қол көтереді.` : "Бұл қадамға уақыт аз бөлінген: ақылдаспай, бірден қол көтерсін.") + " «Келесі» ең көп дауыс алғанын ашады, нұсқаның өзін басуға да болады.", draw(h) {
         const st = (S.case = S.case || { log: [], show: "q" });
         let hint = 0;
         const cur = () => { const l = st.log[st.log.length - 1]; if (!l) return 0; const o = C.steps[l.i].o[l.j]; return o.length > 3 ? o[3] : l.i + 1; };
@@ -229,7 +284,7 @@
             const j = ctl.vote();
             if (j >= 0) { pick(j); return true; }
             if (hint++) return false;
-            say("Алдымен қол санап ал не нұсқаның бірін бас. Өткізіп жіберу үшін тағы бір рет бас.");
+            say("Алдымен қолды санаңыз не нұсқаның бірін басыңыз. Өткізіп жіберу үшін тағы бір рет басыңыз.");
             return true;
           }
           if (st.show === "r") { const n = cur(); st.show = n >= 0 && n < C.steps.length ? "q" : "end"; paint(); return true; }
@@ -243,19 +298,19 @@
         paint();
         return ctl;
       } };
-      return [{ note: "Сыныпты 4-5 адамнан топқа бөл. Рөлді бір оқушы оқысын.", draw(h) { h.append(el(`<div class="wt-role">${head(C.t, "is-xl")}<p>${esc(C.role)}</p></div>`)); } }, run];
+      return [{ note: "Сыныпты 4-5 адамнан топқа бөліңіз. Рөлді бір оқушы оқысын.", draw(h) { h.append(el(`<div class="wt-role">${head(C.t, "is-xl")}<p>${esc(C.role)}</p></div>`)); } }, run];
     },
     model(L) {
       const M = L.model, n = M.parts.length;
-      return M.parts.map(([f, why], i) => ({ note: i ? "Алдымен сынып айтсын: неге дәл солай жазылған? Түсіндірмесі келесі басқанда шығады." : M.lead, draw(h) {
-        const w = el(`<div class="wt-md">${head(cap(M.t))}<p class="wt-st" role="img" aria-label="${i + 1}-үзінді, барлығы ${n}">${M.parts.map((_, j) => `<i${j <= i ? ' class="on"' : ""}></i>`).join("")}</p><div class="wt-f"></div><p class="wt-rv" hidden><b>Неге солай?</b> ${esc(why)}</p></div>`), c = f.cloneNode(true), rv = $(".wt-rv", w);
+      return M.parts.map(([f, why], i) => ({ note: "Алдымен сынып айтсын: неге дәл солай жазылған? Түсіндірмесі келесі басқанда шығады.", draw(h) {
+        const w = el(`<div class="wt-md">${head(cap(M.t))}<p class="wt-st" role="img" aria-label="${i + 1}-үзінді, барлығы ${n}">${M.parts.map((_, j) => `<i${j <= i ? ' class="on"' : ""}></i>`).join("")}</p>${!i && M.lead ? `<p class="wt-ld">${esc(M.lead)}</p>` : ""}<div class="wt-f"></div><p class="wt-rv" hidden><b>Неге солай?</b> ${esc(why)}</p></div>`), c = f.cloneNode(true), rv = $(".wt-rv", w);
         c.className = "wt-fx" + (f.classList.contains("is-code") ? " is-code" : "");
         $(".wt-f", w).append(c); h.append(w);
         return { next() { if (!rv.hidden) return false; rv.hidden = false; return true; }, prev() { if (rv.hidden) return false; rv.hidden = true; return true; } };
       } }));
     },
     tool(L) {
-      return [{ cls: "is-tool", note: "Дерегін сынып айтады, сен енгізесің. Нәтижесін сұра: сан неге осылай шықты?", draw(h) {
+      return [{ cls: "is-tool", note: "Дерегін сынып айтады, сіз енгізесіз. Нәтижесін сұраңыз: сан неге осылай шықты?", draw(h) {
         const a = L.tool.app, at = document.createComment("mk-app"), w = el(`<div class="wt-tool">${head(cap(L.tool.t))}<div class="mk"><div class="mk-tool" role="region" aria-label="Құрал" tabindex="-1"></div></div></div>`);
         a.before(at); $(".mk-tool", w).append(a); h.append(w);
         dispatchEvent(new Event("resize"));
@@ -263,7 +318,7 @@
       } }];
     },
     game(L) {
-      return [{ cls: "is-game", note: "Сыныпты екі топқа бөл. Әр сұраққа алдымен топ ақылдасады, жауабын бір адам айтады.", draw(h) {
+      return [{ cls: "is-game", note: "Сыныпты екі топқа бөліңіз. Әр сұраққа алдымен топ ақылдасады, жауабын бір адам айтады.", draw(h) {
         // Басқа слайдқа өтіп қайтса, ойын сол жерінен жалғасады. Нәтижесі сақталмайды: api.save бос, сынып ойнағаны оқушының үлгеріміне кірмейді
         let w = S.game;
         if (!w) {
@@ -273,12 +328,20 @@
           h.append(w);
           W.AO17Games.mount(host, L.D, { esc, ROOT, still, best: () => undefined, save: () => false, raise() {} });
         } else h.append(w);
-        return {};
+        // Сұрақтың мәтіні ұзын болса, ойын түгел сыйғанша кішірейеді (4:3 проекторда үлкейтіліп тұрады)
+        const m = $(".wt-m", box), fit = () => {
+          const g = $(".ug", w);
+          if (!g || innerWidth <= 700 || !w.isConnected) return;
+          g.style.zoom = "";
+          for (let z = +getComputedStyle(g).zoom || 1; z > .8 && m.scrollHeight > m.clientHeight + 1;) g.style.zoom = z = Math.max(.8, z - .05);
+        }, eye = new MutationObserver(() => requestAnimationFrame(fit));
+        eye.observe(w, { childList: true, subtree: true });
+        return { fit, leave() { eye.disconnect(); } };
       } }];
     },
     exit(L) {
       const Q = L.exit, ix = Q.map((q, i) => order(q[1], "deep" + i, L.D.aid, L.D.id)), done = (S.exit = S.exit || {});
-      const out = Q.map((q, i) => ({ note: "Қол санап болған соң ғана келесіні бас: дұрыс жауабы мен себебі шығады.", draw(h) {
+      const out = Q.map((q, i) => ({ note: "Қол санап болған соң ғана «Келесіні» басыңыз: дұрыс жауабы мен себебі шығады.", draw(h) {
         h.append(el(`<div class="wt-q">${head(q[0], "is-q")}</div>`));
         const a = hands("exit" + i, ix[i].map((j) => q[1][j])), ok = ix[i].indexOf(q[2]), w = el(`<p class="wt-rv" hidden><b>${LET[ok]}.</b> ${esc(q[3][q[2]])}</p>`);
         h.append(a.u, w);
@@ -287,15 +350,15 @@
         return { add(j) { if (!done[i]) a.add(j); }, next() { if (done[i]) return false; show(true); return true; }, prev() { if (!done[i]) return false; show(false); return true; } };
       } }));
       const T = () => tally(Q.map((q, i) => [S.votes["exit" + i] || [], ix[i].indexOf(q[2])]));
-      out.push({ skip: () => !T().any, note: "Бұл сандар еш жерге сақталмайды: бет жабылғанда өшеді.", draw(h) {
+      out.push({ skip: () => !T().any, note: "Бұл сандар тек осы ашық бетте тұрады: бет жабылғанда өшеді.", draw(h) {
         const t = T();
-        h.append(el(`<div class="wt-res">${head("Сынып қалай жауап берді")}<ol>${t.rows.map((r, i) => (r[1] ? `<li${r[2] < 60 ? ' class="is-low"' : ""}><span>${i + 1}. ${esc(Q[i][0])}</span><i><b style="--v:${r[2] / 100}"></b></i><em>${r[0]} / ${r[1]}</em></li>` : "")).join("")}</ol><p>${t.low.length ? `${t.low.map((i) => i + 1).join(", ").replace(/, (\d)$/, " және $1")}-сұрақ қиын болды: келесі сабақты ${t.low.length > 1 ? "солардан" : "содан"} баста.` : "Көпшілігі дұрыс жауап берді: келесі сабаққа өтуге болады."}</p></div>`));
+        h.append(el(`<div class="wt-res">${head("Сынып қалай жауап берді")}<ol>${t.rows.map((r, i) => (r[1] ? `<li${r[2] < 60 ? ' class="is-low"' : ""}><span>${i + 1}. ${esc(Q[i][0])}</span><i><b style="--v:${r[2] / 100}"></b></i><em>${r[0]} / ${r[1]}</em></li>` : "")).join("")}</ol><p>${t.low.length ? `${t.low.map((i) => i + 1).join(", ").replace(/, (\d)$/, " және $1")}-сұрақ қиын болды: келесі сабақты ${t.low.length > 1 ? "солардан" : "содан"} бастаңыз.` : "Көпшілігі дұрыс жауап берді: келесі сабаққа өтуге болады."}</p></div>`));
       } });
       return out;
     },
     end(L) {
       const out = [];
-      if (L.claim) out.push({ note: "Бас кезде кім қалай ойлағанын салыстыр: пікірін өзгерткен оқушы себебін айтсын.", draw(h) {
+      if (L.claim) out.push({ note: "Бас кезде кім қалай ойлағанын салыстырыңыз: пікірін өзгерткен оқушы себебін айтсын.", draw(h) {
         h.append(el(`<div class="wt-claim">${head("Ал енді келісесің бе?")}<blockquote>${esc(L.claim[0])}</blockquote></div>`));
         const a = hands("claim1", ["Келісемін", "Келіспеймін"]), b = S.votes.claim0 || [0, 0], w = el('<div class="wt-rv" hidden></div>');
         a.u.classList.add("is-2"); h.append(a.u, w);
@@ -334,15 +397,16 @@
     const art = $("#main"), cs = art ? art.getAttribute("style") || "" : "";
     const u = el(`<div class="wt" role="dialog" aria-modal="true" aria-label="Тақта режимі: ${esc(S.L.kk)}"><header class="wt-top"><nav aria-label="Сабақтың жоспары"><ol class="wt-rail"></ol></nav><p class="wt-ck" data-wtck role="timer" aria-live="off"></p>
       <button type="button" class="wt-i" data-wta="full" aria-label="Толық экран" title="Толық экран (F)">${ic(I.full)}</button><button type="button" class="wt-i" data-wta="close" aria-label="Тақта режимін жабу" title="Жабу (Esc)">${ic(I.x)}</button></header>
-      <div class="wt-m" role="region" aria-label="Слайд" tabindex="-1"><section class="wt-s"></section></div>
+      <div class="wt-m" role="region" aria-label="Слайд" tabindex="-1"><section class="wt-s"></section></div><p class="mk-sr" aria-live="polite" data-wtsr></p>
       <footer class="wt-ft"><button type="button" class="wt-i" data-wta="note" aria-pressed="true" aria-label="Мұғалімге ескерту" title="Ескертуді жасыру не көрсету (N)">${ic(I.note)}</button><p class="wt-note" data-wtnote aria-live="polite"></p><p class="wt-c" data-wtc></p><button type="button" class="wt-b" data-wta="prev" aria-label="Артқа">${ic(I.left)}</button><button type="button" class="wt-b is-go" data-wta="next"><span>Келесі</span>${ic(I.right)}</button></footer></div>`);
     (cs.match(/--a2?\s*:[^;]+/g) || []).forEach((d) => { const [k, v] = d.split(":"); u.style.setProperty(k.trim(), v.trim()); });
     u.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.matches(".wt-dark")) return dark();
       const a = b.dataset.wta;
       if (a === "next") go(1); else if (a === "prev") go(-1); else if (a === "close") close(); else if (a === "full") full(); else if (a === "note") note();
-      else if (a === "begin") begin(); else if (a === "min") { S.total = +b.dataset.wtm; S.on = picks(S.L.have, S.total); prep(); $(`[data-wtm="${S.total}"]`, box).focus(); }
+      else if (a === "begin") begin(); else if (a === "min") { S.total = +b.dataset.wtm; S.on = picks(S.L.have, S.total, S.L.steps); prep(); $(`[data-wtm="${S.total}"]`, box).focus(); }
       else if (b.dataset.wts) jump(+b.dataset.wts);
     });
     u.addEventListener("change", (e) => { const k = e.target.dataset.wtk; if (!k) return; S.on = ORDER.filter((x) => (x === k ? e.target.checked : S.on.includes(x))); prep(); const f = $(`[data-wtk="${k}"]`, box); if (f) f.focus(); });
@@ -354,6 +418,9 @@
     const t = e.target === document ? document.body : e.target, typing = t.matches("textarea, select, input:not([type=button]):not([type=checkbox]):not([type=radio])"), count = t.matches(".wt-n input"), k = e.key;
     const take = () => { e.preventDefault(); e.stopPropagation(); };
     if (k === "Tab") return trap(e);
+    if ($(".wt-dark", box)) { take(); return dark(); }   // қара экраннан кез келген перне қайтарады, слайд орнында қалады
+    if (k === "F5" && !e.shiftKey) { take(); if (!S.started) begin(); else if (!document.fullscreenElement) full(); return; }   // пульттің «көрсетуді бастау» түймесі: бет жаңармайды
+    if (S.started && (k === "." || e.code === "Period" || e.code === "KeyB") && (!typing || count)) { take(); return dark(); }
     if (k === "Escape" && $(".ug.is-full", box)) return;
     if (k === "Escape") { take(); if (document.fullscreenElement) document.exitFullscreen(); else close(); return; }
     if (k === "PageDown") { take(); return go(1); }
@@ -364,7 +431,7 @@
     if (k === "ArrowLeft") { take(); return go(-1); }
     if (count && k === "Enter") { take(); t.blur(); $(".wt-h", box).focus({ preventScroll: true }); return; }
     if (count) return;
-    if (k === " ") { if (t.closest("button, a, summary, input, [role=button]")) return; take(); if (live && live.space) live.space(); else go(1); return; }
+    if (k === " " || k === "Enter") { if (t.closest("button, a, summary, input, [role=button]")) return; take(); if (k === " " && live && live.space) live.space(); else go(1); return; }
     if (e.code === "KeyF") { take(); return full(); }
     if (e.code === "KeyN") { take(); return note(); }
     if (/^[1-5]$/.test(k) && live && live.add) { take(); live.add(+k - 1); }
@@ -378,20 +445,29 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else if (box.requestFullscreen) box.requestFullscreen().catch(() => { /* рұқсат берілмесе, терезе ішінде қалады */ });
   }
+  /** Қара экран (пульттің «.» не B түймесі): сынып экранға емес, мұғалімге қарайды. Фильм тоқтайды, уақыт жүре береді. */
+  function dark() {
+    const d = $(".wt-dark", box);
+    if (d) { d.remove(); const t = $(".wt-s .wt-h", box); if (t) t.focus({ preventScroll: true }); return; }
+    if (live && live.pause) live.pause();
+    const b = el('<button type="button" class="wt-dark"><span>Экран қара. Қайтару үшін кез келген пернені не экранды басыңыз.</span></button>');
+    box.append(b); b.focus({ preventScroll: true });
+  }
   function note() { S.quiet = !S.quiet; box.classList.toggle("no-note", S.quiet); $("[data-wta=note]", box).setAttribute("aria-pressed", String(!S.quiet)); settle(); }
   const say = (t) => { $("[data-wtnote]", box).textContent = t; };
+  const tell = (t) => { const p = $("[data-wtsr]", box); p.textContent = ""; setTimeout(() => { p.textContent = t; }, 60); };   // экранда ашылған жауапты экран оқу құралы да айтады
 
   // ---------------------------------------------------------------- дайындық: уақыт пен қадамдар
   function prep() {
-    const L = S.L, plan = schedule(S.on, S.total, L.sec), m = Object.fromEntries(plan);
+    const L = S.L, plan = schedule(S.on, S.total, L.sec, L.steps), m = Object.fromEntries(plan);
     box.classList.add("is-prep");
     leave();
     const h = $(".wt-s", box);
     h.className = "wt-s is-prep"; h.innerHTML = "";
-    h.append(el(`<div class="wt-pp"><div class="wt-pa"><p class="wt-ac">${esc(L.ac)}</p>${head(L.kk, "is-xl")}<p>Сабақтың бар форматтары бір проекторға арналған слайдқа айналды. Уақытын таңда, керек емес қадамды алып таста.</p>
+    h.append(el(`<div class="wt-pp"><div class="wt-pa"><p class="wt-ac">${esc(L.ac)}</p>${head(L.kk, "is-xl")}<p>Сабақтың барлық форматы тақтаға шығатын слайдтарға айналды. Уақытын таңдаңыз, керек емес қадамды алып тастаңыз.</p>
       <p class="wt-seg" role="group" aria-label="Сабақтың ұзақтығы">${[45, 20].map((x) => `<button type="button" data-wta="min" data-wtm="${x}" aria-pressed="${x === S.total}">${x} минут</button>`).join("")}</p>
       <p><button type="button" class="wt-b is-go" data-wta="begin"><span>Сабақты бастау</span>${ic(I.right)}</button></p>
-      <p class="wt-keys"><kbd>←</kbd> <kbd>→</kbd> не пульт - слайд, <kbd>1</kbd>-<kbd>4</kbd> - қол қосу, <kbd>F</kbd> - толық экран, <kbd>N</kbd> - ескерту, <kbd>Esc</kbd> - жабу</p></div>
+      <p class="wt-keys"><kbd>←</kbd> <kbd>→</kbd> не пульт - слайд, <kbd>1</kbd>-<kbd>4</kbd> - қол қосу, <kbd>F</kbd> - толық экран, <kbd>B</kbd> - қара экран, <kbd>N</kbd> - ескерту, <kbd>Esc</kbd> - жабу</p></div>
       <div class="wt-pb"><h3 id="wt-pl">Жоспар</h3><ul aria-labelledby="wt-pl">${L.have.map((k) => `<li class="${m[k] ? "" : "is-off"}"><label><input type="checkbox" data-wtk="${k}"${m[k] ? " checked" : ""}${FIXED.includes(k) ? " disabled" : ""}><span>${STEPS[k][0]}${what(k)}</span></label><b>${m[k] ? m[k] + " мин" : ""}</b></li>`).join("")}</ul></div></div>`));
     settle(true);
   }
@@ -404,7 +480,7 @@
 
   // ---------------------------------------------------------------- жүріс
   function build() {
-    S.plan = schedule(S.on, S.total, S.L.sec);
+    S.plan = schedule(S.on, S.total, S.L.sec, S.L.steps);
     frames = [];
     S.plan.forEach(([k], s) => { const fs = F[k](S.L); fs.forEach((f, i) => frames.push({ ...f, k, s, i, n: fs.length })); });
     $(".wt-rail", box).innerHTML = S.plan.map(([k, m], s) => `<li style="flex-grow:${m}"><button type="button" data-wts="${s}" aria-label="${STEPS[k][0]}, ${m} минут"><i><u></u></i><span>${STEPS[k][0]} <small>${m}</small></span></button></li>`).join("");
@@ -424,7 +500,7 @@
     h.className = "wt-s " + (f.cls || ""); h.innerHTML = "";
     say(f.note || "");
     live = f.draw(h) || {};
-    if (end && live.next) while (f.k !== "case" && live.next()) { /* артқа қайтқанда ашылған күйінде тұрады */ }
+    if (end && live.next) while (!["case", "film"].includes(f.k) && live.next()) { /* артқа қайтқанда ашылған күйінде тұрады */ }
     $("[data-wtc]", box).textContent = f.n > 1 ? `${f.i + 1} / ${f.n}` : "";
     $$(".wt-rail li", box).forEach((li, s) => { li.className = s < f.s ? "is-past" : s === f.s ? "is-on" : ""; const b = $("button", li); if (s === f.s) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     $("[data-wta=prev]", box).setAttribute("aria-label", i ? "Артқа" : "Жоспарға қайту");
@@ -434,12 +510,12 @@
   }
   function go(d) {
     if (!S.started) { if (d > 0) begin(); return; }
-    if (d > 0 && live.next && live.next()) { settle(); const m = $(".wt-m", box), r = $(".wt-rv:not([hidden])", m); if (r && m.scrollHeight > m.clientHeight + 1) r.scrollIntoView({ block: "end" }); return; }   // телефонда жауаптың түсіндірмесі көрінсін
+    if (d > 0 && live.next && live.next()) { settle(); const m = $(".wt-m", box), r = $(".wt-rv:not([hidden])", m); if (r) tell(r.textContent); if (r && m.scrollHeight > m.clientHeight + 1) r.scrollIntoView({ block: "end" }); return; }   // телефонда жауаптың түсіндірмесі көрінсін
     if (d < 0 && live.prev && live.prev()) return settle();
     let i = S.at + d;
     while (frames[i] && frames[i].skip && frames[i].skip()) i += d;
-    if (i >= frames.length) { close(); S = null; return; }   // сабақ аяқталды: келесі ашқанда жаңа сынып, жаңа жоспар
-    if (i >= 0) show(i, d < 0); else { S.started = false; prep(); }   // бірінші слайдтан артқа - жоспарды өзгертуге
+    if (i >= frames.length) { close(); S = null; forget(); return; }   // сабақ аяқталды: келесі ашқанда жаңа сынып, жаңа жоспар
+    if (i >= 0) show(i, d < 0); else { S.started = false; forget(); prep(); }   // бірінші слайдтан артқа - жоспарды өзгертуге
   }
   function jump(s) { const i = frames.findIndex((f) => f.s === s); if (i >= 0) show(i); }
 
@@ -452,11 +528,15 @@
     c.classList.toggle("is-over", left < 0);
     c.innerHTML = `<b>${left < 0 ? "+" : ""}${mmss(Math.abs(left))}</b><small>${left < 0 ? "артық" : "қалды"}</small>`;
     $$(".wt-rail u", box).forEach((u, i) => { u.style.transform = `scaleX(${i < s ? 1 : i > s ? 0 : Math.min(1, S.st[s] / (S.plan[s][1] * 60))})`; });
+    keep();
   }
 
   // Мәтіннің көлемі: ең кішісі - соңғы партадан оқылатын өлшем (1366×768-де 28 px); орын болса, өседі
+  /** Құрал мен ойынның үлкейткіші: 1280×720-да 1,6, экранмен бірге өседі, сондықтан кез келген проекторда экранның бірдей үлесін алады. */
+  const scale = () => box.style.setProperty("--z", Math.max(1, Math.min(innerHeight / 450, innerWidth / 706)).toFixed(3));
   function settle(focus) {
     if (!box) return;
+    scale();
     const m = $(".wt-m", box), h = $(".wt-s", box), hi = h.matches(".is-film, .is-tool, .is-game, .is-prep") ? 1 : h.matches(".is-fig") ? 1.1 : 1.4;
     let k = hi;
     const fits = () => { h.style.setProperty("--k", k.toFixed(2)); if (live && live.fig) figure(live.fig); return m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1; };
@@ -465,7 +545,7 @@
     h.classList.remove("is-tight");
     if (focus) glueAll(h);
     while (!fits() && k > (pc ? 1.05 : 1)) k = Math.max(1, k - .05);
-    if (!pc && innerWidth > 700 && !fits()) { h.classList.add("is-tight"); if (!h.matches(".is-tool, .is-game")) while (!fits() && k > .8) k -= .04; }   // ұзын мәтін: алдымен тақырып пен аралық тарылады, қиылып қалғанша қаріп сәл кішірейеді
+    if (!pc && innerWidth > 700 && !fits()) { h.classList.add("is-tight"); if (!h.matches(".is-tool, .is-game")) { while (!fits() && k > .8) k -= .04; while (k < 1.3 && fits()) k += .04; if (!fits()) { k -= .04; fits(); } } }   // ұзын мәтін: алдымен тақырып пен аралық тарылады, қиылып қалғанша қаріп сәл кішірейеді
     for (let ph = innerHeight * .52; pc && ph > innerHeight * .2 && !fits(); ph -= 14) pc.style.setProperty("--ph", ph + "px");
     m.tabIndex = m.scrollHeight > m.clientHeight + 1 ? 0 : -1;
     if (live && live.fit) live.fit();
@@ -504,34 +584,40 @@
     if (!D) { const raw = $("#wg-data"); try { D = raw ? JSON.parse(raw.textContent) : null; } catch (e) { D = null; } }
     opener = document.activeElement;
     const game = D && D.facts ? script("assets/js/ao-wings-games.js", () => W.AO17Games).catch(() => {}) : Promise.resolve();
-    return Promise.all([style(), game]).then(() => {
+    // Ойынның стилі де, QR-код пен фильмнің дауысы да алдын ала: сабақ ортасында интернет үзілсе, бәрі орнында
+    return Promise.all([style("ao-wings-class.css"), D && D.facts ? style("ao-wings-games.css") : 0, game]).then(() => {
       if (box) return box;
       const L = read(D);
-      if (!S) { const total = +o.minutes === 20 ? 20 : 45; S = { L, total, on: picks(L.have, total), votes: {} }; } else S.L = L;
+      const old = S ? null : recall();
+      if (old) { S = { votes: {}, ...old, L, started: true }; S.on = ORDER.filter((k) => L.have.includes(k) && S.on.includes(k)); } else if (!S) { const total = +o.minutes === 20 ? 20 : 45; S = { L, total, on: picks(L.have, total, L.steps), votes: {} }; } else S.L = L;
       box = shell();
       document.body.append(box);
       inertd = [...document.body.children].filter((x) => x !== box && !x.inert && x.tagName !== "SCRIPT");
       inertd.forEach((x) => { x.inert = true; });
       document.documentElement.classList.add("wt-on");
       box.classList.toggle("no-note", !!S.quiet);
-      if (S.started) { build(); S.last = performance.now(); show(Math.min(S.at, frames.length - 1)); } else prep();
+      const on = () => { build(); S.last = performance.now(); show(Math.min(S.at, frames.length - 1)); };
+      if (old) { try { on(); } catch (e) { forget(); S = { L, total: old.total, on: S.on, votes: {} }; prep(); } } else if (S.started) on(); else prep();   // сақталған күй жаңарған сабаққа сәйкес келмесе - жоспардан басталады
+      if (L.film) L.film.dispatchEvent(new Event("pointerenter"));
+      qr(location.origin + location.pathname, L).catch(() => {});
       tick = setInterval(time, 1000);
       const q = new URLSearchParams(location.search);   // мекенжайы бар күй: телефондағы «артқа» беттен шығармай, режимді жабады, бет жаңарса, қайта ашылады
       if (!q.has("taqta")) { q.set("taqta", S.total === 20 ? "20" : "1"); try { history[(history.state || {}).wt ? "replaceState" : "pushState"]({ wt: 1 }, "", location.pathname + "?" + q + location.hash); } catch (e) { /* file:// */ } }
       // Перне құжатта тыңдалады: бос жерді басқанда фокус body-ге түсіп, пульт үнсіз қалатын
       document.addEventListener("keydown", keys, true);
-      addEventListener("resize", onSize);
+      addEventListener("resize", onSize, true);   // құралдың өз тыңдаушысынан бұрын: ол жаңа үлкейткішпен өлшенеді
+      addEventListener("pagehide", time);
       document.addEventListener("fullscreenchange", onSize);
       return box;
     });
   }
   let rz = 0;
-  const onSize = () => { clearTimeout(rz); rz = setTimeout(() => settle(), 90); };
+  const onSize = () => { if (box) scale(); clearTimeout(rz); rz = setTimeout(() => settle(), 90); };
   function close() {
     if (!box) return;
     time(); leave();
     clearInterval(tick);
-    document.removeEventListener("keydown", keys, true); removeEventListener("resize", onSize); document.removeEventListener("fullscreenchange", onSize);
+    document.removeEventListener("keydown", keys, true); removeEventListener("resize", onSize, true); removeEventListener("pagehide", time); document.removeEventListener("fullscreenchange", onSize);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     inertd.forEach((x) => { x.inert = false; });
     document.documentElement.classList.remove("wt-on");

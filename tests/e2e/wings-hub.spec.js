@@ -29,7 +29,7 @@ test("27 академия: бөлімдер бір ретпен, сабақ пе
     expect(main.match(/<h1>/g), id).toHaveLength(1);
     // кіріспе: уәдесі ең көбі екі сөйлем, төрт дерекке дейін, бір негізгі батырма, бір фильм
     const hero = main.slice(at[1], main.indexOf("</header>"));
-    const lede = hero.match(/<p class="acx-lede">([^<]+)</)[1];
+    const lede = hero.match(/<p class="acx-lede">(.+?)<\/p>/)[1].replace(/<[^>]+>/g, "");
     expect((lede.match(/[.!?](?=\s|$)/g) || []).length, `${id}: ${lede}`).toBeLessThanOrEqual(2);
     expect((hero.match(/<li><b>/g) || []).length, id).toBeLessThanOrEqual(4);
     expect(hero.match(/class="btn gold"/g), id).toHaveLength(1);
@@ -180,6 +180,46 @@ test("«Жолда тыңда»: басқанша жүктелмейді, ойн
   await expect(page.locator(".hb-pl [data-s]")).toHaveText("сұрақ-жауап");
   await expect(page.locator(".hb-pl [data-sp]")).toHaveText("1,25×");
   expect(errs).toEqual([]);
+});
+
+test("«Жолда тыңда»: дауыс жүктелмесе, орны сақталады, интернет қайтқанда сол батырма ойнатады; бүлінген жазба ойнатқышты бұзбайды", async ({ page, context }) => {
+  let off = true, asked = 0;
+  await context.route(/\.mp3(\?|$)/, (r) => { asked++; return off ? r.abort() : r.continue(); });
+  await page.addInitScript(() => { if (!localStorage.getItem("ao17:business")) localStorage.setItem("ao17:business", JSON.stringify({ lessons: [1], fmt: { w: { b01: null }, srs: { x: null }, pl: { k: "b01.f", t: 99999, r: 0, m: "zz" } } })); });
+  const errors = collectErrors(page);
+  await page.goto(hub("business"));
+  const pp = page.locator("[data-pp]"), er = page.locator("[data-er]");
+  await expect(page.locator(".hb-tm [data-c]")).toHaveText("0:00");   // ұзақтығынан асқан орын еленбейді
+  await expect(page.locator("[data-sp]")).toHaveText("1×");
+  await page.locator("[data-r]").evaluate((e) => { e.value = 20; e.dispatchEvent(new Event("input")); e.dispatchEvent(new Event("change")); });
+  await pp.click();
+  await expect(er).toContainText("Дауыс жүктелмеді");
+  await expect(pp).toHaveAttribute("aria-label", "Ойнату");   // ойнамай тұрып «Тоқтату» демейді
+  await expect(page.locator(".hb-tm [data-c]")).toHaveText("0:20");
+  off = false;
+  const n = asked;
+  await pp.click();
+  await expect.poll(() => asked).toBeGreaterThan(n);
+  await expect(er).toBeEmpty();
+  await expect(pp).toHaveAttribute("aria-label", "Тоқтату");
+  await expect.poll(() => page.locator(".hb-tm [data-c]").textContent(), { timeout: 15000 }).toMatch(/^0:2[1-9]$/);
+  expect(errors.filter((e) => !/ERR_FAILED|Failed to load/.test(String(e)))).toEqual([]);
+});
+
+test("сабақтан «Артқа» қайтқанда (bfcache) прогресс ескі күйінде қалмайды; өзгеріс болмаса, бет қайта жүктелмейді", async ({ page }) => {
+  await page.goto(hub("business"));
+  const back = (write) => page.evaluate((w) => {
+    window.__same = 1;
+    dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    if (w) localStorage.setItem("ao17:business", JSON.stringify({ lessons: { b01: { quiz: 4, at: 1 } } }));
+    dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  }, write);
+  await back(false);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__same)).toBe(1);
+  await Promise.all([page.waitForEvent("load"), back(true)]);
+  await expect(page.locator("[data-mk-prog]")).toContainText("1 / 12");
+  await expect(page.locator("[data-rose]")).toContainText("1 / 12 тест");
 });
 
 test("технология академиясы: келесі сабақ, шешілген сұрақтың үлесі, симуляция сол сабақтан ашылады", async ({ page }) => {

@@ -202,7 +202,7 @@ window.SAT_BANK_FULL.math = {
       why: ["1/5 = 4/20 - тек қызыл шардың ықтималдығы; көк шарлар да «жасыл емес».", "3/10 = 6/20 - тек көк шардың ықтималдығы.", "1/3: үш түстің бірі деп есептелді, бірақ түстердің шар саны әртүрлі.", "Дұрыс: жасыл емес шарлар 4 + 6 = 10, барлығы 20: 10/20 = 1/2."] },
     { id: "mf-320", domain: "Geometry and Trigonometry", skill: "Area and volume", diff: "easy",
       stem: "A rectangle has an area of 84 square inches and a width of 7 inches. What is the perimeter of the rectangle, in inches?", choices: ["19", "38", "77", "91"], ans: 1,
-      why: ["19 = 12 + 7 - тек ұзындық пен еннің қосындысы; периметр 2(ℓ + w).", "Дұрыс: ұзындық 84/7 = 12, периметр 2(12 + 7) = 38.", "77 = 84 − 7: аудан мен ен шегерілді - мағынасы жоқ амал.", "91 = 84 + 7: аудан мен ұзындықты қосуға болмайды (бірліктері әртүрлі)."] },
+      why: ["19 = 12 + 7 - тек ұзындық пен еннің қосындысы; периметр 2(ℓ + w).", "Дұрыс: ұзындық 84/7 = 12, периметр 2(12 + 7) = 38.", "77 = 84 − 7: аудан мен ен шегерілді - мағынасы жоқ амал.", "91 = 84 + 7: аудан мен ен қосылды, ал олардың бірліктері әртүрлі."] },
     { id: "mf-321", domain: "Geometry and Trigonometry", skill: "Area and volume", diff: "easy",
       stem: "A rectangular box has a length of 5 centimeters, a width of 4 centimeters, and a height of 3 centimeters. What is the volume of the box, in cubic centimeters?", choices: ["12", "47", "60", "94"], ans: 2,
       why: ["12 = 5 + 4 + 3: өлшемдер қосылды; көлем - көбейтінді.", "47 = 20 + 15 + 12: тек үш жақтың аудандары қосылды (бетінің жартысы).", "Дұрыс: V = ℓwh = 5·4·3 = 60 см³.", "94 = 2(20 + 15 + 12) - бұл бетінің ауданы (surface area), көлем емес."] },

@@ -2,7 +2,7 @@
 /* AO17: оқушының академиялардағы ізі бір жерден есептеледі (window.AO17Me). Кабинет (profile.html), «Менің оқуым» (academy/study.html),
    «Менің шаңырағым» (yurt.js) және «Келесі қадам» (ao-next.js) осы файлды қолданады.
    Бірінші бөлігі - DOM-сыз таза функциялар (tests/academy/wings-me.test.js): дерек тек getItem арқылы оқылады, ештеңе жазылмайды.
-     read()   - академиялар: өтілген сабақ, көтерілген қанат, толық үй, емтихан, бүгінгі карточка, келесі сабақ, соңғы әрекет;
+     read()   - академиялар: өтілген сабақ, көтерілген қанат, толық үй, емтихан, бүгінгі карточка, қате кеткен сұрақ, келесі сабақ, соңғы әрекет;
      days()   - күн сайынғы белсенділік; stream() - шаңыраққа қосылатын әрекет; badges() - академия жетістіктері;
      pack(), unpack(), mergeInto() - басқа құрылғыға көшіру: тек сабақ id-лері, сандар мен уақыттар (оқушы жазған мәтін кірмейді).
    Екінші бөлігі - кабинеттің көрінісі ([data-me] белгісі бар блоктар). */
@@ -61,7 +61,8 @@
     const F = {
       skill(a, L, st) {
         const s = obj(own(obj(st.lessons), L.id)), c = arr(own(obj(own(obj(cloud.k), a.id)), L.id));
-        const f = obj(st.fmt), any = ["g", "s", "q", "n", "b", "l", "r", "c", "t"].some((k) => own(obj(f[k]), L.id) !== undefined);
+        const f = obj(st.fmt), any = ["g", "s", "q", "n", "b", "l", "r", "c", "t"].some((k) => own(obj(f[k]), L.id) !== undefined)
+          || (!f.x && missOpen(f.m).some((k) => k.startsWith(L.id + ".b")));   // тестінен қате кеткен сабақ та басталған (емтиханның қатесі - сабақ емес)
         const done = s.quiz === true || c[0] === 1, t = when(s.t, now) || when(c[1], now);
         return { done, begun: !done && (arr(s.ck).length > 0 || any || c.length > 0), t: done ? t : 0, at: done ? t : 0 };
       },
@@ -100,6 +101,9 @@
   // Карточка: бүгін не бұрын кезегі келгені
   const dueIds = (srs, today) => { srs = obj(srs); return Object.keys(srs).filter((k) => { const d = obj(srs[k]).due; return typeof d === "string" && ISO.test(d) && d <= today; }); };
 
+  // Қате кеткен сұрақ (fmt.m, assets/js/career.js missed()): box 1-2 - әлі қайта келеді, 3 - түзетілді
+  const missOpen = (m) => { m = obj(m); return Object.keys(m).filter((k) => LID.test(k) && [1, 2].includes(obj(m[k]).box)); };
+
   /** getItem - localStorage.getItem сияқты функция; o: {catalog, info: {академия: {сабақ: "rfactsgk"}} - сабақта бар форматтар, now}. */
   function read(get, o) {
     o = o || {};
@@ -133,15 +137,17 @@
       const cards = dueIds(f.srs, today), old = dueIds(st.srs, today).length, spot = new Map();
       if (a.type !== "skill") cards.forEach((c) => { const id = c.replace(/-[^-]*$/, ""), x = byId.find((y) => (y[0] instanceof RegExp ? y[0].test(id) : y[0] === id)); if (x) spot.set(x[1], (spot.get(x[1]) || 0) + 1); });
       const at = [...spot].sort((p, q) => q[1] - p[1])[0], due = a.type === "skill" ? cards.length : [...spot.values()].reduce((n, x) => n + x, 0);
+      const wrong = a.type === "skill" ? missOpen(f.m) : [], miss = wrong.filter((k) => !(f.m[k].due > today)).length;   // miss - бүгін қайта келетіні, missAll - түзетілмегеннің бәрі
       return Object.assign(R, { id: a.id, kk: a.kk, type: a.type, page: a.page, a: a.a, a2: a.a2, icon: a.icon, order, total: rows.length,
         exam: best !== null && best >= 0 ? { best: Math.min(100, Math.round(best)), n: num(x.n) || 0, at: when(x.at, now) } : null,
         due: due + old, dueN: at ? at[1] : due || old, dueHref: at ? `${at[0].href}#wl-play` : due ? `academy/${a.id}/review.html` : a.page,   // dueN - сілтеме ашатын беттегі саны
+        miss, missAll: wrong.length, missHref: `academy/${a.id}/review.html`,
         cur: next ? Object.assign({ kind: open ? "begun" : "next" }, next) : null,
-        started: R.done + R.begun + R.wings > 0 || best !== null || due + old > 0, finished: rows.length > 0 && R.done === rows.length, rows });
+        started: R.done + R.begun + R.wings > 0 || best !== null || due + old + wrong.length > 0, finished: rows.length > 0 && R.done === rows.length, rows });
     });
     const sum = (k) => list.reduce((n, a) => n + a[k], 0), started = list.filter((a) => a.started).sort((p, q) => q.last - p.last || p.order - q.order);
     recent.sort((p, q) => q.at - p.at);
-    return { now, list, started, formats, tried: WINGS.filter((k) => formats[k].n), wings: sum("wings"), done: sum("done"), houses: sum("houses"), due: sum("due"), last: Math.max(0, ...list.map((a) => a.last)), recent: recent.slice(0, o.recent || 5), acts };
+    return { now, list, started, formats, tried: WINGS.filter((k) => formats[k].n), wings: sum("wings"), done: sum("done"), houses: sum("houses"), due: sum("due"), miss: sum("miss"), missAll: sum("missAll"), last: Math.max(0, ...list.map((a) => a.last)), recent: recent.slice(0, o.recent || 5), acts };
   }
 
   // ================================================================ күндер
@@ -197,15 +203,15 @@
 
   // ================================================================ көшіру: рұқсат етілген өрістер ғана алынады, сондықтан оқушының мәтіні (fmt.t, fmt.c, құралдарға жазғаны, аты) кірмейді
   const mt = (v) => (typeof v === "number" && v > E0 ? Math.floor((v - E0) / MIN) : 0), unmt = (v) => (num(v) > 0 && v < 1e8 ? E0 + Math.floor(v) * MIN : 0);
-  const each = (o, re, fn) => { o = obj(o); const out = {}; Object.keys(o).filter((k) => re.test(k)).forEach((k) => { const v = fn(o[k], k); if (v !== undefined) out[k] = v; }); return out; };
+  const each = (o, re, fn) => { o = obj(o); const out = {}; Object.keys(o).filter((k) => re.test(k) && !(k in {})).forEach((k) => { const v = fn(o[k], k); if (v !== undefined) out[k] = v; }); return out; };
   const some = (o) => (Object.keys(o).length ? o : undefined);
   const small = (v) => (num(v) !== null && Math.abs(v) < 1e9 ? v : undefined);
   const ints = (v, n) => { const a = arr(v).filter((x) => Number.isInteger(x) && x >= -1 && x < 1000).slice(0, n); return a.length ? a : undefined; };
   const GID = /^[a-zA-Z][a-zA-Z0-9_-]{0,23}$/, QID = /^[\w:.-]{1,48}$/, DATE = (d) => (typeof d === "string" && ISO.test(d) ? Math.round((Date.parse(d) - E0) / DAY) : undefined), unDATE = (n) => (Number.isInteger(n) && Math.abs(n) < 4e4 ? new Date(E0 + n * DAY).toISOString().slice(0, 10) : undefined);
   const strip = (o) => { Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === 0) delete o[k]; }); return some(o); };
   const FLAT = ["s", "q", "n", "b", "l"];
-  const srsOut = (o) => some(each(o, KID, (c) => { c = obj(c); const d = DATE(c.due); return d === undefined ? undefined : [Math.max(0, Math.min(9, num(c.box) || 0)), d, Math.max(0, num(c.n) || 0)]; }));
-  const srsIn = (o) => some(each(o, KID, (c) => { const d = unDATE(arr(c)[1]); return d ? { box: Math.max(0, Math.min(9, num(c[0]) || 0)), due: d, n: Math.max(0, num(c[2]) || 0) } : undefined; }));
+  const srsOut = (o, re) => some(each(o, re || KID, (c) => { c = obj(c); const d = DATE(c.due); return d === undefined ? undefined : [Math.max(0, Math.min(9, num(c.box) || 0)), d, Math.max(0, num(c.n) || 0)]; }));
+  const srsIn = (o, re) => some(each(o, re || KID, (c) => { const d = unDATE(arr(c)[1]); return d ? { box: Math.max(0, Math.min(9, num(c[0]) || 0)), due: d, n: Math.max(0, num(c[2]) || 0) } : undefined; }));
 
   /** Академиялардың прогресі ықшам түрде. o.full - көшірме файлы үшін: IELTS пен SAT дағдыларының есебі де қосылады. */
   function pack(get, o) {
@@ -218,7 +224,7 @@
       p.g = some(each(f.g, LID, (g) => some(each(g, GID, small))));
       FLAT.forEach((q) => { p[q] = some(each(f[q], LID, small)); });
       p.r = some(each(f.r, LID, (r) => ints(r, 8)));
-      p.k = srsOut(f.srs); p.o = srsOut(st.srs);
+      p.k = srsOut(f.srs); p.o = srsOut(st.srs); p.m = srsOut(f.m, LID);   // m - қате кеткен сұрақтың кілті, қорабы мен күні ғана
       if (num(x.best) !== null) p.x = strip({ b: small(x.best), l: small(x.last), n: small(x.n), t: mt(x.at), y: some(each(x.by, LID, (r) => ints(r, 2))), c: num(c.p) !== null && typeof c.d === "string" && ISO.test(c.d) ? strip({ p: small(c.p), r: small(c.r), n: small(c.n), l: small(c.l), d: c.d, m: arr(c.m).filter((m) => typeof m === "string" && LID.test(m)).slice(0, 40) }) : undefined });
       const r = strip(p);
       if (r) k[id] = r;
@@ -249,7 +255,7 @@
       f.g = some(each(s.g, LID, (g) => some(each(g, GID, small))));
       FLAT.forEach((q) => { f[q] = some(each(s[q], LID, small)); });
       f.r = some(each(s.r, LID, (r) => ints(r, 8)));
-      f.srs = srsIn(s.k);
+      f.srs = srsIn(s.k); f.m = srsIn(s.m, LID);
       if (num(x.b) !== null || num(x.n) !== null) f.x = Object.assign({ best: small(x.b) || 0, last: small(x.l) || 0, n: small(x.n) || 1, at: unmt(x.t), by: each(x.y, LID, (r) => (ints(r, 2) && r.length === 2 ? ints(r, 2) : undefined)) },
         num(c.p) !== null && typeof c.d === "string" && ISO.test(c.d) ? { c: { p: c.p, r: small(c.r) || 0, n: small(c.n) || 0, l: small(c.l) || 0, d: c.d, m: arr(c.m).filter((m) => typeof m === "string" && LID.test(m)).slice(0, 40) } } : {});
       Object.keys(f).forEach((q) => { if (f[q] === undefined) delete f[q]; });
@@ -290,7 +296,7 @@
     const R = { w: (x, y) => both(x, y, first), g: (x, y) => both(x, y, (p, q, k) => (k === "baige_run" ? Math.min(num(p) === null ? q : p, num(q) === null ? p : q) : top(p, q))), r: (x, y) => { x = arr(x); y = arr(y); return Array.from({ length: Math.max(x.length, y.length) }, (_, i) => Math.max(x[i] === undefined ? -1 : x[i], y[i] === undefined ? -1 : y[i])); } };
     FLAT.forEach((k) => { R[k] = top; });
     Object.keys(R).forEach((k) => { if (some(obj(obj(a)[k])) || some(obj(obj(b)[k]))) o[k] = both(obj(a)[k], obj(b)[k], R[k]); });
-    if (some(obj(obj(a).srs)) || some(obj(obj(b).srs))) o.srs = both(obj(a).srs, obj(b).srs, card);
+    ["srs", "m"].forEach((k) => { if (some(obj(obj(a)[k])) || some(obj(obj(b)[k]))) o[k] = both(obj(a)[k], obj(b)[k], card); });
     if (some(obj(obj(a).x)) && some(obj(obj(b).x))) o.x = exam(a.x, b.x);
     return o;
   }
@@ -371,12 +377,12 @@
     if (a.wings) facts.push(`${a.wings} қанат`);
     if (a.houses) facts.push(`${a.houses} үй толық тігілді`);
     if (a.exam) facts.push(`емтихан ${a.exam.best}%`);
-    const show = L && L.have.length;
+    const show = L && L.have.length, one = a.due && a.missHref === a.dueHref;   // екеуі бір бетте болса - бір сілтеме
     return `<li class="me-a"${style(a)}><span class="me-ai" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false">${a.icon}</svg></span>
       <div class="me-am"><h3><a href="${esc(ROOT + a.page)}">${esc(a.kk)}</a></h3>
         <p class="me-bar" role="img" aria-label="Сабақтардың ${p}%-ы өтілді"><i style="width:${p}%"></i></p><p class="me-f">${facts.join(" · ")}</p></div>
       <div class="me-an">${L ? `<p class="me-k">${L.kind === "begun" ? "Басталған сабақ" : "Келесі сабақ"}</p><p class="me-t">${esc(L.t)}</p>${show ? marks(L) : ""}` : `<p class="me-k">Барлық сабақ өтілді</p><p class="me-t">Білгеніңді карточкамен қайталап тұр</p>`}</div>
-      <p class="me-go">${a.due ? `<a class="me-due" href="${esc(ROOT + a.dueHref)}">${ico("k")}${a.dueN} карточка</a>` : ""}${L ? `<a class="btn ${a === R.first ? "gold" : "secondary"}" href="${esc(ROOT + L.href)}" aria-label="${L.kind === "begun" ? "Жалғастыру" : "Бастау"}: ${esc(L.t)}">${L.kind === "begun" ? "Жалғастыру" : "Бастау"}</a>` : ""}</p></li>`;
+      <p class="me-go">${a.due ? `<a class="me-due" href="${esc(ROOT + a.dueHref)}">${ico("k")}${a.dueN} карточка${one && a.miss ? `, ${a.miss} сұрақ` : ""}</a>` : ""}${a.miss && !one ? `<a class="me-due" href="${esc(ROOT + a.missHref)}">${ico("clipboard-check")}${a.miss} сұрақты қайта шешу</a>` : ""}${L ? `<a class="btn ${a === R.first ? "gold" : "secondary"}" href="${esc(ROOT + L.href)}" aria-label="${L.kind === "begun" ? "Жалғастыру" : "Бастау"}: ${esc(L.t)}">${L.kind === "begun" ? "Жалғастыру" : "Бастау"}</a>` : ""}</p></li>`;
   }
   const TRY = { r: "сабағының мәтінін сызбасымен бірге оқып шық", f: "сабағының фильмін көр", a: "сабағының әңгімесін жолда тыңдап көр", c: "сабағының комиксін оқы: жиі қате төрт кадрда", t: "сабағының құралына өз дерегіңді салып көр", s: "сабағының жағдаятында шешімді өзің қабылда", g: "сабағының ойынын ойнап көр", k: "сабағының карточкаларын аударып көр" };
   /** Әлі өтілмеген бір формат және соны көрсететін нақты сабақ: {k, id, t, href} не null. */

@@ -235,7 +235,7 @@ window.CS50KZ_COURSE_LECTURES["python"] = [
     "id": "pset"
    }
   ],
-  "minutes": 31,
+  "minutes": 30,
   "quiz": 8,
   "tasks": 6,
   "task": ""

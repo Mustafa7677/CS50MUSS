@@ -174,3 +174,61 @@ test("wingexam.py мен JS-тің көлемі бірдей", () => {
   const m = /QUICK, FULL = (\d+), (\d+)/.exec(fs.readFileSync(path.join(ROOT, "tools/academy/wingexam.py"), "utf8"));
   assert.deepStrictEqual([X.SIZE.q, X.SIZE.f], [+m[1], +m[2]]);
 });
+
+// ---------------------------------------------------------------- қате кеткен сұрақ: сабақ тесті (career.js) мен қайталау (ao-wings-exam.js)
+const vm = require("vm");
+const W = (() => {   // career.js бетсіз: тек таза функциялары алынады
+  const window = {}, document = { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {}, readyState: "loading", currentScript: null };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/career.js"), "utf8"), { window, document, console, localStorage: { getItem: () => null, setItem() {} } });
+  return window.AO17Career;
+})();
+const same = (x) => JSON.parse(JSON.stringify(x));
+
+test("қате сұрақ: ертең, сосын 3 күннен кейін, екінші дұрыс жауаптан соң келмейді; екі файлдың ережесі бірдей", () => {
+  for (const f of [X.missed, W.missed]) {
+    const m = {};
+    assert.strictEqual(f(m, "b01.q1", true), false, "дұрыс жауап жазылмайды");
+    assert.deepStrictEqual(m, {});
+    f(m, "b01.q1", false);
+    assert.deepStrictEqual(same(m), { "b01.q1": { box: 1, due: X.day(1), n: 1 } });
+    assert.strictEqual(f(m, "b01.q1", true), false, "кезегі келмей берілген дұрыс жауап есептелмейді");
+    m["b01.q1"].due = X.day(0); f(m, "b01.q1", true);
+    assert.deepStrictEqual(same(m["b01.q1"]), { box: 2, due: X.day(3), n: 2 });
+    m["b01.q1"].due = X.day(-4); f(m, "b01.q1", true);
+    assert.deepStrictEqual(same(m["b01.q1"]), { box: 3, due: X.day(0), n: 3 });
+    f(m, "b01.q1", true); assert.strictEqual(m["b01.q1"].n, 3);
+    f(m, "b01.q1", false);
+    assert.deepStrictEqual(same(m["b01.q1"]), { box: 1, due: X.day(1), n: 4 }, "қайта қателессе, қайта оралады");
+  }
+});
+
+test("қайта келетін сұрақтар: ескісі бірінші, жабылғаны, бүлінгені мен қорда жоғы саналмайды", () => {
+  const k = P.items.slice(0, 5).map((x) => x.k), d = X.day(0);
+  const m = { [k[0]]: { box: 1, due: d, n: 1 }, [k[1]]: { box: 2, due: X.day(-2), n: 2 }, [k[2]]: { box: 3, due: X.day(-2), n: 3 }, [k[3]]: { box: 1, due: X.day(2), n: 1 }, [k[4]]: "бұзық", "b01.qжоқ": { box: 1, due: d, n: 1 } };
+  assert.deepStrictEqual(X.mistakes(P, m, d), { due: [k[1], k[0]], left: 1, next: X.day(2) });
+  assert.deepStrictEqual(X.mistakes(P, "бұзық", d), { due: [], left: 0, next: "" });
+});
+
+test("тесттегі жаңа сұрақ: барлық академияның әр сабағында жетерлік, дұрысы біреу ғана, кілті қордан табылады", () => {
+  let n = 0;
+  for (const id of fs.readdirSync(path.join(ROOT, "academy")).filter((x) => fs.existsSync(path.join(ROOT, "academy", x, "bank.js")) && fs.existsSync(path.join(ROOT, "academy", x, "review.html")))) {
+    const window = {};
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "academy", id, "bank.js"), "utf8"), { window });
+    const B = same(window.AO17Bank[id]), Q = X.pool(B);
+    for (const L of B.lessons) {
+      n++;
+      L.base.forEach((q) => assert.ok(Q.by[W.qkey(L.id, "b", q[0].replace(/ /g, "\u00a0"))], "беттегі бөлінбейтін бос орын кілтті өзгертпейді"));
+      const l = same(W.spares(L)), truth = Object.fromEntries(L.facts.map((f) => [f[0], f[1]]));
+      assert.ok(l.length >= 12, `${id}/${L.id}: ${l.length}`);
+      assert.deepStrictEqual(l.slice(0, L.quiz.length).map((x) => x.t), L.quiz.map(() => "q"));
+      assert.strictEqual(new Set(l.map((x) => x.t + x.s)).size, l.length);
+      for (const x of l) {
+        assert.ok(Q.by[W.qkey(L.id, x.t, x.s)], `${id}/${L.id}: ${x.q}`);
+        assert.strictEqual(x.o.filter((o) => o[1]).length, 1);
+        assert.ok(x.o.length >= 3 && new Set(x.o.map((o) => o[0])).size === x.o.length);
+        if (x.t === "f") { const r = truth[x.o.find((o) => o[1])[0]]; assert.strictEqual(x.q, r ? "Қай тұжырым рас?" : "Қай тұжырым жалған?"); assert.ok(x.o.filter((o) => !o[1]).every((o) => truth[o[0]] !== r)); }
+      }
+    }
+  }
+  assert.ok(n >= 197);
+});

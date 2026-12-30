@@ -6,7 +6,14 @@
   const KEY = "cs50kz:games";
   const MUTE_KEY = "cs50kz:games:mute"; // "0" = дыбыс қосулы; жоқ/"1" = өшірулі (әдепкі)
   const defs = [];
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
+  // Рекорд, ойын саны, XP бетке шығады: бәрі санға келтіріледі, сан емесі - 0 (бүлінген не бөтен дерек бетке мәтін болып шықпайды)
+  const read = () => {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) { v = null; }
+    const out = {}, num = (x) => (Number.isFinite(+x) ? +x : 0);
+    if (v && typeof v === "object") Object.entries(v).forEach(([id, g]) => { if (g && typeof g === "object") out[id] = Object.assign({}, g, { best: num(g.best), plays: num(g.plays), xp: num(g.xp) }); });
+    return out;
+  };
   const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }

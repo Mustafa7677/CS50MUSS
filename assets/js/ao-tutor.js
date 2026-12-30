@@ -18,10 +18,11 @@
     const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
     if (!obj(mem) || !obj(mem.skills)) mem = empty();
     // бүлінген не толық емес жазба бетті құлатпайды: есепке алынбайды
-    Object.keys(mem.skills).forEach((k) => { if (!obj(mem.skills[k]) || !Array.isArray(mem.skills[k].tries)) delete mem.skills[k]; });
-    if (!Array.isArray(mem.mistakes)) mem.mistakes = [];
+    Object.keys(mem.skills).forEach((k) => { const s = mem.skills[k]; if (!obj(s) || !Array.isArray(s.tries)) delete mem.skills[k]; else { s.n = +s.n || 0; s.ok = +s.ok || 0; } });   // сандар бетке сан болып қана шығады
+    mem.mistakes = Array.isArray(mem.mistakes) ? mem.mistakes.filter(obj) : [];
     if (!obj(mem.review)) mem.review = {};
-    if (!Array.isArray(mem.log)) mem.log = [];
+    Object.keys(mem.review).forEach((k) => { if (!obj(mem.review[k])) delete mem.review[k]; });
+    mem.log = Array.isArray(mem.log) ? mem.log.filter(obj) : [];
     return mem;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* жеке режим: жадта қалады */ } emit(); }
@@ -122,9 +123,12 @@
   }
 
   const exportJSON = () => JSON.stringify(load(), null, 1);
+  /** Файлдан жүктеу. Файл басқаныкі болуы мүмкін: пішіні ao-shape.js арқылы тексеріледі (бет оны алдын ала жүктейді), сай келмегені алынбайды. */
   function importJSON(text) {
-    const d = JSON.parse(text);
-    if (!d || d.v !== 1 || typeof d.skills !== "object") throw new Error("Файл AO17 Tutor форматында емес");
+    const S = window.AO17Shape;
+    if (!S) throw new Error("тексеру файлы жүктелмеді");
+    const d = S.tutor(JSON.parse(text));
+    if (!d) throw new Error("Файл AO17 Tutor форматында емес");
     mem = { ...empty(), ...d }; save();
   }
   function clear() { mem = empty(); save(); }

@@ -37,6 +37,7 @@ test("басты бет: күн сөзі шығады, «Келесі» ауыс
   const errs = collectErrors(page);
   await page.clock.install();
   await page.goto("lectures.html");
+  await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });   // Playwright-тің өз жылжытуы батырма басулы тұрғанда жүріп жатпасын
   const q = page.locator(".qt-card blockquote");
   await expect(q).not.toBeEmpty();
   await expect(page.locator(".qt-card figcaption b")).not.toBeEmpty();
@@ -50,7 +51,7 @@ test("басты бет: күн сөзі шығады, «Келесі» ауыс
   await page.clock.runFor(13_000);
   await expect(q).not.toHaveText(second);
   // Тоқтату батырмасы
-  await page.click(".qt-play");
+  await page.click(".qt-play", { delay: 120 });   // саусақ пен тінтуір батырманы біраз басып тұрады: click жоғалмауы керек
   await page.mouse.move(0, 0);
   const third = await q.textContent();
   await page.clock.runFor(30_000);

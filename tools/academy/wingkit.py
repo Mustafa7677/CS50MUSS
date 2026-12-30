@@ -251,10 +251,16 @@ def fig_html(L, w, sec):
     return "".join(f'\n      <figure class="wg-fig"><div class="wg-box">{FG.html_of(spec)}</div><figcaption>{E(cap)}</figcaption></figure>' for at, spec, cap in w["fig"] if at == sec)
 
 
-def _tables(h):
-    """Кең кесте телефонда өз ішінде айналады, бетті созбайды."""
-    h = FG.nb(h)
-    return re.sub(r"<table>.*?</table>", lambda m: f'<div class="wg-tb" role="region" aria-label="Кесте" tabindex="0">{m.group(0)}</div>', h, flags=re.S)
+def _tables(h, title):
+    """Кең кесте телефонда өз ішінде айналады, бетті созбайды. Аймақтың аты - кестенің caption-ы не жақын тақырыбы: әйтпесе экран оқу құралы «Кесте, Кесте» деп қана айтады."""
+    h, used = FG.nb(h), {}
+
+    def wrap(m):
+        near = re.findall(r"<caption[^>]*>(.*?)</caption>", m.group(0), re.S) or re.findall(r"<h[3-5][^>]*>(.*?)</h[3-5]>", h[:m.start()], re.S)[-1:] or [E(title)]
+        name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", near[0])).strip().rstrip(".:").replace('"', "&quot;")
+        used[name] = k = used.get(name, 0) + 1
+        return f'<div class="wg-tb" role="region" aria-label="{f"{k}-кесте" if k > 1 else "Кесте"}: {name}" tabindex="0">{m.group(0)}</div>'
+    return re.sub(r"<table>.*?</table>", wrap, h, flags=re.S)
 
 
 def scripts(w):
@@ -270,8 +276,8 @@ def more_html(L, w, h=2):
     if not w:
         return ""
     if h == 3:
-        return "".join(f'\n        <div class="wg-x" id="x{i}"><p class="wg-xk">Тереңірек</p><h3>{E(t)}</h3>\n{_tables(b)}</div>' for i, (t, b) in enumerate(w["more"], 1))
-    return "".join(f'\n      <section class="mk-sec wg-x" id="x{i}" aria-labelledby="h-x{i}"><p class="wg-xk">Тереңірек</p><h2 id="h-x{i}">{E(h)}</h2>\n{_tables(b)}\n      </section>' for i, (h, b) in enumerate(w["more"], 1))
+        return "".join(f'\n        <div class="wg-x" id="x{i}"><p class="wg-xk">Тереңірек</p><h3>{E(t)}</h3>\n{_tables(b, t)}</div>' for i, (t, b) in enumerate(w["more"], 1))
+    return "".join(f'\n      <section class="mk-sec wg-x" id="x{i}" aria-labelledby="h-x{i}"><p class="wg-xk">Тереңірек</p><h2 id="h-x{i}">{E(h)}</h2>\n{_tables(b, h)}\n      </section>' for i, (h, b) in enumerate(w["more"], 1))
 
 
 def model_html(L, w):
@@ -408,7 +414,7 @@ def after_quiz_html(S, L):
           <label class="mk-f"><span>Түсіндірмең (тек осы құрылғыда сақталады)</span><textarea rows="4" data-teach></textarea></label>
           <details><summary>Жазып болдың ба? Түсіндірмеңді салыстыр</summary><p>Жауабыңда мыналар бар ма:</p><ul>{li}</ul></details></details>
         <div class="wg-cls" id="synyp" role="group" aria-labelledby="h-synyp"><h3 id="h-synyp">Сабақты сыныпта өткізу</h3>
-          <p>Мұғалімге: осы сабақ тақтаға үлкен слайдтармен шығады. Ішінде кіріспе сұрақ, фильм, комикс, жағдаят, командалық ойын мен шығу сұрақтары бар. Оқушылар туралы ештеңе сақталмайды.</p>
+          <p>Мұғалімге: осы сабақ тақтаға үлкен слайдтармен шығады. Ішінде кіріспе сұрақ, фильм, комикс, жағдаят, топтық ойын мен шығу сұрақтары бар. Оқушылар туралы ештеңе сақталмайды.</p>
           <ul><li><button type="button" class="btn" data-taqta hidden>Тақта режимін ашу</button></li>
             <li><a class="btn secondary" href="../../komekshi.html?lesson={S.ID}/{L['id']}">Сабақ жоспары</a></li>
             <li><button type="button" class="btn secondary" data-sheet hidden>Бір беттік конспект (басып шығару)</button></li></ul></div>

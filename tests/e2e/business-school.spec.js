@@ -54,8 +54,7 @@ test("прогресс «ao17:business» кілтінде: тест пен ті�
   const ans = await qs.evaluateAll((fs) => fs.map((f) => f.getAttribute("data-a")));
   await qs.nth(0).locator(`input:not([value="${ans[0]}"])`).first().check();
   await page.getByRole("button", { name: "Тексеру", exact: true }).click();
-  await expect(qs.nth(0)).toHaveClass(/is-bad/);
-  await expect(qs.nth(0).locator(".mk-why")).toBeVisible();
+  await expect(page.locator("[data-mk-qres]")).toHaveText("Жауапсыз сұрақ: 3. Бәріне жауап берсең, бірге тексереміз.");
   for (let i = 0; i < 4; i++) await qs.nth(i).locator(`input[value="${ans[i]}"]`).check();
   await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");

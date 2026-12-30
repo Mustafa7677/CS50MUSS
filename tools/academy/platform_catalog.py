@@ -48,9 +48,8 @@ def catalog():
         for S in specs:
             out.append({"id": S.ID, "kk": S.KK, "g": g, "type": "skill", "key": S.KEY,
                         "lessons": [{"id": L["id"], "t": L["kk"]} for L in S.CC.LESSONS]})
-    index = (AC.ROOT / RG.SOURCE).read_text(encoding="utf-8")
     return {"v": 1, "pass": CE.PASS, "groups": [list(g) for g in GROUPS], "academies": out,
-            "dirs": [[k, n, ex, RG.ICONS[RG.DIRECTION_ICON[k]]] for k, n, ex in RG.DIRECTIONS], "site": RG.site(index), "more": RG.more()}
+            "dirs": [[k, n, ex, RG.ICONS[RG.DIRECTION_ICON[k]]] for k, n, ex in RG.DIRECTIONS], "site": RG.site(), "more": RG.more()}
 
 
 def js_text(cat=None):

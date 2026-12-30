@@ -183,7 +183,7 @@
 .mk .au-mx tbody th { white-space: normal; min-width: 12rem; }
 .mk .au-dc { min-width: 11rem; font-weight: 700; font-size: .86rem; }
 .mk .au-full { color: var(--ok); }
-.mk .au-human { color: color-mix(in srgb, var(--ph4) 80%, var(--text)); }
+.mk .au-human { color: color-mix(in srgb, var(--ph4) 62%, var(--text)); }
 .mk .au-assist { color: color-mix(in srgb, var(--ph1) 80%, var(--text)); }
 .mk .au-std, .mk .au-low { color: var(--bad); }
 
@@ -199,7 +199,7 @@
 .mk .au-log td:nth-child(3), .mk .au-log td:nth-child(4) { min-width: 8rem; }
 .mk .au-log td:last-child { min-width: 12rem; }
 .mk .au-log tr.is-err td { background: color-mix(in srgb, var(--bad) 10%, transparent); }
-.mk .au-log tr.is-human td:nth-child(4) { color: color-mix(in srgb, var(--ph4) 80%, var(--text)); font-weight: 700; }
+.mk .au-log tr.is-human td:nth-child(4) { color: color-mix(in srgb, var(--ph4) 62%, var(--text)); font-weight: 700; }
 .mk .au-log tr.is-skip td:nth-child(4) { color: var(--muted); font-weight: 700; }
 
 /* 7. Талаптар, 8. Ұсыныс */
@@ -358,8 +358,9 @@
 }
 
 /* ================================================================ QA академиясы (assets/js/qa.js): графит пен сары, .qa-* */
-:root[data-theme="dark"] .mk[data-mk-key="ao17:qa"] { --a2: #a1a1aa; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk[data-mk-key="ao17:qa"] { --a2: #a1a1aa; } }
+/* графит түнде көрінбейді: құралдың ішінде ашық сұрға ауысады (--a2 article-дің style атрибутында, сондықтан ішкі блокқа беріледі) */
+:root[data-theme="dark"] .mk[data-mk-key="ao17:qa"] .mk-tool { --a2: #a1a1aa; --on-a2: #18181b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk[data-mk-key="ao17:qa"] .mk-tool { --a2: #a1a1aa; --on-a2: #18181b; } }
 .mk .qa-cards, .mk .qa-reqs, .mk .qa-checks, .mk .qa-tests, .mk .qa-reps, .mk .qa-cases, .mk .qa-gwt { margin: 0; padding-left: 1.6em; }
 .mk .qa-card { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .mk .qa-card.is-ok { border-left: 4px solid var(--ok); }

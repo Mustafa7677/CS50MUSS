@@ -11,8 +11,9 @@ const { ROOT, blockFonts, collectErrors, addAxe } = require("../support/helpers"
 test("каталог: барлық академия басты беттегідей, әр карта бар бетке апарады", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);
-  await page.goto("platform.html");
-  const homeCards = await page.locator(".ac-card .ac-name").count();   // басты беттің саны да осыдан (academies.home_marker)
+  await page.goto("index.html");
+  const homeCards = await page.locator(".hw-ac").count();
+  expect(homeCards).toBeGreaterThan(30);
   await page.goto("academies.html");
   const cards = page.locator(".acat-card");
   await expect(cards).toHaveCount(homeCards);
@@ -92,7 +93,7 @@ test("каталог: іздеу, санат және «кімге арналғ�
 test("басты бет пен «Платформа туралы»: каталогқа апаратын сілтемелер сүзгіні ашады, академия саны бірдей", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("platform.html");
-  await expect(page.locator('.st-acts a.btn.gold')).toHaveAttribute("href", "academies.html");
+  await expect(page.locator('main a[href="academies.html"]').first()).toBeAttached();
   await page.goto("index.html");
   await expect(page.locator('main a[href="academies.html"]').first()).toBeAttached();
   for (const g of ["edu", "tech", "prof", "uni", "future", "money"]) await expect(page.locator(`a[href="academies.html?g=${g}"]`).first(), g).toBeAttached();
@@ -159,7 +160,7 @@ test("каталог: бағыт пен «кімге» бірге бос бол�
   await page.goto("academies.html?g=prof&for=s");
   await expect(page.locator(".acat-card:visible")).toHaveCount(0);
   const n = await page.locator('.acat-card[data-for*="s"]').count();
-  await expect(page.locator(".acat-empty button")).toHaveText([`Мектеп оқушысына: ${n} академия`, "Кәсіп: 4 академия"]);
+  await expect(page.locator(".acat-empty button")).toHaveText([`Оқушыға: ${n} академия`, "Кәсіп: 4 академия"]);
   await page.locator(".acat-empty button").first().click();
   await expect(page.locator(".acat-card:visible")).toHaveCount(n);
   await expect(page.locator("#acat-for")).toHaveValue("s");
@@ -186,7 +187,7 @@ test("каталог: орысша пернетақтамен терілген �
   await expect(page.locator(".search-results [role=option]").first()).toBeVisible();
 });
 
-test("каталог: ?g= бағыттың басына апарады, телефонда қатарында екі карта, жолақ жабысып тұрады", async ({ page }) => {
+test("каталог: ?g= бағыттың басына апарады, телефонда бір қатарда бір карта, жолақ жабысып тұрады", async ({ page }) => {
   await blockFonts(page.context());
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("academies.html?g=uni");
@@ -202,9 +203,47 @@ test("каталог: ?g= бағыттың басына апарады, теле
   await page.evaluate(() => document.querySelector("#acat-future").scrollIntoView());
   await expect.poll(async () => Math.round((await page.locator(".acat-tools").boundingBox()).y)).toBeLessThanOrEqual(62);
   const xs = await page.locator("#acat-future .acat-card").evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.width)]));
-  expect(new Set(xs.map((x) => x[0])).size).toBe(2);
-  expect(new Set(xs.map((x) => x[1])).size).toBeLessThanOrEqual(2);
+  expect(new Set(xs.map(String)).size).toBe(1);   // бәрі бірдей енде: жарты жолдық жалғыз карта қалмайды
+  // телефонда сүзгілердің атауы жазылған, бір қатарда тұр
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const f = [await page.locator(".acat-aud").boundingBox(), await page.locator(".acat-full").boundingBox()];
+  await expect(page.locator(".acat-more")).toContainText(/Кімге:[\s\S]*Барлық форматы бар/, { useInnerText: true });
+  expect(Math.abs(f[0].y - f[1].y)).toBeLessThanOrEqual(1);
+  for (const b of f) expect(b.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("каталог: әр картада «не істей аласың» мен кімге; «кіру керек» қақпаның ережесінен; форматы түгел сүзгісі", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("academies.html");
+  const rows = await page.locator(".acat-card").evaluateAll((as) => as.map((a) => ({ id: a.dataset.id, f: a.dataset.for, can: a.querySelector(".acat-can").textContent,
+    tags: [...a.querySelectorAll(".acat-tags > span:not(.sr-only)")].map((x) => x.textContent), lock: !!a.querySelector(".acat-lock"), full: !!a.dataset.full })));
+  expect(new Set(rows.map((r) => r.can)).size).toBe(rows.length);
+  const T = { s: "Мектеп", u: "Студент", c: "Маман" };
+  for (const r of rows) { expect(r.can, r.id).toMatch(/сың|сің/); expect(r.tags, r.id).toEqual([..."suc"].filter((k) => r.f.includes(k)).map((k) => T[k])); }
+  const { execFileSync } = require("child_process");   // бірінші сабағы қақпада жабық академиялар ғана белгіленген
+  const first = { programming: "lectures/week-0.html", en: "en/lectures/week-0.html", math: "math/lectures/week-0.html", cs: "academy/m01/l01.html", ielts: "academy/ielts/lesson-how-ielts-works.html", sat: "academy/sat/lesson-percentages.html", session: "academy/session/index.html", codeexam: "academy/codeexam/c01.html", finance: "academy/finance/f01.html" };
+  const shut = JSON.parse(execFileSync("python3", ["-B", "-c", "import sys,json;sys.path.insert(0,'tools');import gate;print(json.dumps({k:bool(gate.page_rule(v)) for k,v in json.loads(sys.argv[1]).items()}))", JSON.stringify(first)], { cwd: ROOT, encoding: "utf8" }));
+  for (const [id, v] of Object.entries(shut)) expect(rows.find((r) => r.id === id).lock, id).toBe(v);
+  await expect(page.locator(".acat-hero")).not.toContainText("тіркелу керек емес");
+  // «Барлық форматы бар»: саны батырмадағыдай, мекенжайда сақталады, басқа сүзгімен бірге жүреді
+  const full = page.locator(".acat-full"), visible = page.locator(".acat-card:visible"), n = rows.filter((r) => r.full).length;
+  await expect(full.locator("b")).toHaveText(String(n));
+  await full.click();
+  await expect(full).toHaveAttribute("aria-pressed", "true");
+  await expect(visible).toHaveCount(n);
+  await expect(page).toHaveURL(/full=1/);
+  for (const t of await visible.locator(".acat-fmt").allInnerTexts()) expect(t).toBe("8 формат");
+  await expect(page.locator("#acat-edu .acat-n")).toHaveText("3 / 9 академия");
+  await page.goto("academies.html?full=1&g=tech");   // бос нәтиже: формат сүзгісін алуды ұсынады
+  await expect(visible).toHaveCount(0);
+  await page.locator(".acat-empty button", { hasText: "Форматына қарамай көрсету: 7" }).click();
+  await expect(visible).toHaveCount(7);
+  await expect(full).toHaveAttribute("aria-pressed", "false");
+  // кірген адамға белгі көрінбейді
+  await page.evaluate(() => localStorage.setItem("ao17:auth", "{}"));
+  await page.goto("academies.html");
+  await expect(page.locator(".acat-lock").first()).toBeHidden();
 });
 
 test("каталог: оқу прогресі тек басталған академияда, нақты сандармен", async ({ page }) => {

@@ -16,18 +16,23 @@
 /* жоспар парағы */
 .km-sheet h2 { margin: 2px 0 0; font: 700 clamp(1.5rem, 3.6vw, 2rem)/1.2 var(--display); } .km-sheet h3 { margin: 0 0 4px; font: 700 1.1rem/1.3 var(--display); }
 .km-sheet ul, .km-sheet ol { margin: 0; padding-left: 1.15em; } .km-sheet li { margin: 0 0 3px; }
-.km-top { margin: 16px 0 0; } .km-top > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 18px; padding: 9px 0; border-top: 1px solid var(--border); } .km-top dt { color: var(--muted); font-weight: 600; } .km-top dd { margin: 0; } .km-top i { color: var(--muted); font-style: normal; }
+/* мұғалім өзі толтыратын жолдар: әрқашан жазуға ашық */
+.km-blank { display: block; box-sizing: border-box; min-height: 44px; padding: 13px 4px 5px; border-bottom: 1.5px solid var(--muted); overflow-wrap: anywhere; cursor: text; } .km-blank:hover { background: var(--surface-2); } .km-blank:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.km-fill { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 16px 0 18px; } .km-fill dt { color: var(--muted); font-size: .9rem; font-weight: 600; } .km-fill dd { margin: 0; }
+.km-steps .km-ask { margin: 6px 0 0; } .km-steps td a { color: inherit; text-underline-offset: .2em; }
+.km-lock { max-width: 70ch; } .km-lock a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.km-top { margin: 16px 0 0; } .km-top > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 18px; padding: 9px 0; border-top: 1px solid var(--border); } .km-top dt { color: var(--muted); font-weight: 600; } .km-top dd { margin: 0; } .km-top i { color: var(--muted); font-style: normal; }
 .km .km-sheet .km-steps { display: table; overflow: visible; width: 100%; margin: 8px 0 18px; border: 0; border-radius: 0; box-shadow: none; background: none; border-collapse: collapse; font-size: .96rem; table-layout: fixed; }
 .km .km-sheet .km-steps :is(tr, tr:nth-child(even)) { background: none; } .km .km-sheet .km-steps :is(th, td) { padding: 9px 16px 9px 0; border: 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.42; background: none !important; } .km .km-sheet .km-steps thead th { border-top: 2px solid var(--text); color: var(--muted); font-size: .88rem; font-weight: 600; }
 .km .km-sheet .km-steps tbody tr:last-child > * { border-bottom: 2px solid var(--text); }
 .km-steps tbody th { font-weight: 700; } .km-sheet .km-steps small { display: block; color: var(--muted); font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.km-sheet .km-steps thead th:nth-child(1) { width: 15%; } .km-sheet .km-steps thead th:nth-child(2) { width: 37%; } .km-sheet .km-steps thead th:nth-child(3) { width: 23%; }
+.km-sheet .km-steps thead th:nth-child(1) { width: 14%; } .km-sheet .km-steps thead th:nth-child(2) { width: 37%; } .km-sheet .km-steps thead th:nth-child(3) { width: 20%; } .km-sheet .km-steps thead th:nth-child(4) { width: 15%; }
 .km-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; }
 .km-home { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); } .km-qr { width: 148px; } .km-qr svg { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 6px; border-radius: 8px; background: #fff; } .km-qr small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; line-height: 1.35; text-align: center; }
 .km-keys { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .96rem; } .km-keys li { margin-bottom: 10px; } .km-keys li > b { display: block; } .km-keys span { margin-right: 12px; } .km-keys .ok { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; } .km-keys p { margin: 2px 0 0; color: var(--muted); }
 
 @media (max-width: 700px) {
-  .km .km-out { padding: 8px 16px 12px; } .km-top > div, .km-diff { grid-template-columns: minmax(0, 1fr); } .km-home { grid-template-columns: minmax(0, 1fr); }
+  .km .km-out { padding: 8px 16px 12px; } .km-fill { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; } .km-top > div, .km-diff { grid-template-columns: minmax(0, 1fr); } .km-home { grid-template-columns: minmax(0, 1fr); }
   .km .km-sheet .km-steps, .km .km-sheet .km-steps :is(tbody, tr, th, td) { display: block; width: auto !important; } .km-sheet .km-steps thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .km-sheet .km-steps tbody tr { padding: 12px 0; border-top: 1px solid var(--border); } .km .km-sheet .km-steps tbody :is(th, td) { padding: 0 0 6px; border: 0 !important; } .km-sheet .km-steps tbody th { font-size: 1.05rem; } .km-sheet .km-steps small { display: inline; margin-left: 8px; }
   .km-sheet .km-steps td::before { content: attr(data-l); display: block; color: var(--muted); font-size: .86rem; font-weight: 600; }
@@ -37,7 +42,14 @@
   body:has(.km) :is(.sidebar, .bnav, .rail, .toast, .crumbs, .km-links, .km-msg) { display: none !important; }
   body:has(.km) > :not(.layout) { display: none !important; } body:has(.km) .layout { margin: 0 !important; padding: 0 !important; } body:has(.km) .content > :not(.km-out) { display: none !important; }
   html, body { background: #fff !important; } html::before, html::after, body::before, body::after { display: none !important; }
-  .km .km-out { margin: 0; } .km-sheet, .km-sheet * { color: #000 !important; border-color: #999 !important; background: none !important; } .km-sheet { font-size: 9.6pt; line-height: 1.34; } .km-out.is-edit [contenteditable] { outline: 0; }
-  .km-sheet h2 { font-size: 17pt; } .km-sheet h3 { font-size: 11pt; break-after: avoid; } .km-top { margin-top: 5pt; } .km-top > div { grid-template-columns: 33mm 1fr; padding: 3pt 0; } .km .km-sheet .km-steps { font-size: 9.2pt; margin: 4pt 0 8pt; } .km .km-sheet .km-steps :is(th, td) { padding: 3pt 9pt 3pt 0; line-height: 1.28; }
+  .km .km-out { margin: 0; } .km-sheet, .km-sheet * { color: #000 !important; border-color: #999 !important; background: none !important; } .km-sheet { font-size: 9.6pt; line-height: 1.32; padding: 0; }
+  .km-blank { min-height: 16pt; padding: 3pt 2pt 1pt; border-bottom: .6pt solid #555 !important; } .km-fill { grid-template-columns: repeat(3, 1fr); gap: 2pt 7mm; margin: 5pt 0; } .km-fill dt { font-size: 8.8pt; } .km-steps .km-ask { margin: 2pt 0 0; } .km-steps td a { text-decoration: none; } .km-out [contenteditable] { outline: 0 !important; }
+  .km-sheet h2 { font-size: 17pt; } .km-sheet h3 { font-size: 11pt; break-after: avoid; } .km-top { margin-top: 5pt; } .km-top > div { grid-template-columns: 40mm 1fr; padding: 3pt 0; } .km .km-sheet .km-steps { font-size: 9.2pt; margin: 4pt 0 8pt; } .km .km-sheet .km-steps :is(th, td) { padding: 3pt 9pt 3pt 0; line-height: 1.28; }
+  /* шығу парағы: екі парақша бір А4-ке, ортасынан қиылады. Сұрағы өте ұзын болса, парақша бөлінбейді, келесі бетке тұтас өтеді */
+  .km .km-two { font-size: 9pt; line-height: 1.26; } .km-two .km-exit { display: flow-root; break-inside: avoid; } .km-two .km-exit + .km-cut { margin: 3mm 0; }
+  .km-two .km-dh { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; } .km-two .km-dh h2 { grid-area: 1 / 1; margin: 0; font-size: 13pt; } .km-two .km-school { grid-area: 1 / 2; text-align: right; } .km-two .km-sub { grid-area: 2 / 1 / 3 / 3; } .km-two .km-name { grid-area: 3 / 1 / 4 / 3; margin: 2mm 0; }
+  .km-two :is(.km-school, .km-sub) { font-size: 9pt; color: #333 !important; } .km-two .km-qs { margin: 0; } .km-two .km-qs > li { margin: 0 0 1.6mm; } .km-two .km-q { margin: 0 0 .4mm; } .km-two .km-o { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; } .km-two .km-o li { margin: 0; } .km-two .km-open, .km-two .km-conf { margin: 2mm 0 0; } .km-two .km-open .km-line { min-width: 62mm; }
   .km-sheet .km-steps tr, .km-keys li, .km-home, .km-diff section { break-inside: avoid; } .km-diff { grid-template-columns: 1fr 1fr; gap: 6mm; } .km-home { grid-template-columns: 1fr auto; margin-top: 6pt; padding-top: 6pt; } .km-qr { width: 30mm; } .km-qr svg { padding: 0; } .km-keys { margin-top: 6pt; padding-top: 6pt; font-size: 9pt; } .km-keys li { margin-bottom: 4pt; } .km-keys p { margin: 0; }
 }
+/* JavaScript жоқ: іске қосылмайтын өрістер көрсетілмейді, орнында түсіндірмесі мен сілтемесі тұрады */
+@media (scripting: none) { .km .km-form { display: none; } }

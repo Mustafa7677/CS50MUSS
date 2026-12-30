@@ -471,7 +471,7 @@
     root.querySelectorAll(".en-ex .en-hint").forEach(function (hint) {
       if (hint.dataset.enHint || hint.textContent.trim().indexOf("Кеңес") !== 0) return;
       hint.dataset.enHint = "1";
-      var id = "enh" + (++UID), btn = h("button", { type: "button", class: "en-hint-btn", "aria-expanded": "false", "aria-controls": id, text: "💡 Кеңес" });
+      var id = "enh" + (++UID), btn = h("button", { type: "button", class: "en-hint-btn", "aria-expanded": "false", "aria-controls": id, text: "Кеңес" });
       hint.id = id; hint.hidden = true;
       btn.addEventListener("click", function () { var open = hint.hidden; hint.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
       hint.before(btn, " ");

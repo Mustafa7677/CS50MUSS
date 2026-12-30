@@ -96,6 +96,41 @@ for (const [u, key] of PAGES) {
   });
 }
 
+test("бүлінген жад, баяу желі, екі рет басу, желі үзіліп қайта қосылу бөлімді бұзбайды", async ({ page }) => {
+  await blockFonts(page.context());
+  const errs = [], u = "academy/m05/l03.html", g = page.locator('[data-wl-open="g"]'), k = page.locator('[data-wl-open="k"]'), wait = { games: 0, off: true };
+  page.on("pageerror", (e) => errs.push(e.message));
+  await page.route(/ao-wings-games\.js/, async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); wait.games++; await r.continue(); });
+  await page.route(/ao-wings-lite-cards\.js/, (r) => (wait.off ? r.abort() : r.continue()));
+  await page.goto(u);
+  for (const v of ["[]", "{бүлінген", '{"fmt":[]}', '{"fmt":{"srs":[],"g":5,"w":"z"}}']) {
+    await page.evaluate((v) => ["ao17:cs", "cs50kz:academy", "cs50kz:progress"].forEach((x) => localStorage.setItem(x, v)), v);
+    await page.reload();
+    wait.off = v === "[]";
+    await k.click();
+    if (wait.off) {   // желі жоқ: хабар шығады, түйме қайта басуға дайын
+      await expect(page.locator("[data-wl-box] [role=alert]")).toBeVisible();
+      await expect(k).toHaveAttribute("aria-expanded", "false");
+      wait.off = false;
+      await k.click();
+    }
+    await page.locator(".wl-c [data-open]").click();
+    await page.keyboard.press("3");
+    await expect(page.locator(".wl-n")).toContainText(/^1 \//);
+    expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("ao17:cs")).fmt.srs).length), v).toBe(1);
+  }
+  await k.dblclick();   // ашық тұрған бөлім басынан басталмайды
+  await expect(page.locator(".wl-n")).toContainText(/^1 \//);
+  await g.click();
+  await k.click();   // ойын әлі жүктеліп жатыр: соңғы таңдалғаны ашық қалады
+  await expect.poll(() => wait.games).toBe(1);
+  await expect.poll(() => page.evaluate(() => !!window.AO17Games)).toBe(true);
+  await expect(page.locator(".wl-c")).toBeVisible();
+  expect(await page.locator(".wl .ug-card").count()).toBe(0);
+  await expect(k).toHaveAttribute("aria-expanded", "true");
+  expect(errs).toEqual([]);
+});
+
 test("тест белгісі бұрынғы кілттерден оқылады, ескі прогресс өзгермейді", async ({ page }) => {
   test.setTimeout(180_000);
   await blockFonts(page.context());

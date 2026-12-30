@@ -109,7 +109,11 @@
     }
   }
   paint();
-  addEventListener("pageshow", (e) => { if (e.persisted) paint(); });
+  // «Артқа» басқанда бет жадтан сол күйінде шығады: сабақта прогресс өзгерсе, бет толық жаңарады (career.js пен lab3d.js белгілері де)
+  const raw = () => { try { return localStorage.getItem(KEY || LAB); } catch (e) { return null; } };
+  let left = null;
+  addEventListener("pagehide", () => { left = raw(); });
+  addEventListener("pageshow", (e) => { if (e.persisted && raw() !== left) location.reload(); });
   addEventListener("storage", (e) => { if (!e.key || e.key === KEY || e.key === LAB) paint(); });
 
   // ================================================================ 2. аккордеон: ағымдағы модуль ашық, қалғаны бір басу жерде
@@ -124,18 +128,18 @@
     mods.forEach((d) => d.addEventListener("toggle", label));
   }
   // зәкір (#route, #method, #st-..., #lab-...) жиналған бөліктің ішінде болса, соны ашып, орнына апарады
-  function unfold(id, smooth) {
+  function unfold(id, how) {
     let t = null;
     try { t = id && document.getElementById(decodeURIComponent(id)); } catch (e) { return; }
     if (!t || !main.contains(t)) return;
     for (let d = t.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
     const own = t.matches("details") ? t : t.matches(".acx-stage, .acx-lab") ? $("details", t) : null;
     if (own) own.open = true;
-    (t.matches("section.amt, section.reel, nav.ac-path") ? t.closest("details") || t : t).scrollIntoView({ block: "start", behavior: smooth && !still() ? "smooth" : "auto" });
+    (t.matches("section.amt, section.reel, nav.ac-path") ? t.closest("details") || t : t).scrollIntoView({ block: "start", behavior: still() ? "instant" : how });
   }
-  if (location.hash.length > 1) unfold(location.hash.slice(1));
-  addEventListener("hashchange", () => unfold(location.hash.slice(1)));
-  main.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") === location.hash) unfold(location.hash.slice(1), true); });
+  if (location.hash.length > 1) unfold(location.hash.slice(1), "instant");
+  addEventListener("hashchange", () => unfold(location.hash.slice(1), "smooth"));
+  main.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute("href") === location.hash) unfold(location.hash.slice(1), "smooth"); });
 
   // ================================================================ 3. «Жолда тыңда»: бүкіл академия бір тізімде
   const box = $("[data-au]");
@@ -156,7 +160,7 @@
     const q = (s) => $(s, ui), au = new Audio(), rg = q("[data-r]");
     au.preload = "none";
     const sv = obj(obj(read(KEY).fmt).pl);
-    let mode = kinds.length > 1 && kinds.includes(sv.m) ? sv.m : "", i = Math.max(0, T.findIndex((x) => x.k === sv.k)), rate = [1, 1.25, 1.5, .8].includes(sv.r) ? sv.r : 1, want = T[i].k === sv.k ? +sv.t || 0 : 0, seek = false, saved = 0, blob = "", ask = 0;
+    let mode = kinds.length > 1 && kinds.includes(sv.m) ? sv.m : "", i = Math.max(0, T.findIndex((x) => x.k === sv.k)), rate = [1, 1.25, 1.5, .8].includes(sv.r) ? sv.r : 1, want = T[i].k === sv.k && sv.t > 0 && sv.t < T[i].d - 1 ? +sv.t : 0, seek = false, saved = 0, blob = "", ask = 0;
     const list = () => T.filter((x) => !mode || x.kind === mode);
     function save() {
       const s = read(KEY);
@@ -191,8 +195,16 @@
       q("[data-er]").textContent = "";
       if (!au.src) { au.src = T[i].src; au.playbackRate = rate; }
       const p = au.play();
-      if (p && p.catch) p.catch((e) => { if (e.name !== "AbortError") { q("[data-er]").textContent = "Дауыс жүктелмеді: интернетті тексеріп, қайта басып көр."; show(); } });
+      if (p && p.catch) p.catch((e) => { if (e.name === "NotSupportedError") fail(); else show(); });
       media();
+    }
+    // файл жүктелмесе, ойнатқыш тыңдалған орнын сақтап, бастапқы күйіне қайтады: келесі басқанда қайта жүктейді
+    function fail() {
+      if (!au.src) return;
+      want = Math.min(pos(), T[i].d - 1); ask++;
+      au.pause(); au.removeAttribute("src"); au.load();
+      q("[data-er]").textContent = "Дауыс жүктелмеді: интернетті тексеріп, қайта басып көр.";
+      show();
     }
     // орнын ауыстыру: сервер файлды бөліп бере алмаса (офлайн көшірме), толық жүктеп алып, жадтан ойнатамыз
     function jump(t) {
@@ -208,7 +220,7 @@
         blob = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" }));
         au.src = blob; au.playbackRate = rate;
         if (was) play(); else au.load();
-      }).catch(() => { want = 0; });
+      }).catch(() => { if (id === ask) { want = 0; show(); } });
     }
     function pick(j, start) {
       const on = start || (!au.paused && !!au.src);
@@ -218,6 +230,7 @@
     }
     function step(d) { const l = list(), j = l.indexOf(T[i]) + d; if (l[j]) pick(T.indexOf(l[j]), false); }
     au.addEventListener("loadedmetadata", () => { au.playbackRate = rate; if (want) jump(want); });
+    au.addEventListener("error", () => { if (au.error) fail(); });
     au.addEventListener("play", show);
     au.addEventListener("pause", () => { show(); if (au.src && !au.ended) save(); });
     au.addEventListener("timeupdate", () => { show(); if (Date.now() - saved > 5000) { saved = Date.now(); save(); } });
@@ -236,6 +249,7 @@
     rg.addEventListener("input", () => { seek = true; q("[data-c]").textContent = mmss(+rg.value); rg.style.setProperty("--v", rg.value / rg.max * 100 + "%"); });
     rg.addEventListener("change", () => { seek = false; jump(+rg.value); show(); });
     ui.addEventListener("click", (e) => { const b = e.target.closest("[data-md]"); if (!b) return; mode = b.getAttribute("data-md"); if (mode && T[i].kind !== mode) { const j = T.findIndex((x) => x.kind === mode && x.lid === T[i].lid); pick(j < 0 ? T.findIndex((x) => x.kind === mode) : j, false); } else { show(); save(); } });
+    $(".hb-tl", box).addEventListener("toggle", (e) => { const o = $("ol", e.target), a = $("[aria-current]", o); if (e.target.open && a) o.scrollTop += a.getBoundingClientRect().top - o.getBoundingClientRect().top; });
     $(".hb-tl ol", box).addEventListener("click", (e) => { const a = e.target.closest("[data-tr]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); pick(T.findIndex((x) => x.a === a), true); });
     show();
   }

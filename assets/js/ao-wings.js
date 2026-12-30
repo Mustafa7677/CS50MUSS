@@ -59,6 +59,7 @@
     t.classList.toggle("is-on", top); t.querySelector("small").textContent = top ? "орнында ✓" : "шаңырағы";
     say.textContent = n === ALL && top ? "Үй толық тігілді!" : `${n} / ${ALL} қанат` + (top ? ", шаңырақ орнында" : n === ALL ? ". Енді шаңырақты көтер: тест" : "");
     if (lb) lb.querySelector("b").textContent = `${n}/${ALL}`;
+    Object.keys(foots).forEach(foot);
     return n;
   }
   function raise(k) {
@@ -69,7 +70,7 @@
     if (q && !still()) { q.classList.add("pop"); setTimeout(() => q.classList.remove("pop"), 900); }
     if (K) {
       if (n === ALL && K.celebrate && !still()) K.celebrate();
-      if (K.toast) K.toast(n === ALL ? "Барлық қанат көтерілді!" : `«${NAME[k]}» қанаты көтерілді: ${n} / ${ALL}`);
+      if (K.toast && (k !== "f" || n === ALL)) K.toast(n === ALL ? "Барлық қанат көтерілді!" : `«${NAME[k]}» қанаты көтерілді: ${n} / ${ALL}`);
       if (K.bump) K.bump("trainer", 1);
     }
     document.dispatchEvent(new CustomEvent("ao17:wing", { detail: { id: LID, aid: D.aid, wing: k, n } }));
@@ -81,6 +82,14 @@
   const onOpen = {};
   let cur = "";
   const quiet = () => { if (film) film.pause(); if (audio) audio.pause(); };
+  // Көрінетін терезе: жабысқақ жолақтардың асты мен төменгі мәзірдің үсті. Қадам ауысқанда жаңа сұрақтың басы (не foot-тың соңы) осының ішінде тұрады
+  const bars = () => { const m = $(".bnav"), y = m && m.getBoundingClientRect(); return [Math.max(0, ...$$(".topbar, .lbar, .wg-nav").map((x) => x.getBoundingClientRect()).filter((r) => r.top < 130).map((r) => r.bottom)) + 10, (y && y.height && y.top > innerHeight / 2 ? y.top : innerHeight) - 10]; };
+  const glide = (y) => { if (Math.abs(y) > 2) scrollBy({ top: y, behavior: still() ? "auto" : "smooth" }); };
+  function keep(box, foot) {
+    const [a, b] = bars(), r = box.getBoundingClientRect();
+    if (foot) { const f = foot.getBoundingClientRect(); return f.bottom > b ? glide(Math.min(f.bottom - b, f.top - a)) : f.top < a ? glide(f.top - a) : undefined; }
+    if (r.top < a || r.top > (a + b) / 2) glide(r.top - a);
+  }
   function tab(k) {
     const ul = $("ul", nav);
     $$("[data-wing]", nav).forEach((a) => { if (a.getAttribute("data-wing") !== k) return a.removeAttribute("aria-current"); a.setAttribute("aria-current", "true"); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.parentNode.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: still() ? "auto" : "smooth" }); });
@@ -112,15 +121,52 @@
   const PATHS = [["3 минут", ["c", "k"]], ["10 минут", ["f", "g", "k"]], ["Толық", ["f", "r", "c", "t", "s", "g", "k", "a"]]].map((p) => [p[0], p[1].filter((k) => HAVE.includes(k))]);
   const pt = el(`<p class="wg-time"><span>Қанша уақытың бар?</span>${PATHS.map((p, i) => `<button type="button" aria-pressed="false" data-path="${i}">${p[0]}</button>`).join("")}</p>`);
   $(".wg-h", sec).append(pt);
+  let way = [];
   pt.addEventListener("click", (e) => {
     const b = e.target.closest("[data-path]");
     if (!b) return;
-    const on = b.getAttribute("aria-pressed") !== "true", way = on ? PATHS[+b.dataset.path][1] : [];
+    const on = b.getAttribute("aria-pressed") !== "true";
+    way = on ? PATHS[+b.dataset.path][1] : [];
     $$("[data-path]", pt).forEach((x) => x.setAttribute("aria-pressed", String(x === b && on)));
     nav.classList.toggle("is-way", on);
     $$("[data-wing]", nav).forEach((a) => { const i = way.indexOf(a.getAttribute("data-wing")); if (i < 0) a.removeAttribute("data-no"); else a.setAttribute("data-no", i + 1); });
     if (on && panels[way[0]]) open(way[0], false);
+    Object.keys(foots).forEach(foot);
   });
+
+  /* Форматтың соңы тұйық емес: аяқталған жерінде бір негізгі батырма тұрады. Алдымен таңдаған маршруттың келесі қадамы, маршрут жоқ болса - әлі
+     көтерілмеген қанат, үш қанаттан (не маршруттан) кейін - тест; тест тапсырылса - келесі сабақ. Маршрут тек ашық бетте, ештеңе сақталмайды. */
+  const foots = {}, FULL = PATHS[2][1];
+  const SPOT = { f: (x) => $(".wv-bar").before(x), r: (x) => $(".mk-ex").after(x), t: (x) => $("#tool").append(x), top: (x) => $("#quiz .mk-qf").append(x) };
+  function nextOf(k) {
+    const w = raised(), pick = (a) => { const i = a.indexOf(k), L = a.filter((x) => x !== k && !w[x]); return L.find((x) => a.indexOf(x) > i) || L[0]; };
+    return pick(way) || (!testDone() && k !== "top" && (way.length || HAVE.filter((x) => w[x]).length > 2) ? "top" : pick(FULL) || (testDone() ? "" : "top"));
+  }
+  function foot(k) {
+    const w = raised(), n = HAVE.filter((x) => w[x]).length, i = way.filter((x) => w[x]).length, top = testDone(), nx = $(".mk-next"), to = nextOf(k);
+    const pn = $('[aria-pressed="true"]', pt), step = (x, c) => `<a class="btn ${c}" href="${esc($(x === "top" ? "[data-top]" : `[data-wing="${x}"]`, nav).getAttribute("href"))}" data-to="${x}">Келесі: ${x === "top" ? "Тест" : NAME[x]}</a>`;
+    const les = (c) => (nx ? `<a class="btn ${c}" href="${esc(nx.getAttribute("href"))}">${esc($("small", nx).textContent)}: ${esc($("b", nx).textContent)}</a>` : ""), first = k === "top" || !to;   // бірінші тұратыны: келесі сабақ па, келесі қадам ба
+    foots[k].innerHTML = `<p>${pn && k !== "top" ? `«${esc(pn.textContent)}» маршруты${i === way.length ? " аяқталды" : ""}: ${i} / ${way.length} қадам` : n === ALL ? (top ? "Үй толық тігілді" : "Барлық қанат көтерілді") : k === "top" ? `Қалған қанат: ${ALL - n}` : w[k] ? `«${NAME[k]}» қанаты көтерілді: ${n} / ${ALL}` : `${n} / ${ALL} қанат`}</p>`
+      + (first ? les("gold") : step(to, "gold")) + (first && to ? step(to, "secondary") : !first && top ? les("secondary") : "");
+  }
+  function after(k) {
+    if (!foots[k]) {
+      foots[k] = el('<div class="wg-on" role="group" aria-label="Келесі қадам"></div>');
+      foots[k].addEventListener("click", (e) => {
+        const a = e.target.closest("[data-to]");
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        if (document.fullscreenElement) document.exitFullscreen();
+        const x = a.dataset.to, h = panels[x] && $("h3", panels[x]);
+        if (film) film.small();
+        $(x === "top" ? "[data-top]" : `[data-wing="${x}"]`, nav).click();
+        if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+      });
+    }
+    if (!foots[k].isConnected) (SPOT[k] || ((x) => panels[k].append(x)))(foots[k]);
+    foot(k);
+  }
+  const drop = (k) => { if (foots[k]) foots[k].remove(); };   // формат қайта басталды
 
   // Сызбаның сөзі ортасынан бөлінбейді: ұяшығына сыймай тұрған сөз болса, қаріп кішірейеді; ең кішісінде де сыймаса, бұрынғыдай бөлінеді
   const tight = (b) => [...b.querySelectorAll("li, b, span, p, th, td, div, small, em, blockquote")].some((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1 && !e.closest("pre, .wf-code"));
@@ -163,7 +209,7 @@
       <div class="wv-stage"><div class="wv-bg"></div><div class="wv-bg"></div><div class="wv-sh"></div>
         <div class="wv-in"><p class="wv-k" data-k></p><h4 class="wv-h" data-h></h4><div class="wv-fig wg-box" data-f></div>
           <div class="wv-talk"><i class="wv-ac l" data-l></i><p class="wv-cap" data-c><b></b><span></span></p><i class="wv-ac r" data-r></i></div></div>
-        <button type="button" class="wv-big" data-big></button><div class="wv-ask" data-ask hidden></div></div>
+        <button type="button" class="wv-big" data-big></button><div class="wv-ask" data-ask hidden></div></div><p class="mk-sr" aria-live="polite" data-sr></p>
       <div class="wv-bar"><button type="button" class="wv-b wv-pp" data-pp></button><div class="wv-segs" role="group" aria-label="Сахналар">${S.map((s, i) => `<button type="button" class="wv-s" data-i="${i}" style="flex-grow:${(s.b - s.a).toFixed(1)}" aria-label="${i + 1}-сахна: ${esc(s.h)}" title="${esc(s.h)}"><i></i></button>`).join("")}</div>
         <span class="wv-t" data-tm></span><button type="button" class="wv-b wv-x" data-sp aria-label="Жылдамдығы: 1 есе">1×</button><button type="button" class="wv-b" data-sl aria-pressed="false" aria-label="Слайд режимі" title="Слайд режимі: сахнаны өзің ауыстырасың">${ic(I.slide)}</button><button type="button" class="wv-b" data-fs aria-label="Толық экран" title="Толық экран">${ic(I.full)}</button></div></div>`);
     box.append(v);
@@ -279,11 +325,14 @@
       if (!asked && now() >= askEnd) return ask();
       raf = requestAnimationFrame(tick);
     }
+    // экран оқу құралы: дауыс ойнап тұрғанда үндемейді; дауыссыз фильмде не тоқтап тұрып жылжытқанда - сөзін, слайдта - бүкіл сахнаны айтады
+    const hush = () => cap.setAttribute("aria-live", slide || (v.dataset.st === "play" && !silent) ? "off" : "polite");
+    const tellSlide = () => { const s = S[Math.max(0, si)]; q("[data-sr]").textContent = slide ? `${si + 1}-слайд, барлығы ${S.length}. ${s.h}. ${s.u.map((u) => u.t).join(" ")}` : ""; };
     function state(st) {
       v.dataset.st = st;
       document.body.classList.toggle("wv-on", st === "play" || st === "ask");   // телефонда қалқымалы түйме кейіпкерді жаппайды
       if (st !== "ask") q("[data-ask]").hidden = true;
-      cap.setAttribute("aria-live", silent && st === "play" ? "polite" : "off");   // дауыс жоқта сөзін экран оқу құралы айтады
+      hush();
       q("[data-h]").textContent = st === "poster" ? D.film.t : S[Math.max(0, si)].h;
       const p = st === "play";
       q("[data-pp]").innerHTML = ic(p ? I.pause : st === "end" ? I.again : I.play);
@@ -291,9 +340,18 @@
       const big = q("[data-big]");
       big.hidden = st === "ask";
       big.innerHTML = p ? "" : ic(st === "end" ? I.again : I.play) + `<span>${st === "end" ? "Қайта көру" : st === "pause" ? "Жалғастыру" : `Фильмді көру<small>${mmss(total)}${A ? ", қазақша дауыспен" : ", мәтінімен"}</small>`}</span>`;
-      big.setAttribute("aria-label", p ? "Тоқтату" : "Ойнату");
     }
-    function finish() { playing = false; ended = true; cancelAnimationFrame(raf); state("end"); raise("f"); }
+    function finish() { playing = false; ended = true; cancelAnimationFrame(raf); state("end"); raise("f"); after("f"); }
+    // Кино күйі: ойнатқыш экранда тұрғанда сабақ жолағы, форматтар қатары мен төменгі мәзір орнын босатады, сурет, сөзі мен батырмалары бірге сыяды (ao-wings.css, .wv-cine)
+    let near = false;
+    const cine = () => document.body.classList.toggle("wv-cine", near && v.dataset.st !== "poster" && !v.closest(".wt"));
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { near = es[es.length - 1].intersectionRatio > .5; cine(); }, { threshold: [0, .5] }).observe(v);
+    function front() {
+      if (v.closest(".wt") || document.fullscreenElement || v.classList.contains("is-full")) return;
+      near = true; cine();
+      const a = Math.max(0, ($(".topbar") || v).getBoundingClientRect().bottom) + 6, r = v.getBoundingClientRect();
+      if (r.top < a - 2 || r.bottom > innerHeight - 4) glide(r.top - a);
+    }
     function play() {
       if (slide) setSlide(false);
       if (ended) { ended = false; asked = !D.film.ask; seek(0); }
@@ -305,19 +363,19 @@
         au.addEventListener("pause", () => { if (playing && !au.ended && !silent && pend === null) pause(); });
         if (clock) jump(clock);
       }
-      playing = true; last = 0; state("play");
+      playing = true; last = 0; state("play"); front();
       if (au && !silent) { au.playbackRate = rate; const p = au.play(); if (p && p.catch) p.catch(() => { silent = true; last = 0; }); }
       cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     }
     function pause() { if (!playing) return; playing = false; cancelAnimationFrame(raf); if (au && !silent) au.pause(); state("pause"); draw(); }
     function seek(x) { x = Math.max(0, Math.min(total - .05, x)); clock = x; last = 0; if (au && !silent) jump(x); if (ended && x < total - .1) { ended = false; if (!playing) state("pause"); } if (!playing) { clock = x; draw(); } }
-    const go = (i) => { if (slide && !asked && i > D.film.ask[0] && si === D.film.ask[0]) return ask(); i = Math.max(0, Math.min(S.length - 1, i)); if (v.dataset.st === "poster" || v.dataset.st === "ask") state("pause"); seek(S[i].a + (slide || !playing ? .02 : 0)); draw(); if (slide && i === S.length - 1) raise("f"); };
+    const go = (i) => { if (v.dataset.st === "ask" && i <= D.film.ask[0]) asked = false; if (slide && !asked && i > D.film.ask[0] && si === D.film.ask[0]) return ask(); i = Math.max(0, Math.min(S.length - 1, i)); if (v.dataset.st === "poster" || v.dataset.st === "ask") state("pause"); seek(S[i].a + (slide || !playing ? .02 : 0)); draw(); if (slide) tellSlide(); if (slide && i === S.length - 1) { raise("f"); after("f"); } };
     function setSlide(on) {
       slide = on;
       if (on) { pause(); if (v.dataset.st !== "pause") state("pause"); }
       v.classList.toggle("is-slide", on);
       q("[data-sl]").setAttribute("aria-pressed", String(on));
-      draw(); fit();
+      draw(); fit(); hush(); tellSlide();
     }
     document.addEventListener("visibilitychange", () => { if (document.hidden && playing && silent) pause(); });
     if (A) ["pointerenter", "touchstart", "focusin"].forEach((n) => v.addEventListener(n, () => grab(A.src), { once: true, passive: true }));   // ниет білінгенде дауысты алдын ала аламыз
@@ -325,7 +383,7 @@
       const b = e.target.closest("button");
       if (e.target.closest(".wv-ask")) return;
       if (!b) { if (e.target.closest(".wv-stage")) { if (slide) go(si + 1); else if (playing) pause(); else play(); } return; }
-      if (b.matches("[data-big], [data-pp]")) { if (playing) pause(); else play(); }
+      if (b.matches("[data-big], [data-pp]")) { if (playing) pause(); else play(); if (b.matches("[data-big]")) q("[data-pp]").focus({ preventScroll: true }); }   // үлкен батырма ойнағанда жасырылады: фокус пен бос орын пернесі тоқтатуға көшеді
       else if (b.matches("[data-i]")) go(+b.dataset.i);
       else if (b.matches("[data-sp]")) { const R = [1, 1.25, 1.5, .8]; rate = R[(R.indexOf(rate) + 1) % R.length]; b.textContent = String(rate).replace(".", ",") + "×"; b.setAttribute("aria-label", `Жылдамдығы: ${String(rate).replace(".", ",")} есе`); if (au) au.playbackRate = rate; }
       else if (b.matches("[data-sl]")) setSlide(!slide);
@@ -354,7 +412,7 @@
     // бастапқы кадр: бірінші сахнаның көрінісі, атауы, екі кейіпкер
     draw();
     state("poster");
-    return { play, pause, fit, seek, go, __b: (i) => S[i].b - .1, get total() { return total; }, get playing() { return playing; } };
+    return { play, pause, fit, seek, go, small() { if (v.classList.contains("is-full")) full(); }, __b: (i) => S[i].b - .1, get total() { return total; }, get playing() { return playing; } };
   }
 
   // ================================================================ 2. тыңдау: әңгіме мен сұрақ-жауап
@@ -365,11 +423,12 @@
     $$("[data-track]", box).forEach((d) => {
       const k = d.getAttribute("data-track"), a = $("audio", d), M = k === "f" ? D.film.a : D.rec, L = lines[k]();
       a.controls = false;
-      const src = M.src, file = a.getAttribute("src");
+      const src = M.src, file = a.getAttribute("src"), nm = $("h4", d).textContent;   // екі ойнатқыш бірдей аталмайды: экран оқу құралы қайсысы екенін естиді
+      d.setAttribute("role", "group"); d.setAttribute("aria-label", nm);
       grab(src).then((b) => { if (b && a.paused && !a.currentTime) a.src = b; });
-      const u = el(`<div class="wa-u"><div class="wa-r"><button type="button" class="wa-pp" aria-label="Ойнату">${ic(I.play)}</button>
-        <div class="wa-w"><canvas aria-hidden="true"></canvas><input type="range" min="0" max="${M.d.toFixed(1)}" step="0.1" value="0" aria-label="Аудионың орны"></div></div>
-        <div class="wa-r wa-c"><button type="button" data-b10>${ic(I.back10)} 10 с</button><button type="button" data-rt aria-label="Жылдамдығы: 1 есе">1×</button><a href="${esc(file)}" download>Жүктеп алу</a><span class="wa-time">0:00 / ${mmss(M.d)}</span></div>
+      const u = el(`<div class="wa-u"><div class="wa-r"><button type="button" class="wa-pp" aria-label="Ойнату: ${esc(nm)}">${ic(I.play)}</button>
+        <div class="wa-w"><canvas aria-hidden="true"></canvas><input type="range" min="0" max="${M.d.toFixed(1)}" step="0.1" value="0" aria-label="Аудионың орны: ${esc(nm)}"></div></div>
+        <div class="wa-r wa-c"><button type="button" data-b10 aria-label="10 с артқа: ${esc(nm)}">${ic(I.back10)} 10 с</button><button type="button" data-rt aria-label="Жылдамдығы: 1 есе">1×</button><a href="${esc(file)}" download>Жүктеп алу</a><span class="wa-time">0:00 / ${mmss(M.d)}</span></div>
         <p class="wa-now" data-now hidden></p></div>`);
       d.append(u);
       const cv = $("canvas", u), rg = $("input", u), pp = $(".wa-pp", u), nowEl = $("[data-now]", u), tm = $(".wa-time", u);
@@ -393,10 +452,10 @@
         if (key !== ln) { ln = key; if (i >= 0) { nowEl.hidden = false; nowEl.className = "wa-now" + (gap ? " is-gap" : ""); nowEl.innerHTML = gap ? `<b>Сенің кезегің</b> ${esc(L[i][1])} <em>Жауабын дауыстап айт.</em>` : `<b>${WHO[L[i][0].toLowerCase()]}:</b> ${esc(L[i][1])}`; } }
         wave();
       }
-      const setPP = () => { pp.innerHTML = ic(a.paused ? I.play : I.pause); pp.setAttribute("aria-label", a.paused ? "Ойнату" : "Тоқтату"); };
+      const setPP = () => { pp.innerHTML = ic(a.paused ? I.play : I.pause); pp.setAttribute("aria-label", `${a.paused ? "Ойнату" : "Тоқтату"}: ${nm}`); };
       pp.addEventListener("click", () => { if (a.paused) { if (film) film.pause(); T.forEach((x) => { if (x !== a) x.pause(); }); const p = a.play(); if (p && p.catch) p.catch(() => { nowEl.hidden = false; nowEl.textContent = "Дауыс жүктелмеді: интернетті тексер. Мәтіні төменде."; }); media(k); } else a.pause(); });
       a.addEventListener("play", setPP); a.addEventListener("pause", setPP); a.addEventListener("timeupdate", show);
-      a.addEventListener("ended", () => { raise("a"); setPP(); });
+      a.addEventListener("ended", () => { raise("a"); after("a"); setPP(); });
       rg.addEventListener("input", () => { a.currentTime = +rg.value; show(); });
       $("[data-b10]", u).addEventListener("click", () => { a.currentTime = Math.max(0, a.currentTime - 10); show(); });
       $("[data-rt]", u).addEventListener("click", (e) => { const R = [1, 1.25, 1.5, .8], r = R[(R.indexOf(a.playbackRate) + 1) % R.length]; a.playbackRate = r; const s = String(r).replace(".", ","); e.currentTarget.textContent = s + "×"; e.currentTarget.setAttribute("aria-label", `Жылдамдығы: ${s} есе`); });
@@ -412,41 +471,96 @@
   }
 
   // ================================================================ 3. жағдаят: таңдау, салдар, кейде тармақ (4-мәні - келесі қадамның индексі, -1 - соңы)
+  // Соңы ұпайға сай, бірақ салдары ауыр таңдау болса (0 ұпай не оқиғаны ерте үзген әлсіз жол), үздік соңы берілмейді
+  function ending(C, log) {
+    const N = C.steps.length, o = log.map(([k, j]) => C.steps[k].o[j]), sum = o.reduce((a, x) => a + x[1], 0), max = log.length * 2, sc = max === N * 2 ? sum : Math.round(sum / (max || 1) * N * 2);
+    const hurt = C.end.length > 1 && o.some((x) => !x[1] || (x[3] < 0 && x[1] < 2));
+    return { sum, max, sc, hurt: hurt && sc >= C.end[0][0], end: C.end.find((x, i) => sc >= x[0] && (i || !hurt)) || C.end[C.end.length - 1] };
+  }
   function Case(box) {
     const C = D.case, N = C.steps.length;
-    let i = 0, sum = 0, log = [];
-    function start() { i = 0; sum = 0; log = []; step(); }
+    let i = 0, log = [];
+    function start(focus) { i = 0; log = []; drop("s"); step(focus); }
     function step(focus) {
       const s = C.steps[i];
       box.innerHTML = `<div class="wc"><p class="wc-n">${log.length + 1}-қадам${C.steps.some((x) => x.o.some((o) => o.length > 3)) ? "" : `, барлығы ${N}`}</p><div class="wc-pr" aria-hidden="true">${C.steps.map((_, j) => `<i class="${j < log.length ? "p" + log[j][2] : j === log.length ? "on" : ""}"></i>`).join("")}</div>
         <p class="wc-q" tabindex="-1">${esc(s.q)}</p><div class="wc-o">${order(s.o.map((o) => o[0]), "case" + i).map((j) => `<button type="button" data-j="${j}">${esc(s.o[j][0])}</button>`).join("")}</div><div class="wc-f" aria-live="polite"></div></div>`;
-      if (focus) $(".wc-q", box).focus({ preventScroll: true });
+      if (focus) { $(".wc-q", box).focus({ preventScroll: true }); keep(box); }
     }
     const next = (o) => (o.length > 3 ? o[3] : i + 1);
     function pick(j) {
       const o = C.steps[i].o[j], n = next(o);
-      sum += o[1]; log.push([i, j, o[1]]);
+      log.push([i, j, o[1]]);
       $$(".wc-o button", box).forEach((b) => { b.disabled = true; if (+b.dataset.j === j) b.classList.add("is-p" + o[1]); });
       $(".wc-f", box).innerHTML = `<p class="wc-r p${o[1]}"><b>${["Салдары ауыр", "Жартылай дұрыс", "Жақсы шешім"][o[1]]}.</b> ${esc(o[2])}</p><button type="button" class="btn gold" data-n="${n}">${n >= 0 && n < N ? "Келесі қадам" : "Қорытындысын көру"}</button>`;
-      $("[data-n]", box).focus({ preventScroll: true });
+      $("[data-n]", box).focus({ preventScroll: true }); keep(box, $(".wc-f", box));
     }
     function end() {
-      const max = log.length * 2, sc = max === N * 2 ? sum : Math.round(sum / max * N * 2), e = C.end.find((x) => sc >= x[0]) || C.end[C.end.length - 1];
+      const { sum, max, sc, hurt, end: e } = ending(C, log);
       count("s", sc);
-      box.innerHTML = `<div class="wc wc-e"><p class="wc-n">Қорытынды: ${sum} / ${max} ұпай</p><p class="wc-t" tabindex="-1">${esc(e[1])}</p><p>${esc(e[2])}</p>
+      box.innerHTML = `<div class="wc wc-e"><p class="wc-n">Қорытынды: ${sum} / ${max} ұпай</p><p class="wc-t" tabindex="-1">${esc(e[1])}</p><p>${esc(e[2])}</p>${hurt ? '<p class="wc-r p1">Ұпайың көп, бірақ бір шешімнің салдары ауыр болды. Үздік соңы ондай қадамсыз ғана ашылады.</p>' : ""}
         <ol class="wc-l">${log.map(([k, j]) => { const o = C.steps[k].o[j], best = C.steps[k].o.find((x) => x[1] === 2); return `<li class="p${o[1]}"><b>${esc(o[0])}</b>${o[1] < 2 ? `<span>Күштірегі: ${esc(best[0])}</span>` : ""}</li>`; }).join("")}</ol>
         <p><button type="button" class="btn secondary" data-again>Басқаша шешіп көру</button></p></div>`;
       $(".wc-t", box).focus({ preventScroll: true });
-      raise("s");
+      raise("s"); after("s"); keep(box);
     }
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.j) pick(+b.dataset.j);
       else if (b.dataset.n) { i = +b.dataset.n; if (i >= 0 && i < N) step(true); else end(); }
-      else if (b.matches("[data-again]")) start();
+      else if (b.matches("[data-again]")) start(true);
     });
     start();
+  }
+
+  // ---------------------------------------------------------------- комикс: соңғы кадрдан кейін сабақтың бір тұжырымы. Қанат жауаптан кейін көтеріледі
+  function Comic(panel) {
+    const [t, r, why] = D.facts[hash(`${D.aid}.${LID}.comic`) % D.facts.length];
+    const box = el(`<div class="wc wc-1"><p class="wc-n">Комикстен кейінгі бір сұрақ: рас па, жалған ба?</p><p class="wc-q">${esc(t)}</p><div class="wc-o is-2"><button type="button" data-j="1">Рас</button><button type="button" data-j="0">Жалған</button></div><div class="wc-f" aria-live="polite"></div></div>`);
+    panel.append(box);
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-j]");
+      if (!b) return;
+      const good = +b.dataset.j === r;
+      $$("[data-j]", box).forEach((x) => { x.disabled = true; if (+x.dataset.j === r) x.classList.add("is-p2"); else if (x === b) x.classList.add("is-p0"); });
+      $(".wc-f", box).innerHTML = `<p class="wc-r p${good ? 2 : 0}" tabindex="-1"><b>${good ? "Дұрыс." : `Дұрысы: ${r ? "рас" : "жалған"}.`}</b> ${esc(why)}</p>`;
+      $(".wc-r", box).focus({ preventScroll: true });
+      if (window.AO17Career && AO17Career.note) AO17Career.note("f", t, good);
+      raise("c"); after("c"); keep(box, foots.c);
+    });
+  }
+
+  /* ---------------------------------------------------------------- құрал: қанат бір басқаннан емес, жұмыстан көтеріледі.
+     Құралдың өз белгісі: «Сынап көр» түгел орындалды, нәтижесі академияның қорытынды пакетіне жарады (career.js, PACK) не күйінде ok бар. Белгісі жоқ
+     құралда - кемінде үш түрлі өрісі қолданылып, құрал экранда 40 секунд тұрғанда; белгісі әлі шықпаса - 2 минут жұмыстан кейін. */
+  function Tool(app) {
+    const T = app.getAttribute("data-tool"), CTL = "button, input, select, textarea, [tabindex]", used = new Set();
+    const hint = el(`<p class="wg-tq">${$("#tool .mk-try") ? "Бұл қанат «Сынап көр» тапсырмаларының бәрін орындағанда көтеріледі." : "Бұл қанат құралмен жұмыс істегенде көтеріледі: өрістерін өзгертіп, нәтижесін қарап шық."}</p>`);
+    app.before(hint);
+    const own = () => {   // true - өз белгісі шықты, false - әлі жоқ, null - ондай белгісі мүлде жоқ
+      const li = $$("#tool .mk-try li"), s = load(), P = (window.AO17Career || {}).PACK || {}, f = P[T] || P[{ interview: "iv", swimlane: "asis", bottleneck: "tobe", workflow: "flow", model: "api" }[T]];
+      if (li.length) return li.every((x) => x.classList.contains("is-ok"));
+      if (f) try { return !!f(s); } catch (e) { return false; }
+      return s[T] && typeof s[T].ok === "boolean" ? s[T].ok : null;
+    };
+    const name = (c) => [c.tagName, c.name, c.id, ...Object.entries(c.dataset).flat(), c.tagName === "BUTTON" ? c.textContent.trim().slice(0, 24) : ""].join("|");
+    let h = 0, sec = 0, was = null;
+    const tick = () => {
+      const r = app.getBoundingClientRect();
+      if (document.hidden || r.bottom < 0 || r.top > innerHeight) return;
+      sec++;
+      const all = new Set($$(CTL, app).map(name)).size < 3 ? 1 : 3;   // бір ғана жазу өрісі бар құрал да бар
+      if (!(own() === true && was !== true) && !(used.size >= all && sec >= (was === false ? 120 : 40))) return;
+      clearInterval(h); raise("t"); after("t"); hint.remove();
+    };
+    const on = (e) => {
+      const c = e.isTrusted && (e.target.closest(CTL) || e.target.closest("canvas, svg"));
+      if (!c || !app.contains(c) || raised().t) return;
+      if (!h) { was = own(); h = setInterval(tick, 1000); }   // бұрыннан дұрыс тұрған күй (басқа сабақтан не бастапқы мәннен) белгі емес
+      used.add(name(c));
+    };
+    ["input", "change", "click", "pointerdown"].forEach((t) => app.addEventListener(t, on));
   }
 
   // ================================================================ 4. карточка: Лейтнер (1, 3, 7, 14, 30 күн)
@@ -472,7 +586,7 @@
       box.innerHTML = `<div class="wk"><p class="wk-n">${done} / ${all} карточка${c ? ` · ${c.box}-қорап` : ""}</p>
         <button type="button" class="wk-c" data-flip aria-label="${esc(t[0])}. Аудару"><span class="wk-in"><span class="wk-f"><b>${esc(t[0])}</b><i lang="en">${esc(t[1])}</i><em>Алдымен өзің айт, сосын аудар</em></span><span class="wk-bk" aria-hidden="true"><span>${esc(t[2])}</span>${t[3] ? `<em>Мысалы: ${esc(t[3])}</em>` : ""}</span></span></button>
         <p class="wk-a" hidden>${["Білмедім", "Қиналдым", "Білдім"].map((x, g) => `<button type="button" data-g="${g}">${x}<small>${inDays(grade(c, g).due)}</small></button>`).join("")}</p><p class="mk-sr" aria-live="polite" data-live></p></div>`;
-      if (focus) $("[data-flip]", box).focus({ preventScroll: true });
+      if (focus) { $("[data-flip]", box).focus({ preventScroll: true }); keep(box); }
     }
     function end() {
       const by = {};
@@ -480,7 +594,7 @@
       const txt = Object.keys(by).sort().map((d) => `${inDays(d)} ${by[d]}`).join(", ");
       box.innerHTML = `<div class="wk wk-e"><p class="wc-t" tabindex="-1">Барлық карточка өтілді</p><p>Келесі қайталау: ${txt} карточка.</p><p><button type="button" class="btn secondary" data-re>Тағы бір рет</button> <a class="btn secondary" href="review.html">Академияның барлық карточкасы</a></p></div>`;
       $(".wc-t", box).focus({ preventScroll: true });
-      raise("k");
+      raise("k"); after("k"); keep(box);
     }
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -489,7 +603,7 @@
         flip = !flip;
         b.classList.toggle("is-flip", flip);
         $(".wk-bk", b).setAttribute("aria-hidden", String(!flip)); $(".wk-f", b).setAttribute("aria-hidden", String(flip));
-        $(".wk-a", box).hidden = false;
+        $(".wk-a", box).hidden = false; keep(box, $(".wk-a", box));
         const t = D.terms[q[0]];
         b.setAttribute("aria-label", flip ? `${t[0]}: ${t[2]}` : `${t[0]}. Аудару`);
         $("[data-live]", box).textContent = flip ? t[2] : "";
@@ -498,7 +612,7 @@
         put((f) => { const s = sub(f, "srs"); s[k] = grade(s[k], g); res[k] = s[k].due; });
         if (g === 0) q.push(i); else done++;
         draw(true);
-      } else if (b.matches("[data-re]")) { q = D.terms.map((_, i) => i); done = 0; res = {}; draw(true); }
+      } else if (b.matches("[data-re]")) { q = D.terms.map((_, i) => i); done = 0; res = {}; drop("k"); draw(true); }
     });
     draw();
   }
@@ -510,7 +624,7 @@
     function show(focus) {
       const [t, o] = Q[i];
       box.innerHTML = `<div class="wq"><p class="wc-n">${i + 1} / ${Q.length}</p><p class="wc-q" tabindex="-1">${esc(t)}</p><div class="wc-o">${order(o, "deep" + i).map((j) => `<button type="button" data-j="${j}">${esc(o[j])}</button>`).join("")}</div><div class="wc-f" aria-live="polite"></div></div>`;
-      if (focus) $(".wc-q", box).focus({ preventScroll: true });
+      if (focus) { $(".wc-q", box).focus({ preventScroll: true }); keep(box); }
     }
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -518,15 +632,16 @@
       if (b.dataset.j) {
         const j = +b.dataset.j, [, o, r, why] = Q[i], good = j === r;
         if (good) ok++;
+        if (window.AO17Career && AO17Career.note) AO17Career.note("q", Q[i][0], good);   // қатесі review.html-де қайта келеді
         $$(".wc-o button", box).forEach((x) => { x.disabled = true; if (+x.dataset.j === r) x.classList.add("is-p2"); else if (x === b) x.classList.add("is-p0"); });
         $(".wc-f", box).innerHTML = `<p class="wc-r p${good ? 2 : 0}"><b>${good ? "Дұрыс." : "Бұл нұсқа емес."}</b> ${esc(why[j])}</p>${good ? "" : `<p class="wc-r p2"><b>Дұрысы: ${esc(o[r])}${/[.!?]$/.test(o[r]) ? "" : "."}</b> ${esc(why[r])}</p>`}<button type="button" class="btn gold" data-n>${i + 1 < Q.length ? "Келесі сұрақ" : "Нәтижесі"}</button>`;
-        $("[data-n]", box).focus({ preventScroll: true });
+        $("[data-n]", box).focus({ preventScroll: true }); keep(box, $(".wc-f", box));
       } else if (b.matches("[data-n]")) {
         i++;
         if (i < Q.length) return show(true);
         count("q", ok);
-        box.innerHTML = `<div class="wq"><p class="wc-t" tabindex="-1">${ok} / ${Q.length} дұрыс</p><p>${ok === Q.length ? "Білгеніңді жаңа жағдайда да қолдана аласың." : "Қате кеткен сұрақтың түсіндірмесін сабақ мәтінімен салыстыр да, қайта байқап көр."}</p><button type="button" class="btn secondary" data-re>Қайта шешу</button></div>`;
-        $(".wc-t", box).focus({ preventScroll: true });
+        box.innerHTML = `<div class="wq"><p class="wc-t" tabindex="-1">${ok} / ${Q.length} дұрыс</p><p>${ok === Q.length ? "Білгеніңді жаңа жағдайда да қолдана аласың." : "Қате кеткен сұрақтың түсіндірмесін сабақ мәтінімен салыстыр. Ертең ол <a href=\"review.html\">карточкаларды қайталау</a> бетінде қайта келеді."}</p><button type="button" class="btn secondary" data-re>Қайта шешу</button></div>`;
+        $(".wc-t", box).focus({ preventScroll: true }); keep(box);
       } else if (b.matches("[data-re]")) { i = 0; ok = 0; show(true); }
     });
     show();
@@ -649,15 +764,15 @@
     }
     async function run() {
       if (busy) return;
-      busy = true; rb.disabled = true; if (ed) ed.mark(0);
+      busy = true; rb.setAttribute("aria-disabled", "true"); if (ed) ed.mark(0);   // disabled емес: фокус батырмада қалады
       st.textContent = "Орындалып жатыр. Бірінші рет орта жүктеледі...";
       try {
         const r = await (sql ? db() : py()), ok = !r.bad && r.rows.every((x) => x[0]);
         out.innerHTML = (r.bad ? `<p class="wl-e"><b>Код орындалмады.</b> <code>${esc(r.bad)}</code></p>` : "") + (r.txt && r.txt.trim() ? `<pre class="wl-p" tabindex="0">${esc(r.txt.trim().slice(0, 1500))}</pre>` : "") + (r.html || "") + (r.rows ? list(r.rows) : "") + (ok ? '<p class="wl-k"><b>Барлық тест өтті.</b> Енді кодыңды біреуге түсіндіріп көр: әр жолы не үшін керек?</p>' : "");
         st.textContent = "";
-        if (ok) { count("l", 1); raise("t"); }
+        if (ok) { count("l", 1); raise("t"); after("t"); }
       } catch (e) { st.textContent = ""; out.innerHTML = '<p class="wl-e"><b>Орта жүктелмеді.</b> Интернетті тексеріп, қайта іске қос. Кодың сақталды.</p>'; }
-      busy = false; rb.disabled = false;
+      busy = false; rb.removeAttribute("aria-disabled");
     }
     rb.addEventListener("click", run);
     $("[data-rst]", box).addEventListener("click", () => { ta.value = T.starter; if (ed) ed.refresh(); put((f) => { delete sub(f, "c")[LID]; }); out.innerHTML = ""; ta.focus(); });
@@ -665,9 +780,9 @@
 
   // ---------------------------------------------------------------- дербес тапсырманы өзің бағалау
   function Rubric(t) {
-    const say = $("[data-rub-s]"), v = ((fmt().r || {})[LID] || []).slice(0, 4), R = $$("tbody tr", t);
+    const say = $("[data-rub-s]"), v = ((fmt().r || {})[LID] || []).slice(0, 4), R = $$("tbody tr", t), H = $$("thead th", t).map((x) => x.textContent);   // телефонда тақырып жолы жасырылады: деңгейдің аты батырманың ішінде тұрады
     const paint = () => { R.forEach((r, i) => $$("button", r).forEach((b, j) => b.setAttribute("aria-pressed", String(v[i] === j)))); const n = R.filter((_, i) => v[i] >= 0).length, s = v.reduce((a, x) => a + (x >= 0 ? x : 0), 0); say.textContent = n ? `Бағаланғаны ${n} / ${R.length}, ұпайы ${s} / ${R.length * 2}.` + (n === R.length && s < R.length * 2 ? " Ең төмен жолдан бастап жақсарт." : "") : ""; };
-    R.forEach((r, i) => $$("td", r).forEach((c, j) => { const b = el(`<button type="button" aria-pressed="false">${esc(c.textContent)}</button>`); b.addEventListener("click", () => { v[i] = j; for (let k = 0; k < R.length; k++) if (v[k] === undefined) v[k] = -1; put((f) => { sub(f, "r")[LID] = v; }); paint(); }); c.textContent = ""; c.append(b); }));
+    R.forEach((r, i) => $$("td", r).forEach((c, j) => { const b = el(`<button type="button" aria-pressed="false"><small>${esc(H[j + 1])}</small> ${esc(c.textContent)}</button>`); b.addEventListener("click", () => { v[i] = j; for (let k = 0; k < R.length; k++) if (v[k] === undefined) v[k] = -1; put((f) => { sub(f, "r")[LID] = v; }); paint(); }); c.textContent = ""; c.append(b); }));
     paint();
   }
 
@@ -682,14 +797,22 @@
     if (!b) return;
     b.hidden = false;
     b.addEventListener("click", () => {
-      const pts = $$("#teach details li").map((x) => x.textContent), figs = $$(".wg-fig .wg-box").slice(0, 2).map((x) => x.outerHTML).join("");
-      const s = el(`<article class="wg-sheet mk-print-target"><header><b>${esc(D.kk)}</b><span>${esc(D.ac)}, AO17</span></header><p>${esc(($(".mk-goal") || {}).textContent || "")}</p>${figs}
+      const pts = $$("#teach details li").map((x) => x.textContent), figs = $$(".wg-fig .wg-box").slice(0, 2).map((x) => x.outerHTML);
+      const s = el(`<article class="wg-sheet mk" style="${esc(art.getAttribute("style") || "")}"><header><b>${esc(D.kk)}</b><span>${esc(D.ac)}, AO17</span></header><p>${esc(($(".mk-goal") || {}).textContent || "")}</p>${figs.length ? `<div class="ws-f${figs.length > 1 ? " is-2" : ""}">${figs.join("")}</div>` : ""}
         <h3>Ұғымдар</h3><dl>${D.terms.map((t) => `<div><dt>${esc(t[0])}</dt><dd>${esc(t[2])}</dd></div>`).join("")}</dl>
         <h3>${esc(D.order.q)}</h3><ol>${D.order.s.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><h3>Есте қалсын</h3><ul>${pts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h3>Менің түсіндірмем</h3><div class="wg-lines">${esc(ta ? ta.value : "")}</div><footer>${esc(location.origin + location.pathname)}</footer></article>`);
-      art.append(s);
-      document.body.classList.add("mk-printing");
-      const off = () => { document.body.classList.remove("mk-printing"); s.remove(); removeEventListener("afterprint", off); };
+      const root = document.documentElement, theme = root.getAttribute("data-theme");
+      root.setAttribute("data-theme", "light");   // қара тақырыптың түсі қағазға шықпайды
+      document.body.append(s);
+      // Бір бетке (A4, жиегі 12 мм) сыйғызу: қаріп 10,5-тен 9 пунктке дейін кішірейеді; сонда да сыймаса, оқуға ыңғайлы 10 пунктпен екі бет болады
+      $$(".wg-box", s).forEach((x) => { x.style.fontSize = ""; if (x.firstElementChild) x.firstElementChild.style.fontSize = ""; });
+      const mm = s.offsetWidth / 186;
+      let fs = 10.5;
+      while (fs > 9 && s.offsetHeight > 270 * mm) { fs -= .25; s.style.fontSize = fs + "pt"; }
+      if (s.offsetHeight > 270 * mm) s.style.fontSize = "10pt";
+      document.body.classList.add("wg-printing");
+      const off = () => { document.body.classList.remove("wg-printing"); s.remove(); if (theme === null) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme); removeEventListener("afterprint", off); };
       addEventListener("afterprint", off);
       window.print();
       setTimeout(off, 1500);
@@ -698,8 +821,8 @@
 
   // ================================================================ 7. ойындар: бөлек файл, тек ашқанда жүктеледі
   function Games(box) {
-    const api = { esc, still, ROOT, best: (g) => ((fmt().g || {})[LID] || {})[g], raise: () => raise("g"),
-      save(g, v, low, quiet) { let rec = false; put((f) => { const o = sub(sub(f, "g"), LID), old = o[g]; if (old === undefined || (low ? v < old : v > old)) { o[g] = v; rec = true; } }); if (!quiet) raise("g"); return rec; } };   // quiet: үздік нәтиже жазылады, қанат көтерілмейді
+    const api = { esc, still, ROOT, best: (g) => ((fmt().g || {})[LID] || {})[g], raise() { const x = raise("g"); after("g"); return x; },
+      save(g, v, low, quiet) { let rec = false; put((f) => { const o = sub(sub(f, "g"), LID), old = o[g]; if (old === undefined || (low ? v < old : v > old)) { o[g] = v; rec = true; } }); if (!quiet) raise("g"); after("g"); return rec; } };   // quiet: үздік нәтиже жазылады, қанат көтерілмейді
     if (!window.AO17Games) box.innerHTML = '<p class="mk-nojs" role="status">Ойындар жүктеліп жатыр...</p>';
     lib("assets/js/ao-wings-games.js", () => window.AO17Games).then((G) => { box.innerHTML = ""; G.mount(box, D, api); },
       () => { box.innerHTML = '<p class="mk-nojs">Ойындар жүктелмеді: интернетті тексеріп, бетті жаңарт.</p>'; });
@@ -741,7 +864,7 @@
     paint();
     film = Film(panels.f);
     onOpen.a = () => { if ($("[data-track]", panels.a)) audio = Listen(panels.a); };
-    onOpen.c = () => { const p = $$(".cx-p", panels.c); seen(p[p.length - 1], () => raise("c"), 2500); };
+    onOpen.c = () => Comic(panels.c);
     onOpen.s = () => Case($("[data-case]", panels.s));
     onOpen.g = () => Games($("[data-games]", panels.g));
     onOpen.k = () => Cards(panels.k);
@@ -759,12 +882,12 @@
     // жабық бөлімге апаратын сілтеме (#deep, #num, #teach) сол бөлімді ашады
     const unfold = () => { const x = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (x && x.matches("details.wg-dt")) x.open = true; };
     unfold(); addEventListener("hashchange", unfold);
-    // Оқу: мәтіннің соңына жеттің және бетте кемінде 45 секунд болдың; Құрал: деректі өзің өзгерттің
+    // Оқу: мәтіннің соңына жеттің және бетте кемінде 45 секунд болдың
     const t0 = Date.now(), end = el('<span class="wg-endmark" aria-hidden="true"></span>'), ex = $(".mk-ex");
-    if (ex) { ex.append(end); const chk = () => { const left = 45000 - (Date.now() - t0); if (left > 0) setTimeout(() => seen(end, () => raise("r"), 300), left); else raise("r"); }; seen(end, chk, 1200); }
+    if (ex) { ex.append(end); const chk = () => { const left = 45000 - (Date.now() - t0), up = () => { if (raise("r") || way.includes("r")) after("r"); }; if (left > 0) setTimeout(() => seen(end, up, 300), left); else up(); }; seen(end, chk, 1200); }
     const tool = $("#tool .mk-app");
-    if (tool) { const f = (e) => { if (!e.isTrusted) return; tool.removeEventListener("input", f); tool.removeEventListener("change", f); raise("t"); }; tool.addEventListener("input", f); tool.addEventListener("change", f); tool.addEventListener("click", (e) => { if (e.isTrusted && e.target.closest("button")) raise("t"); }); }
-    document.addEventListener("ao17:lesson", paint);
+    if (tool && !raised().t) Tool(tool);
+    document.addEventListener("ao17:lesson", () => { paint(); if (testDone()) after("top"); });   // тест тапсырылды: келесі сабақ пен қалған қанат
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   window.AO17Wings = { grade, day, DAYS, raise, open, order, get film() { return film; } };   // тесттер мен қайталау беті үшін

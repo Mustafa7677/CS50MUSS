@@ -5,7 +5,7 @@
 Жасайтыны:
   team.html            - фото-фильм (камера жалпы фотодағы әр адамға жақындайды) және бес «уық» карточкасы;
   team/<slug>.html     - жеке бет: есік ашылғандай портрет, «қолтаңба» анимациясы, сайттағы нақты ісі;
-  index.html ішіндегі <!-- team:landing --> блогы - басты беттің 8-сахнасы «Бір шаңырақ - бес адам».
+  platform.html ішіндегі <!-- team:landing --> блогы - «Бір шаңырақ - бес адам» бөлігі.
 Беттің head/nav/footer бөлігін кейін tools/build.py (process_page) толтырады. Барлық сан - нақты есептелген сан.
 
     python3 tools/team_build.py      # (әдетте tools/build.py өзі шақырады)
@@ -360,27 +360,21 @@ def person_page(m, i):
 
 # ---------- басты бет: 8-сахна ----------
 def landing():
-    names = "".join(f'<li style="--i:{i};--acc:{KIND[m["kind"]][1]}"><a href="team/{m["slug"]}.html"><b>{E(m["name"])}</b><span>{E(KIND[m["kind"]][0].lower())}</span></a></li>' for i, m in enumerate(M))
-    dots = "".join(f'<circle class="at-dot" style="--i:{i}" cx="{200 + 168 * math.sin(i * 1.2566 + .3):.1f}" cy="{200 - 168 * math.cos(i * 1.2566 + .3):.1f}" r="7"/>' for i in range(len(M)))
-    return f"""<section class="st-scene ax ax-team" id="scene-team" aria-labelledby="axt-t" data-scene="8" data-scrub="through">
-    <canvas class="shx-dust" aria-hidden="true"></canvas>
-    <div class="ax-in">
-      <div class="ax-copy">
-        <p class="ax-kick">Сайтты кім жасады</p>
-        <h2 id="axt-t">Бір шаңырақ - бес адам</h2>
-        <p>Шаңырақты бір уық көтермейді. AO17-ні бес адам бөлісіп жасады: екеуі - дизайн, үшеуі - бағдарлама мен мазмұн.</p>
-        <ol class="at-names" aria-label="Команда">{names}</ol>
-        <a class="btn gold" href="team.html">Командамен таныс</a>
-      </div>
-      <figure class="at-shan">
-        <div class="at-win"><img src="assets/img/team/group.jpg" alt="AO17 командасының бес мүшесі кітап сөрелерінің алдында." width="1600" height="1121" loading="lazy" decoding="async"></div>
-        <svg class="at-over" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-          <circle class="at-ring" cx="200" cy="200" r="168"/><circle class="at-ring2" cx="200" cy="200" r="182"/>
-          <path class="at-kuld" pathLength="1" d="M40 160H360M40 240H360M160 40V360M240 40V360"/>{dots}
-        </svg>
-      </figure>
-    </div>
-  </section>"""
+    names = "".join(f'<li style="--acc:{KIND[m["kind"]][1]}"><a href="team/{m["slug"]}.html"><b>{E(m["name"])}</b><span>{E(KIND[m["kind"]][0].lower())}</span></a></li>' for m in M)
+    dots = "".join(f'<circle class="at-dot" cx="{200 + 168 * math.sin(i * 1.2566 + .3):.1f}" cy="{200 - 168 * math.cos(i * 1.2566 + .3):.1f}" r="7"/>' for i in range(len(M)))
+    return f"""<section class="pl-team" id="scene-team" aria-labelledby="axt-t">
+        <div>
+          <p class="pl-k">Сайтты кім жасады</p>
+          <h2 id="axt-t">Бір шаңырақ - бес адам</h2>
+          <p>Шаңырақты бір уық көтермейді. AO17-ні бес адам бөлісіп жасады: екеуі - дизайн, үшеуі - бағдарлама мен мазмұн.</p>
+          <ol class="at-names" aria-label="Команда">{names}</ol>
+          <p class="pl-acts"><a class="btn gold" href="team.html">Командамен таныс</a></p>
+        </div>
+        <figure class="at-shan">
+          <div class="at-win"><img src="assets/img/team/group.jpg" alt="AO17 командасының бес мүшесі кітап сөрелерінің алдында." width="1132" height="1003" loading="lazy" decoding="async"></div>
+          <svg class="at-over" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle class="at-ring" cx="200" cy="200" r="168"/><circle class="at-ring2" cx="200" cy="200" r="182"/>{dots}</svg>
+        </figure>
+      </section>"""
 
 
 # ---------- team/3d.html: «Жасалмаған сайт» - сайттың өзі бөлшектеніп, оны жасаған адамдар ашылады ----------
@@ -516,7 +510,7 @@ def build():
     idx = ROOT / "platform.html"   # команданың сахнасы басты беттен «Платформа туралы» бетіне көшті
     s = idx.read_text(encoding="utf-8")
     if "<!-- team:landing -->" in s:
-        s = re.sub(r"(<!-- team:landing -->).*?(<!-- /team:landing -->)", lambda x: x.group(1) + "\n  " + landing() + "\n  " + x.group(2), s, flags=re.S)
+        s = re.sub(r"(<!-- team:landing -->).*?(<!-- /team:landing -->)", lambda x: x.group(1) + "\n      " + landing() + "\n      " + x.group(2), s, flags=re.S)
         idx.write_text(s, encoding="utf-8")
     return [f"team/{m['slug']}.html" for m in M] + ["team/3d.html"]
 

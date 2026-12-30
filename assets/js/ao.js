@@ -123,6 +123,7 @@
     const S = window.CS50KZ_SYNC; if (!S) return;
     const s = await session(); if (!s) return;
     const snap = S.snapshot(false), summary = S.summary(), acad = localAcad();
+    delete snap.c;   // ешқашан: бұлтқа кіру кілті мұғалім көретін кестеге түспеуі керек
     const body = JSON.stringify([snap.d, acad, summary]);
     if (body === lastHash) return;
     const c = await client();
@@ -139,8 +140,10 @@
     const S = window.CS50KZ_SYNC; const s = await session(); if (!S || !s) return;
     const c = await client();
     const { data } = await c.from("ao_progress").select("snapshot").eq("user_id", s.user.id).maybeSingle();
-    if (data && data.snapshot && data.snapshot.d) S.applyData(data.snapshot);
-    keepAcad(data && data.snapshot && data.snapshot.a);
+    await S.ready;
+    if (data && data.snapshot && data.snapshot.d) S.applyData(data.snapshot, { account: true });   // ID - осы аккаунттікі; бұлтты (кіру кілтін) бұл жол қоспайды
+    const a = data && data.snapshot && data.snapshot.a;
+    keepAcad(a && window.AOAcad ? window.AOAcad.merge(a, null) : null);   // тек белгілі id-лер мен сандар сақталады
   }
   async function startSync() {
     if (!hasSession() || startSync.on) return;

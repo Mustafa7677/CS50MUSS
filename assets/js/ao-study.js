@@ -10,6 +10,8 @@
   const ACAD = { cs: "CS Universe", ielts: "IELTS", sat: "Digital SAT" };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const when = (t) => { const d = Math.round((t - Date.now()) / 86400000); return d <= 0 ? "бүгін" : d === 1 ? "ертең" : `${d} күннен кейін`; };
+  // Сілтеме тек сайттың өз бетіне: салыстырмалы жол не осы сайттың толық мекенжайы (javascript: сияқты схема өтпейді)
+  const page = (u) => (typeof u === "string" && (/^(?:\/|(?:\.\.\/){1,3})?(?=[\w-])[\w\-./]*(?:\?[\w\-=&%.]*)?(?:#[\w\-.%]*)?$/.test(u) || u.startsWith("https://mustafa7677.github.io/CS50MUSS/") || u.startsWith(location.origin + "/")) ? u : "");
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${Math.max(1, m)} мин бұрын` : m < 1440 ? `${Math.round(m / 60)} сағ бұрын` : `${Math.round(m / 1440)} күн бұрын`; };
 
   function lessons() {
@@ -31,7 +33,7 @@
     sk.forEach((s) => (byAcad[s.id.split(".")[0]] || byAcad.cs).push(s));
     const title = (id) => (sk.find((x) => x.id === id) || {}).title || id;
     const link = (id) => `<a href="${esc(CAT[id][1])}">${esc(CAT[id][0])}</a>`;
-    const skLink = (s) => s.url ? `<a href="${esc(s.url)}">${esc(s.title || s.id)}</a>` : esc(s.title || s.id);
+    const skLink = (s) => page(s.url) ? `<a href="${esc(page(s.url))}">${esc(s.title || s.id)}</a>` : esc(s.title || s.id);
 
     $("#st-today").innerHTML = (last ? `<p>Соңғы тоқтаған жерің: ${link(last)} <small>(${ago(L[last].seen)})</small></p>` : "<p>Әлі бірде-бір сабақ ашылған жоқ.</p>")
       + (next ? `<p class="st-next">Келесі сабақ: ${link(next)}</p>` : "<p>Барлық дайын сабақ меңгерілді.</p>")
@@ -50,7 +52,7 @@
     $("#st-hard").innerHTML = hard.length ? `<ul class="st-list">${hard.map((s) => `<li>${skLink(s)} <small>дәлдік ${Math.round(s.acc * 100)}% (${s.n} әрекет)</small></li>`).join("")}</ul>` : "<p>Қиындық тудыратын ұғым әзірге жоқ (кемінде 3 әрекет және дәлдік 60%-дан төмен болса, осында шығады).</p>";
 
     const nb = T.notebook().slice(0, 40);
-    $("#st-notebook").innerHTML = nb.length ? `<ol class="st-nb">${nb.map((m) => { const s = sk.find((x) => x.id === m.skill) || { id: m.skill, title: m.title, url: /^https?:\/\//.test(m.url || "") ? m.url : "" }; return `<li><p>${skLink(s)} <small>${ago(m.t)}${m.item ? " · " + esc(m.item) : ""}</small></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}<p class="st-err">қате түрі: <code>${esc(m.error)}</code></p></li>`; }).join("")}</ol>` : "<p>Қателер дәптері бос. Зертханаларда қате жауап берсең, оның себебі осында сақталады - кейін қайта қарауға.</p>";
+    $("#st-notebook").innerHTML = nb.length ? `<ol class="st-nb">${nb.map((m) => { const s = sk.find((x) => x.id === m.skill) || { id: m.skill, title: m.title, url: m.url }; return `<li><p>${skLink(s)} <small>${ago(m.t)}${m.item ? " · " + esc(m.item) : ""}</small></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}<p class="st-err">қате түрі: <code>${esc(m.error)}</code></p></li>`; }).join("")}</ol>` : "<p>Қателер дәптері бос. Зертханаларда қате жауап берсең, оның себебі осында сақталады - кейін қайта қарауға.</p>";
 
     const hist = JSON.parse(T.exportJSON()).log.slice(0, 15);
     $("#st-history").innerHTML = hist.length ? `<ol class="st-list">${hist.map((h) => `<li>${esc(title(h.skill))} <small>${h.ok ? (h.hints ? "дұрыс, көмекпен" : "дұрыс") : "қате"} · ${ago(h.t)}</small></li>`).join("")}</ol>` : "<p>Тарих бос.</p>";
@@ -68,9 +70,12 @@
     if (!f) return;
     try {
       const d = JSON.parse(await f.text());
-      if (d.ao17 !== 1) throw new Error("бұл AO17 прогресс файлы емес");
+      if (!d || d.ao17 !== 1) throw new Error("бұл AO17 прогресс файлы емес");
+      if (!window.AO17Shape) await window.CS50KZ.loadScript("assets/js/ao-shape.js").catch(() => { throw new Error("тексеру файлы жүктелмеді, интернетті тексер"); });
+      const A = d.academy ? window.AO17Shape.academy(JSON.parse(d.academy)) : null;   // пішінге сай келмеген өрістер алынбайды
+      if (d.academy && !A) throw new Error("файлдағы CS Universe прогресі бүлінген");
       if (d.tutor) T.importJSON(d.tutor);
-      if (d.academy) localStorage.setItem("cs50kz:academy", d.academy);
+      if (A) localStorage.setItem("cs50kz:academy", JSON.stringify(A));
       msg.textContent = "Прогресс жүктелді."; render();
     } catch (err) { msg.textContent = "Файл жүктелмеді: " + err.message; }
     e.target.value = "";

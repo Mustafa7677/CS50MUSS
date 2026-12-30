@@ -41,7 +41,7 @@ test("академия беті мен 12 сабақ: сілтемелер ба�
   expect(idx.match(/data-pack="/g).length).toBe(6);
 });
 
-test("тест: қате жауапта түсіндірме, бәрі дұрыс болғанда сабақ аяқталады; тізім сақталады; академия бетінде прогресс", async ({ page }) => {
+test("тест: толық емес жауап тексерілмейді, бәрі дұрыс болғанда сабақ аяқталады; тізім сақталады; академия бетінде прогресс", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("academy/career/c01.html");
   await expect(page.locator("[data-mk-state]")).toHaveText("Тест әлі тапсырылмаған · Тізім: 0 / 3");
@@ -50,10 +50,11 @@ test("тест: қате жауапта түсіндірме, бәрі дұры�
   // бірінші сұраққа қате жауап, қалғаны бос
   await qs.nth(0).locator(`input:not([value="${ans[0]}"])`).first().check();
   await page.getByRole("button", { name: "Тексеру", exact: true }).click();
-  await expect(qs.nth(0)).toHaveClass(/is-bad/);
-  await expect(qs.nth(0).locator(".mk-why")).toBeVisible();
-  await expect(qs.nth(1).locator(".mk-why")).toBeHidden();
-  await expect(page.locator("[data-mk-qres]")).toHaveText("0 / 4 дұрыс. Жауапсыз сұрақ: 3.");
+  // толық емес жауап тексерілмейді: әйтпесе дұрысын бір-бірлеп байқап табуға болады. Фокус жауапсыз сұраққа барады
+  await expect(page.locator("[data-mk-qres]")).toHaveText("Жауапсыз сұрақ: 3. Бәріне жауап берсең, бірге тексереміз.");
+  await expect(qs.nth(0)).not.toHaveClass(/is-bad|is-ok/);
+  await expect(page.locator(".mk-why:visible")).toHaveCount(0);
+  await expect(qs.nth(1).locator("input").first()).toBeFocused();
   for (let i = 0; i < 4; i++) await qs.nth(i).locator(`input[value="${ans[i]}"]`).check();
   await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
@@ -72,6 +73,64 @@ test("тест: қате жауапта түсіндірме, бәрі дұры�
   await expect(page.locator('[data-mk-lid="c02"]')).toHaveClass(/is-started/);
   await expect(page.locator("[data-mk-pack]")).toHaveText("0 / 6 дайын");
   expect(errors).toEqual([]);
+});
+
+test("тест: жауабы ашылған сұрақ есептелмейді, орнына сол сабақтың басқа сұрағы шығады; қатесі қайталауға, алғашқы тапсыру күндікке жазылады", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("academy/career/c01.html");
+  const live = page.locator(".mk-q:not([disabled])"), btn = page.getByRole("button", { name: "Тексеру", exact: true }), res = page.locator("[data-mk-qres]");
+  // ok - дұрыс жауап берілетін сұрақтардың реті, қалғаны әдейі қате
+  const fill = async (ok) => { for (let i = 0, n = await live.count(); i < n; i++) { const a = await live.nth(i).getAttribute("data-a"); await live.nth(i).locator(ok.includes(i) ? `input[value="${a}"]` : `input:not([value="${a}"])`).first().check(); } };
+  const day = await page.evaluate(() => AO17Career && new Date(Date.now() + 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10));
+  await fill([1, 2]);
+  await btn.click();
+  await expect(res).toHaveText("2 / 4 дұрыс. Жаңа сұрақ: 2.");
+  await expect(page.locator(".mk-again")).toBeFocused();
+  await expect(page.locator(".mk-q.is-bad .mk-why").first()).toContainText("Дұрысы:");
+  await expect(page.locator(".mk-q.is-bad .is-right")).toHaveCount(2);
+  await expect(live).toHaveCount(2);                                      // ескі сұрақтар жабық, жаңасы сол қалыпта
+  const texts = await page.locator(".mk-q").evaluateAll((l) => l.map((q) => [...q.querySelectorAll("legend, .mk-opt")].map((x) => x.textContent).join("|")));
+  expect(new Set(texts).size).toBe(6);
+  let s = await store(page);
+  expect(s.lessons).toBeUndefined();
+  expect(Object.entries(s.fmt.m).map(([k, c]) => [/^c01\.b[a-z0-9]+$/.test(k), c])).toEqual([[true, { box: 1, due: day, n: 1 }], [true, { box: 1, due: day, n: 1 }]]);
+  // жаңасының біреуі де қате: тағы бір жаңа сұрақ
+  await fill([1]);
+  await btn.click();
+  await expect(res).toHaveText("3 / 4 дұрыс. Жаңа сұрақ: 1.");
+  await expect(page.locator(".mk-q:visible")).toHaveCount(6);
+  expect((await store(page)).lessons).toBeUndefined();
+  await fill([0]);
+  await btn.click();
+  await expect(res).toHaveText("Жаңа сұрақтың жауабы дұрыс. Сабақ аяқталды ✓");
+  await expect(page.locator(".mk-later a")).toHaveAttribute("href", "review.html");
+  await expect(page.locator("[data-mk-state]")).toHaveClass(/is-done/);
+  s = await store(page);
+  expect(s.lessons.c01.quiz).toBe(true);
+  expect(Object.keys(s.fmt.m)).toHaveLength(3);
+  const sum = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("cs50kz:days"))));
+  expect(await sum()).toEqual([1]);
+  // сабақты қайта тапсыру - жаңа әрекет емес
+  await page.reload();
+  await fill([0, 1, 2, 3]);
+  await btn.click();
+  await expect(res).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
+  expect(await sum()).toEqual([1]);
+  expect(errors).toEqual([]);
+});
+
+test("тест: wg-data жоқ бетте сол төрт сұрақ бұрынғыдай қайта шешіледі", async ({ page }) => {
+  await page.route("**/academy/career/c01.html", async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('id="wg-data"', 'id="wg-none"') }); });
+  await page.goto("academy/career/c01.html");
+  const qs = page.locator(".mk-q"), ans = await qs.evaluateAll((fs) => fs.map((f) => f.getAttribute("data-a")));
+  await qs.nth(0).locator(`input:not([value="${ans[0]}"])`).first().check();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
+  await expect(page.locator("[data-mk-qres]")).toHaveText("0 / 4 дұрыс. Жауапсыз сұрақ: 3.");
+  await expect(qs.nth(0).locator(".mk-why")).toBeVisible();
+  for (let i = 0; i < 4; i++) await qs.nth(i).locator(`input[value="${ans[i]}"]`).check();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
+  await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
+  await expect(qs).toHaveCount(4);
 });
 
 test("құралдар: дағды бағасы, 12 апталық жоспар, жоба идеясы, README тексерушісі, кейс-стади", async ({ page }) => {

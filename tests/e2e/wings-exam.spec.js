@@ -115,6 +115,10 @@ test("жылдам емтихан: нәтиже, сақтау пішімі, қа
   expect(s.fmt.x).toMatchObject({ best: 70, last: 70, n: 1 });
   expect(Date.now() - s.fmt.x.at).toBeLessThan(60000);
   expect(Object.values(s.fmt.x.by).reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0])).toEqual([7, 10]);
+  // қате кеткен сұрақтың кілті ғана сақталады, ертең қайталауда қайта келеді
+  const tomorrow = await page.evaluate(() => AO17Exam.day(1));
+  expect(s.fmt.m).toEqual(Object.fromEntries([1, 4, 6].map((i) => [s.fmt.x.q[i], { box: 1, due: tomorrow, n: 1 }])));
+  await expect(page.locator('.wx-rev a[href="review.html"]')).toBeVisible();
   // келесі емтихан: бірде-бір сұрақ қайталанбайды, үздік нәтиже төмендемейді
   const before = s.fmt.x.q;
   await page.click("[data-new]");
@@ -309,6 +313,44 @@ test("қайталау: бүгінгі карточка 20-дан бөлінед
   expect(Object.values(s.fmt.srs).filter((c) => c.box === 3)).toHaveLength(1);
 });
 
+test("қайталау: қате кеткен сұрақ карточкадан кейін нақты сұрақ болып келеді, екі рет дұрыс жауаптан соң жабылады", async ({ page, context }) => {
+  const errs = collectErrors(page);
+  await open(page, context, "review.html");
+  // бір карточка; есеп (екінші рет дұрыс болса жабылады), таңдау сұрағы (қате кетеді), қордан кеткен сұрақ
+  const [num, pick] = await page.evaluate((k) => {
+    const P = AO17Exam.pool(AO17Bank.business), n = P.items.find((x) => x.t === "n").k, q = P.items.find((x) => x.t === "q").k;
+    localStorage.setItem(k, JSON.stringify({ fmt: { srs: { "b01-000000": { box: 1, due: AO17Exam.day(0), n: 1 } }, m: { [n]: { box: 2, due: AO17Exam.day(-1), n: 2 }, [q]: { box: 1, due: AO17Exam.day(0), n: 1 }, "b01.qeski": { box: 1, due: AO17Exam.day(-9), n: 1 } } } }));
+    return [n, q];
+  }, KEY);
+  await page.reload();
+  await expect(page.locator(".wx-panel h2")).toHaveText("Бүгін 1 карточка мен 2 сұрақ күтіп тұр");
+  await page.click("[data-start]");
+  await expect(page.locator(".wx-cnt b")).toHaveText("0 / 3");
+  await page.click("[data-open]"); await page.click('[data-g="2"]');
+  await expect(page.locator(".wx-q legend")).toBeFocused();
+  await expect(page.locator(".wx-kind")).toHaveText("Есеп");
+  await page.click(".wx-q [type=submit]");
+  await expect(page.locator(".wx-err")).toHaveText("Жауабыңды санмен жаз: мысалы 12,5.");
+  const P = await page.evaluate(() => AO17Exam.pool(AO17Bank.business).by);
+  await page.fill("#wx-n", String(P[num].v).replace(".", ","));
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".wx-q h2")).toHaveText("Дұрыс!");
+  await expect(page.locator(".wx-q")).toContainText("бұл сұрақ енді келмейді");
+  await page.click("[data-go]");
+  await page.locator(".wx-ans label", { hasNotText: P[pick].o[P[pick].r] }).first().click();
+  await page.click(".wx-q [type=submit]");
+  await expect(page.locator(".wx-q h2")).toHaveText("Бұл жолы қате");
+  await expect(page.locator(".wx-q dt")).toHaveText(["Сенің жауабың", "Дұрысы"]);
+  await page.click("[data-go]");
+  await expect(page.locator(".wx-ses h2")).toHaveText("1 карточка, 2 сұрақ өтілді");
+  await expect(page.locator(".wx-ses")).toContainText("Қате кеткен сұрақтардан 1 / 2 дұрыс. Кезегін күтіп тұрғаны: 1, ең жақыны ертең.");
+  const d = await page.evaluate(() => [AO17Exam.day(0), AO17Exam.day(1)]);
+  expect((await store(page)).fmt.m).toEqual({ [num]: { box: 3, due: d[0], n: 3 }, [pick]: { box: 1, due: d[1], n: 2 }, "b01.qeski": { box: 3, due: d[0], n: 2 } });
+  await page.click("[data-home]");
+  await expect(page.locator(".wx-panel")).toContainText("Қате кеткен 1 сұрақ кезегін күтіп тұр: ең жақыны ертең.");
+  expect(errs).toEqual([]);
+});
+
 test("бүлінген сақтау бетті құлатпайды, бөтен HTML орындалмайды", async ({ page, context }) => {
   test.setTimeout(180_000);   // әр бүлінген жазбаға екі бет
   const errs = collectErrors(page), x = "<img src=x onerror=window.__xss=1>";
@@ -383,15 +425,16 @@ test("дерек жүктелмесе, себебі айтылады, сабақ
   }
 });
 
-test("дұрыс-бұрыс сұрағының талдауы екіұшты емес; сертификат бір бетке басылады", async ({ page, context, browserName }) => {
+test("рас-жалған сұрағының талдауы екіұшты емес; сертификат бір бетке басылады", async ({ page, context, browserName }) => {
   await open(page, context, "exam.html");
   await start(page);
   const s = await run(page), P = await page.evaluate(() => AO17Exam.pool(AO17Bank.business).by), i = s.items.findIndex((x) => P[x.k].t === "f");
   await solve(page, [i]);
   await finish(page);
   const no = P[s.items[i].k].r === 0;
-  await expect(page.locator(".wx-rev").first().locator("dd").nth(0)).toHaveText(no ? "Тұжырым рас" : "Тұжырым рас емес");
-  await expect(page.locator(".wx-rev").first().locator("dd").nth(1)).toContainText(no ? "Тұжырым рас емес" : "Тұжырым рас");
+  await expect(page.locator(".wx-rev").first().locator(".wx-rk")).toContainText("Рас-жалған");
+  await expect(page.locator(".wx-rev").first().locator("dd").nth(0)).toHaveText(no ? "Тұжырым рас" : "Тұжырым жалған");
+  await expect(page.locator(".wx-rev").first().locator("dd").nth(1)).toContainText(no ? "Тұжырым жалған" : "Тұжырым рас");
   await page.click(".wx-cc [data-cert]");
   await page.fill("#wx-name", "Әлихан");
   test.skip(browserName !== "chromium", "PDF тек Chromium-да");

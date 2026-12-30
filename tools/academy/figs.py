@@ -175,7 +175,8 @@ def _chart(d):
     X = lambda i: L + (W - L - R) * i / (n - 1)  # noqa: E731
     Y = lambda v: T + (H - T - B) * (1 - (v - lo) / (hi - lo))  # noqa: E731
     g = "".join(f'<line class="wf-gl" x1="{L}" x2="{W - R}" y1="{T + (H - T - B) * q / 4:.1f}" y2="{T + (H - T - B) * q / 4:.1f}"/>' for q in range(5))
-    out = [g]
+    z = f'<line class="wf-z" x1="{L}" x2="{W - R}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/><text class="wf-zt" x="{L + 4}" y="{Y(0) - 7:.1f}">0</text>' if lo < 0 < hi else ""
+    out = [g, z]
     for j, ln in enumerate(d["lines"]):
         p = "M" + "L".join(f"{X(i):.1f} {Y(v):.1f}" for i, v in enumerate(ln["y"]))
         out.append(f'<path class="wf-ln s{j} wf-draw" pathLength="100" style="--k:{j}" d="{p}"/><circle class="wf-end s{j} wf-k" style="--k:{j + 2}" cx="{X(len(ln["y"]) - 1):.1f}" cy="{Y(ln["y"][-1]):.1f}" r="7"/>')

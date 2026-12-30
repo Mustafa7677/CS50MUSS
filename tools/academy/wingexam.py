@@ -3,7 +3,7 @@
 
 Сұрақ пен карточка сабақтың форматтарынан алынады (wingkit.bank: tools/academy/wings/<академия>/*.py), мұнда жаңа мазмұн жазылмайды.
 Мазмұны бар дағды академияларының әрқайсысына екі бет пен бір дерек файлы жасалады; мазмұны жоқ академияға ештеңе шықпайды.
-Беттің логикасы - assets/js/ao-wings-exam.js, стилі - assets/css/ao-wings-exam.css. Прогресс: ao17:<академия>.fmt.x және .fmt.srs (тек құрылғыда).
+Беттің логикасы - assets/js/ao-wings-exam.js, стилі - assets/css/ao-wings-exam.css. Прогресс: ao17:<академия>.fmt.x, .fmt.srs және .fmt.m - қате кеткен сұрақтың кілті (тек құрылғыда).
 """
 import academies as AC
 import figs as FG
@@ -22,7 +22,7 @@ def academies():
 
 
 def pool(b):
-    """Қордағы сұрақ саны түрі бойынша: q қолдану, f дұрыс-бұрыс, t ұғым, n есеп, b сабақ тесті."""
+    """Қордағы сұрақ саны түрі бойынша: q қолдану, f рас-жалған, t ұғым, n есеп, b сабақ тесті."""
     ls = b["lessons"]
     return {"q": sum(len(x["quiz"]) for x in ls), "f": sum(len(x["facts"]) for x in ls), "t": sum(len(x["terms"]) for x in ls),
             "n": sum(len(x["num"]) for x in ls), "b": sum(len(x["base"]) for x in ls)}

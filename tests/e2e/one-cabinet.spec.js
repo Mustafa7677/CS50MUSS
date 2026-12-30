@@ -6,7 +6,7 @@ test.beforeEach(async ({ context }) => { await blockFonts(context); });
 
 test("кабинет беттері бір қойындылар қатарымен байланысқан, ағымдағы бет белгіленген", async ({ page }) => {
   const errs = collectErrors(page);
-  for (const [url, name] of [["profile.html", "Кабинет"], ["yurt.html", "Шаңырақ"], ["academy/study.html", "Менің оқуым"]]) {
+  for (const [url, name] of [["profile.html", "Менің кабинетім"], ["yurt.html", "Менің шаңырағым"], ["academy/study.html", "Менің оқуым"]]) {
     await page.goto(url);
     const tabs = page.locator(".nx-tabs a");
     await expect(tabs).toHaveCount(4);

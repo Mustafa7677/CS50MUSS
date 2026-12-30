@@ -29,7 +29,6 @@ OUTCOME = ("1-модульдің соңында: кубит күйі мен ге
 KEY = "ao17:quantum"
 SCRIPTS = ("assets/js/fsim.js", "assets/js/quantum.js",)
 EXTRA_STYLES = ("assets/css/pro.css", "assets/css/future.css")
-HOME_ANCHOR = "future-academies"
 TOOLS = ("qubit", "circuit", "grover", "bb84") + M2.TOOLS + M3.TOOLS
 PACK = [
     ("qubit", "Бір кубит: 4 мақсат күйге гейттермен жетті", "q01"),

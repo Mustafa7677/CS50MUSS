@@ -4,11 +4,19 @@
 // Академиялардың прогресі (ao17:<id>) тек осы беттегі код, QR және файлға қосылады (w өрісі, assets/js/ao-wings-me.js: pack).
 // Бұлт (cloud.js) пен мектеп кабинеті (ao.js) snapshot(false) жібереді: оның құрамына бұл өріс кірмейді (tests/e2e/wings-me.spec.js).
 // main.js .profile бар бетте ғана жүктейді.
+// Келген дерек (код, сілтеме, файл, бұлт) сақталмас бұрын ao-shape.js арқылы тексеріледі: пішінге сай келмегені алынып тасталады.
+// Бөтен код бұлтты да, KZ-ID-ді де үнсіз ауыстырмайды: applyData тек прогресті біріктіреді, қалғанын бет бөлек сұрайды (ask, adopt).
 
 (function () {
   const K = window.CS50KZ;
   const esc = K.escapeHtml;
   const PREFIX = "KZP1.";
+
+  // Пішін тексергіші (ao-shape.js) жүктелмесе, ешқандай бөтен дерек қабылданбайды
+  const shape = async () => {
+    if (!window.AO17Shape) await K.loadScript("assets/js/ao-shape.js").catch(() => { throw new Error("тексеру файлы жүктелмеді, интернетті қарап, қайта байқап көр"); });
+    return window.AO17Shape;
+  };
 
   // ---------- localStorage көмекшілері ----------
   const raw = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -20,9 +28,10 @@
   // Прогресс кілттері (QR-ға сыятын «жеңіл» бөлік) және код жобалары (тек файлда)
   // Құрылғыға тән баптаулар мен КІРУ ДЕРЕКТЕРІ ешқашан синхрондалмайды/экспортталмайды
   // (cloud - оқушының кіру коды, tclasses - мұғалімнің сынып құпиясөздері)
-  const SKIP = new Set(["cs50kz:prefs", "cs50kz:exam-run", "cs50kz:class", "cs50kz:profile", "flask:url", "cs50kz:theme", "cs50kz:cloud", "cs50kz:tclasses"]);
+  const SKIP = new Set(["cs50kz:prefs", "cs50kz:class", "cs50kz:profile", "flask:url", "cs50kz:theme", "cs50kz:cloud", "cs50kz:tclasses"]);
   // ao17cs:exam - AO17 CS сынақтарының нәтижесі (мұғалім панелі: «Нәтижелер», пилот есебі)
-  const isProgress = (k) => !SKIP.has(k) && (k.startsWith("cs50kz:") || k.startsWith("check:") || k === "ao17cs:exam");
+  // cs50kz:exam-run[:курс] - тоқтап тұрған емтиханның сұрақтары: олар бетке HTML болып шығады, сондықтан кодқа да кірмейді, кодтан да алынбайды
+  const isProgress = (k) => !SKIP.has(k) && !/^cs50kz:exam-run(?::|$)/.test(k) && (k.startsWith("cs50kz:") || k.startsWith("check:") || k === "ao17cs:exam");
   const isDraft = (k) => !SKIP.has(k) && /^(ag|pg|hp|flask):/.test(k);
 
   function snapshot(full) {
@@ -30,19 +39,21 @@
     keys().forEach((k) => {
       if (isProgress(k) || (full && isDraft(k))) {
         const v = raw(k);
+        if (window.AO17Shape && window.AO17Shape.isRaw(k)) { d[k] = v; return; }   // мәтін сол күйі сақталған кілт (қолжазба, күн)
         try { d[k] = JSON.parse(v); } catch (e) { d[k] = v; }
       }
     });
     const p = K.profile();
-    const out = { v: 1, id: p.id, n: (get("cs50kz:progress", {}).name || ""), t: Date.now(), d };
-    const cl = get("cs50kz:cloud", {});
-    if (cl.on && cl.secret) out.c = { s: cl.secret, k: cl.cls || null }; // жаңа құрылғы бұлтқа бірден қосылсын
-    return out;
+    return { v: 1, id: p.id, n: (get("cs50kz:progress", {}).name || ""), t: Date.now(), d };
   }
+  const cloudOn = () => { const cl = get("cs50kz:cloud", {}); return cl.on && cl.secret ? cl : null; };
 
-  /** Осы беттен шығатын жинақ: snapshot + академиялардың прогресі (сабақ id-лері, сандар, уақыттар; оқушы жазған мәтін кірмейді). */
+  /** Осы беттен шығатын жинақ: snapshot + бұлтқа кіру кілті (бұлт қосулы болса) + академиялардың прогресі (сабақ id-лері, сандар, уақыттар;
+   *  оқушы жазған мәтін кірмейді). Кілт тек осында: snapshot-ты cloud.js пен ao.js серверге жібереді, оған кілт кірмеуі керек. */
   function outgoing(full) {
-    const o = snapshot(full), w = window.AO17Me ? window.AO17Me.pack(raw, { full }) : null;
+    const cl = cloudOn(), o = snapshot(full);
+    if (cl) o.c = { s: cl.secret, k: cl.cls || null }; // оқушының жаңа құрылғысы бұлтқа қосыла алсын (сол құрылғы бөлек сұрайды)
+    const w = window.AO17Me ? window.AO17Me.pack(raw, { full }) : null;
     if (w) o.w = w;
     return o;
   }
@@ -68,7 +79,7 @@
       if (m[1] === "z") bytes = await pipe(bytes, new DecompressionStream("deflate-raw"));
       obj = JSON.parse(new TextDecoder().decode(bytes));
     } catch (e) { throw new Error("код бүлінген не толық көшірілмеген"); }
-    if (!obj || obj.v !== 1 || typeof obj.d !== "object") throw new Error("Код бүлінген");
+    if (!isObj(obj) || obj.v !== 1 || !isObj(obj.d)) throw new Error("Код бүлінген");
     return obj;
   }
 
@@ -113,7 +124,7 @@
       }
       case "cs50kz:progress": {
         const quiz = Object.assign({}, theirs.quiz || {});
-        Object.entries(mine.quiz || {}).forEach(([id, q]) => { if (!quiz[id] || (q.best || 0) >= (quiz[id].best || 0)) quiz[id] = q; });
+        Object.entries(mine.quiz || {}).forEach(([id, q]) => { if (isObj(q) && (!quiz[id] || (q.best || 0) >= (quiz[id].best || 0))) quiz[id] = q; });
         return { read: unionObj(mine.read, theirs.read), quiz, last: mine.last || theirs.last || null, name: mine.name || theirs.name || "" };
       }
       case "cs50kz:days": // бір күн екі құрылғыда - көбі сақталады (қайта синхрондағанда екі есе өспейді)
@@ -133,7 +144,7 @@
       }
       case "cs50kz:exam": {
         const seen = new Set(), tries = [];
-        [...(theirs.tries || []), ...(mine.tries || [])].forEach((t) => { const s = JSON.stringify(t); if (!seen.has(s)) { seen.add(s); tries.push(t); } });
+        [theirs.tries, mine.tries].flatMap((x) => (Array.isArray(x) ? x : [])).forEach((t) => { const s = JSON.stringify(t); if (!seen.has(s)) { seen.add(s); tries.push(t); } });
         const best = Math.max(mine.best ?? -1, theirs.best ?? -1);
         return { best: best < 0 ? null : best, tries: tries.slice(-20) };
       }
@@ -147,6 +158,7 @@
       case "cs50kz:mystery": case "cs50kz:mystery2":
         return Object.assign({}, theirs, mine, { solved: !!(mine.solved || theirs.solved), hints: maxNum(mine.hints, theirs.hints), notes: mine.notes || theirs.notes || "", q: mine.q || theirs.q || "" });
     }
+    if (k === "cs50kz:first") return [mine, theirs].sort()[0]; // сайтқа алғаш келген күн: ең ертесі
     if (typeof mine === "number" || typeof theirs === "number") return maxNum(mine, theirs);
     if (Array.isArray(mine) && Array.isArray(theirs)) return [...new Set([...theirs, ...mine].map((x) => JSON.stringify(x)))].map((x) => JSON.parse(x));
     if (isObj(mine) && isObj(theirs)) return unionObj(mine, theirs);
@@ -157,52 +169,68 @@
     const p = get("cs50kz:progress", {});
     let tasks = 0;
     keys().forEach((k) => { if (k.startsWith("check:")) { const a = get(k, []); if (a.length && a.every(Boolean)) tasks++; } });
-    const q = Object.values(p.quiz || {});
+    const q = Object.values(p.quiz || {}).filter(isObj), n = (x) => (Number.isFinite(+x) ? +x : 0); // бетке де, мұғалім кестесіне де сан ғана шығады
+    const total = q.reduce((a, x) => a + n(x.total), 0), exam = get("cs50kz:exam", {}).best;
     return {
       read: Object.keys(p.read || {}).length,
       tasks,
-      quiz: q.length ? Math.round((q.reduce((n, x) => n + x.best, 0) / q.reduce((n, x) => n + x.total, 0)) * 100) : null,
-      exam: get("cs50kz:exam", {}).best ?? null,
+      quiz: total ? Math.round((q.reduce((a, x) => a + n(x.best), 0) / total) * 100) : null,
+      exam: exam == null ? null : n(exam),
       ach: document.querySelectorAll ? (K.achievements ? K.achievements().filter((a) => a.done).length : null) : null,
     };
   }
 
   async function importCode(code) {
     const obj = await decode(code);
+    await shape();
     let full = false;   // браузердің орны толып қалса, оқушыға шынын айтамыз
     const w = isObj(obj.w) && window.AO17Me ? window.AO17Me.mergeInto(raw, (k, v) => { try { localStorage.setItem(k, v); } catch (e) { full = true; } }, obj.w) : 0;
     const r = applyData(obj);
-    r.w = w; r.full = full;
+    r.w = w; r.full = r.full || full;
     if (w) document.dispatchEvent(new CustomEvent("ao17:me"));
     return r;
   }
 
-  // Келген деректерді (код, файл не бұлт) осы құрылғыға біріктіру
-  function applyData(obj) {
-    const before = summary();
-    let n = 0;
-    Object.entries(obj.d).forEach(([k, v]) => {
+  /** Келген деректі (код, файл не бұлт) осы құрылғыға біріктіру. Алдымен ao-shape.js жүктелуі керек (importCode пен CS50KZ_SYNC.ready күтеді).
+   *  ID мен бұлтқа тимейді: код басқаныкі болуы мүмкін. Кодта басқа ID не бұлтқа кіру кілті болса, оны r.ask айтады: бет бөлек сұрап, «Иә» десе adopt(r.ask).
+   *  opts.account - оқушының өз аккаунтынан (бұлт, мектеп кабинеті) келген дерек: ID сол аккаунттікі. */
+  function applyData(obj, opts = {}) {
+    const S = window.AO17Shape;
+    if (!S) throw new Error("тексеру файлы жүктелмеді");
+    const from = S.account(obj), before = summary();
+    let n = 0, full = false;
+    Object.entries(S.data(obj.d)).forEach(([k, v]) => {
       if (!(isProgress(k) || isDraft(k))) return;
-      const merged = mergeKey(k, get(k, null), v);
-      if (JSON.stringify(merged) !== raw(k)) { put(k, merged); n++; }
+      let s;
+      try {
+        s = S.isRaw(k) ? mergeKey(k, S.clean(k, raw(k) || undefined), v) : JSON.stringify(mergeKey(k, get(k, null), v));
+      } catch (e) { return; } // осы құрылғыдағы мән бүлінген: оған тимейміз, қалған кілттер біріктіріле береді
+      if (s !== raw(k)) { try { localStorage.setItem(k, s); n++; } catch (e) { full = true; } }
     });
-    // ID: бір оқушы - бір ID. Келген кодтың ID-і қабылданады.
-    if (/^KZ-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(obj.id || "")) {
-      const prof = K.profile();
-      if (prof.id !== obj.id) { prof.prev = prof.prev || []; prof.prev.push(prof.id); prof.id = obj.id; }
-      prof.synced = Date.now();
-      put("cs50kz:profile", prof);
-      if (obj.c && /^[0-9A-Z]{8}$/.test(obj.c.s || "")) {
-        const cl = get("cs50kz:cloud", {});
-        put("cs50kz:cloud", Object.assign(cl, { on: true, secret: obj.c.s, cls: cl.cls || obj.c.k || null, hash: null, pulled: 0 }));
-        document.dispatchEvent(new CustomEvent("cs50kz:cloud-login"));
-      }
-    }
+    const id = K.profile().id, cl = cloudOn();
+    let ask = null;
+    if (opts.account) { if (from.id && !(cl && id !== from.id)) setId(from.id); }
+    else if (from.id && (from.s ? !(cl && id === from.id) : id !== from.id && !cl)) ask = Object.assign({ mine: id }, from);
     const p = get("cs50kz:progress", {});
-    if (!p.name && obj.n) { p.name = obj.n; put("cs50kz:progress", p); }
+    if (!p.name && from.n) { p.name = from.n; put("cs50kz:progress", p); }
     const after = summary();
     K.check && K.check();
-    return { n, before, after, from: obj };
+    return { n, full, before, after, from, ask };
+  }
+  function setId(id) {
+    const prof = K.profile();
+    if (prof.id !== id) { prof.prev = (Array.isArray(prof.prev) ? prof.prev : []).concat(prof.id); prof.id = id; }
+    prof.synced = Date.now();
+    put("cs50kz:profile", prof);
+  }
+  /** Оқушы «Иә» деді: кодтағы ID осы құрылғыға өтеді, код бұлттан болса - бұлт қосылып, бірден синхрондалады. */
+  function adopt(ask) {
+    const same = K.profile().id === ask.id;
+    setId(ask.id);
+    if (!ask.s) return;
+    const cl = same ? get("cs50kz:cloud", {}) : {};
+    put("cs50kz:cloud", Object.assign(cl, { on: true, secret: ask.s, cls: cl.cls || ask.k || null, hash: null, pulled: 0 }));
+    document.dispatchEvent(new CustomEvent("cs50kz:cloud-login"));
   }
 
   // ---------- Белсенділік күнтізбесі (соңғы 40 апта, GitHub стилі) ----------
@@ -278,6 +306,8 @@
     const render = () => {
       const s = summary(), p = get("cs50kz:progress", {}), total = K.totalLectures ? K.totalLectures() : 0;
       $(".pf-id").textContent = K.profile().id;
+      const on = !!cloudOn();
+      el.querySelectorAll(".pf-secret").forEach((x) => (x.hidden = !on));
       const readAll = Object.keys(p.read || {}).filter((k) => p.read[k]).length;
       K.myCourses && K.myCourses($(".my-courses"), { title: "Курстарым" });
       const nums = [[total ? `${Math.min(readAll, total)}/${total}` : readAll, "лекция мен сабақ оқылды", readAll], [s.tasks, "тапсырма орындалды", s.tasks],
@@ -310,6 +340,7 @@
           <h3>Басқа құрылғыға апару</h3>
           <p>Кодта бүкіл прогресің тұрады: лекция, тест, тапсырма, жетістік және академиялардағы қанаттар мен карточкалар. Жаңа телефонда QR-ды сканерле не кодты көшіріп қой.</p>
           <button type="button" class="btn gold pf-make">Кодты жасау</button>
+          <p class="pf-small pf-secret" hidden>Кодта бұлтқа кіру кілтің де бар. Оны ешкімге берме: кілтті алған адам сенің ID-іңмен кіре алады.</p>
           <div class="pf-out" hidden>
             <p class="pf-qnote" role="status"></p>
             <div class="pf-qr"></div>
@@ -319,6 +350,7 @@
           <h4>Толық көшірме файлы</h4>
           <p>Прогреспен бірге код алаңдарында жазған кодтарың да сақталады. Академия құралдарына жазған мәтіндерің мен жобаларың файлға да, кодқа да кірмейді: олар осы құрылғыда қалады.</p>
           <button type="button" class="btn secondary pf-file">Файлды жүктеп алу</button>
+          <p class="pf-small pf-secret" hidden>Файлда да бұлтқа кіру кілтің бар: оны ешкімге берме.</p>
         </section>
         <section class="pf-box">
           <h3>Осы құрылғыда жалғастыру</h3>
@@ -329,6 +361,7 @@
             <label class="btn secondary pf-upload">Файлдан<input type="file" accept=".json,application/json"></label>
           </div>
           <div class="pf-result" aria-live="polite"></div>
+          <div class="pf-ask" role="alertdialog" aria-labelledby="pf-ask-t" aria-describedby="pf-ask-d" hidden></div>
         </section>
       </div>
       <section class="pf-box pf-cloud" aria-live="polite"><p class="pf-small">Бұлт жүктелуде…</p></section>
@@ -378,23 +411,42 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });
 
+    // Кодта басқа ID не бұлтқа кіру кілті болса: прогресс онсыз да біріктірілді, ал ID мен бұлтты оқушы бөлек шешеді (әдепкісі - «Жоқ»)
+    function askAccount(ask) {
+      const q = el.querySelector(".pf-ask");
+      q.hidden = !ask;
+      if (!ask) { q.innerHTML = ""; return; }
+      const who = `<b>${esc(ask.id)}</b>${ask.n ? ` (${esc(ask.n)})` : ""}`, moved = ask.mine !== ask.id;
+      q.innerHTML = `<h4 id="pf-ask-t">${ask.s ? "Осы құрылғы бұлтқа қосылсын ба?" : "ID-ің ауыссын ба?"}</h4>
+        <p id="pf-ask-d">${ask.s
+          ? `Кодта бұлтқа кіру кілті бар, ID: ${who}. «Иә» десең, атың мен прогресің осы ID-дің бұлтына жіберіліп тұрады${moved ? `, ал сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады` : ""}.`
+          : `Код басқа ID-мен жасалған: ${who}. «Иә» десең, сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады, мұғалімге баратын есепте де сол тұрады.`} Код өзіңдікі болса ғана келіс.</p>
+        <div class="pf-actions"><button type="button" class="btn gold pf-no">Жоқ</button><button type="button" class="btn secondary pf-yes">Иә</button></div>`;
+      const done = (t) => { q.hidden = true; q.innerHTML = ""; el.querySelector(".pf-result").insertAdjacentHTML("beforeend", `<br><small>${esc(t)}</small>`); render(); el.querySelector(".pf-in").focus({ preventScroll: true }); };
+      q.querySelector(".pf-no").addEventListener("click", () => done(`ID-ің өзгерген жоқ: ${ask.mine}.` + (ask.s ? " Бұлт баптауы да бұрынғыдай." : "")));
+      q.querySelector(".pf-yes").addEventListener("click", () => { adopt(ask); done(`Енді ID-ің: ${ask.id}.` + (ask.s ? " Бұлт қосылды." : "")); });
+      q.querySelector(".pf-no").focus();
+    }
+
     async function doImport(code) {
       const res = el.querySelector(".pf-result");
+      askAccount(null);
       try {
         const r = await importCode(code);
         if (r.full) throw new Error("браузерде орын жетпеді, академия прогресінің бір бөлігі сақталмады");
         const d = (k) => r.after[k] - r.before[k];
+        askAccount(r.ask);
         res.className = "pf-result ok";
         res.innerHTML = `<b>Прогресс біріктірілді.</b> ` + (r.w ? "Академиялардағы қанаттар, тесттер мен карточкалар қосылды. " : "") +
-          (r.n ? `Лекция: ${r.after.read}/12${d("read") ? ` (+${d("read")})` : ""} · тапсырма: ${r.after.tasks}${d("tasks") ? ` (+${d("tasks")})` : ""}` +
-            (r.after.exam != null ? ` · емтихан: ${r.after.exam}%` : "") : r.w ? "" : "Жаңа дерек жоқ: бұл құрылғыда бәрі бар екен.") +
+          (r.n ? `Лекция: ${+r.after.read}/12${d("read") ? ` (+${d("read")})` : ""} · тапсырма: ${+r.after.tasks}${d("tasks") ? ` (+${d("tasks")})` : ""}` +
+            (r.after.exam != null ? ` · емтихан: ${+r.after.exam}%` : "") : r.w ? "" : "Жаңа дерек жоқ: бұл құрылғыда бәрі бар екен.") +
           (r.from.n ? `<br><small>Оқушы: ${esc(r.from.n)} · ID ${esc(r.from.id || "-")}</small>` : "");
         el.querySelector(".pf-in").value = "";
         K.celebrate && (r.n || r.w) && K.celebrate();
         render();
       } catch (e) {
         res.className = "pf-result bad";
-        res.textContent = /орын жетпеді/.test(e.message) ? "Толық біріктірілмеді: " + e.message + "." : "Код оқылмады: " + (e.message || e) + ". Кодты басынан аяғына дейін толық көшіргеніңді тексер.";
+        res.textContent = /орын жетпеді/.test(e.message) ? "Толық біріктірілмеді: " + e.message + "." : "Код оқылмады: " + (e.message || e) + "." + (/интернет/.test(e.message) ? "" : " Кодты басынан аяғына дейін толық көшіргеніңді тексер.");
       }
     }
     el.querySelector(".pf-import").addEventListener("click", () => doImport(el.querySelector(".pf-in").value));
@@ -405,13 +457,13 @@
       e.target.value = "";
     });
 
-    // QR арқылы ашылған сілтеме: #import=KZP1...
+    // QR арқылы ашылған сілтеме: #import=KZP1... Прогресс сұраусыз біріктіріледі (ештеңе өшпейді), ID мен бұлтты askAccount сұрайды
     const importHash = () => {
       const m = location.hash.match(/import=(KZP1\.[A-Za-z0-9_-]+)/);
       if (!m) return;
       history.replaceState(null, "", location.pathname);
       el.querySelector(".pf-in").value = m[1];
-      if (confirm("Басқа құрылғыдан келген прогресті осы құрылғыға біріктіру керек пе?")) doImport(m[1]);
+      doImport(m[1]);
     };
     importHash();
     window.addEventListener("hashchange", importHash); // профиль ашық тұрғанда сілтеме басылса да
@@ -421,6 +473,7 @@
     document.addEventListener("ao17:me", render);
   }
 
-  window.CS50KZ_SYNC = { encode, decode, importCode, applyData, snapshot, mergeKey, summary };
+  const ready = shape().catch(() => null); // applyData-ны тікелей шақыратындар (cloud.js, ao.js) осыны күтеді
+  window.CS50KZ_SYNC = { ready, encode, decode, importCode, applyData, adopt, snapshot, mergeKey, summary };
   document.querySelectorAll(".profile").forEach(page);
 })();

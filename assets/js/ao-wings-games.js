@@ -186,7 +186,7 @@
   const RED = "#a3222f", BLUE = "#0a4c7a", TEAM = ["Бүркіт", "Барыс"];
   const GAMES = {
     asyq: { t: "Асық ату", d: "Сипаттамасынан ұғымды таны", n: (D) => `${D.terms.length} ұғым`, has: (D) => (D.terms || []).length >= 4, pic: () => ART.asyq() + ART.asyq() + ART.saka() },
-    baige: { t: "Бәйге", d: "Дұрыс пен бұрысты ажырат", n: (D) => `${D.facts.length} тұжырым`, has: (D) => (D.facts || []).length >= 4, pic: () => ART.horse("#b8743a", "#4a2b18", RED) },
+    baige: { t: "Бәйге", d: "Расты жалғаннан ажырат", n: (D) => `${D.facts.length} тұжырым`, has: (D) => (D.facts || []).length >= 4, pic: () => ART.horse("#b8743a", "#4a2b18", RED) },
     keruen: { t: "Керуен", d: "Қадамдарды ретке келтір", n: (D) => `${D.order.s.length} қадам`, has: (D) => D.order && (D.order.s || []).length >= 3, pic: () => ART.camel(1) + ART.camel(1) },
     bestas: { t: "Бес тас", d: "Ұғымды мағынасымен жұпта", n: (D) => `${Math.min(5, D.terms.length)} жұп`, has: (D) => (D.terms || []).length >= 4, pic: () => '<i class="ug-pb"></i>'.repeat(5) },
     qoi: { t: "Қой қоралау", d: "Белгісіне қарап топта", n: (D) => `${D.sort.items.length} қой`, has: (D) => D.sort && (D.sort.items || []).length >= 4, pic: () => ART.sheep() + '<i class="ug-fence"></i>' },
@@ -195,6 +195,7 @@
   const readPref = () => { try { const v = JSON.parse(win.localStorage.getItem(PREF) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const mmss = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
+  let want = win && win.location ? (/[?&]oyin=([a-z]+)/.exec(win.location.search) || [])[1] : "";   // ?oyin=asyq#wp-g
   function mount(box, D, api) {
     if (box.__ug) box.__ug();   // қайта ашылса, бұрынғысы толық жиналады
     const esc = api.esc, still = api.still, pref = readPref(), mem = {};
@@ -344,7 +345,7 @@
       $("[data-sum]", ug).focus({ preventScroll: true });
       top();
     }
-    const said = (f) => (f[1] ? "Тұжырым дұрыс. " : "Тұжырым бұрыс. ");
+    const said = (f) => (f[1] ? "Тұжырым рас. " : "Тұжырым жалған. ");
     const T = D.terms || [], term = (i) => ({ t: T[i][0], d: T[i][2], card: 1 });
     const play = (n, frames, o) => { if (n && n.animate && !still()) n.animate(frames, Object.assign({ duration: 420, easing: "cubic-bezier(.3,.7,.3,1)" }, o)); };
     const center = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -375,7 +376,7 @@
           mid(ART.land(690) + `<div class="ug-trk">${[...Array(R.total + 1)].map((_, i) => `<i style="left:${i / R.total * 100}%"></i>`).join("")}</div><span class="ug-flag">${ART.flag()}</span>${ghost ? `<span class="ug-h is-g" data-gh>${ART.horse("#9aa3ad", "#5c6671", "#7d8894")}<em>үздік жүрісің</em></span>` : ""}<span class="ug-h" data-me>${ART.horse("#b8743a", "#4a2b18", RED)}${ghost ? "<em>сен</em>" : ""}</span>`));
         const me = $("[data-me]", ug), gn = $("[data-gh]", ug), go = (n, k) => { n.style.setProperty("--p", k / R.total); };
         quiz("baige", R, {
-          ask: (id) => ({ lab: "Дұрыс па?", q: `<p>${esc(F[id][0])}</p>`, o: ["<span>Дұрыс</span>", "<span>Бұрыс</span>"], a: F[id][1] ? 0 : 1, cls: "o-2", tf: 1 }),
+          ask: (id) => ({ lab: "Рас па, жалған ба?", q: `<p>${esc(F[id][0])}</p>`, o: ["<span>Рас</span>", "<span>Жалған</span>"], a: F[id][1] ? 0 : 1, cls: "o-2", tf: 1 }),
           react(ok) {
             const t = R.turns.length, hop = [{ transform: "none" }, { transform: "translateY(-9%) rotate(-3deg)" }, { transform: "none" }, { transform: "translateY(-7%) rotate(-2deg)" }, { transform: "none" }];
             if (ok) { go(me, R.solved()); play(me.firstElementChild, hop, { duration: 700, easing: "ease-in-out" }); }
@@ -416,14 +417,14 @@
         const rope = $("[data-rope]", ug), tm = $$(".ug-tm p", ug);
         const kind = (id) => [id[0], +id.slice(1)];
         const score = () => { tm.forEach((p, i) => { $("[data-sc]", p).textContent = M.teams[i].score(); }); rope.style.setProperty("--d", M.pull()); };
-        const ans = (id) => { const [k, i] = kind(id); return k === "q" ? Q[i][1][Q[i][2]] : k === "t" ? T[i][0] : F[i][1] ? "Дұрыс" : "Бұрыс"; };
+        const ans = (id) => { const [k, i] = kind(id); return k === "q" ? Q[i][1][Q[i][2]] : k === "t" ? T[i][0] : F[i][1] ? "Рас" : "Жалған"; };
         const ask = (id) => { const [k, i] = kind(id); return k === "q" ? Q[i][0] : k === "t" ? T[i][2] : F[i][0]; };
         quiz("arqan", M, {
           ask(id, again) {
             const [k, i] = kind(id), c = k === "q" ? (num(Q[i][1]) ? Q[i][1].map((_, j) => j) : shuffle(Q[i][1].map((_, j) => j))) : k === "t" ? choices(T.length, i, 4) : [0, 1];
-            const opt = c.map((j) => (k === "q" ? Q[i][1][j] : k === "t" ? T[j][0] : ["Дұрыс", "Бұрыс"][j])), a = c.indexOf(k === "q" ? Q[i][2] : k === "t" ? i : F[i][1] ? 0 : 1);
+            const opt = c.map((j) => (k === "q" ? Q[i][1][j] : k === "t" ? T[j][0] : ["Рас", "Жалған"][j])), a = c.indexOf(k === "q" ? Q[i][2] : k === "t" ? i : F[i][1] ? 0 : 1);
             ug.dataset.team = M.team; tm.forEach((p, x) => p.classList.toggle("on", x === M.team));
-            return { lab: "", q: `<small class="ug-turn">Кезек: «${TEAM[M.team]}» тобы${k === "t" ? ". Қай ұғым?" : k === "f" ? ". Дұрыс па?" : ""}</small><p>${esc(ask(id))}</p>`, c, o: opt.map((x) => `<span>${esc(x)}</span>`), a, cls: k === "f" ? "o-2" : "o-22" + (opt.some((x) => x.length > 46) ? " is-long" : opt.length === 3 ? (opt.some((x) => x.length > 32) ? " is-long" : " is-3") : ""), again, tf: k === "f" };
+            return { lab: "", q: `<small class="ug-turn">Кезек: «${TEAM[M.team]}» тобы${k === "t" ? ". Қай ұғым?" : k === "f" ? ". Рас па, жалған ба?" : ""}</small><p>${esc(ask(id))}</p>`, c, o: opt.map((x) => `<span>${esc(x)}</span>`), a, cls: k === "f" ? "o-2" : "o-22" + (opt.some((x) => x.length > 46) ? " is-long" : opt.length === 3 ? (opt.some((x) => x.length > 32) ? " is-long" : " is-3") : ""), again, tf: k === "f" };
           },
           react(ok, j, A) { const s = M.last ? 1 : -1; score(); if (ok && !A.again) $$(".ug-team", rope).forEach((t) => play(t.firstElementChild, [{ transform: "none" }, { transform: `translateX(${s * (t.classList.contains("is-r") ? -5 : 5)}px)`, offset: .4 }, { transform: "none" }], { duration: 640 })); },
           why(id, j, A, ok) {
@@ -570,7 +571,12 @@
         e.preventDefault(); const go = $$("[data-go]", ug).find(on); if (go) go.click();
       }
     });
-    const css = api.ROOT + "assets/css/ao-wings-games.css", go = () => { if (box.contains(ug)) menu(); };
+    const css = api.ROOT + "assets/css/ao-wings-games.css", go = () => {
+      if (!box.contains(ug)) return;
+      menu();
+      const b = want && $(`[data-game="${want}"]`, ug);   // форматтар кітапханасында таңдалған ойын бірден басталады, бір-ақ рет
+      want = ""; if (b) b.click();
+    };
     const lk = $$('link[rel="stylesheet"]', doc).find((x) => x.getAttribute("href") === css);
     if (lk) return go();
     ug.innerHTML = '<p class="mk-nojs" role="status">Ойындар дайындалып жатыр...</p>';

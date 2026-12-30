@@ -48,14 +48,14 @@ CODES = [f[0] for f in FORMATS]
 FIRST = {"f": 9, "a": 8, "c": 6, "s": 6, "g": 8, "k": 9, "t": 8, "r": 6}     # бетке бірден жазылатын элемент саны
 PART = {"f": 60, "a": 100, "c": 60, "s": 30, "g": 200, "k": 100, "t": 70, "r": 60}   # бір дерек файлындағы элемент саны
 
-# Ойындар (assets/js/ao-wings-games.js): (атауы, белгішесі, нені жаттықтырады). Аты ойынның кодында жоқ болса, көрсетілмейді.
+# Ойындар (assets/js/ao-wings-games.js): (ойынның коды, атауы, белгішесі, нені жаттықтырады). Таңдалса, сабақ сол ойыннан ашылады: ?oyin=<код>#wp-g. Аты ойынның кодында жоқ болса, көрсетілмейді.
 GAMES = [
-    ("Асық ату", "target", "Анықтаманы оқып, төрт асықтың ішінен дұрыс ұғымды атып түсіресің."),
-    ("Бәйге", "flag", "Тұжырым дұрыс па, бұрыс па? Әр дұрыс жауап атыңды алға жылжытады, жарысың - өз нәтижең."),
-    ("Керуен", "route", "Қадамдарды ретімен түйеге артасың: рет бұзылса, керуен жүрмейді."),
-    ("Бес тас", "puzzle", "Ұғым мен анықтаманың бес жұбын табасың."),
-    ("Қой қоралау", "tags", "Әр мысалды өз тобының қорасына қамайсың."),
-    ("Арқан тарту", "users", "Бір құрылғыда екі топ кезекпен жауап береді: сынып тақтасына ыңғайлы."),
+    ("asyq", "Асық ату", "target", "Анықтаманы оқып, төрт асықтың ішінен дұрыс ұғымды атып түсіресің."),
+    ("baige", "Бәйге", "flag", "Тұжырым дұрыс па, бұрыс па? Әр дұрыс жауап атыңды алға жылжытады, жарысың - өз нәтижең."),
+    ("keruen", "Керуен", "route", "Қадамдарды ретімен түйеге артасың: рет бұзылса, керуен жүрмейді."),
+    ("bestas", "Бес тас", "puzzle", "Ұғым мен анықтаманың бес жұбын табасың."),
+    ("qoi", "Қой қоралау", "tags", "Әр мысалды өз тобының қорасына қамайсың."),
+    ("arqan", "Арқан тарту", "users", "Бір құрылғыда екі топ кезекпен жауап береді: сынып тақтасына ыңғайлы."),
 ]
 
 
@@ -80,8 +80,7 @@ class Lib:
     """Бір құрастыруда бір рет жиналатын дерек."""
 
     def __init__(self):
-        idx = (ROOT / RG.SOURCE).read_text(encoding="utf-8")
-        self.ents = RG.directed(idx)
+        self.ents = RG.directed()
         S = {s.ID: s for s in [*AC.skill_academies(), *AC.pro_academies(), *AC.future_academies(), *AC.market_academies(), *AC.d8_academies()]}
         self.S = S
         self.ac = {e["id"]: (short(S[e["id"]].KK if e["id"] in S else e["kk"]), e["g"], e["a"], e["a2"]) for e in self.ents}
@@ -636,7 +635,7 @@ def totals(L):
 def games_ready():
     """Ойынның сипаттамасы ойынның өз кодында аты бар болса ғана шығады."""
     js = GAMES_JS.read_text(encoding="utf-8") if GAMES_JS.exists() else ""
-    return [g for g in GAMES if g[0] in js]
+    return [g for g in GAMES if g[1] in js]
 
 
 def _cuts(rows, est=False):
@@ -667,11 +666,11 @@ def library_html(prefix=""):
         li = "".join(fill(TPL[c], r, L.ac) for r in rows[:FIRST[c]])
         pre = ""
         if c == "g" and gms:
-            pre = '<ul class="wlb-games">' + "".join(f'<li>{FG.ico(i, "wlb-ic")}<b>{E(t)}</b><p>{T(x)}</p></li>' for t, i, x in gms) + '</ul><h3>Қай сабақпен ойнайсың?</h3>'
+            pre = '<ul class="wlb-games">' + "".join(f'<li><div class="wlb-gm" data-gm="{g}">{FG.ico(i, "wlb-ic")}<b>{E(t)}</b><span>{T(x)}</span></div></li>' for g, t, i, x in gms) + '</ul><h3 data-gmh>Қай сабақпен ойнайсың?</h3>'
         if c == "a":
             pre = '<p class="wlb-res" data-resume hidden></p>'
         post = f'<p class="wlb-cr">{E(WK.CREDIT)}.</p>' if c == "a" else ""
-        more = "".join(f'<li><a href="{prefix}{E(h)}"><b>{E(t)}</b><span>{E(x)}</span></a></li>' for h, t, x in oth.get(c, ()))
+        more = "".join(f'<li><a href="{prefix}{E(h)}"><b>{E(t)}</b><span>{E(x)}</span>{RG.lock_html("acat-lock") if AC.gated(h) else ""}</a></li>' for h, t, x in oth.get(c, ()))
         more = f'<div class="wlb-oth"><h3>Осы форматта тағы</h3><ul>{more}</ul></div>' if more else ""
         secs.append(f"""
       <section class="wlb-p" id="{slug}" data-f="{c}" aria-labelledby="h-{slug}">

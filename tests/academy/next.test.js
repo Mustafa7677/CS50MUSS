@@ -23,7 +23,9 @@ test("басымдық: мерзімі жақын тапсырма > қайта�
   assert.deepStrictEqual(ids(Object.assign({}, s, { assignments: [] })), ["review", "continue", "goal"]);
   const p = N.plan(Object.assign({ now: NOW }, s, { assignments: [], reviews: {} }));
   assert.deepStrictEqual(p.map((x) => x.id), ["continue", "goal", "mistakes"]);
-  assert.match(p[1].why, /5 күндік серия/);
+  assert.match(p[1].why, /^4 күн қатарынан/);
+  assert.match(N.plan(Object.assign({ now: NOW }, s, { assignments: [], reviews: {}, today: 0 }))[1].why, /5 күн қатарынан болады/);
+  assert.deepStrictEqual(ids(Object.assign({}, s, { assignments: [], reviews: {}, goalShown: true })), ["continue", "mistakes"]);   // мақсатты беттің өзі көрсетсе, қайталанбайды
 });
 
 test("тапсырма: 2 күннен алыс болса шықпайды, мерзімі өтсе «Қазір орындау», орындалғаны есепке алынбайды", () => {
@@ -112,4 +114,64 @@ test("collect: AO17Me нәтижесінен карточка мен соңғы 
   assert.deepStrictEqual(p.map((x) => x.id), ["cards", "test", "goal"]);
   assert.strictEqual(p[1].href, "academy/finance/f02.html#quiz");
   assert.deepStrictEqual(N.plan(N.collect(() => "{бұзық", { now: NOW, me: M.read(() => "{бұзық", { catalog: global.window.AO_CATALOG, now: NOW }) })).map((x) => x.id), ["start", "lecture"]);
+});
+
+// ---------- басты бет, кабинет, «Менің оқуым» - бір ереже: оқушының күйі -> негізгі әрекет
+const ME = require(path.join(__dirname, "../..", "assets/js/ao-wings-me.js"));
+const state = (st, o) => {
+  global.window = global.window || {}; require(path.join(__dirname, "../..", "assets/js/ao-catalog.js"));
+  const get = (k) => (k in st ? JSON.stringify(st[k]) : null);
+  const s = N.collect(get, Object.assign({ now: NOW, me: ME.read(get, { catalog: global.window.AO_CATALOG, now: NOW }), M: ME }, o));
+  return { s, p: N.plan(Object.assign({ goalShown: true }, s)) };
+};
+const card = (due) => ({ box: 1, due, n: 1 });
+
+test("тест өтілсе - келесі сабақ, басталса - сол сабақ, карточка кезегі келсе - карточка бірінші", () => {
+  const q = { "ao17:quantum": { lessons: { q01: { quiz: true, t: NOW - 100 } }, fmt: { w: { q01: { r: NOW - 200 } } } } };
+  assert.strictEqual(state(q).p[0].href, "academy/quantum/q02.html");
+  q["ao17:quantum"].fmt.w.q02 = { f: NOW - 50 };
+  assert.match(state(q).p[0].title, /сабағын жалғастыру$/);
+  assert.strictEqual(state(q).p[0].href, "academy/quantum/q02.html");
+  q["ao17:quantum"].fmt.srs = { "q01-a": card("2026-12-20") };
+  assert.deepStrictEqual(state(q).p.map((x) => x.id), ["cards", "lesson"]);
+});
+
+test("соңғы ашылған академия бірінші, басқасында басталып қалған сабақ екінші қадамда қалады", () => {
+  const { p } = state({ "ao17:agi": { fmt: { w: { a02: { f: NOW - 9 * DAY } } } }, "ao17:career": { lessons: { c01: { quiz: true, t: NOW - 10 } } } });
+  assert.deepStrictEqual(p.map((x) => x.href), ["academy/career/c02.html", "academy/agi/a02.html"]);
+});
+
+test("IELTS, SAT, CS Universe, курс немесе толық бітірілген академия: жаңа қолданушының батырмасы шықпайды", () => {
+  const tutor = (url) => ({ "ao17:tutor:v1": { v: 1, skills: { x: { title: "Дағды", url, n: 3, ok: 2, tries: ["1", "0", "1"], last: NOW - DAY } }, mistakes: [], review: {}, log: [] } });
+  assert.strictEqual(state(tutor("ielts/lesson-form-completion-spelling-numbers.html")).p[0].href, "academy/ielts/lesson-form-completion-spelling-numbers.html");
+  assert.strictEqual(state(tutor("sat/lesson-exponents-radicals.html")).p[0].href, "academy/sat/lesson-exponents-radicals.html");
+  assert.strictEqual(state({ "cs50kz:academy": { lessons: { "academy.m01.l01": { ex: { a: 1 } } } } }).p[0].href, "academy/m01/l01.html");
+  const world = global.window.AO_CATALOG.academies.find((a) => a.id === "world");
+  const full = state({ "ao17:world": { lessons: Object.fromEntries(world.lessons.map((L, i) => [L.id, { quiz: true, t: NOW - DAY + i }])) } });
+  assert.deepStrictEqual(full.p.map((x) => [x.id, x.href]), [["more", "academies.html"]]);
+  assert.match(full.p[0].why, /барлық сабағын өттің/);
+  assert.deepStrictEqual(state({ "cs50kz:days": { "2026-12-20": 2 } }).p.map((x) => x.id), ["more"]);
+});
+
+test("курстар: соңғы оқылғаны бірінші", () => {
+  const row = (id, name, href) => ({ c: { id, name }, label: "2-апта", href, pct: 10, started: true, done: false });
+  const { p } = state({ "cs50kz:progress": { read: { "week-0": NOW - 9 * DAY, "python:week-0": NOW - DAY } } }, { courses: [row("x", "CS50x", "lectures/week-1.html"), row("python", "CS50P", "python/lectures/week-1.html")] });
+  assert.strictEqual(p[0].href, "python/lectures/week-1.html");
+});
+
+test("мақсат пен қатарынан күн AO17Me-ден: академия тесті де әрекет, бір әрекет болған күн үзілмейді", () => {
+  const key = (t) => ME.dayKey(t), st = { "ao17:career": { lessons: { c01: { quiz: true, t: NOW - 1000 }, c02: { quiz: true, t: NOW - 500 } } }, "cs50kz:days": { [key(NOW - DAY)]: 1, [key(NOW - 2 * DAY)]: 5 } };
+  const { s } = state(st), days = ME.days((k) => (k in st ? JSON.stringify(st[k]) : null), { now: NOW });
+  assert.deepStrictEqual([s.goal, s.today, s.streak], [3, 2, 3]);
+  assert.deepStrictEqual([s.today, s.streak], [days[key(NOW)], ME.streak(days, NOW).cur]);
+});
+
+test("«Қателер дәптері»: қате кеткен сұрақ кезегі келгенде қайталау қатарына кіреді, бет ортақ болса қайталанбайды", () => {
+  const ms = { n: 2, name: "Бизнес мектебі", href: "academy/business/review.html" };
+  const p = N.plan({ now: NOW, active: true, today: 9, miss: ms, lesson: { id: "b02", t: "Т", kk: "Бизнес мектебі", begun: true, href: "academy/business/b02.html", at: 1 } });
+  assert.deepStrictEqual(p.map((x) => x.id), ["miss", "lesson"]);
+  assert.strictEqual(p[0].title, "Қателер дәптері: 2 сұрақ");
+  const c = N.plan({ now: NOW, active: true, today: 9, miss: ms, cards: { n: 1, name: "Бизнес мектебі", href: ms.href } });
+  assert.deepStrictEqual(c.map((x) => x.id), ["cards", "more"]);
+  assert.match(c[0].why, /Қате кеткен 2 сұрақ та сол бетте/);
 });

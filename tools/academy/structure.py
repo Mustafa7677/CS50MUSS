@@ -9,6 +9,7 @@
 Қай академияда қосылғаны, қайсысы кезекте - docs/ACADEMY_STRUCTURE.md.
 """
 import html
+from pathlib import Path
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 
@@ -73,7 +74,7 @@ LEDE = {
     "engineering": "Биттен процессорға, датчиктен мотор мен робот қолына дейін. Чиптің ішін және реттегіштің жұмысын 3D-де көріп, өзің баптайсың.",
 }
 # Сыныптағы 45 минуттың бөлінуі (мұғалімге ұсыныс): қосындысы 45 болуы тексеріледі
-CLASS_WINGS, CLASS_LAB = (6, 8, 14, 10, 7), (5, 10, 15, 10, 5)
+CLASS_LAB = (5, 10, 15, 10, 5)
 
 
 def lede(aid, full):
@@ -138,6 +139,12 @@ def rose_svg(groups):
             '<g class="hb-kul"><circle cx="100" cy="100" r="22"/><path d="M79.6 92H120.4M78 100H122M79.6 108H120.4M92 79.6V120.4M100 78V122M108 79.6V120.4"/></g></svg>')
 
 
+def _whole(s):
+    """«Big-O-дан», «3D-де» сияқты сызықшалы қысқа сөз жолдың шетінде екіге бөлінбейді."""
+    import re
+    return re.sub(r"(?<![\w&;-])(?=[\w-]{3,14}(?![\w-]))\w+(?:-\w+)+", r'<span class="hb-w">\g<0></span>', E(s))
+
+
 def hero_html(kk, en, text, icon, first, facts, prog, film, side):
     """Кіріспе: белгіше, атауы, уәде, батырма, прогресс, төрт дерек, фильм. facts: [(сан, бірлік)]."""
     li = "".join(f"<li><b>{E(v)}</b><span>{E(u)}</span></li>" for v, u in facts)
@@ -146,7 +153,7 @@ def hero_html(kk, en, text, icon, first, facts, prog, film, side):
           <svg class="acx-ico" viewBox="0 0 48 48" aria-hidden="true">{icon}</svg>
           <h1>{E(kk)}</h1>
           <p class="acx-en" lang="en">{E(en)}</p>
-          <p class="acx-lede">{E(text)}</p>
+          <p class="acx-lede">{_whole(text)}</p>
           <div class="acx-cta"><a class="btn gold" href="{E(first)}" data-go>Бірінші сабақтан бастау</a>{film}</div>
           <p class="hb-bar" data-bar hidden><i></i></p>
           <p class="acx-prog" {prog} aria-live="polite"></p>
@@ -217,6 +224,40 @@ def player_html(tracks, credit):
 """
 
 
+def class_steps():
+    """Тақта режимінің кестесі: {қадам: (атауы, 45 минуттағы салмағы, 20 минуттағы салмағы)}. Көзі біреу - assets/js/ao-wings-class.js, STEPS."""
+    import re
+    js = (Path(__file__).resolve().parents[2] / "assets/js/ao-wings-class.js").read_text(encoding="utf-8")
+    out = {k: (t, int(a), int(b)) for k, t, a, b in re.findall(r'(\w+): \["([^"]+)", (\d+), (\d+)\]', js[js.index("const STEPS = {"):js.index("const ORDER")])}
+    if not {"start", "film", "case", "exit", "end"} <= set(out):
+        raise ValueError("ao-wings-class.js: STEPS кестесі оқылмады")
+    return out
+
+
+def schedule(have, sec, steps):
+    """45 минуттың жоспары: [(қадам, атауы, минут)]. ao-wings-class.js-тегі picks пен schedule-дің дәл өзі, екеуінің сәйкестігін
+    tests/academy/wings-class.test.js тексереді. sec - фильмнің ұзақтығы, steps - жағдаяттың шешім саны."""
+    T = class_steps()
+    ks = [k for k in T if k in have and not (k == "tool" and "model" in have)]
+    out, left, rest = {}, 45, [k for k in ks if k != "film"]
+    if "film" in ks:
+        out["film"] = max(1, min(-(-(sec or 90) // 60) + 2, 15))
+        left -= out["film"]
+    if "case" in ks:
+        need = int(1 + (steps or 4) * (T["case"][1] - 1) / 4 + .5)
+        rest.remove("case")
+        out["case"] = max(1, min(left - len(rest), max(need, int(left * need / (need + sum(T[k][1] for k in rest)) + .5))))
+        left -= out["case"]
+    al = sum(T[k][1] for k in rest)
+    raw = [(k, left * T[k][1] / al) for k in rest]
+    out.update((k, max(1, int(v))) for k, v in raw)
+    d = left - sum(out[k] for k in rest)
+    by = sorted(raw, key=lambda x: (-(x[1] % 1), -x[1]))
+    for i in range(max(d, 0)):
+        out[by[i % len(by)][0]] += 1
+    return [(k, T[k][0], int(out[k])) for k in ks]
+
+
 def class_html(lead, steps, mins, foot):
     """«Сыныпта қолдану»: 45 минуттың жоспары. steps: [(атауы, не істейміз, href)]."""
     if sum(mins) != 45 or len(mins) != len(steps):
@@ -251,7 +292,7 @@ def related(aid, k=4):
     """Сол бағыттағы келесі академиялар (тізімнің соңына жетсе, басынан): registry.DIRECTION_OF_ID."""
     import registry as RG
     if not _ENTRIES:
-        _ENTRIES.extend(RG.entries((RG.AC.ROOT / RG.SOURCE).read_text(encoding="utf-8")))
+        _ENTRIES.extend(RG.entries())
     g = RG.DIRECTION_OF_ID.get(aid)
     same = [e for e in _ENTRIES if RG.DIRECTION_OF_ID.get(e["id"]) == g]
     i = next((j for j, e in enumerate(same) if e["id"] == aid), -1)

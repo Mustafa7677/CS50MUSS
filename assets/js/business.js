@@ -319,7 +319,7 @@
   T.pitch = (root, h) => {
     const sl = h.DATA.slides || [];
     root.innerHTML = `<div class="mk-grid2"><div>${sl.map(([k, t, tip], i) => h.field(k, `${i + 1}. ${t}`, tip, "area")).join("")}</div>
-      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><pre class="mk-pre" data-o></pre><p><button type="button" class="btn secondary" data-copy>Көшіру</button></p></div></div>`;
+      <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><pre class="mk-pre" data-o tabindex="0" role="region" aria-label="Питчтің мәтіні"></pre><p><button type="button" class="btn secondary" data-copy>Көшіру</button></p></div></div>`;
     h.fillForm(root, h.get("pitch", null));
     const md = (v) => sl.map(([k, t], i) => `## ${i + 1}. ${t}\n${(v[k] || "").trim() || "..."}`).join("\n\n");
     const draw = () => {
@@ -342,7 +342,7 @@
     const def = [["Әлия", 15, 3, 2, 0], ["Дәулет", 10, 2, 2, 0], ["Ержан", 15, 3, 2, 0]];
     root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Үлестер кестесі"><table class="mk-tab mk-eq"><thead><tr><th scope="col">Аты</th><th scope="col">Сағат / апта</th><th scope="col">Рөлдің салмағы (1-3)</th><th scope="col">Тәуекел (1-3)</th><th scope="col">Салған ақшасы, ₸</th><th scope="col">Үлес</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Адам қосу</button></p>
-      <div class="mk-out" aria-live="polite"><div class="mk-eqbar" data-bar aria-hidden="true"></div><p class="mk-note">Есеп: уақыт (аптасына сағат, ең көбі 40) + рөл × 10 + тәуекел × 5 + салған ақшасының үлесі × 30 ұпай. Бұл - әңгіменің басы, заңгерлік кеңес емес.
+      <div class="mk-out" aria-live="polite"><div class="mk-eqbar" data-bar aria-hidden="true"></div><p class="sr-only" data-sr></p><p class="mk-note">Есеп: уақыт (аптасына сағат, ең көбі 40) + рөл × 10 + тәуекел × 5 + салған ақшасының үлесі × 30 ұпай. Бұл - әңгіменің басы, заңгерлік кеңес емес.
         Үлеске әдетте vesting қолданылады: мысалы, төрт жыл бойы біртіндеп, бірінші жыл толмай ештеңе берілмейді (cliff).</p></div>`;
     const tb = root.querySelector("[data-rows]");
     const inp = (k, v, n, t) => `<td><input ${t ? `type="number" min="0"` : ""} data-${k} value="${h.esc(v)}" aria-label="${h.esc(n)}: ${k}" autocomplete="off"></td>`;
@@ -358,6 +358,7 @@
       const share = pts.map((p) => p / tot);
       [...tb.querySelectorAll("[data-p]")].forEach((td, i) => { td.textContent = pct(share[i]); });
       root.querySelector("[data-bar]").innerHTML = share.map((s, i) => `<i style="flex-grow:${s};background:${COL[i % COL.length]}" title="${h.esc(rs[i][0])}"><span>${h.esc(rs[i][0])} ${pct(s)}</span></i>`).join("");
+      root.querySelector("[data-sr]").textContent = share.map((s, i) => `${rs[i][0]} ${pct(s)}`).join(", ");
       h.put("equity", { rows: rs, share: share.map((s) => Math.round(s * 1000) / 10) });
     };
     root.addEventListener("input", draw);

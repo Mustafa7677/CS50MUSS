@@ -41,7 +41,7 @@
   const fromLocal = (v) => (v ? new Date(v).toISOString() : null);
   function msg(el, text, bad) { el.textContent = text || ""; el.classList.toggle("bad", !!bad); }
   // CSV (Excel): BOM, «;», формула болып оқылмасын (=, +, -, @ алдында тырнақша)
-  const csvCell = (v) => { let s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csvCell = (v) => { let s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   function saveCsv(name, rows) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
@@ -506,12 +506,13 @@
     let rows;
     try { rows = (await AO.rpc("ao_admin_members", { p_class: k.id })) || []; } catch (err) { return msg(out, AO.human(err), true); }
     if (!rows.length) { el.innerHTML = '<p class="ao-empty">Әзірге оқушы жоқ. Қосылу кодын не шақыру сілтемесін беріңіз.</p>'; return; }
+    const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);   // жиынтықты оқушының браузері жібереді: кестеге тек сан шығады
     el.innerHTML = `<div class="ao-table-wrap"><table class="ao-table"><thead><tr><th>Оқушы</th><th>Оқыған</th><th>Тапсырма</th><th>Тест, %</th><th>Емтихан</th><th>Соңғы белсенділік</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => { const s = r.summary || {}; return `<tr>
         <td><button class="ao-link-btn" type="button" data-open="${i}">${esc(r.display_name || r.email)}</button><small>${esc(r.email)}</small></td>
-        <td>${s.read ?? 0}</td><td>${s.tasks ?? 0}</td><td>${s.quiz ?? "-"}</td><td>${s.exam ?? "-"}</td>
+        <td>${num(s.read, 0)}</td><td>${num(s.tasks, 0)}</td><td>${num(s.quiz, "-")}</td><td>${num(s.exam, "-")}</td>
         <td title="${esc(fmt(r.updated_at))}">${ago(r.updated_at)}</td>
-        <td><button class="btn ghost danger" type="button" data-rm="${r.user_id}">Шығару</button></td></tr>`; }).join("")}
+        <td><button class="btn ghost danger" type="button" data-rm="${esc(r.user_id)}">Шығару</button></td></tr>`; }).join("")}
       </tbody></table></div><div data-student></div>`;
     el.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => studentDetail(rows[+b.dataset.open], $("[data-student]", el))));
     el.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
@@ -526,7 +527,7 @@
   function studentDetail(r, el) {
     const d = (r.snapshot && r.snapshot.d) || {};
     const pr = d["cs50kz:progress"] || {};
-    const quiz = Object.entries(pr.quiz || {}).sort();
+    const quiz = Object.entries(pr.quiz || {}).filter(([, v]) => v && typeof v === "object").sort();
     const read = Object.keys(pr.read || {}).sort();
     const exam = d["cs50kz:exam"] || {};
     const exams = Object.entries(d).filter(([key]) => /^cs50kz:exam:/.test(key));
@@ -852,7 +853,7 @@
     if (p.must_change_password) return renderPasswordChange(p, renderStudent);
     const qz = qs.get("quiz");
     if (qz && /^[1-9][0-9]{0,11}$/.test(qz)) return renderQuiz(p, +qz);
-    page.innerHTML = header(p, "Менің кабинетім") + `
+    page.innerHTML = header(p, "Мектеп кабинеті") + `
       ${p.role === "admin" || p.role === "teacher" ? '<p><a class="btn" href="admin.html">Мұғалім панеліне өту</a></p>' : ""}
       <nav class="stu-nav" aria-label="Кабинет бөлімдері">
         <a href="#stu-next">Келесі қадам</a><a href="#stu-tasks">Тапсырмалар</a><a href="#stu-acad">Академиялар</a><a href="#stu-res">Нәтижелер</a><a href="#stu-class">Кластар</a></nav>
@@ -1527,7 +1528,7 @@
         <dl class="qz-facts">${fact("Сұрақ", o.count)}${fact("Ұпай", esc(o.max))}${fact("Уақыт", o.time_limit ? o.time_limit + " мин" : "шексіз")}${fact("Әрекет", `${o.used} / ${o.attempts}`)}
           ${o.due_at ? fact("Жабылады", esc(fmt(o.due_at))) : ""}${fact("Өту шегі", o.pass + "%")}</dl>
         ${note ? `<p class="ao-msg bad" role="alert">${esc(note)}</p>` : ""}
-        ${o.open_attempt ? `<p><button class="btn gold" type="button" data-go>Жалғастыру</button> <span class="ao-hint">Жауаптарыңыз сақталған.${o.open_ends ? " Уақыт " + esc(fmt(o.open_ends)) + " дейін." : ""}</span></p>`
+        ${o.open_attempt ? `<p><button class="btn gold" type="button" data-go>Жалғастыру</button> <span class="ao-hint">Жауаптарыңыз сақталған.${o.open_ends ? " Аяқталу уақыты: " + esc(fmt(o.open_ends)) + "." : ""}</span></p>`
           : o.can_start ? `<p><button class="btn gold" type="button" data-go>${o.used ? "Қайта тапсыру" : "Тестті бастау"}</button>${o.time_limit ? ` <span class="ao-hint">Бастағаннан кейін ${o.time_limit} минут жүреді: бетті жапсаңыз да уақыт тоқтамайды.</span>` : ""}</p>`
           : `<p class="ao-msg">${esc(WHY[o.why] || "")}</p>`}
         ${o.past.length ? `<h3>Әрекеттерім</h3><ul class="ao-list">${o.past.map((x) => `<li><b>${x.n}-әрекет</b><span>${esc(fmt(x.submitted_at))}${x.score != null ? ` · ${esc(x.score)} / ${esc(x.max)} (${Q.pct(+x.score, +x.max)}%)` : " · тапсырылды"}
@@ -1712,7 +1713,7 @@
       try { st = await AO.rpc("ao_admin_site"); } catch (e) { box.innerHTML = `<p class="ao-empty">${esc(migr(e) ? MIGR : AO.human(e))}</p>`; f.hidden = true; return; }
       st = st || {};
       box.innerHTML = st.active
-        ? `<p><span class="ao-badge late">Қосулы</span> ${st.message ? esc(st.message) : "хабарсыз"}${st.until ? ` · ${esc(fmt(st.until))} дейін` : ""}</p>`
+        ? `<p><span class="ao-badge late">Қосулы</span> ${st.message ? esc(st.message) : "хабарсыз"}${st.until ? ` · аяқталуы: ${esc(fmt(st.until))}` : ""}</p>`
         : `<p><span class="ao-badge done">Өшірулі</span> платформа қалыпты жұмыс істеп тұр${st.maintenance && st.until ? " (соңғы режимнің мерзімі өтті)" : ""}</p>`;
       if (st.updated_by) box.insertAdjacentHTML("beforeend", `<p class="ao-hint">Соңғы өзгеріс: ${esc(st.updated_by)}, ${esc(fmt(st.updated_at))}</p>`);
       f.hidden = false;

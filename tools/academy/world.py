@@ -35,7 +35,6 @@ OUTCOME = ("Миссия 001-дің соңында: тиынға дейін дә
 KEY = "ao17:world"
 SCRIPTS = ("assets/js/fsim.js", "assets/js/world.js",)
 EXTRA_STYLES = ("assets/css/pro.css", "assets/css/future.css")
-HOME_ANCHOR = "future-academies"   # басты беттегі «Болашақ академиялары» блогы
 TOOLS = ("fx", "ledger", "fraud", "launch") + M2.TOOLS + M3.TOOLS
 PACK = [
     ("fx", "Валюта үстелі: алты өтінімнің бәрі тиынға дейін дұрыс", "w01"),

@@ -82,7 +82,7 @@ LABS = {"truthtable", "equiv", "argument", "tree", "normal", "quant", "search", 
 GROWTH = {"1", "log2(n)", "sqrt(n)", "n", "n*log2(n)", "n^2", "n^3", "2^n", "100*n", "n!"}
 ARITH_PROPS = set(AR.PROPS)
 QUANT_PREDS = {"even", "odd", "prime", "positive", "gt3", "square"}
-REVIEW = {"draft", "author-checked", "peer-reviewed"}
+REVIEW = {"draft": "қолжазба", "author-checked": "автор тексерген", "peer-reviewed": "әріптес тексерген"}
 
 
 def load_lessons():
@@ -416,7 +416,7 @@ def validate(lessons, run_code=True):
             if pre not in plan:
                 errs.append(f"{lid}: белгісіз алғышарт {pre}")
         if L.get("reviewStatus") not in REVIEW:
-            errs.append(f"{lid}: reviewStatus {REVIEW} ішінен болуы керек")
+            errs.append(f"{lid}: reviewStatus {sorted(REVIEW)} ішінен болуы керек")
         if not (1 <= L.get("difficulty", 0) <= 5):
             errs.append(f"{lid}: difficulty 1..5")
         for th in L.get("theory", []):
@@ -590,7 +590,7 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
     pre_links = "".join(
         f'<li><a href="../{plan_by_id[p]["module"]}/{plan_by_id[p]["slug"]}.html">{E(plan_by_id[p]["title"])}</a></li>' if p in DONE
         else f'<li>{E(plan_by_id[p]["title"])} <small>(жоспарда)</small></li>' for p in L["prerequisites"]) or "<li>Алғышарт жоқ: бұл - бастапқы сабақ.</li>"
-    theory = "".join(f'<div class="ac-th ac-{t["kind"]}"><div class="ac-th-k">{KIND[t["kind"]]}</div><h4>{E(t["title"])}</h4>{t["body"]}</div>' for t in L["theory"])
+    theory = "".join(f'<div class="ac-th ac-{t["kind"]}"><div class="ac-th-k">{KIND[t["kind"]]}</div><h4 aria-level="3">{E(t["title"])}</h4>{t["body"]}</div>' for t in L["theory"])
     examples = "".join(
         f'<figure class="ac-ex"><figcaption>{E(x["title"])}</figcaption><pre data-lang="{x.get("lang", "python")}"><code class="language-{x.get("lang", "python").replace("-local", "")}">{E(x["code"])}</code></pre>'
         + (f'<div class="ac-out"><span>stdin</span><pre>{E(x["stdin"])}</pre></div>' if x.get("stdin") else "")
@@ -651,7 +651,6 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
           <p class="ac-folio"><span>{L['moduleId'].upper() if L['moduleId'][0] in 'sc' else L['moduleId'][1:]}</span><i>·</i><span>{n:02d}</span><small>{E(mod[1])}</small></p>
           <h1>{E(L['title'])}</h1>
           <ul class="ac-chips"><li>{DIFF[L['difficulty']]}</li><li>≈ {L['minutes']} мин</li><li>{len(L['objectives'])} мақсат</li><li>{len(L['exercises']) + len(L['assessment'])} тапсырма</li></ul>
-          <p class="ac-meta">нұсқа {E(L['version'])} · тексеру: {E(L['reviewStatus'])}</p>
         </div>
         {EM.svg(L['moduleId'])}
       </header>
@@ -675,7 +674,8 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
       {proj}
       {lite}
       <section class="ac-sec ac-src"><h2>Дереккөз және лицензия</h2><ul>{''.join(f'<li>{E(r)}</li>' for r in L['references'])}</ul>
-        <p>Сабақ мәтіні, мысалдары мен тапсырмалары AO17 үшін жаңадан жазылған (авторлық: Sagid Mustafa, All Rights Reserved). Дереккөздер ұғымдарды салыстыру үшін пайдаланылды, мәтін көшірілмеген. ID: <code>{E(L['id'])}</code></p></section>
+        <p>Сабақ мәтіні, мысалдары мен тапсырмалары AO17 үшін жаңадан жазылған (авторлық: Sagid Mustafa, All Rights Reserved). Дереккөздер ұғымдарды салыстыру үшін пайдаланылды, мәтін көшірілмеген. ID: <code>{E(L['id'])}</code></p>
+        <p class="ac-meta">Сабақтың {E(L['version'])} нұсқасы, {REVIEW[L['reviewStatus']]}</p></section>
       {nav}
     </article>
   </div>
@@ -1204,7 +1204,7 @@ def map_html(lessons):
 def build(write=True):
     lessons = load_lessons()
     titles = {m[0]: m[2] for m in C.ALL_MODULES}   # оқу кестесі: аптаның толық атауы
-    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate((ROOT / RG.SOURCE).read_text(encoding="utf-8"), [a["id"] for a in PC.catalog()["academies"]])
+    errs = validate(lessons) + validate_comics(lessons) + L3.validate() + AC.validate() + AC.skill_validate() + AX.validate(lessons) + AP.validate(lessons, titles) + AM.validate(lessons) + TC.validate(lessons, answer_key) + OY.validate() + BT.validate() + XR.validate() + MO.validate() + XL.validate() + CE.validate() + SS.validate() + BK.validate() + IP.validate() + AMT.validate() + PC.validate() + RG.validate([a["id"] for a in PC.catalog()["academies"]])
     errs += TX.validate() + WL.validate(lessons)
     if errs:
         print("academy: ТЕКСЕРУДЕН ӨТПЕДІ:", *errs, sep="\n  ")
@@ -1302,7 +1302,8 @@ def curriculum_md(st):
 def _core(s):
     """Генератор жауап беретін бөлік: head/nav/footer/body атрибуттарын (build.py толтырады) есепке алмай салыстыру."""
     s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", "", s, flags=re.S)
-    s = re.sub(r'<nav class="nav">.*?</nav>', "", s, count=1, flags=re.S)
+    s = re.sub(r'<nav class="nav"[^>]*>.*?</nav>', "", s, count=1, flags=re.S)
+    s = s.replace(' role="main">', ">", 1)
     s = re.sub(r'<footer class="footer">.*?</footer>', "", s, count=1, flags=re.S)
     s = re.sub(r"<body[^>]*>", "<body>", s, count=1)
     s = re.sub(r'<a class="skip-link"[^>]*>.*?</a>', "", s, count=1)

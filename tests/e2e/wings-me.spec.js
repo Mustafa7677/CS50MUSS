@@ -121,7 +121,7 @@ test("код пен QR академияларды мәтінсіз апарад�
 
   const B = await mk(), t = Date.now() - 9 * D;
   await put(B, { "ao17:business": { lessons: { b02: { quiz: true, t } }, fmt: { w: { b01: { r: t }, b02: { k: t } }, t: { b02: "B құрылғысындағы мәтін" }, x: { best: 90, last: 90, n: 1, at: t, by: { b02: [2, 2] } } } } });
-  await B.goto("profile.html#import=" + code);   // растау терезесін collectErrors қабылдайды
+  await B.goto("profile.html#import=" + code);   // прогресс сұраусыз біріктіріледі (ID бөлек сұралады: profile.spec.js)
   await expect(B.locator(".pf-result.ok")).toContainText("Академиялардағы қанаттар");
   const s = await B.evaluate(() => JSON.parse(localStorage.getItem("ao17:business")));
   expect(Object.keys(s.lessons).sort()).toEqual(["b01", "b02", "b03"]);
@@ -172,7 +172,7 @@ test("серверге кететін жинақ бұрынғыдай: акад�
     "ao17cs:exam": { w1: { best: 80 } }, "ao17:tutor:v1": { v: 1, skills: {} }, "ag:x": SECRET, "cs50kz:cloud": { on: true, secret: "ABCD2345" }, "cs50kz:profile": { id: "KZ-2345-6789" } }));
   await p.goto("profile.html"); await p.waitForFunction(() => window.CS50KZ_SYNC && window.AO17Me);
   const s = await p.evaluate(() => { const x = CS50KZ_SYNC.snapshot(false); return { top: Object.keys(x).sort(), d: Object.keys(x.d).filter((k) => !["cs50kz:ach", "cs50kz:goal-done", "cs50kz:seen"].includes(k)).sort(), all: JSON.stringify(x) }; });
-  expect(s.top).toEqual(["c", "d", "id", "n", "t", "v"]);            // бұрынғы өрістер ғана: w қосылмаған
+  expect(s.top).toEqual(["d", "id", "n", "t", "v"]);                 // бұрынғы өрістер ғана: w қосылмаған, бұлттың кіру кілті де жоқ
   expect(s.d.filter((k) => !k.startsWith("cs50kz:"))).toEqual(["ao17cs:exam", "check:/lectures/week-0.html:a"]);
   expect(s.d.some((k) => k.startsWith("ao17:"))).toBe(false);
   expect(s.all).not.toContain(SECRET);

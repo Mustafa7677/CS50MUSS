@@ -28,6 +28,40 @@ test("фильмнің уақыты өз ұзақтығынан шығады, с
   assert.ok(m(3600, 45) <= 15 && m(3600, 20) <= 6);
 });
 
+test("жағдаяттың минуты шешім санынан шығады: әдепкі жоспарда бес шешімге де талқылауға кемінде 30 секунд қалады", () => {
+  for (const total of [45, 20]) for (const n of [3, 4, 5]) for (const sec of [51, 72, 110]) for (const no of [[], ["fig"], ["model"], ["game"]]) {
+    const have = C.ORDER.filter((k) => !no.includes(k)), on = C.picks(have, total, n), p = C.schedule(on, total, sec, n), m = Object.fromEntries(p).case, t = C.talk(m, n);
+    assert.strictEqual(sum(p), total);
+    assert.ok(t >= (total > 30 ? 60 : 30), `${total} мин, ${n} шешім: ${m} мин, талқылауға ${t} с`);
+    assert.ok(60 + n * (t + 30) <= m * 60, `${total} мин, ${n} шешім: ${m} минутқа сыймайды`);   // рөл, талқылау, қол санау мен салдары
+  }
+  assert.strictEqual(C.talk(Object.fromEntries(C.schedule(C.picks(C.ORDER, 20, 5), 20, 72, 5)).case, 5), 60);   // ойынсыз қалған уақыт талқылауға кетеді
+  assert.ok(!C.picks(C.ORDER, 20, 5).includes("game"));
+  assert.ok(C.picks(C.ORDER, 45, 5).includes("game"));
+  assert.strictEqual(C.talk(3, 5), 0);
+});
+
+test("академия бетіндегі «Сыныпта қолдану» жоспары (tools/academy/structure.py, schedule) тақта режимінікімен бірдей", () => {
+  const free = C.ORDER.filter((k) => !C.FIXED.includes(k)), all = [], mine = [];
+  for (let mask = 0; mask < 1 << free.length; mask++) for (const [sec, n] of [[60, 4], [72, 5], [181, 3]]) {
+    const have = C.ORDER.filter((k) => C.FIXED.includes(k) || mask >> free.indexOf(k) & 1);
+    all.push([have, sec, n]); mine.push(C.schedule(C.picks(have, 45, n), 45, sec, n).map(([k, m]) => [k, C.STEPS[k][0], m]));
+  }
+  const py = "import json, sys\nsys.path.insert(0, 'tools/academy')\nimport structure as ST\nprint(json.dumps([ST.schedule(*x) for x in json.load(sys.stdin)]))";
+  assert.deepStrictEqual(JSON.parse(require("child_process").execFileSync("python3", ["-B", "-c", py], { cwd: ROOT, input: JSON.stringify(all), maxBuffer: 1 << 24 })), mine);
+  // жасалған беттің өзінде де: әр академияның үлгі сабағы
+  const cat = read("assets/js/ao-catalog.js").AO_CATALOG;
+  let seen = 0;
+  for (const a of cat.academies) {
+    const f = path.join(ROOT, "academy", a.id, "index.html"), h = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "", t = h.match(/href="([a-z]\d+)\.html\?taqta=1"/);
+    if (!t) continue;
+    const L = read(`academy/${a.id}/plan.js`).AO17Plan[a.id].lessons.find((x) => x.id === t[1]), have = C.ORDER.filter((k) => (k === "fig" ? L.w.fig : k === "tool" ? L.tool[0] : true));
+    assert.deepStrictEqual([...h.matchAll(/<p class="hb-mn"><b>(\d+)<\/b> мин<\/p><h3><a [^>]*>([^<]+)</g)].map((m) => [m[2], +m[1]]), C.schedule(C.picks(have, 45, L.w.s[2]), 45, L.w.f[1], L.w.s[2]).map(([k, m]) => [C.STEPS[k][0], m]), a.id);
+    seen++;
+  }
+  assert.ok(seen > 15);
+});
+
 test("әдепкі қадамдар: 45 минутта үлгі болса, құрал өшулі; 20 минутта фильм, жағдаят, ойын; жоқ бөлім қосылмайды", () => {
   assert.ok(!C.picks(C.ORDER, 45).includes("tool"));
   assert.ok(C.picks(C.ORDER.filter((k) => k !== "model"), 45).includes("tool"));
@@ -63,6 +97,13 @@ test("жағдаяттың қорытындысы: ұпайға сай соңы,
   assert.strictEqual(C.ending(K, [{ i: 0, j: 0 }, { i: 1, j: 1 }]).end[1], "орташа");
   const cut = C.ending(K, [{ i: 0, j: 1 }]);   // бір қадамда аяқталған жол: 2 / 2 ұпай
   assert.deepStrictEqual([cut.got, cut.max, cut.end[1]], [2, 2, "жақсы"]);
+  // ұпайы шектен асса да, 0 ұпайлық таңдау не оқиғаны ерте үзген әлсіз жол үздік соңын жабады; сабақ беті де (ao-wings.js) дәл осылай есептейді
+  const Z = { steps: [{ o: [o(0), o(2)] }, { o: [o(1, -1), o(2)] }, { o: [o(1), o(2)] }, { o: [o(1), o(2)] }], end: [[6, "жақсы", ""], [3, "орташа", ""], [0, "нашар", ""]] };
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../../assets/js/ao-wings.js"), "utf8"), at = src.indexOf("  function ending(C, log) {"), page = new Function(`${src.slice(at, src.indexOf("\n  }\n", at) + 4)}\nreturn ending;`)();
+  for (const [js, want] of [[[0, 1, 1, 1], "орташа"], [[1, 1, 1, 0], "жақсы"], [[1, 1, 1, 1], "жақсы"], [[1, 0], "орташа"], [[0, 0], "нашар"]]) {
+    assert.strictEqual(C.ending(Z, js.map((j, i) => ({ i, j }))).end[1], want, js.join());
+    assert.strictEqual(page(Z, js.map((j, i) => [i, j])).end[1], want, js.join());
+  }
 });
 
 test("форматтар индексі мен жоспар дерегі каталогтағы әр академия мен сабаққа бар, реті бірдей", () => {

@@ -185,5 +185,5 @@ test("мәзір мен витрина: курстар үш академия б�
   await expect(page.locator('.cm-dir[data-g="prof"]')).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator('.course-menu .cm-ac[aria-current="true"]')).toContainText("Бизнес мектебі");
   await page.goto("courses.html");
-  await expect(page.locator('.footer .ft-col h4:text-is("Академиялар")')).toHaveCount(1);
+  await expect(page.locator('.footer .ft-col h2:text-is("Академиялар")')).toHaveCount(1);
 });

@@ -393,7 +393,10 @@
 
   // ================= Күннің сұрағы + стрик =================
   async function daily(el) {
-    await K.loadScript("assets/data/quiz.js");
+    try { await K.loadScript("assets/data/quiz.js"); } catch (e) {   // жабық платформада сұрақтар кірген адамға ғана ашылады; желі жоқ болса, карточка бос қалады
+      if (window.AO_GATED && navigator.onLine !== false) el.innerHTML = `<h3 style="margin-top:0">Күннің сұрағы</h3><p>Сұрақ сайтқа кіргеннен кейін ашылады: лекциялардың аккаунтын мұғалім береді.</p><p><a class="btn small" href="${K.ROOT_URL}login.html">Кіру</a></p>`;
+      return;
+    }
     // Күннің сұрағы: оқушы соңғы қараған курстан (әдепкі CS50x)
     const lc = (K.readJson("cs50kz:lastcourse", "x") || "x");
     const all = window.CS50KZ_QUIZ || [];
@@ -401,6 +404,7 @@
     if (!pool.length) return;
     const q = pool[(dayNumber() * 37) % pool.length];
     const st = store.get("cs50kz:daily", { day: null, ok: null, streak: 0, best: 0, last: null });
+    st.streak = +st.streak || 0; st.best = +st.best || 0;   // серия бетке сан болып қана шығады
     const yesterday = (() => { const d = new Date(Date.now() - 86400000); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
     const alive = st.last === today() || st.last === yesterday;
     const streak = alive ? st.streak : 0;
@@ -1299,6 +1303,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     window.CS50KZ_DB[C.db] = C.data().sql;
     const KEY = C.key;
     const st = store.get(KEY, { notes: "", hints: 0, solved: false, q: "" });
+    st.hints = +st.hints || 0;
     const HINTS = C.hints;
     el.innerHTML = `
       <div class="dt-story">
@@ -1618,7 +1623,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     }
     const lecs = (C ? (window.CS50KZ_COURSE_LECTURES || {})[C] || [] : window.CS50KZ_LECTURES || []).map((l) => (C ? { ...l, id: C + ":" + l.id } : l));
     const p = store.get("cs50kz:progress", {}) || {};
-    const read = p.read || {}, quiz = p.quiz || {};
+    const read = p.read || {}, quiz = p.quiz || {}, num = (v) => (Number.isFinite(+v) ? +v : 0);
     const LANG = { "week-0": "Scratch", "week-1": "C", "week-2": "C", "week-3": "C", "week-4": "C", "week-5": "C", "week-6": "Python", "week-7": "SQL", ai: "AI", "week-8": "HTML · CSS · JS", "week-9": "Flask", "week-10": "🎓" };
     const WEBLANG = ["HTML · CSS", "Git", "Python", "Django", "SQL", "JavaScript", "React", "CI/CD", "Қауіпсіздік"];
     const langOf = (l, k) => (C ? (C === "web" ? WEBLANG[k] : { python: "Python", sql: "SQL", ai: "Python · AI", cpp: "C++", java: "Java" }[C]) : LANG[l.id]) || "";
@@ -1633,7 +1638,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
             <div class="map-top"><span class="map-num">${esc(l.num)}</span><span class="map-lang">${esc(langOf(l, k))}</span></div>
             <a class="map-title" href="${K.ROOT_URL + l.url}">${esc(l.title)}</a>
             <div class="map-topics">${l.topics.slice(0, 8).map((t) => `<a href="${K.ROOT_URL + l.url}#${t.id}">${esc(t.t)}</a>`).join("")}</div>
-            <div class="map-foot"><span>⏱ ${l.minutes} мин</span>${q ? `<span>📝 ${q.best}/${q.total}</span>` : ""}${st === "next" ? `<a class="btn gold" href="${K.ROOT_URL + l.url}">Бастау →</a>` : ""}</div>
+            <div class="map-foot"><span>⏱ ${l.minutes} мин</span>${q ? `<span>📝 ${num(q.best)}/${num(q.total)}</span>` : ""}${st === "next" ? `<a class="btn gold" href="${K.ROOT_URL + l.url}">Бастау →</a>` : ""}</div>
           </div>
         </div>`;
       }).join("");

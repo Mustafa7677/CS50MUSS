@@ -3,7 +3,7 @@
    Тек оқушының өз құрылғысындағы нақты дерек (assets/js/ao-wings-me.js AO17Me есептейді, кабинетпен бір сан):
      * «Жалғастыру»: академияда басталған не келесі сабақ, көтерілген қанаттары;
      * басталған академиялар: аяқталған сабақ, қанат, емтихан, бүгінгі карточка және келесі сабаққа сілтеме;
-     * серия: қатарынан неше күн оқыды, ең ұзын серия, белсенді күндер (yurt.js AO17Yurt.read - «Менің шаңырағым» есептейтін сан).
+     * қатарынан неше күн оқыды, ең ұзағы, белсенді күндер (yurt.js AO17Yurt.read - «Менің шаңырағым» есептейтін сан).
    Курстардағы (лекциялар) прогресті main.js myCourses() осы блоктың ішіндегі .my-courses-қа салады.
    Дерек жоқ болса, бет ештеңе ойдан қоспайды: бос күйдегі мәтін мен сілтемелер қалады. */
 (function () {
@@ -15,7 +15,7 @@
   const pct = (d, t) => (t ? Math.min(100, Math.round((100 * d) / t)) : 0);
   const bar = (a) => `<span class="ml-bar" aria-hidden="true"><i style="width:${pct(a.done, a.total)}%"></i></span>`;
 
-  // Серия
+  // Қатарынан күн
   function streak() {
     try {
       const Y = window.AO17Yurt;
@@ -23,11 +23,11 @@
       if (st && (st.activeDays > 0 || st.streak > 0)) {
         const box = document.getElementById("ml-streak");
         box.querySelector(".ml-sn").textContent = st.streak;
-        box.querySelector(".ml-sl").textContent = st.streak > 0 ? "күн қатарынан оқып келесің" : "бүгін оқысаң, серия басталады";
-        box.querySelector(".ml-sb").textContent = `Ең ұзын серия: ${st.best} күн · белсенді күн: ${st.activeDays}`;
+        box.querySelector(".ml-sl").textContent = st.streak > 0 ? "күн қатарынан оқып келесің" : "күн қатарынан. Бүгін оқысаң, санақ басталады";
+        box.querySelector(".ml-sb").textContent = `Ең ұзағы: ${st.best} күн · белсенді күн: ${st.activeDays}`;
         box.hidden = false;
       }
-    } catch (e) { /* бұзылған жазба - серия көрсетілмейді */ }
+    } catch (e) { /* бұзылған жазба - күн саны көрсетілмейді */ }
   }
 
   function draw() {
@@ -41,8 +41,8 @@
       return;
     }
 
-    // «Жалғастыру»: басталған сабағы барлардың ең соңғысы, болмаса соңғы академияның келесі сабағы
-    const open = rows.filter((a) => a.cur && a.cur.kind === "begun").sort((x, y) => y.cur.at - x.cur.at)[0] || rows.find((a) => a.cur);
+    // «Жалғастыру»: соңғы ашылған академияның сабағы, басталғаны не келесісі («Келесі қадам» ережесі: ao-next.js academies())
+    const open = rows.find((a) => a.cur);
     if (open) {
       const L = open.cur, box = document.getElementById("ml-resume");
       box.innerHTML = `<p class="ml-rk">${L.kind === "begun" ? "Басталған сабақ" : "Келесі сабақ"}</p>
@@ -66,6 +66,7 @@
           ${bar(a)}</div>
         ${a.cur ? `<a class="ml-acgo" href="${esc(root + a.cur.href)}">${a.cur.kind === "begun" ? "Жалғастыру" : "Келесі"}: ${esc(a.cur.t)}</a>` : `<span class="ml-acdone">Барлық сабақ аяқталды</span>`}
         ${a.due ? `<a class="ml-acgo" href="${esc(root + a.dueHref)}">Бүгін қайталайтын ${a.dueN} карточка</a>` : ""}
+        ${a.miss ? `<a class="ml-acgo" href="${esc(root + a.missHref)}">Қате кеткен ${a.miss} сұрақты қайта шешу</a>` : ""}
       </li>`;
     };
     list.innerHTML = `<h3>Басталған академиялар</h3><ul>${rows.slice(0, cut).map(item).join("")}</ul>`

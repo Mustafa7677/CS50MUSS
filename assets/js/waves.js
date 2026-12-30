@@ -137,7 +137,7 @@
       return o.link ? `<a href="#${o.link}-d${i + 1}" aria-label="${i + 1}D: ${d[0]}${done[i] ? ", орындалды" : ""}">${poly}</a>` : poly;
     }).join("");
     const n = done.filter(Boolean).length;
-    return `<svg class="w8-oct" viewBox="0 0 100 100" role="img" aria-label="8D: ${n} / 8 өлшем">${seg}<text x="50" y="55" text-anchor="middle" class="w8-oct-n">${n}D</text></svg>`;
+    return `<svg class="w8-oct" viewBox="0 0 100 100" role="${o.link ? "group" : "img"}" aria-label="8D: ${n} / 8 өлшем">${seg}<text aria-hidden="true" x="50" y="55" text-anchor="middle" class="w8-oct-n">${n}D</text></svg>`;
   }
 
   // ---------------------------------------------------------------- Web Audio: бір контекст, шектеулі қаттылық

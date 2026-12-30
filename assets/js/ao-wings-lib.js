@@ -142,6 +142,7 @@
     v.key = k; v.shown = to; v.all = ids.length; v.want = 0;
     calm();
     empty(ids.length, list, c);
+    if (c === "g") aim();
     if (more && fresh[0]) { const a = $("a, summary, button", fresh[0]); if (a) a.focus({ preventScroll: true }); }
   }
   const count = (p, n, all, F) => { if (p) p.textContent = all ? (n < all ? `${n} / ${all} ${F.u}` : `${all} ${F.u}`) : ""; };
@@ -162,6 +163,23 @@
       a.replaceWith(b);
     });
     light();
+  }
+
+  // ================================================================ «Ойын»: таңдалған ойын сілтемеге қосылады, сабақ бірден сол ойыннан ашылады (ao-wings-games.js)
+  const aim = () => $$('[data-f="g"] [data-list] a[href*="#wp-g"]', wrap).forEach((a) => a.setAttribute("href", a.getAttribute("href").replace(/(\?oyin=[a-z]+)?#wp-g$/, (S.gm ? "?oyin=" + S.gm : "") + "#wp-g")));
+  function games() {
+    const h = $("[data-gmh]", wrap), was = h && h.textContent, all = $$("[data-gm]", wrap).map((x) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = x.className; b.dataset.gm = x.dataset.gm; b.innerHTML = x.innerHTML; b.setAttribute("aria-pressed", "false");
+      x.replaceWith(b);
+      return b;
+    });
+    all.forEach((b) => b.addEventListener("click", () => {
+      S.gm = S.gm === b.dataset.gm ? "" : b.dataset.gm;
+      all.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.gm === S.gm)));
+      h.textContent = S.gm ? `${$("b", b).textContent}: қай сабақпен ойнайсың?` : was;
+      aim();
+    }));
   }
 
   // ================================================================ қойындылар
@@ -355,7 +373,7 @@
     $("[data-more]", sec).hidden = V[c].shown >= F.n;
     count($("[data-n]", sec), V[c].shown, F.n, F);
   });
-  mix(); dues(); resume();
+  mix(); dues(); resume(); games();
   // «Артқа» басқанда не бет жаңарғанда тізім сол қалпында ашылады: күй осы бетшенің тарихында ғана тұрады (history.state), сақталмайды
   const snap = () => { try { history.replaceState({ wlb: { t: S.t, k: S.k, n: S.new, c: S.c, shown: V[S.c].shown, y: Math.round(scrollY) } }, ""); } catch (e) { /* file:// */ } };
   addEventListener("pagehide", snap);

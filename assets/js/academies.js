@@ -1,6 +1,6 @@
 /* © 2026 AO17 командасы. All Rights Reserved. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* «Барлық академиялар» беті (academies.html): бәрі бірден көрінеді, іздеу, бағыт және «кімге» сүзгілері бірге жұмыс істейді.
-   Карталарды tools/academy/registry.py жасайды; JS тек көрсетеді не жасырады. Сүзгі мекенжайда тұрады (?g=tech&for=s&q=python),
+   Карталарды tools/academy/registry.py жасайды; JS тек көрсетеді не жасырады. Сүзгі мекенжайда тұрады (?g=tech&for=s&full=1&q=python),
    сондықтан сілтемемен бөлісуге болады. Мәтінді салыстыру main.js-тегі AO17Search.fold арқылы: «катер» де, «қатер» де табады. */
 (function () {
   "use strict";
@@ -15,13 +15,13 @@
   function init() {
     const input = $("#acat-q");
     if (!input) return;
-    const root = $(".acat"), aud = $("#acat-for"), all = $(".acat-all"), row = $(".acat-dirs"), empty = $(".acat-empty"), count = $(".acat-count");
+    const root = $(".acat"), aud = $("#acat-for"), full = $(".acat-full"), all = $(".acat-all"), row = $(".acat-dirs"), empty = $(".acat-empty"), count = $(".acat-count");
     const dirs = $$(".acat-dir"), secs = $$(".acat-sec");
-    const cards = $$(".acat-card").map((el) => ({ el, li: el.parentElement, g: el.dataset.g, f: el.dataset.for || "", q: fold(el.dataset.q) }));
+    const cards = $$(".acat-card").map((el) => ({ el, li: el.parentElement, g: el.dataset.g, f: el.dataset.for || "", w: !!el.dataset.full, q: fold(el.dataset.q) }));
     const names = Object.fromEntries(dirs.map((d) => [d.dataset.g, $(".acat-dname", d).textContent]));
-    const st = { g: "", f: "", q: "" };
+    const st = { g: "", f: "", w: false, q: "" };
     const words = (q) => fold(q).split(/\s+/).filter(Boolean);
-    const find = (g, f, q) => { const w = words(q); return cards.filter((c) => (!g || c.g === g) && (!f || c.f.includes(f)) && w.every((x) => hit(c.q, x))); };
+    const find = (g, f, q, any) => { const w = words(q); return cards.filter((c) => (!g || c.g === g) && (!f || c.f.includes(f)) && (any || !st.w || c.w) && w.every((x) => hit(c.q, x))); };
 
     const clear = document.createElement("button");
     clear.type = "button";
@@ -30,22 +30,27 @@
     count.appendChild(clear);
 
     function apply(push) {
-      const hit = new Set(find(st.g, st.f, st.q)), n = hit.size, idle = !st.g && !st.f && !st.q.trim();
+      const hit = new Set(find(st.g, st.f, st.q)), n = hit.size, idle = !st.g && !st.f && !st.w && !st.q.trim();
       cards.forEach((c) => { c.li.hidden = !hit.has(c); });
-      secs.forEach((s) => { s.hidden = !cards.some((c) => c.g === s.dataset.g && hit.has(c)); });
+      secs.forEach((s) => {
+        const own = cards.filter((c) => c.g === s.dataset.g), k = own.filter((c) => hit.has(c)).length;
+        s.hidden = !k;
+        $(".acat-n", s).textContent = (k && k < own.length ? `${k} / ` : "") + `${own.length} академия`;   // тақырыптағы сан көрініп тұрғанмен бірдей
+      });
       root.classList.toggle("acat-idle", idle);
       $("#acat-shown").textContent = n;
-      $("#acat-lbl").textContent = "академия" + (idle ? "" : ": " + [st.g && names[st.g], st.f && aud.selectedOptions[0].textContent.toLowerCase(), st.q.trim() && `«${st.q.trim()}»`].filter(Boolean).join(", "));
+      $("#acat-lbl").textContent = "академия" + (idle ? "" : ": " + [st.g && names[st.g], st.f && aud.selectedOptions[0].textContent.toLowerCase(), st.w && "барлық форматы бар", st.q.trim() && `«${st.q.trim()}»`].filter(Boolean).join(", "));
       clear.hidden = idle || !n;
       dirs.forEach((d) => { const on = d.dataset.g === st.g; d.classList.toggle("on", on); on ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"); });
       all.classList.toggle("on", !st.g);
       all.setAttribute("aria-pressed", String(!st.g));
       input.parentElement.classList.toggle("is-on", !!st.q.trim());
       aud.parentElement.classList.toggle("is-on", !!st.f);
+      if (full) full.setAttribute("aria-pressed", String(st.w));
       way(n);
       if (push === false) return;
       const u = new URL(location.href);
-      [["g", st.g], ["for", st.f], ["q", st.q.trim()]].forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+      [["g", st.g], ["for", st.f], ["full", st.w && "1"], ["q", st.q.trim()]].forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
       history.replaceState(null, "", u.pathname + u.search);
     }
 
@@ -64,10 +69,12 @@
       if (other) show(`${aud.selectedOptions[0].textContent}: ${other} академия`, "", st.f, true);
       if (same) show(`${names[st.g]}: ${same} академия`, st.g, "", !other);
       if (wide && (st.g || st.f) && !other && !same) show(q ? `Барлық бағыттан көрсету: ${wide}` : `Бәрін көрсету: ${wide}`, "", "", true);
+      const any = st.w ? find(st.g, st.f, q, true).length : 0;   // формат сүзгісі ғана кедергі болса
+      if (any) add("button", `Форматына қарамай көрсету: ${any}`, box.children.length ? "btn secondary" : "btn", () => { st.w = false; apply(); input.focus({ preventScroll: true }); }, box);
       if (q && S()) add("button", `«${q}»: сабақтардан іздеу`, wide ? "btn secondary" : "btn", () => S().open(q), box);
       if (q) add("button", "Іздеуді тазалау", "btn secondary", () => { reset(); input.focus(); }, box);
     }
-    function reset() { st.g = st.f = st.q = ""; input.value = aud.value = ""; apply(); }
+    function reset() { st.g = st.f = st.q = ""; st.w = false; input.value = aud.value = ""; apply(); }
 
     const still = () => document.documentElement.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const show = (smooth) => {
@@ -80,6 +87,7 @@
     dirs.forEach((d) => d.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); pick(d.dataset.g); }));
     all.addEventListener("click", () => { st.g = ""; apply(); show(!still()); });
     aud.addEventListener("change", () => { st.f = aud.value; apply(); });
+    if (full) full.addEventListener("click", () => { st.w = !st.w; apply(); });
     let t = 0;
     const typed = () => { clearTimeout(t); st.q = input.value.slice(0, 60); apply(); };
     input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(typed, 120); });
@@ -95,7 +103,9 @@
     const p = new URLSearchParams(location.search), g0 = OLD[p.get("g")] || p.get("g");
     st.g = names[g0] ? g0 : "";
     st.f = /^[suc]$/.test(p.get("for") || "") ? p.get("for") : "";
+    st.w = !!full && p.get("full") === "1";
     st.q = (p.get("q") || "").slice(0, 60);
+    try { root.classList.toggle("is-in", !!localStorage.getItem("ao17:auth")); } catch (e) { /* жеке режим */ }   // кірген адамға «кіру керек» белгісі керек емес
     input.value = st.q;
     aud.value = st.f;
     apply(false);

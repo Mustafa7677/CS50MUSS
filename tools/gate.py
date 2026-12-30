@@ -13,9 +13,11 @@ upload үшін орта айнымалылары (ешқашан репозит
   * лекциялар: lectures/*.html, <курс>/lectures/*.html;
   * курстың ішкі беттері: <курс>/*.html (index.html-ден басқа);
   * жаттығу, ойын, емтихан, сөздік беттері (TOOLS);
-  * мазмұн дерек файлдары: assets/data/*.js (PUBLIC_DATA-дан басқа).
-Басты бет, каталог, курс туралы беттер, кіру, кабинет - жария.
+  * мазмұн дерек файлдары: assets/data/*.js (PUBLIC_DATA, PUBLIC_PREFIX-тен басқа), <курс>/data/week-*.js (тапсырма эталондары;
+    сервер тек assets/data/*.js жолын қабылдайды, сондықтан қоймада олар assets/data/<курс>-week-*.js атымен тұрады).
+Басты бет, каталог, курс туралы беттер, кіру, кабинет - жария. Жария бет сүйенетін файл жабық болса, check() жинақты тоқтатады.
 """
+import collections
 import html
 import json
 import os
@@ -77,8 +79,9 @@ ACADEMY_PUBLIC_DIRS = ("academy/tracks/", "academy/ielts/", "academy/sat/", "aca
 # Курстың ішкі беттерінің түрі (атауы бойынша)
 SUB_KIND = {"exam": "test", "ubt": "test", "placement": "test", "practice": "task", "vocab": "task",
             "grammar": "task", "phrasebank": "task", "skills": "task"}
-# Жария дерек: каталог, басты беттің безендіруі
-PUBLIC_DATA = {"lectures.js", "quotes.js", "portraits.js"}
+# Жария дерек: каталог, басты беттің безендіруі, беті жария бөлімдердің мазмұны (олимпиада мен KodPen тіркелусіз ашылады)
+PUBLIC_DATA = {"lectures.js", "quotes.js", "portraits.js", "olimp.js", "kodpen-terms.js"}
+PUBLIC_PREFIX = ("ielts-", "sat-", "rl-")   # IELTS, Digital SAT орталықтары мен CS зертханалары: беттері жария, деректері де жария
 # Жариялауға мүлде кірмейтін (әзірлеу) бумалар мен файлдар
 EXCLUDE_DIRS = {".git", ".github", "tools", "tests", "test-results", "supabase", "qazaqcode", "node_modules",
                 "dist", "dist-private", "sources", "licensing", ".claude", "__pycache__"}
@@ -109,9 +112,12 @@ def page_rule(rel):
 
 
 def data_rule(rel):
-    """assets/data/*.js -> asset_refs 'page' мәні (жабық болса), әйтпесе None."""
+    """assets/data/*.js, <курс>/data/week-*.js -> asset_refs 'page' мәні (жабық болса), әйтпесе None."""
+    c = re.fullmatch(r"(\w+)/data/week-\d+\.js", rel)
+    if c and c.group(1) in COURSES:   # SQL мен Web тапсырмаларының демо базалары мен эталон жауаптары
+        return "course:" + c.group(1)
     m = re.fullmatch(r"assets/data/([A-Za-z0-9_.-]+\.js)", rel)
-    if not m or m.group(1) in PUBLIC_DATA:
+    if not m or m.group(1) in PUBLIC_DATA or m.group(1).startswith(PUBLIC_PREFIX):
         return None
     name = m.group(1)
     if name.startswith("math-"):
@@ -119,6 +125,30 @@ def data_rule(rel):
     if name.startswith("en-"):
         return "course:en"
     return "*"
+
+
+# Сервер жағының ережелері (supabase/platform.sql мен functions/ao-content/handler.ts): бұларға сай келмеген жазбаны дерекқор қабылдамайды
+ASSET_OK = re.compile(r"assets/data/[A-Za-z0-9_.-]+\.js")
+PAGE_OK = re.compile(r"(?:[a-z0-9][a-z0-9_-]*/)*[a-z0-9][a-z0-9_.-]*\.html")
+KIND_OK = {"lecture", "task", "test", "game", "page"}
+
+
+def stored(rel):
+    """Жабық дерек файлының қоймадағы аты: сервер тек assets/data/*.js жолын біледі, сондықтан sql/data/week-0.js -> assets/data/sql-week-0.js."""
+    m = re.fullmatch(r"(\w+)/data/(week-\d+\.js)", rel)
+    return f"assets/data/{m.group(1)}-{m.group(2)}" if m else rel
+
+
+def relink(text, rel):
+    """Жабық беттің мәтінінде қоймада аты өзгерген дерек файлдарының сілтемелері (<script src>, data-src, data-dbsrc) жаңа атқа ауысады."""
+    base = os.path.dirname(rel)
+
+    def src(m):
+        old = os.path.normpath(os.path.join(base, m.group(2)))
+        new = stored(old)
+        return m.group(0) if new == old else f'{m.group(1)}"{os.path.relpath(new, base or ".")}"'
+    text = re.sub(r'(<script\b[^>]*?\ssrc=)"([^":?#]+/week-\d+\.js)"', src, text)
+    return re.sub(r'(\sdata-(?:db)?src=)"([^"]+\.js)"', lambda m: f'{m.group(1)}"{stored(m.group(2))}"', text)
 
 
 def title_of(text, rel):
@@ -140,7 +170,7 @@ def sort_of(rel):
 def site_files():
     for p in sorted(ROOT.rglob("*")):
         rel = p.relative_to(ROOT)
-        if not p.is_file() or rel.parts[0] in EXCLUDE_DIRS or any(x == "__pycache__" for x in rel.parts):
+        if not p.is_file() or rel.parts[0] in EXCLUDE_DIRS or any(x == "__pycache__" for x in rel.parts) or rel.parts[:2] == ("film", "src"):   # film/src - фильм беттерінің үлгілері
             continue
         yield rel.as_posix(), p
 
@@ -172,7 +202,7 @@ def build():
     for d in (DIST, PRIV):
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir()
-    pages, assets = [], []
+    pages, assets, closed = [], [], []
     for rel, p in site_files():
         rule = page_rule(rel)
         aref = data_rule(rel)
@@ -182,13 +212,14 @@ def build():
             pages.append({"path": rel, "course": rule[0], "kind": rule[1], "title": title, "sort": sort_of(rel)})
             out = PRIV / rel
             out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(p, out)
+            out.write_text(relink(text, rel), encoding="utf-8")
             dst = DIST / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(shell(rel, title), encoding="utf-8")
         elif aref:
-            assets.append({"asset": rel, "page": aref})
-            out = PRIV / rel
+            assets.append({"asset": stored(rel), "page": aref})
+            closed.append(rel)
+            out = PRIV / stored(rel)
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, out)
         else:
@@ -204,9 +235,15 @@ def build():
     sw = DIST / "sw.js"
     if sw.exists():
         s = sw.read_text(encoding="utf-8")
-        for g in gated:
+        for g in closed:
             s = s.replace(f'"{g}", ', "").replace(f', "{g}"', "").replace(f'"{g}"', "")
         sw.write_text(s, encoding="utf-8")
+    # sitemap: жабық беттің орнында тек кіру қабығы тұр, оны іздеу жүйесіне де, «Бүкіл сайтты жүктеу» тізіміне де бермейміз
+    sm = DIST / "sitemap.xml"
+    if sm.exists():
+        s, shut = sm.read_text(encoding="utf-8"), {p["path"] for p in pages}
+        site = re.search(r"<loc>([^<]+)</loc>", s).group(1)   # бірінші мекенжай - сайттың түбірі
+        sm.write_text(re.sub(r"[ \t]*<url><loc>([^<]+)</loc></url>\n", lambda m: "" if m.group(1)[len(site):] in shut else m.group(0), s), encoding="utf-8")
     # Pages: Jekyll өңдемесін
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
     catalog = {"pages": pages, "assets": assets}
@@ -228,6 +265,39 @@ def check():
             bad.append(a["asset"])
     if bad:
         print("gate check: жабық мазмұн dist/ ішінде қалды:", *bad[:20], sep="\n  ")
+        sys.exit(1)
+    # Дерекқор мен ao-content қабылдамайтын жол не түр болса, жүктеу жарты жолда тоқтайды: оны осы жерде ұстаймыз
+    odd = [a["asset"] for a in cat["assets"] if not ASSET_OK.fullmatch(a["asset"]) or not (PRIV / a["asset"]).exists()]
+    odd += [p["path"] for p in cat["pages"] if not PAGE_OK.fullmatch(p["path"]) or len(p["path"]) > 200 or p["kind"] not in KIND_OK or not re.fullmatch(r"[a-z0-9-]{1,32}", p["course"])]
+    odd += [a for a, n in collections.Counter(a["asset"] for a in cat["assets"]).items() if n > 1]
+    # Жабық бет сүйенетін дерек файлы не жария нұсқада, не қоймада болуы керек
+    have = {a["asset"] for a in cat["assets"]}
+    for pg in cat["pages"]:
+        t, base = (PRIV / pg["path"]).read_text(encoding="utf-8"), os.path.dirname(pg["path"])
+        refs = [os.path.normpath(os.path.join(base, u)) for u in re.findall(r'<script\b[^>]*?\ssrc="([^":?#]+)(?:[?#][^"]*)?"', t)] + re.findall(r'\sdata-(?:db)?src="([^"?#]+\.js)[?#"]', t)
+        odd += [f"{pg['path']} -> {u}" for u in sorted(set(refs)) if u not in have and not (DIST / u).exists()]
+    if odd:
+        print(f"gate check: сервер қабылдамайтын не жоқ {len(odd)} жол:", *odd[:30], sep="\n  ")
+        sys.exit(1)
+    # Жария бет сүйенетін файл (скрипт, стиль, сурет) dist/ ішінде тұруы керек: әйтпесе бет бос ашылады
+    shells, lost = {p["path"] for p in cat["pages"]}, []
+    for f in sorted(DIST.rglob("*.html")):
+        rel = f.relative_to(DIST).as_posix()
+        if rel in shells or rel.startswith("academy/3d/app/"):
+            continue
+        t = re.sub(r"<(script)\b(?![^>]*\bsrc=)[^>]*>.*?</\1>|<!--.*?-->|<(pre|code|textarea)\b.*?</\2>", " ", f.read_text(encoding="utf-8"), flags=re.S)
+        for u in re.findall(r"<(?:script|link|img|source|video|audio|track)\b[^>]*?\s(?:src|href|poster)=\"([^\"#?]+)", t):
+            if not re.match(r"[a-z][a-z0-9+.-]*:|//", u, re.I) and not (DIST / os.path.normpath(os.path.join(os.path.dirname(rel), urllib.parse.unquote(u)))).exists():
+                lost.append(f"{rel} -> {u}")
+    if lost:
+        print(f"gate check: жария бет сүйенетін {len(lost)} файл dist/ ішінде жоқ:", *lost[:30], sep="\n  ")
+        sys.exit(1)
+    # SQL тапсырмаларының эталон жауаптары мен sitemap-тегі жабық беттер
+    keys = [f.relative_to(DIST).as_posix() for f in DIST.rglob("*.js") if "vendor" not in f.parts and re.search(r"CS50KZ_SQLCHECKS\s*=", f.read_text(encoding="utf-8", errors="ignore"))]
+    urls = re.findall(r"<loc>([^<]+)</loc>", (DIST / "sitemap.xml").read_text(encoding="utf-8")) if (DIST / "sitemap.xml").exists() else []
+    keys += [u for u in urls if u[len(urls[0]):] in shells]
+    if keys:
+        print("gate check: жария нұсқада қалған эталон жауап не sitemap-тегі жабық бет:", *keys[:20], sep="\n  ")
         sys.exit(1)
     if not cat["pages"]:
         print("gate check: жабық бет табылмады")

@@ -29,7 +29,6 @@ OUTCOME = ("Тербеліс, толқын, ішек, соғу, тембр, ре
 KEY = "ao17:waves"
 SCRIPTS = ("assets/js/waves.js", "assets/js/showroom-motion.js")
 EXTRA_STYLES = ("assets/css/waves.css", "assets/css/showroom.css")
-HOME_ANCHOR = "d8-academies"
 TOOLS = ("tone", "wave", "string", "beats", "timbre", "resonance", "doppler", "sample")
 PACK = [
     ("d8one", "Бір сабақтың сегіз өлшемі түгел орындалған", "w01"),

@@ -401,3 +401,28 @@ test.describe("Форматтар: көрініс пен қолжетімділ�
     });
   }
 });
+
+test("ойынды таңдасаң, сабақ сол ойыннан ашылады; таңдау алынса, ойындар тізімі ашылады", async ({ page }) => {
+  await page.goto(PAGE + "#oiyn");
+  const pick = page.locator('button[data-gm="baige"]'), les = page.locator('[data-f="g"] [data-list] a').first();
+  await expect(page.locator("button[data-gm]")).toHaveCount(6);
+  await pick.click();
+  await expect(pick).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-gmh]")).toHaveText("Бәйге: қай сабақпен ойнайсың?");
+  await expect(les).toHaveAttribute("href", /\?oyin=baige#wp-g$/);
+  // кейін жүктелген сабақтарға да қосылады
+  await page.locator('[data-f="g"] [data-more]').click();
+  await expect.poll(() => page.locator('[data-f="g"] [data-list] a').evaluateAll((L) => [L.length > 8, L.every((a) => a.getAttribute("href").endsWith("?oyin=baige#wp-g"))])).toEqual([true, true]);
+  await les.click();
+  await expect(page.locator(".ug-bar h4")).toHaveText("Бәйге");
+  // тізімге қайту ойынды қайта бастамайды, белгісіз ойын аты бетті бұзбайды
+  await page.locator(".ug [data-menu]").first().click();
+  await expect(page.locator(".ug-card").first()).toBeVisible();
+  await page.goto("academy/business/b01.html?oyin=constructor#wp-g");
+  await expect(page.locator(".ug-card").first()).toBeVisible();
+  await page.goto(PAGE + "#oiyn");
+  await page.locator('button[data-gm="qoi"]').click();
+  await page.locator('button[data-gm="qoi"]').click();
+  await expect(page.locator("[data-gmh]")).toHaveText("Қай сабақпен ойнайсың?");
+  await expect(les).toHaveAttribute("href", /\.html#wp-g$/);
+});

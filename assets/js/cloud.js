@@ -49,7 +49,13 @@
   const human = (e) => e.auth ? "ID не код қате" : e.code === "PGRST202" || /Could not find the function/i.test(e.message) ? "бұлт әлі бапталмаған, кейінірек қайталап көру керек" : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "интернет жоқ" : e.message;
 
   let S = null; // profile.js біріктіру функциялары
-  const sync = async () => (S = S || (await K.loadScript("assets/js/profile.js"), window.CS50KZ_SYNC));
+  const sync = async () => {
+    if (!S) { await K.loadScript("assets/js/profile.js"); S = window.CS50KZ_SYNC; }
+    if (!window.AO17Shape) { await S.ready; if (!window.AO17Shape) await K.loadScript("assets/js/ao-shape.js"); }
+    return S;
+  };
+  // Серверден келген сынып деректері де тексеріліп сақталады: тапсырма - лекцияның id-і, мекенжай емес (ao-shape.js: cls)
+  const klass = (r) => { const C = window.AO17Shape.cls; return { cls: C.code(r.class_code), clsTitle: C.title(r.class_title), task: C.task(r.class_task), msg: C.msg(r.class_msg) }; };
 
   // ---------- Синхрондау қозғалтқышы ----------
   let busy = null;
@@ -64,7 +70,6 @@
     if (!s.on || !s.secret) return null;
     const X = await sync();
     const snap = X.snapshot(false);
-    delete snap.c;
     const fp = fingerprint(snap);
     if (!force && fp === s.hash) return null;
     const r = await rpc("cs50kz_push", {
@@ -72,7 +77,7 @@
       p_id: K.profile().id, p_secret: s.secret, p_name: snap.n, p_class: s.joining ? s.cls : null,
       p_data: snap.d, p_summary: K.summary(snap.n),
     }, keepalive);
-    setState({ hash: fp, at: Date.now(), cls: r.class_code, clsTitle: r.class_title, task: r.class_task || null, msg: r.class_msg || null, joining: false, err: null });
+    setState({ hash: fp, at: Date.now(), ...klass(r), joining: false, err: null });
     document.dispatchEvent(new CustomEvent("cs50kz:synced"));
     return r;
   }
@@ -81,9 +86,9 @@
     const s = state();
     const X = await sync();
     const r = await rpc("cs50kz_pull", { p_id: K.profile().id, p_secret: s.secret });
-    const res = X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} });
+    const res = X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} }, { account: true });
     const now = state();
-    setState({ pulled: Date.now(), cls: now.joining ? now.cls : r.class_code, clsTitle: now.joining ? now.clsTitle : r.class_title, task: now.joining ? now.task : r.class_task || null, msg: now.joining ? now.msg : r.class_msg || null, err: null });
+    setState({ pulled: Date.now(), ...(now.joining ? {} : klass(r)), err: null });
     return res;
   }
 
@@ -140,15 +145,19 @@
     if (prof.id !== id) { prof.prev = (prof.prev || []).concat(prof.id); prof.id = id; put("cs50kz:profile", prof); }
     setState({ on: true, secret, hash: null });
     const X = await sync();
-    X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} });
-    setState({ pulled: Date.now(), cls: r.class_code, clsTitle: r.class_title, task: r.class_task || null, msg: r.class_msg || null });
+    X.applyData({ v: 1, id: r.id, n: r.name, d: r.data || {} }, { account: true });
+    setState({ pulled: Date.now(), ...klass(r) });
     await push(true);
     startAuto();
     K.mark && K.mark("cloud");
     K.check && K.check();
   }
   // Өшіргенде кіру кодын сақтаймыз: қайта қосқанда сол ID-мен жалғасады (жаңа код ID-ді құлыптап тастайды)
-  function disconnect() { const s = state(); put(ST, { on: false, secret: s.secret || null, lastId: K.profile().id, cls: s.cls || null }); }
+  function disconnect() {
+    const s = state();
+    put(ST, { on: false, secret: s.secret || null, lastId: K.profile().id, cls: s.cls || null });
+    document.dispatchEvent(new CustomEvent("cs50kz:synced")); // профильдегі «кодта кіру кілті бар» ескертуі мен басты беттегі тапсырма жасырылады
+  }
 
   // Автоматты: бет ашылғанда, әр 45 секунд сайын (өзгеріс болса) және бет жабылғанда
   let autoOn = false;
@@ -181,14 +190,14 @@
     const days = Math.round((new Date(due + "T00:00:00") - today) / 86_400_000);
     const d = new Date(due + "T12:00:00");
     const when = kzDate(d);
-    if (days > 1) return `${when} дейін · ${days} күн қалды`;
-    if (days === 1) return `${when} дейін · ертең соңғы күн`;
+    if (days > 1) return `Мерзімі: ${when} · ${days} күн қалды`;
+    if (days === 1) return `Мерзімі: ${when} · ертең соңғы күн`;
     if (days === 0) return `${when} · бүгін соңғы күн`;
     return `${when} · мерзімі өтті`;
   }
   function taskBanner(s) {
     const t = s && s.on && s.cls && s.task;
-    if (!t || !t.lecture) return "";
+    if (!t || !/^(?:[a-z]{1,12}:)?[a-z0-9][a-z0-9-]*$/.test(t.lecture || "")) return "";
     let read = false;
     read = !!get("cs50kz:progress", {}).read?.[t.lecture];
     const l = LEC().find((x) => x.id === t.lecture);
@@ -197,7 +206,7 @@
       <div><small>${esc(s.clsTitle || "Сынып")} · мұғалім тапсырмасы</small>
         <b>${esc(lecName(t.lecture))}</b>
         <span class="tk-meta">${read ? "Орындалды - жарайсың!" : esc(dueText(t.due) || "Мерзімі көрсетілмеген")}${t.note ? " · " + esc(t.note) : ""}</span></div>
-      ${read ? "" : `<a class="btn gold" href="${K.ROOT_URL}${l ? l.url : (t.lecture.includes(":") ? t.lecture.split(":")[0] + "/lectures/" + t.lecture.split(":")[1] : "lectures/" + t.lecture) + ".html"}">Оқу →</a>`}
+      ${read ? "" : `<a class="btn gold" href="${esc(K.ROOT_URL + (l ? l.url : (t.lecture.includes(":") ? t.lecture.split(":")[0] + "/lectures/" + t.lecture.split(":")[1] : "lectures/" + t.lecture) + ".html"))}">Оқу →</a>`}
     </div>`;
   }
   // Мұғалімнің сыныпқа хабарламасы
@@ -232,8 +241,11 @@
 
   // ---------- Сынып көрінісі (аттарсыз): орның, орташа көрсеткіш, тапсырманы орындағандар ----------
   function pulseCard(s) {
-    const p = s.on && s.cls && s.pulse;
-    if (!p || !p.size) return "";
+    const q = s.on && s.cls && s.pulse;
+    if (!q || !q.size) return "";
+    const p = {}; // бетке тек сан шығады
+    ["size", "rank", "my_read", "avg_read", "max_read", "active7"].forEach((k) => (p[k] = Number.isFinite(+q[k]) ? +q[k] : 0));
+    p.task_done = q.task_done == null || !Number.isFinite(+q.task_done) ? null : +q.task_done;
     const total = (K.ORDER || []).length || 12;
     const pct = (n) => Math.round((Math.min(n, total) / total) * 100);
     const diff = Math.round((p.my_read - p.avg_read) * 10) / 10;
@@ -267,7 +279,8 @@
     pulseAt = Date.now();
     try {
       const p = await rpc("cs50kz_class_pulse", { p_id: K.profile().id, p_secret: s.secret });
-      setState({ pulse: p || null });
+      await sync();
+      setState({ pulse: window.AO17Shape.cls.pulse(p) });
       document.dispatchEvent(new CustomEvent("cs50kz:pulse"));
     } catch (e) { /* бұлт әлі жаңартылмаса - жай көрсетпейміз */ }
   }
@@ -291,7 +304,7 @@
           <p class="cl-msg"></p>`;
         return;
       }
-      const sec = s.secret.slice(0, 4) + "-" + s.secret.slice(4);
+      const sec = String(s.secret).slice(0, 4) + "-" + String(s.secret).slice(4);
       box.innerHTML = `
         <div class="cl-head"><h3>Бұлтта сақталады</h3><span class="cl-status ${s.err ? "bad" : "ok"}">${s.err ? "⚠ " + esc(s.err) : "● Синхрондалған · " + ago(s.at)}</span></div>
         <div class="cl-cred">
@@ -372,7 +385,7 @@
       const m = location.hash.match(/login=(KZ-[0-9A-Z]{4}-[0-9A-Z]{4})\.([0-9A-Z]{8})/);
       if (m) {
         history.replaceState(null, "", location.pathname);
-        if (confirm(`${m[1]} ретінде кіріп, прогресті осы құрылғыда жалғастыру керек пе?`)) {
+        if (confirm(`${m[1]} ретінде кіріп, прогресті осы құрылғыда жалғастыру керек пе? Атың мен прогресің осы ID-дің бұлтына жіберіліп тұрады.`)) {
           login(m[1], m[2]).then(() => { render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
         }
       }
@@ -425,7 +438,7 @@
       onlyFlagged = false;
       box.innerHTML = `
         <div class="cl-head"><h3>Бұлттағы сынып - жанды кесте</h3></div>
-        <p>Сынып ашыңыз да, оқушыларға <b>сынып кодын</b> беріңіз. Олар «Профиль» бетінде бұлтты қосып, кодты енгізеді - сол сәттен бастап нәтижелері осында өзі жаңарып тұрады.</p>
+        <p>Сынып ашыңыз да, оқушыларға <b>сынып кодын</b> беріңіз. Олар «Менің кабинетім» бетінде бұлтты қосып, кодты енгізеді - сол сәттен бастап нәтижелері осында өзі жаңарып тұрады.</p>
         ${classes().length ? `<div class="cl-saved">${classes().map((c) => `<button type="button" class="btn secondary cl-open-saved" data-code="${esc(c.code)}">🏫 ${esc(c.title)} <code>${esc(c.code)}</code></button>`).join("")}</div>` : ""}
         <div class="cl-tforms">
           <form class="cl-new"><b>Жаңа сынып</b><input name="title" maxlength="80" placeholder="Мысалы: 10А информатика" required><input name="pw" type="password" minlength="6" placeholder="Мұғалім құпиясөзі (6+ таңба)" required><button class="btn gold">Сынып ашу</button></form>
@@ -709,13 +722,13 @@ ${S.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.st.name || "Аты жоқ")}
             <b>Оқушылар қалай қосылады?</b>
             <p>Ең оңайы - QR-ды тақтаға шығарыңыз не сілтемені чатқа жіберіңіз: оқушы ашып, атын жазса болды.</p>
             <div class="pf-actions"><button type="button" class="btn gold cl-join-qr">📱 QR көрсету</button><button type="button" class="btn secondary cl-join-copy">🔗 Сілтемені көшіру</button></div>
-            <p class="pf-small">Не: Профиль → «Бұлтта сақтауды қосу» → сынып коды.</p>
+            <p class="pf-small">Не: «Менің кабинетім» → «Бұлтта сақтауды қосу» → сынып коды.</p>
           </div>
         </div>
         <div class="cl-join-qrbox" hidden></div>
         <div class="t-actions"><button type="button" class="btn secondary cl-refresh">↻ Жаңарту</button><button type="button" class="btn secondary cl-print">🖨 Есеп</button><button type="button" class="btn secondary cl-csv">CSV</button><button type="button" class="btn secondary cl-back">← Сыныптар</button>${flagged ? `<button type="button" class="btn ${onlyFlagged ? "gold" : "secondary"} cl-flagged">⚠ Көмек керек: ${flagged}</button>` : ""}<span class="t-count">${v.students.length} оқушы</span></div>
         <div class="t-table"><table><thead><tr><th>Оқушы</th><th>Лекциялар</th><th>Тест</th><th>Тапсырма</th><th>Емтихан</th><th>Жетістік</th><th>Белсенділік</th><th></th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="8" class="t-empty">Әзірге ешкім қосылмаған. Оқушылар профиль бетінде <b>${esc(v.code)}</b> кодын енгізуі керек.</td></tr>`}</tbody></table></div>`;
+        <tbody>${rows || `<tr><td colspan="8" class="t-empty">Әзірге ешкім қосылмаған. Оқушылар «Менің кабинетім» бетінде <b>${esc(v.code)}</b> кодын енгізуі керек.</td></tr>`}</tbody></table></div>`;
       box._last = v0;
       drawQr().catch(() => { const q = box.querySelector(".cl-join-qrbox"); if (q) q.innerHTML = "<p>QR жүктелмеді - сілтемені көшіріп жіберіңіз.</p>"; });
     }
@@ -799,7 +812,9 @@ ${S.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.st.name || "Аты жоқ")}
           report(adapt(box._last));
         } else if (t.classList.contains("cl-csv") && box._last) {
           const head = ["Аты", "ID", ...ORDER, "Тест", "Тапсырма", "Емтихан", "Жетістік", "Соңғы белсенділік"];
-          const lines = [head.join(",")].concat(adapt(box._last).students.map((st) => { const d = st.summary || {}; return [JSON.stringify(st.name || ""), st.id, ...(d.r || "").padEnd(ORDER.length, "0").split(""), JSON.stringify(d.q || ""), +d.t || 0, d.e ?? "", +d.a || 0, st.updated_at].join(","); }));
+          await sync();
+          const cell = window.AO17Shape.cell; // атауы не жауабы «=...» болса, Excel оны формула деп орындамасын
+          const lines = [head.map((x) => cell(x)).join(",")].concat(adapt(box._last).students.map((st) => { const d = st.summary || {}; return [st.name || "", st.id, ...(d.r || "").padEnd(ORDER.length, "0").split(""), d.q || "", +d.t || 0, d.e == null ? "" : +d.e || 0, +d.a || 0, st.updated_at].map((x) => cell(x)).join(","); }));
           const a = document.createElement("a");
           a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
           a.download = `cs50kz-${box._last.code}.csv`; a.click();

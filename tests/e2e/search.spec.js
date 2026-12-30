@@ -144,7 +144,9 @@ test("іздеу: қысқа сөз басқа сөздің ішінен таб�
   await start(page);
   await ask(page, "ЖИ");   // «жиын», «жиынтық» емес
   await expect(first(page, "Академиялар")).toHaveAttribute("href", /academy\/ailit\//);
-  for (const t of await page.locator('.search-results [aria-label="Сабақтар"] .sr-h').allTextContents()) expect(t).toMatch(/(^|[^\p{L}])ЖИ($|[^\p{L}])/u);
+  await expect(first(page, "Сабақтар").locator(".sr-h")).toHaveText(/(^|[^\p{L}])ЖИ($|[^\p{L}])/u);
+  for (const g of ["Академиялар", "Сабақтар", "Лекциялар"]) for (const t of await page.locator(`.search-results [aria-label="${g}"] mark`).allTextContents()) expect(t).toMatch(/^жи$/i);
+  for (const t of await page.locator('.search-results [aria-label="Лекциялар"] .sr-t').allTextContents()) expect(t).toMatch(/(^|[^\p{L}])ЖИ($|[^\p{L}])/iu);   // үзінді табылған сөздің өзін көрсетеді
   await ask(page, "ҰБТ");   // «кубты» емес
   await expect(page.locator(".sr-live")).toContainText("«математика» бойынша");
   await ask(page, "хакер");
@@ -152,6 +154,7 @@ test("іздеу: қысқа сөз басқа сөздің ішінен таб�
   await ask(page, "constructor");
   await ask(page, "3×3 анықтауыш");   // формула нәтижеде оқылатын мәтін: «$» пен «\\times» көрінбейді
   await ask(page, "анықтауыш");
+  await expect(first(page, "Академиялар")).toHaveAttribute("href", /\/math\//);   // сабақ саны тең болса, атауы дәлірек сәйкес келгені бірінші
   expect(await page.locator(".search-results").innerText()).not.toMatch(/\$|\\times/);
 });
 
@@ -160,7 +163,7 @@ test("іздеу: тізім келгенше басылған Enter жоғал�
   await start(page);
   const used = () => page.evaluate(() => (JSON.parse(localStorage.getItem("cs50kz:used") || "{}").search ? 1 : 0));
   await page.keyboard.press("Control+k");
-  await page.keyboard.type("бизнес");
+  await page.keyboard.type("бизнес", { delay: 60 });
   await expect(page.locator(".search-modal input")).toHaveValue("бизнес");
   await page.keyboard.press("Control+k");
   await expect(page.locator(".search-modal input")).toHaveValue("бизнес");
@@ -169,7 +172,7 @@ test("іздеу: тізім келгенше басылған Enter жоғал�
   expect(await used()).toBe(1);
   await page.reload();
   await page.keyboard.press("Control+k");
-  await page.keyboard.type("несие");
+  await page.keyboard.type("несие", { delay: 60 });
   await page.keyboard.press("Enter");
   await page.waitForURL(/academy\/finance\//);
 });
@@ -187,6 +190,20 @@ test("іздеу: лекция индексі жүктелмесе, ол тур�
   await page.unroute(/search-index\.js/);
   await page.fill(".search-modal input", "рекурсия");
   await expect(page.locator(".sr-live")).toContainText(/\d+ лекция бөлімі/, { timeout: 20_000 });
+});
+
+test("іздеу: жабық платформада қонаққа «жүктелмеді» емес, кіру сілтемесі шығады", async ({ page }) => {
+  await page.addInitScript(() => { window.AO_GATED = ["assets/data/search-index.js"]; });
+  await page.route(/supabase|assets\/js\/ao\.js/, (r) => r.abort());
+  await start(page);
+  await page.evaluate(() => window.AO17Search.open());
+  await page.fill(".search-modal input", "рекурсия");
+  await expect(page.locator(".sr-live")).toContainText("лекциялардан іздеу үшін сайтқа кір", { timeout: 15_000 });
+  await expect(page.locator('.search-results a[href$="login.html"]')).toContainText("Сайтқа кірсең");
+  await page.fill(".search-modal input", "Cyberchase");
+  await expect(page.locator(".search-hint")).toContainText("Академиялар мен олардың сабақтарынан ізделді");
+  await expect(page.locator('.search-results a[href$="login.html"]')).toBeVisible();
+  await expect(page.locator(".search-modal")).not.toContainText("жүктелмеді");
 });
 
 test("мәзір: Tab мәзірден шықса, ол жабылады; компас басталмаған академияның өз бетінде өзіне сілтемейді", async ({ page }) => {

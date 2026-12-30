@@ -30,7 +30,6 @@ OUTCOME = ("Трейдердің дайындық паспорты: артықш
 KEY = "ao17:trading"
 SCRIPTS = ("assets/js/trading.js",)
 EXTRA_STYLES = ("assets/css/trading.css",)
-HOME_ANCHOR = "market-academies"
 TOOLS = ("edge", "book", "candle", "trend", "levels", "ind", "vol", "costs", "rr", "size", "ruin", "bias", "plan", "game", "review")
 PACK = [
     ("edge", "Артықшылықсыз сауданың нәтижесі симуляторда көрілген", "t01"),
@@ -83,7 +82,7 @@ def game_html(page):
     data = json.dumps(tool_data("game"), ensure_ascii=False).replace("</", "<\\/")
     body = f"""  <div class="layout single">
     <article class="content mk tr-gamepage" id="main" data-mk-key="{KEY}" style="--a:{A1};--a2:{A2}">
-      <p class="ac-crumb"><a href="{pre}index.html#{HOME_ANCHOR}">Академиялар</a> / <a href="index.html">{E(KK)}</a> / Нарық ойыны</p>
+      <p class="ac-crumb"><a href="{pre}academies.html?g=money">Академиялар</a> / <a href="index.html">{E(KK)}</a> / Нарық ойыны</p>
       <header class="mk-hero">
         <h1>Нарық ойыны</h1>
         <p class="mk-en" lang="en">Market Game: Trading Simulator</p>

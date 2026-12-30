@@ -3,7 +3,7 @@
 
 Әр академияның өзегі - AO17 3D зертханасы (academy/3d/<зертхана>/, tools/academy/lab3d.py): дәріс, тест, симуляция.
 Айналасында AO17-нің бар материалы: AO17 CS модульдері, Математика академиясының сабақтары, интерактивті модельдер, CS зертханалары,
-AO17 Senior модульдері. Бет academy/<академия>/index.html; басты беттің карточкалары (<!-- build:tech-academies -->) осы деректен.
+AO17 Senior модульдері. Бет academy/<академия>/index.html; басты бет пен каталогтың карталары (blocks() -> registry.py) осы деректен.
 
 Ереже (tools/academy/tracks.py сияқты): жоқ материалды бар деп көрсетпейміз. Әр сілтеме бар файлға апаруы керек (validate),
 атауы сол беттің өзінен алынады; әзірге жоқ тақырып тек «Жоспарда» бөлімінде, сілтемесіз тұрады.
@@ -165,9 +165,6 @@ for _a in ACADEMIES:
     for _lab in _a["labs"]:
         LAB_HOME[_lab] = (f"academy/{_a['id']}/index.html", _a["kk"])
 
-# Әзірге ашылмаған академиялар (стратегиялық жоспардан): басты бетте тек атауы, сілтемесіз
-PLANNED = []   # Жоспардағы бес дағды академиясы ашылды: tools/academy/career.py, business.py, global_.py, design.py, research.py
-
 
 def kk_num(n):
     """Санның қазақша жазылуы (1-99): 13 -> «он үш»."""
@@ -262,47 +259,26 @@ def stats(a):
             "senior": sum(1 for r in a["found"] + a["deep"] if re.fullmatch(r"s\d\d", r))}
 
 
-# ---------- басты беттің карточкалары ----------
-def cards_html(prefix=""):
-    """<!-- build:tech-academies --> блогы: жеті академияның карточкасы (басты беттегі .ac-card үлгісімен) және Мансап академиясы."""
-    cards = []
-    for i, a in enumerate(ACADEMIES):
+# ---------- академиялардың картасы: каталог, басты бет, іздеу (registry.entries) ----------
+def blocks():
+    """Құрастырылатын академиялар топ бойынша, ретімен: [(registry.GROUPS кілті, [карта, ...]), ...]."""
+    import codeexam as CE
+    import session as SS
+    import skillacad as SA
+    tech = []
+    for a in ACADEMIES:
         st = stats(a)
-        cards.append(f'''      <a class="ac-card" href="{prefix}academy/{a["id"]}/index.html" style="--a:{a["a"]};--a2:{a["a2"]};--i:{i}" data-tech="{a["id"]}">
-        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
-        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true">{a["icon"]}</svg>
-        <span class="ac-name">{E(a["kk"])}</span>
-        <span class="ac-en">{E(a["en"])}</span>
-        <span class="ac-desc">{E(a["card"])}</span>
-        <span class="ac-facts"><b>{st["lessons"]}</b> 3D сабақ <b>{st["quiz"]}</b> тест сұрағы</span>
-        <span class="ac-go">Академияға кіру</span>
-      </a>''')
-    planned = "".join(f"<li>{E(p)}</li>" for p in PLANNED)
-    soon = f'      <p class="ac-soon">Келесі кезекте (әзірге ашылмаған): </p><ul class="ac-soon-l">{planned}</ul>' if PLANNED else ""
-    return f'''<!-- build:tech-academies -->
-    <div class="ac-tech" id="tech-academies">
-      <h3 class="ac-tech-h">Технология академиялары</h3>
-      <p class="ac-tech-p">Әр академияның өзегі - 3D зертхана: процессордың, желінің, дерекқордың, нейрон желісінің ішін симуляцияда өз қолыңмен зерттейсің. Айналасында AO17 CS сабақтары, математика, модельдер және жоба.</p>
-      <div class="ac-grid ac-grid-t">
-{chr(10).join(cards)}
-      </div>
-{soon}
-      <p class="ac-soon-f"><a href="{prefix}programs.html#early">{"Ашылғанда хабар алу" if PLANNED else "Келесі академияны ұсыну"}</a> · <a href="{prefix}academy/3d/index.html">Барлық 3D зертханалар</a></p>
-    </div>
-{skill_cards_html(prefix)}
-{pro_cards_html(prefix)}
-{intl_cards_html(prefix)}
-{session_cards_html(prefix)}
-{future_cards_html(prefix)}
-{market_cards_html(prefix)}
-{d8_cards_html(prefix)}
-    <!-- /build:tech-academies -->'''
+        tech.append({"id": a["id"], "href": f'academy/{a["id"]}/index.html', "kk": a["kk"], "en": a["en"], "desc": a["card"],
+                     "facts": f'<b>{st["lessons"]}</b> 3D сабақ <b>{st["quiz"]}</b> тест сұрағы', "a": a["a"], "a2": a["a2"], "icon": a["icon"]})
+    return [("tech", tech), ("skill", [SA.card(S) for S in skill_academies()]), ("pro", [SA.card(S) for S in pro_academies()]),
+            ("intl", [CE.card()]), ("uni", [SS.card()]), ("future", [SA.card(S) for S in future_academies()]),
+            ("market", [SA.card(S) for S in market_academies()]), ("d8", [SA.card(S) for S in d8_academies()])]
 
 
 # ---------- академияның беті ----------
 def _link(r, pre, cls="acx-item"):
     x = resolve(r)
-    lock = ' <span class="acx-lock">доступпен</span>' if gated(x["href"]) else ""
+    lock = ' <span class="acx-lock">кіру керек</span>' if gated(x["href"]) else ""
     meta = " · ".join(t for t in (x["kind"], x["note"]) if t)
     return (f'<li class="{cls}"><a href="{pre}{E(x["href"])}"><b>{E(x["title"])}</b>'
             f'<small>{E(meta)}{lock}</small></a></li>')
@@ -322,7 +298,7 @@ def _lab_section(lab_id, pre, no):
                     for k, L in enumerate(ls, 1))
     mins = sum(L.get("estimatedMinutes", 10) for L in ls)
     return (f'<li class="acx-stage"{" id=" + chr(34) + "lab" + chr(34) if no == 1 else ""}><div class="l3-lab acx-lab" id="lab-{lab_id}" style="--lc:{color}">'
-            f'<details open><summary><h3>{E(name)}</h3><span class="hb-sd">3D зертхана, <span lang="en">{E(lab["title"])}</span>{". " + E(lab["inside"]) if lab.get("inside") else ""}</span>'
+            f'<details open><summary><h3>{E(name)}</h3><span class="hb-sd">3D зертхана, <span lang="en">{E(lab["title"])}</span>{". " + E(lab["inside"].rstrip(".")) + "." if lab.get("inside") else ""}</span>'
             f'<span class="hb-sm">{len(ls)} сабақ, ≈{str(round(mins / 60, 1)).replace(".0", "").replace(".", ",")} сағат<span class="l3-labp" aria-live="polite"></span></span></summary>'
             f'<ol class="acx-list l3-lessons" style="--r:{-(-len(ls) // 2)}">{items}</ol>'
             f'<p class="l3-labn"><a href="{pre}academy/3d/app/index.html#{lab_id}">Зертхананы 3D қолданбада ашу</a></p></details></div></li>')
@@ -366,7 +342,7 @@ def page_html(a, page):
         f'<li><a href="{pre}{E(resolve(r)["href"])}">{E(resolve(r)["title"])}</a></li>' for r in refs) + "</ul></li>" for t, refs in steps)
     stages = [ST.stage_html("found", "Негіз", "Бастамас бұрын: осы академияға керек бағдарламалау мен математика. Білетін тақырыпты өткізіп жібер.", f"{len(a['found'])} сабақ", listed(a["found"])),
               *[_lab_section(x, pre, k) for k, x in enumerate(a["labs"], 1)],
-              ST.stage_html("deep", "Тереңдету", "Зертханадан кейін: AO17 Senior модульдері, модельдер мен құралдар. «Доступпен» белгісі бар сабақ жабық платформада ашылады.", f"{len(a['deep'])} бөлім", listed(a["deep"]))]
+              ST.stage_html("deep", "Тереңдету", "Зертханадан кейін: AO17 Senior модульдері, модельдер мен құралдар. «Кіру керек» белгісі бар сабақ мектеп аккаунтымен ашылады.", f"{len(a['deep'])} бөлім", listed(a["deep"]))]
     path = ST.path_html({
         "course": (len(a["labs"]), "3D курс", ", ".join(names), f"#lab-{a['labs'][0]}"),
         "module": (len(stages), "модуль", ", ".join(["Негіз", *names, "Тереңдету"]), "#route"),
@@ -386,12 +362,12 @@ def page_html(a, page):
     wall = ST.wall_html("Бір тақырып, бірнеше жол", "Алдымен көріп түсін, сосын оқы, модельді өзің бапта, соңында өзіңді тексер. Кезекті сабағыңнан ашылады.", cells)
     facts = [(st["lessons"], "3D сабақ"), (st["quiz"], "тест сұрағы"), (f"≈{st['hours']}", "сағат")] + ([(st["senior"], "Senior модуль")] if st["senior"] else [])
     hero = ST.hero_html(a["kk"], a["en"], ST.lede(a["id"], a["lede"]), a["icon"], url(first), facts, "data-acx-prog", _film(a["id"], pre), "        " + _covers(a, pre))
-    plan = ST.class_html(f"Бір 3D сабақтың дайын жоспары. Мысалы - «{E(L3.kk(first))}».", [
+    plan = ST.class_html(f"Бір 3D сабақтың дайын жоспары. Мысал: «{E(L3.kk(first))}».", [
         ("Кино-түсіндіру", "Тақтада бірге көресіңдер. Әр көріністен кейін бір оқушы өз сөзімен айтады.", url(first, "#s-film")),
         ("Дәріс жұппен", "Жұптар бір қадамнан оқып, бір-біріне түсіндіреді.", url(first, "#s1")),
         ("3D симуляция", "Топ бір параметрді өзгертіп, алдымен болжайды, сосын тексереді.", f"{app}#{first['id']}"),
         ("Жобаға көпір", f"Академия жобасының қай қадамына керек екенін талқылау: «{E(ptitle)}».", "#project"),
-        ("Шығу тесті", f"Әркім өзі: {len(first['steps'][-1].get('quiz', [])) or L3.quiz_total(first)} сұрақ, түсіндірмесі бірден шығады.", url(first, f"#s{len(first['steps'])}"))], ST.CLASS_LAB,
+        ("Шығу сұрақтары", f"Әркім өзі: {len(first['steps'][-1].get('quiz', [])) or L3.quiz_total(first)} сұрақ, түсіндірмесі бірден шығады.", url(first, f"#s{len(first['steps'])}"))], ST.CLASS_LAB,
         f'Мектеп аккаунтымен кірген сыныптың шешкен сұрақ саны <a href="{pre}teacher.html">мұғалім кабинетінде</a> көрінеді.')
     pro = "".join(f'<p class="acx-gi" id="pro-{x["id"]}">Осы бағыттың толық картасы: <a href="{pre}academy/pro/{x["id"]}.html"><span lang="en">{E(x["en"])}</span> кәсіби бағдарламасы</a>.</p>'
                   for x in PR.PROGRAMS if x["home"] == a["id"])
@@ -453,21 +429,6 @@ def pro_academies():
     return [automation, mobile, qa]
 
 
-def pro_cards_html(prefix=""):
-    import programs as PR
-    import skillacad as SA
-    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(pro_academies()))
-    t = PR.totals()
-    return f'''    <div class="ac-skills ac-pro" id="pro-academies">
-      <h3 class="ac-tech-h">Кәсіби IT академиялары</h3>
-      <p class="ac-tech-p">AO17 Global IT Academy: нөлден халықаралық IT мансабына апаратын {t["programs"]} кәсіби бағдарлама. Үшеуі жаңа академия болып ашылады, қалғаны жоғарыдағы технология академияларының ішінде. Әр сабақ - 7 кезеңді шағын кәсіби тәжірибе.</p>
-      <div class="ac-skill-grid">
-{cards}
-      </div>
-      <p class="ac-soon-f"><a href="{prefix}academy/pro/index.html">10 кәсіби бағдарламаның картасы</a></p>
-    </div>'''
-
-
 def future_academies():
     """Болашақ академиялары: пәндерді бір миссияда біріктіретін World Simulator және болашақ технологиялары (skillacad қозғалтқышы, 7 кезеңді сабақ)."""
     import agi
@@ -478,110 +439,20 @@ def future_academies():
     return [world, agi, robotics, quantum, futuresys]
 
 
-FUTURE_TOPICS = {"world": "кәсіби әлем симуляторы", "agi": "жасанды интеллектті зерттеу", "robotics": "робототехника",
-                 "quantum": "кванттық есептеу", "future": "болашақ жүйелері"}
-
-
-def future_cards_html(prefix=""):
-    """Басты беттің #future-academies блогы: Болашақ академиялары."""
-    import skillacad as SA
-    fa = future_academies()
-    topics = [FUTURE_TOPICS[S.ID] for S in fa]
-    lst = topics[0] if len(topics) == 1 else f'{", ".join(topics[:-1])} және {topics[-1]}'
-    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(fa))
-    return f'''    <div class="ac-skills ac-future" id="future-academies">
-      <h3 class="ac-tech-h">Болашақ академиялары</h3>
-      <p class="ac-tech-p">Ертеңгі мамандықтарға бүгін дайындайтын {kk_num(len(fa))} академия: {lst}. Әр сабақ - 7 кезеңді миссия және браузерде жұмыс істейтін зертхана.</p>
-      <div class="ac-skill-grid">
-{cards}
-      </div>
-    </div>'''
-
-
-def intl_cards_html(prefix=""):
-    """Ағылшын тіліндегі жеке академия (Code Exam Academy): басты беттің #intl-academies блогы."""
-    import codeexam as CE
-    return f'''    <div class="ac-skills ac-intl" id="intl-academies">
-      <h3 class="ac-tech-h">Ағылшын тіліндегі академия</h3>
-      <p class="ac-tech-p">Халықаралық бағыт: шетелдегі не ағылшын тілінде оқытатын университеттің бағдарламалау емтиханына C++ және Java тілдерінде нөлден дайындайтын жеке академия. Мазмұны мен оқыту әдісі өзінікі, сабақтар ағылшынша.</p>
-      <div class="ac-skill-grid">
-{CE.card_html(prefix)}
-      </div>
-    </div>'''
-
-
-def session_cards_html(prefix=""):
-    """Университет студентіне арналған академия (Сессия академиясы): басты беттің #session-academies блогы."""
-    import session as SS
-    return f'''    <div class="ac-skills ac-intl" id="session-academies">
-      <h3 class="ac-tech-h">Университет студентіне</h3>
-      <p class="ac-tech-p">Аралық бақылау (1- және 2-рубежка) мен сессияға жоспармен дайындық: бағдарламалау мен математикадан уақытпен өтетін сынақ, 100 балдық баға, әлсіз тақырыптар және қорытынды баға калькуляторы.</p>
-      <div class="ac-skill-grid">
-{SS.card_html(prefix)}
-      </div>
-    </div>'''
-
-
 def market_academies():
-    """Нарық академиялары: Трейдинг академиясы және бонус Акциялар академиясы (skillacad қозғалтқышы, басты беттің #market-academies блогы)."""
+    """Нарық академиялары: Трейдинг академиясы және бонус Акциялар академиясы (skillacad қозғалтқышы)."""
     import stocks
     import trading
     return [trading, stocks]
 
 
-def market_cards_html(prefix=""):
-    import skillacad as SA
-    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(market_academies()))
-    return f'''    <div class="ac-skills ac-market" id="market-academies">
-      <h3 class="ac-tech-h">Нарық: трейдинг және акциялар</h3>
-      <p class="ac-tech-p">Трейдингті нөлден үйрену және ойын ақшасымен жасанды нарықта практика, бонус ретінде акция мен ұзақ мерзімді инвестицияның әліппесі. Бұл - білім беру, қаржылық кеңес емес: нақты сауда, брокерге сілтеме және тіркелу жоқ.</p>
-      <div class="ac-skill-grid">
-{cards}
-      </div>
-      <p class="ac-soon-f"><a href="{prefix}academy/trading/game.html">Нарық ойынын ашу</a></p>
-    </div>'''
-
-
 def d8_academies():
-    """8D академиясы (skillacad қозғалтқышы, басты беттің #d8-academies блогы). 3D зертханадан кейінгі оқыту форматы:
+    """8D академиясы (skillacad қозғалтқышы). 3D зертханадан кейінгі оқыту форматы:
     толқын мен дыбыс (мектеп физикасы) және 8D университетінің екі курсы - бағдарламалық инженерия (SE) мен ақпараттық жүйелер (IS)."""
     import waves
     import uni_se
     import uni_is
     return [waves, uni_se, uni_is]
-
-
-def d8_cards_html(prefix=""):
-    import skillacad as SA
-    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(d8_academies()))
-    return f'''    <div class="ac-skills ac-d8" id="d8-academies">
-      <h3 class="ac-tech-h">8D академиясы</h3>
-      <p class="ac-tech-p">3D зертханадан кейінгі қадам: әр ұғымды сегіз өлшеммен үйренесің - оқиға, болжам, қолмен басқарылатын симуляция, дыбыс, тірі формула, код, деңгейі өзіңе бейімделетін есептер және аралықты қайталау. Тақырыптары: толқын мен дыбыс, сондай-ақ 8D университетінің екі курсы - бағдарламалық инженерия (SE) және ақпараттық жүйелер (IS): терең дәріс, шешімі жасырын есептер жинағы және өзің айналдыратын 3D модель.</p>
-      <div class="ac-skill-grid">
-{cards}
-      </div>
-    </div>'''
-
-
-# Басты беттегі «Дағды академиялары» абзацы: skill_academies() ретімен әр академияның тақырыбы
-SKILL_TOPICS = {"career": "жұмысқа орналасу", "business": "өз ісің", "global": "әлемдік нарық", "design": "дизайн",
-                "research": "ғылыми жоба", "finance": "қаржылық сауаттылық", "ailit": "ЖИ сауаттылығы"}
-
-
-def skill_cards_html(prefix=""):
-    import skillacad as SA
-    sk = skill_academies()
-    missing = [S.ID for S in sk if S.ID not in SKILL_TOPICS]
-    assert not missing, f"SKILL_TOPICS-ке тақырып қосыңыз: {missing}"
-    topics = [SKILL_TOPICS[S.ID] for S in sk]
-    cards = "\n".join(SA.card_html(S, prefix, i) for i, S in enumerate(sk))
-    return f'''    <div class="ac-skills" id="{SA.HOME_ANCHOR}">
-      <h3 class="ac-tech-h">Дағды академиялары</h3>
-      <p class="ac-tech-p">Үйренгеніңді іске асыратын {kk_num(len(sk))} академия: {", ".join(topics[:-1])} және {topics[-1]}. Әр сабақта бір интерактив құрал, соңында дайын құжаттар пакеті.</p>
-      <div class="ac-skill-grid">
-{cards}
-      </div>
-    </div>'''
 
 
 def skill_pages(page):
@@ -603,13 +474,6 @@ def skill_validate():
 def pages(page):
     import programs as PR
     return [page_html(a, page) for a in ACADEMIES] + PR.pages(page)
-
-
-def home_marker(text):
-    """Басты беттің академия саны: қолмен жазылған карточкалар + құрастырылатын блок (жеті технология академиясы және Мансап академиясы).
-    Блок әлі енгізілмесе де дұрыс: оның карточкалары cards_html()-дің өзінен саналады."""
-    rest = re.sub(r"<!-- build:tech-academies -->.*?<!-- /build:tech-academies -->", "", text, flags=re.S)
-    return len(re.findall(r'<span class="ac-name">', rest)) + len(re.findall(r'<span class="ac-name">', cards_html()))
 
 
 def validate():

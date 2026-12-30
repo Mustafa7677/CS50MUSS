@@ -18,6 +18,7 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
+  const still = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;   // қозғалыс азайтылса, «Үйрету» аралық кадрсыз бірден есептейді
   // Канвас: CSS өлшемі бойынша, айқын пиксельмен; түстер беттің тақырыбынан
   function canvas(cv) {
     const r = window.devicePixelRatio || 1, W = cv.width, H = cv.height;
@@ -74,7 +75,7 @@
       const ls = [];
       const msg = root.querySelector("[data-msg]");
       msg.textContent = "";
-      timer = setInterval(() => {
+      const tick = () => {
         let gw = 0, gb = 0;
         X.forEach((x, i) => { const e = w * x + b - Y[i]; gw += 2 * e * x; gb += 2 * e; });
         w -= lr * gw / n; b -= lr * gb / n; step++;
@@ -89,8 +90,12 @@
           if (hit) st.ok = true;
           msg.textContent = div ? "Қате өсіп кетті: оқу жылдамдығы тым үлкен, модель жарылды." : hit ? `Мақсатқа ${hit}-қадамда жеттің ✓` : "60 қадам жетпеді: модель дұрыс бағытта, бірақ баяу.";
           h.put("gd", st); table();
+          return true;
         }
-      }, 35);
+        return false;
+      };
+      if (still()) while (!tick());
+      else timer = setInterval(tick, 35);
     });
     drawFit(0, 0); drawLoss([]); table();
   };
@@ -159,8 +164,9 @@
       let ep = 0;
       const msg = root.querySelector("[data-msg]");
       msg.textContent = "";
+      const fast = still();
       const tick = () => {
-        for (let i = 0; i < 50 && ep < D.epochs; i++, ep++) epoch(lr);
+        for (let i = 0; (fast || i < 50) && ep < D.epochs; i++, ep++) epoch(lr);
         draw();
         const a1 = acc(TR), a2 = acc(TE);
         root.querySelector("[data-st]").innerHTML = `${ep} дәуір: оқу <b>${pct(a1)}</b> · тест <b>${pct(a2)}</b>`;

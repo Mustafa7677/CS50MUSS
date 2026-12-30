@@ -18,7 +18,7 @@ const fmt = (page) => page.evaluate(() => { const k = document.querySelector("[d
 const num = (page, ok = true) => page.evaluate((good) => {
   const D = JSON.parse(document.getElementById("wg-data").textContent), q = document.querySelector(".ug [data-q] p").textContent, bs = [...document.querySelectorAll(".ug [data-j]")];
   const by = (a, i) => a.find((x) => x[i].trim() === q.trim()), t = by(D.terms, 2), f = by(D.facts, 0), s = by(D.sort.items, 0), z = by(D.quiz, 0);
-  const a = t ? t[0] : f ? (f[1] ? "Дұрыс" : "Бұрыс") : s ? D.sort.bins[s[1]] : z[1][z[2]];
+  const a = t ? t[0] : f ? (f[1] ? "Рас" : "Жалған") : s ? D.sort.bins[s[1]] : z[1][z[2]];
   return bs.findIndex((b) => ((b.querySelector(".ug-nm") || b.querySelector("span")).textContent.trim() === a) === good) + 1;
 }, ok);
 const answer = async (page, ok = true) => { await page.keyboard.press(String(await num(page, ok))); await expect(page.locator(".ug [data-nx]")).toBeVisible(); };
@@ -29,7 +29,7 @@ async function rest(page) {
     const D = JSON.parse(document.getElementById("wg-data").textContent), by = (a, i, q) => a.find((x) => x[i].trim() === q);
     for (let i = 0; i < 80 && !document.querySelector(".ug-end"); i++) {
       const q = document.querySelector(".ug [data-q] p").textContent.trim(), t = by(D.terms, 2, q), f = by(D.facts, 0, q), s = by(D.sort.items, 0, q), z = by(D.quiz, 0, q);
-      const a = t ? t[0] : f ? (f[1] ? "Дұрыс" : "Бұрыс") : s ? D.sort.bins[s[1]] : z[1][z[2]];
+      const a = t ? t[0] : f ? (f[1] ? "Рас" : "Жалған") : s ? D.sort.bins[s[1]] : z[1][z[2]];
       [...document.querySelectorAll(".ug [data-j]")].find((b) => (b.querySelector(".ug-nm") || b.querySelector("span")).textContent.trim() === a).click();
       document.querySelector(".ug [data-nx]").click();
     }
@@ -236,7 +236,7 @@ test("сақтау бүлінсе де ойналады; қос басу кел�
   const q = await page.locator(".ug [data-q] p").textContent(), f = D.facts.find((x) => x[0] === q);
   await answer(page, true);
   // жауаптың дұрыстығы мен тұжырымның дұрыс-бұрысы бөлек айтылады
-  await expect(page.locator(".ug-note")).toContainText("Таптың. Тұжырым " + (f[1] ? "дұрыс." : "бұрыс."));
+  await expect(page.locator(".ug-note")).toContainText("Таптың. Тұжырым " + (f[1] ? "рас." : "жалған."));
   // бет тым төмен жылжыған: келесі сұрақта есептегіш пен сұрақ жабысқақ жолақтан төмен тұрады
   await page.evaluate(() => { const b = document.querySelector(".ug [data-nx]").getBoundingClientRect(); scrollBy({ top: b.top - 300, behavior: "instant" }); });
   await page.locator(".ug [data-nx]").click();

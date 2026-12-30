@@ -238,6 +238,7 @@ def term_text(t, auto):
 
 @functools.lru_cache(maxsize=1)
 def math_lessons():
+    import math_defs as MD
     import math_plan as MP
     cache, out = {}, {}
     for fp in sorted((ROOT / "math" / "lectures").glob("week-*.html"), key=lambda p: int(p.stem[5:])):
@@ -251,7 +252,8 @@ def math_lessons():
         auto = any(f"({x['en']})".lower() in x["def"].lower() for x in cache[slug][0])
         terms, cards = [], []
         for t in tr:
-            nm, en, two = t["kz"], t["en"], term_text(t, auto)
+            nm, en, hand = t["kz"], t["en"], MD.own(slug, t)
+            two = (hand, mask(nm, en, cut(hand, 200))) if hand else term_text(t, auto)
             if two:
                 terms.append((nm, en, two[1], ""))
                 cards.append((nm, nm, en if en != nm else "", two[0], ""))

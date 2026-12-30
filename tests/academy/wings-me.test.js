@@ -237,3 +237,27 @@ test("жеңіл формат: қанат өз ағынына түседі, ле
   assert.deepStrictEqual(Object.keys(JSON.parse(db["ao17:prog"]).fmt.w).sort(), ["cpp-week-0", "x-week-1"]);
   assert.ok(!("ao17:programming" in db));
 });
+
+test("қате кеткен сұрақ: бүгінгісі саналады, тестінен құлаған сабақ басталған болады, екі құрылғы біріккенде түзетілгені қайта тірілмейді", () => {
+  const m = { "b02.b1abc": { box: 1, due: day(0), n: 1 }, "b02.q1abc": { box: 2, due: day(-3), n: 2 }, "b01.f1abc": { box: 3, due: day(1), n: 3 }, "b01.tбұзық": { box: 1, due: day(0), n: 1 }, "b01.t2": "бұзық" };
+  const get = (o) => (k) => (k in o ? JSON.stringify(o[k]) : null), A = { "ao17:business": { fmt: { m } } };
+  const R = M.read(get(A), { catalog: CAT, now: NOW }), b = R.list.find((a) => a.id === "business");
+  assert.deepStrictEqual([R.miss, R.missAll, b.miss, b.missAll, b.missHref, b.started], [1, 2, 1, 2, "academy/business/review.html", true]);
+  assert.deepStrictEqual([b.cur.id, b.cur.kind], ["b02", "begun"]);
+  const p = JSON.parse(JSON.stringify(M.pack(get(A))));
+  assert.ok(!/бұзық/.test(JSON.stringify(p)));
+  assert.deepStrictEqual(M.unpack(p)["ao17:business"].fmt.m, { "b02.b1abc": m["b02.b1abc"], "b02.q1abc": m["b02.q1abc"], "b01.f1abc": m["b01.f1abc"] });
+  const B = { "ao17:business": { fmt: { m: { "b02.b1abc": { box: 3, due: day(0), n: 3 }, "b01.f1abc": { box: 1, due: day(6), n: 1 }, "b03.q9": { box: 1, due: day(-1), n: 1 } } } } };
+  for (const [x, y] of [[A, B], [B, A]]) {
+    const o = M.mergeKey("ao17:business", x["ao17:business"], y["ao17:business"]).fmt.m;
+    assert.deepStrictEqual([o["b02.b1abc"].box, o["b01.f1abc"].box, o["b03.q9"].box, o["b02.q1abc"].box], [3, 3, 1, 2]);
+  }
+});
+
+test("сабақ тесті күндікте бір-ақ рет: бет жазған әрекет пен тесттің уақыты қосылып кетпейді", () => {
+  const t = NOW - 60e3, o = { "ao17:business": { lessons: { b01: { quiz: true, at: day(0), t } } }, "cs50kz:days": { [M.dayKey(t)]: 1 } };
+  const get = (k) => (k in o ? JSON.stringify(o[k]) : null);
+  assert.strictEqual(M.days(get, { now: NOW })[M.dayKey(t)], 1);
+  delete o["cs50kz:days"];
+  assert.strictEqual(M.days(get, { now: NOW })[M.dayKey(t)], 1);
+});

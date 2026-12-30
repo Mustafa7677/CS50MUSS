@@ -8,7 +8,7 @@ PACK (қорытынды пакет), PLANNED, TOOLS, KEY (localStorage кілт
 Жаңа академия қосу: мазмұн модулі + спецификация модулі + SKILL_ACADEMIES тізіміне бір жол (academies.py).
 Кәсіби IT академиялары (automation.py, academies.pro_academies) де осы қозғалтқышпен жасалады: олардың сабағында «mission» өрісі
 болса, бет 7 кезеңнен тұрады (programs.LESSON_FLOW): миссия, терең теория, визуал зертхана, қадамдық практика, дербес тапсырма,
-debugging, бағалау. Спецификацияда EXTRA_STYLES (қосымша CSS) пен HOME_ANCHOR (басты беттегі блок) болуы мүмкін.
+debugging, бағалау. Спецификацияда EXTRA_STYLES (қосымша CSS) болуы мүмкін.
 """
 import hashlib
 import html
@@ -21,7 +21,6 @@ import wingkit as WK  # noqa: E402  («Бір сабақ - сегіз қанат
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 SITE = "https://mustafa7677.github.io/CS50MUSS/"
-HOME_ANCHOR = "skill-academies"   # басты беттегі «Жұмыс, бизнес және әлемдік нарық» блогы
 
 
 def lesson_no(S, L):
@@ -67,10 +66,6 @@ def _catalog(S):
     """Каталогтағы академияның бағыты (academies.html?g=...): «Академиялар» жол сілтемесі сол бағытты ашады."""
     import registry as RG
     return f"academies.html?g={RG.DIRECTION_OF_ID.get(S.ID, 'edu')}"
-
-
-def _anchor(S):
-    return getattr(S, "HOME_ANCHOR", HOME_ANCHOR)
 
 
 def _flow_html(S, L):
@@ -261,18 +256,27 @@ def _practice(S, ST, pre):
 
 
 def _class(S, ST, pre):
-    """«Сыныпта қолдану»: жоспардың бес бөлігі - бірінші дайын сабақтың форматтары."""
+    """«Сыныпта қолдану»: бірінші дайын сабақтың 45 минуты. Қадамдары мен минуты тақта режимі мен басылған жоспардағымен бір есептен (ST.schedule)."""
+    import wingplan as WP
     L = next((x for x in S.CC.LESSONS if WK.of(S, x)), None)
     if not L:
         return ""
-    p = L["id"] + ".html"
-    steps = [("Сабақ-фильм", "Тақтада, «Слайд» режимінде. Ортасындағы сұрақта сынып қол көтеріп болжайды.", p + "#wp-f"),
-             ("Комиксті талдау", "Жұппен: кейіпкер қай жерде қателесті, дұрысы қандай еді?", p + "#wp-c"),
-             ("Топтық жағдаят", "Үш-төрт адамнан. Әр қадамда ортақ шешім, соңында салдарын салыстыру.", p + "#wp-s"),
-             ("Командалық ойын", "Екі команда кезекпен жауап береді. Сұрақтары осы сабақтан.", p + "#wp-g"),
-             ("Шығу тесті", f"Әркім өзі: {len(L['quiz'])} сұрақ, қатесінің түсіндірмесі бірден шығады.", p + "#quiz")]
-    return ST.class_html(f"Сабақтың форматтарынан құралған дайын жоспар. Мысалы - {lesson_no(S, L)}-сабақ, «{E(L['kk'])}».", steps, ST.CLASS_WINGS,
-                         f'<a class="btn secondary" href="{p}?taqta=1">Тақта режимінде ашу</a> <a href="{pre}komekshi.html?lesson={S.ID}/{L["id"]}">Уақытын өзіңе лайықтап, жоспарды басып шығару</a></p>'
+    w = WK.of(S, L)
+    p, d = L["id"] + ".html", WP.wings(S, L, w)
+    do = {"start": ("Мақсатты оқып, бір даулы сөйлемге қол көтеріп дауыс береді." if any(not x[1] for x in d["x"]) else "Мақсатты бірге оқиды.", ""),
+          "film": (f"«{d['f'][0]}», {ST.mmss(d['f'][1])}." + (" Ортасындағы сұраққа жауапты сынып болжайды." if len(d["f"]) > 3 else ""), "#wp-f"),
+          "comic": (f"{d['c'][1]} кадр. Соңғысын ашпай тұрып, кейіпкердің не айтарын болжайды.", "#wp-c"),
+          "fig": ("Басты сызбаны бір сөйлеммен оқиды, түсіндірмесі содан кейін ашылады.", "#" + min((x[0] for x in w.get("fig") or ()), default="wings")),
+          "case": (f"4-5 адамнан топ құрып, {d['s'][2]} шешім қабылдайды, әрқайсысының салдарын көреді.", "#wp-s"),
+          "model": (f"{re.sub(r"[^.?!]$", r"\g<0>.", d['m'][0][:1].upper() + d['m'][0][1:])} {d['m'][1]} үзіндінің әрқайсысы неге солай жазылғанын айтады.", "#model"),
+          "tool": ("Өз дерегін айтып, нәтижесін болжайды.", "#tool"),
+          "game": ("Екі топ кезекпен жауап беріп, арқан тартысады.", "#wp-g"),
+          "exit": ("Үш сұраққа қол көтеріп жауап береді, себебі бірден шығады.", "#quiz"),
+          "end": ("Бастапқы сөйлемге қайта оралып, үй тапсырмасының QR-кодын сканерлейді.", "#after")}
+    plan = ST.schedule([k for k in do if (k != "fig" or d.get("fig")) and (k != "tool" or L.get("tool_title"))], d["f"][1], d["s"][2])
+    return ST.class_html(f"Сабақтың форматтарынан құралған дайын жоспар. Мысал: {lesson_no(S, L)}-сабақ, «{E(L['kk'])}». Тақта режимі де, басып шығарылатын жоспар да осы қадамдармен жүреді, керегін өзіңіз таңдап, 45 не 20 минутқа бейімдейсіз.",
+                         [(t, do[k][0], p + do[k][1]) for k, t, _ in plan], [m for *_, m in plan],
+                         f'<a class="btn secondary" href="{p}?taqta=1">Тақта режимінде ашу</a> <a href="{pre}komekshi.html?lesson={S.ID}/{L["id"]}">Уақытын өзіңізге лайықтап, жоспарды басып шығару</a></p>'
                          f'<p class="hb-foot">Үйге: <a href="{p}#after">сабақтың бір беттік конспектісі</a>, оны басып шығаруға болады. Сыныптың прогресі <a href="{pre}teacher.html">мұғалім кабинетінде</a>.')
 
 
@@ -344,7 +348,7 @@ def index_html(S, page, siblings=()):
 {hero}{_wall(S, ST, st, ws)}{ST.route_html(f"{len(mods)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{show}{_practice(S, ST, pre)}      <section class="mk-pack" id="pack" aria-labelledby="h-pack">
         <div><p class="hb-k">Қорытынды жоба</p><h2 id="h-pack">{E(S.PACK_TITLE)}</h2>
           {"".join(f"<p>{E(x.strip())}</p>" for x in re.split(r"(?=\b\d-модульдің соңында)", S.OUTCOME) if x.strip())}
-          <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p></div>
+          <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)} дайын</p></div>
         <div><ol class="mk-pack-l">{pack}</ol><p class="hb-foot">{E(S.PACK_LEAD)}</p></div>
       </section>
 {_class(S, ST, pre)}{ST.folds_html(folds)}{ST.related_html(S.ID, pre, tail)}    </article>
@@ -358,17 +362,11 @@ def index_html(S, page, siblings=()):
 
 
 # ---------------------------------------------------------------- басты беттің карточкасы
-def card_html(S, prefix="", i=0):
+def card(S):
+    """Академияның картасы (registry.entries): атауы, сипаттамасы, нақты сандары."""
     st = stats(S)
-    return f'''      <a class="ac-card ac-card-x" id="{S.ID}-academy" href="{prefix}academy/{S.ID}/index.html" style="--a:{S.A1};--a2:{S.A2};--i:{i}" data-skill="{S.ID}">
-        <span class="ac-world" aria-hidden="true"></span><span class="ac-door dl" aria-hidden="true"></span><span class="ac-door dr" aria-hidden="true"></span>
-        <svg class="ac-ico" viewBox="0 0 48 48" aria-hidden="true">{S.ICON}</svg>
-        <span class="ac-name">{E(S.KK)}</span>
-        <span class="ac-en">{E(S.EN)}</span>
-        <span class="ac-desc">{E(S.CARD)}</span>
-        <span class="ac-facts"><b>{st["lessons"]}</b> сабақ <b>{st["tools"]}</b> интерактив құрал</span>
-        <span class="ac-go">Академияға кіру</span>
-      </a>'''
+    return {"id": S.ID, "href": f"academy/{S.ID}/index.html", "kk": S.KK, "en": S.EN, "desc": S.CARD,
+            "facts": f'<b>{st["lessons"]}</b> сабақ <b>{st["tools"]}</b> интерактив құрал', "a": S.A1, "a2": S.A2, "icon": S.ICON}
 
 
 def pages(S, page, siblings=()):
@@ -394,7 +392,7 @@ def validate(S):
             if not (0 <= ok < len(opts)) or len(set(opts)) != len(opts) or not why:
                 errs.append(f"{w}: тест сұрағы қате: {q[:40]}")
         for h, _ in L["links"]:
-            if not (AC.ROOT / h.split("#")[0]).exists():
+            if not (AC.ROOT / re.split(r"[?#]", h)[0]).exists():
                 errs.append(f"{w}: сілтеме жоқ бетке: {h}")
         htmls = L["body"] + [L["example"]]
         if "mission" in L:

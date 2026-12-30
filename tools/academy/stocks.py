@@ -27,7 +27,6 @@ OUTCOME = ("Инвестордың бір беттік жоспары: мақс�
 KEY = "ao17:stocks"
 SCRIPTS = ("assets/js/stocks.js",)
 EXTRA_STYLES = ("assets/css/trading.css",)
-HOME_ANCHOR = "market-academies"
 TOOLS = ("own", "market", "index", "broker", "fees", "div", "pe", "basket", "horizon", "iplan")
 PACK = [
     ("own", "Үлес пен нарықтық құн есептелген", "s01"),

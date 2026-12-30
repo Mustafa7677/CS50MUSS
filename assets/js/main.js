@@ -11,6 +11,7 @@
   // Сабақ беті - тыныш: «кино» қабаты (кадр ауысуы, сахналар, ашылу) тек басқа беттерде.
   // Кадр ауысуын CSS өшіреді (style.css: :root.is-lesson::view-transition-*); skipTransition() қолданбаймыз - ол уәдені қабылдамай, консольге қате шығарады
   if (PAGE) document.documentElement.classList.add("is-lesson");
+  try { if (localStorage.getItem("ao17:auth")) document.documentElement.classList.add("is-in"); } catch (e) {}   // кірген адамға «кіру керек» белгісі керек емес
 
   // Ашық метрикалар (metrics.html): cookie-сіз жалпы санақ. Жіберілетіні тек (түр, академия не бет жолы):
   // ID, IP, құрылғы туралы ештеңе жоқ. Әр түр құрылғыда күніне бір рет. Тек түпнұсқа мекенжайда; DNT/GPC не
@@ -75,6 +76,8 @@
   } catch (e) {}
 
   // Оқу баптаулары (қаріп өлшемі, жол аралығы, ені, анимация)
+  // түс белгісі: жарыққа ауыстыратын күн, қараңғыға ауыстыратын ай (tools/build.py nav_block-тағы аймен бір сурет)
+  const themeIco = (sun) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sun ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>' : '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/>'}</svg>`;
   const PREF_KEY = "cs50kz:prefs";
   function applyPrefs(pr) {
     root.style.setProperty("--fs", pr.fs + "px");
@@ -89,13 +92,12 @@
   }
   function loadPrefs() {
     const pr = readJson(PREF_KEY, {});
-    return { fs: pr.fs || 17, lh: pr.lh || 1.7, cw: pr.cw || 760, rm: !!pr.rm, hc: !!pr.hc, rd: !!pr.rd, fv: !!pr.fv, cr: !!pr.cr };
+    const n = (v, d) => (+v > 0 && +v < 5000 ? +v : d);   // тек сан: мәндер стильге де, бетке де шығады
+    return { fs: n(pr.fs, 17), lh: n(pr.lh, 1.7), cw: n(pr.cw, 760), rm: !!pr.rm, hc: !!pr.hc, rd: !!pr.rd, fv: !!pr.fv, cr: !!pr.cr };
   }
   applyPrefs(loadPrefs());
-  // Басты беттегі оқиға сахналары тек қозғалыс азайтылмаған кезде ойналады (әйтпесе бәрі соңғы күйінде тұрады)
+  // Ашылу анимациялары тек қозғалыс азайтылмаған кезде ойналады (әйтпесе бәрі соңғы күйінде тұрады)
   if (!loadPrefs().rm && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) root.classList.add("st-js");
-  // Басты беттің ашылу сәті (шаңырақ күнге айналады) сессияда бір рет: қайта келгенде мәтін бірден шығады
-  try { if (sessionStorage.getItem("ao17:intro")) root.classList.add("st-seen"); } catch (e) { root.classList.add("st-seen"); }
   // «АЛАШ 1917» өтуінің екінші жартысы: пластина бірінші кадрда тұруы үшін класс осы жерде (body әлі жоқ кезде) қойылады
   try {
     if (root.classList.contains("st-js")) {
@@ -321,7 +323,7 @@
       const isDark = () =>
         root.dataset.theme === "dark" ||
         (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-      const render = () => (toggle.textContent = isDark() ? "☀" : "☾");
+      const render = () => (toggle.innerHTML = themeIco(isDark()));
       render();
       toggle.addEventListener("click", () => {
         root.dataset.theme = isDark() ? "light" : "dark";
@@ -344,19 +346,8 @@
     initCourseHome();
     initWideTables();
     initCourseCards();
-    initStory();
-    initPortal();
-    initJourney();
     initPortalLinks();
     initArrival();
-    initTryCode();
-    initAlash();
-    document.querySelectorAll(".tb").forEach((el) => { // мұғалім сахнасы: көрінгенде бір рет ашылады
-      if (!("IntersectionObserver" in window)) return el.classList.add("is-on");
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add("is-on"); io.disconnect(); } }, { threshold: 0.25 });
-      io.observe(el);
-    });
-    initGoldenThread();
     initCompass();
     initBottomNav();
     initLessonBar();
@@ -403,7 +394,7 @@
     // «Кодпен қазақша»: бағдарламалау лекцияларында орысша аударма батырмасы және kodpen.html беті
     if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
     // Ауыл режимі: auyl.html беті және мұғалімнің тапсырма QR-коды (#task=KZT1.…) кез келген бетте қабылданады
-    if (document.querySelector(".auyl") || /[#&]task=KZT1\./.test(location.hash)) loadScript("assets/js/ao-auyl.js");
+    if (document.querySelector(".auyl") || /[#&]task=KZT1\./.test(location.hash)) loadScript("assets/js/ao-shape.js").catch(() => {}).then(() => loadScript("assets/js/ao-auyl.js"));
     if (document.querySelector("[data-ao-next]")) loadScript("assets/js/ao-next.js");
     // Бұлттық синхрондау: қосылған болса әр бетте, профиль мен мұғалім бетінде әрқашан
     if (readJson("cs50kz:cloud", {}).on || document.querySelector(".profile, .teacher")) loadScript("assets/js/cloud.js").catch(() => {});
@@ -415,7 +406,7 @@
     initAchievements();
     initPrefs();
     initShare();
-    initTeacher();
+    if (document.querySelector(".teacher")) loadScript("assets/js/ao-shape.js").then(initTeacher).catch(() => toast("Бет толық жүктелмеді: интернетті тексеріп, бетті жаңартыңыз"));
   });
 
   // Код блоктарына «Көшіру» батырмасы
@@ -620,7 +611,10 @@
     load() {
       const p = readJson(this.key, {});
       const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
-      return { read: obj(p.read), quiz: obj(p.quiz), last: obj(p.last).id ? p.last : null, name: typeof p.name === "string" ? p.name : "" };
+      // Тест нәтижесі - екі сан. Басқа түрдегі мән (бүлінген не бөтен дерек) есепке де, бетке де шықпайды
+      const quiz = {};
+      Object.entries(obj(p.quiz)).forEach(([id, q]) => { if (q && Number.isFinite(q.best) && Number.isFinite(q.total)) quiz[id] = q; });
+      return { read: obj(p.read), quiz, last: p.last && typeof p.last.id === "string" ? p.last : null, name: typeof p.name === "string" ? p.name : "" };
     },
     save(p) {
       try { localStorage.setItem(this.key, JSON.stringify(p)); } catch (e) {}
@@ -889,20 +883,20 @@
     const byScore = (r) => r.sort((x, y) => y[0] - x[0]).map((x) => x[1]);
     function lookup(ws, loose) {
       const at = (hay, w) => wordHit(hay, w, loose);
-      const les = [], per = {};
+      const les = [], per = {}, best = {};
       for (const x of DB.L) {
         let sc = 0, own = 0, ok = true;
         for (const w of ws) { const t = at(x.q, w); if (t) { own++; sc += t * 10 + (x.q.startsWith(w) ? 5 : 0); } else if (at(x.ctx, w)) sc += 1; else { ok = false; break; } }
         if (!ok) continue;
         if (scope !== "all" && scope !== "ac" && courseOf(x.u) !== scope) continue;
         les.push([own ? sc : 0, x]);   // атауында жоқ, бірақ академиясы не курсы сәйкес сабақ - тізімнің соңында
-        if (own) per[x.s.id] = (per[x.s.id] || 0) + 1;
+        if (own) { per[x.s.id] = (per[x.s.id] || 0) + 1; best[x.s.id] = Math.max(best[x.s.id] || 0, sc); }
       }
       const ac = [];
       if (scope === "all" || scope === "ac") for (const x of DB.A) {
         const sc = ws.map((w) => at(x.n, w) * 20 + at(x.d, w) * 6);
         if (sc.every(Boolean)) ac.push([1000 + sc.reduce((m, v) => m + v, 0), { s: x.s }]);
-        else if (per[x.s.id]) ac.push([Math.min(per[x.s.id], 99), { s: x.s, n: per[x.s.id] }]);
+        else if (per[x.s.id]) ac.push([Math.min(per[x.s.id], 99) + best[x.s.id] / 1000, { s: x.s, n: per[x.s.id] }]);
       }
       return { a: byScore(ac), l: byScore(les) };
     }
@@ -963,12 +957,19 @@
       });
     }
 
+    // Сөздің мәтіндегі орны (fold түрінде): қысқа сөз іздеудегідей тек сөз басында не тұтас күйінде есептеледі
+    const spot = (f, w, from = 0) => {
+      const L = (c) => c != null && /[\p{L}\p{N}]/u.test(c), whole = w.length < 3 && wordAt(f, w) === 3;
+      let i = f.indexOf(w, from);
+      while (i >= 0 && w.length < 4 && (L(f[i - 1]) || (whole && L(f[i + w.length])))) i = f.indexOf(w, i + 1);
+      return i;
+    };
     // Табылған сөзді белгілеу: салыстыру fold() мәтінінде, көрсету түпнұсқасында (ұзындығы бірдей)
     function hl(text, ws) {
       const f = fold(text);
       if (f.length !== text.length) return escapeHtml(text);
       const on = new Uint8Array(text.length);
-      ws.forEach((w) => { if (w.length < 2) return; for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + w.length)) on.fill(1, i, i + w.length); });
+      ws.forEach((w) => { if (w.length < 2) return; for (let i = spot(f, w); i >= 0; i = spot(f, w, i + w.length)) on.fill(1, i, i + w.length); });
       let out = "", i = 0;
       while (i < text.length) { let j = i; while (j < text.length && on[j] === on[i]) j++; const s = escapeHtml(text.slice(i, j)); out += on[i] ? `<mark>${s}</mark>` : s; i = j; }
       return out;
@@ -977,7 +978,7 @@
     const SYM = { times: "×", cdot: "·", int: "∫", sum: "Σ", pi: "π", infty: "∞", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", to: "→", alpha: "α", beta: "β", theta: "θ", lambda: "λ", Delta: "Δ", pm: "±", sqrt: "√", in: "∈" };
     const math = (x) => x.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2").replace(/\\([a-zA-Z]+) ?/g, (m, k) => SYM[k] || "").replace(/\\./g, " ").replace(/[{}]/g, "");
     const plain = (t) => t.replace(/\$([^$\s](?:[^$]{0,200}[^$\s])?)\$/g, (m, x) => math(x)).replace(/\( /g, "(").replace(/ \)/g, ")");
-    const snippet = (raw, ws) => { const t = plain(raw); const k = Math.max(0, Math.min(...ws.map((w) => fold(t).indexOf(w)).filter((x) => x >= 0).concat(1e9))) % 1e9, a = Math.max(0, k - 40); return (a ? "…" : "") + hl(t.slice(a, a + 130), ws) + (t.length > a + 130 ? "…" : ""); };
+    const snippet = (raw, ws) => { const t = plain(raw); const k = Math.max(0, Math.min(...ws.map((w) => spot(fold(t), w)).filter((x) => x >= 0).concat(1e9))) % 1e9, a = Math.max(0, k - 40); return (a ? "…" : "") + hl(t.slice(a, a + 130), ws) + (t.length > a + 130 ? "…" : ""); };
     const tile = (s) => `<span class="sr-av" style="--a:${s.a};--a2:${s.a2}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${s.i}</svg></span>`;
     const opt = (o, inner, cls = "") => (o.u != null ? `<li role="presentation"><a role="option" aria-selected="false" tabindex="-1" class="sr-a ${cls}" href="${escapeHtml(ROOT_URL + o.u)}">${inner}</a></li>`
       : `<li role="presentation"><button type="button" role="option" aria-selected="false" tabindex="-1" class="sr-a ${cls}" data-act="${o.act}" data-v="${escapeHtml(o.v ?? "")}">${inner}</button></li>`);
@@ -1035,12 +1036,13 @@
           return group(k, NAMES[k], rows);
         }).join("");
         if (ask) html += group("big", NAMES.i, [opt({ act: "big" }, "Лекциялар мен ұғымдардан да іздеу", "sr-more")]);
-        const bad = x && x.bad;
+        const bad = x && x.bad, shut = bad && navigator.onLine !== false && (window.AO_GATED || []).includes(IX);   // shut: жабық платформада индекс тек кірген адамға беріледі
         if (busy && !total) html = '<p class="search-hint">Лекциялардан ізделіп жатыр</p>';
-        else if (!total && !ask) html = `<div class="search-hint"><b>«${escapeHtml(q)}» табылмады</b><span>${bad ? "Лекциялар жүктелмеді, сондықтан олардан ізделмеді. Интернетті тексеріп, қайта көр." : "Қысқарақ не басқа сөзбен жазып көр, болмаса бағытты таңда."}</span></div>` + (DB.cat ? group("d", "Алты бағыт", dirRows(), "sr-dirs") : "");
+        else if (!total && !ask) html = `<div class="search-hint"><b>«${escapeHtml(q)}» табылмады</b><span>${shut ? "Академиялар мен олардың сабақтарынан ізделді." : bad ? "Лекциялар жүктелмеді, сондықтан олардан ізделмеді. Интернетті тексеріп, қайта көр." : "Қысқарақ не басқа сөзбен жазып көр, болмаса бағытты таңда."}</span></div>` + (DB.cat ? group("d", "Алты бағыт", dirRows(), "sr-dirs") : "");
+        if (shut) html += group("big", NAMES.i, [opt({ u: "login.html" }, "Сайтқа кірсең, лекциялар мен ұғымдардан да ізделеді", "sr-more")]);
         paint(html, !!total);
         const parts = [["a", "академия"], ["l", "сабақ"], ["i", "лекция бөлімі"], ["g", "ұғым"]].filter(([k]) => all[k].length).map(([k, n]) => `${all[k].length} ${n}`);
-        live.textContent = (fixed ? `«${fixed}» бойынша: ` : "") + (total ? parts.join(", ") + (busy ? ", лекциялар ізделіп жатыр" : bad ? ", лекциялар жүктелмеді" : "") : busy ? "Лекциялардан ізделіп жатыр" : "Ештеңе табылмады");
+        live.textContent = (fixed ? `«${fixed}» бойынша: ` : "") + (total ? parts.join(", ") + (busy ? ", лекциялар ізделіп жатыр" : shut ? ", лекциялардан іздеу үшін сайтқа кір" : bad ? ", лекциялар жүктелмеді" : "") : busy ? "Лекциялардан ізделіп жатыр" : "Ештеңе табылмады");
       };
       if (scope === "ac" || ask) { draw(null, false); return; }
       draw(null, true);
@@ -1504,9 +1506,13 @@
       function schedule() {
         clearTimeout(timer);
         bar.classList.remove("run"); void bar.offsetWidth; // жолақ анимациясын басынан бастау
-        play.innerHTML = paused
-          ? '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>'
-          : '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/></svg>';
+        // белгіше күй өзгергенде ғана салынады: тінтуір басулы тұрғанда (focusout) қайта салынса, браузер click-ті жоғалтады
+        if (play.dataset.p !== String(paused)) {
+          play.dataset.p = String(paused);
+          play.innerHTML = paused
+            ? '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>'
+            : '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="currentColor"/></svg>';
+        }
         play.setAttribute("aria-label", paused ? "Өзі ауыссын" : "Тоқтату");
         card.classList.toggle("is-paused", !running());
         if (!running()) return;
@@ -1981,13 +1987,13 @@
   // 2) Карточкалар керуендей бірінен соң бірі келеді (бір қатардағылар кезекпен).
   // Тек экраннан төмен тұрғандар жасырылады (бірінші экран жыпылықтамайды); JS кейін салған карточкалар да қамтылады.
   function initCinema() {
-    if (PAGE || document.querySelector(".st-scene")) return;  // сабақ пен басты бет (өз оқиғасы бар)
+    if (PAGE) return;
     const still = root.classList.contains("reduce-motion") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (still || !("IntersectionObserver" in window)) return;
     const CARD = /(^|-)(card|tile|step|feature|tool)$/;
     // Ойын алаңы, тест, форма - интерактивті: олар ешқашан «ашылмайды», бірден тұрады.
     // .reel - дағды академияларының кино-скролы (reel.js): өз қозғалысы бар, екінші қабат керек емес
-    const skip = ".topbar, .footer, .has-film, .toc, nav, dialog, .course-menu, .bota-pop, .game-stage, .gx-play, .quiz, form, .tb, .axc-studio, [data-math-app] .mx-loading, .reel";
+    const skip = ".topbar, .footer, .has-film, .toc, nav, dialog, .course-menu, .bota-pop, .game-stage, .gx-play, .quiz, form, [data-math-app] .mx-loading, .reel";
     const seen = new WeakSet();
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const el = e.target;
@@ -2053,7 +2059,7 @@
     fold();
     mq.addEventListener("change", fold);
     const set = () => cols.forEach((c, i) => {
-      const h = c.querySelector("h4"), ul = c.querySelector("ul");
+      const h = c.querySelector("h2, h4"), ul = c.querySelector("ul");   // h4: офлайн кэштегі ескі бет
       if (mq.matches === !!h.querySelector("button")) return;
       const t = h.textContent;
       h.textContent = "";
@@ -2206,79 +2212,9 @@
     an.onfinish = clean;
   }
 
-  // ---------- Басты бет, код сахнасы: «Өзің жазып көр» - тірі HTML редакторы ----------
-  // Сәнді анимацияланған код нағыз редакторға ауысады; нәтиже sandbox iframe-де (скрипт іске қосылмайды).
-  const TRY_BASE = "<!doctype html><meta charset=utf-8><style>body{font:15px/1.5 system-ui,sans-serif;margin:12px;color:#0f172a}" +
-    "nav{background:#14213d;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700}h1{font-size:24px;margin:12px 0 4px}" +
-    "p{margin:0 0 10px;color:#475569}button{background:#f2b705;color:#14213d;border:0;border-radius:8px;padding:8px 14px;font-weight:700}" +
-    ".cards{display:flex;gap:8px;margin-top:12px}article{flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff}</style>";
-  function initTryCode() {
-    const btn = document.querySelector(".axc-try");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      const studio = btn.closest(".axc-studio"), pre = studio.querySelector(".axc-code"), page = studio.querySelector(".axc-page");
-      const ta = document.createElement("textarea");
-      ta.className = "axc-input";
-      ta.spellcheck = false;
-      ta.maxLength = 4000;
-      ta.setAttribute("aria-label", "HTML коды: өзгертсең, оң жақта нәтиже бірден жаңарады");
-      ta.value = pre.textContent.replace(/\n+$/, "") + "\n<p>Атың: <b>...</b></p>";
-      const frame = document.createElement("iframe");
-      frame.className = "axc-frame";
-      frame.title = "Нәтиже";
-      frame.setAttribute("sandbox", "");
-      const render = () => { frame.srcdoc = TRY_BASE + ta.value; };
-      let t = 0;
-      ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 120); });
-      pre.replaceWith(ta);
-      page.replaceWith(frame);
-      studio.classList.add("is-live");
-      btn.remove();
-      render();
-      ta.focus();
-      const end = ta.value.indexOf("...");
-      if (end > 0) ta.setSelectionRange(end, end + 3);
-      track("demo", "");
-    });
-  }
-
-  // ---------- Golden Thread: басты беттің алтын жібі ----------
-  // Сол жақтағы жіп бүкіл фильмді байланыстырады: дала → шаңырақ → қақпалар → үш академия → сенің жолың.
-  // Скролл жіпті толтырады, жеткен сахнаның түйіні жанады; соңғы түйін - барлық академия бойынша прогресіңіз.
-  function initGoldenThread() {
-    const stops = [["#story", "Дала"], ["#scene-2", "Шаңырақ"], ["#academies", "Үш қақпа"], ["#scene-code", "Код"], ["#scene-en", "English"], ["#scene-math", "Математика"], ["#scene-journey", "Сенің жолың"]]
-      .map(([sel, label]) => ({ el: document.querySelector(sel), sel, label })).filter((x) => x.el);
-    if (stops.length < 5) return;
-    const p = Progress.load();
-    const done = ACADEMIES.reduce((a, ac) => a + academyProgress(ac, p).done, 0), total = ACADEMIES.reduce((a, ac) => a + academyProgress(ac, p).total, 0);
-    const nav = document.createElement("nav");
-    nav.className = "gt";
-    nav.setAttribute("aria-label", "Басты беттің сахналары");
-    nav.innerHTML = '<span class="gt-rail" aria-hidden="true"><i></i></span><ol>' + stops.map((s, i) =>
-      `<li style="--k:${i / (stops.length - 1)}"><a href="${s.sel}"><span class="gt-dot" aria-hidden="true"></span><span class="gt-lab">${s.label}${i === stops.length - 1 ? ` <b>${done}/${total}</b>` : ""}</span></a></li>`).join("") + "</ol>";
-    document.body.append(nav);
-    const items = [...nav.querySelectorAll("li")];
-    nav.querySelector("li:last-child").style.setProperty("--pr", total ? (done / total).toFixed(3) : 0);
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
-      const first = stops[0].el.getBoundingClientRect().top + scrollY, last = stops[stops.length - 1].el.getBoundingClientRect().top + scrollY;
-      const y = scrollY + innerHeight * 0.45;
-      const f = Math.max(0, Math.min(1, (y - first) / Math.max(1, last - first)));
-      nav.style.setProperty("--f", f.toFixed(4));
-      let cur = 0;
-      stops.forEach((s, i) => { if (s.el.getBoundingClientRect().top < innerHeight * 0.45) cur = i; });
-      items.forEach((li, i) => { li.classList.toggle("is-past", i <= cur); li.toggleAttribute("aria-current", i === cur); });
-    };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    paint();
-  }
-
   // ---------- Smart Compass: бұрыштағы шағын шаңырақ ----------
   // Қай академияда, қай курста, қай сабақта жүргеніңді көрсетеді; басқанда үш академияның прогресі мен
-  // жылдам жолдар ашылады. Басты бетте жоқ (онда алтын жіп бар).
+  // жылдам жолдар ашылады. Басты бет пен каталогта жоқ.
   // ---------- Негізгі навигация: бес бөлім (Басты бет, Академиялар, Зертхана, Менің оқуым, Профиль) ----------
   // Телефон мен планшетте (1023px-ге дейін) экранның төменгі жағында, компьютерде (1024px-тен) сол жақтағы ықшам панель.
   // Қай бетте тұрсаң да, сол беттің бөлімі фирмалық түспен белгіленеді (aria-current). Бөлімдер: navSection().
@@ -2292,7 +2228,7 @@
   // Түбірге қатысты жол (мысалы, «academy/3d/ai/ai-1.html») -> бөлім. Белгісіз бет - бөлімсіз (ешқайсысы белгіленбейді).
   function navSection(rel) {
     rel = String(rel || "").replace(/^\/+/, "").replace(/(^|\/)index\.html$/, "$1");
-    if (rel === "" || rel === "world.html" || rel === "platform.html") return "home";   // «AO17 әлемі» мен «Платформа туралы» басты беттен ашылады
+    if (rel === "" || rel === "world.html") return "home";   // «AO17 әлемі» басты беттен ашылады
     const any = (list) => list.some((x) => (x.endsWith("/") ? rel.startsWith(x) : rel === x));
     if (any(["lab.html", "playground.html", "viz.html", "games.html", "detective.html", "flask.html", "debug.html", "projects.html",
       "academy/3d/", "academy/labs/", "academy/lab.html", "academy/bota.html", "academy/oyu.html", "academy/xray.html", "academy/models.html",
@@ -2330,7 +2266,7 @@
     const name = (back.textContent || "").replace(/[←→]/g, "").trim();
     bar.innerHTML = `<a class="lb-back" href="${escapeHtml(back.href)}" aria-label="Артқа: ${escapeHtml(name)}"><span aria-hidden="true">←</span><span class="lb-name">${escapeHtml(name)}</span></a>
       <span class="lb-pos">${tail && tail.length <= 24 ? escapeHtml(tail) : ""}</span>
-      ${next ? `<a class="lb-next" href="${escapeHtml(next.href)}">Келесі <span aria-hidden="true">→</span></a>` : `<span class="lb-end">Соңғы сабақ</span>`}`;
+      ${next ? `<a class="lb-next" href="${escapeHtml(next.href)}">${/\/(index\.html)?$/.test(next.pathname) ? "Келесі" : "Келесі сабақ"} <span aria-hidden="true">→</span></a>` : `<span class="lb-end">Соңғы сабақ</span>`}`;
     main.insertBefore(bar, main.firstChild);
     const fit = () => { const tb = document.querySelector(".topbar"); bar.style.top = (tb ? Math.round(tb.getBoundingClientRect().height) : 0) + "px"; };
     fit();
@@ -2394,7 +2330,7 @@
   // Компас: қай академияда тұрғаның және басталған академияларың (каталогтан). Сабақ пен лекция бетінде және 1024px-тен тар
   // экранда жоқ: онда мәтінді жабатын еді, ал орныңды сабақ жолағы мен төменгі мәзір көрсетеді.
   function initCompass() {
-    if (PAGE || document.querySelector(".st-scene, main.hh, main.acat") || !document.querySelector(".topbar")) return;   // басты бет пен каталогтың өзі - карта
+    if (PAGE || document.querySelector("main.hh, main.acat") || !document.querySelector(".topbar")) return;   // басты бет пен каталогтың өзі - карта
     if (/\/academy\//.test(location.pathname) && document.querySelector(".ac-crumb") && document.querySelector(".ac-pager, .ce-pager, .mk-next, .mk-prev")) return;
     const wide = matchMedia("(min-width: 1024px)");
     const rel = location.href.startsWith(ROOT_URL) ? location.href.slice(ROOT_URL.length).split(/[?#]/)[0] : "";
@@ -2477,104 +2413,6 @@
     // мақсат таңдалса (бағдарламалау академиясының «Мақсатыңды таңда»), сол маршрут шоқжұлдызда жанады
     new MutationObserver(() => light(picked())).observe(document.querySelector(".pa-tracks") || anchor.parentElement, { attributes: true, subtree: true, attributeFilter: ["class"] });
     light(picked());
-  }
-
-  // ---------- 07 «Сенің саяхатың»: үш академияның жолы оқушының нақты прогресімен толады ----------
-  function initJourney() {
-    const sec = document.getElementById("scene-journey");
-    if (!sec) return;
-    const p = Progress.load();
-    let best = null, any = 0;
-    ACADEMIES.forEach((ac) => {
-      const pr = academyProgress(ac, p), f = pr.total ? pr.done / pr.total : 0;
-      any += pr.done;
-      const li = sec.querySelector(`.jr-legend li[data-ac="${ac.id}"]`);
-      if (li) { li.querySelector("b").textContent = `${pr.done}/${pr.total}`; li.style.setProperty("--w", (100 * f).toFixed(1) + "%"); }
-      // жол бос болса да кішкене бастама көрінсін: саяхат басталатын нүкте
-      const road = sec.querySelector(".jr-" + ac.id);
-      if (road) road.style.setProperty("--p", Math.max(0.03, f).toFixed(3));
-      if (pr.done && f < 1 && (!best || f > best.f)) best = { ac, f };
-    });
-    const go = sec.querySelector(".jr-go");
-    if (go && any) {
-      const ac = best ? best.ac : ACADEMIES[0];
-      go.href = ac.href;
-      go.textContent = "Жалғастыру: " + ac.name;
-    }
-  }
-
-  // ---------- Басты бет: шаңырақ арқылы өту ----------
-  // Скролл сахнаны тек іске қосады (initStory: .is-on): шаңырақ өзі үлкейіп, «камера» ішінен өтеді (CSS: .pt),
-  // артынан әр қақпа экранға жеткенде ашылады. Скроллдың орнына байланбайды - анимация өзі соңына дейін ойналады.
-  function initPortal() {
-    const pt = document.querySelector(".pt");
-    if (!pt || !root.classList.contains("st-js")) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting || !pt.classList.contains("is-on")) return;
-      setTimeout(() => e.target.classList.add("is-open"), pt.dataset.opened ? 300 : 2100);
-      pt.dataset.opened = "1";
-      io.unobserve(e.target);
-    }), { threshold: 0.4 });
-    // сахна әлі басталмаса - басталғанда қайта тексереміз
-    new MutationObserver(() => { if (pt.classList.contains("is-on")) pt.querySelectorAll(".ac-card:not(.is-open)").forEach((c) => { io.unobserve(c); io.observe(c); }); })
-      .observe(pt, { attributes: true, attributeFilter: ["class"] });
-    pt.querySelectorAll(".ac-card").forEach((c) => io.observe(c));
-  }
-
-  // ---------- Басты бет: «Білім көші» оқиғасы ----------
-  // 1-сахна бірден ойналады; келесі сахналар экранға кіргенде бір рет іске қосылады (.is-on), ал фондық қозғалыс
-  // (бұлт, шөп, бүркіт) тек сахна экранда тұрғанда жүреді (.is-vis). Скролл анимацияны басқармайды, тек бастайды.
-  // «АЛАШ 1917» кіріспесі (style.css: .ax17): CSS бірінші кадрдан ойнайды (JS-ті күтпейді), мұнда тек өткізу мен тазалау.
-  // Кез келген әрекет (басу, перне, скролл, түрту) не «Өткізу» - жарық бірден ашылады. Сессияда бір рет.
-  function initAlash() {
-    const ax = document.querySelector(".ax17");
-    if (!ax) return;
-    if (!root.classList.contains("st-js") || root.classList.contains("st-seen")) { ax.remove(); return; }
-    try { sessionStorage.setItem("ao17:intro", "1"); } catch (e) { /* жеке режим */ }
-    const s1 = document.querySelector(".st-s1");
-    const done = () => { ax.remove(); ["keydown", "wheel", "touchstart"].forEach((ev) => window.removeEventListener(ev, cut)); };
-    const cut = () => {
-      if (ax.classList.contains("ax-cut")) return;
-      ax.classList.add("ax-cut");
-      if (s1) s1.classList.add("st-skip");
-      setTimeout(done, 500);
-    };
-    ax.querySelector(".ax-skip").addEventListener("click", cut);
-    ["keydown", "wheel", "touchstart"].forEach((ev) => window.addEventListener(ev, cut, { once: true, passive: true }));
-    ax.addEventListener("click", cut);
-    setTimeout(done, 5200);
-  }
-
-  function initStory() {
-    const scenes = document.querySelectorAll(".st-scene");
-    if (!scenes.length) return;
-    if (!("IntersectionObserver" in window)) { scenes.forEach((s) => s.classList.add("is-on", "is-vis")); return; }
-    scenes[0].classList.add("is-on");
-    // Логотип кадры: кез келген әрекет (скролл, басу, перне) оны өткізіп, мәтінді бірден көрсетеді
-    const skipIntro = () => scenes[0].classList.add("st-skip");
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => window.addEventListener(ev, skipIntro, { once: true, passive: true }));
-    const skipBtn = scenes[0].querySelector(".st-skipbtn");
-    if (skipBtn) skipBtn.addEventListener("click", () => { skipIntro(); const h = scenes[0].querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } });
-    const vis = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-vis", e.isIntersecting)));
-    const on = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("is-on"); on.unobserve(e.target); }
-    }), { rootMargin: "0px 0px -22% 0px" });
-    scenes.forEach((s) => { vis.observe(s); on.observe(s); });
-    // 1-сахнаның тереңдігі: скролл мен тінтуір қабаттарды әртүрлі жылдамдықпен жылжытады
-    const s1 = scenes[0];
-    if (!root.classList.contains("st-js")) return;
-    let raf = 0, px = 0;
-    const paint = () => {
-      raf = 0;
-      const r = s1.getBoundingClientRect();
-      s1.style.setProperty("--sy", Math.min(1, Math.max(0, -r.top / r.height)).toFixed(3));
-      s1.style.setProperty("--px", px.toFixed(3));
-    };
-    const ask = () => { if (!raf && s1.classList.contains("is-vis")) raf = requestAnimationFrame(paint); };
-    window.addEventListener("scroll", ask, { passive: true });
-    if (window.matchMedia && matchMedia("(pointer: fine)").matches) {
-      s1.addEventListener("pointermove", (e) => { px = (e.clientX / window.innerWidth - 0.5) * 2; ask(); });
-    }
   }
 
   // ---------- Бағдарламалау академиясы (programming.html): маршруттардағы прогресс және мақсат бойынша жол ----------
@@ -2666,27 +2504,6 @@
   function initCourseCards() {
     const p = Progress.load();
     const readOf = (c) => Object.keys(p.read).filter((k) => p.read[k] && (c === "x" ? ORDER.includes(k) : k.startsWith(c + ":"))).length;
-    // үш академия карточкасы: академиядағы барлық курс бойынша оқылғаны
-    document.querySelectorAll(".ac-card[data-courses]").forEach((card) => {
-      const ids = card.dataset.courses.split(",");
-      const read = ids.reduce((n, id) => n + readOf(id), 0);
-      const total = COURSE_META.filter((c) => ids.includes(c.id)).reduce((n, c) => n + c.total, 0);
-      const box = card.querySelector(".ac-prog");
-      if (!read || !total || !box) return;
-      box.hidden = false;
-      box.querySelector("i").style.setProperty("--p", Math.min(100, Math.round((read / total) * 100)) + "%");
-      box.querySelector("em").textContent = `${read}/${total} оқылды`;
-    });
-    // басты беттегі «шаңырақ» тақтайшалары: оқылған үлес жолақпен және мәтінмен
-    document.querySelectorAll(".kh-tile[data-total]").forEach((t) => {
-      const read = readOf(t.dataset.course), total = +t.dataset.total || 0;
-      if (!read || !total) return;
-      const pct = Math.min(100, Math.round((read / total) * 100));
-      t.classList.add("kh-on");
-      t.style.setProperty("--p", pct + "%");
-      const meta = t.querySelector(".kh-meta");
-      if (meta) meta.textContent = pct === 100 ? `${total}/${total} - аяқталды ✓` : `${read}/${total} оқылды`;
-    });
     const cards = document.querySelectorAll(".cx-card[data-total]");
     if (!cards.length) return;
     cards.forEach((card) => {
@@ -3139,17 +2956,16 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
         const q = Progress.load(); q.name = nameInput.value.trim(); Progress.save(q);
       };
       const examKey = course === "x" ? "cs50kz:exam" : "cs50kz:exam:" + course;
-      const ex = readJson(examKey, {});
+      const exBest = scoreOf(readJson(examKey, {}).best);
       const exOut = cert.querySelector(".cert-exam");
-      if (exOut && CERT.exam && ex.best >= 70) {
+      if (exOut && CERT.exam && exBest >= 70) {
         exOut.hidden = false;
-        exOut.innerHTML = `Қорытынды емтихан нәтижесі: <b>${ex.best}%</b>${ex.best >= 90 ? " · <b>үздік</b>" : ""}`;
+        exOut.innerHTML = `Қорытынды емтихан нәтижесі: <b>${exBest}%</b>${exBest >= 90 ? " · <b>үздік</b>" : ""}`;
       }
       nameInput.addEventListener("input", sync);
       sync();
       const done = lectures.length - left.length;
       const steps = lectures.map((l) => `<a href="${ROOT_URL + l.url}" class="cg-step ${p.read[l.id] ? "on" : ""}" title="${escapeHtml(l.num + ": " + l.title)}">${p.read[l.id] ? "✓" : escapeHtml(l.id === "ai" ? "AI" : l.id.replace(/^(\w+:)?week-/, ""))}</a>`).join("");
-      const exBest = readJson(examKey, {}).best;
       const exam = !CERT.exam ? "" : exBest >= 70 ? `<span class="cg-exam ok">🎓 Емтихан: ${exBest}%</span>` : `<a class="cg-exam" href="${ROOT_URL}exam.html${course === "x" ? "" : "?course=" + course}">📝 Емтихан ${exBest != null ? `(${exBest}%) - қайта тапсыру` : "- тапсыру"} →</a>`;
       if (left.length || lectures.length < (CERT.total || 0)) {
         cert.classList.add("locked");
@@ -3511,6 +3327,8 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     try { v = JSON.parse(localStorage.getItem(key)); } catch (e) { return def; }
     return v != null && (def == null || (Array.isArray(def) ? Array.isArray(v) : typeof def === "object" ? typeof v === "object" && !Array.isArray(v) : typeof v === typeof def)) ? v : def;
   }
+  // Емтихан пайызы: 0-100 аралығындағы сан не null (сақталған мән бүлінсе де, бетке бөтен мәтін шықпайды)
+  const scoreOf = (v) => (typeof v === "number" && v >= 0 && v <= 100 ? v : null);
   function mark(flag) {
     const used = readJson("cs50kz:used", {});
     if (used[flag]) return;
@@ -3572,7 +3390,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     const readC = (id) => Object.keys(p.read).filter((k) => p.read[k] && k.startsWith(id + ":")).length;
     const perfect = Object.values(p.quiz).filter((q) => q.best === q.total).length;
     const daily = readJson("cs50kz:daily", {});
-    const streak = Math.max(daily.best || 0, daily.streak || 0);
+    const streak = Math.max(+daily.best || 0, +daily.streak || 0);
     const cards = Object.values(readJson("cs50kz:cards", {})).filter((b) => b >= 3).length;
     const mixed = readJson("cs50kz:mixed-best", 0);
     const used = readJson("cs50kz:used", {});
@@ -3625,8 +3443,8 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       A("course-web", "🕸", "CS50 Web түлегі", "CS50 Web курсының барлық 9 лекциясын оқу", readC("web"), 9),
       A("course-cpp", "⚙️", "C++ түлегі", "C++ курсының барлық 8 лекциясын оқу", readC("cpp"), 8),
       A("course-java", "☕", "Java түлегі", "Java курсының барлық 8 лекциясын оқу", readC("java"), 8),
-      A("course-math", "📐", "Математик", "Математика курсының барлық 154 сабағын оқу", readC("math"), 154),
-      A("course-en", "🔤", "Ағылшын курсын аяқтады", "Ағылшын тілі курсының барлық 24 сабағын оқу", readC("en"), 24),
+      A("course-math", "📐", "Математик", "Математика курсының барлық 162 сабағын оқу", readC("math"), 162),
+      A("course-en", "🔤", "Ағылшын курсын аяқтады", "Ағылшын тілі курсының барлық 48 сабағын оқу", readC("en"), 48),
       A("builder", "🛠", "Жасаушы", "«Жобалар шеберханасында» бір жобаны аяқтау", Math.min(1, Object.keys((readJson("cs50kz:projects", {}).finished || {})).filter((k) => k !== "all").length), 1),
       A("capstone", "🏗", "Капстоун шебері", "«Жобалар шеберханасының» барлық 4 жобасын аяқтау", Object.keys((readJson("cs50kz:projects", {}).finished || {})).filter((k) => k !== "all").length, 4),
       A("verified", "🏅", "Расталған түлек", "Бірінші «Расталған білім сертификатын» алу (емтихан, тапсырмалар, тест)", verifiedCourses().length, 1),
@@ -3636,7 +3454,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       A("ao17-final", "🎓", "AO17 CS түлегі", "AO17 CS қорытынды емтиханынан 70% жинап, сертификат алу", ax.final && ax.final.best >= 70 ? 1 : 0, 1),
       A("ao17-plan", "📅", "Жоспарлы оқушы", "AO17 CS оқу кестесін күнтізбеге қосу", used.ao17plan ? 1 : 0, 1),
       A("ao17-explain", "🗣", "Түсіндіруші", "Жаргон детекторынан 5/5 алатын түсіндірме жазу", used.ao17explain ? 1 : 0, 1),
-      A("ao17-focus", "⏳", "Фокус шебері", "Фокус таймерімен 4 сессия аяқтау", readJson("ao17cs:focus", {}).total || 0, 4),
+      A("ao17-focus", "⏳", "Фокус шебері", "Фокус таймерімен 4 сессия аяқтау", +readJson("ao17cs:focus", {}).total || 0, 4),
       A("ao17-journal", "📓", "Журнал жүргізуші", "Оқу журналына 7 жазба қалдыру", readJson("ao17cs:journal", []).length, 7),
       A("ao17-oyu", "🌀", "Оюшы", "Ою студиясының 4 тапсырмасын орындау", Object.keys(readJson("ao17cs:oyu", {}).done || {}).length, 4),
       A("ao17-bota", "🐫", "Керуенбасы", "Бота әлемінің 8 деңгейінен өту", Object.values(readJson("ao17cs:bota", {}).stars || {}).filter((n) => n > 0).length, 8),
@@ -3696,23 +3514,38 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     // шапкадағы «Аа» және профильдегі «Түс пен қаріп» (tools/profile_hub.py) бір панельді ашады
     const btns = document.querySelectorAll(".prefs-open, .ph-prefs");
     if (!btns.length) return;
-    let panel;
-    const render = () => {
-      const pr = loadPrefs();
-      panel.innerHTML = `
-        <div class="pp-row"><span>Қаріп өлшемі</span><div class="pp-ctl"><button type="button" data-a="fs-">A−</button><b>${pr.fs}</b><button type="button" data-a="fs+">A+</button></div></div>
-        <div class="pp-row"><span>Жол аралығы</span><div class="seg"><button type="button" data-lh="1.6" class="${pr.lh == 1.6 ? "on" : ""}">Тығыз</button><button type="button" data-lh="1.7" class="${pr.lh == 1.7 ? "on" : ""}">Қалыпты</button><button type="button" data-lh="1.95" class="${pr.lh == 1.95 ? "on" : ""}">Кең</button></div></div>
-        <div class="pp-row"><span>Мәтін ені</span><div class="seg"><button type="button" data-cw="680" class="${pr.cw == 680 ? "on" : ""}">Тар</button><button type="button" data-cw="760" class="${pr.cw == 760 ? "on" : ""}">Қалыпты</button><button type="button" data-cw="900" class="${pr.cw == 900 ? "on" : ""}">Кең</button></div></div>
-        <div class="pp-row"><span>Түс</span><div class="seg">${(() => { const d = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); return `<button type="button" data-th="light" class="${d ? "" : "on"}">☀ Жарық</button><button type="button" data-th="dark" class="${d ? "on" : ""}">☾ Қараңғы</button>`; })()}</div></div>
-        <label class="pp-row pp-check"><span>Анимацияны азайту</span><input type="checkbox" data-p="rm" ${pr.rm ? "checked" : ""}></label>
-        <label class="pp-row pp-check"><span>Жоғары контраст</span><input type="checkbox" data-p="hc" ${pr.hc ? "checked" : ""}></label>
-        <label class="pp-row pp-check"><span>Оқуға жеңіл мәтін</span><input type="checkbox" data-p="rd" ${pr.rd ? "checked" : ""}></label>
-        <label class="pp-row pp-check"><span>Айқын фокус жиегі</span><input type="checkbox" data-p="fv" ${pr.fv ? "checked" : ""}></label>
-        <label class="pp-row pp-check"><span>Код оқушысы батырмалары</span><input type="checkbox" data-p="cr" ${pr.cr ? "checked" : ""}></label>
+    let panel, from = btns[0];   // from: панельді ашқан батырма, жабылғанда фокус соған қайтады
+    // Панель бір рет құрылады, кейін тек мәндері жаңарады: innerHTML қайта жазылса, пернетақта фокусы жоғалады
+    const seg = (name, k, list) => `<div class="pp-row"><span>${name}</span><div class="seg" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-${k}="${v}">${t}</button>`).join("")}</div></div>`;
+    const check = (k, name) => `<label class="pp-row pp-check"><span>${name}</span><input type="checkbox" data-p="${k}"></label>`;
+    const html = () => `
+        <div class="pp-row"><span>Қаріп өлшемі</span><div class="pp-ctl" role="group" aria-label="Қаріп өлшемі"><button type="button" data-a="fs-" aria-label="A−, кішірек">A−</button><b role="status"></b><button type="button" data-a="fs+" aria-label="A+, үлкенірек">A+</button></div></div>
+        ${seg("Жол аралығы", "lh", [["1.6", "Тығыз"], ["1.7", "Қалыпты"], ["1.95", "Кең"]])}
+        ${seg("Мәтін ені", "cw", [["680", "Тар"], ["760", "Қалыпты"], ["900", "Кең"]])}
+        ${seg("Түс", "th", [["light", themeIco(true) + "Жарық"], ["dark", themeIco(false) + "Қараңғы"]])}
+        ${check("rm", "Анимацияны азайту")}${check("hc", "Жоғары контраст")}${check("rd", "Оқуға жеңіл мәтін")}${check("fv", "Айқын фокус жиегі")}${check("cr", "Код оқушысы батырмалары")}
         <button type="button" class="pp-reset">Әдепкі баптаулар</button>
         <a class="pp-more" href="${ROOT_URL}accessibility.html">Қолжетімділік туралы</a>`;
+    const render = () => {
+      const pr = loadPrefs(), size = panel.querySelector("[role=status]");
+      const dark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+      if (size.textContent !== String(pr.fs)) size.textContent = pr.fs;
+      panel.querySelectorAll(".seg button").forEach((b) => {
+        const d = b.dataset, on = d.lh ? +d.lh === +pr.lh : d.cw ? +d.cw === +pr.cw : (d.th === "dark") === dark;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      panel.querySelectorAll("[data-p]").forEach((c) => (c.checked = !!pr[c.dataset.p]));
     };
+    const show = (on, back) => {
+      panel.classList.toggle("open", on);
+      btns.forEach((b) => b.setAttribute("aria-expanded", String(on)));
+      if (on) panel.querySelector("button").focus({ preventScroll: true });
+      else if (back) from.focus({ preventScroll: true });
+    };
+    const isOpen = () => !!panel && panel.classList.contains("open");
     const save = (pr) => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pr)); } catch (e) {} applyPrefs(pr); render(); };
+    btns.forEach((btn) => { btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false"); });
     btns.forEach((btn) => btn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (!panel) {
@@ -3720,6 +3553,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
         panel.className = "prefs-panel";
         panel.setAttribute("role", "dialog");
         panel.setAttribute("aria-label", "Оқу баптаулары");
+        panel.innerHTML = html();
         document.body.appendChild(panel);
         panel.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -3733,7 +3567,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
             if (t.dataset.th === "dark") mark("dark");
             try { localStorage.setItem("theme", t.dataset.th); } catch (e) {}
             const tg = document.querySelector(".theme-toggle");
-            if (tg) tg.textContent = t.dataset.th === "dark" ? "☀" : "☾";
+            if (tg) tg.innerHTML = themeIco(t.dataset.th === "dark");
             render();
             return;
           }
@@ -3742,11 +3576,20 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
           else return;
           save(pr);
         });
-        document.addEventListener("click", () => panel.classList.remove("open"));
-        document.addEventListener("keydown", (ev) => ev.key === "Escape" && panel.classList.remove("open"));
+        // Панель <body> соңында тұр, ал Tab реті батырмадан кейін тұрғандай жүреді: шетіне жеткенде панель жабылып, фокус «Аа» батырмасынан жалғасады
+        panel.addEventListener("keydown", (ev) => {
+          const all = panel.querySelectorAll("button, input, a"), edge = ev.shiftKey ? all[0] : all[all.length - 1];
+          if (ev.key !== "Tab" || document.activeElement !== edge) return;
+          if (ev.shiftKey) ev.preventDefault();
+          show(false, true);
+        });
+        document.addEventListener("click", () => isOpen() && show(false));
+        document.addEventListener("keydown", (ev) => ev.key === "Escape" && isOpen() && show(false, true));
       }
+      const on = !isOpen() || from !== btn;
+      from = btn;
       render();
-      panel.classList.toggle("open");
+      show(on, true);
     }));
     // профильдегі офлайн режим жолы: service worker осы браузерде тіркелген бе (main.js оны https-те тіркейді)
     const off = document.getElementById("ph-off");
@@ -3779,9 +3622,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       r: ORDER.map((id) => (p.read[id] ? 1 : 0)).join(""),
       q: ORDER.map((id) => (p.quiz[id] ? `${p.quiz[id].best}/${p.quiz[id].total}` : "")).join(","),
       t: ORDER.reduce((n, id) => n + Progress.tasksDone(id), 0),
-      s: Math.max(daily.streak || 0, daily.best || 0),
+      s: Math.max(+daily.streak || 0, +daily.best || 0),
       a: achievementList().filter((a) => a.done).length,
-      e: readJson("cs50kz:exam", {}).best ?? null,
+      e: scoreOf(readJson("cs50kz:exam", {}).best),
       d: new Date().toISOString().slice(0, 10),
       ...(Object.keys(cs).length ? { c: cs } : {}),
       // w: «Расталған білім сертификаты» алынған курстар (v - код нұсқасы, сондықтан басқа әріп)
@@ -3795,20 +3638,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     const m = String(code).trim().match(/KZ1\.([A-Za-z0-9_-]+)/);
     if (!m) return null;
     try {
-      const d = JSON.parse(unb64url(m[1]));
-      if (!d || d.v !== 1 || typeof d.n !== "string") return null;
-      // Код оқушыдан келеді: сандар мен жолдарды қатаң тексереміз
-      const num = (x) => (Number.isFinite(+x) ? Math.max(0, Math.round(+x)) : 0);
-      return {
-        v: 1, n: d.n.slice(0, 60),
-        i: /^KZ-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(d.i || "") ? d.i : null,
-        r: /^[01]{0,12}$/.test(d.r) ? d.r.padEnd(12, "0") : "0".repeat(12),
-        q: /^[\d/,]*$/.test(d.q || "") ? d.q : "",
-        t: num(d.t), s: num(d.s), a: num(d.a),
-        e: d.e == null || !Number.isFinite(+d.e) ? null : Math.min(100, num(d.e)),
-        d: String(d.d || "").slice(0, 10),
-        w: Array.isArray(d.w) ? COURSE_META.map((c) => c.id).filter((id) => d.w.includes(id)) : [],
-      };
+      // Код оқушыдан келеді: әр өріс ортақ тексергіштен өтеді (ao-shape.js: row; мұғалім беті мен ауыл беті оны алдын ала жүктейді)
+      const d = JSON.parse(unb64url(m[1])), r = d && d.v === 1 && window.AO17Shape ? window.AO17Shape.row(d) : null;
+      return r && Object.assign(r, { w: COURSE_META.map((c) => c.id).filter((id) => r.w.includes(id)) });
     } catch (e) { return null; }
   }
 
@@ -3854,10 +3686,10 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
 
   // ---------- Мұғалім беті ----------
   function initTeacher() {
-    const box = document.querySelector(".teacher");
-    if (!box) return;
+    const box = document.querySelector(".teacher"), SHAPE = window.AO17Shape;
+    if (!box || !SHAPE) return;
     const KEY = "cs50kz:class";
-    let cls = readJson(KEY, []);
+    let cls = readJson(KEY, []).map(SHAPE.row).filter(Boolean); // бұрын сақталған жолдар да қайта тексеріледі
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cls)); } catch (e) {} render(); };
     const add = (text) => {
       let added = 0, bad = 0;
@@ -3895,7 +3727,8 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     });
     box.querySelector(".t-csv").addEventListener("click", () => {
       const head = ["Аты", "ID", ...ORDER, "Тест", "Тапсырма", "Стрик", "Жетістік", "Емтихан", "Расталған", "Күні"];
-      const lines = [head.join(",")].concat(cls.map((d) => [JSON.stringify(d.n), d.i || "", ...d.r.split(""), JSON.stringify(d.q), d.t, d.s, d.a, d.e ?? "", (d.w || []).join(" "), d.d].join(",")));
+      const line = (row) => row.map((v) => SHAPE.cell(v)).join(","); // «=...» деп басталған аты Excel-де формула болып орындалмасын
+      const lines = [line(head)].concat(cls.map((d) => line([d.n, d.i || "", ...d.r.split(""), d.q, d.t, d.s, d.a, d.e ?? "", (d.w || []).join(" "), d.d])));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
       a.download = "cs50kz-synyp.csv";
@@ -3967,7 +3800,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "math-help-btn";
     btn.setAttribute("aria-label", "Көмекші");
-    btn.innerHTML = '<span aria-hidden="true">💡</span><b>Көмекші</b>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 3z"/></svg><b>Көмекші</b>';
     let n = 0;
     btn.addEventListener("click", () => {
       const open = document.querySelector(".math-help-pop");
@@ -4005,9 +3838,13 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       // Бота басқа нәрсе айтып тұрса (мысалы, тапсырма сөзі), соны жаппай күтеміз
       const say = (tries = 0) => {
         if (document.querySelector(".bota-pop") && tries < 6) return setTimeout(() => say(tries + 1), 2500);
-        celebrate();
         const g = goalStats();
-        botaSay(`🎯 Бүгінгі мақсат орындалды! ${g.streak > 1 ? g.streak + " күн қатарынан - " : ""}Ертең де келіңіз, жалғастырамыз.`, "wow");
+        // емтихан бетінде мақсаттың құттықтауы нәтиженің мақтауы болып көрінбесін: ұнқағазсыз, шағын хабар ғана
+        if (/(^|\/)(exam|ubt|placement|reading-test|listening-test)[\w-]*\.html$/.test(SITE_PATH)) toast("Бүгінгі мақсат орындалды");
+        else {
+          celebrate();
+          botaSay(`🎯 Бүгінгі мақсат орындалды! ${g.streak > 1 ? g.streak + " күн қатарынан. " : ""}Ертең де кел, жалғастырамыз.`, "wow");
+        }
         checkAchievements();
       };
       setTimeout(say, 900);
@@ -4019,20 +3856,24 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
   function goalChoices() { return [1, 3, 5, 10]; }
   function goalOf() { const g = +readJson("cs50kz:goal", 3); return goalChoices().includes(g) ? g : 3; }
   function goalStats() {
-    const days = readJson("cs50kz:days", {}), goal = goalOf();
-    const ok = (k) => (+days[k] || 0) >= goal;
+    // Күн саны мен қатарынан күн - AO17Me-ден («Келесі қадам», күнтізбе, шаңырақ көрсететін сан): бір әрекет болған күн белсенді. best - мақсат орындалған күндер (жетістік)
+    const M = window.AO17Me, days = M ? M.days((k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }) : readJson("cs50kz:days", {}), goal = goalOf();
+    const ok = (k) => (+days[k] || 0) >= goal, on = (k) => +days[k] > 0;
     const d = new Date();
     const today = +days[dayKey(d)] || 0;
     let streak = 0;
-    if (!ok(dayKey(d))) d.setDate(d.getDate() - 1);
-    while (ok(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+    if (M) streak = M.streak(days).cur;
+    else {
+      if (!on(dayKey(d))) d.setDate(d.getDate() - 1);
+      while (on(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+    }
     let best = 0, run = 0, prev = null;
     Object.keys(days).sort().forEach((k) => {
       const t = new Date(k + "T12:00:00");
       run = ok(k) ? (prev && Math.round((t - prev) / 86_400_000) === 1 && run ? run + 1 : 1) : 0;
       best = Math.max(best, run); prev = t;
     });
-    return { goal, today, streak, best: Math.max(best, streak) };
+    return { goal, today, streak, best };
   }
   function weekBump(key, n = 1) {
     logDay(n);

@@ -5,8 +5,8 @@
     киіз үй (yurt_svg: сегіз қанаты - сегіз формат, шаңырағы - тест), алты бағыт, «Бір сабақты сегіз жолмен өтіп көр» (business/b01
     сабағының нақты бөліктері: tools/academy/wings, wingkit, figs, comic), 35 академия (registry), кімге арналған, жаттығу.
     Прогресі бар оқушыға «Жалғастыру» жолағын assets/js/home-hub.js салады. Стилі: assets/css/ao-wings-home.css.
-  * platform.html, <!-- build:platform-hub -->: «Платформа туралы» - Алаш тарихы, философия, команда, серіктестер,
-    статистика сілтемелері, жаңалықтар мен афиша.
+  * platform.html, «Платформа туралы»: <!-- build:platform-hub --> - алты бағыт (каталогқа апарады), <!-- build:platform-news --> -
+    жаңалықтар, афиша және сілтемелер. Тарихы, қағидалары, мұғалімге арналған бөлігі беттің өзінде, командасы - team_build.landing().
   * world.html, <!-- build:world-hub -->: «AO17 әлемі» - AO17 CS комиксі мен AO17 Cinema фильмдері.
 Ойдан қосылған сан, жаңалық не батырма жоқ: әр сан мазмұннан есептеледі, әр сілтеменің беті, әр суреттің файлы бар болуы
 тексеріледі (validate); мазмұны әлі жоқ бөлік көрсетілмейді.
@@ -28,7 +28,7 @@ E = html.escape
 
 # Жаңалықтар: (күні, атауы, бір сөйлем, бет). Тек сайтқа шынымен қосылған нәрсе; жаңасы жоғарыда.
 NEWS = [
-    ("2026-12-30", "Форматтар кітапханасы", "Сабақтардың фильмі, аудиосы, комиксі, жағдаяты мен ойыны бір бетте: сүзіп, керегін бірден ашасың.", "formats.html"),
+    ("2026-12-30", "Форматтар", "Сабақтардың фильмі, аудиосы, комиксі, жағдаяты мен ойыны бір бетте: сүзіп, керегін бірден ашасың.", "formats.html"),
     ("2026-12-30", "Академия емтиханы", "Академияны бітіргенде емтихан тапсыр: әр қатең түсіндіріледі, әлсіз тақырыбыңа сілтеме беріледі.", "academies.html"),
     ("2026-12-30", "Сабақты сыныпта өткізу", "Мұғалімге: тақтаға шығатын слайдтар, 45 минуттық жоспар және үй тапсырмасының QR-коды.", "schools.html#wings"),
     ("2026-12-30", "Интернетсіз академия", "Бір академияны алдын ала сақтап қой: сабағы, емтиханы мен карточкасы желісіз ашылады.", "auyl.html"),
@@ -36,18 +36,19 @@ NEWS = [
     ("2026-12-17", "Промо-ролик: Шақыру жалғасады", "Алаштың 1917 жылғы оқуға шақыруынан бүгінгі AO17-ге дейін, 39 секунд.", "film/promo/"),
     ("2026-12-16", "Алты бағыт", "34 академия алты бағытқа топталды: Білім, Технология, Кәсіп, Университет, Болашақ, Қаржы.", "academies.html"),
     ("2026-12-16", "Зертхана", "3D, 8D, код редакторы, визуализация, SQL детектив және ойындар бір бетте.", "lab.html"),
-    ("2026-12-16", "Оқушы кабинеті", "Мұғалім берген тапсырмалар, мерзімдер күнтізбесі және хабарламалар.", "student.html"),
+    ("2026-12-16", "Мектеп кабинеті", "Мұғалім берген тапсырмалар, мерзімдер күнтізбесі және хабарламалар.", "student.html"),
     ("2026-12-15", "Академиялар каталогы", "Барлық академия бір бетте: іздеу, бағыттар және өз прогресің.", "academies.html"),
     ("2026-12-14", "8D академиясы: толқын мен дыбыс", "Толқынды 8 өлшемде көріп, дыбысты өзің құрастырасың.", "academy/waves/index.html"),
     ("2026-12-14", "8D университеті: SE және IS", "Бағдарламалық инженерия мен ақпараттық жүйелердің терең сабақтары.", "academy/se/index.html"),
     ("2026-12-13", "Комикстің жаңа кейіпкерлері", "AO17 CS курсында аптаның сұрағын Төлеген мен Қызжібек ашады.", "academy/course.html"),
 ]
 
+NEWS_OPEN = 5   # ашық тұратыны; қалғаны «Бұрынғы жаңалықтар» ішінде
+
 # Афиша: фильм мен постерлер (бет, атауы, бір сөйлем, сурет, ені, биіктігі)
 SHOWS = [
-    ("film/promo/", "Ролик: Шақыру жалғасады", "AO17 туралы 39 секундтық бейне: жүктеп, бөлісуге болады.", "assets/video/ao17-promo-poster.jpg", 1280, 720),
-    ("film/", "Фильм «Шақыру»: Алаш 1917", "AO17 қайдан басталды: қысқа фильм.", "assets/img/posters/films/alash.jpg", 640, 360),
-    ("posters.html", "Афиша: постерлер мен фильмдер", "Курс постерлері мен академия фильмдері бір галереяда.", "assets/img/posters/thumb/ao17cs-3d-arch.jpg", 240, 360),
+    ("film/promo/", "Шақыру жалғасады", "AO17 туралы 39 секундтық бейне.", "assets/video/ao17-promo-poster.jpg", 1280, 720),
+    ("posters.html", "Афиша", "Курс постерлері мен академия фильмдері бір галереяда.", "assets/img/posters/films/math.jpg", 640, 360),
 ]
 
 MONTHS = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]
@@ -64,17 +65,23 @@ PRACTICE = [
     ("lab.html", "Зертхана", "3D, код, SQL және визуализация", "flask-conical"),
     ("games.html", "Ойындар", "Қысқа ойын, нақты дағды", "dice-5"),
     ("flashcards.html", "Карточкалар", "Терминді аралықпен қайталау", "layers"),
-    ("exam.html", "Емтихан", "24 сұрақ, 30 минут, талдауымен", "clipboard-check"),
-    ("formats.html", "Формат кітапханасы", "Сегіз форматтың әрқайсысы бөлек", "layout-grid"),
+    ("exam.html", "Қорытынды емтихан", "24 сұрақ, 30 минут, талдауымен", "clipboard-check"),
+    ("formats.html", "Форматтар", "Сегіз форматтың әрқайсысы бөлек", "layout-grid"),
+]
+
+# Жаңа келген адамға: мақсаты -> нақты бірінші сабақ не бөлім (атауы, қайда апаратыны, бет). Қонаққа ашық беттер алдымен тұрады;
+# сабағы жабық бөлімге «кіру керек» белгісін gate.py ережесі қояды (_shut), қолмен жазылмайды.
+GOALS = [
+    ("Бірінші код", "«Бота әлемі» ойыны", "academy/bota.html"),
+    ("Ақшамды басқару", "Қаржы, 1-сабақ", "academy/finance/f01.html"),
+    ("ЖИ-ді түсіну", "ЖИ сауаттылығы", "academy/ailit/a01.html"),
+    ("Сессия мен емтихан", "Сессия академиясы", "academy/session/index.html"),
+    ("Мектеп математикасы", "Математика академиясы", "math/"),
+    ("Ағылшын тілі", "English Academy", "en/"),
 ]
 
 DEMO = ("business", "b01")   # «Бір сабақты сегіз жолмен өтіп көр»: осы сабақтың нақты бөліктері
 
-
-
-def _index():
-    """Академиялар оқиғасы мен қолмен жазылған негізгі карталар енді «Платформа туралы» бетінде (platform.html #academies)."""
-    return (ROOT / RG.SOURCE).read_text(encoding="utf-8")
 
 
 def _target(href):
@@ -82,6 +89,11 @@ def _target(href):
     if not path:
         return None
     return ROOT / (path + "index.html" if path.endswith("/") else path)
+
+
+def _shut(href):
+    """Қонаққа жабық па: беттің өзі (gate.page_rule) не ол ашатын академияның сабақтары (registry.closed)."""
+    return RG.AC.gated(_target(href).relative_to(ROOT).as_posix()) or RG._id(href) in RG.closed()
 
 
 def _kk_date(d):
@@ -99,7 +111,7 @@ def _short(text, limit=96):
 
 def validate():
     errs = []
-    ents = {e["id"]: e for e in RG.entries(_index())}
+    ents = {e["id"]: e for e in RG.entries()}
     if not WK.load(DEMO[0]).get(DEMO[1]):
         errs.append(f"home_hub: үлгі сабақтың форматтары жоқ: {'/'.join(DEMO)}")
     for e in ents.values():
@@ -122,7 +134,7 @@ def validate():
             errs.append(f"home_hub: афишаның беті жоқ: {href}")
         if not (ROOT / img).exists():
             errs.append(f"home_hub: сурет жоқ: {img}")
-    for href in [a[3] for a in AUDIENCE] + [p[0] for p in PRACTICE if p[0] != "formats.html"] + [a[0] for a in ABOUT_LINKS]:
+    for href in [a[3] for a in AUDIENCE] + [p[0] for p in PRACTICE if p[0] != "formats.html"] + [g[2] for g in GOALS] + [a[0] for a in ABOUT_LINKS]:
         t = _target(href)
         if t is not None and not t.exists():
             errs.append(f"home_hub: бет жоқ: {href}")
@@ -135,15 +147,18 @@ SHAN = ('<svg class="hh-shan" viewBox="-60 -60 120 120" aria-hidden="true" focus
         + '<circle r="28"/><path d="M-20-9H20M-20 9H20M-9-20V20M9-20V20"/></svg>')
 
 
-# «Платформа туралы» бетіндегі сілтемелер: Алаш тарихы, философия, команда, серіктестер, сайт статистикасы
+# «Платформа туралы» бетінің соңындағы сілтемелер: (бет, атауы, бір сөйлем)
 ABOUT_LINKS = [
-    ("#story", "AO17 оқиғасы", "Алаш Орда, 1917: білім жолының басы"),
-    ("alash.html", "Алаш тұлғалары", "Білім жолын бастаған адамдар"),
-    ("team.html", "Команда", "Платформаны жасаған бес адам"),
-    ("partners.html", "Серіктестер", "Серіктестер мен инвесторларға"),
-    ("metrics.html", "Сайт статистикасы", "Сабақтар, тесттер, қолдану сандары"),
-    ("#teachers", "Мұғалімдерге", "Сынып, тапсырма, нәтиже"),
+    ("schools.html", "Мектепке", "Пилот, баға, жиі сұрақтар"),
+    ("partners.html", "Серіктеске және инвесторға", "Мәселе, шешім, зияткерлік меншік"),
+    ("metrics.html", "Ашық метрикалар", "Сайттың қолданылуы мен мазмұны санмен"),
+    ("about.html", "Жоба туралы толық", "Форматтар, курстар, авторлар, лицензия"),
+    ("programs.html", "Бағдарламалар", "Әр академияның жолы мен нәтижесі"),
+    ("world.html", "AO17 әлемі", "Комикс пен академия фильмдері"),
 ]
+
+# Беттің бұрынғы бөлімдеріне берілген сілтемелер (platform.html#tech-academies т.б.) енді сол бағытқа түседі
+OLD_ANCHOR = {"edu": "courses", "tech": "tech-academies", "prof": "skill-academies", "uni": "pro-academies", "future": "future-academies", "money": "market-academies"}
 
 
 # ======================================================================== киіз үй (басты беттің белгісі)
@@ -260,6 +275,11 @@ def _voiced():
     return " ".join(out)
 
 
+# Дауыстың дереккөзі мен лицензиясы сілтемесімен (CC BY 4.0 талабы)
+CREDIT = (WK.CREDIT if "<a" in WK.CREDIT else E(WK.CREDIT).replace("ISSAI KazakhTTS", '<a href="https://github.com/IS2AI/Kazakh_TTS">ISSAI KazakhTTS</a>')
+          .replace("CC BY 4.0", '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'))
+
+
 def _demo(prefix):
     """Үлгі сабақтың сегіз форматынан бір-бір нақты бөлік. Мәтіні, сызбасы, кадры, комиксі, сұрағы - бәрі сабақтың өзінен."""
     import business as S
@@ -293,7 +313,7 @@ def _demo(prefix):
         says = [(u[0], SH(u[1])) for s in f["sc"] for u in s["say"]]
         lis = "".join(f'<li data-a="{a}" data-b="{b}"><b>{WK.WHO[k]}:</b> {H(t)}</li>' for (k, t), (a, b) in zip(says, au["f"]["u"]))
         out["a"] = ("#wp-a", "Екі аудионы сабақта тыңдау", f'<h3>Әңгіме: {WK._mmss(au["f"]["d"])}</h3><div class="hw-au" data-au><audio controls preload="none" src="{prefix}{au["f"]["src"]}"></audio></div>'
-                    f'<ol class="hw-say" data-say tabindex="0" aria-label="Әңгіменің мәтіні">{lis}</ol><p class="hw-note">{WK.CREDIT}.</p>')
+                    f'<ol class="hw-say" data-say tabindex="0" aria-label="Әңгіменің мәтіні">{lis}</ol><p class="hw-note">{CREDIT}.</p>')
 
     # Комикс: бірінші кадр
     c = w["comic"]
@@ -314,10 +334,10 @@ def _demo(prefix):
     opts = "".join(f'<details name="hw-case" class="hw-o p{o[1]}"><summary>{H(o[0])}</summary><p>{H(o[2])}</p></details>' for o in st["o"])
     out["s"] = ("#wp-s", f'Қалған {len(cs["steps"]) - 1} шешімді қабылдау', f'<h3>Жағдаят: «{H(cs["t"])}»</h3><p>{H(cs["role"])}</p><p class="hw-ask">{H(st["q"])}</p><div class="hw-os">{opts}</div>')
 
-    # Ойын: рас па, жалған ба
+    # Ойын: рас-жалған
     F = [w["facts"][i] for i in (0, 2, 3, 9, 8)]
     lis = "".join(f'<li data-ok="{int(x[1])}"><p>{H(x[0])}</p><details><summary>Жауабы</summary><p><b>{"Рас." if x[1] else "Жалған."}</b> {H(x[2])}</p></details></li>' for x in F)
-    out["g"] = ("#wp-g", "Ұлттық ойындармен ойнау", f'<h3>Рас па, жалған ба?</h3><ol class="hw-tf" data-tf>{lis}</ol>')
+    out["g"] = ("#wp-g", "Ұлттық ойындармен ойнау", f'<h3>Рас-жалған</h3><ol class="hw-tf" data-tf>{lis}</ol>')
 
     # Карточка
     dl = "".join(f'<div><dt>{H(SH(t[0]))}<span lang="en">{H(t[1])}</span></dt><dd>{H(SH(t[2]))}</dd></div>' for t in w["terms"])
@@ -343,11 +363,6 @@ def _demo(prefix):
       </section>"""
 
 
-def _name(kk):
-    """Бөлімнің өзі «35 академия» болғандықтан, карточкада «академиясы» сөзі қайталанбайды."""
-    return re.sub(r" академиясы(?=:|$)", "", kk)
-
-
 def _facts(e):
     """Академияның нақты сандары (registry): «12 сабақ · 12 интерактив құрал». Барлық сабағы сегіз форматта дайын болса, сол айтылады."""
     f = [x.strip() for x in re.split(r"(?=<b>)", e["facts"]) if x.strip()]
@@ -362,15 +377,15 @@ def hub_html(prefix=""):
     errs = validate()
     if errs:
         raise SystemExit("\n".join(errs))
-    ents = RG.directed(_index())
+    ents = RG.directed()
     total = len(ents)
-    chips, dirs = [], []
+    chips, dirs, shut, lock = [], [], RG.closed(), RG.lock_html("hw-lock")
     for k, name, ex in RG.DIRECTIONS:
         items = [e for e in ents if e["g"] == k]
         if not items:
             continue
         chips.append(f'<li><a href="#dir-{k}"><b>{E(name)}</b><span>{len(items)}</span></a></li>')
-        cards = "\n".join(f"""            <li><a class="hw-ac" href="{prefix}{E(e["href"])}" data-id="{E(e["id"])}" style="--a:{e["a"]};--a2:{e["a2"]}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">{e["icon"]}</svg><span class="hw-an">{E(_name(e["kk"]))}</span><span class="hw-af">{_facts(e)}</span></a></li>""" for e in items)
+        cards = "\n".join(f"""            <li><a class="hw-ac" href="{prefix}{E(e["href"])}" data-id="{E(e["id"])}" style="--a:{e["a"]};--a2:{e["a2"]}"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">{e["icon"]}</svg><span class="hw-an">{E(RG.short(e["kk"]))}</span><span class="hw-af">{_facts(e)}</span>{lock if e["id"] in shut else ""}</a></li>""" for e in items)
         dirs.append(f"""        <section class="hw-dir" id="dir-{k}" aria-labelledby="hw-d-{k}">
           <header><h3 id="hw-d-{k}">{E(name)}</h3><p>{E(ex[0].upper() + ex[1:])}</p></header>
           <ul class="hw-acs">
@@ -378,7 +393,8 @@ def hub_html(prefix=""):
           </ul>
         </section>""")
     aud = "\n".join(f"""          <li>{FG.ico(ic, "hw-ic")}<h3>{E(t)}</h3><p>{E(d)}</p><a href="{prefix}{h}">{E(go.format(n=sum(1 for e in ents if h[-1] in RG.FOR.get(e["id"], ""))))}</a></li>""" for t, d, go, h, ic in AUDIENCE)
-    prac = "\n".join(f"""          <li><a href="{prefix}{h}">{FG.ico(ic, "hw-ic")}<b>{E(t)}</b><span>{E(d)}</span></a></li>""" for h, t, d, ic in PRACTICE if _target(h).exists())
+    prac = "\n".join(f"""          <li><a href="{prefix}{h}">{FG.ico(ic, "hw-ic")}<b>{E(t)}</b><span>{E(d)}</span>{lock if _shut(h) else ""}</a></li>""" for h, t, d, ic in PRACTICE if _target(h).exists())
+    goals = "".join(f'<li><a href="{prefix}{h}"><b>{E(t)}</b>{lock if _shut(h) else f"<span>{E(d)}</span>"}</a></li>' for t, d, h in GOALS)
     first = f"{prefix}academy/{DEMO[0]}/{DEMO[1]}.html"
     return f"""<!-- build:home-hub -->
   <main class="hh hw" id="main" data-state="new" data-voiced="{_voiced()}">
@@ -387,7 +403,7 @@ def hub_html(prefix=""):
         <div class="hw-lead">
           <p class="hw-k">AO17 · Алаш бастаған білім жолы</p>
           <h1 id="hw-t">Бір сабақ - сегіз қанат</h1>
-          <p class="hw-s"><!--n:academies-->{total}<!--/n--> академия қазақ тілінде. Бір тақырыпты оқып та, көріп те, ойнап та меңгересің: өзіңе жақын жолын таңда. Тегін, тіркелусіз.</p>
+          <p class="hw-s"><!--n:academies-->{total}<!--/n--> академия қазақ тілінде. Бір тақырыпты оқып та, көріп те, ойнап та меңгересің: өзіңе жақын жолын таңда. Бәрі тегін, көбі тіркелусіз ашылады.</p>
         </div>
         <div class="hw-yurt">
           {yurt_svg(first)}
@@ -397,6 +413,7 @@ def hub_html(prefix=""):
           <form class="hw-q" role="search" action="{prefix}academies.html"><label class="sr-only" for="hw-q">Академия не сабақ іздеу</label><input id="hw-q" name="q" type="search" placeholder="Не үйренгің келеді?" autocomplete="off" maxlength="60"><button type="submit" aria-label="Іздеу">{FG.ico("search", "hw-ic")}<span>Іздеу</span></button></form>
           <p class="hw-acts"><a class="btn gold" href="{first}" data-main>Бірінші сабақты бастау</a> <a class="btn hw-ghost" href="{prefix}academies.html">Барлық академиялар</a></p>
         </div>
+        <nav class="hw-goals" aria-labelledby="hw-goals-t"><h2 id="hw-goals-t">Мақсатың қандай?</h2><ul>{goals}</ul></nav>
       </section>
       <div class="hh-learn">
         <section class="hw-back" aria-label="Менің оқуым" data-back hidden></section>
@@ -405,7 +422,7 @@ def hub_html(prefix=""):
       <nav class="hw-chips" aria-label="Академия бағыттары"><p><b>{total}</b> академия, {len(dirs)} бағыт</p><ul>{"".join(chips)}</ul></nav>
 {_demo(prefix)}
       <section class="hw-all" id="academies-all" aria-labelledby="hw-all-t">
-        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогта іздеп, сүзу</a></p></header>
+        <header class="hw-sh"><h2 id="hw-all-t">{total} академия</h2><p>Мектеп пәнінен бастап кванттық есептеуге дейін. <a href="{prefix}academies.html">Каталогта іздеп, сүзу</a>. «Кіру керек» белгісі барының сабақтары мұғалім ашқан аккаунтпен ашылады.</p></header>
 {chr(10).join(dirs)}
       </section>
       <section class="hw-who" aria-labelledby="hw-who-t">
@@ -428,44 +445,51 @@ def hub_html(prefix=""):
 
 
 def platform_html(prefix=""):
-    """«Платформа туралы» (platform.html): жобаның өзі туралы сілтемелер, жаңалықтар мен афиша осында; академиялардың тізімі - басты бет пен каталогта; астында - AO17 оқиғасы (Алаш, философия, академиялар, команда), мұғалімдерге және курстар (бет файлының өзінде)."""
+    """«Платформа туралы» (platform.html): алты бағыт бір қатарда, әрқайсысы сүзілген каталогқа апарады. Академиялардың тізімі мұнда қайталанбайды."""
     errs = validate()
     if errs:
         raise SystemExit("\n".join(errs))
-    ents = RG.directed(_index())
-    news = []
-    for d, title, text, href in NEWS:
-        news.append(f'''        <li><a class="hh-news" href="{prefix}{E(href)}">
-          <time datetime="{d}">{_kk_date(d)}</time>
-          <span class="hh-ntitle">{E(title)}</span>
-          <span class="hh-ntext">{E(text)}</span>
-        </a></li>''')
-    for href, title, text, img, w, h in SHOWS:
-        news.append(f'''        <li><a class="hh-news hh-show" href="{prefix}{E(href)}">
-          <img src="{prefix}{img}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">
-          <span class="hh-ntitle">{E(title)}</span>
-          <span class="hh-ntext">{E(text)}</span>
-        </a></li>''')
-    links = "".join(f'<li><a href="{"" if h.startswith("#") else prefix}{h}"><b>{E(t)}</b><span>{E(d)}</span></a></li>' for h, t, d in ABOUT_LINKS)
+    ents = RG.directed()
+    dirs = "\n".join(f'''          <li id="{OLD_ANCHOR[k]}"><a href="{prefix}academies.html?g={k}">{FG.ico(RG.DIRECTION_ICON[k], "pl-ic")}<b>{E(name)}</b><span>{sum(1 for e in ents if e["g"] == k)} академия</span><small>{E(ex[0].upper() + ex[1:])}</small></a></li>''' for k, name, ex in RG.DIRECTIONS)
     return f'''<!-- build:platform-hub -->
-  <section class="hh hh-plat" aria-labelledby="pl-title">
-    <div class="hh-in">
-      <header class="hh-hero">
-        {SHAN}
-        <p class="hh-bk">AO17 · Алаш Орда 1917</p>
-        <h2 class="hh-h1" id="pl-title">Платформа туралы</h2>
-        <p class="hh-bs">Алаш бастаған білім жолы қалай жалғасып жатыр: тарихымыз, команда, серіктестер мен жаңалықтар. <!--n:academies-->{len(ents)}<!--/n--> академияның бәрі <a href="{prefix}index.html#academies-all">басты бетте</a>.</p>
-      </header>
-      <ul class="pl-links">{links}</ul>
-      <section class="hh-sec" aria-labelledby="hh-news-t">
-        <div class="hh-sh"><h3 id="hh-news-t">Жаңалықтар мен афиша</h3><a href="{prefix}posters.html">Афиша</a></div>
-        <ul class="hh-row hh-newsrow">
-{chr(10).join(news)}
+      <section class="pl-dirs" id="academies" aria-labelledby="pl-dirs-t">
+        <header class="pl-sh"><h2 id="pl-dirs-t"><!--n:academies-->{len(ents)}<!--/n--> академия, {RG.AC.kk_num(len(RG.DIRECTIONS))} бағыт</h2><a href="{prefix}academies.html">Каталогта іздеу</a></header>
+        <ul>
+{dirs}
         </ul>
       </section>
-    </div>
-  </section>
-  <!-- /build:platform-hub -->'''
+      <!-- /build:platform-hub -->'''
+
+
+def platform_news_html(prefix=""):
+    """«Платформа туралы»: соңғы жаңалықтар (ескісі жиналып тұрады), афиша және тереңірек оқитын беттер."""
+    def item(d, title, text, href):
+        return f'''            <li><time datetime="{d}">{_kk_date(d)}</time><div><a href="{prefix}{E(href)}">{E(title)}</a><p>{E(text)}</p></div></li>'''
+    new, old = ("\n".join(item(*n) for n in part) for part in (NEWS[:NEWS_OPEN], NEWS[NEWS_OPEN:]))
+    shows = "\n".join(f'''          <li><a href="{prefix}{E(h)}"><img src="{prefix}{img}" alt="" width="{w}" height="{ht}" loading="lazy" decoding="async"><b>{E(t)}</b><span>{E(d)}</span></a></li>''' for h, t, d, img, w, ht in SHOWS)
+    links = "\n".join(f'''          <li><a href="{prefix}{h}"><b>{E(t)}</b><span>{E(d)}</span></a></li>''' for h, t, d in ABOUT_LINKS)
+    return f'''<!-- build:platform-news -->
+      <section class="pl-news" id="news" aria-labelledby="pl-news-t">
+        <div>
+          <h2 id="pl-news-t">Жаңалықтар</h2>
+          <ol>
+{new}
+          </ol>
+          <details><summary>Бұрынғы жаңалықтар</summary><ol>
+{old}
+          </ol></details>
+        </div>
+        <ul class="pl-shows" aria-label="Афиша">
+{shows}
+        </ul>
+      </section>
+      <section class="pl-links" aria-labelledby="pl-links-t">
+        <h2 id="pl-links-t">Толығырақ</h2>
+        <ul>
+{links}
+        </ul>
+      </section>
+      <!-- /build:platform-news -->'''
 
 
 def _films():

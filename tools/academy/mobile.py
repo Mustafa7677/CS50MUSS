@@ -26,7 +26,6 @@ OUTCOME = ("1-модульдің соңында: «Әдет» қосымшасы
 KEY = "ao17:mobile"
 SCRIPTS = ("assets/js/mobile.js",)
 EXTRA_STYLES = ("assets/css/pro.css",)
-HOME_ANCHOR = "pro-academies"   # басты беттегі «Кәсіби IT академиялары» блогы
 TOOLS = ("device", "nulls", "pipeline", "model", "loop", "phone", "net", "streak", "passport")
 PACK = [
     ("device", "Батырмалар қатары 4 құрылғыда және 1,3 есе үлкейген мәтінмен сыяды", "m01"),

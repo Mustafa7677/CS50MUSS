@@ -38,9 +38,14 @@
     const lecOf = (q) => lecs.find((l) => q.u.startsWith(l.url)) || { id: "?", num: q.l, title: q.l, url: q.u.split("#")[0] };
     let run = store.get(RUN, null), tick = null;
     // Нәтижелер: бүлінген болса да пішіні дұрыс (best - сан не null, tries - тізім)
-    const results = () => { const r = store.get(RES, {}); return { best: typeof r.best === "number" ? r.best : null, tries: Array.isArray(r.tries) ? r.tries : [] }; };
+    const results = () => { const r = store.get(RES, {}); return { best: typeof r.best === "number" ? r.best : null, tries: Array.isArray(r.tries) ? r.tries.filter((t) => t && typeof t.p === "number") : [] }; };
     // Сақталған емтихан күйі бүлінген болса (сұрақтар тізімі жоқ) - басынан бастаймыз
     if (run && !(Array.isArray(run.qs) && run.qs.length && Array.isArray(run.ans) && Array.isArray(run.flag))) { run = null; try { localStorage.removeItem(RUN); } catch (e) {} }
+    // Жадтағы сұрақтың мәтіні емес, банктегі дәл сол сұрақ шығады: сұрақтар бетке HTML болып түседі, ал жадта бөтен мәтін жатуы мүмкін
+    if (run) {
+      const bank = new Map(pool.map((q) => [q.u + "|" + q.q, q])), qs = run.qs.map((q) => q && bank.get(q.u + "|" + q.q));
+      if (qs.every(Boolean)) { run.qs = qs; run.cur = Math.max(0, Math.min(qs.length - 1, Math.floor(+run.cur) || 0)); run.t0 = +run.t0 || 0; } else { run = null; store.del(RUN); }
+    }
 
     function intro() {
       clearInterval(tick);

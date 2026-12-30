@@ -58,7 +58,7 @@
   }
   function each(A, B, ok, put) {
     A = obj(A); B = obj(B);
-    new Set(Object.keys(A).concat(Object.keys(B))).forEach((id) => { if (!ok.test(id)) return; const r = leaf(A[id], B[id]); if (r) put(id, r); });
+    new Set(Object.keys(A).concat(Object.keys(B))).forEach((id) => { if (!ok.test(id) || id in {}) return; const r = leaf(A[id], B[id]); if (r) put(id, r); });
   }
   function merge(x, y) {
     x = obj(x); y = obj(y);

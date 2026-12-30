@@ -2,14 +2,15 @@
 /* AO17 академия емтиханы мен карточкаларды қайталау (tools/academy/wingexam.py): academy/<академия>/exam.html, review.html.
    Дерек: academy/<академия>/bank.js -> window.AO17Bank[<академия>] (tools/academy/wingkit.py bank()).
    Сақтау: localStorage[data-mk-key].fmt.x = {best, last, n, at, by: {сабақ: [дұрысы, барлығы]}, q: соңғы сұрақтардың кілті, c: үздік (≥80%) нәтиже},
-   карточка - .fmt.srs, кестесі ao-wings.js-тегімен бірдей. Аяқталмаған емтихан - sessionStorage. Сертификаттағы ат - localStorage["ao17:cert:name"].
+   карточка - .fmt.srs, кестесі ao-wings.js-тегімен бірдей; қате кеткен сұрақ - .fmt.m = {сұрақтың кілті: {box, due, n}} (career.js missed()-пен бірдей):
+   карточкадан кейін нақты сұрақ болып қайта келеді, мерзімінде екі рет дұрыс жауап берілгенше. Аяқталмаған емтихан - sessionStorage. Сертификаттағы ат - localStorage["ao17:cert:name"].
    Ештеңе құрылғыдан шықпайды, бет жүктелгенде ештеңе жазылмайды, lessons[...].quiz өзгермейді. */
 (function (G) {
   "use strict";
 
   // ================================================================ 1. таза функциялар (tests/academy/wings-exam.test.js)
-  const SIZE = { q: 10, f: 30 }, PASS = 80, DAYS = [0, 1, 3, 7, 14, 30], SESSION = 20;
-  const KIND = { q: "Қолдану", f: "Дұрыс-бұрыс", t: "Ұғым", n: "Есеп", b: "Негізі" };
+  const SIZE = { q: 10, f: 30 }, PASS = 80, DAYS = [0, 1, 3, 7, 14, 30], SESSION = 20, ASK = 10;   // бір сеанстағы карточка мен қате кеткен сұрақ
+  const KIND = { q: "Қолдану", f: "Рас-жалған", t: "Ұғым", n: "Есеп", b: "Негізі" };
   const MIX = { q: 0.34, f: 0.24, t: 0.2, n: 0.12, b: 0.1 };   // мақсатты үлес: қорда бар түрлердің арасында бөлінеді
   const hash = (t) => { let x = 2166136261; for (const c of t) x = Math.imul(x ^ c.charCodeAt(0), 16777619); x ^= x >>> 15; x = Math.imul(x, 2246822507); return (x ^ x >>> 13) >>> 0; };
   const nb = (s) => String(s == null ? "" : s).replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0").replace(/(\d) (?=[₸%°]|(?:мин|сағ|млн|млрд|мың|км|кг|га|см|мм|мс|Гц|кГц|В|А|Вт|кВт)(?![\u0400-\u04ffA-Za-z]))/g, "$1\u00a0");
@@ -78,7 +79,7 @@
     return { right, n: items.length, p: items.length ? Math.round(right / items.length * 100) : 0, by, st, wrong };
   }
   const weak = (by, max) => Object.keys(by).filter((k) => by[k][0] / by[k][1] < PASS / 100).sort((a, b) => by[a][0] / by[a][1] - by[b][0] / by[b][1] || by[b][1] - by[a][1] || (a < b ? -1 : 1)).slice(0, max || 3);
-  // көзсіз белгілегенде күтілетін пайыз: есепте 0, дұрыс-бұрыста 1/2, таңдауда 1/нұсқа саны
+  // көзсіз белгілегенде күтілетін пайыз: есепте 0, рас-жалғанда 1/2, таңдауда 1/нұсқа саны
   const blind = (items) => (items.length ? Math.round(items.reduce((s, x) => s + (x.o.length ? 1 / x.o.length : 0), 0) / items.length * 100) : 0);
 
   const day = (d, now) => { const x = new Date((now || Date.now()) + (d || 0) * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -88,6 +89,22 @@
     if (g && c.box && c.due > day() && c.due <= day(DAYS[5])) return { box: c.box, due: c.due, n };
     const b = g === 0 ? 1 : g === 1 ? Math.max(1, Math.min(5, c.box || 1)) : Math.min(5, (c.box || 0) + 1);
     return { box: b, due: day(DAYS[b]), n };
+  }
+  /** Қате кеткен сұрақ (assets/js/career.js missed()-пен бірдей): қате - ертең, мерзімінде дұрыс - 3 күннен кейін, екінші дұрыс - жабылды.
+      Жабылғаны box 3 болып қалады: екі құрылғының дерегі біріккенде қате қайта тірілмейді. */
+  function missed(m, k, good) {
+    const c = obj(m[k]), box = +c.box || 0, n = (+c.n || 0) + 1;
+    if (!good) m[k] = { box: 1, due: day(1), n };
+    else if (box && box < 3 && !(c.due > day(0))) m[k] = { box: box + 1, due: day(box > 1 ? 0 : 3), n };
+    else return false;
+    return true;
+  }
+  /** Қайта келетін сұрақтар: due - бүгінгісі (ескісі бірінші), left - кезегін күтіп тұрғаны, next - солардың ең жақын күні. Қорда жоқ кілт саналмайды. */
+  function mistakes(P, m, today) {
+    m = obj(m);
+    const open = Object.keys(m).filter((k) => P.by[k] && num(obj(m[k]).box) && num(m[k].box) < 3), at = (k) => dueOf(m[k]);
+    const due = open.filter((k) => at(k) <= today).sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0)), later = open.filter((k) => at(k) > today);
+    return { due, left: later.length, next: later.map(at).sort()[0] || "" };
   }
   // localStorage-та бүлінген не бөтен дерек тұруы мүмкін: пішіні дұрысы ғана оқылады
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}), num = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0), ISO = /^\d{4}-\d\d-\d\d$/;
@@ -119,7 +136,7 @@
     return Math.max(...[t.kk, t.en].map((w) => { const y = plain(w); return x === y ? 2 : y.length > 4 && dist(x, y) <= (y.length > 10 ? 2 : 1) ? 1 : 0; }));
   }
 
-  const API = { SIZE, PASS, DAYS, SESSION, KIND, hash, nb, numOf, dec, pool, compose, answered, isRight, score, weak, blind, day, grade, record, overview, match };
+  const API = { SIZE, PASS, DAYS, SESSION, KIND, hash, nb, numOf, dec, pool, compose, answered, isRight, score, weak, blind, day, grade, missed, mistakes, record, overview, match };
   G.AO17Exam = API;
   if (typeof document === "undefined") return;
 
@@ -132,6 +149,7 @@
     return;
   }
   const AID = art.dataset.academy, KEY = art.dataset.mkKey, TOTAL = +art.dataset.total, P = pool(bank), RUN = `ao17:exam:${AID}`, NAMEKEY = "ao17:cert:name";
+  const AGAIN = Object.keys(P.terms).length > 0;   // карточкасы жоқ академияда (3D зертханалар, techexam.py) қайталау беті де жоқ: қатесі жазылмайды
   const $ = (s, r) => (r || app).querySelector(s), $$ = (s, r) => [...(r || app).querySelectorAll(s)];
   const esc = (s) => nb(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const still = () => document.documentElement.classList.contains("reduce-motion") || (G.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -173,6 +191,26 @@
   app.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); } }, true);
   const bars = (rows) => `<ul class="wx-bars">${rows.map(([t, a, href]) => `<li><span class="wx-bt">${href ? `<a href="${href}">${esc(t)}</a>` : esc(t)}</span><span class="wx-bar" aria-hidden="true"><i style="width:${pct(a)}%"></i></span><b>${a[0]} / ${a[1]}</b></li>`).join("")}</ul>`;
 
+  // сұрақтың мәтіні, нұсқасы мен талдауы: емтихан мен қайталауға ортақ
+  const optText = (it, o) => (it.t === "t" ? P.terms[o].d : it.t === "f" ? (o ? "Рас" : "Жалған") : it.o[o]);
+  const ask = (it) => (it.t === "t" ? `«${P.terms[it.term].kk}» нені білдіреді?` : it.q);
+  const form = (it, opts, a, lead) => `<fieldset><legend tabindex="-1" data-focus>${lead}<span class="wx-kind">${KIND[it.t]}</span><span class="wx-qt">${esc(ask(it))}</span></legend>
+          ${it.t === "f" ? '<p class="wx-hint">Бұл тұжырым рас па?</p>' : ""}
+          ${it.t === "n" ? `<div class="wx-num"><label for="wx-n">Жауабың</label><span><input id="wx-n" type="text" inputmode="decimal" autocomplete="off" maxlength="24" value="${esc(a || "")}" aria-describedby="wx-nh"><b>${esc(it.unit)}</b></span><p class="wx-hint" id="wx-nh">Бөлшекті үтірмен жаз: 12,5.</p></div>`
+          : `<div class="wx-ans${it.t === "f" ? " is-two" : ""}">${opts.map((o, j) => `<label><input type="radio" name="wx-a" value="${j}"${o === a ? " checked" : ""}><span>${esc(optText(it, o))}</span></label>`).join("")}</div>`}</fieldset>`;
+  function verdict(it, a, lead) {
+    const ok = isRight(it, a), L = P.lesson[it.L], has = answered(it, a);
+    const why = (o) => (it.t === "t" ? (o === it.term ? "" : `Бұл - «${P.terms[o].kk}» ұғымының анықтамасы.`) : Array.isArray(it.w) ? it.w[o] : "");
+    const T = it.t === "t" ? P.terms[it.term] : null;
+    const say = (o) => (it.t === "f" ? (o ? "Тұжырым рас" : "Тұжырым жалған") : optText(it, o));   // «Дұрысы: Жалған» деген шатасу болмасын
+    const mine = !has ? "Жауап берілмеген." : it.t === "n" ? `${String(a).trim()} ${it.unit}`.trim() : say(a);
+    const right = it.t === "n" ? `${dec(it.v)} ${it.unit}`.trim() : it.t === "t" ? T.d : say(it.r);
+    const exp = it.t === "t" ? (T.ex ? `Мысалы: ${T.ex}` : "") : Array.isArray(it.w) ? it.w[it.r] : it.w;
+    return `<li class="${ok ? "is-ok" : "is-no"}"><p class="wx-rk">${ic(ok ? "ok" : "no")}<span>${lead}${KIND[it.t]} · <a href="${L.id}.html">${esc(L.kk)}</a></span></p>
+        <p class="wx-rq">${esc(ask(it))}</p>
+        <dl>${ok ? "" : `<div><dt>Сенің жауабың</dt><dd>${esc(mine)}${has && why(a) ? `<small>${esc(why(a))}</small>` : ""}</dd></div>`}<div class="r"><dt>${ok ? "Жауабың дұрыс" : "Дұрысы"}</dt><dd>${esc(right)}${exp ? `<small>${esc(exp)}</small>` : ""}</dd></div></dl></li>`;
+  }
+
   // ================================================================ 3. емтихан
   function Exam() {
     const stages = bank.stages.filter(([id]) => P.items.some((x) => x.st === id));
@@ -198,14 +236,14 @@
           <fieldset class="wx-opts"><legend class="mk-sr">Емтиханның көлемі</legend>
             ${opt("q", "Жылдам", `${quick} сұрақ`, "Қай тұсың әлсіз екенін тез байқайсың.", true)}
             ${full > quick ? opt("f", "Толық", `${full} сұрақ`, full < SIZE.f ? "Қордағы сұрақтың бәрі." : "Сұрақтар барлық сабаққа тең бөлінеді.") : ""}
-            ${stages.length > 1 ? opt("m", "Модуль бойынша", `<span data-mn>таңда</span>`, "Тек өзің белгілеген бөлімдерден.") : ""}</fieldset>
+            ${stages.length > 1 ? opt("m", "Модуль бойынша", `<span data-mn>таңда</span>`, "Тек өзің белгілеген модульдерден.") : ""}</fieldset>
           ${stages.length > 1 ? `<fieldset class="wx-mods" hidden><legend>Қай модульдер?</legend>${stages.map(([id, t]) => `<label><input type="checkbox" value="${esc(id)}"><span>${esc(t)}</span></label>`).join("")}</fieldset>` : ""}
           <label class="wx-time"><input type="checkbox" data-time><span><b>Уақытпен тапсыру</b><small>Сұраққа бір минуттан. Белгілемесең, асықпай ойлан.</small></span></label>
           <p class="wx-err" role="alert"></p>
           <p class="wx-acts"><button type="submit" class="btn gold">Емтиханды бастау</button></p></form>
         ${last}
         <section class="wx-rules" aria-labelledby="wx-rh"><h2 id="wx-rh">Қандай сұрақ болады</h2>
-          <ul class="wx-kinds">${kinds.map((k) => `<li><b>${KIND[k]}</b><span>${{ q: "жаңа жағдайда қай шешім дұрыс", f: "тұжырымның рас-өтірігін ажырату", t: "ұғымға дәл анықтамасын табу", n: "жауабын өзің есептеп, санмен жазасың", b: "сабақ тестіндегі негізгі ойлар" }[k]}</span></li>`).join("")}</ul>
+          <ul class="wx-kinds">${kinds.map((k) => `<li><b>${KIND[k]}</b><span>${{ q: "жаңа жағдайда қай шешім дұрыс", f: "тұжырымның рас не жалған екенін ажырату", t: "ұғымға дәл анықтамасын табу", n: "жауабын өзің есептеп, санмен жазасың", b: "сабақ тестіндегі негізгі ойлар" }[k]}</span></li>`).join("")}</ul>
           <p>Жауабыңды соңына дейін өзгерте аласың. Дұрысы мен түсіндірмесі тек аяқтаған соң ашылады. Нәтижең осы құрылғыда ғана сақталады.</p>
           <p><a class="wx-more" href="review.html">Алдымен карточкаларды қайталап алу</a></p></section></div>`, focus);
       const f = $("[data-start]"), mods = () => $$(".wx-mods input:checked", f).map((i) => i.value), size = () => f.elements["wx-size"].value;
@@ -262,14 +300,9 @@
       $("[data-no]").textContent = `${S.i + 1} / ${S.items.length}`;
       $("[data-an]").textContent = `жауап: ${S.items.filter((_, i) => done(i)).length}`;
     }
-    const optText = (it, o) => (it.t === "t" ? P.terms[o].d : it.t === "f" ? (o ? "Дұрыс" : "Бұрыс") : it.o[o]);
-    const ask = (it) => (it.t === "t" ? `«${P.terms[it.term].kk}» нені білдіреді?` : it.q);
     function question(focus) {
       const it = item(S.i), x = S.items[S.i], a = S.a[S.i], fl = S.fl.includes(S.i), end = S.i === S.items.length - 1;
-      $("[data-q]").innerHTML = `<fieldset><legend tabindex="-1" data-focus><span class="mk-sr">${S.i + 1}-сұрақ, барлығы ${S.items.length}. </span><span class="wx-kind">${KIND[it.t]}</span><span class="wx-qt">${esc(ask(it))}</span></legend>
-          ${it.t === "f" ? '<p class="wx-hint">Бұл тұжырым рас па?</p>' : ""}
-          ${it.t === "n" ? `<div class="wx-num"><label for="wx-n">Жауабың</label><span><input id="wx-n" type="text" inputmode="decimal" autocomplete="off" maxlength="24" value="${esc(a || "")}" aria-describedby="wx-nh"><b>${esc(it.unit)}</b></span><p class="wx-hint" id="wx-nh">Бөлшекті үтірмен жаз: 12,5.</p></div>`
-          : `<div class="wx-ans${it.t === "f" ? " is-two" : ""}">${x.o.map((o, j) => `<label><input type="radio" name="wx-a" value="${j}"${o === a ? " checked" : ""}><span>${esc(optText(it, o))}</span></label>`).join("")}</div>`}</fieldset>
+      $("[data-q]").innerHTML = `${form(it, x.o, a, `<span class="mk-sr">${S.i + 1}-сұрақ, барлығы ${S.items.length}. </span>`)}
         <div class="wx-nav"><button type="button" class="btn secondary" data-prev${S.i ? "" : " disabled"}>${ic("left")}Алдыңғы</button>
           <button type="button" class="wx-flag" data-flag aria-pressed="${fl}">${ic("flag")}<span>${fl ? "Белгіленген" : "Кейін қараймын"}</span></button>
           <button type="button" class="btn gold" data-next>${end ? "Аяқтау" : "Келесі"}${end ? "" : ic("right")}</button></div>`;
@@ -321,6 +354,8 @@
           x.best = Math.max(was.best, r.p); x.last = r.p; x.n = was.n + 1; x.at = S.done;
           x.by = Object.assign(obj(x.by), r.by);
           x.q = S.items.map((i) => i.k);
+          const m = obj(f.m);   // жауап берілген сұрақтар ғана: қатесі ертең қайта келеді, мерзімінде дұрысы алға жылжиды
+          if (AGAIN && S.items.filter((i, j) => done(j) && missed(m, i.k, isRight(item(j), S.a[j]))).length) f.m = m;
           if (r.p >= PASS && (!was.c || r.p > was.c.p || (r.p === was.c.p && r.n >= was.c.n))) x.c = certOf(r);
         });
         bump();
@@ -339,31 +374,20 @@
           : r.p >= 35 ? "Әзірге тек бөлшегі бекіген. Емтиханды қайталаудан бұрын төмендегі сабақтарға орал." : "Бұл сабақтар саған әлі жаңа. Алдымен фильмі мен карточкасынан өт, сосын қайта кел.";
       return `${t} ${r.p < 60 ? `Жауапты кездейсоқ белгілегенде бұл емтиханда шамамен ${blind(S.items)}% шығады.` : r.n <= 15 ? `Сұрақ аз болғандықтан, бір жауап нәтижені ${one}%-ға өзгертеді${S.m === "q" && full > r.n ? ": дәлірек білгің келсе, толық нұсқасын тапсыр" : ""}.` : ""}`.trim();
     }
-    function review(i) {
-      const x = S.items[i], it = P.by[x.k], a = S.a[i], ok = isRight(it, a), L = P.lesson[it.L], has = answered(it, a);
-      const why = (o) => (it.t === "t" ? (o === it.term ? "" : `Бұл - «${P.terms[o].kk}» ұғымының анықтамасы.`) : Array.isArray(it.w) ? it.w[o] : "");
-      const T = it.t === "t" ? P.terms[it.term] : null;
-      const say = (o) => (it.t === "f" ? (o ? "Тұжырым рас" : "Тұжырым рас емес") : optText(it, o));   // «Дұрысы: Бұрыс» деген шатасу болмасын
-      const mine = !has ? "Жауап берілмеген." : it.t === "n" ? `${String(a).trim()} ${it.unit}`.trim() : say(a);
-      const right = it.t === "n" ? `${dec(it.v)} ${it.unit}`.trim() : it.t === "t" ? T.d : say(it.r);
-      const exp = it.t === "t" ? (T.ex ? `Мысалы: ${T.ex}` : "") : Array.isArray(it.w) ? it.w[it.r] : it.w;
-      return `<li class="${ok ? "is-ok" : "is-no"}"><p class="wx-rk">${ic(ok ? "ok" : "no")}<span>${i + 1}-сұрақ · ${KIND[it.t]} · <a href="${L.id}.html">${esc(L.kk)}</a></span></p>
-        <p class="wx-rq">${esc(ask(it))}</p>
-        <dl>${ok ? "" : `<div><dt>Сенің жауабың</dt><dd>${esc(mine)}${has && why(a) ? `<small>${esc(why(a))}</small>` : ""}</dd></div>`}<div class="r"><dt>${ok ? "Жауабың дұрыс" : "Дұрысы"}</dt><dd>${esc(right)}${exp ? `<small>${esc(exp)}</small>` : ""}</dd></div></dl></li>`;
-    }
+    const review = (i) => verdict(item(i), S.a[i], `${i + 1}-сұрақ · `);
     function result(focus) {
       const r = score(P, S.items, S.a), again = S.m === "r", wk = again ? [] : weak(r.by), okI = S.items.map((_, i) => i).filter((i) => !r.wrong.includes(i)), min = Math.max(1, Math.round((S.done - S.t0) / 6e4)), took = min <= 180 ? `${min} минут кетті.` : "";   // бет ашық қалса, өткен уақыт ештеңені білдірмейді
       const mods = stages.filter(([id]) => r.st[id]).map(([id, t]) => [t, r.st[id]]);
       const best = S.was == null ? "" : r.p > S.was ? ` Бұрынғы үздігің ${S.was}% еді.` : ` Үздік нәтижең: ${S.was}%.`;
       show(`<div class="wx-res">
-          <section class="wx-sum"><p class="wx-pc" aria-hidden="true">${r.p}<small>%</small></p>
+          <section class="wx-sum"><p class="wx-pc${r.p < PASS ? " is-low" : ""}" aria-hidden="true">${r.p}<small>%</small></p>
             <div><h2 tabindex="-1" data-focus>${again ? "Қатемен жұмыс" : "Нәтижең"}<span class="mk-sr">: ${r.p}%</span></h2><p class="wx-s1">${r.n} сұрақ, дұрысы ${r.right}. ${S.how === "time" ? "Уақыт бітті, берген жауаптарың есептелді." : took}${again ? " Бұл жаттығу емтихан нәтижеңді өзгертпейді." : best}</p>
             <p>${esc(meaning(r))}</p>
             <p class="wx-acts">${r.wrong.length ? `<button type="button" class="btn gold" data-retry>Қателерді қайта шешу (${r.wrong.length})</button>` : ""}<button type="button" class="btn ${r.wrong.length ? "secondary" : "gold"}" data-new>Жаңа емтихан</button></p></div></section>
           ${!again && r.p >= PASS ? `<section class="wx-cc"><div><h2>Сертификат дайын</h2><p>Аты-жөніңді жазып, сурет етіп сақта не басып шығар. Ол осы емтиханның нәтижесін ғана көрсетеді.</p></div><button type="button" class="btn gold" data-cert>Сертификатты ашу</button></section>` : ""}
           ${wk.length ? `<section class="wx-weak" aria-labelledby="wx-wh"><h2 id="wx-wh">${wk.length > 1 ? "Алдымен осы сабақтарға орал" : "Алдымен осы сабаққа орал"}</h2><ol>${wk.map((id) => `<li><p><a href="${id}.html">${esc(P.lesson[id].kk)}</a><span>дұрысы ${r.by[id][0]} / ${r.by[id][1]}</span></p><p class="wx-go"><a href="${id}.html#wp-f">${ic("f")}Фильмі</a><a href="${id}.html#wp-k">${ic("k")}Карточкасы</a><a href="${id}.html#tool">${ic("t")}Құралы</a></p></li>`).join("")}</ol></section>` : ""}
           ${!again && mods.length > 1 ? `<section class="wx-mres" aria-labelledby="wx-mh"><h2 id="wx-mh">Модуль бойынша</h2>${bars(mods)}</section>` : ""}
-          ${r.wrong.length ? `<section class="wx-rev" aria-labelledby="wx-eh"><h2 id="wx-eh">Қателерің және түсіндірмесі</h2><ol>${r.wrong.map(review).join("")}</ol></section>` : ""}
+          ${r.wrong.length ? `<section class="wx-rev" aria-labelledby="wx-eh"><h2 id="wx-eh">Қателерің және түсіндірмесі</h2>${AGAIN && !again && r.wrong.some(done) ? '<p class="wx-hint">Қате жауап берген сұрақтарың ертең <a href="review.html">қайталау бетінде</a> қайта келеді.</p>' : ""}<ol>${r.wrong.map(review).join("")}</ol></section>` : ""}
           ${okI.length ? `<details class="wx-rev"><summary>Дұрыс жауаптарың (${okI.length})</summary><ol>${okI.map(review).join("")}</ol></details>` : ""}
           <p class="wx-foot"><a href="index.html">Академияға оралу</a><a href="review.html">Карточкаларды қайталау</a></p></div>`, focus, "run");
     }
@@ -459,7 +483,10 @@
     const TYPE = "ao17:review:type", today = () => day();
     const srs = () => { const s = obj(fmt().srs), o = {}; Object.keys(s).forEach((id) => { if (s[id] && typeof s[id] === "object") o[id] = s[id]; }); return o; };
     const cards = (id) => P.lesson[id].terms.map((t) => `${id}-${t[4]}`);
-    let typing = false, q = [], all = 0, done = 0, first = {}, next = {}, open = false;
+    let typing = false, q = [], ms = [], all = 0, done = 0, first = {}, next = {}, open = false, right = 0, asked = 0;
+    const wrong = () => mistakes(P, fmt().m, today());
+    // мазмұны жаңарып, қордан кеткен сұрақ қайта келе алмайды: оқушы әрекет жасағанда жабылады
+    const sweep = (f) => Object.keys(obj(f.m)).forEach((k) => { const c = obj(f.m[k]); if (!P.by[k] && num(c.box) < 3) f.m[k] = { box: 3, due: today(), n: num(c.n) + 1 }; });
     try { typing = sess().getItem(TYPE) === "1"; } catch (e) { /* жеке режим */ }
 
     // аяқталмаған сабақ: алдымен басталғаны (форматы не тесті бар), сосын маршрут ретімен біріншісі
@@ -469,32 +496,56 @@
       return { list, pick: list.find((L) => L.left.length < L.all) || list.find((L) => L.on) || list[0] };
     }
     function home(focus) {
-      const o = overview(P, srs(), today()), f = fresh(), n = Math.min(SESSION, o.due.length), top = /^(waves|se|is)$/.test(AID) ? Object.values(obj(state().srs)).filter((c) => c && dueOf(c) <= today()).length : 0;
+      const o = overview(P, srs(), today()), w = wrong(), f = fresh(), n = Math.min(SESSION, o.due.length), top = /^(waves|se|is)$/.test(AID) ? Object.values(obj(state().srs)).filter((c) => c && dueOf(c) <= today()).length : 0;
       const peak = Math.max(1, ...o.week), bpeak = Math.max(1, ...o.box);
-      const head = n ? `<h2 tabindex="-1" data-focus>Бүгін ${o.due.length} карточка күтіп тұр</h2><p>${o.due.length > n ? `Бір сеанста ${n} карточкадан артық болмайды: ең ескісінен бастаймыз.` : "Осыдан өтсең, бүгінгі қайталау бітеді."}</p>`
-        : o.ids.length ? `<h2 tabindex="-1" data-focus>Бүгінге бәрі қайталанды</h2><p>Келесі қайталау ${o.next ? `${when(o.next)}: ${o.nextN} карточка` : "әзірге жоқ"}. ${f.pick ? "Қаласаң, жаңа ұғым қос." : "Академияның барлық ұғымы карточкаңда бар."}</p>`
-          : `<h2 tabindex="-1" data-focus>Карточка әлі жиналмаған</h2><p>Бір сабақтың ұғымдарынан баста. Ертеңнен бастап бұл бет кезегі келгенін өзі шығарып отырады.</p>`;
+      const why = "Тестте не емтиханда қате кеткен сұрақтарың қайта келді: екі рет дұрыс жауап берсең, енді келмейді.", also = w.due.length ? ` мен ${w.due.length} сұрақ` : "";
+      const wait = !w.due.length && w.left ? ` Қате кеткен ${w.left} сұрақ кезегін күтіп тұр: ең жақыны ${when(w.next)}.` : "";
+      const head = n ? `<h2 tabindex="-1" data-focus>Бүгін ${o.due.length} карточка${also} күтіп тұр</h2><p>${o.due.length > n ? `Бір сеанста ${n} карточкадан артық болмайды: ең ескісінен бастаймыз.` : "Осыдан өтсең, бүгінгі қайталау бітеді."}${also ? ` Карточкадан кейін сұрақтар келеді. ${why}` : wait}</p>`
+        : w.due.length ? `<h2 tabindex="-1" data-focus>Бүгін ${w.due.length} сұрақ күтіп тұр</h2><p>${why}${w.due.length > ASK ? ` Бір сеанста ${ASK} сұрақтан артық болмайды.` : ""}</p>`
+        : o.ids.length ? `<h2 tabindex="-1" data-focus>Бүгінге бәрі қайталанды</h2><p>Келесі қайталау ${o.next ? `${when(o.next)}: ${o.nextN} карточка` : "әзірге жоқ"}. ${f.pick ? "Қаласаң, жаңа ұғым қос." : "Академияның барлық ұғымы карточкаңда бар."}${wait}</p>`
+          : `<h2 tabindex="-1" data-focus>Карточка әлі жиналмаған</h2><p>Бір сабақтың ұғымдарынан баста. Ертеңнен бастап бұл бет кезегі келгенін өзі шығарып отырады.${wait}</p>`;
       const newBtn = (L, c) => `<button type="button" class="btn ${c}" data-new="${L.id}">${esc(`«${L.kk}»`)}: ${L.left.length}\u00a0жаңа карточка</button>`;
       show(`<div class="wx-rh"><section class="wx-panel">${head}
-          <p class="wx-acts">${n ? `<button type="button" class="btn gold" data-start>Қайталауды бастау</button>` : f.pick ? newBtn(f.pick, "gold") : ""}</p>
+          <p class="wx-acts">${n || w.due.length ? `<button type="button" class="btn gold" data-start>Қайталауды бастау</button>` : f.pick ? newBtn(f.pick, "gold") : ""}</p>
           <label class="wx-time"><input type="checkbox" data-type${typing ? " checked" : ""}><span><b>Ұғымды теріп жазу</b><small>Іштей айтқаннан қиынырақ, бірақ есте берік қалады.</small></span></label>
           ${top ? `<p class="wx-old">Курс бетіндегі 8D жадында да бүгін ${top} ұғым тұр: <a href="index.html#review">сол жерде қайтала</a>.</p>` : ""}</section>
         ${o.ids.length ? `<div class="wx-ov"><section aria-labelledby="wx-bh"><h2 id="wx-bh">Қораптар</h2><p class="wx-hint">Білген сайын карточка келесі қорапқа өтеді де, сиректеу оралады.</p>
             <ul class="wx-bars is-box">${o.box.map((v, i) => `<li><span class="wx-bt">${i + 1}-қорап <small>${DAYS[i + 1]} күн</small></span><span class="wx-bar" aria-hidden="true"><i style="width:${v / bpeak * 100}%"></i></span><b>${v}</b></li>`).join("")}</ul></section>
           <section aria-labelledby="wx-dh7"><h2 id="wx-dh7">Алдағы 7 күн</h2><p class="wx-hint">Кезегі келетін карточка саны${o.later ? `. Одан кейін тағы ${o.later}` : ""}.</p>
             <ol class="wx-week">${o.week.map((v, i) => { const d = new Date(Date.parse(day(i))), t = i === 0 ? "бүгін" : i === 1 ? "ертең" : WD[d.getUTCDay()]; return `<li${i ? "" : ' class="is-now"'}><b>${v || ""}<span class="mk-sr">${v ? "" : "0"} карточка</span></b><i aria-hidden="true" style="height:${v ? Math.max(6, v / peak * 96) : 2}px"></i><span>${t}</span></li>`; }).join("")}</ol></section></div>` : ""}
-        ${f.list.length && (n || f.list.length > 1) ? `<details class="wx-new"><summary>Жаңа карточка қосу</summary><ul>${f.list.map((L) => `<li><span>${esc(L.kk)}<small>${L.all - L.left.length} / ${L.all} карточка басталған</small></span><button type="button" class="btn secondary" data-new="${L.id}" aria-label="${esc(L.kk)}: ${L.left.length} жаңа карточканы бастау">Бастау: ${L.left.length}</button></li>`).join("")}</ul></details>` : ""}
+        ${f.list.length && (n || w.due.length || f.list.length > 1) ? `<details class="wx-new"><summary>Жаңа карточка қосу</summary><ul>${f.list.map((L) => `<li><span>${esc(L.kk)}<small>${L.all - L.left.length} / ${L.all} карточка басталған</small></span><button type="button" class="btn secondary" data-new="${L.id}" aria-label="${esc(L.kk)}: ${L.left.length} жаңа карточканы бастау">Бастау: ${L.left.length}</button></li>`).join("")}</ul></details>` : ""}
         <p class="wx-foot"><a href="index.html">Академияға оралу</a><a href="exam.html">Академия емтиханы</a></p></div>`, focus);
     }
-    function begin(ids) { q = ids.slice(0, SESSION); all = q.length; done = 0; first = {}; next = {}; card(true); }
+    function begin(ids, keys) {
+      q = ids.slice(0, SESSION); ms = (keys || []).slice(0, ASK).map((k) => ({ k, o: optsOf(P, P.by[k], Math.random) }));
+      all = q.length + ms.length; done = 0; first = {}; next = {}; right = 0; asked = 0; card(true);
+    }
+    const bar = (t) => `<div class="wx-top"><p class="wx-cnt"><b>${done} / ${all}</b> <span>${t}</span></p><button type="button" class="btn secondary" data-stop>Тоқтату</button></div>
+          <div class="wx-prog" aria-hidden="true"><i style="width:${done / all * 100}%"></i></div>`;
+    // ---------------------------------------------------------------- қате кеткен сұрақ: карточкалардан кейін, емтихандағы қалыбымен
+    function question() {
+      const x = ms[0], it = P.by[x.k];
+      open = false;
+      show(`<div class="wx-ses">${bar("қате кеткен сұрақ")}<form class="wx-q" data-ans>${form(it, x.o, "", "")}<p class="wx-err" role="alert"></p><p class="wx-acts"><button type="submit" class="btn gold">Тексеру</button></p></form></div>`, true, "run");
+    }
+    function answer() {
+      const x = ms[0], it = P.by[x.k], c = $("[name=wx-a]:checked"), a = it.t === "n" ? $("#wx-n").value : c ? x.o[+c.value] : null;
+      if (!answered(it, a)) { $(".wx-err").textContent = it.t === "n" ? "Жауабыңды санмен жаз: мысалы 12,5." : "Алдымен бір нұсқаны таңда."; $("[name=wx-a], #wx-n").focus(); return; }
+      const good = isRight(it, a);
+      let now = {};
+      put((f) => { f.m = obj(f.m); missed(f.m, x.k, good); sweep(f); now = f.m[x.k]; });
+      ms.shift(); done++; asked++; if (good) right++;
+      show(`<div class="wx-ses">${bar("қате кеткен сұрақ")}<div class="wx-q"><h2 tabindex="-1" data-focus>${good ? "Дұрыс!" : "Бұл жолы қате"}</h2><div class="wx-rev"><ol>${verdict(it, a, "")}</ol></div>
+          <p>${!good ? "Түсіндірмесін оқып ал: ертең қайта келеді." : now.box > 2 ? "Екі рет дұрыс жауап бердің: бұл сұрақ енді келмейді." : `Тағы бір рет дұрыс жауап берсең, жабылады: ${when(now.due)} келеді.`}</p>
+          <p class="wx-acts"><button type="button" class="btn gold" data-go>${ms.length ? "Келесі сұрақ" : "Қорытындысы"}</button></p></div></div>`, true, "run");
+    }
     function card(focus) {
-      if (!q.length) return end();
+      if (!q.length) return ms.length ? question() : end();
       const t = P.terms[q[0]], c = srs()[q[0]];
       open = false;
-      show(`<div class="wx-ses"><div class="wx-top"><p class="wx-cnt"><b>${done} / ${all}</b> <span>${c ? `${boxOf(c)}-қорап` : "жаңа карточка"}</span></p><button type="button" class="btn secondary" data-stop>Тоқтату</button></div>
-          <div class="wx-prog" aria-hidden="true"><i style="width:${done / all * 100}%"></i></div>
-          <div class="wx-card"><p class="wx-ck">Қай ұғым?</p><p class="wx-def" tabindex="-1" data-focus>${esc(t.d)}</p>
-            <div class="wx-back" data-back><div class="wx-shut">${typing ? `<form data-try><label for="wx-t">Ұғымды жаз</label><span><input id="wx-t" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn gold">Тексеру</button></span><p class="wx-hint">Есіңе түспесе, бос қалдырып тексер.</p></form>` : '<p>Іштей айт та, жауабын аш.</p><button type="button" class="btn gold" data-open>Жауабын ашу</button>'}</div></div></div>
+      show(`<div class="wx-ses">${bar(c ? `${boxOf(c)}-қорап` : "жаңа карточка")}
+          <div class="wx-card"><p class="wx-ck">Қай ұғым?</p><p class="wx-def" id="wx-df" tabindex="-1" data-focus>${esc(t.d)}</p>
+            <div class="wx-back" data-back><div class="wx-shut">${typing ? `<form data-try><label for="wx-t">Ұғымды жаз</label><span><input id="wx-t" type="text" maxlength="60" aria-describedby="wx-df" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="btn gold">Тексеру</button></span><p class="wx-hint">Есіңе түспесе, бос қалдырып тексер.</p></form>` : '<p>Іштей айт та, жауабын аш.</p><button type="button" class="btn gold" data-open>Жауабын ашу</button>'}</div></div></div>
           <div data-grade></div><p class="mk-sr" aria-live="polite" data-live></p></div>`, focus, "run");
       if (typing && focus && G.matchMedia && matchMedia("(pointer: fine)").matches) $("#wx-t").focus({ preventScroll: true });
     }
@@ -511,31 +562,34 @@
     }
     function mark(g) {
       const id = q.shift();
-      put((f) => { f.srs = obj(f.srs); f.srs[id] = grade(f.srs[id], g); next[id] = f.srs[id].due; });
+      put((f) => { f.srs = obj(f.srs); f.srs[id] = grade(f.srs[id], g); next[id] = f.srs[id].due; sweep(f); });
       if (first[id] === undefined) first[id] = g;
       if (g === 0) q.push(id); else done++;
       card(true);
     }
     function end() {
-      const v = Object.values(first), n = (g) => v.filter((x) => x === g).length, by = {}, hard = Object.keys(first).filter((id) => first[id] === 0), o = overview(P, srs(), today());
+      const v = Object.values(first), n = (g) => v.filter((x) => x === g).length, by = {}, hard = Object.keys(first).filter((id) => first[id] === 0), o = overview(P, srs(), today()), w = wrong();
+      const more = o.due.length ? `Тағы ${Math.min(SESSION, o.due.length)} карточка` : w.due.length ? `Тағы ${Math.min(ASK, w.due.length)} сұрақ` : "";
       Object.values(next).forEach((d) => { by[d] = (by[d] || 0) + 1; });
       bump();
-      show(`<div class="wx-ses"><section class="wx-panel"><h2 tabindex="-1" data-focus>${all} карточка өтілді</h2>
-          <ul class="wx-tally"><li><b>${n(2)}</b><span>бірден білдің</span></li><li><b>${n(1)}</b><span>қиын болды</span></li><li><b>${n(0)}</b><span>есіңе түспеді</span></li></ul>
-          <p>Келесі кезегі: ${Object.keys(by).sort().map((d) => `${when(d)} - ${by[d]} карточка`).join("; ")}.</p>
+      show(`<div class="wx-ses"><section class="wx-panel"><h2 tabindex="-1" data-focus>${[v.length ? `${v.length} карточка` : "", asked ? `${asked} сұрақ` : ""].filter(Boolean).join(", ")} өтілді</h2>
+          ${!v.length ? "" : `<ul class="wx-tally"><li><b>${n(2)}</b><span>бірден білдің</span></li><li><b>${n(1)}</b><span>қиын болды</span></li><li><b>${n(0)}</b><span>есіңе түспеді</span></li></ul>
+          <p>Келесі кезегі: ${Object.keys(by).sort().map((d) => `${when(d)} - ${by[d]} карточка`).join("; ")}.</p>`}
+          ${asked ? `<p>Қате кеткен сұрақтардан ${right} / ${asked} дұрыс.${w.left ? ` Кезегін күтіп тұрғаны: ${w.left}, ең жақыны ${when(w.next)}.` : w.due.length ? "" : " Барлық қатең түзетілді."}</p>` : ""}
           ${hard.length ? `<h3>Сабағынан қайта қарап шық</h3><ul class="wx-hard">${hard.map((id) => `<li><a href="${P.terms[id].L}.html#wp-k">${esc(P.terms[id].kk)}</a><span>${esc(P.lesson[P.terms[id].L].kk)}</span></li>`).join("")}</ul>` : ""}
-          <p class="wx-acts">${o.due.length ? `<button type="button" class="btn gold" data-start>Тағы ${Math.min(SESSION, o.due.length)} карточка</button>` : ""}<button type="button" class="btn ${o.due.length ? "secondary" : "gold"}" data-home>Қайталау кестесі</button></p></section></div>`, true);
+          <p class="wx-acts">${more ? `<button type="button" class="btn gold" data-start>${more}</button>` : ""}<button type="button" class="btn ${more ? "secondary" : "gold"}" data-home>Қайталау кестесі</button></p></section></div>`, true);
     }
     app.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.matches("[data-start]")) begin(overview(P, srs(), today()).due);
+      if (b.matches("[data-start]")) begin(overview(P, srs(), today()).due, wrong().due);
+      else if (b.matches("[data-go]")) card(true);
       else if (b.dataset.new) { const s = srs(); begin(cards(b.dataset.new).filter((c) => !s[c])); }
       else if (b.matches("[data-open]")) reveal();
       else if (b.dataset.g && open) mark(+b.dataset.g);
       else if (b.matches("[data-stop], [data-home]")) home(true);
     });
-    app.addEventListener("submit", (e) => { if (e.target.matches("[data-try]")) { e.preventDefault(); reveal($("#wx-t").value); } });
+    app.addEventListener("submit", (e) => { e.preventDefault(); if (e.target.matches("[data-try]")) reveal($("#wx-t").value); else if (e.target.matches("[data-ans]")) answer(); });
     app.addEventListener("change", (e) => { if (e.target.matches("[data-type]")) { typing = e.target.checked; try { sess().setItem(TYPE, typing ? "1" : "0"); } catch (er) { /* жеке режим */ } } });
     // 1, 2, 3 пернелері фокус бағалау батырмаларында тұрғанда ғана жұмыс істейді
     app.addEventListener("keydown", (e) => { if (open && /^[123]$/.test(e.key) && e.target.closest(".wx-grade")) { e.preventDefault(); mark(+e.key - 1); } });

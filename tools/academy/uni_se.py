@@ -27,7 +27,6 @@ OUTCOME = ("Алгоритмнің күрделілігі, хэш-кесте, ц
 KEY = "ao17:se"
 SCRIPTS = ("assets/js/uni8d.js", "assets/js/uni8d-se.js", "assets/js/showroom-motion.js")
 EXTRA_STYLES = ("assets/css/waves.css", "assets/css/uni8d.css", "assets/css/showroom.css")
-HOME_ANCHOR = "d8-academies"
 TOOLS = ("bigo", "hash", "mccabe", "scrum", "cocomo", "team")
 PACK = [
     ("u8one", "Бір сабақтың сегіз өлшемі түгел орындалған", "s01"),
