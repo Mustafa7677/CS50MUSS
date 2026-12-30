@@ -79,7 +79,7 @@
     "white-space:normal;padding:3px 9px;border-radius:8px;font-size:.82rem;font-weight:600;line-height:1.3;background:var(--code-bg,#0f1b2d);color:var(--code-text,#e6edf5)}"
   ].join("");
   function css() { if (!document.getElementById("ao-kodpen-css")) { var s = document.createElement("style"); s.id = "ao-kodpen-css"; s.textContent = CSS; document.head.appendChild(s); } }
-  function data() { return window.AO17_KODPEN ? Promise.resolve(window.AO17_KODPEN) : K.loadScript("assets/data/kodpen-terms.js").then(function () { return window.AO17_KODPEN || []; }); }
+  function data() { return window.AO17_KODPEN ? Promise.resolve(window.AO17_KODPEN) : K.loadScript("assets/data/kodpen-terms.js").then(function () { return window.AO17_KODPEN || []; }, function () { return []; }); }
 
   // ------------------------------------------------------------------ лекция беті: мәтіндегі терминдер
   var SKIP = /^(PRE|CODE|A|BUTTON|SCRIPT|STYLE|H1|H2|H3|H4|KBD|SAMP|TEXTAREA|INPUT|SELECT|SVG|NAV|FIGCAPTION)$/;
@@ -142,7 +142,9 @@
   data().then(function (terms) {
     var tbody = page.querySelector("[data-kp-rows]"), search = page.querySelector("[data-kp-search]"), cnt = page.querySelector("[data-kp-count]");
     var mastered = function () { return st().m || {}; };
+    // Сөздік жабық мазмұн (tools/gate.py): кірмеген оқушыға бос кесте емес, түсінікті хабар
     var draw = function () {
+      if (!terms.length) { cnt.innerHTML = 'Сөздік пен жаттығу сайтқа кірген оқушыға ашылады: <a href="' + (K.ROOT_URL || "") + 'login.html">кіру</a>.'; return; }
       var q = (search.value || "").trim().toLowerCase(), m = mastered();
       var rows = terms.filter(function (t) { return !q || (t.kz + " " + t.ru + " " + t.en).toLowerCase().indexOf(q) >= 0; });
       tbody.innerHTML = rows.map(function (t) { return "<tr><td>" + esc(t.kz) + (m[t.kz] >= 3 ? ' <span class="kp-ok" title="Меңгерілді">✓</span>' : "") + '</td><td lang="ru">' + esc(t.ru) + '</td><td lang="en">' + esc(t.en) + "</td></tr>"; }).join("");
@@ -174,7 +176,7 @@
     box.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button");
       if (!b) return;
-      if (b.hasAttribute("data-kp-start")) { qs = quiz(terms, mastered(), 10, null, b.getAttribute("data-kp-start") || "ru"); i = 0; score = 0; ask(); return; }
+      if (b.hasAttribute("data-kp-start")) { if (!terms.length) return; qs = quiz(terms, mastered(), 10, null, b.getAttribute("data-kp-start") || "ru"); i = 0; score = 0; ask(); return; }
       if (!b.classList.contains("kp-opt") || box.querySelector(".kp-opt[disabled]")) return;
       var q = qs[i], r = grade(mastered(), q, b.getAttribute("data-o")), s = st();
       s.m = r.mastered; save(s);

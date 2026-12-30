@@ -31,7 +31,7 @@
     const msg = root.querySelector(".ol-msg");
     try { if (!W.AO17_OLIMP && K.loadScript) await K.loadScript("assets/data/olimp.js"); } catch (e) { /* төменде */ }
     const D = W.AO17_OLIMP;
-    if (!D) { msg.textContent = "Есептер ашылмады. Сайтқа кіріп, бетті жаңартыңыз."; return; }
+    if (!D) { msg.innerHTML = 'Есептер сайтқа кірген оқушыға ашылады: <a href="' + (K.ROOT_URL || "") + 'login.html">кіріп</a>, бетті жаңартыңыз.'; return; }
     const LV = Object.fromEntries(D.levels);
     const list = root.querySelector(".ol-list"), view = root.querySelector(".ol-view");
     const me = document.querySelector('script[src*="assets/js/ao-olimp.js"]');
