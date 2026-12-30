@@ -41,12 +41,14 @@
   }
   /** Сабақ кілті: «x:week-3», «x:ai», «math:week-40», «business:b01». loose - каталогсыз, тек пішіні тексеріледі (код жасағанда). */
   const validKey = (k, loose) => typeof k === "string" && (isCourse(k) || (isLesson(k) && (loose ? !catalog() || !!find(k) : !!find(k))));
-  const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, n);
+  /** Күнтізбеде бар күн ғана: «2026-02-31» сырттан келсе, мерзімі жоқ деп саналады. */
+  const realDay = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof d === "string" ? d : ""), x = m && new Date(Date.UTC(+m[1], m[2] - 1, +m[3])); return !!x && x.toISOString().slice(0, 10) === d; };
   function normTask(t, loose) {
     t = obj(t);
     const k = [...new Set((Array.isArray(t.k) ? t.k : []).filter((x) => validKey(x, loose)))].slice(0, MAX);
     if (!k.length) return null;
-    const out = { v: 1, c: clean(t.c, 60), t: clean(t.t, 80) || "Тапсырма", d: /^\d{4}-\d{2}-\d{2}$/.test(t.d || "") ? t.d : "", m: clean(t.m, 200), k };
+    const out = { v: 1, c: clean(t.c, 60), t: clean(t.t, 80) || "Тапсырма", d: realDay(t.d) ? t.d : "", m: clean(t.m, 200), k };
     if (t.f && k.some(isLesson)) out.f = 1;   // фильмі де керек: тек академия сабағына қатысты
     return out;
   }
@@ -98,9 +100,10 @@
   /** Тізімге қосу: бірдей тапсырма қайта қосылмайды (ескі, ұзын жазылған коды да), ең жаңасы басында, ең көбі 30. */
   function addTask(list, code) {
     const t = decodeTask(code);
-    if (!t) return { list: list || [], added: false };
+    list = (Array.isArray(list) ? list : []).filter((x) => x && typeof x.code === "string");
+    if (!t) return { list, added: false };
     const c = pack(t), same = (x) => { const o = x.code === c ? t : decodeTask(x.code); return !!o && pack(o) === c; };
-    const out = (list || []).filter((x) => x && !same(x));
+    const out = list.filter((x) => !same(x));
     out.unshift({ code: c, at: Date.now() });
     return { list: out.slice(0, 30), added: true, task: t };
   }
@@ -169,6 +172,9 @@
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const S = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* сақтау қолжетімсіз */ } };
   const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  /** Сақталған тізім бүлінген болса да, бет ашылуы керек: жарамды жазбалары ғана алынады. */
+  const tasks = () => { const l = J(TASKS, []); return Array.isArray(l) ? l.filter((x) => x && typeof x.code === "string") : []; };
+  const packs = () => { const o = obj(J(PACKS, {})), out = {}; Object.keys(o).forEach((id) => { const m = obj(o[id]); if (/^\d{4}-\d{2}-\d{2}$/.test(m.at)) out[id] = { at: m.at, n: +m.n || 0, b: +m.b || 0, au: m.au ? 1 : 0, ok: m.ok ? 1 : 0 }; }); return out; };
   const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const MON = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
   const day = (d) => { const p = d.split("-").map(Number); return `${p[2]} ${MON[p[1] - 1] || ""}`; };
@@ -192,7 +198,7 @@
   // Сілтемемен келген тапсырманы қабылдау (кез келген бетте)
   const hm = /[#&]task=(KZT1\.[A-Za-z0-9_-]+)/.exec(location.hash);
   const arrived = !hm ? Promise.resolve(false) : (needsCatalog(hm[1]) ? loadCatalog() : Promise.resolve()).then(() => {
-    const r = addTask(J(TASKS, []), hm[1]);
+    const r = addTask(tasks(), hm[1]);
     history.replaceState(null, "", location.pathname + location.search);
     if (r.added) S(TASKS, r.list);
     K.toast(r.added ? "Тапсырма жазылды: " + r.task.t : "Тапсырма коды қате");
@@ -209,8 +215,8 @@
   // ------------------------------------------------------------------ 1) оқушы: менің тапсырмаларым
   let undo = null;
   function drawMine() {
-    const box = $("[data-au-mine]"), read = (J("cs50kz:progress", {}) || {}).read || {}, today = todayKey();
-    const rows = J(TASKS, []).map((x) => { const t = decodeTask(x.code); return t ? { x, t, s: status(t, read, today, ls, hasFilm) } : null; }).filter(Boolean);
+    const box = $("[data-au-mine]"), read = obj(obj(J("cs50kz:progress", {})).read), today = todayKey();
+    const rows = tasks().map((x) => { const t = decodeTask(x.code); return t ? { x, t, s: status(t, read, today, ls, hasFilm) } : null; }).filter(Boolean);
     const back = undo ? '<p class="au-undo" role="status">Тапсырма өшірілді. <button type="button" class="au-link-b" data-au-undo>Қайтару</button></p>' : "";
     if (!rows.length) { box.innerHTML = back + '<p class="au-empty">Мұғалімнің QR-кодын телефон камерасымен сканерлесең, тапсырма осында жазылады.</p>'; return; }
     box.innerHTML = back + rows.map((r) => {
@@ -227,7 +233,7 @@
   page.addEventListener("click", (e) => {
     const b = e.target.closest(".au-del, [data-au-undo]");
     if (!b) return;
-    const list = J(TASKS, []);
+    const list = tasks();
     if (b.matches(".au-del")) { undo = list; S(TASKS, list.filter((x) => x.code !== b.dataset.code)); } else { S(TASKS, undo); undo = null; }
     drawMine();
     const f = $("[data-au-undo]") || $("#my h2"); if (f) { if (f.tagName === "H2") f.tabIndex = -1; f.focus(); }
@@ -321,7 +327,7 @@
             const d = K.parseCode(m[0]);
             if (!d) return;
             seen[m[0]] = 1;
-            const cls = J("cs50kz:class", []), i = cls.findIndex((x) => (d.i && x.i ? x.i === d.i : String(x.n).toLowerCase() === d.n.toLowerCase()));
+            const cl = J("cs50kz:class", []), cls = Array.isArray(cl) ? cl.filter(Boolean) : [], i = cls.findIndex((x) => (d.i && x.i ? x.i === d.i : String(x.n).toLowerCase() === d.n.toLowerCase()));
             if (i >= 0) cls[i] = d; else cls.push(d);
             S("cs50kz:class", cls);
             scanOut.textContent = "Қосылды: " + d.n + ". Сыныпта " + cls.length + " оқушы.";
@@ -344,7 +350,7 @@
     const xml = await get(ROOT + "sitemap.xml", signal).then((r) => r.text()).catch((e) => { if (e.name === "AbortError") throw e; return ""; });
     const files = new Map(), audio = new Map(), pages = academyPages(id, xml).map((x) => ROOT + x), extra = EXTRA(id).map((x) => ROOT + x), late = [];
     let python = false, done = 0, lost = 0;
-    const scan = async (u, need) => {
+    const scan = async (u) => {
       if (files.has(u)) return;
       files.set(u, 0);
       try {
@@ -353,15 +359,15 @@
         files.set(u, b.size);
         if (/\.html$/.test(u)) { assetsOf(text, u, ROOT).forEach((x) => late.push(x)); audioOf(text, ROOT).forEach((x) => audio.set(x, 0)); python = python || /"lang":"python"/.test(text); }
         if (!/\/main\.js$|\/ao-auyl\.js$|\/ao-catalog\.js$|plan\.js$|bank\.js$/.test(u)) lateOf(text, u, ROOT).forEach((x) => late.push(x));
-      } catch (e) { if (e.name === "AbortError") throw e; files.delete(u); if (need && e.code !== 404) lost++; }
+      } catch (e) { if (e.name === "AbortError") throw e; files.delete(u); if (!e.code || e.code >= 500) lost++; }
       step(++done);
     };
-    await pool(pages, 4, (u) => scan(u, true));
-    await pool(extra, 4, (u) => scan(u, false));
-    for (let i = 0; i < 3 && late.length; i++) { const q = [...new Set(late.splice(0))].filter((u) => !files.has(u)); await pool(q, 6, (u) => scan(u, false)); }
-    if (lost && !files.size) throw new Error("offline");
-    await pool([...audio.keys()], 4, async (u) => { try { audio.set(u, await weigh(u, signal)); } catch (e) { if (e.name === "AbortError") throw e; audio.delete(u); } });
-    return { id, files, audio, python, lost, pages: [...files.keys()].filter((u) => /\.html$/.test(u)).length };
+    await pool(pages, 4, (u) => scan(u));
+    await pool(extra, 4, (u) => scan(u));
+    for (let i = 0; i < 3 && late.length; i++) { const q = [...new Set(late.splice(0))].filter((u) => !files.has(u)); await pool(q, 6, (u) => scan(u)); }
+        await pool([...audio.keys()], 4, async (u) => { try { audio.set(u, await weigh(u, signal)); } catch (e) { if (e.name === "AbortError") throw e; audio.delete(u); if (!e.code || e.code >= 500) lost++; } });
+    if (lost) throw new Error("offline");   // бір файлы тексерілмей қалса, көлемі де, бумасы да толық емес болып шығады
+    return { id, files, audio, python, pages: [...files.keys()].filter((u) => /\.html$/.test(u)).length };
   }
   function initPack() {
     const box = $("[data-au-pack]"), sel = $("[data-au-ac]", box), plan = $("[data-au-plan]", box), run = $("[data-au-run]", box), bar = $("progress", box), info = $("[data-au-packinfo]", box), saved = $("[data-au-saved]", box), sizeB = $("[data-au-size]", box), C = catalog();
@@ -369,11 +375,12 @@
     const say = (t) => { info.textContent = t; };
     const names = C ? (C.site ? C.site : C.academies).map((a) => [a.id, a.kk]) : [], nameOf = (id) => (names.find((x) => x[0] === id) || [id, id])[1];
     sel.innerHTML = names.map(([id, kk]) => `<option value="${esc(id)}">${esc(kk)}</option>`).join("");
+    const from = (new URLSearchParams(location.search).get("lesson") || "").split("/")[0]; if (names.some((x) => x[0] === from)) sel.value = from;
     if (!("caches" in window)) { say("Бұл браузер беттерді интернетсіз сақтай алмайды: Chrome, Edge не Safari-дің жаңа нұсқасын қолдан."); $$("button", box).forEach((b) => { b.disabled = true; }); return; }
     const store = () => { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => { if (e.usage) $("[data-au-storage]", box).textContent = `Осы құрылғыда сайт алып тұрған орын: ${size(e.usage)}.`; }).catch(() => {}); };
     const busy = (on) => { run.hidden = !on; bar.value = 0; [sizeB, sel, ...$$("[data-au-go], [data-au-get], [data-del], [data-re]", box)].forEach((b) => { b.disabled = on; }); };
     const drawSaved = async () => {
-      const M = obj(J(PACKS, {})), ids = [];
+      const M = packs(), ids = [];
       for (const id of Object.keys(M)) if (await caches.has("ao17-pack-a-" + id)) ids.push(id);
       saved.innerHTML = ids.length ? `<h3>Осы құрылғыда сақталған</h3><ul class="au-have">${ids.map((id) => { const m = M[id], page = ((C && C.site) || []).find((x) => x.id === id); return `<li><div><a href="${esc(ROOT + ((page && page.h) || `academy/${id}/index.html`))}">${esc(nameOf(id))}</a><small>${m.ok ? "" : "толық емес, "}${m.n} файл, ${size(m.b)}${m.au ? ", дауысымен" : ""} · ${esc(day(m.at))}</small></div><button type="button" class="btn secondary" data-re="${esc(id)}">${m.ok ? "Жаңарту" : "Жалғастыру"}</button><button type="button" class="au-del" data-del="${esc(id)}" aria-label="${esc(nameOf(id))}: құрылғыдан өшіру">Өшіру</button></li>`; }).join("")}</ul>` : "";
     };
@@ -391,7 +398,7 @@
       V = await survey(id, signal, (n) => say(`Тексерілді: ${n} файл`));
       const sum = (m) => [...m.values()].reduce((a, x) => a + x, 0), left = async (m) => { let n = 0; for (const [u, b] of m) if (!(await have(cacheOf(id, rel(u)), u))) n += b; return n; };
       V.b = sum(V.files); V.ab = sum(V.audio); V.left = await left(V.files); V.aleft = await left(V.audio);
-      const old = obj(J(PACKS, {}))[id], part = (l, b) => (l === 0 ? "сақталған" : l < b ? `${size(b)}, қалғаны ${size(l)}` : size(b));
+      const old = packs()[id], part = (l, b) => (l === 0 ? "сақталған" : l < b ? `${size(b)}, қалғаны ${size(l)}` : size(b));
       plan.innerHTML = `<h3>${esc(nameOf(id))}</h3><dl><div><dt>${V.pages} бет және олардың файлдары</dt><dd>${part(V.left, V.b)}</dd></div>${V.audio.size ? `<div><dt><label class="au-ch"><input type="checkbox" data-au-withaudio${!old || old.au ? " checked" : ""}> <span>Дауысы: ${V.audio.size} аудио</span></label></dt><dd>${part(V.aleft, V.ab)}</dd></div>` : ""}</dl>
         ${V.python ? '<p class="au-note">Python код зертханасы интернетпен ғана іске қосылады, қалған бөлімдер толық жұмыс істейді.</p>' : ""}<button type="button" class="btn gold" data-au-go></button>`;
       const go = $("[data-au-go]", plan), a = $("[data-au-withaudio]", plan), paint = () => { const n = V.left + (a && a.checked ? V.aleft : 0); go.textContent = n ? `Жүктеу, ${size(n)}` : "Файлдарды жаңарту"; };
@@ -400,7 +407,7 @@
     }
     async function save(signal, all) {
       const id = V.id, a = $("[data-au-withaudio]", plan), withA = !!(a && a.checked), list = [...V.files.keys()].concat(withA ? [...V.audio.keys()] : []);
-      const fresh = all || (V.left === 0 && (!withA || V.aleft === 0)), M = obj(J(PACKS, {})), total = V.b + (withA ? V.ab : 0);
+      const fresh = all || (V.left === 0 && (!withA || V.aleft === 0)), M = packs(), total = V.b + (withA ? V.ab : 0);
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       let b = 0, n = 0, bad = 0, err = null;
       bar.max = Math.max(1, total);
@@ -428,8 +435,8 @@
       const b = e.target.closest("[data-au-go], [data-au-get], [data-del], [data-re]");
       if (!b || job) return;
       if (b.matches("[data-au-go]")) wrap((s) => save(s));
-      else if (b.dataset.re) { sel.value = b.dataset.re; const m = obj(J(PACKS, {}))[b.dataset.re] || {}; wrap(async (s) => { await look(b.dataset.re, s); await save(s, !!m.ok); }); }
-      else if (b.dataset.del) { const id = b.dataset.del; (async () => { await caches.delete("ao17-pack-a-" + id); await caches.delete("ao17-pack-au-" + id); const M = obj(J(PACKS, {})); delete M[id]; S(PACKS, M); if (!Object.keys(M).length) await caches.delete(BASE); await drawSaved(); store(); say(`${nameOf(id)} құрылғыдан өшірілді.`); sel.focus(); })(); }
+      else if (b.dataset.re) { sel.value = b.dataset.re; const m = packs()[b.dataset.re] || {}; wrap(async (s) => { await look(b.dataset.re, s); await save(s, !!m.ok); }); }
+      else if (b.dataset.del) { const id = b.dataset.del; (async () => { await caches.delete("ao17-pack-a-" + id); await caches.delete("ao17-pack-au-" + id); const M = packs(); delete M[id]; S(PACKS, M); if (!Object.keys(M).length) await caches.delete(BASE); await drawSaved(); store(); say(`${nameOf(id)} құрылғыдан өшірілді.`); sel.focus(); })(); }
       else wrap((s) => whole(s));
     });
     /** Бүкіл сайт: sitemap-тағы барлық бет және олардың файлдары. Көлемі алдын ала белгісіз, сондықтан саны көрсетіледі. */
@@ -460,7 +467,7 @@
   Promise.all([loadCatalog().catch(() => {}), K.loadScript("academy/plan-index.js").catch(() => {}), arrived]).then(([, , added]) => {
     drawMine(); initGive(); initPack();
     page.dataset.ready = "1";
-    const cs = J(TASKS, []).flatMap((x) => (decodeTask(x.code) || { k: [] }).k).filter(isCourse).map((k) => k.split(":")[0]);
+    const cs = tasks().flatMap((x) => (decodeTask(x.code) || { k: [] }).k).filter(isCourse).map((k) => k.split(":")[0]);
     if (cs.length) loadTitles(cs).then(drawMine);
     if (added) { const h = $("#my h2"); h.tabIndex = -1; h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); }
     else if (/^#(my|give|pack|collect)$/.test(location.hash)) $(location.hash).scrollIntoView();

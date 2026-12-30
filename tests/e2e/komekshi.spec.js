@@ -134,3 +134,19 @@ test("академия жоспары 360px-те, қараңғы түсте: ж�
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes[0].html.slice(0, 140)}`))).toEqual([]);
   await ctx.close();
 });
+
+test("жоспардағы кілттің әрпі тақтадағы дұрыс нұсқаның әрпімен бірдей; табылмаған сабақ туралы айтылады", async ({ page }) => {
+  await page.goto("komekshi.html?lesson=business/b01");
+  const keys = (await page.locator(".km-keys li p").allInnerTexts()).map((t) => /Кілті: ([A-E])\./.exec(t)[1]);
+  expect(keys.length).toBe(3);
+  await page.goto("academy/business/b01.html?taqta=20");
+  await page.locator('[data-wta="begin"]').click();
+  await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').click();
+  for (const k of keys) {
+    await page.keyboard.press("PageDown");
+    await expect(page.locator(".wt-s li.is-ok .wt-l")).toHaveText(k);
+    await page.keyboard.press("PageDown");
+  }
+  await page.goto("komekshi.html?lesson=foo/bar");
+  await expect(page.locator(".km-msg")).toContainText("табылмады");
+});

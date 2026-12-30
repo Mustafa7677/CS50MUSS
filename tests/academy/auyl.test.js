@@ -127,3 +127,12 @@ test("академия бумасы: беттері, дауысының дәл �
   assert.deepStrictEqual(["academy/business/b01.html", "assets/js/a.js", "assets/audio/business/b01.mp3?v=3"].map((u) => A.cacheOf("business", u)), ["ao17-pack-a-business", "ao17-pack-base", "ao17-pack-au-business"]);
   assert.deepStrictEqual([900, 421 * 1024, 3.7 * 1048576, 352 * 1048576].map(A.size), ["1 КБ", "421 КБ", "3,7 МБ", "352 МБ"]);
 }));
+
+test("бүлінген дерек: жоқ күн мерзім болмайды, бағытты бұзатын таңбалар алынады, тізімдегі бөгде жазбалар бетті құлатпайды", () => {
+  const day = (d) => A.decodeTask(A.encodeTask({ t: "x", d, k: ["x:week-1"] })).d;
+  assert.deepStrictEqual(["2026-02-31", "2026-13-01", "2028-02-29", 5].map(day), ["", "", "2028-02-29", ""]);
+  assert.strictEqual(A.decodeTask(A.encodeTask({ t: "а\u202eб", k: ["x:week-1"] })).t, "а б");
+  const code = A.encodeTask({ t: "x", k: ["x:week-1"] });
+  for (const bad of [null, {}, "x", 5]) assert.strictEqual(A.addTask(bad, code).list.length, 1);
+  assert.deepStrictEqual(A.addTask([null, 1, {}, "a"], code).list.map((x) => x.code), [code]);
+});

@@ -154,6 +154,21 @@ test("каталог: сүзгілер бірге жұмыс істейді, б�
   await page.waitForURL("**/" + href);
 });
 
+test("каталог: бағыт пен «кімге» бірге бос болса, біреуін ғана алуға болады; қысқа сөз басқа сөздің ішінен табылмайды", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.goto("academies.html?g=prof&for=s");
+  await expect(page.locator(".acat-card:visible")).toHaveCount(0);
+  const n = await page.locator('.acat-card[data-for*="s"]').count();
+  await expect(page.locator(".acat-empty button")).toHaveText([`Мектеп оқушысына: ${n} академия`, "Кәсіп: 4 академия"]);
+  await page.locator(".acat-empty button").first().click();
+  await expect(page.locator(".acat-card:visible")).toHaveCount(n);
+  await expect(page.locator("#acat-for")).toHaveValue("s");
+  await expect(page).toHaveURL(/academies\.html\?for=s$/);
+  await page.goto("academies.html?q=" + encodeURIComponent("it"));   // «security», «digital» емес
+  for (const q of await page.locator(".acat-card:visible").evaluateAll((as) => as.map((x) => x.dataset.q))) expect(q).toMatch(/(^|[^\p{L}\p{N}])it/u);
+  await expect(page.locator('.acat-card[data-id="security"]')).toBeHidden();
+});
+
 test("каталог: орысша пернетақтамен терілген сөз табылады, сабақ іздеуіне өтуге болады", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("academies.html");
@@ -181,6 +196,8 @@ test("каталог: ?g= бағыттың басына апарады, теле
   const bar = await page.locator(".acat-tools").boundingBox();
   expect(bar.height).toBeLessThanOrEqual(64.5);
   await expect.poll(async () => (await head.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);   // тақырып жолақтың астында қалмайды
+  await expect.poll(async () => { const b = await page.locator(".acat-tools").boundingBox(), c = await page.locator(".acat-count").boundingBox(); return Math.abs(c.y - b.y - b.height); }).toBeLessThanOrEqual(12);   // нәтиже жолақтың тура астынан басталады
+  await expect.poll(async () => Math.round((await page.locator(".acat-tools").boundingBox()).y)).toBeLessThanOrEqual(62);
   await page.click(".acat-all");
   await page.evaluate(() => document.querySelector("#acat-future").scrollIntoView());
   await expect.poll(async () => Math.round((await page.locator(".acat-tools").boundingBox()).y)).toBeLessThanOrEqual(62);

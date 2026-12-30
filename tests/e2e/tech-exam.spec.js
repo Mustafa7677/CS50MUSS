@@ -12,9 +12,15 @@ const LABS = { ai: ["ai"], software: ["web"], security: ["sec", "net"], data: ["
 const SRC = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/academy/data/inside_lessons.json"), "utf8")).lessons;
 const bank = (id) => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, `academy/${id}/bank.js`), "utf8"))(w); return w.AO17Bank[id]; };
 
-test("қор: әр академияда өз зертханаларының барлық сұрағы, сабақ сілтемелері бар бетке апарады", async () => {
+// жауабы тек 3D модельдің экранында тұрған сұрақ емтиханда шешілмейді (winglite.APART)
+const APART = /^модельде(?![а-яәғқңөұүһі])|модельде\)|біздің (?!\d)|зертханада|жоғарыда|(?<![а-яәғқңөұүһі])бұл (?:осалдық|шабуыл|арна|сұраныс|жолы)/i;
+
+test("қор: әр академияда өз зертханаларының модельсіз де шешілетін барлық сұрағы, сабақ сілтемелері бар бетке апарады", async () => {
   for (const [id, labs] of Object.entries(LABS)) {
-    const b = bank(id), want = SRC.filter((x) => labs.includes(x.labId)).reduce((n, x) => n + x.lesson.steps.reduce((m, s) => m + (s.quiz || []).length, 0), 0);
+    const qs = SRC.filter((x) => labs.includes(x.labId)).flatMap((x) => x.lesson.steps.flatMap((s) => (s.quiz || []).map((q) => q.question)));
+    const b = bank(id), want = qs.filter((q) => !APART.test(q)).length;
+    expect(want / qs.length, id).toBeGreaterThan(.9);
+    expect(b.lessons.flatMap((L) => L.base.map((q) => q[0])).filter((q) => APART.test(q)), id).toEqual([]);
     expect(b.stages.map((s) => s[0]), id).toEqual(labs);
     expect(b.lessons.reduce((n, L) => n + L.base.length, 0), id).toBe(want);
     expect(want, id).toBeGreaterThanOrEqual(60);

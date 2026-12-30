@@ -28,7 +28,7 @@
         <div class="wl-f" tabindex="-1" data-front><b${D.aid === "en" ? ' lang="en"' : ""}>${esc(c[1])}</b>${c[2] ? `<span>${esc(c[2])}</span>` : ""}</div>
         <button type="button" class="btn gold" data-open>Жауабын ашу</button>
         <div class="wl-bk" data-back hidden><p>${esc(c[3])}</p>${c[4] ? `<small>${esc(c[4])}</small>` : ""}</div>
-        <p class="wl-g" data-grade hidden>${["Білмедім", "Қиналдым", "Білдім"].map((t, g) => `<button type="button" data-g="${g}">${t}<small>${when(gap(grade(s, g).due))}</small></button>`).join("")}</p></div>`;
+        <p class="wl-g" data-grade hidden>${["Білмедім", "Қиналдым", "Білдім"].map((t, g) => `<button type="button" data-g="${g}">${t}<small>${g ? when(gap(grade(s, g).due)) : "қазір тағы"}</small></button>`).join("")}</p></div>`;
       if (focus) $("[data-front]").focus({ preventScroll: true });
     }
     function open() {

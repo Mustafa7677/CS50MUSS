@@ -203,3 +203,46 @@ test("сызба екі күйде де толық көрінеді, проек�
     await expect.poll(() => page.evaluate(() => !document.fullscreenElement)).toBe(true);
   }
 });
+
+test("артқа қайту мен соңы: браузердің «артқа» батырмасы режимді ғана жабады; бірінші слайдтан жоспарға оралады; аяқталған сабақ қайта ашылғанда жаңадан басталады", async ({ page }) => {
+  await page.goto("academy/finance/f07.html");
+  await page.locator("[data-taqta]").click();
+  const box = page.locator(".wt");
+  await expect(box).toBeVisible();
+  expect(page.url()).toContain("taqta=1");
+  await page.goBack();
+  await expect(box).toHaveCount(0);
+  expect(page.url()).toMatch(/f07\.html$/);
+  await page.locator("[data-taqta]").click();
+  await page.locator('[data-wta="begin"]').click();
+  await page.locator('[data-wta="prev"]').click();
+  await expect(page.locator(".wt.is-prep")).toBeVisible();
+  await page.locator('[data-wtm="20"]').click();
+  await page.locator('[data-wta="begin"]').click();
+  await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').click();
+  // жауабы ашылған соң басылған сан пернесі қолды көбейтпейді
+  await page.keyboard.press("1"); await page.keyboard.press("PageDown"); await page.keyboard.press("1"); await page.keyboard.press("1");
+  expect((await page.locator(".wt-n input").evaluateAll((x) => x.map((i) => +i.value))).reduce((a, b) => a + b, 0)).toBe(1);
+  await page.locator('.wt-rail [aria-label^="Қорытынды"]').click();
+  for (let i = 0; i < 4 && await box.count(); i++) await page.locator('[data-wta="next"]').click();
+  await expect(box).toHaveCount(0);
+  await page.locator("[data-taqta]").click();
+  await expect(page.locator(".wt.is-prep")).toBeVisible();
+});
+
+test("бос жерді басқан соң да пернелер жұмыс істейді; ұзын атау 4:3 проекторда қиылмайды; жатқан телефонда слайдқа орын қалады", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openClass(page, "academy/agi/a01.html?taqta=20");
+  await page.locator('[data-wta="begin"]').click();
+  const over = () => page.locator(".wt-m").evaluate((m) => m.scrollHeight - m.clientHeight);
+  await expect.poll(over).toBeLessThanOrEqual(1);
+  await page.locator(".wt-note").click();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".wt-claim")).toBeVisible();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("ArrowRight");
+  await expect(step(page)).toContainText("Фильм");
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect.poll(() => page.locator(".wt-m").evaluate((m) => m.clientHeight)).toBeGreaterThan(230);
+});

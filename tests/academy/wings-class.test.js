@@ -43,9 +43,17 @@ test("қол санау: ең көп дауыс, үлесі, қай сұраққ
   assert.strictEqual(C.share(0, 0), 0);
   const t = C.tally([[[20, 5], 0], [[10, 14], 0], [[4, 20], 0], [[], 1]]);
   assert.deepStrictEqual(t.rows, [[20, 25, 80], [10, 24, 42], [4, 24, 17], [0, 0, 0]]);
-  assert.strictEqual(t.low, 2);        // ешкім қол көтермеген сұрақ «ең қиын» болып саналмайды
-  assert.strictEqual(C.tally([[[9, 1], 0]]).low, -1);
+  assert.deepStrictEqual(t.low, [1, 2]);        // ешкім қол көтермеген сұрақ «ең қиын» болып саналмайды
+  assert.deepStrictEqual(C.tally([[[9, 1], 0]]).low, []);
   assert.strictEqual(C.tally([[[0, 0], 0]]).any, false);
+});
+
+test("нұсқалардың реті сабақ бетіндегімен бірдей (ao-wings.js), санды нұсқалар өз ретін сақтайды; «10-15» жол соңында бөлінбейді", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../../assets/js/ao-wings.js"), "utf8"), pick = (n) => src.match(new RegExp(`^ {2}const ${n} = .*$`, "m"))[0];
+  const page = new Function("D", "LID", `${pick("hash")}\n${pick("order")}\nreturn order;`)({ aid: "business" }, "b01");
+  for (const opts of [["бір", "екі", "үш"], ["а", "ә", "б", "в"], ["1,7", "2,3", "0,3"]]) for (const k of ["deep0", "deep1", "case2"]) assert.deepStrictEqual(C.order(opts, k, "business", "b01"), page(opts, k));
+  assert.deepStrictEqual(C.order(["5 000 ₸", "1 ₸"], "deep0", "business", "b01"), [0, 1]);
+  assert.strictEqual(C.glue("10-15 минут, QR-код, -5"), "10\u2060-\u206015 минут, QR-код, -5");
 });
 
 test("жағдаяттың қорытындысы: ұпайға сай соңы, тармақталған жолда да", () => {
@@ -68,7 +76,7 @@ test("форматтар индексі мен жоспар дерегі кат�
       assert.ok(L.t && L.goal, `${a.id}/${L.id}: атауы, мақсаты`);
       assert.ok(L.q.every((q) => q[1].length > 1 && q[2] >= 0 && q[2] < q[1].length && !/<\/?(?:p|b|div|span)\b/.test(q[0] + q[1].join(""))), `${a.id}/${L.id}: тест`);
       assert.strictEqual(!!L.w, idx[a.id][L.id].includes("c"), `${a.id}/${L.id}: форматы индексте`);
-      if (L.w) assert.ok(L.w.f[1] > 5 && L.w.q.length >= 3 && L.w.s[4].length >= 2 && L.w.k.length >= 3, `${a.id}/${L.id}: қанаттар`);
+      if (L.w) assert.ok(L.w.f[1] > 5 && L.w.q.length >= 3 && L.w.s[3].length > 5 && L.w.t[0] && L.w.x.length >= 1 && L.w.k.length >= 3, `${a.id}/${L.id}: қанаттар`);
     }
   }
 });

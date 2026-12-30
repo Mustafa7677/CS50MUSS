@@ -44,12 +44,11 @@ def wings(S, L, w):
     last = w["comic"]["panels"][-1]
     d = {"f": [F["t"], sec, 1 if au["f"] else 0] + ([sh(ask[0])] if ask else []),
          "c": [w["comic"]["t"], len(w["comic"]["panels"]), sh(last["say"][-1][1]) if last.get("say") else ""],
-         "s": [C["t"], C["role"], len(C["steps"]), C["steps"][0]["q"], [o[0] for o in C["steps"][0]["o"]]],
+         "s": [C["t"], C["role"], len(C["steps"]), C["steps"][0]["q"]],
          "m": [w["model"].get("t", ""), len(w["model"]["parts"])], "b": [w["bug"].get("t", ""), len(w["bug"]["bad"])],
-         "o": [w["order"]["q"], w["order"]["s"]], "g": [w["sort"]["q"], w["sort"]["bins"]],
-         "x": [[a, 1 if b else 0, c] for a, b, c in w["facts"]][:6], "k": [[sh(t[0]), t[1], sh(t[2])] for t in w["terms"]],
-         "q": [[q[0], q[1], q[2], q[3][q[2]]] for q in w["quiz"]], "t": [w["teach"][0], list(w["teach"][1])],
-         "n": [[q, FG.nb(str(v).replace(".", ",")), unit, why] for q, _e, v, _tol, unit, why in w.get("num", ())][:2]}
+         "x": [[a, 1 if b else 0] for a, b, _c in w["facts"]], "k": [[sh(t[0]), t[1]] for t in w["terms"][:5]],
+         "q": [[q[0], q[1], q[2], q[3][q[2]]] for q in w["quiz"]], "t": [w["teach"][0]],
+         "n": [[q, FG.nb(str(v).replace(".", ",")), unit] for q, _e, v, _tol, unit, _why in w.get("num", ())][:1]}
     if w.get("fig"):
         d["fig"] = 1
     if w.get("lab"):

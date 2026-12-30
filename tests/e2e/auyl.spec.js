@@ -145,3 +145,30 @@ test("360px: көлденең жылжымайды, axe таза (ашық, қа
     await ctx.close();
   }
 });
+
+test("бүлінген жад: тапсырма тізімі, прогресс, бума жазбасы бөгде болса да, бет толық ашылады", async ({ page }) => {
+  const errs = collectErrors(page);
+  await page.addInitScript(() => { localStorage.setItem("ao17:packs", '{"business":null,"x":3}'); localStorage.setItem("cs50kz:progress", "[1]"); localStorage.setItem("ao17:business", '"q"'); });
+  for (const bad of ["{}", '"x"', "5", '[null,1,"a",{}]', "{бұзық"]) {
+    await page.addInitScript((v) => localStorage.setItem("ao17:auyl:tasks", v), bad);
+    await page.goto("auyl.html");
+    await expect(page.locator(".auyl[data-ready]"), bad).toBeVisible();
+    await expect(page.locator("[data-au-mine] .au-empty")).toBeVisible();
+    expect(await page.locator("[data-au-course] option").count()).toBeGreaterThan(30);
+  }
+  expect(errs).toEqual([]);
+});
+
+test("бума: тексеру кезінде бір файл жауап бермесе, толық емес көлем көрсетілмейді, жүктеу ұсынылмайды", async ({ page, context }) => {
+  let down = true;
+  await context.route("**/academy/business/b05.html", (r) => (down ? r.fulfill({ status: 503, body: "" }) : r.continue()));
+  await page.goto("auyl.html?lesson=business/b01");
+  await expect(page.locator(".auyl[data-ready]")).toBeVisible();
+  await expect(page.locator("[data-au-ac]")).toHaveValue("business");
+  await page.locator("[data-au-size]").click();
+  await expect(page.locator("[data-au-packinfo]")).toContainText("байланыс үзілді", { timeout: 30_000 });
+  await expect(page.locator("[data-au-plan]")).toBeHidden();
+  down = false;
+  await page.locator("[data-au-size]").click();
+  await expect(page.locator("[data-au-go]")).toContainText("Жүктеу, ", { timeout: 30_000 });
+});

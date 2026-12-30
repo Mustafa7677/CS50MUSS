@@ -6,7 +6,7 @@
   "use strict";
   const app = document.querySelector(".wx-lab [data-wx-app]");
   if (!app) return;
-  const WORD = { "Модуль бойынша": "Зертхана бойынша", "Қай модульдер?": "Қай зертханалар?", "Кемінде бір модульді белгіле.": "Кемінде бір зертхананы белгіле." };
+  const WORD = { "Қандай сұрақ болады": "Емтихан қалай өтеді", "Тек өзің белгілеген бөлімдерден.": "Тек өзің белгілеген зертханалардан.", "Модуль бойынша": "Зертхана бойынша", "Қай модульдер?": "Қай зертханалар?", "Кемінде бір модульді белгіле.": "Кемінде бір зертхананы белгіле." };
   const go = { "#wp-f": ["#s-film"], "#wp-k": ["#wl-play", "Ойын мен карточка"], "#tool": ["", "3D моделі"] };
   function fix() {
     app.querySelectorAll('a[href="review.html"]').forEach((a) => {
@@ -20,7 +20,10 @@
       a.setAttribute("href", to[0] ? page + to[0] : `../3d/app/index.html#${page.split("/").pop().replace(".html", "")}`);
       if (to[1]) a.lastChild.textContent = to[1];
     });
-    app.querySelectorAll("h2, legend, .wx-opt b, .wx-err").forEach((n) => { if (WORD[n.textContent]) n.textContent = WORD[n.textContent]; });
+    // мұнда сұрақтың түрі біреу ғана: оны әр жерде атаудың мәні жоқ
+    app.querySelectorAll(".wx-kinds, .wx-kind").forEach((n) => n.remove());
+    app.querySelectorAll(".wx-rk > span").forEach((n) => { const t = n.firstChild; if (t && t.nodeType === 3 && t.data.includes("· Негізі ")) t.data = t.data.replace("· Негізі ", ""); });
+    app.querySelectorAll("h2, legend, .wx-opt b, .wx-opt small, .wx-err").forEach((n) => { if (WORD[n.textContent]) n.textContent = WORD[n.textContent]; });
   }
   new MutationObserver(fix).observe(app, { childList: true, subtree: true });
 })();

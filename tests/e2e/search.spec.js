@@ -140,6 +140,70 @@ test("іздеу: ?search= мәтінмен ашылады және бет аш�
   await expect(page.locator(".sr-live")).toHaveText("Ештеңе табылмады");
 });
 
+test("іздеу: қысқа сөз басқа сөздің ішінен табылмайды, қате сөздің түзетілгені қазақша жазылуымен айтылады", async ({ page }) => {
+  await start(page);
+  await ask(page, "ЖИ");   // «жиын», «жиынтық» емес
+  await expect(first(page, "Академиялар")).toHaveAttribute("href", /academy\/ailit\//);
+  for (const t of await page.locator('.search-results [aria-label="Сабақтар"] .sr-h').allTextContents()) expect(t).toMatch(/(^|[^\p{L}])ЖИ($|[^\p{L}])/u);
+  await ask(page, "ҰБТ");   // «кубты» емес
+  await expect(page.locator(".sr-live")).toContainText("«математика» бойынша");
+  await ask(page, "хакер");
+  await expect(page.locator(".sr-live")).toContainText("«киберқауіпсіздік» бойынша");
+  await ask(page, "constructor");
+  await ask(page, "3×3 анықтауыш");   // формула нәтижеде оқылатын мәтін: «$» пен «\\times» көрінбейді
+  await ask(page, "анықтауыш");
+  expect(await page.locator(".search-results").innerText()).not.toMatch(/\$|\\times/);
+});
+
+test("іздеу: тізім келгенше басылған Enter жоғалмайды; Ctrl+K қайта басылса жазылғаны қалады; жетістік терезе жабылғанда ғана белгіленеді", async ({ page }) => {
+  await page.route(/ao-catalog\.js/, async (r) => { await new Promise((s) => setTimeout(s, 900)); await r.continue(); });
+  await start(page);
+  const used = () => page.evaluate(() => (JSON.parse(localStorage.getItem("cs50kz:used") || "{}").search ? 1 : 0));
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("бизнес");
+  await expect(page.locator(".search-modal input")).toHaveValue("бизнес");
+  await page.keyboard.press("Control+k");
+  await expect(page.locator(".search-modal input")).toHaveValue("бизнес");
+  expect(await used()).toBe(0);
+  await page.keyboard.press("Escape");
+  expect(await used()).toBe(1);
+  await page.reload();
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("несие");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/academy\/finance\//);
+});
+
+test("іздеу: лекция индексі жүктелмесе, ол туралы айтылады да, келесі іздеуде қайта көреді; бүлінген жазба бөгемейді", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aosearch:recent", JSON.stringify([null, {}, "<img src=x>", "кубит"])));
+  await page.route(/search-index\.js/, (r) => r.abort());
+  await start(page);
+  await page.evaluate(() => window.AO17Search.open());
+  await expect(page.locator('.search-results [aria-label="Соңғы іздеулер"] .sr-chip')).toHaveText(["<img src=x>", "кубит", "Тізімді тазалау"]);
+  await page.fill(".search-modal input", "рекурсия");
+  await expect(page.locator(".sr-live")).toContainText("лекциялар жүктелмеді", { timeout: 15_000 });
+  await page.fill(".search-modal input", "Cyberchase");
+  await expect(page.locator(".search-hint")).toContainText("Лекциялар жүктелмеді");
+  await page.unroute(/search-index\.js/);
+  await page.fill(".search-modal input", "рекурсия");
+  await expect(page.locator(".sr-live")).toContainText(/\d+ лекция бөлімі/, { timeout: 20_000 });
+});
+
+test("мәзір: Tab мәзірден шықса, ол жабылады; компас басталмаған академияның өз бетінде өзіне сілтемейді", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await start(page, "academy/finance/index.html");
+  await page.click(".course-pill");
+  await expect(page.locator('.cm-dir[aria-expanded="true"]')).toHaveAttribute("data-g", "money");
+  await page.locator("#course-menu a:visible").last().focus();
+  await expect(page.locator("#course-menu")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#course-menu")).toBeHidden();
+  await page.click(".compass");
+  await expect(page.locator(".compass-panel .cp-here")).toContainText("Қаржылық сауаттылық академиясы");
+  await expect(page.locator('.compass-panel a[href*="academy/finance/"]')).toHaveCount(0);
+});
+
 for (const [w, h, theme] of [[390, 780, "dark"], [1366, 800, "light"]]) test(`іздеу мен мәзір: axe таза, терезе экранға сыяды (${w}px, ${theme})`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript((t) => localStorage.setItem("theme", t), theme);

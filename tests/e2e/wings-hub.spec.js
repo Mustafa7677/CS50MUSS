@@ -38,9 +38,13 @@ test("27 академия: бөлімдер бір ретпен, сабақ пе
     const ls = [...main.matchAll(/data-(?:mk-)?lid="([^"]+)"/g)].map((m) => m[1]);
     expect(uniq(ls), id).toEqual(ls);
     expect(ls.length, id).toBe(+hero.match(/<li><b>(\d+)<\/b><span>(?:3D )?сабақ</)[1]);
-    if (TECH.includes(id)) {   // технология академиясының емтиханы: қоры - кіріспеде айтылған тест сұрақтары
-      const q = hero.match(/<li><b>(\d+)<\/b><span>тест сұрағы</)[1];
-      expect(main, id).toMatch(new RegExp(`<a href="exam\\.html">.*?Қорында ${q} сұрақ`));
+    if (TECH.includes(id)) {   // технология академиясының емтиханы: есіктегі сан - bank.js қорының саны, ол тест сұрақтарынан аспайды
+      const w = {}, q = +hero.match(/<li><b>(\d+)<\/b><span>тест сұрағы</)[1];
+      new Function("window", fs.readFileSync(path.join(ROOT, "academy", id, "bank.js"), "utf8"))(w);
+      const pool = w.AO17Bank[id].lessons.reduce((n, l) => n + l.base.length, 0);
+      expect(pool, id).toBeGreaterThan(q * 0.8);
+      expect(pool, id).toBeLessThanOrEqual(q);
+      expect(main, id).toMatch(new RegExp(`<a href="exam\\.html">.*?Қорында ${pool} сұрақ`));
       expect(main, id).not.toContain("review.html");
     }
     // ұқсас академиялар: үштен төртке дейін, өзі жоқ, файлы бар

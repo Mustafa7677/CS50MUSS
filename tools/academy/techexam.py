@@ -2,6 +2,7 @@
 """Технология академияларының емтиханы: academy/<академия>/exam.html және bank.js.
 
 Сұрақ жаңадан жазылмайды: академияның 3D зертханаларындағы сабақ сұрақтары (tools/academy/data/inside_lessons.json, lab3d.data()).
+Жауабы тек модельдің экранынан көрінетін сұрақ (winglite.APART) қорға кірмейді: емтиханда ол шешілмейді.
 Қозғалтқыш дағды академияларымен бір: assets/js/ao-wings-exam.js (дерек пішіні - wingkit.bank); карточка мен құралға сілтемені
 зертхана бетіне assets/js/ao-wings-lab-exam.js бұрады. Нәтиже: localStorage["ao17:<академия>"].fmt.x, тек құрылғыда.
 Сабақтың id-і - academy/<академия>/ қалтасынан зертхана бетіне дейінгі жол: сонда қозғалтқыштың «<id>.html» сілтемесі дұрыс бетті ашады.
@@ -14,6 +15,7 @@ import academies as AC
 import lab3d as L3
 import registry as RG
 import skillacad as SA
+import winglite as WL
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 JS = ("assets/js/ao-wings-lab-exam.js", "assets/js/ao-wings-exam.js")
@@ -39,7 +41,7 @@ def bank(a):
     for lab in a["labs"]:
         for L in by[lab]:
             qs = [[plain(q["question"]), [plain(o) for o in q["options"]], q["answer"], plain(q.get("explain", ""))]
-                  for s in L.get("steps", []) for q in s.get("quiz", [])]
+                  for s in L.get("steps", []) for q in s.get("quiz", []) if not WL.APART.search(plain(q["question"]))]
             if qs:
                 out.append({"id": lesson_id(lab, L), "kk": L3.kk(L), "st": lab, "terms": [], "quiz": [], "base": qs, "facts": [], "num": []})
     return {"id": a["id"], "kk": a["kk"], "a": a["a"], "a2": a["a2"], "stages": [[x, L3.LAB_KK.get(x, x)] for x in a["labs"]], "lessons": out}

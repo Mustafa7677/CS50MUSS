@@ -66,7 +66,7 @@ def bad(t, lo, hi, tex=False):
     if tex and re.search(r"\\(begin|end|qquad|underbrace|tag|label)\b", t):
         return "ойынға сыймайтын формула"
     p = re.sub(r"\$[^$]*\$", "x", t)
-    if re.search(r"\\[A-Za-z]{2,}|[_^]\{", p) or "{}" in t:
+    if re.search(r"\\[A-Za-z]{2,}|[_^]\{", p) or re.search(r"\d\{\}", t):
         return "формуладан тыс TeX"
     if RAW.search(p):
         return "тазаланбаған белгі"
@@ -269,7 +269,11 @@ def math_lessons():
                     e = re.sub(r"^(Ақиқат|Жалған|Дұрыс|Бұрыс|Қате)\s*[:.,-]\s*", "", e)
                     facts.append((f"{given} {q}".strip(), x["a"], e[:1].upper() + e[1:]))
                 elif t == "choice" and isinstance(x["a"], int):
-                    quiz.append((asked(q, title, given), [text(o) for o in x["o"]], x["a"], [why(e)] * len(x["o"])))
+                    o = [text(z) for z in x["o"]]
+                    said = [k for k, z in enumerate(o) if len(z) > 3 and "$" not in z and z.lower() in e.lower()]
+                    if said and x["a"] not in said:   # түсіндірмесі басқа нұсқаны атайды: дерекқорда жауабы қате болуы мүмкін
+                        continue
+                    quiz.append((asked(q, title, given), o, x["a"], [why(e)] * len(o)))
                 elif t == "order" and x.get("steps"):
                     o = order_of([text(z) for z in x["steps"]], asked(q, title, "", False))
                     if not order and ok(o["q"], 8, 190, True) and all(ok(z, 1, 120, True) for z in o["s"]):
@@ -369,6 +373,10 @@ def guide_lesson(L):
 ASKS = re.compile(r"қайсы|қай (тұжырым|жауап|нұсқа|сөйлем)|мыналардың|дұрыс па|осылардың", re.I)
 
 
+# Жауабы тек 3D модельдің экранында не сабақтың өз мысалында тұрған сұрақ: басқа бетте (емтихан, келесі сабақтың ойыны) шешілмейді
+APART = re.compile(r"^модельде\b|\bмодельде\)|\bбіздің (?!\d)|зертханада|жоғарыда|\bбұл (?:осалдық|шабуыл|арна|сұраныс|жолы)", re.I)
+
+
 def lab_lesson(aid, L, kk, before):
     """before - осы зертхананың алдыңғы сабақтарының сұрақтары: екі топтық ойынға өз сұрағы жетпесе, солардан толады."""
     qs, order = [], None
@@ -383,7 +391,7 @@ def lab_lesson(aid, L, kk, before):
     cards = [("q:" + q, q, "", o[a], e) for q, o, a, e in qs if not ASKS.search(q)]
     quiz = [(q, o, a, [e] * len(o)) for q, o, a, e in qs if not SEEN.search(q)]
     D = lesson(aid, L["id"], kk, (), (), order, None, quiz + before[::-1][:max(0, 8 - len(quiz))], cards)
-    before += quiz
+    before += [x for x in quiz if not APART.search(x[0])]
     return D
 
 
@@ -420,9 +428,9 @@ def strip(D, fm, aid, lid, sty, done=""):
     if D:
         g, k = counts(D)
         if g:
-            fm.append(("g", "Ойын", "#wl-play", f"{len(g)} ойын"))
+            fm.append(("g", "Ойын", "#wl-play", GAME[g[0]] if len(g) == 1 else f"{len(g)} түрлі"))
         if k:
-            fm.append(("k", "Карточка", "#wl-play", f"{k} карточка"))
+            fm.append(("k", "Карточка", "#wl-play", f"{k} дана"))
     small = lambda x: f"<small>{E(x)}</small>" if x else ""  # noqa: E731
     li = "".join(f'<li><a href="{E(h)}" data-wing="{k}">{FG.ico(ICON[k], "wl-i")}<span>{E(t)}{small(x)}</span></a></li>' for k, t, h, x in fm)
     test = f' data-wl-test="{E(done)}"' if done else ""

@@ -1,8 +1,9 @@
 /* © 2026 AO17 командасы. All Rights Reserved. LICENSE-PROPRIETARY.md, COPYRIGHT.md. */
 /* Формат жолағы мен «Ойын мен карточка» бөлімінің қаңқасы (tools/academy/winglite.py). Карточканың өзі - ao-wings-lite-cards.css, батырма басылғанда. */
 .wl-strip { --wl: var(--a2, var(--accent)); margin: 14px 0 20px; }
-.wl-strip ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wl-strip ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wl-strip li { margin: 0; }
+.wl-strip a { height: 100%; }
 .wl-strip a, .content .wl-strip a { position: relative; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 6px 14px 6px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: 600 .92rem/1.2 var(--font, Inter, sans-serif); text-decoration: none; transition: border-color .15s, background .15s; }
 .wl-strip a:hover, .content .wl-strip a:hover { border-color: var(--wl); text-decoration: none; }
 .wl-strip a:focus-visible, .wl .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -30,8 +31,9 @@
   :root:not([data-theme="light"]) .wl { border-top-color: var(--a, var(--accent)); }
 }
 @media (max-width: 560px) {
-  .wl-strip ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wl-strip a { height: 100%; padding-left: 10px; }
+  .wl-strip ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wl-strip li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .wl-strip a { padding-left: 10px; }
   .wl .wl-acts .btn { flex: 1 1 40%; justify-content: center; padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .wl-strip a { transition: none; } }
@@ -69,3 +71,4 @@ html.reduce-motion .wl-strip a { transition: none; }
   .gd .gd-predict button, .gd .gd-form input, .gd .gd-form select, .gd .gd-form button, .gd .tt-hints button { min-height: 44px; }
 }
 .aov .cell :is(span, small), .ac-float .bt { font-size: 12px; }
+.gd-exs { grid-template-columns: minmax(0, 1fr); }

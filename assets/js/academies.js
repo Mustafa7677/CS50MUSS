@@ -7,6 +7,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const S = () => window.AO17Search;
+  const hit = (hay, w) => (S() ? S().hit(hay, w, true) > 0 : hay.includes(w));   // қысқа сөз басқа сөздің ішінен табылмайды
   const fold = (s) => (S() ? S().fold(s) : String(s || "").toLowerCase());
   // Ескі сегіз бағыттың кілттері (бұрынғы сілтемелер) жаңасына апарады
   const OLD = { core: "edu", skill: "prof", pro: "uni", intl: "uni", market: "money", d8: "uni" };
@@ -20,7 +21,7 @@
     const names = Object.fromEntries(dirs.map((d) => [d.dataset.g, $(".acat-dname", d).textContent]));
     const st = { g: "", f: "", q: "" };
     const words = (q) => fold(q).split(/\s+/).filter(Boolean);
-    const find = (g, f, q) => { const w = words(q); return cards.filter((c) => (!g || c.g === g) && (!f || c.f.includes(f)) && w.every((x) => c.q.includes(x))); };
+    const find = (g, f, q) => { const w = words(q); return cards.filter((c) => (!g || c.g === g) && (!f || c.f.includes(f)) && w.every((x) => hit(c.q, x))); };
 
     const clear = document.createElement("button");
     clear.type = "button";
@@ -54,11 +55,15 @@
       empty.textContent = "";
       if (n) return;
       const q = st.q.trim(), wide = find("", "", q).length;
+      const other = st.g && st.f ? find("", st.f, q).length : 0, same = st.g && st.f ? find(st.g, "", q).length : 0;   // бір ғана сүзгіні алса не қалады
       const add = (tag, text, cls, on, to) => { const e = document.createElement(tag); e.textContent = text; if (cls) { e.type = "button"; e.className = cls; e.addEventListener("click", on); } (to || empty).appendChild(e); return e; };
       add("h2", "Мұндай академия табылмады");
       add("p", q && !wide ? "Басқа сөзбен жазып көр не сабақтардың ішінен ізде: сен іздеген тақырып бір академияның сабағы болуы мүмкін." : "Таңдалған сүзгілерге бірден сай келетін академия жоқ.");
       const box = add("div", "");
-      if (wide && (st.g || st.f)) add("button", q ? `Барлық бағыттан көрсету: ${wide}` : `Бәрін көрсету: ${wide}`, "btn", () => { st.g = st.f = ""; aud.value = ""; apply(); }, box);
+      const show = (text, g, f, first) => add("button", text, first ? "btn" : "btn secondary", () => { st.g = g; st.f = f; aud.value = f; apply(); input.focus({ preventScroll: true }); }, box);
+      if (other) show(`${aud.selectedOptions[0].textContent}: ${other} академия`, "", st.f, true);
+      if (same) show(`${names[st.g]}: ${same} академия`, st.g, "", !other);
+      if (wide && (st.g || st.f) && !other && !same) show(q ? `Барлық бағыттан көрсету: ${wide}` : `Бәрін көрсету: ${wide}`, "", "", true);
       if (q && S()) add("button", `«${q}»: сабақтардан іздеу`, wide ? "btn secondary" : "btn", () => S().open(q), box);
       if (q) add("button", "Іздеуді тазалау", "btn secondary", () => { reset(); input.focus(); }, box);
     }
