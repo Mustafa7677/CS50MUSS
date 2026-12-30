@@ -201,7 +201,7 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   a = page.locator(".mk-app");
   await expect(a.locator(".fn-case")).toHaveCount(8);
   for (let k = 0; k < 8; k++) await a.locator(`input[name=c${k}][value="${k === 1 || k === 4 || k === 6 ? 0 : 1}"]`).check();
-  await a.getByRole("button", { name: "Тексеру" }).click();
+  await a.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(a.locator("[data-s]")).toHaveText("7 / 8 дұрыс. Түсіндірмені оқып, қайта қара.");
   await expect(a.locator(".fn-case.is-bad")).toHaveCount(1);
   await expect(a.locator(".fn-case").first().locator(".mk-why")).toContainText("Белгілері:");
@@ -233,7 +233,9 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   await expect(a.locator("[data-s]")).toHaveText(tg("Қолға тиеді: 95 040 ₸"));
   await expect(a.locator("[data-st] li").nth(3)).toHaveText(tg("Табыс салығы: 105 600 ₸ × 10,0% = 10 560 ₸"));
   await expect(a.locator("[data-n]")).toContainText("Бюджетіңдегі кіріс");
-  expect((await store(page)).payslip.net).toBe(95040);
+  expect((await store(page)).payslip).toBeUndefined();                  // бет ашылғаны - оқушының жұмысы емес
+  await a.locator("[name=gross]").fill("120000");
+  await expect.poll(async () => ((await store(page)).payslip || {}).net).toBe(95040);
 
   // 12. жоспар: бұлыңғыр сөз ұсталады; алдыңғы сабақтар жиналады
   await page.goto("academy/finance/f12.html");
@@ -298,7 +300,7 @@ test("360px: академия беті мен сабақтар көлденең 
     const app = page.locator(".mk-app");
     if (id === "f02") await app.getByRole("button", { name: "Ержанның мысалы" }).click();
     if (id === "f08") await app.getByRole("button", { name: "Ағасының мысалы" }).click();
-    if (id === "f09") { await app.locator("input[name=c0][value='0']").check(); await app.getByRole("button", { name: "Тексеру" }).click(); }
+    if (id === "f09") { await app.locator("input[name=c0][value='0']").check(); await app.getByRole("button", { name: "Тексеру", exact: true }).click(); }
     await page.addScriptTag({ content: AXE });
     const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
       .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));

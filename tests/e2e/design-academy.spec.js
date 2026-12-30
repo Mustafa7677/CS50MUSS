@@ -81,7 +81,7 @@ test("құралдар 1-6: ою, контраст, палитра, шрифт �
   a = page.locator(".mk-app");
   await expect(a.locator("[data-s]")).toHaveText("Контраст: 2.14:1");
   await expect(a.locator("[data-t] tr").first()).toContainText("✗ өтпейді");
-  expect((await store(page)).contrast.pass).toBe(false);
+  expect((await store(page)).contrast).toBeUndefined();                     // оқушы құралға тимейінше ештеңе сақталмайды
   await a.locator('[data-use="bg"]').click();
   await expect(a.locator("[data-t] tr").first()).toContainText("✓ өтеді");
   expect((await store(page)).contrast.pass).toBe(true);

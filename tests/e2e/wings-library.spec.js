@@ -240,6 +240,40 @@ test.describe("Форматтар: сүзгі", () => {
     await expect(panel(page).locator("[data-list] > li")).toHaveCount(DATA.first.t + 12);
     await expect(panel(page).getByRole("alert")).toHaveCount(0);
   });
+
+  test("сүзгінің дерегі жүктелгенше күту белгісі, жүктелмесе ескі тізім нәтиже болып көрінбейді", async ({ page }) => {
+    let mode = "slow";
+    await page.route("**/assets/data/wings/**", async (r) => { if (mode === "fail") return r.abort(); await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
+    await page.goto(PAGE + "#qural");
+    const P = panel(page), list = P.locator("[data-list]"), n = P.locator("[data-n]"), acad = P.locator('[data-s="a"]');
+    await acad.selectOption("a:robotics");
+    await expect(n).toHaveText("Жүктеліп жатыр…");
+    await expect(list).toHaveAttribute("aria-busy", "true");
+    // жүктеліп жатқанда басылған «Тағы көрсету» ескі тізімге ештеңе қоспайды
+    await P.locator("[data-more]").evaluate((b) => { b.disabled = false; b.click(); });
+    await expect(n).toContainText(`${DATA.f.t.c.robotics} құрал`);
+    await expect(list).toHaveAttribute("aria-busy", "false");
+    expect(await list.locator(":scope > li").evaluateAll((l) => l.every((x) => x.dataset.a === "robotics"))).toBe(true);
+    mode = "fail";
+    await page.goto(PAGE + "?a=robotics#komiks");
+    await expect(panel(page).getByRole("alert")).toBeVisible();
+    await expect(list).toBeHidden();
+    await expect(n).toHaveText("");
+    await acad.selectOption("");
+    await expect(list).toBeVisible();
+    await expect(n).toContainText(`${DATA.f.c.n} комикс`);
+    await expect(panel(page).getByRole("alert")).toHaveCount(0);
+  });
+
+  test("сабақ басқа бетшеде өтілсе, белгісі осында да бірден шығады", async ({ page, context }) => {
+    await page.goto(PAGE + "#komiks");
+    const li = panel(page).locator("[data-list] > li").first(), [a, l] = await li.evaluate((x) => [x.dataset.a, x.dataset.l]);
+    await expect(li.locator(".wlb-ok")).toBeHidden();
+    const other = await context.newPage();
+    await other.goto("/privacy.html");
+    await other.evaluate(([x, y]) => localStorage.setItem("ao17:" + x, JSON.stringify({ fmt: { w: { [y]: { c: 1 } } } })), [a, l]);
+    await expect(li.locator(".wlb-ok")).toBeVisible();
+  });
 });
 
 test.describe("Форматтар: күн мен қайталау", () => {

@@ -180,8 +180,8 @@ def _spec(aid):
 
 
 def formats(aid):
-    """Сабақтың форматтары (tools/academy/wings): (формат саны, сол форматтардың бәрі бар сабақ саны, барлық сабақ) не None.
-    Дауысы дайын емес сабақта «Тыңдау» саналмайды: карта жоқ нәрсені айтпайды."""
+    """Сабақтың форматтары (tools/academy/wings): (әр сабақта бар формат саны, форматы бар сабақ саны, барлық сабақ) не None.
+    Дауысы дайын емес сабақта «Тыңдау» саналмайды; барлық сабақта бар формат қана айтылады, артық уәде жоқ."""
     import wingkit as WK
     S = _spec(aid)
     if not S:
@@ -190,8 +190,7 @@ def formats(aid):
     per = [len(WK.WINGS) - (0 if any(WK.audio_of(aid, L["id"], W[L["id"]]).values()) else 1) for L in S.CC.LESSONS if L["id"] in W]
     if not per:
         return None
-    full = max(per)
-    return full, per.count(full), len(S.CC.LESSONS)
+    return min(per), len(per), len(S.CC.LESSONS)
 
 
 def format_text(aid):
@@ -205,6 +204,8 @@ def format_text(aid):
 def facts_text(e):
     """«<b>12</b> сабақ <b>12</b> интерактив құрал» -> ["12 сабақ", "12 құрал"]: мәтінге айналған нақты сандар."""
     parts = [_text(x) for x in re.split(r"(?=<b>)", e["facts"]) if _text(x)]
+    if e["id"] == "programming":   # «7 курс» сайттың курс санымен (site_stats) шатаспасын: сол карта «7 CS курс» дейді
+        parts = [re.sub(r"^(\d+) курс$", r"\1 CS курс", re.sub(r"\s+", " ", x)) for x in parts]
     return [re.sub(r"\s+", " ", x).replace("интерактив құрал", "құрал") for x in parts]
 
 
@@ -234,7 +235,8 @@ def _weeks(folder):
 
 def more():
     """Жабық платформаның каталогына кірмейтін жеті академияның (programming, en, math, cs, ielts, sat, session) сабақтары:
-    {id: [[атауы, беті], ...]}. Атауы беттің өз <h1> тақырыбынан алынады, сондықтан ешқашан ескірмейді."""
+    {id: [[атауы, беті], ...]}. Атауы беттің өз <h1> тақырыбынан алынады, сондықтан ешқашан ескірмейді.
+    Математикада үшінші өріс - карточка мен қанат сақталатын id (winglite.math_lessons: «precalc-1»), оны беттің атынан табу мүмкін емес."""
     pages = {"programming": [r for c in ("lectures", "python/lectures", "sql/lectures", "ai/lectures", "web/lectures", "cpp/lectures", "java/lectures") for r in _weeks(c)],
              "en": _weeks("en/lectures"), "math": _weeks("math/lectures")}
     pages["cs"] = sorted(p.relative_to(AC.ROOT).as_posix() for d in "msc" for p in (AC.ROOT / "academy").glob(f"{d}[0-9][0-9]/*.html") if p.stem != "index")
@@ -242,7 +244,13 @@ def more():
     for a in ("ielts", "sat", "session"):
         ps = [p.name for p in sorted((AC.ROOT / "academy" / a).glob("*.html")) if p.stem != "index"]
         pages[a] = [f"academy/{a}/{n}" for n in sorted(ps, key=lambda n: (not n.startswith("lesson-"), n))]
-    return {a: [[t, r] for r in rs for t in [_h1(r)] if t] for a, rs in pages.items()}
+    return {a: [[t, r, *([_math_id(r)] if a == "math" else [])] for r in rs for t in [_h1(r)] if t] for a, rs in pages.items()}
+
+
+def _math_id(rel):
+    import math_plan as MP
+    slug = re.search(r'data-msubj="(\w+)"', (AC.ROOT / rel).read_text(encoding="utf-8")).group(1)
+    return f"{slug}-{MP.locate(int(re.search(r'week-(\d+)', rel).group(1)))[1] + 1}"
 
 
 # ---------------------------------------------------------------- каталог беті
@@ -251,7 +259,8 @@ def card_html(e, prefix=""):
     name = next(n for k, n, _ in DIRECTIONS if k == e["g"])
     q = " ".join([e["kk"], e["en"], e["desc"], name]).lower()
     portal = f' data-portal="{E(e["portal"])}"' if e["portal"] else ""
-    facts = "".join(f"<span>{E(re.sub(r'([0-9]) ', chr(160).join([r'\1', '']), x))}</span>" for x in facts_text(e))   # сан сөзінен бөлінбейді
+    # академияның өз саны <b> ішінде (platform.html карталарындағыдай), сан сөзінен бөлінбейді
+    facts = "".join("<span>" + re.sub(r"(\d+) ", "<b>\\1</b>\u00a0", E(x), count=1) + "</span>" for x in facts_text(e))
     fmt = format_text(e["id"])
     return f'''        <li><a class="acat-card" href="{prefix}{E(e["href"])}"{portal} style="--a:{e["a"]};--a2:{e["a2"]}" data-id="{E(e["id"])}" data-g="{e["g"]}" data-for="{FOR.get(e["id"], "")}" data-q="{E(q)}">
           <svg class="acat-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">{e["icon"]}</svg>

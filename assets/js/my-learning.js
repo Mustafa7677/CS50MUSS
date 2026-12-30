@@ -16,49 +16,62 @@
   const bar = (a) => `<span class="ml-bar" aria-hidden="true"><i style="width:${pct(a.done, a.total)}%"></i></span>`;
 
   // Серия
-  try {
-    const Y = window.AO17Yurt;
-    const st = Y && typeof Y.read === "function" ? Y.read() : null;
-    if (st && (st.activeDays > 0 || st.streak > 0)) {
-      const box = document.getElementById("ml-streak");
-      box.querySelector(".ml-sn").textContent = st.streak;
-      box.querySelector(".ml-sl").textContent = st.streak > 0 ? "күн қатарынан оқып келесің" : "бүгін оқысаң, серия басталады";
-      box.querySelector(".ml-sb").textContent = `Ең ұзын серия: ${st.best} күн · белсенді күн: ${st.activeDays}`;
-      box.hidden = false;
-    }
-  } catch (e) { /* бұзылған жазба - серия көрсетілмейді */ }
-
-  const Me = window.AO17Me;
-  if (!Me || !window.AO_CATALOG) return;
-  const R = Me.local(), rows = R.started.filter((a) => a.type !== "course");
-  if (!rows.length) return;
-
-  // «Жалғастыру»: басталған сабағы барлардың ең соңғысы, болмаса соңғы академияның келесі сабағы
-  const open = rows.filter((a) => a.cur && a.cur.kind === "begun").sort((x, y) => y.cur.at - x.cur.at)[0] || rows.find((a) => a.cur);
-  if (open) {
-    const L = open.cur, box = document.getElementById("ml-resume");
-    box.innerHTML = `<p class="ml-rk">${L.kind === "begun" ? "Басталған сабақ" : "Келесі сабақ"}</p>
-      <h3 class="ml-rt">${esc(L.t)}</h3>
-      <p class="ml-ra">${esc(open.kk)} · ${open.done} / ${open.total} сабақ аяқталды</p>
-      ${L.w.length && L.have.length ? Me.marks(L) : bar(open)}
-      <a class="btn gold ml-go" href="${esc(root + L.href)}">Жалғастыру</a>`;
-    box.classList.add("ml-on");
+  function streak() {
+    try {
+      const Y = window.AO17Yurt;
+      const st = Y && typeof Y.read === "function" ? Y.read() : null;
+      if (st && (st.activeDays > 0 || st.streak > 0)) {
+        const box = document.getElementById("ml-streak");
+        box.querySelector(".ml-sn").textContent = st.streak;
+        box.querySelector(".ml-sl").textContent = st.streak > 0 ? "күн қатарынан оқып келесің" : "бүгін оқысаң, серия басталады";
+        box.querySelector(".ml-sb").textContent = `Ең ұзын серия: ${st.best} күн · белсенді күн: ${st.activeDays}`;
+        box.hidden = false;
+      }
+    } catch (e) { /* бұзылған жазба - серия көрсетілмейді */ }
   }
 
-  // Басталған академиялар: соңғы ашылғаны бірінші
-  const list = document.getElementById("ml-acads");
-  list.querySelector("ul").innerHTML = rows.map((a) => {
-    const f = [`${a.done} / ${a.total} сабақ аяқталды`];
-    if (a.begun) f.push(`${a.begun} басталған`);
-    if (a.wings) f.push(`${a.wings} қанат`);
-    if (a.exam) f.push(`емтихан ${a.exam.best}%`);
-    return `<li class="ml-ac">
-      <div class="ml-acb"><h4>${esc(a.kk)}</h4>
-        <p>${f.join(" · ")}</p>
-        ${bar(a)}</div>
-      ${a.cur ? `<a class="ml-acgo" href="${esc(root + a.cur.href)}">Келесі: ${esc(a.cur.t)}</a>` : `<span class="ml-acdone">Барлық сабақ аяқталды</span>`}
-      ${a.due ? `<a class="ml-acgo" href="${esc(root + a.dueHref)}">Бүгін қайталайтын ${a.due} карточка</a>` : ""}
-    </li>`;
-  }).join("");
-  list.hidden = false;
+  function draw() {
+    streak();
+    const Me = window.AO17Me;
+    if (!Me || !window.AO_CATALOG) return;
+    const R = Me.local(), rows = R.started.filter((a) => a.type !== "course");
+    if (!rows.length) {
+      const e = R.started.length && ml.querySelector(".ml-empty");
+      if (e) e.textContent = "Курстарың төменде тұр. Басқа академиядан сабақ ашсаң, тоқтаған жерің осы жерде көрінеді.";   // лекция оқып жүрген оқушыға «ештеңе басталмаған» демейміз
+      return;
+    }
+
+    // «Жалғастыру»: басталған сабағы барлардың ең соңғысы, болмаса соңғы академияның келесі сабағы
+    const open = rows.filter((a) => a.cur && a.cur.kind === "begun").sort((x, y) => y.cur.at - x.cur.at)[0] || rows.find((a) => a.cur);
+    if (open) {
+      const L = open.cur, box = document.getElementById("ml-resume");
+      box.innerHTML = `<p class="ml-rk">${L.kind === "begun" ? "Басталған сабақ" : "Келесі сабақ"}</p>
+        <h3 class="ml-rt">${esc(L.t)}</h3>
+        <p class="ml-ra">${esc(open.kk)} · ${open.done} / ${open.total} сабақ аяқталды</p>
+        ${L.w.length && L.have.length ? Me.marks(L) : bar(open)}
+        <a class="btn gold ml-go" href="${esc(root + L.href)}">Жалғастыру</a>`;
+      box.classList.add("ml-on");
+    }
+
+    // Басталған академиялар: соңғы ашылғаны бірінші; көп болса, қалғаны жабық тізімде
+    const list = document.getElementById("ml-acads"), cut = rows.length > 5 ? 4 : rows.length, was = list.querySelector("details[open]");
+    const item = (a) => {
+      const f = [`${a.done} / ${a.total} сабақ аяқталды`];
+      if (a.begun) f.push(`${a.begun} басталған`);
+      if (a.wings) f.push(`${a.wings} қанат`);
+      if (a.exam) f.push(`емтихан ${a.exam.best}%`);
+      return `<li class="ml-ac">
+        <div class="ml-acb"><h4>${esc(a.kk)}</h4>
+          <p>${f.join(" · ")}</p>
+          ${bar(a)}</div>
+        ${a.cur ? `<a class="ml-acgo" href="${esc(root + a.cur.href)}">${a.cur.kind === "begun" ? "Жалғастыру" : "Келесі"}: ${esc(a.cur.t)}</a>` : `<span class="ml-acdone">Барлық сабақ аяқталды</span>`}
+        ${a.due ? `<a class="ml-acgo" href="${esc(root + a.dueHref)}">Бүгін қайталайтын ${a.dueN} карточка</a>` : ""}
+      </li>`;
+    };
+    list.innerHTML = `<h3>Басталған академиялар</h3><ul>${rows.slice(0, cut).map(item).join("")}</ul>`
+      + (cut < rows.length ? `<details class="me-more"${was ? " open" : ""}><summary>Тағы ${rows.length - cut} академия</summary><ul>${rows.slice(cut).map(item).join("")}</ul></details>` : "");
+    list.hidden = false;
+  }
+  draw();
+  document.addEventListener("ao17:me", draw);   // «Артқа» басып қайтқанда не басқа қойындыда сабақ өтілгенде
 })();

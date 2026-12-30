@@ -16,7 +16,7 @@ const lesson = (kk, i) => {
     quiz: [0, 1, 2, 3].map((k) => [`${n}-сабақ, ${k + 1}-қолдану сұрағы: қай шешім дұрыс?`, ["Бірінші нұсқа", "Екінші нұсқа", "Үшінші нұсқа", "Төртінші нұсқа"], (i + k) % 4, ["Бірінші нұсқаның себебі.", "Екінші нұсқаның себебі.", "Үшінші нұсқаның себебі.", "Төртінші нұсқаның себебі."]]),
     base: [0, 1, 2].map((k) => [`${n}-сабақ, ${k + 1}-негізгі сұрақ қандай?`, ["Алғашқы жауап", "Ортаңғы жауап", "Соңғы жауап"], (i + k) % 3, "Негізгі сұрақтың түсіндірмесі."]),
     facts: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`${n}-сабақтың ${k + 1}-тұжырымы.`, k % 2, `${k + 1}-тұжырымның себебі.`]),
-    num: [0, 1].map((k) => [`${n} × ${k + 2},5 неге тең?`, n * (k + 2.5), 0.01, "₸", `${n} рет ${k + 2},5.`]),
+    num: [0, 1].map((k) => [`${n} × ${k + 2},5 неге тең?`, n * (k + 2.5), 0.01, "градус", `${n} рет ${k + 2},5.`]),
   };
 };
 const BIG = ({ id: "business", kk: "Бизнес мектебі", a: "#fcd34d", a2: "#b45309", stages: STAGES, lessons: NAMES.map(lesson) });
@@ -273,14 +273,14 @@ test("қайталау: карточка жоқта сабақ ұсынады, �
   await expect(page.locator(".wx-ses h2")).toHaveText("6 карточка өтілді");
   await expect(page.locator(".wx-tally b")).toHaveText(["4", "1", "1"]);
   await expect(page.locator(".wx-hard a")).toHaveAttribute("href", "b01.html#wp-k");
-  const srs = (await store(page)).fmt.srs, d = await page.evaluate(() => [1, 3].map((n) => AO17Exam.day(n)));
-  expect(srs[`b01-${t[0][4]}`]).toEqual({ box: 2, due: d[1], n: 2 });
+  const srs = (await store(page)).fmt.srs, d = [await page.evaluate(() => AO17Exam.day(1))];
+  expect(srs[`b01-${t[0][4]}`]).toEqual({ box: 1, due: d[0], n: 2 });   // білмеген карточка сол күні алға жылжымайды: ертең қайта сұралады
   expect(srs[`b01-${t[1][4]}`]).toEqual({ box: 1, due: d[0], n: 1 });
   await page.click("[data-home]");
   await expect(page.locator(".wx-panel h2")).toHaveText("Бүгінге бәрі қайталанды");
-  await expect(page.locator(".wx-panel")).toContainText("Келесі қайталау ертең: 5 карточка");
+  await expect(page.locator(".wx-panel")).toContainText("Келесі қайталау ертең: 6 карточка");
   await expect(page.locator(".wx-panel [data-new]")).toContainText("Клиентпен сөйлесу");
-  await expect(page.locator(".is-box b")).toHaveText(["5", "1", "0", "0", "0"]);
+  await expect(page.locator(".is-box b")).toHaveText(["6", "0", "0", "0", "0"]);
   expect(errs).toEqual([]);
 });
 
@@ -327,13 +327,33 @@ test("бүлінген сақтау бетті құлатпайды, бөтен 
     expect(await page.evaluate(() => window.__xss)).toBeUndefined();
     await page.evaluate(() => sessionStorage.clear());
   }
+  // аяқталмаған емтиханның жауабы бүлінсе: сеанс ашылады, нұсқада жоқ жауап жауапсыз болып есептеледі
+  await page.reload();
+  await start(page);
+  await page.evaluate(([k, x]) => { const s = JSON.parse(sessionStorage.getItem(k)); s.items.forEach((_, i) => { s.a[i] = i % 2 ? x : { z: 1 }; }); s.fl = [x, 99, -1]; sessionStorage.setItem(k, JSON.stringify(s)); }, [RUN, x]);
+  await page.reload();
+  await expect(page.locator(".wx-run [data-an]")).toHaveText("жауап: 0");
+  await finish(page);
+  await expect(page.locator(".wx-rev > ol > li")).toHaveCount(10);
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   expect(errs).toEqual([]);
+});
+
+test("қаріп екі есе үлкейтілгенде қайталау бағасының сөзі бөлінбейді, бет жанына жылжымайды", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, context, "review.html");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await page.click(".wx-panel [data-new]");
+  await page.click("[data-open]");
+  const lines = await page.evaluate(() => [...document.querySelectorAll(".wx-grade b")].map((b) => { const r = document.createRange(); r.selectNodeContents(b); return r.getClientRects().length; }));
+  expect(lines).toEqual([1, 1, 1]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("қос басу мен басулы Enter жаңа экрандағы нәрсені баспайды", async ({ page, context }) => {
   await open(page, context, "exam.html");
   await page.dblclick("[data-start] button[type=submit]");
-  await expect(page.locator(".wx-run [data-an]")).toHaveText("жауап берілгені 0");
+  await expect(page.locator(".wx-run [data-an]")).toHaveText("жауап: 0");
   await page.dblclick("[data-next]");
   await expect(page.locator("[data-no]")).toHaveText("2 / 10");
   await page.dblclick("[data-fin]");

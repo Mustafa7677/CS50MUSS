@@ -388,7 +388,7 @@
     initCertificate();
     initServiceWorker();
     (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(trackVisit);
-    window.CS50KZ = { track, outcome, trackingOff, logDay, myCourses, unitLabel, parseCode, courseRows, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
+    window.CS50KZ = { track, outcome, trackingOff, logDay, myCourses, unitLabel, parseCode, courseRows, botaSay, ROOT_URL, loadScript, escapeHtml, celebrate, toast, unsaved, mark, check: checkAchievements, getPyodide, getDb, bump: weekBump, profile, achievements: () => achievementList(), totalLectures: () => COURSE_META.reduce((n, c) => n + c.total, 0), COURSE_META, summary: summaryData, certStatus, certId, certVerifyCode, verifiedCourses, CERT_TASKS, ORDER, dayKey, COURSE, readJson };
     if (document.querySelector(".viz, .flashcards, .daily-card, .mixed-quiz, .bug-hunt, .course-map, .trace-quiz, .autograder, .weekly, .sql-grader, .js-grader, .detective, .web-lab, .homepage-check")) loadScript("assets/js/labs.js");
     if (document.querySelector(".flask-lab")) loadScript("assets/js/flask.js");
     if (document.querySelector("pre")) loadScript("assets/js/ao-a11y.js").catch(() => {});   // код оқушысы: экран оқу құралына жол-жолымен
@@ -665,7 +665,7 @@
     setTimeout(() => box.remove(), 3200);
   }
 
-  function toast(text) {
+  function toast(text, ms) {
     let stack = document.querySelector(".toast-stack");
     if (!stack) {
       stack = document.createElement("div");
@@ -678,7 +678,14 @@
     t.textContent = text;
     stack.appendChild(t);
     requestAnimationFrame(() => t.classList.add("show"));
-    setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 2600);
+    setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, ms || 2600);
+  }
+  // Прогресс тек осы құрылғыда сақталады. Жазу мүмкін болмаса (жады толы не браузер бұғаттаған), оқушы бетте бір рет ескертіледі
+  let warned = false;
+  function unsaved() {
+    if (warned) return;
+    warned = true;
+    toast("Нәтиже сақталмады: браузердің жады толы не сақтауға рұқсат жоқ. Бетті жапсаң, белгі жоғалады.", 9000);
   }
 
   // ---------- Академиялар мен сабақтардың тізімі (assets/js/ao-catalog.js, tools/academy/platform_catalog.py) ----------
@@ -1986,6 +1993,22 @@
   function initFooter() {
     const cols = [...document.querySelectorAll(".footer .ft-col")], mq = matchMedia("(max-width: 640px)");
     if (!cols.length) return;
+    // телефонда құқықтық мәтін де жиналады: © жолы мен сілтемелер көрініп тұрады (HTML-де мәтін толық қалады)
+    const lic = document.querySelector(".ft-legal .ft-lic");
+    const fold = () => {
+      const old = lic && lic.parentElement.querySelector(".ft-more");
+      if (!lic || mq.matches === !!old) return;
+      lic.hidden = mq.matches;
+      if (old) { old.remove(); return; }
+      const b = document.createElement("button");
+      lic.id = lic.id || "ft-lic";
+      b.type = "button"; b.className = "ft-more"; b.textContent = "Авторлар мен лицензия мәтіні";
+      b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", lic.id);
+      b.addEventListener("click", () => { lic.hidden = !lic.hidden; b.setAttribute("aria-expanded", String(!lic.hidden)); });
+      lic.before(b);
+    };
+    fold();
+    mq.addEventListener("change", fold);
     const set = () => cols.forEach((c, i) => {
       const h = c.querySelector("h4"), ul = c.querySelector("ul");
       if (mq.matches === !!h.querySelector("button")) return;
@@ -2349,7 +2372,8 @@
     const fill = () => withProgress().catch(() => null).then((cat) => {
       const here = cat && catalogHere(cat, rel), dg = localDigest();
       const crumbs = [here && here.kk, h1 && h1.textContent.replace(/\s+/g, " ").trim()].filter((x, i) => x && !(i && here && x.startsWith(here.kk)));
-      const rows = cat ? cat.site.map((s) => ({ s, st: academyState(s.id, dg) })).filter((x) => x.s === here || (x.st && x.st.done + x.st.started > 0))
+      const rows = cat ? cat.site.map((s) => ({ s, st: academyState(s.id, dg) })).filter((x) => (x.st && x.st.done + x.st.started > 0) || (x.s === here && x.s.h.replace(/index\.html$/, "") !== rel.replace(/index\.html$/, "")))   // басталмаған академияның өз бетінде өзіне сілтеме берілмейді
+          
         .sort((x, y) => (y.s === here) - (x.s === here)).slice(0, 5) : [];
       const item = ({ s, st }) => `<li style="--a:${s.a};--p:${st && st.total ? Math.round(100 * st.done / st.total) : 0}%"${s === here ? ' class="is-here"' : ""}><a href="${ROOT_URL + s.h}"><span>${escapeHtml(s.kk)}</span>${st && st.total ? `<em>${st.done}/${st.total}</em><i aria-hidden="true"></i>` : ""}</a></li>`;
       panel.innerHTML =
@@ -3614,7 +3638,9 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
 
   function initAchievements() {
     // Бұрын-соңды жиналғандары үшін хабарлама шығармаймыз: тек бүгінгі жаңалары
-    if (localStorage.getItem("cs50kz:ach-seen") === null) {
+    let was = "";
+    try { was = localStorage.getItem("cs50kz:ach-seen"); } catch (e) { /* сақтау бұғатталған: жетістіктер бәрібір көрінеді */ }
+    if (was === null) {
       const seen = {};
       achievementList().filter((a) => a.done).forEach((a) => (seen[a.id] = Date.now()));
       try { localStorage.setItem("cs50kz:ach-seen", JSON.stringify(seen)); } catch (e) {}

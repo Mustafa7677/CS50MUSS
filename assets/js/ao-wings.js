@@ -38,7 +38,7 @@
     const s = load();
     if (!s.fmt || typeof s.fmt !== "object") s.fmt = {};
     fn(s.fmt);
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим: формат жұмыс істей береді, тек сақталмайды */ }
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { const K = window.CS50KZ; if (K && K.unsaved) K.unsaved(); }   // формат жұмыс істей береді, тек сақталмайды
   }
   const sub = (o, k) => (o[k] = o[k] && typeof o[k] === "object" ? o[k] : {});
   const raised = () => (fmt().w || {})[LID] || {};
@@ -451,11 +451,15 @@
 
   // ================================================================ 4. карточка: Лейтнер (1, 3, 7, 14, 30 күн)
   const day = (d) => { const x = new Date(Date.now() + (d || 0) * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-  function grade(c, g) {   // g: 0 - білмедім, 1 - қиналдым, 2 - білдім
+  // g: 0 - білмедім, 1 - қиналдым, 2 - білдім. Кезегі келмеген карточка алға жылжымайды: бір күнде екі рет «Білдім» - бір қайталау, ал «Білмедімнен» кейінгі «Білдім» ертең қайта сұралады
+  function grade(c, g) {
     c = c && typeof c === "object" ? c : { box: 0, n: 0 };
+    const n = (c.n || 0) + 1;
+    if (g && c.box && c.due > day() && c.due <= day(DAYS[5])) return { box: c.box, due: c.due, n };
     const b = g === 0 ? 1 : g === 1 ? Math.max(1, Math.min(5, c.box || 1)) : Math.min(5, (c.box || 0) + 1);
-    return { box: b, due: day(DAYS[b]), n: (c.n || 0) + 1 };
+    return { box: b, due: day(DAYS[b]), n };
   }
+  const inDays = (iso) => { const n = Math.round((new Date(iso) - new Date(day())) / 864e5); return n === 1 ? "ертең" : `${n} күннен кейін`; };
   function Cards(panel) {
     const box = $("[data-cards]", panel);
     $("[data-terms]", panel).open = false;
@@ -467,13 +471,13 @@
       flip = false;
       box.innerHTML = `<div class="wk"><p class="wk-n">${done} / ${all} карточка${c ? ` · ${c.box}-қорап` : ""}</p>
         <button type="button" class="wk-c" data-flip aria-label="${esc(t[0])}. Аудару"><span class="wk-in"><span class="wk-f"><b>${esc(t[0])}</b><i lang="en">${esc(t[1])}</i><em>Алдымен өзің айт, сосын аудар</em></span><span class="wk-bk" aria-hidden="true"><span>${esc(t[2])}</span>${t[3] ? `<em>Мысалы: ${esc(t[3])}</em>` : ""}</span></span></button>
-        <p class="wk-a" hidden><button type="button" data-g="0">Білмедім<small>ертең</small></button><button type="button" data-g="1">Қиналдым<small>${DAYS[Math.max(1, (c || {}).box || 1)]} күннен кейін</small></button><button type="button" data-g="2">Білдім<small>${DAYS[Math.min(5, ((c || {}).box || 0) + 1)]} күннен кейін</small></button></p><p class="mk-sr" aria-live="polite" data-live></p></div>`;
+        <p class="wk-a" hidden>${["Білмедім", "Қиналдым", "Білдім"].map((x, g) => `<button type="button" data-g="${g}">${x}<small>${inDays(grade(c, g).due)}</small></button>`).join("")}</p><p class="mk-sr" aria-live="polite" data-live></p></div>`;
       if (focus) $("[data-flip]", box).focus({ preventScroll: true });
     }
     function end() {
       const by = {};
       Object.values(res).forEach((d) => { by[d] = (by[d] || 0) + 1; });
-      const txt = Object.keys(by).sort().map((d) => { const n = Math.round((new Date(d) - new Date(day())) / 864e5); return `${n === 1 ? "ертең" : n + " күннен кейін"} ${by[d]}`; }).join(", ");
+      const txt = Object.keys(by).sort().map((d) => `${inDays(d)} ${by[d]}`).join(", ");
       box.innerHTML = `<div class="wk wk-e"><p class="wc-t" tabindex="-1">Барлық карточка өтілді</p><p>Келесі қайталау: ${txt} карточка.</p><p><button type="button" class="btn secondary" data-re>Тағы бір рет</button> <a class="btn secondary" href="review.html">Академияның барлық карточкасы</a></p></div>`;
       $(".wc-t", box).focus({ preventScroll: true });
       raise("k");

@@ -111,6 +111,9 @@ for (const d of MORE) test(`${d}: 360 px телефонда әр сахнаны�
     }, k);
     expect(bad, `${k}-сахна`).toEqual([]);
   }
+  // «500 000» жолдың соңында екіге бөлінбейді: мыңдықтың бос орны үзілмейді
+  const split = await page.locator(".txt .lead, .txt h2, .fin .lead").evaluateAll((a) => a.map((n) => n.textContent).filter((t) => /\d \d{3}(?!\d)/.test(t)));
+  expect(split).toEqual([]);
   await ctx.close();
 });
 

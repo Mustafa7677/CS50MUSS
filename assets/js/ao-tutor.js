@@ -15,7 +15,13 @@
   function load() {
     if (mem) return mem;
     try { mem = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { mem = empty(); }
-    if (!mem.skills) mem = empty();
+    const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
+    if (!obj(mem) || !obj(mem.skills)) mem = empty();
+    // бүлінген не толық емес жазба бетті құлатпайды: есепке алынбайды
+    Object.keys(mem.skills).forEach((k) => { if (!obj(mem.skills[k]) || !Array.isArray(mem.skills[k].tries)) delete mem.skills[k]; });
+    if (!Array.isArray(mem.mistakes)) mem.mistakes = [];
+    if (!obj(mem.review)) mem.review = {};
+    if (!Array.isArray(mem.log)) mem.log = [];
     return mem;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* жеке режим: жадта қалады */ } emit(); }

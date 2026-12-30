@@ -272,7 +272,25 @@ def _class(S, ST, pre):
              ("Командалық ойын", "Екі команда кезекпен жауап береді. Сұрақтары осы сабақтан.", p + "#wp-g"),
              ("Шығу тесті", f"Әркім өзі: {len(L['quiz'])} сұрақ, қатесінің түсіндірмесі бірден шығады.", p + "#quiz")]
     return ST.class_html(f"Сабақтың форматтарынан құралған дайын жоспар. Мысалы - {lesson_no(S, L)}-сабақ, «{E(L['kk'])}».", steps, ST.CLASS_WINGS,
-                         f'Үйге: <a href="{p}#after">сабақтың бір беттік конспектісі</a>, оны басып шығаруға болады. Сыныптың прогресі <a href="{pre}teacher.html">мұғалім кабинетінде</a>.')
+                         f'<a class="btn secondary" href="{p}?taqta=1">Тақта режимінде ашу</a> <a href="{pre}komekshi.html?lesson={S.ID}/{L["id"]}">Уақытын өзіңе лайықтап, жоспарды басып шығару</a></p>'
+                         f'<p class="hb-foot">Үйге: <a href="{p}#after">сабақтың бір беттік конспектісі</a>, оны басып шығаруға болады. Сыныптың прогресі <a href="{pre}teacher.html">мұғалім кабинетінде</a>.')
+
+
+def _modules(S):
+    """Маршруттың модульдері: [(зәкір, атауы, сипаттамасы, {кезеңдер})]. Кезеңдердің атауында «2-модуль: ...» деген белгі болса, модуль сол жерден
+    басталады, арасындағы кезең алдыңғысына қосылады: академияның мәтіні мен жобасы да осы үш модульмен санайды."""
+    if not any(re.match(r"\d+-модуль: ", name) for _, name, _ in S.CC.STAGES):
+        return [(sid, name, desc, {sid}) for sid, name, desc in S.CC.STAGES]
+    out = []
+    for sid, name, desc in S.CC.STAGES:
+        t = re.sub(r"^\d+-модуль: ", "", name)
+        if not out or t != name:
+            out.append((sid, t[:1].upper() + t[1:], desc, {sid}))
+        else:
+            a, n, d, ids = out[-1]
+            d = re.sub(r"\d+ сабақ, әрқайсысында (.+)\.$", r"әр сабақта \1.", d)
+            out[-1] = (a, n, f"{d} {desc}", ids | {sid})
+    return out
 
 
 def index_html(S, page, siblings=()):
@@ -282,9 +300,9 @@ def index_html(S, page, siblings=()):
     pre = "../../"
     st = stats(S)
     ws = {L["id"]: _wings_of(S, L) for L in ls}
-    stages, groups = [], []
-    for sid, name, desc in S.CC.STAGES:
-        mine = [L for L in ls if L["stage"] == sid]
+    stages, groups, mods = [], [], _modules(S)
+    for sid, name, desc, ids in mods:
+        mine = [L for L in ls if L["stage"] in ids]
         items = "".join(f'<li class="acx-item"><a href="{L["id"]}.html" data-mk-lid="{L["id"]}" data-w="{ws[L["id"]]}"><span class="hb-no">{lesson_no(S, L)}</span><b>{E(L["kk"])}</b>'
                         f'<small>{E(S.CC.KINDS[L["kind"]]) + " · " if "kind" in L else ""}≈{L["min"]} мин · Құрал: {E(L["tool_title"])}<span class="mk-done"></span></small>{ST.ring_mini(ws[L["id"]])}</a></li>'
                         for L in mine)
@@ -294,7 +312,7 @@ def index_html(S, page, siblings=()):
     first = f"academy/{S.ID}/{ls[0]['id']}.html"
     path = ST.path_html({
         "course": (1, "курс", f"≈{st['hours']} сағаттық маршрут", "#route"),
-        "module": (len(S.CC.STAGES), "модуль", ", ".join(name for _, name, _ in S.CC.STAGES), "#route"),
+        "module": (len(mods), "модуль", ", ".join(m[1] for m in mods), "#route"),
         "lesson": (st["lessons"], "сабақ", "бірінші сабақтан баста", first),
         "practice": (st["tools"], "интерактив құрал", "әр сабақта өз деректеріңмен", first + "#tool"),
         "test": (st["quiz"], "сұрақ", "әр сабақтың соңында тест", first + "#quiz"),
@@ -323,9 +341,9 @@ def index_html(S, page, siblings=()):
     <article class="content acx mk mk-home hb{sr}" id="main" data-academy="{S.ID}" data-mk-key="{S.KEY}" style="--a:{S.A1};--a2:{S.A2};--lc:{S.A2}">
       <p class="ac-crumb"><a href="{pre}{_catalog(S)}">Академиялар</a> / {E(S.KK)}</p>
 {ST.ring_defs()}
-{hero}{_wall(S, ST, st, ws)}{ST.route_html(f"{len(S.CC.STAGES)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{show}{_practice(S, ST, pre)}      <section class="mk-pack" id="pack" aria-labelledby="h-pack">
+{hero}{_wall(S, ST, st, ws)}{ST.route_html(f"{len(mods)} модуль, {st['lessons']} сабақ, ≈{st['hours']} сағат", stages)}{show}{_practice(S, ST, pre)}      <section class="mk-pack" id="pack" aria-labelledby="h-pack">
         <div><p class="hb-k">Қорытынды жоба</p><h2 id="h-pack">{E(S.PACK_TITLE)}</h2>
-          <p>{E(S.OUTCOME)}</p>
+          {"".join(f"<p>{E(x.strip())}</p>" for x in re.split(r"(?=\b\d-модульдің соңында)", S.OUTCOME) if x.strip())}
           <p class="mk-pack-n" data-mk-pack data-done="{E(S.PACK_DONE)}" aria-live="polite">0 / {len(S.PACK)}</p></div>
         <div><ol class="mk-pack-l">{pack}</ol><p class="hb-foot">{E(S.PACK_LEAD)}</p></div>
       </section>
@@ -336,7 +354,7 @@ def index_html(S, page, siblings=()):
     # showroom-motion.js (waves, se, is) сабақ бетінде ғана: басты бет барлық академияда бірдей әрі тыныш
     js = tuple(x for x in _scripts(S) if not x.endswith("showroom-motion.js"))
     return rel, page(rel, S.KK, desc, body, scripts=js + (("assets/js/reel.js",) if reel else ()) + (ST.HUB_JS,),
-                     styles=_styles(S) + ("assets/css/amt.css",) + (("assets/css/reel.css",) if reel else ()) + (ST.HUB_CSS,))
+                     styles=_styles(S) + ("assets/css/amt.css",) + (("assets/css/reel.css",) if reel else ()) + (ST.HUB_CSS,), lean=True)
 
 
 # ---------------------------------------------------------------- басты беттің карточкасы

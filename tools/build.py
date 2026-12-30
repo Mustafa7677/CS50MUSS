@@ -544,8 +544,8 @@ def nav_block(prefix, active, course=None):
     def item(href, label, key, extra=""):
         cls = ' class="active' + (" " + extra if extra else "") + '"' if key == active else (f' class="{extra}"' if extra else "")
         return f'<a href="{prefix}{href}"{cls}>{label}</a>'
-    label, color = PILL.get(course, ("Курстар", "#087a96"))
-    pill = (f'<button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Курсты таңдау" data-course="{course or ""}" style="--c:{color}">'
+    label, color = PILL.get(course, ("Бағыттар", "#087a96"))
+    pill = (f'<button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="{label}: академия не курс таңдау" data-course="{course or ""}" style="--c:{color}">'
             f'<span class="cp-dot" aria-hidden="true"></span><span class="cp-label">{label}</span><span class="cp-chev" aria-hidden="true">▾</span></button>')
     return f"""<nav class="nav">
         {pill}
@@ -577,8 +577,8 @@ def footer_block(p):
         '<span><b>AO</b>17</span></a>'
         '<p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>\n'
         + col("Академиялар", [("academies.html", "Барлық академиялар")] + [(f"academies.html?g={k}", name) for k, name, _ in registry.DIRECTIONS])
-        + col("Оқу", [("profile.html", "Менің кабинетім"), ("formats.html", "Сегіз формат"), ("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("glossary.html", "Сөздік"), ("cheatsheet.html", "Шпаргалка"), ("yurt.html", "Менің шаңырағым")])
-        + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("games.html", "Ойындар"), ("flashcards.html", "Карточкалар"), ("exam.html", "Қорытынды емтихан"), ("playground.html", "Сынақ алаңы"), ("world.html", "Комикс пен фильмдер")])
+        + col("Оқу", [("profile.html", "Менің кабинетім"), ("formats.html", "Сегіз формат"), ("lectures.html#main", "Лекциялар"), ("courses.html", "Барлық курстар"), ("glossary.html", "Сөздік"), ("cheatsheet.html", "Шпаргалка"), ("yurt.html", "Менің шаңырағым"), ("academy/codeexam/index.html", "Code Exam Academy (English)")])
+        + col("Жаттығу", [("lab.html", "Зертхана"), ("practice.html", "Жаттығулар"), ("games.html", "Ойындар"), ("flashcards.html", "Карточкалар"), ("exam.html", "Қорытынды емтихан"), ("playground.html", "Сынақ алаңы"), ("academy/bank/index.html", "Build a Bank жобасы"), ("world.html", "Комикс пен фильмдер")])
         + col("Көмек", [("platform.html", "Платформа туралы"), ("teacher.html", "Мұғалімге"), ("schools.html", "Мектептерге"), ("programs.html", "Бағдарламалар"), ("partners.html", "Серіктестерге"), ("login.html", "Кіру"), ("international.html", "AO17 in English")])
         + '      <div class="ft-legal">'
         '<p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p>'

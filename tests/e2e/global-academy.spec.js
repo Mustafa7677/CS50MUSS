@@ -121,12 +121,12 @@ test("құралдар 5-8: LinkedIn, мәдениетаралық жағдая�
   const ans = await page.evaluate(() => JSON.parse(document.getElementById("mk-data").textContent).sc.map((x) => x[2]));
   expect(ans.length).toBe(6);
   for (let i = 0; i < 6; i++) await a.locator(`input[name="cq${i}"][value="${i === 0 ? (ans[0] + 1) % 3 : ans[i]}"]`).check();
-  await a.getByRole("button", { name: "Тексеру" }).click();
+  await a.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(a.locator("[data-s]")).toHaveText("5 / 6 дұрыс.");
   await expect(a.locator(".mk-cq").first()).toHaveClass(/is-bad/);
   await expect(a.locator(".mk-cq").first().locator(".mk-why")).toContainText("Жақсырақ жауап бар.");
   await a.locator(`input[name="cq0"][value="${ans[0]}"]`).check();
-  await a.getByRole("button", { name: "Тексеру" }).click();
+  await a.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(a.locator("[data-s]")).toHaveText("6 / 6 дұрыс.");
   expect((await store(page)).culture.best).toBe(6);
 

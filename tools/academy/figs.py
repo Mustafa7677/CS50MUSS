@@ -33,10 +33,10 @@ bars    {"items": [(атауы, сан), ...2-6], "unit": "мин", "hi": инд
 ring    {"items": [(атауы, сан), ...2-5], "mid": "орта жазу"}                           бүтіннің бөліктері (пайызын өзі есептейді)
 cycle   {"items": [(атауы, белгіше), ...3-5], "mid": "орта жазу"}                       қайталанатын цикл
 stack   {"items": [төменгі қабат, ..., жоғарғы], "pyr": True/False} 3-6                 қабаттар, пирамида
-chart   {"lines": [{"t": атауы, "y": [сандар]}, ...1-3], "xs": [сол, оң] не толық тізім, "x": "жыл", "y": "₸", "mark": (индекс, мәтін)}
+chart   {"lines": [{"t": атауы, "y": [сандар]}, ...1-3], "xs": [сол, оң] не толық тізім, "x": "жыл", "y": "₸", "mark": (индекс, мәтін), "last": False - легендада соңғы мән шықпайды (толқын, қоңырау қисығы)}
 grid    {"xl","yl": осьтер, "x": (сол, оң), "y": (төмен, жоғары), "cells": [жоғ-сол, жоғ-оң, төм-сол, төм-оң], "hi": 0-3}
 steps   {"items": [(белгі, мәтін), ...3-6]}                                             уақыт сызығы, қадамдар
-funnel  {"items": [(атауы, сан), ...3-5]}                                               азаятын ағын
+funnel  {"items": [(атауы, сан), ...3-5], "hi": индекс (жоқ болса соңғысы)}             азаятын ағын
 tree    {"root": атауы, "kids": [(атауы, белгіше), ...2-4]}                             бүтін мен бөліктері
 net     {"nodes": [...3-7], "edges": [(0, 1), ...], "hi": [индекстер]}                  байланыс желісі
 check   {"items": [(мәтін, 1/0), ...2-6]}                                               дұрыс пен бұрыс
@@ -183,7 +183,8 @@ def _chart(d):
         i, t = d["mark"]
         v = d["lines"][0]["y"][i]
         out.append(f'<line class="wf-mk wf-k" style="--k:3" x1="{X(i):.1f}" x2="{X(i):.1f}" y1="{Y(v):.1f}" y2="{H - B}"/><circle class="wf-mk wf-k" style="--k:3" cx="{X(i):.1f}" cy="{Y(v):.1f}" r="8"/>')
-    leg = "".join(f'<li class="s{j}"><i></i><span>{E(ln["t"])}</span><b>{num(ln["y"][-1])}{(chr(160) if d.get("y") and d["y"] not in "%₸" else "") + E(d.get("y", ""))}</b></li>' for j, ln in enumerate(d["lines"]))
+    unit = (chr(160) if d.get("y") and d["y"] not in "%₸" else "") + E(d.get("y", ""))
+    leg = "".join(f'<li class="s{j}"><i></i><span>{E(ln["t"])}</span>{"" if d.get("last") is False else "<b>" + num(ln["y"][-1]) + unit + "</b>"}</li>' for j, ln in enumerate(d["lines"]))
     mk = f'<li class="is-mk"><i></i><span>{E(d["mark"][1])}</span></li>' if d.get("mark") else ""
     xs = d.get("xs") or ["", ""]
     return (f'<svg class="wf-chart" viewBox="0 0 {W} {H}" aria-hidden="true">{"".join(out)}</svg>'
@@ -206,7 +207,8 @@ def _funnel(d):
     for i, (t, v) in enumerate(d["items"]):
         prev = d["items"][i - 1][1] if i else 0
         pc = f'<em>{num(round(100 * v / prev, 1))}%</em>' if i and prev else ""
-        out.append(f'<li class="wf-k" style="--k:{i};--w:{v / mx:.4f}"><span>{E(t)}</span><i></i><b>{num(v)}</b>{pc}</li>')
+        hi = " is-hi" if i == d.get("hi", len(d["items"]) - 1) else ""
+        out.append(f'<li class="wf-k{hi}" style="--k:{i};--w:{v / mx:.4f}"><span>{E(t)}</span><i></i><b>{num(v)}</b>{pc}</li>')
     return f'<ol class="wf-fun">{"".join(out)}</ol>'
 
 
@@ -273,18 +275,32 @@ def _table(d):
     return f'<table class="wf-tab" data-n="{len(d["head"])}"><thead><tr>{th}</tr></thead><tbody>{rows}</tbody></table>'
 
 
+def _ticks(lo, hi, most=4):
+    """Шкаланың дөңгелек мәндері: 1, 2, 2,5 не 5 еселік қадам, 2-4 белгі."""
+    raw = (hi - lo) / most
+    p = 10 ** math.floor(math.log10(raw))
+    st = next(k * p for k in (1, 2, 2.5, 5, 10) if k * p >= raw)
+    v, out = math.ceil(lo / st) * st, []
+    while v <= hi + st * 1e-9:
+        out.append(round(v, 6))
+        v += st
+    return [int(x) if float(x).is_integer() else x for x in out]
+
+
 def _candles(d):
     ls = list(d.get("lines", ()))
-    W, H, L, T, B, R = 600, 300, 10, 16, 16, min(236, 24 + 14 * max(len(str(t)) for _, t in ls)) if ls else 10
     lv = [v for v, _ in ls]
     lo, hi = min([c[2] for c in d["c"]] + lv), max([c[1] for c in d["c"]] + lv)
     hi = hi if hi > lo else lo + 1
+    tk = _ticks(lo, hi)
+    W, H, T, B, R = 600, 300, 16, 16, min(236, 24 + 14 * max(len(str(t)) for _, t in ls)) if ls else 10
+    L = 14 + 13 * max(len(num(v)) for v in tk)   # баға шкаласының ені
     n = len(d["c"])
     step = (W - L - R) / n
     bw = min(26, step * .62)
     Y = lambda v: T + (H - T - B) * (1 - (v - lo) / (hi - lo))  # noqa: E731
     mark = set(d.get("hi", ()))
-    out = []
+    out = [f'<g class="wf-pr"><line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text x="{L - 8}" y="{min(max(Y(v) + 7.5, 18), H - 4):.1f}">{num(v)}</text></g>' for v in tk]
     for i, (o, h, l, c) in enumerate(d["c"]):
         x = L + step * (i + .5)
         up = c >= o

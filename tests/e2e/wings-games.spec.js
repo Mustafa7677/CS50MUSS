@@ -133,7 +133,7 @@ test("керуен: ауысқан жүк қана түседі, себебі а
   await page.keyboard.press("Enter");
   await expect(page.locator(".ug [data-r]")).toContainText(`${n - 1} / ${n}`);
   await expect(page.locator(".ug [data-r] li")).toHaveCount(1);
-  await expect(page.locator(".ug [data-r] li")).toContainText(`«${S[0]}» ең бірінші тұрады`);
+  await expect(page.locator(".ug [data-r] li")).toContainText(`${S[0]}: ең бірінші қадам.`);
   await expect(page.locator(".ug-car .is-ok")).toHaveCount(n - 1);
   await put(S[0]);
   await page.keyboard.press("Enter");
@@ -254,6 +254,22 @@ test("сақтау бүлінсе де ойналады; қос басу кел�
   });
   expect(two).toEqual([1, false, true, 0]);
   expect(errs).toEqual([]);
+});
+
+test("аласа экран (200% масштаб): келесі сұрақ жолақтың дәл астынан басталады; бос жерді басқан соң да пернелер жұмыс істейді; топ есебі экран оқитын құралға айтылады", async ({ page, context }) => {
+  await page.setViewportSize({ width: 683, height: 384 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openGames(page, context);
+  await page.locator('[data-game="arqan"]').click();
+  await answer(page, true);
+  await expect(page.locator(".ug [data-r] .sr-only")).toHaveText("Есеп: «Бүркіт» 1, «Барыс» 0.");
+  await page.locator(".ug [data-nx]").click();
+  const gap = () => page.evaluate(() => document.querySelector(".ug-tm").getBoundingClientRect().top - document.querySelector(".wg-nav").getBoundingClientRect().bottom);
+  await expect.poll(gap).toBeGreaterThanOrEqual(0);
+  expect(await gap()).toBeLessThan(24);
+  await page.locator(".ug-tm p").first().click();
+  await page.keyboard.press("1");
+  await expect(page.locator(".ug [data-nx]")).toBeVisible();
 });
 
 test("толық экран API жоқ телефон: терезе бәрін жабады, Tab ішінде қалады, Escape жабады", async ({ page, context }) => {

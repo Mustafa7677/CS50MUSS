@@ -67,7 +67,7 @@
     });
     // академиялар: тапсырылған сабақ тесті мен көтерілген әр қанат - бір әрекет. 3D зертхананың сабағы жоғарыда саналған, мұнда қайталанбайды
     var me = window.AO17Me && window.AO17Me.stream(function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } });
-    if (me) { u.acad = me.n; me.times.forEach(function (t) { act[dayKey(new Date(t))] = 1; }); }
+    if (me) { ["prog", "eng", "math", "acad"].forEach(function (k) { u[k] += me.by[k]; }); me.times.forEach(function (t) { act[dayKey(new Date(t))] = 1; }); }
     var d0 = new Date(), streak = 0, best = 0, run = 0;
     if (!act[dayKey(d0)]) d0.setDate(d0.getDate() - 1);
     while (act[dayKey(d0)]) { streak++; d0.setDate(d0.getDate() - 1); }
@@ -256,16 +256,24 @@
     // көрсетілім: #demo=120&streak=9 - нақты прогресс емес, бөлісу өшіріледі
     var m = /[#&]demo=(\d+)/.exec(location.hash), ms = /[#&]streak=(\d+)/.exec(location.hash), demo = !!m;
     var st = demo ? { total: +m[1], acad: Math.ceil(+m[1] * .4), prog: Math.floor(+m[1] * .3), eng: Math.floor(+m[1] * .1), math: Math.floor(+m[1] * .1), lab: Math.floor(+m[1] * .1), streak: ms ? +ms[1] : 0, best: ms ? +ms[1] : 0, plays: Math.floor(+m[1] / 8), activeDays: Math.floor(+m[1] / 4) } : readStats();
-    var sg = stageOf(st.total);
-    $("yurt-stage").textContent = sg.name; $("yurt-stage-t").textContent = sg.text;
-    $("yurt-total").textContent = st.total; $("yurt-streak").textContent = st.streak; $("yurt-best").textContent = st.best; $("yurt-days").textContent = st.activeDays;
-    $("yurt-next").textContent = sg.next ? "Келесі кезеңге («" + sg.nextName + "») " + sg.left + " әрекет қалды" : "Ең жоғарғы кезеңге жеттің. Енді жарықты сөндірме: күн сайын бір әрекет.";
-    var bar = $("yurt-bar"); bar.style.width = sg.pct + "%"; bar.parentNode.setAttribute("aria-valuenow", sg.pct);
-    $("yurt-light").textContent = st.streak > 0 ? st.streak + " күн қатарынан: шаңырақ жарқырап тұр" : "Шаңырақ тыныш. Бүгін бір әрекет жасасаң, от тұтанады";
-    cv.setAttribute("aria-label", "Қазақ үйі: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық");
-    [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
-    var dn = $("yurt-demo"); if (dn) dn.hidden = !demo;
-    document.querySelectorAll("#yurt-ladder li").forEach(function (li, i) { li.classList.toggle("is-on", i <= sg.i); li.classList.toggle("is-now", i === sg.i); });
+    var text = "";
+    function paint() {
+      var sg = stageOf(st.total);
+      $("yurt-stage").textContent = sg.name; $("yurt-stage-t").textContent = sg.text;
+      $("yurt-total").textContent = st.total; $("yurt-streak").textContent = st.streak; $("yurt-best").textContent = st.best; $("yurt-days").textContent = st.activeDays;
+      $("yurt-next").textContent = sg.next ? "Келесі кезеңге («" + sg.nextName + "») " + sg.left + " әрекет қалды" : "Ең жоғарғы кезеңге жеттің. Енді жарықты сөндірме: күн сайын бір әрекет.";
+      var bar = $("yurt-bar"); bar.style.width = sg.pct + "%"; bar.parentNode.setAttribute("aria-valuenow", sg.pct);
+      $("yurt-light").textContent = st.streak > 0 ? st.streak + " күн қатарынан: шаңырақ жарқырап тұр" : "Шаңырақ тыныш. Бүгін бір әрекет жасасаң, от тұтанады";
+      cv.setAttribute("aria-label", "Қазақ үйі: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн жарық");
+      [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
+      var dn = $("yurt-demo"); if (dn) dn.hidden = !demo;
+      document.querySelectorAll("#yurt-ladder li").forEach(function (li, i) { li.classList.toggle("is-on", i <= sg.i); li.classList.toggle("is-now", i === sg.i); });
+
+      // бөлісу мәтіні: WhatsApp пен Telegram
+      text = shareText(st);
+      $("yurt-wa").href = "https://wa.me/?text=" + encodeURIComponent(text); $("yurt-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(SITE) + "&text=" + encodeURIComponent(text.replace(" " + SITE, ""));
+    }
+    paint();
 
     // экранға: DPR-ге сай, қозғалыс азайтылса - бір кадр
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
@@ -276,14 +284,16 @@
     addEventListener("resize", function () { fit(); if (!raf) frame(performance.now()); });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf && !still) raf = requestAnimationFrame(frame); }).observe(cv);
 
-    // бөлісу: сурет (Web Share) - болмаса жүктеу; WhatsApp пен Telegram - мәтін мен сілтеме
-    var text = shareText(st);
+    // басқа қойындыда сабақ өтілсе не «Артқа» басып қайтса, үй жаңа деректен қайта салынады (ao-wings-me.js хабарлайды)
+    if (!demo) document.addEventListener("ao17:me", function () { st = readStats(); paint(); if (!raf) frame(performance.now()); });
+
+    // бөлісу: сурет (Web Share) - болмаса жүктеу
     function cardBlob(cb) {
       var c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
       var go = function () { draw(c, st, { card: true, time: false }); c.toBlob(cb, "image/png"); };
       if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('italic 500 70px "Bodoni Moda"'), new Promise(function (r) { setTimeout(r, 800); })]).then(go, go); else go();
     }
-    var wa = $("yurt-wa"), tg = $("yurt-tg"); wa.href = "https://wa.me/?text=" + encodeURIComponent(text); tg.href = "https://t.me/share/url?url=" + encodeURIComponent(SITE) + "&text=" + encodeURIComponent(text.replace(" " + SITE, ""));
+    var wa = $("yurt-wa"), tg = $("yurt-tg");
     var sh = $("yurt-share"), dl = $("yurt-dl"), msg = $("yurt-msg");
     if (demo) { [sh, dl, wa, tg].forEach(function (b) { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.style.pointerEvents = "none"; b.style.opacity = ".45"; }); return; }
     function save(blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ao17-shanyrak.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }

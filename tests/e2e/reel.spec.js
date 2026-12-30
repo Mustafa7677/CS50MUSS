@@ -37,7 +37,7 @@ test("алты дағды академиясында бір кино-скрол:
     const s = secs[0];
     // маршрутқа кедергі болмай, «Толығырақ» бөлігінде жиналып тұрады
     expect(html.indexOf(s), f).toBeGreaterThan(html.indexOf('id="more"'));
-    expect(html.slice(0, html.indexOf(s)), f).toMatch(/<details class="hb-dt"><summary>[^<]+<\/summary><div class="hb-db">$/);
+    expect(html.slice(0, html.indexOf(s)), f).toMatch(/<details class="hb-dt"><summary>[^<]+<\/summary><div class="hb-db">\s*$/);
     expect(s, f).toContain(`data-reel="${id}"`);
     expect((s.match(/class="reel-step"/g) || []).length, f).toBe(5);
     expect(s, f).not.toMatch(/INSIDE TECH|Ұстаз/);

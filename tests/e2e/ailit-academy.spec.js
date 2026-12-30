@@ -41,7 +41,7 @@ test("ЖИ ме, жоқ па: барлығы дұрыс болса 8 / 8, түс
   const app = page.locator(".mk-app");
   const yes = [1, 0, 1, 0, 1, 0, 1, 1];
   for (let k = 0; k < 8; k++) await app.locator(`input[name=c${k}][value='${yes[k]}']`).check();
-  await app.getByRole("button", { name: "Тексеру" }).click();
+  await app.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(app.locator("[data-s]")).toContainText("8 / 8 дұрыс");
   await expect(app.locator(".mk-why").first()).toBeVisible();
   expect((await store(page)).spot.score).toBe(8);

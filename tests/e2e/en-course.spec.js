@@ -203,6 +203,9 @@ for (const f of READY) {
   test(`сабақ ${f}: құрылым, жаттығулар автотексеріледі, тест, прогресс`, async ({ page }) => {
     test.setTimeout(120_000);
     const errs = collectErrors(page);
+    // html { scroll-behavior: smooth }: бет биіктігі өзгермейді, бірақ Playwright жаттығудан жаттығуға айналдырғанда баяу CI-да
+    // «element is not stable» шығады. Қозғалысы азайтылған режимде айналу лезде болады, тексерілетіні бірдей.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await blockFonts(page.context());
     await page.goto(`en/lectures/${f}`);
     await expect(page.locator("body")).toHaveAttribute("data-license", "B");

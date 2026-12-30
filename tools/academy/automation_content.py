@@ -361,7 +361,7 @@ LESSONS = [
         "challenge": ("<p>Ережелеріңді «адал» тексер: кілт сөзді тек осы 12 өтінімге қарап қосу - артық бейімделу. Өзің 5 жаңа өтінім мәтінін ойлап жаз және ережелерің оларды дұрыс жіктей ме, қағазда тексер.</p>",
                       ["Журналда қате әрекет жоқ", "Растау шегі негізделген", "5 жаңа өтінімде тексерілген", "Ережелердің әлсіз жері жазылған"]),
         "debug": ("Бұл жұмыс процесі бір клиентке ақшаны екі рет қайтарды. Неге?",
-                  "def handle(request, refunded):\n    if \"қайтар\" in request.text:\n        refund(request.order, request.amount)\n        refunded.append(request.order)",
+                  "def handle(request, refunded):\n    if \"қайтар\" not in request.text:\n        return\n    refund(request.order, request.amount)\n    refunded.append(request.order)",
                   "<p>Функция <b>тапсырыс бұрын өңделгенін тексермейді</b>: <code>refunded</code> тізіміне жазады, бірақ қайтармас бұрын оған қарамайды. "
                   "Клиент қайта жазса не жүйе өтінімді қайталаса, ақша екі рет кетеді. Дұрысы: алдымен <code>if request.order in refunded: return</code> (идемпотенттік), "
                   "сосын ғана қайтару.</p>"),

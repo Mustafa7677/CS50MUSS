@@ -70,7 +70,7 @@
     for (let i = best; i >= 0; i = prev[i]) keep.unshift(seq[i]);
     return { keep, moved: seq.filter((x) => !keep.includes(x)).sort((x, y) => x - y), ok: keep.length === n };
   }
-  const place = (s, i) => (i === 0 ? `ең бірінші тұрады, одан кейін «${s[1]}»` : i === s.length - 1 ? `ең соңғы қадам, оның алдында «${s[i - 1]}»` : `«${s[i - 1]}» дегеннен кейін, «${s[i + 1]}» дегеннен бұрын тұрады`);
+  const place = (s, i) => (i === 0 ? "ең бірінші қадам" : (i === s.length - 1 ? "ең соңғы қадам, " : "") + `«${s[i - 1]}» дегеннен кейін`);
   // Төрт нұсқа: дұрысы және басқа үшеуі
   function choices(n, i, k, rnd) { const o = shuffle([...Array(n).keys()].filter((x) => x !== i), rnd).slice(0, k - 1); return shuffle(o.concat(i), rnd); }
   // Бес жұп және (ұғым жетсе) бір артық анықтама: соңғы жұп та ойланбай табылмайды
@@ -167,7 +167,7 @@
     // дала: аспан, тау, төбе, жер. Түсі CSS айнымалысынан: түнгі түсте қараңғыланады
     land: (yurt) => svg("0 0 900 260", `<rect width="900" height="260" fill="var(--u-sky)"/><circle cx="752" cy="96" r="22" fill="var(--u-sun)"/><path d="M0 150L90 92L150 124L250 62L340 126L430 88L520 138L620 74L720 130L800 96L900 140V260H0Z" fill="var(--u-mt)"/><path d="M250 62L222 84L240 82L252 94L264 80L280 84ZM620 74L592 94L610 91L622 102L634 89L650 94Z" fill="var(--u-snow)"/><path d="M0 168C160 128 300 172 460 152S760 128 900 160V260H0Z" fill="var(--u-hill)"/><path d="M0 196C220 178 420 200 620 188S840 184 900 190V260H0Z" fill="var(--u-ground)"/>`
       + (yurt ? `<g transform="translate(${yurt} 178)">${shape("M-34 0V-20Q-34 -23 -31 -24C-18 -40 -9 -44 0 -44S18 -40 31 -24Q34 -23 34 -20V0Z", "#f4ecdb", 1.8)}<path d="M-33 -21H33V-15H-33Z" fill="#a3222f"/>${shape("M-7 0V-14H7V0Z", "#8a5427", 1.5)}${shape("M-9 -42Q0 -49 9 -42Z", "#8a5427", 1.3)}</g>` : ""), "ug-land", ' preserveAspectRatio="xMidYMax slice"'),
-    flag: () => svg("0 0 34 90", line("M6 88V4", INK, 4) + shape("M8 6C16 2 22 11 31 7V28C22 32 16 23 8 27Z", "#a3222f") + `<circle cx="19" cy="17" r="4" fill="#f2b705"/>`),
+    flag: () => svg("0 0 34 90", line("M6 88V4", INK, 4) + shape("M8 6C16 2 22 11 31 7L25 17.5L31 28C22 32 16 23 8 27Z", "#f2b705") + line("M12 10V22", "#a3222f", 2.6)),
   };
 
   if (!win) return { logic: LOGIC, art: ART };
@@ -187,7 +187,7 @@
   const GAMES = {
     asyq: { t: "Асық ату", d: "Сипаттамасынан ұғымды таны", n: (D) => `${D.terms.length} ұғым`, has: (D) => (D.terms || []).length >= 4, pic: () => ART.asyq() + ART.asyq() + ART.saka() },
     baige: { t: "Бәйге", d: "Дұрыс пен бұрысты ажырат", n: (D) => `${D.facts.length} тұжырым`, has: (D) => (D.facts || []).length >= 4, pic: () => ART.horse("#b8743a", "#4a2b18", RED) },
-    keruen: { t: "Керуен", d: "Қадамдарды ретке қой", n: (D) => `${D.order.s.length} қадам`, has: (D) => D.order && (D.order.s || []).length >= 3, pic: () => ART.camel(1) + ART.camel(1) },
+    keruen: { t: "Керуен", d: "Қадамдарды ретке келтір", n: (D) => `${D.order.s.length} қадам`, has: (D) => D.order && (D.order.s || []).length >= 3, pic: () => ART.camel(1) + ART.camel(1) },
     bestas: { t: "Бес тас", d: "Ұғымды мағынасымен жұпта", n: (D) => `${Math.min(5, D.terms.length)} жұп`, has: (D) => (D.terms || []).length >= 4, pic: () => '<i class="ug-pb"></i>'.repeat(5) },
     qoi: { t: "Қой қоралау", d: "Белгісіне қарап топта", n: (D) => `${D.sort.items.length} қой`, has: (D) => D.sort && (D.sort.items || []).length >= 4, pic: () => ART.sheep() + '<i class="ug-fence"></i>' },
     arqan: { t: "Арқан тарту", d: "Екі топ, бір құрылғы: сыныпқа да жарайды", n: (D) => `${duelPool(D).flat().length} сұрақ`, has: (D) => duelPool(D).flat().length >= 6, pic: () => ART.team(RED) + ART.team(BLUE, 1) },
@@ -200,7 +200,7 @@
     const esc = api.esc, still = api.still, pref = readPref(), mem = {};
     const el = (h) => { const t = doc.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
     const dot2 = (t) => (/[.!?…]$/.test(t) ? t : t + ".");
-    const ug = el('<div class="ug" data-ug></div>');
+    const ug = el('<div class="ug" data-ug tabindex="-1"></div>');   // tabindex: ойынның бос жерін басқанда да пернелер жұмыс істей береді
     let key = "", secs = 0, tick = 0, snd = null, lastPick = "";
     box.textContent = "";
     box.append(ug);
@@ -257,7 +257,7 @@
       if (focus) { const b = $(`[data-game="${focus}"]`, ug); if (b) b.focus({ preventScroll: true }); top(); }
     }
     // беттің жабысқақ форматтар жолағы (болса) ойынның үстін жауып қалмасын: биіктігі орнында өлшенеді
-    const bar = () => { const n = doc.querySelector(".wg-nav"), h = n && n.offsetHeight ? Math.round(parseFloat(win.getComputedStyle(n).top) + n.offsetHeight + 8) : 0; if (h > 0) ug.style.setProperty("--ug-top", h + "px"); return h; };
+    const bar = () => { const n = doc.querySelector(".wg-nav"), h = n && n.offsetHeight ? Math.round(parseFloat(win.getComputedStyle(n).top) + n.offsetHeight + 8) : 0; if (h > 0) { ug.style.setProperty("--ug-top", h + "px"); ug.style.setProperty("--ug-sm", Math.max(0, h - (parseFloat(win.getComputedStyle(doc.documentElement).scrollPaddingTop) || 0)) + "px"); } return h; };   // --ug-sm: беттің өз scroll-padding-і екі рет саналмасын
     const top = () => { bar(); if (isFull()) ug.scrollTop = 0; else ug.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }); };
     let moved = false;
     const near = (n) => { bar(); moved = true; if (n) n.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" }); };
@@ -282,7 +282,7 @@
     const note = (ok, h, x, tf) => `<div class="ug-note ${ok ? "is-ok" : "is-no"}">${ic(ok ? I.ok : I.no)}<div><b>${ok ? (tf ? "Таптың." : "Дұрыс.") : "Қате."}</b> ${h}${x ? `<small>${x}</small>` : ""}</div></div>`;
 
     // ---------------------------------------------------------------- таңдауы бар ойындардың ортақ жүрісі: сұрақ, жауап, түсіндірме, келесі
-    // G: ask(id, again) → {q, o: [html], a, name}, react(ok, j, a), why(id, j, a), fresh(), learn(id), known(id), end(result)
+    // G: ask(id, again) → {q, o: [html], a, name}, react(ok, j, a), why(id, j, a), fresh(), state() (экран оқитын құралға), learn(id), known(id), end(result)
     function quiz(g, R, G) {
       const q = $("[data-q]", ug), o = $("[data-o]", ug), r = $("[data-r]", ug), nx = $("[data-nx]", ug);
       let A = null, busy = false;
@@ -307,7 +307,7 @@
         o.classList.add("is-done");
         if (R.state) progress(R);
         G.react(ok, j, A);
-        r.innerHTML = note(ok, G.why(id, j, A, ok), ok ? "" : "Бұл сұрақ осы раундта қайта келеді.", A.tf);
+        r.innerHTML = note(ok, G.why(id, j, A, ok), ok ? "" : "Бұл сұрақ осы раундта қайта келеді.", A.tf) + `<p class="sr-only">${G.state ? G.state() : `Білгенің ${R.solved()} / ${R.total}.`}</p>`;
         nx.hidden = false;
         $("span", nx).textContent = R.done() ? "Қорытынды" : "Келесі";
         nx.focus({ preventScroll: true });
@@ -320,7 +320,7 @@
       next();
     }
     // келесі сұрақ экраннан тыс қалса ғана жылжимыз
-    const top2 = () => { const q = $("[data-q]", ug), m = $(".ug-m, .ug-tm", ug) || ug; if (moved || q.getBoundingClientRect().top < (isFull() ? 0 : bar() || 100)) { if (isFull()) ug.scrollTop = 0; else m.scrollIntoView({ block: "start", behavior: "instant" }); } moved = false; };
+    const top2 = () => { const q = $("[data-q]", ug), m = (win.innerHeight < 760 && $(".ug-m, .ug-tm", ug)) || ug; if (moved || q.getBoundingClientRect().top < (isFull() ? 0 : bar() || 100)) { if (isFull()) ug.scrollTop = 0; else m.scrollIntoView({ block: "start", behavior: "instant" }); } moved = false; };
     const mid = (stage, before) => `${meter}<div class="ug-q" data-q tabindex="-1"></div>${before || ""}<div class="ug-st" data-st aria-hidden="true">${stage}</div><div class="ug-o" data-o role="group" aria-label="Жауап нұсқалары"></div><div class="ug-r" data-r role="status"></div><button type="button" class="btn gold ug-nx" data-nx data-go hidden><span>Келесі</span>${ic(I.next)}</button>`;
 
     // ---------------------------------------------------------------- қорытынды
@@ -353,7 +353,7 @@
     const RUN = {
       // 1. Асық ату: анықтама → төрт асықтың бірі
       asyq() {
-        shell("asyq", "Сипаттаманы оқы да, ұғымы жазылған асықты ат.", mid(ART.land(0) + '<div class="ug-row" data-row></div><span class="ug-saka" data-saka>' + ART.saka() + "</span>"));
+        shell("asyq", "Сипаттаманы оқы да, соған сай ұғымы бар асықты ат.", mid(ART.land(0) + '<div class="ug-row" data-row></div><span class="ug-saka" data-saka>' + ART.saka() + "</span>"));
         const row = $("[data-row]", ug), saka = $("[data-saka]", ug);
         quiz("asyq", round(shuffle(T.map((_, i) => i))), {
           ask(id) { const c = choices(T.length, id, 4), long = c.some((i) => T[i][0].length > 28 || T[i][0].split(/[\s-]/).some((w) => w.length > 14)); return { lab: "Қай ұғым?", q: `<p>${esc(T[id][2])}</p>`, c, o: c.map((i) => `<span>${esc(T[i][0])}</span>`), a: c.indexOf(id), cls: "o-4" + (long ? " is-long" : "") }; },
@@ -432,6 +432,7 @@
             if (k === "f") return said(F[i]) + esc(F[i][2]) + late;
             return ok ? (T[i][3] ? `Мысалы: ${esc(dot2(T[i][3]))}` : "") + late : `Дұрысы - «${esc(T[i][0])}». Ал «${esc(T[A.c[j]][0])}» дегеніміз: ${esc(dot2(T[A.c[j]][2]))}`;
           },
+          state: () => `Есеп: ${TEAM.map((t, i) => `«${t}» ${M.teams[i].score()}`).join(", ")}.`,
           learn(id) { const [k, i] = kind(id); return k === "t" ? term(i) : k === "f" ? { t: F[i][0], d: said(F[i]) + F[i][2] } : { t: Q[i][0], d: `Дұрысы: ${dot2(ans(id))} ${(Q[i][3] || [])[Q[i][2]] || ""}` }; },
           known: (id) => (id[0] === "t" ? T[+id.slice(1)][0] : ask(id)),
           end() { const a = M.teams[0].score(), b = M.teams[1].score(); return { t: "екі топ бірге, бірінші реттен", li: [a === b ? `Тең түсті: ${a} - ${b}.` : `Арқанды <b>«${TEAM[a > b ? 0 : 1]}»</b> тобы тартып алды: ${Math.max(a, b)} - ${Math.min(a, b)}.`] }; },
@@ -442,7 +443,7 @@
         const S = D.order.s, n = S.length, slot = Array(n).fill(null), lock = new Set();
         let pile = shuffle(S.map((_, i) => i)), aim = -1, first = null, over = false;
         for (let k = 0; k < 5 && checkOrder(pile).keep.length > Math.ceil(n / 2); k++) pile = shuffle(pile);
-        const wide = Math.max(...S.join(" ").split(/[\s-]+/).map((w) => w.replace(/[.,:;]/g, "").length)), cls = wide > (n > 5 ? 12 : 15) || n > 6 ? " is-xl" : n > 5 || wide > 12 || S.some((x) => x.length > 50) ? " is-long" : "";
+        const wide = Math.max(...S.join(" ").split(/[\s-]+/).map((w) => w.replace(/[.,:;]/g, "").length)), cls = wide > (n > 5 ? 12 : 15) || n > 6 ? " is-xl" : n > 5 || wide > 11 || S.some((x) => x.length > 50) ? " is-long" : "";
         shell("keruen", "Жүкті басып, түйеге арт: бірінші қадам керуеннің басында. Қайта түсіру үшін артылған жүкті бас.",
           `<div class="ug-q" data-q tabindex="-1"><p>${esc(D.order.q)}</p></div><ol class="ug-car${cls}" data-car style="--n:${n}"></ol><div class="ug-r" data-r role="status"></div><div class="ug-pile" data-pile role="group" aria-label="Жердегі жүктер"></div><button type="button" class="btn gold ug-nx" data-nx data-go hidden><span>Тексеру</span>${ic(I.next)}</button><p class="sr-only" role="status" data-say></p>`);
         const car = $("[data-car]", ug), pl = $("[data-pile]", ug), nx = $("[data-nx]", ug), r = $("[data-r]", ug), say = $("[data-say]", ug);
@@ -464,7 +465,7 @@
           sound(c.ok ? "ok" : "no");
           slot.fill(null); c.keep.forEach((i) => { slot[i] = i; lock.add(i); });
           pile = shuffle(c.moved); over = c.ok; aim = -1;
-          r.innerHTML = c.ok ? note(true, "Керуен толық жиналды, жолға шықты.") : `<div class="ug-note is-no">${ic(I.no)}<div><b>Орнында тұрғаны: ${c.keep.length} / ${n}.</b> ${c.moved.length === 1 ? "Бір жүк орнынан ауысқан, қайта арт:" : "Мына жүктер орнынан ауысқан, қайта арт:"}<ul>${c.moved.map((i) => `<li>«${esc(S[i])}» ${esc(place(S, i))}.</li>`).join("")}</ul></div></div>`;
+          r.innerHTML = c.ok ? note(true, "Керуен толық жиналды, жолға шықты.") : `<div class="ug-note is-no">${ic(I.no)}<div><b>Орнында тұрғаны: ${c.keep.length} / ${n}.</b> ${c.moved.length === 1 ? "Бір жүк орнынан ауысқан, қайта арт:" : "Мына жүктер орнынан ауысқан, қайта арт:"}<ul>${c.moved.map((i) => `<li><b>${esc(S[i])}</b>: ${esc(place(S, i))}.</li>`).join("")}</ul></div></div>`;
           draw(c.ok ? undefined : 0);
           if (c.ok) { $("span", nx).textContent = "Қорытынды"; car.classList.add("is-go"); nx.focus({ preventScroll: true }); near(nx); } else near(r);
         }
@@ -500,7 +501,7 @@
           else {
             miss[c] = (miss[c] || 0) + 1;
             const h = miss[c] > 1 || (en ? false : !T[c][3]) ? (en ? `Дұрысы: <span lang="en">${esc(T[c][1])}</span>.` : `Анықтамасы: ${esc(dot2(T[c][2]))}`) : en ? `Мағынасы: ${esc(dot2(T[c][2]))}` : `Мысалы: ${esc(dot2(T[c][3]))}`;
-            tip = { at: i, h: note(false, `Бұл «${esc(T[c][0])}» емес. ${h}`, "Тас кейін қолыңа қайта келеді.") };
+            tip = { at: i, h: note(false, `Бұл «${esc(T[c][0])}» емес. ${h}`, R.cur() === c ? "Тас қолыңда қалды, тағы ойлан." : "Тас кейін қолыңа қайта келеді.") };
           }
           draw();
           if (R.done()) { nx.hidden = false; nx.focus({ preventScroll: true }); near(nx); return; }

@@ -38,12 +38,13 @@ test("навигатор: 10 деңгей бар бөлімдерге апара
   // навигатор - тақырыптан кейін, фильмнен бұрын; жаңа бөлімдер - бар бөлімдердің арасында (ldepth.AFTER)
   expect(await page.evaluate(() => !!(document.querySelector("nav.ad-depth").compareDocumentPosition(document.getElementById("s-film")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   const ids = await page.locator("article section[id]").evaluateAll((els) => els.map((e) => e.id).filter((id) => id !== "s-film" && id !== "s-comic"));
-  expect(ids).toEqual(["s-a", "s-b", "warmup", "s-c", "origin", "s-d", "s-e", "s-f", "s-g", "lab", "s-h", "s-i", "s-j", "apply", "s-k", "mastery", "s-l", "s-m", "s-n"]);
+  expect(ids).toEqual(["s-a", "s-b", "warmup", "s-c", "origin", "s-d", "s-e", "s-f", "s-g", "lab", "s-h", "s-i", "s-j", "apply", "s-k", "mastery", "s-l", "s-m", "s-n", "wl-play"]);
   // мазмұн тізімі беттегі ретпен; белгісі - бөлімнің өз әрпі не деңгей нөмірі, бөлім тақырыбындағы белгімен бірдей
   const toc = await page.locator(".ac-toc li a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.dataset.k, getComputedStyle(a, "::before").content]));
   expect(toc.map((t) => t[0])).toEqual(["#s-film", ...ids.map((id) => "#" + id)]);
   for (const [h, k, before] of toc.slice(1)) {
     expect(before, h).toBe(`"${k}"`);
+    if (h === "#wl-play") { expect(k).toBe("•"); continue; }   // «Ойын мен карточка» (winglite.py): комикс сияқты әріпсіз, соңында
     expect(await page.locator(`${h} > h2 > .ac-n`).textContent(), h).toBe(k);
   }
   await expect(page.locator("#lab > h2 > .ad-lv")).toHaveText("08");

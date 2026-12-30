@@ -451,7 +451,7 @@
   // Мәтіннің көлемі: ең кішісі - соңғы партадан оқылатын өлшем (1366×768-де 28 px); орын болса, өседі
   function settle(focus) {
     if (!box) return;
-    const m = $(".wt-m", box), h = $(".wt-s", box), hi = h.matches(".is-film, .is-tool, .is-game, .is-prep") ? 1 : 1.4;
+    const m = $(".wt-m", box), h = $(".wt-s", box), hi = h.matches(".is-film, .is-tool, .is-game, .is-prep") ? 1 : h.matches(".is-fig") ? 1.1 : 1.4;
     let k = hi;
     const fits = () => { h.style.setProperty("--k", k.toFixed(2)); if (live && live.fig) figure(live.fig); return m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1; };
     const pc = live && live.pic;
@@ -463,13 +463,25 @@
     if (focus) { m.scrollTop = 0; const t = $(".wt-h", h); if (t) t.focus({ preventScroll: true }); }
   }
   function figure(b) {
-    const host = b.parentNode, wf = b.firstElementChild, over = () => b.scrollHeight > host.clientHeight + 1 || [...b.querySelectorAll("li, b, span, p, th, td, small, em")].some((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1);
+    const host = b.parentNode, wf = b.firstElementChild, net = b.querySelector(".wf-netb"), orb = b.querySelector(".wf-orb"), rg = document.createRange();
+    const texts = [...b.querySelectorAll("li, b, span, p, th, td, small, em")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((e) => { let q = e; while (q !== b && getComputedStyle(q).display === "inline") q = q.parentElement; return [e, q]; });
+    // Сыймай тұр: биіктігі асты, не бір жазу өз ұяшығынан не слайдтың шетінен шықты (байланыс сызықтары есепке кірмейді)
+    const over = () => { const h = host.getBoundingClientRect(); return b.scrollHeight > host.clientHeight + 1 || (net && net.clientHeight < fs * 12) || (orb && orb.clientWidth < fs * 16.5) || texts.some(([e, q]) => { rg.selectNodeContents(e); const r = rg.getBoundingClientRect(), c = q.getBoundingClientRect(); return r.right > Math.min(c.right, h.right) + 1 || r.left < Math.max(c.left, h.left) - 1; }); };
     if (innerWidth <= 700) { b.classList.remove("is-fit"); b.style.fontSize = "16px"; return; }   // телефонда сызба беттегі қалпында, слайд жылжиды
     let fs = Math.min(46, innerHeight / 16);
     b.classList.add("is-fit");
     if (wf) wf.style.fontSize = "1em";
-    b.style.fontSize = fs + "px";
-    while (fs > 18 && over()) { fs -= 1; b.style.fontSize = fs + "px"; }
+    // График пен шам: сызбаның өзі бос орынға сыйып кішірейеді, жазуы емес (әйтпесе түсіндірмесі шыққанда шеті қиылатын)
+    const big = b.querySelector("svg.wf-chart, svg.wf-cnd"), plot = () => {
+      if (net) net.style.maxWidth = host.clientHeight * 2 + "px";
+      if (!big) return;
+      const v = big.viewBox.baseVal, ax = b.querySelector(".wf-ax"), wide = wf.clientWidth * (b.querySelector(".wf-leg") ? .64 : 1);
+      const w = Math.min(wide, Math.max(host.clientHeight * .4, host.clientHeight - (ax ? ax.offsetHeight : 0) - 4) * v.width / v.height);
+      big.style.maxHeight = "none"; big.style.width = w + "px"; big.style.height = w * v.height / v.width + "px";
+    };
+    const set = () => { b.style.fontSize = fs + "px"; plot(); };
+    set();
+    while (fs > 18 && over()) { fs -= 1; set(); }
   }
 
   // ================================================================ ашу, жабу

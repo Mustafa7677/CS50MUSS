@@ -49,13 +49,13 @@ test("тест: қате жауапта түсіндірме, бәрі дұры�
   const ans = await qs.evaluateAll((fs) => fs.map((f) => f.getAttribute("data-a")));
   // бірінші сұраққа қате жауап, қалғаны бос
   await qs.nth(0).locator(`input:not([value="${ans[0]}"])`).first().check();
-  await page.getByRole("button", { name: "Тексеру" }).click();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(qs.nth(0)).toHaveClass(/is-bad/);
   await expect(qs.nth(0).locator(".mk-why")).toBeVisible();
   await expect(qs.nth(1).locator(".mk-why")).toBeHidden();
   await expect(page.locator("[data-mk-qres]")).toHaveText("0 / 4 дұрыс. Жауапсыз сұрақ: 3.");
   for (let i = 0; i < 4; i++) await qs.nth(i).locator(`input[value="${ans[i]}"]`).check();
-  await page.getByRole("button", { name: "Тексеру" }).click();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
   await expect(page.locator(".mk-q.is-ok")).toHaveCount(4);
   await page.locator(".mk-cl input").first().check();
@@ -217,16 +217,16 @@ test("құралдар: STAR, сұхбат тренажері, баға есеп
   await expect(page.locator("[data-m]")).toHaveText("Үш өлшемнің бәрін бағала.");
   for (let i = 0; i < 3; i++) await page.locator(`.mk-rate input[name=r${i}][value="4"]`).check();
   await page.locator("[data-eval]").getByRole("button", { name: "Сақтау" }).click();
-  await expect(page.locator("[data-st]")).toHaveText("1 сессия, орташа баға 12.0 / 12.");
+  await expect(page.locator(".mk-score[data-st]")).toHaveText("1 сессия, орташа баға 12.0 / 12.");
   // 11. баға: (400 000 + 40 000) / (20 × 52 / 12) ≈ 5 077 ₸; 13 сағат + 25% = 16,25 сағ ≈ 82 500 ₸
   await page.goto("academy/career/c11.html");
   await page.locator("input[name=inc]").fill("400000");
   await page.locator("input[name=exp]").fill("40000");
-  await expect(page.locator("[data-h]")).toHaveText(/^5\s077 ₸ \/ сағат$/);
+  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s077 ₸ \/ сағат$/);
   await expect(page.locator("[data-p]")).toContainText(/82\s500 ₸/);
   await expect(page.locator(".mk-pre")).toContainText(/50% алдын ала \(41\s250 ₸\)/);
   await page.locator("input[name=tax]").fill("10");
-  await expect(page.locator("[data-h]")).toHaveText(/^5\s641 ₸ \/ сағат$/);
+  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s641 ₸ \/ сағат$/);
   // 12. командалық ағылшын: үлгі және шартты бөлік
   expect(await page.evaluate(() => [AO17Career.fill("A {x?is {x}.|none.}", { x: "ok" }), AO17Career.fill("A {x?is {x}.|none.}", {})])).toEqual(["A is ok.", "A none."]);
   await page.goto("academy/career/c12.html");
@@ -289,4 +289,18 @@ test("360px: академия беті мен сабақтар көлденең 
     expect(v, id).toEqual([]);
   }
   await ctx.close();
+});
+
+test("құрылғының жады толса, оқушы нәтижесі сақталмағанын біледі: ескерту бір рет шығады", async ({ page }) => {
+  await blockFonts(page.context());
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k === "ao17:career") throw new DOMException("толы", "QuotaExceededError"); return set.call(this, k, v); };
+  });
+  await page.goto("academy/career/c01.html");
+  await expect(page.locator(".toast")).toHaveCount(0);                     // бет ашылғанда ескерту жоқ
+  await page.locator("[data-ck]").first().check();
+  await expect(page.locator(".toast")).toContainText("Нәтиже сақталмады");
+  await page.locator("[data-ck]").nth(1).check();
+  await expect(page.locator(".toast")).toHaveCount(1);
 });

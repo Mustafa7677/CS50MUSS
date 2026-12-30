@@ -10,7 +10,8 @@
   "use strict";
   const KEY = ((document.querySelector("[data-mk-key]") || {}).dataset || {}).mkKey || "ao17:career";
   const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
-  const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим: құрал жұмыс істей береді, тек сақталмайды */ } };
+  const unsaved = () => { const K = window.CS50KZ; if (K && K.unsaved) K.unsaved(); };   // құрал жұмыс істей береді, бірақ нәтижесі сақталмағанын оқушы білсін
+  const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { unsaved(); } };
   // Құрал бет ашылғанда өзін бос өрістермен сызып, put шақырады. Оқушы құралға тимей тұрып ештеңе сақталмайды: мәндер жадта (held) күтеді
   let held = {};
   const get = (k, d) => { const v = held && k in held ? held[k] : load()[k]; return v === undefined ? d : v; };

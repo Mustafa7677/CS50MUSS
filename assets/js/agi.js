@@ -39,7 +39,7 @@
         <label><span>Оқу жылдамдығы η</span><select name="lr">${(D.lrs || []).map((x) => `<option value="${x}">${dec(x, 2)}</option>`).join("")}</select></label>
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Үйрету</button></p>
         <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
-        <table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">η</th><th scope="col">Мақсатқа жетті</th><th scope="col">Соңғы MSE</th></tr></thead><tbody data-runs></tbody></table></div></div>`;
+        <div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">η</th><th scope="col">Мақсатқа жетті</th><th scope="col">Соңғы MSE</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
     const cvF = root.querySelector("[data-fit]"), cvL = root.querySelector("[data-loss]");
     const mse = (w, b) => X.reduce((a, x, i) => a + (w * x + b - Y[i]) ** 2, 0) / n;
     const drawFit = (w, b) => {
@@ -106,7 +106,7 @@
         <label><span>Оқу жылдамдығы</span><select name="lr">${(D.lrs || []).map((x) => `<option value="${x}"${x === 1 ? " selected" : ""}>${dec(x, 1)}</option>`).join("")}</select></label>
         <p class="mk-cta"><button type="button" class="btn gold" data-run>Үйрету</button></p>
         <p class="mk-big" data-st aria-live="polite"></p><p class="mk-note" data-msg aria-live="polite"></p>
-        <table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">Нейрон</th><th scope="col">η</th><th scope="col">Оқу</th><th scope="col">Тест</th></tr></thead><tbody data-runs></tbody></table></div></div>`;
+        <div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Сенің тәжірибелерің</caption><thead><tr><th scope="col">Нейрон</th><th scope="col">η</th><th scope="col">Оқу</th><th scope="col">Тест</th></tr></thead><tbody data-runs></tbody></table></div></div></div>`;
     const cv = root.querySelector("canvas");
     let net = null, timer = null;
     const fwd = (x, y) => {
@@ -188,8 +188,8 @@
     let st = h.get("attn", null);
     if (!st || typeof st.v !== "object" || !st.v) st = { v: {}, ok: false };
     const vec = (v) => `(${v.map((x) => dec(x, 1)).join("; ")})`;
-    root.innerHTML = `<table class="mk-tab fs-tab"><caption>Векторлар (d = 2)</caption><thead><tr><th scope="col">Токен</th><th scope="col">Q</th><th scope="col">K</th><th scope="col">V</th></tr></thead>
-        <tbody>${tok.map((t, i) => `<tr><th scope="row">${h.esc(t)}</th><td>${vec(Q[i])}</td><td>${vec(K[i])}</td><td>${vec(V[i])}</td></tr>`).join("")}</tbody></table>
+    root.innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Векторлар (d = 2)</caption><thead><tr><th scope="col">Токен</th><th scope="col">Q</th><th scope="col">K</th><th scope="col">V</th></tr></thead>
+        <tbody>${tok.map((t, i) => `<tr><th scope="row">${h.esc(t)}</th><td>${vec(Q[i])}</td><td>${vec(K[i])}</td><td>${vec(V[i])}</td></tr>`).join("")}</tbody></table></div>
       <h3 class="ln-h">«${h.esc(tok[qi])}» сұранысы: қолмен есепте (0,01 дәлдікпен)</h3>
       <div class="mk-grid2"><div>${tok.map((t, j) => `<label class="mk-f"><span>Ұпай s: ${h.esc(t)}</span><input name="s${j}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div>
         <div>${tok.map((t, j) => `<label class="mk-f"><span>Салмақ a: ${h.esc(t)}</span><input name="a${j}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div></div>
@@ -202,8 +202,8 @@
     tok.forEach((_, j) => { inp("s" + j).value = st.v["s" + j] || ""; inp("a" + j).value = st.v["a" + j] || ""; });
     const heat = () => {
       const temp = +inp("temp").value;
-      root.querySelector("[data-heat]").innerHTML = `<table class="mk-tab fs-tab"><caption>Жол - сұраныс, баған - кімге қарайды</caption><thead><tr><th scope="col"></th>${tok.map((t) => `<th scope="col">${h.esc(t)}</th>`).join("")}<th scope="col">Нәтиже</th></tr></thead>
-        <tbody>${tok.map((t, i) => { const r = row(i, temp); return `<tr><th scope="row">${h.esc(t)}</th>${r.w.map((w) => `<td style="background:color-mix(in srgb, var(--a2) ${Math.round(w * 85)}%, transparent);${w > 0.5 ? "color:#fff" : ""}">${dec(w, 2)}</td>`).join("")}<td>${vec(r.o.map((x) => Math.round(x * 100) / 100))}</td></tr>`; }).join("")}</tbody></table>`;
+      root.querySelector("[data-heat]").innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Жол - сұраныс, баған - кімге қарайды</caption><thead><tr><th scope="col"></th>${tok.map((t) => `<th scope="col">${h.esc(t)}</th>`).join("")}<th scope="col">Нәтиже</th></tr></thead>
+        <tbody>${tok.map((t, i) => { const r = row(i, temp); return `<tr><th scope="row">${h.esc(t)}</th>${r.w.map((w) => `<td style="background:color-mix(in srgb, var(--a2) ${Math.round(w * 85)}%, transparent);${w > 0.5 ? "color:#fff" : ""}">${dec(w, 2)}</td>`).join("")}<td>${vec(r.o.map((x) => Math.round(x * 100) / 100))}</td></tr>`; }).join("")}</tbody></table></div>`;
     };
     const check = (save) => {
       const ref = row(qi, 1);
@@ -239,9 +239,9 @@
     let st = h.get("claims", null);
     if (!st || typeof st.ans !== "object" || !st.ans) st = { ans: {}, note: {} };
     const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    root.innerHTML = `<table class="mk-tab fs-tab"><caption>Тәжірибе: тест дәлдігі, % (ойдан алынған)</caption>
+    root.innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Тәжірибе: тест дәлдігі, % (ойдан алынған)</caption>
         <thead><tr><th scope="col">Модель</th><th scope="col">Seed 1</th><th scope="col">Seed 2</th><th scope="col">Seed 3</th><th scope="col">Орташа</th><th scope="col">Аралық</th></tr></thead>
-        <tbody>${models.map(([id, name, r]) => `<tr><th scope="row">${h.esc(id)} <small>${h.esc(name)}</small></th>${r.map((x) => `<td>${dec(x, 1)}</td>`).join("")}<td><b>${dec(mean(r), 1)}</b></td><td>${dec(Math.max(...r) - Math.min(...r), 1)}</td></tr>`).join("")}</tbody></table>
+        <tbody>${models.map(([id, name, r]) => `<tr><th scope="row">${h.esc(id)} <small>${h.esc(name)}</small></th>${r.map((x) => `<td>${dec(x, 1)}</td>`).join("")}<td><b>${dec(mean(r), 1)}</b></td><td>${dec(Math.max(...r) - Math.min(...r), 1)}</td></tr>`).join("")}</tbody></table></div>
       <ol class="fx-tasks">${claims.map((c, i) => `<li data-i="${i}"><p>«${h.esc(c.t)}»</p>
         <label class="mk-f"><span>${i + 1}-талаптың бағасы</span><select name="c${i}"><option value="">Таңда...</option>${opts.map(([v, t]) => `<option value="${v}">${h.esc(t)}</option>`).join("")}</select></label>
         <span class="fx-r" data-r aria-live="polite"></span></li>`).join("")}</ol>

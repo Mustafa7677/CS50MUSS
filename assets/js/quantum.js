@@ -161,8 +161,8 @@
       else {
         msg.textContent = "";
         TG.forEach((t) => { if (t.n === n && samePhase(r.s, t.s)) st.got[t.k] = true; });
-        root.querySelector("[data-state]").innerHTML = `<table class="mk-tab fs-tab"><caption>Күй векторы</caption><thead><tr><th scope="col">Базис</th><th scope="col">Амплитуда</th><th scope="col">Ықтималдық</th></tr></thead><tbody>${
-          r.s.map((z, i) => `<tr${ab2(z) > 1e-9 ? ' class="is-ok"' : ""}><td>${ket(i, n)}</td><td>${cstr(z)}</td><td>${dec(ab2(z) * 100, 1)}%</td></tr>`).join("")}</tbody></table>`;
+        root.querySelector("[data-state]").innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Күй векторы</caption><thead><tr><th scope="col">Базис</th><th scope="col">Амплитуда</th><th scope="col">Ықтималдық</th></tr></thead><tbody>${
+          r.s.map((z, i) => `<tr${ab2(z) > 1e-9 ? ' class="is-ok"' : ""}><td>${ket(i, n)}</td><td>${cstr(z)}</td><td>${dec(ab2(z) * 100, 1)}%</td></tr>`).join("")}</tbody></table></div>`;
       }
       const ok = TG.every((t) => st.got[t.k]); st.ok = !!st.ok || ok;
       root.querySelector("[data-tg]").innerHTML = TG.map((t) => `<li class="${st.got[t.k] ? "is-ok" : ""}">${st.got[t.k] ? "✓" : "○"} ${h.esc(t.t)}</li>`).join("") +
@@ -268,9 +268,9 @@
     const run = () => {
       st.eve = eveEl.checked; cur = session(st.seed, st.eve);
       root.querySelector("[data-st]").textContent = `${st.seed}-сеанс: електен ${cur.sifted} бит өтті, ${cur.tested} бит тексерілді, қате ${cur.err}, QBER ${dec(cur.qber * 100, 1)}%, кілт ${cur.key} бит`;
-      root.querySelector("[data-tab]").innerHTML = `<table class="mk-tab fs-tab"><caption>Алғашқы 16 фотон</caption><thead><tr><th scope="col">№</th><th scope="col">Алиса: бит, базис</th>${st.eve ? '<th scope="col">Ева: базис</th>' : ""}<th scope="col">Боб: базис, бит</th><th scope="col">Тағдыры</th></tr></thead><tbody>${
+      root.querySelector("[data-tab]").innerHTML = `<div class="fs-scroll"><table class="mk-tab fs-tab"><caption>Алғашқы 16 фотон</caption><thead><tr><th scope="col">№</th><th scope="col">Алиса: бит, базис</th>${st.eve ? '<th scope="col">Ева: базис</th>' : ""}<th scope="col">Боб: базис, бит</th><th scope="col">Тағдыры</th></tr></thead><tbody>${
         cur.rows.slice(0, 16).map((x, i) => `<tr class="${x.kept && x.test && x.ab !== x.bb ? "is-no" : x.kept ? "is-ok" : ""}"><td>${i + 1}</td><td>${bit(x.ab)}, ${B(x.aB)}</td>${st.eve ? `<td>${B(x.eB)}</td>` : ""}<td>${B(x.bB)}, ${bit(x.bb)}</td><td>${
-          !x.kept ? "базис басқа: тасталды" : x.test ? (x.ab === x.bb ? "тексерілді: сәйкес" : "тексерілді: қате") : "кілтке"}</td></tr>`).join("")}</tbody></table>`;
+          !x.kept ? "базис басқа: тасталды" : x.test ? (x.ab === x.bb ? "тексерілді: сәйкес" : "тексерілді: қате") : "кілтке"}</td></tr>`).join("")}</tbody></table></div>`;
       root.querySelector("[data-msg]").textContent = "Енді шешім таңда: кілтті қолдану не тастау.";
       h.put("bb84", st);
     };

@@ -11,7 +11,7 @@
   const lessonId = () => ((document.querySelector("[data-mk-lesson]") || {}).dataset || {}).mkLesson || "";
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
   const lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
-  const MEASURE = /\d|минут|сағат|күн|апта|ай\b|%|₸|теңге|дана|рет|секунд/i;
+  const MEASURE = /\d|минут|сағат|күн|апта|(?<!\p{L})ай(?:ы|ына|да|дан|лық)?(?!\p{L})|%|₸|теңге|дана|рет|секунд/iu;
   const VAGUE = /жылдам|тез|ыңғайлы|риза|жақсы|әдемі|қуан/i;
   function download(name, obj) {
     const a = document.createElement("a");
@@ -34,7 +34,7 @@
     h.fillForm(root, h.get("sipoc", null));
     const draw = () => {
       const v = h.readForm(root), steps = lines(v.p);
-      const one = steps.filter((x) => /\bжәне\b|,/.test(x.replace(/хабарла$/, "")) && x.split(/\s+/).length > 4);
+      const one = steps.filter((x) => /(?<!\p{L})және(?!\p{L})|,/u.test(x.replace(/хабарла$/, "")) && x.split(/\s+/).length > 4);
       const short = steps.filter((x) => x.split(/\s+/).length < 2);
       const list = [
         ["Триггер жазылған", v.trigger.trim().length > 5, "Процесті бастайтын нақты оқиғаны бір сөйлеммен жаз."],

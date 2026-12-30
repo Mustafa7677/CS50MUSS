@@ -82,10 +82,12 @@
   const blind = (items) => (items.length ? Math.round(items.reduce((s, x) => s + (x.o.length ? 1 / x.o.length : 0), 0) / items.length * 100) : 0);
 
   const day = (d, now) => { const x = new Date((now || Date.now()) + (d || 0) * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-  function grade(c, g) {   // ao-wings.js-тегі карточканың кестесі: g 0 - білмедім, 1 - қиын, 2 - білдім
+  function grade(c, g) {   // ao-wings.js-тегі карточканың кестесі: g 0 - білмедім, 1 - қиналдым, 2 - білдім; кезегі келмеген карточка алға жылжымайды
     c = c && typeof c === "object" ? c : { box: 0, n: 0 };
+    const n = (c.n || 0) + 1;
+    if (g && c.box && c.due > day() && c.due <= day(DAYS[5])) return { box: c.box, due: c.due, n };
     const b = g === 0 ? 1 : g === 1 ? Math.max(1, Math.min(5, c.box || 1)) : Math.min(5, (c.box || 0) + 1);
-    return { box: b, due: day(DAYS[b]), n: (c.n || 0) + 1 };
+    return { box: b, due: day(DAYS[b]), n };
   }
   // localStorage-та бүлінген не бөтен дерек тұруы мүмкін: пішіні дұрысы ғана оқылады
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}), num = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0), ISO = /^\d{4}-\d\d-\d\d$/;
@@ -134,8 +136,9 @@
   const esc = (s) => nb(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const still = () => document.documentElement.classList.contains("reduce-motion") || (G.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const read = (S, k) => { try { const v = JSON.parse(S.getItem(k) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } };
-  const write = (S, k, v) => { try { S.setItem(k, JSON.stringify(v)); } catch (e) { /* жеке режим: бет жұмыс істей береді, тек сақталмайды */ } };
-  const local = () => { try { return G.localStorage; } catch (e) { return { getItem: () => null, setItem() {}, removeItem() {} }; } }, sess = () => { try { return G.sessionStorage; } catch (e) { return { getItem: () => null, setItem() {}, removeItem() {} }; } };
+  const write = (S, k, v) => { try { S.setItem(k, JSON.stringify(v)); } catch (e) { const K = G.CS50KZ; if (K && K.unsaved) K.unsaved(); } };   // бет жұмыс істей береді, тек сақталмайды
+  const NOSTORE = { getItem: () => null, setItem() { throw new Error("сақтау бұғатталған"); }, removeItem() {} };
+  const local = () => { try { return G.localStorage; } catch (e) { return NOSTORE; } }, sess = () => { try { return G.sessionStorage; } catch (e) { return NOSTORE; } };
   const state = () => { const v = read(local(), KEY); return v && !Array.isArray(v) ? v : {}; };
   const fmt = () => obj(state().fmt);
   function put(fn) { const s = state(); s.fmt = obj(s.fmt); fn(s.fmt); write(local(), KEY, s); }
@@ -187,7 +190,7 @@
       const x = record(P, fmt().x), by = x ? x.by : {}, kinds = Object.keys(KIND).filter((k) => P.items.some((i) => i.t === k));
       const opt = (v, t, n, d, on) => `<label class="wx-opt"><input type="radio" name="wx-size" value="${v}"${on ? " checked" : ""}><span><b>${t}</b><em>${n}</em><small>${d}</small></span></label>`;
       const last = x ? `<section class="wx-last" aria-labelledby="wx-lh"><h2 id="wx-lh">Соңғы нәтижең</h2>
-          <p class="wx-lp"><b>${x.last}%</b><span>үздігі ${x.best}%, барлығы ${x.n} рет тапсырдың</span></p>
+          <p class="wx-lp"><b>${x.last}%</b><span>${x.n === 1 ? "бір рет тапсырдың" : `үздігі ${x.best}%, барлығы ${x.n} рет тапсырдың`}</span></p>
           ${Object.keys(by).length ? '<p class="wx-hint">Әр сабақтың соңғы нәтижесінен жиналған:</p>' : ""}
           ${bars(stages.map(([id, t]) => [t, Object.keys(by).filter((l) => P.lesson[l].st === id).reduce((s, l) => [s[0] + by[l][0], s[1] + by[l][1]], [0, 0])]).filter((r) => r[1][1]))}
           ${x.c ? '<p><button type="button" class="btn secondary" data-cert>Сертификатты ашу</button></p>' : ""}</section>` : "";
@@ -257,7 +260,7 @@
     function map() {
       $("[data-map]").innerHTML = S.items.map((_, i) => { const a = done(i), f = S.fl.includes(i); return `<li><button type="button" data-go="${i}" class="${a ? "is-a" : ""}${f ? " is-f" : ""}"${i === S.i ? ' aria-current="step"' : ""} aria-label="${i + 1}-сұрақ${a ? ", жауап берілген" : ", жауапсыз"}${f ? ", белгіленген" : ""}">${i + 1}</button></li>`; }).join("");
       $("[data-no]").textContent = `${S.i + 1} / ${S.items.length}`;
-      $("[data-an]").textContent = `жауап берілгені ${S.items.filter((_, i) => done(i)).length}`;
+      $("[data-an]").textContent = `жауап: ${S.items.filter((_, i) => done(i)).length}`;
     }
     const optText = (it, o) => (it.t === "t" ? P.terms[o].d : it.t === "f" ? (o ? "Дұрыс" : "Бұрыс") : it.o[o]);
     const ask = (it) => (it.t === "t" ? `«${P.terms[it.term].kk}» нені білдіреді?` : it.q);
@@ -330,11 +333,11 @@
     // ---------------------------------------------------------------- нәтиже
     function meaning(r) {
       const one = Math.round(100 / r.n), w = r.wrong.length;
-      if (S.m === "r") return w ? `Әлі ${w} сұрақ қалды. Түсіндірмесін оқып, тағы бір айналдыр.` : "Барлық қатеңді түзеттің. Бірнеше күннен кейін жаңа сұрақпен тексеріп көр.";
+      if (S.m === "r") return w ? `Әлі ${w} сұрақ қалды. Түсіндірмесін оқып, қайта шешіп көр.` : "Барлық қатеңді түзеттің. Бірнеше күннен кейін жаңа сұрақпен тексеріп көр.";
       const t = r.p >= 90 ? "Материалды жаңа жағдайда да еркін қолданасың." : r.p >= PASS ? "Негізің берік. Қалған олқылық аз: төмендегі түсіндірмелер жеткілікті."
         : r.p >= 60 ? "Негізгі ойды ұстадың, бірақ қолдануда сүрінесің. Төмендегі түсіндірмелерді оқып, қателеріңді қайта шешіп шық."
           : r.p >= 35 ? "Әзірге тек бөлшегі бекіген. Емтиханды қайталаудан бұрын төмендегі сабақтарға орал." : "Бұл сабақтар саған әлі жаңа. Алдымен фильмі мен карточкасынан өт, сосын қайта кел.";
-      return `${t} ${r.p < 60 ? `Жауапты көзсіз белгілегенде бұл емтиханда шамамен ${blind(S.items)}% шығады.` : r.n <= 15 ? `Сұрақ аз болғандықтан, бір жауап нәтижені ${one}%-ға өзгертеді${S.m === "q" && full > r.n ? ": дәлірек білгің келсе, толық нұсқасын тапсыр" : ""}.` : ""}`.trim();
+      return `${t} ${r.p < 60 ? `Жауапты кездейсоқ белгілегенде бұл емтиханда шамамен ${blind(S.items)}% шығады.` : r.n <= 15 ? `Сұрақ аз болғандықтан, бір жауап нәтижені ${one}%-ға өзгертеді${S.m === "q" && full > r.n ? ": дәлірек білгің келсе, толық нұсқасын тапсыр" : ""}.` : ""}`.trim();
     }
     function review(i) {
       const x = S.items[i], it = P.by[x.k], a = S.a[i], ok = isRight(it, a), L = P.lesson[it.L], has = answered(it, a);
@@ -390,6 +393,8 @@
       && Number.isInteger(s.i) && s.i >= 0 && s.i < s.items.length && [s.t0, s.end, s.done || 0].every(Number.isFinite) && (s.was == null || Number.isFinite(s.was));
     if (!sane(old)) return home();
     S = old;
+    S.items.forEach((x, i) => { if (P.by[x.k].t === "n" ? typeof S.a[i] !== "string" : !x.o.includes(S.a[i])) delete S.a[i]; });   // нұсқада жоқ жауап - жауапсыз сұрақ
+    S.fl = S.fl.filter((i) => S.items[i]);
     if (S.done) return result();
     if (S.end && Date.now() >= S.end) return show('<div class="wx-panel"><h2>Уақыт бітті</h2><p>Сен жоқта емтиханның уақыты аяқталды. Берген жауаптарың сақталған.</p><p class="wx-acts"><button type="button" class="btn gold" data-late>Нәтижесін көру</button></p></div>');
     run();
@@ -494,7 +499,7 @@
       if (typing && focus && G.matchMedia && matchMedia("(pointer: fine)").matches) $("#wx-t").focus({ preventScroll: true });
     }
     function reveal(typed) {
-      const t = P.terms[q[0]], c = srs()[q[0]] || {}, m = typed === undefined ? -1 : match(t, typed), dd = (g) => { const n = DAYS[grade(c, g).box]; return n === 1 ? "ертең" : `${n} күннен кейін`; };
+      const t = P.terms[q[0]], c = srs()[q[0]] || {}, m = typed === undefined ? -1 : match(t, typed), dd = (g) => { const n = gap(today(), grade(c, g).due); return n === 1 ? "ертең" : `${n} күннен кейін`; };
       open = true;
       $("[data-back]").innerHTML = `<div class="wx-open"><p class="wx-term">${esc(t.kk)}</p><p class="wx-en" lang="en">${esc(t.en)}</p>${t.ex ? `<p class="wx-exm">Мысалы: ${esc(t.ex)}</p>` : ""}</div>${m < 0 ? "" : `<p class="wx-typed ${["is-no", "is-mid", "is-ok"][m]}">${ic(m ? "ok" : "no")}<span>${m === 2 ? "Дәл жаздың." : m === 1 ? `Ұғым дұрыс, жазуын салыстыр: «${esc(typed.trim())}».` : typed.trim() ? `Сен жазғаның: «${esc(typed.trim())}».` : "Бұл жолы есіңе түспеді."}</span></p>`}`;
       $("[data-live]").textContent = `Жауабы: ${t.kk}. ${m < 0 ? "" : $(".wx-typed span").textContent}`;   // фокус бағаға көшеді, жауаптың өзі осылай оқылады
@@ -517,7 +522,7 @@
       bump();
       show(`<div class="wx-ses"><section class="wx-panel"><h2 tabindex="-1" data-focus>${all} карточка өтілді</h2>
           <ul class="wx-tally"><li><b>${n(2)}</b><span>бірден білдің</span></li><li><b>${n(1)}</b><span>қиын болды</span></li><li><b>${n(0)}</b><span>есіңе түспеді</span></li></ul>
-          <p>Келесі кезегі: ${Object.keys(by).sort().map((d) => `${when(d)} ${by[d]}`).join(", ")} карточка.</p>
+          <p>Келесі кезегі: ${Object.keys(by).sort().map((d) => `${when(d)} - ${by[d]} карточка`).join("; ")}.</p>
           ${hard.length ? `<h3>Сабағынан қайта қарап шық</h3><ul class="wx-hard">${hard.map((id) => `<li><a href="${P.terms[id].L}.html#wp-k">${esc(P.terms[id].kk)}</a><span>${esc(P.lesson[P.terms[id].L].kk)}</span></li>`).join("")}</ul>` : ""}
           <p class="wx-acts">${o.due.length ? `<button type="button" class="btn gold" data-start>Тағы ${Math.min(SESSION, o.due.length)} карточка</button>` : ""}<button type="button" class="btn ${o.due.length ? "secondary" : "gold"}" data-home>Қайталау кестесі</button></p></section></div>`, true);
     }

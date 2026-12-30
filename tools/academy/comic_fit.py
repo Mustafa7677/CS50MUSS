@@ -15,7 +15,7 @@ _TAB = {"I": {c: k / 100 for k, s in _INTER.items() for c in s}, "U": {c: k / 10
 def text_w(t, family, size, ls=0.0):
     if "Mono" in family:
         return len(t) * (size * .6 + ls)
-    tab = _TAB["U" if family.startswith("Unbounded") else "I"]
+    tab = _TAB["U" if "Unbounded" in family else "I"]
     return sum(tab.get(c, .9) * size + ls for c in t)
 
 

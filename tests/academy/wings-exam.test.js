@@ -121,7 +121,14 @@ test("карточка кестесі сабақ беттегімен (ao-wings.
   const cut = (re) => { const m = re.exec(src); assert.ok(m, `ao-wings.js-те табылмады: ${re}`); return m[0]; };
   const W = new Function(`${cut(/const DAYS = \[[^\]]+\];/)}\n${cut(/const day = \(d\) =>.*;/)}\n${cut(/function grade\(c, g\) \{[\s\S]*?\n {2}\}/)}\nreturn { DAYS, day, grade };`)();
   assert.deepStrictEqual(X.DAYS, W.DAYS);
-  for (const c of [undefined, null, { box: 0, n: 0 }, { box: 1, n: 1 }, { box: 3, n: 5 }, { box: 5, n: 9 }]) for (const g of [0, 1, 2]) assert.deepStrictEqual(X.grade(c, g), W.grade(c, g));
+  for (const c of [undefined, null, { box: 0, n: 0 }, { box: 1, n: 1 }, { box: 3, n: 5 }, { box: 5, n: 9 }, { box: 1, due: X.day(1), n: 1 }, { box: 4, due: X.day(9), n: 4 }, { box: 2, due: X.day(0), n: 2 }, { box: 2, due: "2999-01-01", n: 2 }, { box: 2, due: "zz", n: 2 }])
+    for (const g of [0, 1, 2]) assert.deepStrictEqual(X.grade(c, g), W.grade(c, g));
+  // кезегі келмеген карточка алға жылжымайды, келгені мен бүлінгені жылжиды, «Білмедім» әрқашан ертеңге қайтарады
+  assert.deepStrictEqual(X.grade({ box: 1, due: X.day(1), n: 1 }, 2), { box: 1, due: X.day(1), n: 2 });
+  assert.deepStrictEqual(X.grade({ box: 4, due: X.day(9), n: 4 }, 1), { box: 4, due: X.day(9), n: 5 });
+  assert.deepStrictEqual(X.grade({ box: 4, due: X.day(9), n: 4 }, 0), { box: 1, due: X.day(1), n: 5 });
+  assert.deepStrictEqual(X.grade({ box: 1, due: X.day(0), n: 1 }, 2), { box: 2, due: X.day(3), n: 2 });
+  assert.deepStrictEqual(X.grade({ box: 2, due: "2999-01-01", n: 2 }, 2), { box: 3, due: X.day(7), n: 3 });
   assert.strictEqual(X.day(3), W.day(3));
 });
 

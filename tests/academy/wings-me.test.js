@@ -204,3 +204,36 @@ test("келген дерек сенімсіз: бөтен кілт, белгі,
   assert.deepStrictEqual(M.unpack({ v: 9, k: evil.k }), {});
   assert.deepStrictEqual(M.unpack("мәтін"), {});
 });
+
+// Жеңіл форматтағы беттер (tools/academy/winglite.py): кілті мен сабақ id-і каталогтағыдан бөлек
+const LITE = () => ({
+  "ao17:prog": { fmt: { w: { "x-week-1": { r: NOW - H, g: NOW - H + 1, k: NOW - H + 2 }, "cpp-week-0": { g: NOW - DAY } } } },
+  "ao17:en": { fmt: { w: { "a0-0": { r: NOW - DAY, k: NOW - DAY } }, srs: { "a0-0-aa": { box: 1, due: day(1), n: 1 }, "a0-0-bb": { box: 1, due: day(0), n: 1 }, "a1-28-cc": { box: 1, due: day(0), n: 1 } } } },
+  "ao17:math": { fmt: { w: { "precalc-1": { g: NOW } }, srs: { "precalc-1-aa": { box: 1, due: day(0), n: 1 } } } },
+  "ao17:cs": { fmt: { w: { "m01.l01": { r: NOW } }, srs: { "m01.l01-ab": { box: 1, due: day(0), n: 1 } } } },
+  "ao17:ielts": { fmt: { srs: { "distractors-self-corrections-ab": { box: 1, due: day(0), n: 1 }, "жоқ-сабақ-1": { box: 1, due: day(0), n: 1 } } } },
+});
+
+test("жеңіл формат: бағдарламалаудың кілті танылады, карточка сілтемесі карточкасы бар сабаққа апарады", () => {
+  const fs = require("fs"), root = path.join(__dirname, "../.."), R = M.read(of(LITE()), { catalog: CAT, info: INFO, now: NOW }), a = (id) => get1(R, id);
+  assert.strictEqual(a("programming").wings, 4);
+  assert.deepStrictEqual(a("programming").rows.find((r) => r.id === "lectures/week-1").w, ["r", "g", "k"]);
+  const want = { en: ["a0-0", 3, 2], cs: ["m01.l01", 1, 1], ielts: ["distractors-self-corrections", 1, 1], math: ["precalc-1", 1, 1] };
+  Object.keys(want).forEach((id) => {
+    const [wid, due, n] = want[id], [file, hash] = a(id).dueHref.split("#");
+    assert.deepStrictEqual([a(id).due, a(id).dueN, hash], [due, n, "wl-play"], id);
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(html.includes(`data-wl="${wid}"`) && html.includes('id="wl-play"'), `${id}: ${file}`);
+  });
+  assert.deepStrictEqual(a("math").rows.find((r) => r.id === "math/lectures/week-0" || /week-0$/.test(r.id)).w, ["g"], "математиканың қанаты өз сабағында көрінеді");
+});
+
+test("жеңіл формат: қанат өз ағынына түседі, лекцияны оқу екі рет саналмайды, код пен файл апарады", () => {
+  const s = M.stream(of(LITE()), NOW);
+  assert.deepStrictEqual(s.by, { prog: 4, eng: 1, math: 1, acad: 0 });
+  assert.strictEqual(s.n, 6);
+  assert.deepStrictEqual(M.stream(of(store()), NOW).by, { prog: 1, eng: 0, math: 0, acad: 20 });
+  const db = {}; M.mergeInto((k) => (k in db ? db[k] : null), (k, v) => { db[k] = v; }, JSON.parse(JSON.stringify(M.pack(of(LITE())))));
+  assert.deepStrictEqual(Object.keys(JSON.parse(db["ao17:prog"]).fmt.w).sort(), ["cpp-week-0", "x-week-1"]);
+  assert.ok(!("ao17:programming" in db));
+});

@@ -388,7 +388,7 @@ def program_section(p, pre, here=""):
 def _shell(pre, crumb, inner, cls="pro"):
     return f"""  <div class="layout single">
     <article class="content acx {cls}" id="main">
-      <p class="ac-crumb"><a href="{pre}index.html#academies">Академиялар</a> / {crumb}</p>
+      <p class="ac-crumb"><a href="{pre}academies.html">Академиялар</a> / {crumb}</p>
 {inner}
     </article>
   </div>"""

@@ -261,6 +261,11 @@ def _more(aid, lang):
     return f'<p class="more">{L_["more"]} {links} <a href="../">{L_["home_film"]}</a></p>'
 
 
+def prose(s):
+    """Мәтін: «500 000» сияқты сан жолдың соңында екіге бөлінбейді (бос орны үзілмейді)."""
+    return esc(re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "\u00a0", str(s)))
+
+
 def scene_html(i, sc, last, colors, lang):
     a1, a2 = colors
     if i == 0:
@@ -271,14 +276,14 @@ def scene_html(i, sc, last, colors, lang):
         return (f'  <section class="sc fin" id="f{i}" data-title="{esc(sc["title"])}" data-src="{esc(sc["src"])}" data-cam="1.05 1 0 0 0 0" style="--fin-bg:{mix(a2, "#0b0806", .36)}">\n'
                 f'    <div class="cam">\n      <div class="lyr emb" data-depth="0.2" aria-hidden="true"><svg viewBox="0 0 600 600">{sc["emblem"]}</svg></div>\n'
                 f'      <div class="lyr hd" data-depth="0.8">\n        <p class="kicker">{esc(sc["kicker"])}</p>\n'
-                f'        <h1 class="h-l{" lg" if len(sc["name"]) > 26 else ""}">{esc(sc["name"])}</h1>\n        <p class="lead">{esc(sc["lead"])}</p>\n'
+                f'        <h1 class="h-l{" lg" if len(sc["name"]) > 26 else ""}">{esc(sc["name"])}</h1>\n        <p class="lead">{prose(sc["lead"])}</p>\n'
                 f'        <nav class="cta" aria-label="{"Next" if lang == "en" else "Әрі қарай"}"><a class="go" href="{sc["go"]}">{I18N[lang]["go"]}</a><a href="{sc["second"][1]}">{esc(sc["second"][0])}</a></nav>\n'
                 f'        {sc["more"]}\n      </div>\n    </div>\n  </section>\n')
     assert "data-focus" in sc["art"], f'{sc["title"]}: сахнада data-focus жоқ (келесі сахна осы нүктеден ашылады)'
     kick = f'<p class="kicker">{esc(sc["kicker"])}</p>' if sc.get("kicker") else ""
     return (f'  <section class="sc lay-{sc.get("lay", "r")}" id="f{i}" data-title="{esc(sc["title"])}" data-src="{esc(sc["src"])}" data-cam="{sc.get("cam", "1 1.06 0 0 0 0")}" style="--bg1:{bg1};--bg2:{bg2}">\n'
             f'    <div class="cam">\n      <div class="lyr art svgw" data-depth="0.5"><svg viewBox="0 0 1000 560" aria-hidden="true">{sc["art"]}</svg></div>\n'
-            f'      <div class="lyr txt" data-depth="1">{kick}<h2 class="h-m">{esc(sc["h"])}</h2><p class="lead">{esc(sc["lead"])}</p></div>\n'
+            f'      <div class="lyr txt" data-depth="1">{kick}<h2 class="h-m">{prose(sc["h"])}</h2><p class="lead">{prose(sc["lead"])}</p></div>\n'
             f'    </div>\n  </section>\n')
 
 

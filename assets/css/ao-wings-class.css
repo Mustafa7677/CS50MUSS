@@ -75,7 +75,7 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 
 /* нұсқалар мен қол санау */
 .wt-o { display: grid; gap: 10px; }
-.wt-o.is-2 { grid-template-columns: 1fr 1fr; gap: 16px; }
+.wt-o.is-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.6em), 1fr)); gap: 16px; }
 .wt-o li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7em; min-height: 2.5em; padding: .3em .5em .3em .7em; border: 2px solid var(--ln); border-radius: 14px; background: var(--surface); overflow: hidden; }
 .wt-bar { position: absolute; inset: 0; background: color-mix(in srgb, var(--a2) 20%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s; }
 .wt-o li > :not(.wt-bar) { position: relative; }
@@ -88,7 +88,7 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 .wt-n button { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 30px; line-height: 1; }
 .wt-n button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
 .wt-n input { box-sizing: border-box; width: 2.1em; min-height: 46px; padding: 0; border: 0; border-bottom: 3px solid var(--ln); border-radius: 6px 6px 0 0; background: none; color: var(--text); font: 800 1em/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
-.wt-o.is-done .wt-n button { display: none; } .wt-o.is-done li:not(.is-ok) > :not(.wt-bar) { opacity: .62; }
+.wt-o.is-done .wt-n button { display: none; } .wt-o.is-done li:not(.is-ok) :is(.wt-l, .wt-tx, input) { color: var(--muted); }
 .wt-o li.is-ok { border-color: var(--ok); border-width: 4px; } .wt-o li.is-ok .wt-l { color: var(--ok); } .wt-o li.is-ok .wt-bar { background: color-mix(in srgb, var(--ok) 26%, transparent); }
 
 /* фильм: беттің өз ойнатқышы */
@@ -118,6 +118,17 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 .wt-box { min-height: 0; display: grid; align-content: center; overflow: hidden; }
 .wt-box .wg-box { width: 100%; max-width: none; }
 .wt-box .wf svg:not(.wf-ic) { stroke-width: inherit; }
+.wt .wt-box .wf-rg p { margin-top: .7em; }
+/* график: сол жақта сызық, оң жақта жазуы; көлемін figure() есептейді */
+@media (min-width: 701px) {
+  .wt-box .is-fit > div.wf-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.6em; align-items: center; }
+  .wt-box .is-fit > div.wf-chart > .wf-ax { grid-column: 1; margin: .2em 0 0 !important; } .wt-box .is-fit > div.wf-chart > .wf-leg { grid-area: 1 / 2; }
+  .wt-box .is-fit svg.wf-cnd { margin: 0 auto; }
+  .wt-box .is-fit .wf-netb { min-height: 0; margin: 0 auto; } .wt-box .is-fit .wf-q li { min-height: 2.8em; }
+  /* айналым - дөңгелек: түсіндірмесі астында емес, қасында, сонда жазуы ірі қалады */
+  .wt-box .is-fit .wf-orb:not(:has(li:nth-child(6))) { width: min(100% - 3.2em, 17em); }
+  .wt-fig:has(.wf-cycle) { grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 1.4em; } .wt-fig:has(.wf-cycle) > .wt-h { grid-column: 1 / -1; } .wt-fig:has(.wf-cycle) > .wt-rv { align-self: center; }
+}
 
 /* жағдаят */
 .wt-role { display: grid; gap: .8em; } .wt-role p { max-width: 34em; font-size: 1.16em; }
@@ -156,7 +167,7 @@ html.reduce-motion .wt-s > * { animation: none; } html.reduce-motion .wt * { tra
 /* нәтиже мен қорытынды */
 .wt-res { display: grid; gap: .9em; } .wt-res ol { display: grid; gap: .6em; }
 .wt-res li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: .2em 1em; align-items: center; }
-.wt-res span { line-height: 1.32; } .wt-res i { height: 1.1em; border-radius: 6px; background: color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; }
+.wt-res span { line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .wt-res i { height: 1.1em; border-radius: 6px; background: color-mix(in srgb, var(--text) 13%, transparent); overflow: hidden; }
 .wt-res i b { display: block; width: 100%; height: 100%; background: var(--ok); transform: scaleX(var(--v)); transform-origin: 0 50%; } .wt-res .is-low i b { background: var(--bad); }
 .wt-res em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
 .wt-ba { display: grid; gap: .4em; margin-top: .7em !important; } .wt-ba div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 1em; align-items: center; } .wt-ba dt { color: var(--muted); }

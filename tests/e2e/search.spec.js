@@ -125,6 +125,8 @@ test("іздеу: бос экран бағыттар мен жалғастыру
 test("іздеу: ?search= мәтінмен ашылады және бет ашылғанда ештеңе сақталмайды; табылмаса бағыттар ұсынылады", async ({ page }) => {
   await blockFonts(page.context());
   await page.goto("about.html");
+  // main.js алғашқы кіру күнін кідіріспен жазады: «дейінгі» күй содан кейін алынады
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cs50kz:first"))).not.toBeNull();
   const before = await page.evaluate(() => Object.keys(localStorage).sort());
   await page.goto("about.html?search=" + encodeURIComponent("трейдинг"));
   await expect(page.locator(".search-modal input")).toHaveValue("трейдинг");

@@ -17,6 +17,10 @@
   const SKILL = ["career", "business", "global", "design", "research", "finance", "ailit", "automation", "mobile", "qa", "world", "agi", "robotics", "quantum", "future", "trading", "stocks", "waves", "se", "is"];
   const LABS = ["ai", "software", "security", "data", "cloud", "gamedev", "engineering"];
   const IDS = [...COURSES, "cs", ...GUIDES, ...LABS, "codeexam", "session", ...SKILL];
+  // Бағдарламалау лекцияларының қанаттары «ao17:prog» кілтінде тұр (tools/academy/winglite.py), қалғаны - «ao17:<id>»
+  const KEY = (id) => "ao17:" + (id === "programming" ? "prog" : id);
+  // Қанат шаңырақтың қай ағынына түседі; аталмағаны - «Академиялар»
+  const FLOW = { programming: "prog", cs: "prog", en: "eng", math: "math" };
   const LID = /^[a-z0-9][a-z0-9.-]{0,47}$/, KID = /^[a-z0-9][a-z0-9-]{0,63}$/, ISO = /^\d{4}-\d{2}-\d{2}$/;
   const LAB = "ao17:lab3d", LABAT = "ao17:lab3d-at", CE = "ao17:codeexam", TUTOR = "ao17:tutor:v1", CLOUD = "ao17:acad-cloud";
 
@@ -41,8 +45,8 @@
       const s = site.find((x) => x.id === id) || {}, a = by[id] || {}, type = a.type || (COURSES.includes(id) ? "course" : GUIDES.includes(id) ? "guide" : id === "cs" ? "cs" : id === "session" ? "session" : "more");
       const lessons = a.lessons ? arr(a.lessons).filter((L) => L && typeof L.id === "string").map((L) => ({ id: L.id, t: String(L.t || L.id), q: num(L.q) || 0, x: !!L.x,
         href: type === "lab" ? `academy/3d/${L.lab}/${L.id}.html` : `academy/${id}/${L.id}.html` }))
-        : arr(own(more, id)).filter((r) => Array.isArray(r) && typeof r[1] === "string").map((r) => ({ id: r[1].replace(/^academy\/[a-z]+\//, "").replace(/^academy\//, "").replace(/\.html$/, ""), t: String(r[0]), q: 0, href: r[1] }));
-      return { id, kk: String(s.kk || a.kk || id), type, key: a.key || "ao17:" + id, page: s.h || `academy/${id}/index.html`, a: s.a || "", a2: s.a2 || "", icon: s.i || "", lessons: type === "session" ? [] : lessons, pass: num(cat.pass) || .6 };
+        : arr(own(more, id)).filter((r) => Array.isArray(r) && typeof r[1] === "string").map((r) => ({ id: r[1].replace(/^academy\/[a-z]+\//, "").replace(/^academy\//, "").replace(/\.html$/, ""), t: String(r[0]), q: 0, href: r[1], w: typeof r[2] === "string" ? r[2] : "" }));
+      return { id, kk: String(s.kk || a.kk || id), type, key: a.key || KEY(id), page: s.h || `academy/${id}/index.html`, a: s.a || "", a2: s.a2 || "", icon: s.i || "", lessons: type === "session" ? [] : lessons, pass: num(cat.pass) || .6 };
     });
   }
 
@@ -85,8 +89,16 @@
     return (a, L, st) => (F[a.type] || (() => base))(a, L, st);
   }
 
+  /** Сабақтың қанат пен карточка сақталатын id-і (tools/academy/winglite.py: data-wl); белгісіз болса - null. Математикада id каталогтың өзінде тұр. */
+  function wingId(a, L) {
+    if (a.type === "cs") return L.id.replace("/", ".");
+    if (a.type === "guide") return L.id.replace(/^lesson-/, "");
+    if (a.type !== "course") return L.id;
+    const m = /^(?:([a-z]+)\/)?lectures\/week-(\d+)$/.exec(L.id);
+    return !m ? null : a.id === "math" ? L.w || null : a.id === "en" ? new RegExp(`^[abc]\\d-${m[2]}$`) : `${m[1] || "x"}-week-${m[2]}`;
+  }
   // Карточка: бүгін не бұрын кезегі келгені
-  const dueCount = (srs, today) => { srs = obj(srs); return Object.keys(srs).filter((k) => { const d = obj(srs[k]).due; return typeof d === "string" && ISO.test(d) && d <= today; }).length; };
+  const dueIds = (srs, today) => { srs = obj(srs); return Object.keys(srs).filter((k) => { const d = obj(srs[k]).due; return typeof d === "string" && ISO.test(d) && d <= today; }); };
 
   /** getItem - localStorage.getItem сияқты функция; o: {catalog, info: {академия: {сабақ: "rfactsgk"}} - сабақта бар форматтар, now}. */
   function read(get, o) {
@@ -94,16 +106,16 @@
     const now = o.now || Date.now(), today = dayKey(now), info = obj(o.info), known = Object.keys(info).length > 0, state = source(get, now), formats = {}, acts = [], recent = [];
     WINGS.forEach((k) => { formats[k] = { n: 0, last: 0 }; });
     const list = academies(o.catalog).map((a, order) => {
-      const st = J(get, a.key), f = obj(st.fmt), W = obj(f.w), x = obj(f.x), have = obj(own(info, a.id)), byId = {}, R = { done: 0, begun: 0, wings: 0, houses: 0, last: 0 };
+      const st = J(get, a.key), f = obj(st.fmt), W = obj(f.w), x = obj(f.x), have = obj(own(info, a.id)), byId = [], R = { done: 0, begun: 0, wings: 0, houses: 0, last: 0 };
       const act = (t) => { if (t) { acts.push(t); if (t > R.last) R.last = t; } return t; };
       const rows = a.lessons.map((L) => {
-        const s = state(a, L, st), wo = obj(own(W, a.type === "cs" ? L.id.replace("/", ".") : a.type === "guide" ? L.id.replace(/^lesson-/, "") : L.id)), w = wingsOf(wo);
+        const s = state(a, L, st), wid = wingId(a, L), wk = wid instanceof RegExp ? Object.keys(W).find((k) => wid.test(k)) : wid, wo = obj(wk ? own(W, wk) : 0), w = wingsOf(wo);
         // info - сайттың өзі берген тізім (tools/profile_hub.py): онда жоқ сабақтың форматы көрсетілмейді; жеңіл форматты академияда (3D, IELTS, SAT) сан белгісіз, сондықтан «толық үй» айтылмайды
         const all = String(own(have, L.id) || (a.type === "skill" && (w.length || !known) ? "rfactsgk" : "")), hv = WINGS.filter((k) => all.includes(k));
         const wt = w.map((k) => when(wo[k], now)), at = Math.max(s.at, 0, ...wt);
         if (a.type !== "course" && a.type !== "cs" && a.type !== "guide") act(s.t); else if (s.at > R.last) R.last = s.at;   // бұл үшеуінің күндері cs50kz:days ішінде бар
         const r = { id: L.id, t: L.t, href: L.href, done: s.done, begun: !s.done && (s.begun || w.length > 0), pass: s.t, at, w, have: hv, full: s.done && hv.length > 0 && hv.every((k) => w.includes(k)) };
-        byId[L.id] = r;
+        if (wid) byId.push([wid, r]);
         if (r.done) R.done++; else if (r.begun) R.begun++;
         if (r.full) R.houses++;
         if (at) recent.push(Object.assign({ aid: a.id, kk: a.kk, a: a.a, a2: a.a2, type: a.type }, r));
@@ -116,10 +128,14 @@
       let after = -1, top = 0;
       rows.forEach((r, i) => { if (r.done && r.pass > top) { top = r.pass; after = i; } });
       const next = open || rows.find((r, i) => i > after && !r.done) || rows.find((r) => !r.done) || null, best = num(x.best);
-      const due = dueCount(f.srs, today), old = dueCount(st.srs, today);
+      // Дағды академиясының карточкасы бір бетте (review.html) қайталанады; жеңіл форматта карточка сабақтың өзінде тұр: сілтеме карточкасы ең көп сабаққа апарады.
+      // Сабағы белгісіз карточка саналмайды: оқушыны ол жоқ бетке жібермейміз.
+      const cards = dueIds(f.srs, today), old = dueIds(st.srs, today).length, spot = new Map();
+      if (a.type !== "skill") cards.forEach((c) => { const id = c.replace(/-[^-]*$/, ""), x = byId.find((y) => (y[0] instanceof RegExp ? y[0].test(id) : y[0] === id)); if (x) spot.set(x[1], (spot.get(x[1]) || 0) + 1); });
+      const at = [...spot].sort((p, q) => q[1] - p[1])[0], due = a.type === "skill" ? cards.length : [...spot.values()].reduce((n, x) => n + x, 0);
       return Object.assign(R, { id: a.id, kk: a.kk, type: a.type, page: a.page, a: a.a, a2: a.a2, icon: a.icon, order, total: rows.length,
         exam: best !== null && best >= 0 ? { best: Math.min(100, Math.round(best)), n: num(x.n) || 0, at: when(x.at, now) } : null,
-        due: due + old, dueHref: due ? (a.type === "skill" ? `academy/${a.id}/review.html` : a.page) : a.page,
+        due: due + old, dueN: at ? at[1] : due || old, dueHref: at ? `${at[0].href}#wl-play` : due ? `academy/${a.id}/review.html` : a.page,   // dueN - сілтеме ашатын беттегі саны
         cur: next ? Object.assign({ kind: open ? "begun" : "next" }, next) : null,
         started: R.done + R.begun + R.wings > 0 || best !== null || due + old > 0, finished: rows.length > 0 && R.done === rows.length, rows });
     });
@@ -148,19 +164,20 @@
     return { cur, best: Math.max(best, cur), active: Object.keys(map).filter((x) => map[x]).length };
   }
 
-  /** Шаңыраққа: тапсырылған сабақ тесті және көтерілген әр қанат - бір әрекет. 3D зертхананың сабақтары мұнда саналмайды: олар «3D зертхана» ағынында бар. */
+  /** Шаңыраққа: тапсырылған сабақ тесті және көтерілген әр қанат - бір әрекет; by - ағындар бойынша. Курс лекциясының «Оқу» қанаты саналмайды:
+      оқылған лекция өз ағынында бар. 3D зертхананың сабақтары мұнда саналмайды: олар «3D зертхана» ағынында бар. */
   function stream(get, now) {
     now = now || Date.now();
     let lessons = 0, wings = 0;
-    const times = [], t = (v) => { v = when(v, now); if (v) times.push(v); };
+    const by = { prog: 0, eng: 0, math: 0, acad: 0 }, times = [], t = (v) => { v = when(v, now); if (v) times.push(v); };
     IDS.forEach((id) => {
-      const st = J(get, "ao17:" + id), ls = obj(st.lessons), W = obj(obj(st.fmt).w);
-      Object.keys(ls).forEach((l) => { const s = obj(ls[l]); if (LID.test(l) && (id === "codeexam" ? s.done_at : s.quiz === true)) { lessons++; t(id === "codeexam" ? s.done_at : s.t); } });
-      Object.keys(W).forEach((l) => { if (LID.test(l)) wingsOf(W[l]).forEach((k) => { wings++; t(W[l][k]); }); });
+      const st = J(get, KEY(id)), ls = obj(st.lessons), W = obj(obj(st.fmt).w), to = FLOW[id] || "acad", course = COURSES.includes(id);
+      Object.keys(ls).forEach((l) => { const s = obj(ls[l]); if (LID.test(l) && (id === "codeexam" ? s.done_at : s.quiz === true)) { lessons++; by[to]++; t(id === "codeexam" ? s.done_at : s.t); } });
+      Object.keys(W).forEach((l) => { if (LID.test(l)) wingsOf(W[l]).forEach((k) => { if (!course || k !== "r") { wings++; by[to]++; } t(W[l][k]); }); });
       t(obj(obj(st.fmt).x).at);
     });
     const at = J(get, LABAT); Object.keys(at).forEach((l) => t(at[l]));
-    return { lessons, wings, n: lessons + wings, times };
+    return { lessons, wings, n: lessons + wings, by, times };
   }
 
   // ================================================================ жетістіктер: тек болған оқиға. Белгілі болса, күнімен
@@ -170,7 +187,7 @@
     const B = (id, ic, name, desc, cur, goal, note) => ({ id, ic, name, desc, cur: Math.min(cur, goal), goal, done: cur >= goal, note: note || "" });
     return [
       B("wing", "sprout", "Бірінші қанат", "Бір сабақтың бір форматын соңына дейін өту", R.wings, 1),
-      B("eight", "shapes", "Сегіз жолды байқаған", "Сегіз форматтың әрқайсысын кемінде бір рет өту", R.tried.length, 8),
+      B("eight", "shapes", "Сегіз жолмен оқыған", "Сегіз форматтың әрқайсысын кемінде бір рет өту", R.tried.length, 8),
       B("house", "tent", "Толық тігілген үй", "Бір сабақтың барлық форматы мен тестін өту", R.houses, 1),
       B("exam", "clipboard-check", "Академия емтиханы", "Академия емтиханынан кемінде 80% жинау", ex, 80, "%"),
       fin.length ? B("academy", "graduation-cap", "Академия бітті", "Бір академияның барлық сабақ тестін тапсыру: " + fin.map((a) => a.kk).join(", "), 1, 1)
@@ -195,7 +212,7 @@
     const out = { v: 1 }, k = {};
     IDS.forEach((id) => {
       if (id === "codeexam") return;
-      const st = J(get, "ao17:" + id), f = obj(st.fmt), x = obj(f.x), c = obj(x.c), p = {};
+      const st = J(get, KEY(id)), f = obj(st.fmt), x = obj(f.x), c = obj(x.c), p = {};
       p.a = some(each(st.lessons, LID, (s) => { s = obj(s); return strip({ q: s.quiz === true ? 1 : 0, t: mt(s.t), d: s.quiz === true && !mt(s.t) ? DATE(s.at) : undefined, c: ints(s.ck, 40) }); }));
       p.w = some(each(f.w, LID, (w) => { const q = wingsOf(w), t = q.map((x) => mt(w[x])), b = Math.min(...t.filter(Boolean)); return q.length ? [q.join(""), b < Infinity ? b : 0, ...t.map((x) => (x ? x - b : -1))] : undefined; }));   // [әріптер, ең ерте минут, одан айырма...]: код пен QR қысқа болады
       p.g = some(each(f.g, LID, (g) => some(each(g, GID, small))));
@@ -240,7 +257,7 @@
       if (some(ls)) st.lessons = ls;
       if (some(f)) st.fmt = f;
       if (old) st.srs = old;
-      if (some(st)) out["ao17:" + id] = st;
+      if (some(st)) out[KEY(id)] = st;
     });
     const lab = some(each(p.l, LID, (q) => { const a = arr(q).filter((s) => typeof s === "string" && QID.test(s)).slice(0, 60); return a.length ? a : undefined; }));
     if (lab) out[LAB] = lab;
@@ -260,7 +277,7 @@
   const both = (a, b, fn) => { a = obj(a); b = obj(b); const o = Object.assign({}, a); Object.keys(b).forEach((k) => { o[k] = own(a, k) === undefined || a[k] === null ? b[k] : fn(a[k], b[k], k); }); return o; };
   const top = (a, b) => Math.max(num(a) || 0, num(b) || 0);
   const card = (a, b) => { a = obj(a); b = obj(b); const x = [num(a.n) || 0, num(a.box) || 0, a.due || ""], y = [num(b.n) || 0, num(b.box) || 0, b.due || ""]; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? a : b; return a; };
-    const lesson = (a, b) => { a = obj(a); b = obj(b); const o = Object.assign({}, b, a); if (a.quiz === true || b.quiz === true) o.quiz = true; const t = first(num(a.t), num(b.t)); if (t) o.t = t; const at = [a.at, b.at].filter((x) => typeof x === "string").sort()[0]; if (at) o.at = at; if (arr(a.ck).length || arr(b.ck).length) o.ck = [...new Set([...arr(a.ck), ...arr(b.ck)])].sort((x, y) => x - y); return o; };
+  const lesson = (a, b) => { a = obj(a); b = obj(b); const o = Object.assign({}, b, a); if (a.quiz === true || b.quiz === true) o.quiz = true; const t = first(num(a.t), num(b.t)); if (t) o.t = t; const at = [a.at, b.at].filter((x) => typeof x === "string").sort()[0]; if (at) o.at = at; if (arr(a.ck).length || arr(b.ck).length) o.ck = [...new Set([...arr(a.ck), ...arr(b.ck)])].sort((x, y) => x - y); return o; };
   function exam(a, b) {
     a = obj(a); b = obj(b);
     const late = (num(b.at) || 0) > (num(a.at) || 0) ? b : a, old = late === a ? b : a, c = [obj(a.c), obj(b.c)].sort((x, y) => (num(y.p) || 0) - (num(x.p) || 0))[0];
@@ -358,11 +375,11 @@
     return `<li class="me-a"${style(a)}><span class="me-ai" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false">${a.icon}</svg></span>
       <div class="me-am"><h3><a href="${esc(ROOT + a.page)}">${esc(a.kk)}</a></h3>
         <p class="me-bar" role="img" aria-label="Сабақтардың ${p}%-ы өтілді"><i style="width:${p}%"></i></p><p class="me-f">${facts.join(" · ")}</p></div>
-      <div class="me-an">${L ? `<p class="me-k">${L.kind === "begun" ? "Басталған сабақ" : "Келесі сабақ"}</p><p class="me-t">${esc(L.t)}</p>${show ? marks(L) : ""}` : `<p class="me-k">Барлық сабақ өтілді</p><p class="me-t">Білгеніңді карточкамен ұстап тұр</p>`}</div>
-      <p class="me-go">${a.due ? `<a class="me-due" href="${esc(ROOT + a.dueHref)}">${ico("k")}${a.due} карточка</a>` : ""}${L ? `<a class="btn ${a === R.first ? "gold" : "secondary"}" href="${esc(ROOT + L.href)}" aria-label="${L.kind === "begun" ? "Жалғастыру" : "Бастау"}: ${esc(L.t)}">${L.kind === "begun" ? "Жалғастыру" : "Бастау"}</a>` : ""}</p></li>`;
+      <div class="me-an">${L ? `<p class="me-k">${L.kind === "begun" ? "Басталған сабақ" : "Келесі сабақ"}</p><p class="me-t">${esc(L.t)}</p>${show ? marks(L) : ""}` : `<p class="me-k">Барлық сабақ өтілді</p><p class="me-t">Білгеніңді карточкамен қайталап тұр</p>`}</div>
+      <p class="me-go">${a.due ? `<a class="me-due" href="${esc(ROOT + a.dueHref)}">${ico("k")}${a.dueN} карточка</a>` : ""}${L ? `<a class="btn ${a === R.first ? "gold" : "secondary"}" href="${esc(ROOT + L.href)}" aria-label="${L.kind === "begun" ? "Жалғастыру" : "Бастау"}: ${esc(L.t)}">${L.kind === "begun" ? "Жалғастыру" : "Бастау"}</a>` : ""}</p></li>`;
   }
   const TRY = { r: "сабағының мәтінін сызбасымен бірге оқып шық", f: "сабағының фильмін көр", a: "сабағының әңгімесін жолда тыңдап көр", c: "сабағының комиксін оқы: жиі қате төрт кадрда", t: "сабағының құралына өз дерегіңді салып көр", s: "сабағының жағдаятында шешімді өзің қабылда", g: "сабағының ойынын ойнап көр", k: "сабағының карточкаларын аударып көр" };
-  /** Әлі өтілмеген бір формат және соны байқайтын нақты сабақ: {k, id, t, href} не null. */
+  /** Әлі өтілмеген бір формат және соны көрсететін нақты сабақ: {k, id, t, href} не null. */
   API.suggest = function (R) {
     const left = ["f", "c", "g", "k", "a", "s", "t", "r"].filter((k) => !R.tried.includes(k)), pool = [];
     R.started.concat(R.list).forEach((a) => { const h = own(R.info, a.id); if (h && a.rows) a.rows.forEach((L) => { if (own(h, L.id)) pool.push([L, a.cur && a.cur.id === L.id ? 0 : L.done ? 2 : 1]); }); });
@@ -375,21 +392,26 @@
   const view = {
     academies(box, R) {
       const A = R.started.filter((a) => a.type !== "course");
-      if (!A.length) return;
+      if (!A.length) {
+        const h = R.started.length && box.querySelector(".me-start h3");
+        if (h) h.textContent = "Тағы бір академия ашып көр: «Мәселеден бастау»";   // лекция оқып жүрген оқушыға бұл - бірінші сабақ емес
+        return;
+      }
+      const wide = box.querySelector(".me-more[open]");
       R.first = A.find((a) => a.cur);
       const cut = A.length > 5 ? 4 : A.length, sum = [`${A.length} академия`, `${A.reduce((n, a) => n + a.done, 0)} сабақ`];
       if (R.wings) sum.push(`${R.wings} қанат`);
       box.querySelector("[data-me-sum]").textContent = sum.join(" · ");
-      box.querySelector("[data-me-body]").innerHTML = `<ul class="me-as">${A.slice(0, cut).map((a) => row(a, R)).join("")}</ul>${cut < A.length ? `<details class="me-more"><summary>Тағы ${A.length - cut} академия</summary><ul class="me-as">${A.slice(cut).map((a) => row(a, R)).join("")}</ul></details>` : ""}
+      box.querySelector("[data-me-body]").innerHTML = `<ul class="me-as">${A.slice(0, cut).map((a) => row(a, R)).join("")}</ul>${cut < A.length ? `<details class="me-more"${wide ? " open" : ""}><summary>Тағы ${A.length - cut} академия</summary><ul class="me-as">${A.slice(cut).map((a) => row(a, R)).join("")}</ul></details>` : ""}
         <p class="me-all"><a href="${ROOT}academies.html">Барлық академия</a></p>`;
       box.classList.add("is-on");
     },
     wings(box, R) {
-      if (!R.started.some((a) => a.type !== "course")) return;
+      if (!R.wings && !R.started.some((a) => a.type !== "course")) return;
       const max = Math.max(1, ...WINGS.map((k) => R.formats[k].n)), s = API.suggest(R);
       box.innerHTML = `<h2 id="me-wh">Менің сегіз қанатым</h2>${R.wings ? `<p class="me-note">Әр форматты неше сабақта соңына дейін өттің</p>
         <ul class="me-ch">${WINGS.map((k) => { const n = R.formats[k].n; return `<li class="${n ? "" : "is-0"}">${ico(k)}<b>${NAME[k]}</b><span class="me-cb" aria-hidden="true"><i style="width:${Math.round(100 * n / max)}%"></i></span><em>${n || "жоқ"}<span class="me-sr">${n ? " сабақ" : " әзірге"}</span></em></li>`; }).join("")}</ul>` : `<p class="me-note">Бірде-бір қанат әлі көтерілмеген: форматтың бірін соңына дейін өтсең, осы жерде көрінеді.</p>`}
-        ${s ? `<p class="me-try">${ico(s.k)}<span>«${NAME[s.k]}» әлі байқалмаған. <a href="${esc(ROOT + s.href)}">«${esc(s.t)}»</a> ${TRY[s.k]}.</span></p>` : R.tried.length === 8 && !R.houses ? `<p class="me-try">${ico("tent")}<span>Сегіз форматты да байқадың. Енді бір сабақтың барлық қанатын көтеріп, тестін тапсыр: үй толық тігіледі.</span></p>` : ""}`;
+        ${s ? `<p class="me-try">${ico(s.k)}<span>«${NAME[s.k]}» форматын әлі сынап көрмедің. <a href="${esc(ROOT + s.href)}">«${esc(s.t)}»</a> ${TRY[s.k]}.</span></p>` : R.tried.length === 8 && !R.houses ? `<p class="me-try">${ico("tent")}<span>Сегіз форматты да сынап көрдің. Енді бір сабақтың барлық қанатын көтеріп, тестін тапсыр: үй толық тігіледі.</span></p>` : ""}`;
       box.hidden = false;
     },
     recent(box, R) {

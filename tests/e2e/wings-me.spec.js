@@ -78,14 +78,14 @@ test("академиялар, сегіз қанат, соңғы сабақтар
   await expect(page.locator('[data-ao-next-step="test"]')).toContainText("4 қанат көтерілді, шаңырақ қалды");
   expect(fs.readFileSync(require("path").join(__dirname, "../../academy/business/b03.html"), "utf8")).toContain('id="quiz"');
   // жетістіктер
-  await expect(page.locator(".cab-me li.done b")).toHaveText(["Бірінші қанат", "Сегіз жолды байқаған", "Толық тігілген үй", "Академия емтиханы"]);
+  await expect(page.locator(".cab-me li.done b")).toHaveText(["Бірінші қанат", "Сегіз жолмен оқыған", "Толық тігілген үй", "Академия емтиханы"]);
   // мұғалімге кететін қорытындыға академия жетістігі қосылмайды
   expect(await page.evaluate(() => CS50KZ.achievements().map((a) => a.id).filter((id) => ["wing", "eight", "house", "academy"].includes(id)))).toEqual([]);
   await expect(page.locator(".cal-kpi")).toContainText("белсенді күн");
   expect(errs).toEqual([]);
 });
 
-test("байқалмаған форматқа бір ұсыныс: форматы бар нақты сабаққа апарады", async ({ page }) => {
+test("сынап көрмеген форматқа бір ұсыныс: форматы бар нақты сабаққа апарады", async ({ page }) => {
   await page.goto("profile.html");
   const s = seed(); delete s["ao17:business"].fmt.w.b01; delete s["ao17:business"].lessons.b01; await put(page, s); await page.reload();
   const a = page.locator(".me-try a");
@@ -182,6 +182,44 @@ test("серверге кететін жинақ бұрынғыдай: акад�
   expect(Object.keys(body.p_data).some((k) => k.startsWith("ao17:"))).toBe(false);
   for (const [, b] of sent) { expect(b || "").not.toContain(SECRET); expect(b || "").not.toContain("ao17:business"); expect(b || "").not.toContain("rfactsgk"); }
   await c.close();
+});
+
+test("лекция оқып жүрген оқушы: қанаты көрінеді, «бірінші сабағың» делінбейді, карточка сол сабаққа апарады", async ({ page }) => {
+  const errs = collectErrors(page), now = Date.now();
+  await page.goto("profile.html");
+  await put(page, { "cs50kz:progress": { read: { "en:week-0": now - D }, quiz: {} }, "ao17:en": { fmt: { w: { "a0-0": { r: now - D, g: now - D } }, srs: { "a0-0-aa": { box: 1, due: iso(now), n: 1 } } } } });
+  await page.reload();
+  await expect(page.locator(".me-start h3")).toHaveText("Тағы бір академия ашып көр: «Мәселеден бастау»");
+  await expect(page.locator('[data-me="wings"] .me-ch li').nth(6).locator("em")).toContainText("1");
+  await expect(page.locator(".nx")).toHaveAttribute("data-ao-next-first", "cards");
+  await page.locator(".nx-main .btn").click();
+  await expect(page).toHaveURL(/en\/lectures\/week-0\.html#wl-play$/);
+  await expect(page.locator("#wl-play")).toBeVisible();
+  await page.goto("yurt.html");
+  await expect(page.locator("#yurt-eng")).toHaveText("2");      // оқылған лекция мен ойын қанаты; «Оқу» қанаты қайталанбайды
+  await expect(page.locator("#yurt-acad")).toHaveText("0");
+  expect(errs).toEqual([]);
+});
+
+test("«Артқа» басып қайтқанда не басқа қойындыда оқығанда кабинет, оқу беті мен шаңырақ жаңарады", async ({ page }) => {
+  const errs = collectErrors(page);
+  for (const [u, sel, want] of [["profile.html", ".me-as > li", 2], ["academy/study.html", "#ml-acads .ml-ac", 2], ["yurt.html", null, "14"]]) {
+    await page.goto(u); await page.evaluate(() => localStorage.clear()); await page.reload();
+    await put(page, seed());
+    await page.evaluate(() => dispatchEvent(new StorageEvent("storage", { key: "ao17:business" })));
+    if (sel) await expect(page.locator(sel), u).toHaveCount(want); else await expect(page.locator("#yurt-acad")).toHaveText(want);
+  }
+  expect(errs).toEqual([]);
+});
+
+test("браузерде орын жетпесе, біріктіру сәтті болды деп айтылмайды", async ({ page }) => {
+  await page.goto("profile.html"); await put(page, seed()); await page.reload();
+  await page.click(".pf-make");
+  await expect(page.locator(".pf-code")).toHaveText(/^KZP1\./);
+  const code = await page.locator(".pf-code").innerText();
+  await page.evaluate(() => { localStorage.removeItem("ao17:business"); const f = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^ao17:/.test(k)) throw new DOMException("full", "QuotaExceededError"); return f.call(this, k, v); }; });
+  await page.fill(".pf-in", code); await page.click(".pf-import");
+  await expect(page.locator(".pf-result.bad")).toContainText("орын жетпеді");
 });
 
 for (const scheme of ["light", "dark"]) {

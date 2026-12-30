@@ -331,7 +331,7 @@ def _langsw():
 
 
 def _crumb(here):
-    return (f'      <p class="ac-crumb"><a href="../../index.html#intl-academies" lang="kk">Басты бет</a> / '
+    return (f'      <p class="ac-crumb"><a href="../../academies.html?g=uni" lang="kk">Академиялар</a> / '
             + (f'<a href="index.html">{NAME}</a> / {E(here)}' if here else NAME) + "</p>")
 
 

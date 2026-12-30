@@ -73,7 +73,7 @@ test("үлгі сабақ: сегіз қойындының әрқайсысын�
   await blockFonts(page.context());
   const errs = collectErrors(page);
   const audio = [];
-  page.on("request", (r) => { if (/\.mp3$/.test(r.url())) audio.push(r.url()); });
+  page.on("request", (r) => { if (/\.mp3(\?|$)/.test(r.url())) audio.push(r.url()); });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("index.html");
   // cs50kz:first мен ach-seen - main.js-тің сайт бойынша ортақ белгілері (алғашқы кіру), оқу прогресі емес
@@ -182,7 +182,7 @@ test("JavaScript-сіз: сегіз үлгі, 35 академия мен фут�
   await expect(page.locator("#dm-g details").first()).toBeVisible();
   await expect(page.locator("#dm-k dt").first()).toBeVisible();
   await expect(page.locator(".hw-ac:visible")).toHaveCount(35);
-  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(28);
+  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(30);
   await expect(page.locator(".hw-q")).toHaveAttribute("action", "academies.html");
   await ctx.close();
 });
@@ -195,7 +195,7 @@ test("футер: төрт баған, телефонда жиналады; еш
   expect((await page.locator(".footer").boundingBox()).height).toBeLessThanOrEqual(500);
   const foot = await page.locator(".footer a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   for (const h of foot.filter((x) => !/^(#|https:)/.test(x))) expect(exists(h), h).toBe(true);
-  for (const h of ["courses.html", "team.html", "partners.html", "copyright.html", "privacy.html", "accessibility.html", "terms.html", "schools.html", "programs.html", "login.html", "international.html", "formats.html", "world.html", "platform.html"]) expect(foot, h).toContain(h);
+  for (const h of ["academy/bank/index.html", "academy/codeexam/index.html", "courses.html", "team.html", "partners.html", "copyright.html", "privacy.html", "accessibility.html", "terms.html", "schools.html", "programs.html", "login.html", "international.html", "formats.html", "world.html", "platform.html"]) expect(foot, h).toContain(h);
   // бұрын футерде тұрған қалған беттер: «Платформа туралы», «Менің кабинетім» немесе «Зертхана» арқылы
   const next = ["platform.html", "profile.html", "lab.html", "academies.html"].flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
   for (const h of ["posters.html", "metrics.html", "about.html", "alash.html", "certificate.html", "map.html", "viz.html", "debug.html", "detective.html", "flask.html", "projects.html", "academy/pro/index.html", "academy/study.html"]) expect(next, h).toContain(h);
@@ -209,8 +209,22 @@ test("футер: төрт баған, телефонда жиналады; еш
   await expect(b).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator('.footer a[href="schools.html"]')).toBeVisible();
   await expect(page.locator(".footer .fb-open")).toBeVisible();
+  // құқықтық мәтін: © жолы мен сілтемелер ашық, толық мәтін бір батырманың астында
+  await expect(page.locator(".footer .ft-copy")).toBeVisible();
+  await expect(page.locator('.footer .ft-links a[href="copyright.html"]')).toBeVisible();
+  await expect(page.locator(".footer .ft-lic")).toBeHidden();
+  const more = page.locator(".footer .ft-more");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  expect((await more.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".footer .ft-lic")).toContainText("Harvard University-ден тәуелсіз жоба");
+  await expect(page.locator(".footer .ft-lic")).toBeVisible();
+  expect(await axeOn(page, ".footer")).toEqual([]);
   await page.setViewportSize({ width: 1366, height: 800 });
-  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(28);
+  await expect(page.locator(".footer .ft-more")).toHaveCount(0);
+  await expect(page.locator(".footer .ft-lic")).toBeVisible();
+  await expect(page.locator(".footer .ft-col a:visible")).toHaveCount(30);
 });
 
 test("ештеңе жоғалмады: көшкен бөлімдер өз беттерінде", async ({ page }) => {
@@ -389,5 +403,62 @@ test("дизайн стандарты: батырма 48px, карта бұры�
   }
   await page.goto("index.html");
   expect(await page.locator("#today").evaluate((e) => getComputedStyle(e).rowGap)).toBe("32px");
+  await ctx.close();
+});
+
+// Бұлттағы сынып: тапсырма мен хабарлама cs50kz:cloud күйінен келеді (assets/js/cloud.js homeBanner)
+test("мұғалімнің тапсырмасы мен хабарламасы: басты бетте жалғастыру жолағының үстінде, мерзімі мен батырмасы бар; оқылса белгіленеді", async ({ browser }) => {
+  const due = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  const cloud = { on: true, cls: "ABC234", clsTitle: "9-А сыныбы", task: { lecture: "week-1", due, note: "Жұмаға дейін" }, msg: { text: "Ноутбук ала кел.", set: Date.now() } };
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 800 }]) {
+    const ctx = await browser.newContext({ viewport });
+    await blockFonts(ctx);
+    await ctx.route(/supabase\.co/, (r) => r.abort());
+    const page = await ctx.newPage();
+    await page.goto("index.html");
+    // тапсырма жоқ кезде орны бос көрінбейді
+    await expect(page.locator(".hh-learn")).toBeHidden();
+    await expect(page.locator(".tk-home")).toHaveCount(0);
+    await page.evaluate((c) => { localStorage.setItem("cs50kz:cloud", JSON.stringify(c)); localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1 }, quiz: {} })); }, cloud);
+    await page.reload();
+    const task = page.locator(".tk-home .tk-banner");
+    await expect(task).toHaveCount(1);
+    await expect(task).toBeVisible();
+    await expect(task).toContainText("9-А сыныбы");
+    await expect(task).toContainText("1-апта");
+    await expect(task).toContainText("Жұмаға дейін");
+    await expect(task).toContainText("ертең соңғы күн");
+    await expect(task.locator("a.btn")).toHaveAttribute("href", /lectures\/week-1\.html$/);
+    expect((await task.locator("a.btn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator(".tk-home .ms-banner")).toContainText("Ноутбук ала кел.");
+    // кіріспеден кейін, бағыттардан бұрын
+    expect(await page.evaluate(() => { const y = (q) => document.querySelector(q).getBoundingClientRect().top; return y(".hw-hero") < y(".tk-home") && y(".tk-home") < y(".hw-chips"); })).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    expect(await axeOn(page, ".hh-learn")).toEqual([]);
+    // лекция оқылған соң: белгі бар, батырма жоқ
+    await page.evaluate(() => { localStorage.setItem("cs50kz:progress", JSON.stringify({ read: { "week-0": 1, "week-1": 1 }, quiz: {} })); });
+    await page.reload();
+    await expect(page.locator(".tk-home .tk-banner.done")).toContainText("Орындалды");
+    await expect(page.locator(".tk-home .tk-banner a.btn")).toHaveCount(0);
+    await ctx.close();
+  }
+});
+
+test("шапка: бағыттар батырмасы 360 px-те де жазуымен сыяды, атауы жазуынан басталады; курс бетінде курс аты қалады", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  await blockFonts(ctx);
+  const page = await ctx.newPage();
+  await page.goto("index.html");
+  const pill = page.locator(".course-pill");
+  await expect(pill.locator(".cp-label")).toBeVisible();
+  await expect(pill.locator(".cp-label")).toHaveText("Бағыттар");
+  await expect(pill).toHaveAttribute("aria-label", /^Бағыттар/);
+  const gap = await page.evaluate(() => document.querySelector(".course-pill").getBoundingClientRect().left - document.querySelector(".topbar .brand").getBoundingClientRect().right);
+  expect(gap).toBeGreaterThanOrEqual(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await pill.click();
+  await expect(page.locator(".course-menu .cm-dir")).toHaveCount(6);
+  await page.goto("sql/index.html");
+  await expect(page.locator(".course-pill .cp-label")).toHaveText("SQL");
   await ctx.close();
 });

@@ -13,13 +13,15 @@
 /* аяқталған формат: түс емес, белгі айтады */
 .wl-strip a.is-on { border-color: var(--ok); padding-right: 34px; }
 .wl-strip a.is-on::after { content: ""; position: absolute; right: 13px; top: 50%; width: 11px; height: 6px; margin-top: -6px; border: solid var(--ok); border-width: 0 0 2.4px 2.4px; transform: rotate(-45deg); }
-.wl { margin: 40px 0 28px; padding: 24px 0 0; border-top: 2px solid var(--a2, var(--accent)); scroll-margin-top: 84px; }
+.wl { margin: 40px 0 28px; padding: 24px 0 0; border-top: 2px solid var(--a2, var(--accent)); scroll-margin-top: 24px; }
 .content .wl .wl-h { margin: 0 0 6px; padding: 0; border: 0; font: 700 1.45rem/1.25 var(--display); }
 .content .wl .wl-h::before { content: none; }
 .wl .wl-p { max-width: 68ch; margin: 0 0 14px; color: var(--muted); }
 .wl .wl-acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
 .wl .wl-acts .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin: 0; }
-.wl-box { scroll-margin-top: 84px; }
+.wl-box { scroll-margin-top: 48px; }
+/* жолақтан секіргенде тақырып жабысқақ сабақ жолағының (academy.js: .lbar) астында қалмайды */
+.gd-sec, .l3-comic, .l3-step, #s-film, #s-comic { scroll-margin-top: 60px; }
 @media (scripting: none) { .wl-acts, .wl-box { display: none !important; } }
 :root[data-theme="dark"] .wl-strip, :root[data-theme="dark"] .wl { --wl: var(--a, var(--accent)); }
 :root[data-theme="dark"] .wl { border-top-color: var(--a, var(--accent)); }
@@ -42,14 +44,21 @@ html.reduce-motion .wl-strip a { transition: none; }
 }
 .ac-cine .cn-tabs button span { font-size: 12px; }
 @media (max-width: 560px) {
-  /* 3D зертхана лекциясындағы «Көшіру» мен CS зертханасының батырмалары; бит қатары айналмай, келесі жолға түседі */
+  /* 3D зертхана лекциясындағы «Көшіру» мен CS зертханасының батырмалары (лекциядағысы - style.css, pointer: coarse); бит қатары айналмай, келесі жолға түседі */
   .l3-steps pre .copy-btn, .l3-step pre .copy-btn, .l3-blk pre .copy-btn { top: 2px; right: 2px; min-width: 44px; min-height: 44px; padding: 0 12px; }
   .ac-lab button, .ac-lab input, .ac-lab select, .ac-worked button, .content .ac-proof-btn, .content .ac-setin, .content .aov-ctl input[type="range"] { min-height: 44px; }
   .content .ac-ex pre :is(.copy-btn, .run-btn) { top: 2px; min-width: 44px; min-height: 44px; padding: 0 12px; }
   .content .ac-ex pre { padding-top: 52px; }
   .content .ac-ex pre .copy-btn { right: 6px; }
-  .content .ac-ex pre .run-btn { right: 100px; }
+  .content .ac-ex pre .run-btn { right: 84px; }
+  .content .ac-ex pre[data-lang]::before { right: auto; left: 14px; }
   .ac-bits > div { flex-wrap: wrap; }
+}
+/* Лекция телефонда: кестедегі сөз ортасынан бөлінбейді (сыймаса, кесте өз ішінде айналады), PDF батырмасы саусаққа сай */
+@media (max-width: 560px) {
+  .content:has(.lecture-head) :is(td, th), .content:has(.lecture-head) :is(td, th) :is(p, li) { overflow-wrap: break-word; }
+  .content:has(.lecture-head) table :is(td, th) { padding-inline: 8px; }
+  .lecture-meta .print-btn { display: inline-flex; align-items: center; min-height: 44px; }
 }
 /* Гид (IELTS/SAT): кестедегі сөз ортасынан бөлінбейді, кең кесте өз қорабында айналады */
 .gd-tab { max-width: 100%; margin: 10px 0; overflow-x: auto; }

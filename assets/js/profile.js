@@ -168,9 +168,11 @@
   }
 
   async function importCode(code) {
-    const obj = await decode(code), w = isObj(obj.w) && window.AO17Me ? window.AO17Me.mergeInto(raw, (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, obj.w) : 0;
+    const obj = await decode(code);
+    let full = false;   // браузердің орны толып қалса, оқушыға шынын айтамыз
+    const w = isObj(obj.w) && window.AO17Me ? window.AO17Me.mergeInto(raw, (k, v) => { try { localStorage.setItem(k, v); } catch (e) { full = true; } }, obj.w) : 0;
     const r = applyData(obj);
-    r.w = w;
+    r.w = w; r.full = full;
     if (w) document.dispatchEvent(new CustomEvent("ao17:me"));
     return r;
   }
@@ -380,6 +382,7 @@
       const res = el.querySelector(".pf-result");
       try {
         const r = await importCode(code);
+        if (r.full) throw new Error("браузерде орын жетпеді, академия прогресінің бір бөлігі сақталмады");
         const d = (k) => r.after[k] - r.before[k];
         res.className = "pf-result ok";
         res.innerHTML = `<b>Прогресс біріктірілді.</b> ` + (r.w ? "Академиялардағы қанаттар, тесттер мен карточкалар қосылды. " : "") +
@@ -391,7 +394,7 @@
         render();
       } catch (e) {
         res.className = "pf-result bad";
-        res.textContent = "Код оқылмады: " + (e.message || e) + ". Кодты басынан аяғына дейін толық көшіргеніңді тексер.";
+        res.textContent = /орын жетпеді/.test(e.message) ? "Толық біріктірілмеді: " + e.message + "." : "Код оқылмады: " + (e.message || e) + ". Кодты басынан аяғына дейін толық көшіргеніңді тексер.";
       }
     }
     el.querySelector(".pf-import").addEventListener("click", () => doImport(el.querySelector(".pf-in").value));

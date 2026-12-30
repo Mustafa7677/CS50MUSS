@@ -8,7 +8,7 @@
   const get = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
   const sub = (o, k) => (o[k] && typeof o[k] === "object" ? o[k] : (o[k] = {}));
   const fmt = () => sub(get(KEY), "fmt");
-  const put = (fn) => { const s = get(KEY); fn(sub(s, "fmt")); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* жеке режим */ } };
+  const put = (fn) => { const s = get(KEY); fn(sub(s, "fmt")); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { const K = window.CS50KZ; if (K && K.unsaved) K.unsaved(); } };
   // тест бұрынғы кілттерден оқылады: лекция, CS сабағы, зертхана, IELTS/SAT
   function tested() {
     const [t, a] = (nav.dataset.wlTest || "").split("|");

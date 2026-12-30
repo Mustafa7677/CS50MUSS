@@ -28,6 +28,10 @@ E = html.escape
 
 # Жаңалықтар: (күні, атауы, бір сөйлем, бет). Тек сайтқа шынымен қосылған нәрсе; жаңасы жоғарыда.
 NEWS = [
+    ("2026-12-30", "Форматтар кітапханасы", "Сабақтардың фильмі, аудиосы, комиксі, жағдаяты мен ойыны бір бетте: сүзіп, керегін бірден ашасың.", "formats.html"),
+    ("2026-12-30", "Академия емтиханы", "Академияны бітіргенде емтихан тапсыр: әр қатең түсіндіріледі, әлсіз тақырыбыңа сілтеме беріледі.", "academies.html"),
+    ("2026-12-30", "Сабақты сыныпта өткізу", "Мұғалімге: тақтаға шығатын слайдтар, 45 минуттық жоспар және үй тапсырмасының QR-коды.", "schools.html#wings"),
+    ("2026-12-30", "Интернетсіз академия", "Бір академияны алдын ала сақтап қой: сабағы, емтиханы мен карточкасы желісіз ашылады.", "auyl.html"),
     ("2026-12-29", "Бір сабақ - сегіз қанат", "Сабақты оқып, көріп, тыңдап, ойнап өтуге болады. Басты бетте сегіз форматты бірден байқап көр.", "index.html#demo"),
     ("2026-12-17", "Промо-ролик: Шақыру жалғасады", "Алаштың 1917 жылғы оқуға шақыруынан бүгінгі AO17-ге дейін, 39 секунд.", "film/promo/"),
     ("2026-12-16", "Алты бағыт", "34 академия алты бағытқа топталды: Білім, Технология, Кәсіп, Университет, Болашақ, Қаржы.", "academies.html"),
@@ -382,8 +386,10 @@ def hub_html(prefix=""):
           <p class="hw-acts"><a class="btn gold" href="{first}" data-main>Бірінші сабақты бастау</a> <a class="btn hw-ghost" href="{prefix}academies.html">Барлық академиялар</a></p>
         </div>
       </section>
-      <section class="hw-back" aria-label="Менің оқуым" data-back hidden></section>
-      <section class="my-courses" aria-label="Менің курстарым" hidden></section>
+      <div class="hh-learn">
+        <section class="hw-back" aria-label="Менің оқуым" data-back hidden></section>
+        <section class="my-courses" aria-label="Менің курстарым" hidden></section>
+      </div>
       <nav class="hw-chips" aria-label="Академия бағыттары"><p><b>{total}</b> академия, {len(dirs)} бағыт</p><ul>{"".join(chips)}</ul></nav>
 {_demo(prefix)}
       <section class="hw-all" id="academies-all" aria-labelledby="hw-all-t">
@@ -404,6 +410,7 @@ def hub_html(prefix=""):
       </section>
     </div>
   </main>
+  <script src="{prefix}assets/js/ao17-motion.js" defer></script>
   <script src="{prefix}assets/js/home-hub.js" defer></script>
   <!-- /build:home-hub -->"""
 

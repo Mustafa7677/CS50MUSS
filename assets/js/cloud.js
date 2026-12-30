@@ -46,7 +46,7 @@
   }
   // Сайттың жария мекенжайы (файлдан ашылса да QR нағыз сайтқа апарсын)
   const siteUrl = (path) => K.ROOT_URL.replace(/^file:.*/, "https://mustafa7677.github.io/CS50MUSS/") + path;
-  const human = (e) => e.auth ? "ID не код қате" : e.code === "PGRST202" || /Could not find the function/i.test(e.message) ? "бұлт әлі бапталмаған - кейінірек қайталаңыз" : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "интернет жоқ" : e.message;
+  const human = (e) => e.auth ? "ID не код қате" : e.code === "PGRST202" || /Could not find the function/i.test(e.message) ? "бұлт әлі бапталмаған, кейінірек қайталап көру керек" : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "интернет жоқ" : e.message;
 
   let S = null; // profile.js біріктіру функциялары
   const sync = async () => (S = S || (await K.loadScript("assets/js/profile.js"), window.CS50KZ_SYNC));
@@ -98,7 +98,7 @@
         if (opts.pull || Date.now() - (s.pulled || 0) > 60_000) {
           try {
             const r = await pull();
-            if (r && r.n && !opts.quiet) K.toast && K.toast("☁️ Басқа құрылғыдағы прогресс қосылды");
+            if (r && r.n && !opts.quiet) K.toast && K.toast("Басқа құрылғыдағы прогресс қосылды");
           } catch (e) {
             if (!(e.auth && !s.at)) throw e; // жаңа ID: бұлтта әлі жоқ - бірінші push тіркейді
           }
@@ -124,7 +124,7 @@
     } catch (e) {
       if (e.auth) {
         setState({ on: false, joining: false, lastId: K.profile().id });
-        throw new Error("бұл ID бұлтта бұрыннан бар. Төмендегі «Кіру» арқылы бұрынғы кіру кодыңызды енгізіңіз");
+        throw new Error("бұл ID бұлтта бұрыннан бар. Төмендегі «Кіру» арқылы бұрынғы кіру кодыңды енгіз");
       }
       throw e;
     }
@@ -196,7 +196,7 @@
       <span class="tk-ico">${read ? "✅" : "📌"}</span>
       <div><small>${esc(s.clsTitle || "Сынып")} · мұғалім тапсырмасы</small>
         <b>${esc(lecName(t.lecture))}</b>
-        <span class="tk-meta">${read ? "Орындалды - жарайсыз!" : esc(dueText(t.due) || "Мерзімі көрсетілмеген")}${t.note ? " · " + esc(t.note) : ""}</span></div>
+        <span class="tk-meta">${read ? "Орындалды - жарайсың!" : esc(dueText(t.due) || "Мерзімі көрсетілмеген")}${t.note ? " · " + esc(t.note) : ""}</span></div>
       ${read ? "" : `<a class="btn gold" href="${K.ROOT_URL}${l ? l.url : (t.lecture.includes(":") ? t.lecture.split(":")[0] + "/lectures/" + t.lecture.split(":")[1] : "lectures/" + t.lecture) + ".html"}">Оқу →</a>`}
     </div>`;
   }
@@ -237,24 +237,24 @@
     const total = (K.ORDER || []).length || 12;
     const pct = (n) => Math.round((Math.min(n, total) / total) * 100);
     const diff = Math.round((p.my_read - p.avg_read) * 10) / 10;
-    const note = p.size < 2 ? "Сыныптастарыңыз қосылғанда салыстыру пайда болады."
-      : p.rank === 1 ? "🏆 Сынып көшбасшысысыз! Осы қарқынмен жалғастырыңыз."
-      : diff > 0 ? `Сынып орташасынан ${diff} дәріс алдасыз 💪`
-      : diff < 0 ? `Сынып орташасына жету үшін тағы ${Math.ceil(-diff)} дәріс оқыңыз 📚`
-      : "Сынып орташасы деңгейіндесіз - бір дәріс алға шығарады!";
+    const note = p.size < 2 ? "Сыныптастарың қосылғанда салыстыру пайда болады."
+      : p.rank === 1 ? "Сыныпта бірінші тұрсың. Осы қарқынмен жалғастыр."
+      : diff > 0 ? `Сынып орташасынан ${diff} дәріс алдасың.`
+      : diff < 0 ? `Сынып орташасына жету үшін тағы ${Math.ceil(-diff)} дәріс оқы.`
+      : "Сынып орташасымен теңсің: бір дәріс алға шығарады.";
     return `<div class="cp-card" aria-label="Сыныптағы орның">
       <div class="cp-rank"><small>Сыныптағы орның</small><b>${p.rank}<span>/${p.size}</span></b></div>
       <div class="cp-body">
-        <div class="cp-track" role="img" aria-label="Сіз ${p.my_read} дәріс оқыдыңыз, сынып орташасы ${p.avg_read}, ең көбі ${p.max_read}">
+        <div class="cp-track" role="img" aria-label="Сен ${p.my_read} дәріс оқыдың, сынып орташасы ${p.avg_read}, ең көбі ${p.max_read}">
           <i class="cp-fill" style="width:${pct(p.my_read)}%"></i>
           <i class="cp-avg ${pct(p.avg_read) < 12 ? "l" : pct(p.avg_read) > 88 ? "r" : ""}" style="left:${pct(p.avg_read)}%"><span>орташа ${p.avg_read}</span></i>
         </div>
-        <div class="cp-legend"><span><b>${p.my_read}</b> / ${total} дәріс - сіз</span><span>ең көбі: ${p.max_read}</span></div>
+        <div class="cp-legend"><span><b>${p.my_read}</b> / ${total} дәріс - сен</span><span>ең көбі: ${p.max_read}</span></div>
         <p class="cp-note">${note}</p>
         <div class="cp-chips">
-          <span>👥 ${p.size} оқушы</span>
-          <span>🔥 осы аптада белсенді: ${p.active7}</span>
-          ${p.task_done == null ? "" : `<span>📌 тапсырманы орындағандар: ${p.task_done}/${p.size}</span>`}
+          <span>${p.size} оқушы</span>
+          <span>осы аптада белсенді: ${p.active7}</span>
+          ${p.task_done == null ? "" : `<span>тапсырманы орындағандар: ${p.task_done}/${p.size}</span>`}
         </div>
       </div>
     </div>`;
@@ -278,9 +278,9 @@
       const s = state(), id = K.profile().id;
       if (!s.on) {
         box.innerHTML = `
-          <h3>☁️ Бұлтта сақтау</h3>
-          <p>Қоссаңыз, прогресіңіз бұлтта сақталады: басқа телефонда <b>ID</b> мен <b>кіру кодын</b> жазсаңыз, бәрі өзі жалғасады. Мұғаліміңіз сынып кодын берсе, ол сіздің нәтижеңізді жанды кестеден көреді. Бұлтқа тек атыңыз бен оқу прогресі жіберіледі.</p>
-          <div class="pf-actions"><button type="button" class="btn gold cl-enable">☁️ Бұлтта сақтауды қосу</button></div>
+          <h3>Бұлтта сақтау</h3>
+          <p>Қоссаң, прогресің бұлтта сақталады: басқа телефонда <b>ID</b> мен <b>кіру кодын</b> жазсаң, бәрі өзі жалғасады. Мұғалімің сынып кодын берсе, ол сенің нәтижеңді жанды кестеден көреді. Бұлтқа тек атың мен оқу прогресің жіберіледі.</p>
+          <div class="pf-actions"><button type="button" class="btn gold cl-enable">Бұлтта сақтауды қосу</button></div>
           <details class="cl-login-wrap"${s.lastId ? " open" : ""}><summary>Бұрын басқа құрылғыда қосқанмын - кіру</summary>
             <div class="cl-login">
               <input class="cl-id" placeholder="KZ-XXXX-XXXX" value="${esc(s.lastId || "")}" autocapitalize="characters" spellcheck="false" aria-label="ID">
@@ -293,18 +293,18 @@
       }
       const sec = s.secret.slice(0, 4) + "-" + s.secret.slice(4);
       box.innerHTML = `
-        <div class="cl-head"><h3>☁️ Бұлтта сақталады</h3><span class="cl-status ${s.err ? "bad" : "ok"}">${s.err ? "⚠ " + esc(s.err) : "● Синхрондалған · " + ago(s.at)}</span></div>
+        <div class="cl-head"><h3>Бұлтта сақталады</h3><span class="cl-status ${s.err ? "bad" : "ok"}">${s.err ? "⚠ " + esc(s.err) : "● Синхрондалған · " + ago(s.at)}</span></div>
         <div class="cl-cred">
           <div><small>ID</small><code>${esc(id)}</code></div>
           <div><small>Кіру коды</small><code class="cl-sec" data-v="${esc(sec)}">••••-••••</code><button type="button" class="cl-eye" aria-label="Кодты көрсету">👁</button></div>
           <button type="button" class="btn secondary cl-copy">Көшіру</button>
-          <button type="button" class="btn secondary cl-qr-btn">📱 QR</button>
+          <button type="button" class="btn secondary cl-qr-btn">QR-код</button>
         </div>
         <div class="cl-qr" hidden></div>
-        <p class="pf-small">Жаңа телефонда профиль бетін ашып, «Кіру» арқылы ID мен кодты жазыңыз не QR-ды сканерлеңіз. Кодты ешкімге бермеңіз - мұғалімге тек сынып арқылы көрінесіз.</p>
+        <p class="pf-small">Жаңа телефонда профиль бетін ашып, «Кіру» арқылы ID мен кодты жаз не QR-ды сканерле. Кодты ешкімге берме: мұғалімге тек сынып арқылы көрінесің.</p>
         ${msgBanner(s)}${taskBanner(s)}
         <div class="cl-class">${s.cls
-          ? `<span>🏫 Сынып: <b>${esc(s.clsTitle || s.cls)}</b> <code>${esc(s.cls)}</code></span><button type="button" class="btn secondary cl-leave">Сыныптан шығу</button>`
+          ? `<span>Сынып: <b>${esc(s.clsTitle || s.cls)}</b> <code>${esc(s.cls)}</code></span><button type="button" class="btn secondary cl-leave">Сыныптан шығу</button>`
           : `<input class="cl-code" maxlength="6" placeholder="Сынып коды (мұғалімнен)" autocapitalize="characters" spellcheck="false" aria-label="Сынып коды"><button type="button" class="btn gold cl-join">Сыныпқа қосылу</button>`}</div>
         ${pulseCard(s)}
         <div class="pf-actions"><button type="button" class="btn secondary cl-now">↻ Қазір синхрондау</button><button type="button" class="btn secondary cl-off">Бұл құрылғыда өшіру</button></div>
@@ -321,11 +321,11 @@
       try {
         if (t.classList.contains("cl-enable")) {
           t.disabled = true; t.textContent = "Қосылуда…";
-          await enable(); render(); msg("✓ Бұлт қосылды. ID мен кіру кодын сақтап қойыңыз.");
+          await enable(); render(); msg("✓ Бұлт қосылды. ID мен кіру кодын сақтап қой.");
         } else if (t.classList.contains("cl-login-btn")) {
           t.disabled = true;
           await login(box.querySelector(".cl-id").value, box.querySelector(".cl-secret").value);
-          render(); msg("✓ Кірдіңіз. Прогресс осы құрылғыға біріктірілді."); K.celebrate && K.celebrate();
+          render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); K.celebrate && K.celebrate();
         } else if (t.classList.contains("cl-eye")) {
           const c = box.querySelector(".cl-sec"); c.textContent = c.textContent.includes("•") ? c.dataset.v : "••••-••••";
         } else if (t.classList.contains("cl-copy")) {
@@ -339,23 +339,23 @@
             const qr = window.qrcode(0, "M");
             qr.addData(siteUrl(`profile.html#login=${K.profile().id}.${s.secret}`));
             qr.make();
-            q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + `<p class="pf-small">Жаңа телефонның камерасымен сканерлеңіз.</p>`;
+            q.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + `<p class="pf-small">Жаңа телефонның камерасымен сканерле.</p>`;
           }
         } else if (t.classList.contains("cl-join")) {
           const code = box.querySelector(".cl-code").value.trim().toUpperCase();
           const info = await rpc("cs50kz_class_info", { p_code: code });
-          if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңізден қайта сұраңыз.", true);
-          if (!confirm(`«${info.title}» сыныбына қосылу керек пе? Мұғалім атыңыз бен прогресіңізді көреді.`)) return;
+          if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңнен қайта сұра.", true);
+          if (!confirm(`«${info.title}» сыныбына қосылу керек пе? Мұғалім атың мен прогресіңді көреді.`)) return;
           setState({ cls: info.code, clsTitle: info.title, joining: true, pulse: null }); pulseAt = 0;
-          await cycle({ force: true, throw: true }); render(); msg("✓ Сыныпқа қосылдыңыз!");
+          await cycle({ force: true, throw: true }); render(); msg("✓ Сыныпқа қосылдың.");
         } else if (t.classList.contains("cl-leave")) {
-          if (!confirm("Сыныптан шығу керек пе? Мұғалім бұдан былай сізді көрмейді.")) return;
+          if (!confirm("Сыныптан шығу керек пе? Мұғалім бұдан былай сені көрмейді.")) return;
           await rpc("cs50kz_leave_class", { p_id: K.profile().id, p_secret: s.secret });
           setState({ cls: null, clsTitle: null, joining: false, hash: null, pulse: null }); render();
         } else if (t.classList.contains("cl-now")) {
           t.disabled = true; await cycle({ pull: true, force: true, throw: true }); await loadPulse(true); render(); msg("✓ Синхрондалды");
         } else if (t.classList.contains("cl-off")) {
-          if (!confirm("Бұл құрылғыда бұлтты өшіру керек пе? Деректер бұлтта қалады, кейін ID мен кодпен қайта кіре аласыз.")) return;
+          if (!confirm("Бұл құрылғыда бұлтты өшіру керек пе? Деректер бұлтта қалады, кейін ID мен кодпен қайта кіре аласың.")) return;
           disconnect(); render();
         }
       } catch (err) {
@@ -373,7 +373,7 @@
       if (m) {
         history.replaceState(null, "", location.pathname);
         if (confirm(`${m[1]} ретінде кіріп, прогресті осы құрылғыда жалғастыру керек пе?`)) {
-          login(m[1], m[2]).then(() => { render(); msg("✓ Кірдіңіз. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
+          login(m[1], m[2]).then(() => { render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
         }
       }
       // Мұғалім берген сілтеме не QR: #join=СЫНЫП_КОДЫ → бұлт өзі қосылып, оқушы сыныпқа кіреді
@@ -383,17 +383,17 @@
         (async () => {
           try {
             const info = await rpc("cs50kz_class_info", { p_code: j[1].toUpperCase() });
-            if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңізден сілтемені қайта сұраңыз.", true);
+            if (!info) return msg("Мұндай сынып коды жоқ. Мұғаліміңнен сілтемені қайта сұра.", true);
             const prog = get("cs50kz:progress", {});
             let name = (prog.name || "").trim();
             if (!name) {
-              name = (prompt(`«${info.title}» сыныбына қосыласыз.\nМұғалім сізді тануы үшін аты-жөніңізді жазыңыз:`) || "").trim().slice(0, 40);
-              if (!name) return msg("Сыныпқа қосылу үшін аты-жөніңізді жазу керек.", true);
+              name = (prompt(`«${info.title}» сыныбына қосыласың.\nМұғалім сені тануы үшін аты-жөніңді жаз:`) || "").trim().slice(0, 40);
+              if (!name) return msg("Сыныпқа қосылу үшін аты-жөніңді жазу керек.", true);
               prog.name = name; put("cs50kz:progress", prog);
-            } else if (!confirm(`${name}, «${info.title}» сыныбына қосылу керек пе? Мұғалім атыңыз бен прогресіңізді көреді.`)) return;
+            } else if (!confirm(`${name}, «${info.title}» сыныбына қосылу керек пе? Мұғалім атың мен прогресіңді көреді.`)) return;
             await activate({ cls: info.code, clsTitle: info.title, joining: true });
             render();
-            msg(`✓ «${info.title}» сыныбына қосылдыңыз! Енді прогресіңіз мұғалімге өзі көрінеді.`);
+            msg(`✓ «${info.title}» сыныбына қосылдың. Енді прогресің мұғалімге өзі көрінеді.`);
             K.celebrate && K.celebrate();
           } catch (err) { render(); msg("Қате: " + human(err), true); }
         })();
@@ -424,7 +424,7 @@
       qrOpen = false;
       onlyFlagged = false;
       box.innerHTML = `
-        <div class="cl-head"><h3>☁️ Бұлттағы сынып - жанды кесте</h3></div>
+        <div class="cl-head"><h3>Бұлттағы сынып - жанды кесте</h3></div>
         <p>Сынып ашыңыз да, оқушыларға <b>сынып кодын</b> беріңіз. Олар «Профиль» бетінде бұлтты қосып, кодты енгізеді - сол сәттен бастап нәтижелері осында өзі жаңарып тұрады.</p>
         ${classes().length ? `<div class="cl-saved">${classes().map((c) => `<button type="button" class="btn secondary cl-open-saved" data-code="${esc(c.code)}">🏫 ${esc(c.title)} <code>${esc(c.code)}</code></button>`).join("")}</div>` : ""}
         <div class="cl-tforms">
@@ -709,7 +709,7 @@ ${S.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.st.name || "Аты жоқ")}
             <b>Оқушылар қалай қосылады?</b>
             <p>Ең оңайы - QR-ды тақтаға шығарыңыз не сілтемені чатқа жіберіңіз: оқушы ашып, атын жазса болды.</p>
             <div class="pf-actions"><button type="button" class="btn gold cl-join-qr">📱 QR көрсету</button><button type="button" class="btn secondary cl-join-copy">🔗 Сілтемені көшіру</button></div>
-            <p class="pf-small">Не: Профиль → «☁️ Бұлтта сақтауды қосу» → сынып коды.</p>
+            <p class="pf-small">Не: Профиль → «Бұлтта сақтауды қосу» → сынып коды.</p>
           </div>
         </div>
         <div class="cl-join-qrbox" hidden></div>

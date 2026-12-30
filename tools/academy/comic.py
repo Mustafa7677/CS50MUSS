@@ -175,7 +175,7 @@ def mustafa(mood="calm", gesture=None, mirror=False):
     p.append(f'<rect x="-44" y="-36" width="22" height="14" rx="3" fill="#fffdf7" stroke="{INK}" stroke-width="1.8"/>'
              # кейіпкер айналып (солға) тұрса, төсбелгі жазуы қайта айналады: «AO» әрқашан оқылады (айнадағыдай «OA» емес)
              + (f'<text x="33" y="-25.5" transform="scale(-1 1)"' if mirror else '<text x="-33" y="-25.5"')
-             + f' text-anchor="middle" font-family="Unbounded, Inter, sans-serif" font-weight="800" font-size="9" fill="{HOOD}">AO</text>')
+             + f' text-anchor="middle" font-family="AO17 Logo, Unbounded, Inter, sans-serif" font-weight="800" font-size="9" fill="{HOOD}">AO</text>')
     # мойын мен бас
     p.append(f'<path d="M-10 -96 L-10 -72 Q1 -64 12 -72 L12 -96 Z" fill="{MSKIN}" stroke="{INK}" stroke-width="2.6"/>')
     p.append(f'<path d="M-9 -88 Q2 -80 11 -88 L11 -82 Q2 -76 -9 -82 Z" fill="{MSKIN_SH}" opacity=".8"/>')

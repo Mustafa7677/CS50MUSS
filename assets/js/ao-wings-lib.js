@@ -18,7 +18,7 @@
   const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
   const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
   const read = (k) => { try { return obj(JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) { return {}; } };
-  const STEP = 12, today = () => { const x = new Date(); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const STEP = 12, WAIT = "Жүктеліп жатыр…", MORE = "Тағы көрсету", today = () => { const x = new Date(); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
   // ================================================================ прогресс (тек оқу)
   let memo = {};
@@ -45,8 +45,8 @@
   // ================================================================ күй
   const q = new URLSearchParams(location.search), dirs = Object.fromEntries(D.dir), CODES = Object.keys(D.f), has = (o, k) => k !== null && Object.prototype.hasOwnProperty.call(o, k);
   const S = { c: CODES[0], a: has(D.ac, q.get("a")) ? "a:" + q.get("a") : has(dirs, q.get("d")) ? "d:" + q.get("d") : "", t: "", k: {}, new: false };
-  const V = {};   // форматтың көрінісі: {n: көрсетілген саны, list: индекстер не null (сүзгісіз, әлі жүктелмеген)}
-  CODES.forEach((c) => { V[c] = { shown: Math.min(D.first[c], D.f[c].n), key: "" }; });
+  const V = {};   // форматтың көрінісі: {shown: көрсетілген саны, all: сүзгіге сай саны, key: көрсетіліп тұрған сүзгі}
+  CODES.forEach((c) => { V[c] = { shown: Math.min(D.first[c], D.f[c].n), all: D.f[c].n, key: "" }; });
   const plainKey = "|||0";   // сүзгісіз күй; үш элементке дейін сүзгі жоқ, сондықтан басқа қойындының таңдауы оларды жасырмайды
   const pick = (a) => !S.a || (S.a[0] === "a" ? S.a.slice(2) === a : (D.ac[a] || [])[1] === S.a.slice(2));
   const key = (c) => D.f[c].n < 4 ? plainKey : [S.a, D.f[c].cut ? S.t : "", S.k[c] || "", S.new ? 1 : 0].join("|");
@@ -99,18 +99,24 @@
     const F = sync(c), sec = $(`[data-f="${c}"]`, wrap), list = $("[data-list]", sec), btn = $("[data-more]", sec), num = $("[data-n]", sec), v = V[c], k = key(c);
     const clean = (s) => $$(s, sec).forEach((x) => x.remove());
     clean('.wlb-empty[role="alert"]');
-    if (more ? v.busy : k === v.key) return;   // «Тағы көрсету» екі рет басылса, бір рет орындалады
+    // тізім мен саны соңғы көрсетілген күйінде: жүктеу белгісінен не қатеден кейін қалпына келеді
+    const calm = () => { list.hidden = false; list.setAttribute("aria-busy", "false"); btn.hidden = v.shown >= v.all; count(num, v.shown, v.all, F); };
+    if (more && (v.busy || k !== v.key)) return;   // «Тағы көрсету» екі рет басылса, бір рет орындалады; сүзгі жүктеліп жатқанда орындалмайды
+    if (!more && k === v.key) { calm(); return; }
     clean(".wlb-empty");
     const get = async (srcs) => {
       v.busy = btn.disabled = true;
+      if (more) btn.textContent = WAIT; else { list.setAttribute("aria-busy", "true"); if (num) num.textContent = WAIT; }
       try { await Promise.all(srcs.map(load)); return key(c) === k; } catch (e) {
         if (key(c) !== k) return false;
         clean(".wlb-empty");
         const p = el('<div class="wlb-empty" role="alert"><p>Тізім жүктелмеді. Интернетті тексеріп, қайта көр.</p><button type="button" class="btn secondary">Қайта көру</button></div>');
         $("button", p).addEventListener("click", () => { show(c, more); });
+        calm();
+        if (!more && k !== plainKey) { list.hidden = btn.hidden = true; if (num) num.textContent = ""; }   // сүзгіге сай келмейтін ескі тізімді нәтиже деп көрсетпейміз
         list.after(p);
         return false;
-      } finally { v.busy = btn.disabled = false; }
+      } finally { v.busy = btn.disabled = false; if (more) btn.textContent = MORE; }
     };
     const all = F.n <= D.first[c];
     if (!all && !lib(c) && !await get([file(c, 0)])) return;   // жүктелмеді не жүктеліп жатқанда сүзгі өзгерді
@@ -119,7 +125,7 @@
       const its = $$(":scope > li", list);
       let n = 0;
       its.forEach((li) => { const ok = test(li.dataset.a, li.dataset.l, +li.dataset.d, li.dataset.k); li.hidden = !ok; n += ok; });
-      v.key = k; count(num, n, n, F); empty(n, list, c);
+      v.key = k; v.shown = v.all = n; calm(); empty(n, list, c);
       return;
     }
     const ids = [];
@@ -133,9 +139,8 @@
     fresh.forEach((li) => dress(li, c));
     if (!more) list.replaceChildren();
     list.append(...fresh);
-    v.key = k; v.shown = to; v.want = 0;
-    btn.hidden = to >= ids.length;
-    count(num, to, ids.length, F);
+    v.key = k; v.shown = to; v.all = ids.length; v.want = 0;
+    calm();
     empty(ids.length, list, c);
     if (more && fresh[0]) { const a = $("a, summary, button", fresh[0]); if (a) a.focus({ preventScroll: true }); }
   }
@@ -365,6 +370,9 @@
     tab(c0 || S.c);
     if (c0) requestAnimationFrame(jump);
   }
-  addEventListener("pageshow", (e) => { if (!e.persisted) return; memo = {}; mix(); dues(); $$(".wlb-p", wrap).forEach((p) => $$("[data-list] > li", p).forEach((li) => mark(li, p.dataset.f))); });
+  // «Артқа» басылғанда не сабақ басқа бетшеде өтілгенде белгілер жаңарады
+  const renew = () => { memo = {}; mix(); dues(); $$(".wlb-p", wrap).forEach((p) => $$("[data-list] > li", p).forEach((li) => mark(li, p.dataset.f))); };
+  addEventListener("pageshow", (e) => { if (e.persisted) renew(); });
+  addEventListener("storage", (e) => { if (!e.key || (e.key.startsWith("ao17:") && e.key !== LS)) renew(); });
   window.AO17FormatLib = { state: S, tab, show, done, get audio() { return au; }, get now() { return cur; } };   // тесттер үшін
 })();

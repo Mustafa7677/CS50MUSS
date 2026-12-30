@@ -64,6 +64,12 @@ test("сегіз қанат: қатар мазмұны бар академияд
     expect(main.includes('id="class"'), id).toBe(ready.length > 0);
     if (!ready.length) { expect(main, id).not.toMatch(/exam\.html|review\.html|id="audio"/); continue; }
     seen++;
+    // сынып: тақта режимі мен дайын жоспар дәл осы академияның форматы бар сабағынан ашылады
+    const cls = main.slice(main.indexOf('id="class"')), t = cls.match(/href="([a-z]\d+)\.html\?taqta=1"/);
+    expect(ready.map((r) => r[1]), id).toContain(t && t[1]);
+    expect(cls, id).toContain(`komekshi.html?lesson=${id}/${t[1]}"`);
+    // модуль атауы өз нөмірімен қайшы келмейді («3. 2-модуль: ...» болмайды)
+    expect(main, id).not.toMatch(/<h3>\d+-модуль/);
     expect(uniq(wall.map((m) => m[3])).length, id).toBe(wall.length);
     for (const [, f, a, k] of wall) {
       const p = path.join(ROOT, "academy", id, f);
@@ -76,7 +82,7 @@ test("сегіз қанат: қатар мазмұны бар академияд
     const tr = [...main.matchAll(/<a href="([^"]+)" data-tr="([^"]+)" data-d="([\d.]+)"/g)];
     if (tr.length) {
       expect(+main.match(/(\d+) бөлім, (\d+) минут/)[1], id).toBe(tr.length);
-      for (const [, src] of tr) expect(fs.existsSync(path.join(ROOT, "academy", id, src)), `${id} ${src}`).toBe(true);
+      for (const [, src] of tr) expect(fs.existsSync(path.join(ROOT, "academy", id, src.split("?")[0])), `${id} ${src}`).toBe(true);
       expect(main, id).toContain("Дауыс жасанды");
     }
   }
@@ -149,7 +155,7 @@ test("оралған оқушы: «Жалғастыру», прогресс, ж�
 
 test("«Жолда тыңда»: басқанша жүктелмейді, ойнайды, жылдамдығы мен орны сақталады, тізім мен түрі ауысады", async ({ page }) => {
   const errs = collectErrors(page), mp3 = [];
-  page.on("request", (r) => { if (/\.mp3$/.test(r.url())) mp3.push(r.url()); });
+  page.on("request", (r) => { if (/\.mp3(\?|$)/.test(r.url())) mp3.push(r.url()); });
   await page.goto(hub("business") + "#audio");
   const pl = page.locator(".hb-pl"), saved = () => page.evaluate(() => ((JSON.parse(localStorage.getItem("ao17:business") || "{}").fmt || {}).pl) || null);
   await expect(pl).toBeVisible();

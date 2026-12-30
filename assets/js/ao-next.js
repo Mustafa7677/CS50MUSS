@@ -21,8 +21,8 @@
   }
 
   /** signals: { now, assignments: [{title, due, href, done}], reviews: {n, title, href}, cards: {n, name, href, more}, courses: [{name, label, href, pct, at}],
-      lesson: {id, t, kk, wings, have, begun, href, at}, today, goal, streak, mistakes, active } -> [{id, title, why, href, cta}] (ең көбі 3).
-      cards - академиялардың карточкалары, lesson - академиядағы басталған не келесі сабақ (екеуін де ao-wings-me.js есептейді). */
+      lesson: {id, t, kk, wings, begun, href, quiz, at}, today, goal, streak, mistakes, active } -> [{id, title, why, href, cta}] (ең көбі 3).
+      cards - бүгін қайталайтын карточкалар (n - href ашатын беттегі саны, more - басқа сабақтардағысы), lesson.quiz - беттегі тесттің зәкірі ("" - тесті жоқ), lesson - академиядағы басталған не келесі сабақ (екеуін де ao-wings-me.js есептейді). */
   function plan(s) {
     s = s || {};
     var now = s.now || Date.now(), out = [];
@@ -35,7 +35,7 @@
     // қайталау: дағдылар (IELTS, SAT) мен академия карточкалары; көбі бірінші тұрады, екіншісі «жалғастырудан» кейін
     var rv = obj(s.reviews), cd = obj(s.cards), again = [];
     if (rv.n > 0) again.push({ n: rv.n, id: "review", title: rv.n === 1 ? "Бір дағдыны қайталау" : plural(rv.n, "дағдыны қайталау"), why: "Аралықпен қайталау уақыты келді" + (rv.title ? ": " + rv.title : "") + ". Қайталау есте ұзақ сақтайды.", href: rv.href || "academy/study.html#st-review", cta: "Қайталау" });
-    if (cd.n > 0) again.push({ n: cd.n, id: "cards", title: plural(cd.n, "карточканы қайталау"), why: (cd.name ? cd.name + ": " : "") + "бүгін қайталайтын күні келді." + (cd.more > 0 ? " Тағы " + cd.more + " академияда да карточка күтіп тұр." : ""), href: cd.href || "academies.html", cta: "Карточкаларды ашу" });
+    if (cd.n > 0) again.push({ n: cd.n, id: "cards", title: plural(cd.n, "карточканы қайталау"), why: (cd.name ? cd.name + ": " : "") + "бүгін қайталайтын күні келді." + (cd.more > 0 ? " Басқа сабақтарда тағы " + cd.more + " карточка күтіп тұр." : ""), href: cd.href || "academies.html", cta: "Карточкаларды ашу" });
     again.sort(function (a, b) { return b.n - a.n; });
     if (again[0]) out.push(again[0]);
     // жалғастыру: академиядағы сабақ пен курс; соңғы ашылғаны бірінші
@@ -46,7 +46,7 @@
     }
     if (L.href) {
       var w = +L.wings || 0, name = "«" + L.t + "»", at = +L.at || 0;
-      if (L.begun && w >= 3) go.push({ at: at, id: "test", title: name + ": " + w + " қанат көтерілді, шаңырақ қалды", why: L.kk + ". Сабақ тестін тапсырсаң, үйдің төбесі орнына қонады.", href: L.href + "#quiz", cta: "Тестке өту" });
+      if (L.begun && w >= 3 && L.quiz !== "") go.push({ at: at, id: "test", title: name + ": " + w + " қанат көтерілді, шаңырақ қалды", why: L.kk + ". Сабақ тестін тапсырсаң, үйдің төбесі орнына қонады.", href: L.href + (L.quiz || "#quiz"), cta: "Тестке өту" });
       else if (L.begun) go.push({ at: at, id: "lesson", title: name + " сабағын жалғастыру", why: L.kk + ". " + (w ? w + " қанат көтерілді, келесісін өзің таңда." : "Сабақ басталған, тесті әлі тапсырылмаған."), href: L.href, cta: "Жалғастыру" });
       else go.push({ at: at, id: "lesson", title: "Келесі сабақ: " + name, why: L.kk + ". Алдыңғы сабағың өтілген.", href: L.href, cta: "Сабақты ашу" });
     }
@@ -82,12 +82,12 @@
   function academies(R) {
     var out = { cards: {}, lesson: {}, active: false, course: 0 };
     if (!R || !R.started) return out;
-    var A = R.started.filter(function (a) { return a.type !== "course"; }), due = A.filter(function (a) { return a.due > 0; }).sort(function (a, b) { return b.due - a.due; });
+    var A = R.started.filter(function (a) { return a.type !== "course"; }), due = R.started.filter(function (a) { return a.due > 0; }).sort(function (a, b) { return b.dueN - a.dueN; });
     out.active = A.length > 0;
     out.course = Math.max.apply(null, [0].concat(R.started.filter(function (a) { return a.type === "course"; }).map(function (a) { return a.last; })));
-    if (due.length) out.cards = { n: R.due, name: due[0].kk, href: due[0].dueHref, more: due.length - 1 };
+    if (due.length) out.cards = { n: due[0].dueN, name: due[0].kk, href: due[0].dueHref, more: R.due - due[0].dueN };
     var begun = A.filter(function (a) { return a.cur && a.cur.kind === "begun"; }).sort(function (a, b) { return b.cur.at - a.cur.at; })[0], x = begun || A.filter(function (a) { return a.cur; })[0];
-    if (x) out.lesson = { id: x.cur.id, t: x.cur.t, kk: x.kk, wings: x.cur.w.length, begun: !!begun, href: x.cur.href, at: begun ? x.cur.at : x.last };
+    if (x) out.lesson = { id: x.cur.id, t: x.cur.t, kk: x.kk, wings: x.cur.w.length, begun: !!begun, href: x.cur.href, quiz: x.type === "skill" ? "#quiz" : x.type === "cs" ? "#s-l" : "", at: begun ? x.cur.at : x.last };
     return out;
   }
   /** getItem - localStorage.getItem сияқты; courses - CS50KZ.courseRows() (бетте ғана); assignments - бар болса; me - AO17Me.read() нәтижесі (бар болса). */

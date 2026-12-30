@@ -76,7 +76,7 @@ test("академия карточкалары: қайталау қатарын
   const c = N.plan(Object.assign({ now: NOW }, s))[0];
   assert.strictEqual(c.href, "academy/business/review.html");
   assert.match(c.title, /^7 карточка/);
-  assert.match(c.why, /Тағы 1 академияда/);
+  assert.match(c.why, /Басқа сабақтарда тағы 1 карточка/);
   assert.deepStrictEqual(ids(Object.assign({}, s, { assignments: [{ title: "Т", due: NOW + DAY }] })), ["assign", "cards", "continue"]);
 });
 
@@ -91,6 +91,9 @@ test("басталған сабақ: 3 қанаттан кейін тестке,
   assert.deepStrictEqual(p.map((x) => x.id), ["continue", "goal", "lesson"]);
   assert.strictEqual(p[2].href, "academy/business/b03.html");
   assert.match(p[2].why, /2 қанат көтерілді/);
+  // беттегі тесттің зәкірі академияға қарай; тесті жоқ бетте «тестке өту» айтылмайды
+  assert.strictEqual(N.plan({ now: NOW, lesson: Object.assign({}, L, { quiz: "#s-l" }) })[0].href, "academy/business/b03.html#s-l");
+  assert.deepStrictEqual(ids({ lesson: Object.assign({}, L, { quiz: "" }), active: true, today: 9 }), ["lesson"]);
   p = N.plan({ now: NOW, lesson: Object.assign({}, L, { begun: false, wings: 0 }), active: true, today: 9 });
   assert.match(p[0].title, /^Келесі сабақ/);
 });

@@ -632,7 +632,8 @@ def lesson_html(L, plan_by_id, prev_l, next_l):
     toc = ('<li><a href="#s-film" data-k="▶">Кино-түсіндіру</a></li>' + ('<li><a href="#s-comic" data-k="•">Комикс</a></li>' if comic_html else '')
            + "".join(f'<li><a href="#s-{k}" data-k="{k.upper()}">{E(t)}</a></li>'
                      + "".join(f'<li class="ad-toc"><a href="#{a}" data-k="{lv}">{E(tt)}</a></li>' for a, lv, tt in dtoc.get(k, ()))
-                     for k, t in SECTIONS))
+                     for k, t in SECTIONS)
+           + ('<li><a href="#wl-play" data-k="•">Ойын мен карточка</a></li>' if LITE.get(L["id"]) else ''))
     nav = (f'<nav class="ac-pager">' + (f'<a href="{prev_l["slug"]}.html">← {E(prev_l["title"])}</a>' if prev_l else '<span></span>')
            + f'<a href="../index.html#{L["moduleId"]}">Модуль картасы</a>' + (f'<a href="{next_l["slug"]}.html">{E(next_l["title"])} →</a>' if next_l else '<span></span>') + "</nav>")
     D8, sty, short = LITE.get(L["id"]), WL.style_of("cs"), L["id"].split(".", 1)[1]
@@ -982,7 +983,7 @@ def study_html(lessons):
     {sec("st-review", "Қайталау жоспары", "Аралықпен қайталау: дұрыс жауаптан кейін аралық ұзарады (1, 2, 4, 8, 16 күн), қатеден кейін қайта басынан.")}
     {sec("st-skills", "Дағдылар картасы")}
     {sec("st-hard", "Қиындық тудыратын ұғымдар")}
-    {sec("st-notebook", "Қателер дәптері", "Әр қатенің себебі - зертхана берген түсіндірме. Қайта оқып, сол зертханаға оралыңыз.")}
+    {sec("st-notebook", "Қателер дәптері", "Әр қатенің себебі - зертхана берген түсіндірме. Қайта оқып, сол зертханаға орал.")}
     {sec("st-history", "Оқу тарихы")}
     <section class="ac-sec st-sec"><h2>Прогресті сақтау</h2>
       <p class="lab-row"><button type="button" class="btn gold" id="st-export">Экспорт (JSON)</button>

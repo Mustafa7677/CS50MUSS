@@ -439,10 +439,10 @@ LESSONS = [
                       ["Кезекпен (6 с) және қатар (3 с) жүктеу уақыты дұрыс есептелген", "Міндетті емес сұраныстың қатесі басқаларын тоқтатпайды",
                        "Әр await-тің неге керек екені түсіндірілген", "Уақыт шегі (timeout) қойылған"]),
         "debug": ("Пайдаланушы «Сақтау»-ды басқанда экран бірден жабылады, ал желі жоқ болса, дерек жоғалады және ешқандай хабар шықпайды. Себебі?",
-                  "void onSavePressed() {\n  saveHabit(habit);          // Future<void> қайтарады\n  Navigator.pop(context);   // экранды жабу\n}",
-                  "<ul><li><b>await жоқ:</b> saveHabit аяқталуын ешкім күтпейді, экран бірден жабылады.</li>"
+                  "Future<void> onSavePressed() async {\n  saveHabit(habit);          // Future<void> қайтарады\n  Navigator.pop(context);   // экранды жабу\n}",
+                  "<ul><li><b>await жоқ:</b> функция async деп жазылған, бірақ saveHabit аяқталуын ешкім күтпейді, экран бірден жабылады.</li>"
                   "<li><b>Қате ұсталмайды:</b> желі қатесі try/catch-сыз Future ішінде қалады, пайдаланушы білмейді.</li>"
-                  "<li><b>Түзету:</b> функцияны <code>async</code> етіп: <code>try { await saveHabit(habit); if (!context.mounted) return; Navigator.pop(context); } catch (e) { showError(...); }</code></li>"
+                  "<li><b>Түзету:</b> <code>try { await saveHabit(habit); if (!context.mounted) return; Navigator.pop(context); } catch (e) { showError(...); }</code></li>"
                   "<li><b>Неге context.mounted:</b> күтіп тұрғанда пайдаланушы экраннан шығып кетуі мүмкін. Онда context жарамсыз, оны await-тен кейін қолданбас бұрын тексереміз.</li></ul>"),
         "quiz": [
             ("Бір isolate ішінде Dart коды неше ағында орындалады?", ["Бір ағында, кезекпен", "Ядро қанша болса, сонша", "Әр Future-ға бөлек ағында"], 0, "async кодты басқа ағынға көшірмейді, тек кезекке қояды. Бір isolate - бір ағын және бір event loop; параллель есептеуге бөлек isolate керек."),

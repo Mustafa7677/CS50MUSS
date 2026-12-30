@@ -7,7 +7,12 @@
   const DAYS = [0, 1, 3, 7, 14, 30];
   const day = (d) => { const x = new Date(Date.now() + (d || 0) * 864e5); return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const box = (c) => Math.max(0, Math.min(5, +(c || {}).box || 0));
-  const step = (c, g) => (g === 0 ? 1 : g === 1 ? Math.max(1, box(c)) : Math.min(5, box(c) + 1));
+  const grade = (c, g) => {   // кезегі келмеген карточка алға жылжымайды (ao-wings.js-тегі ереже)
+    const n = (+(c || {}).n || 0) + 1;
+    if (g && box(c) && c.due > day() && c.due <= day(DAYS[5])) return { box: box(c), due: c.due, n };
+    const b = g === 0 ? 1 : g === 1 ? Math.max(1, box(c)) : Math.min(5, box(c) + 1);
+    return { box: b, due: day(DAYS[b]), n };
+  };
   const when = (n) => (n <= 0 ? "бүгін" : n === 1 ? "ертең" : `${n} күннен кейін`);
   const gap = (iso) => Math.round((Date.parse(iso) - Date.parse(day())) / 864e5);
 
@@ -23,7 +28,7 @@
         <div class="wl-f" tabindex="-1" data-front><b${D.aid === "en" ? ' lang="en"' : ""}>${esc(c[1])}</b>${c[2] ? `<span>${esc(c[2])}</span>` : ""}</div>
         <button type="button" class="btn gold" data-open>Жауабын ашу</button>
         <div class="wl-bk" data-back hidden><p>${esc(c[3])}</p>${c[4] ? `<small>${esc(c[4])}</small>` : ""}</div>
-        <p class="wl-g" data-grade hidden>${["Білмедім", "Қиналдым", "Білдім"].map((t, g) => `<button type="button" data-g="${g}">${t}<small>${when(DAYS[step(s, g)])}</small></button>`).join("")}</p></div>`;
+        <p class="wl-g" data-grade hidden>${["Білмедім", "Қиналдым", "Білдім"].map((t, g) => `<button type="button" data-g="${g}">${t}<small>${when(gap(grade(s, g).due))}</small></button>`).join("")}</p></div>`;
       if (focus) $("[data-front]").focus({ preventScroll: true });
     }
     function open() {
@@ -34,7 +39,7 @@
     }
     function mark(g) {
       const i = q.shift(), k = id(D.cards[i]);
-      api.put((f) => { const s = api.sub(f, "srs"), b = step(s[k], g); s[k] = { box: b, due: day(DAYS[b]), n: (+(s[k] || {}).n || 0) + 1 }; plan[k] = s[k].due; });
+      api.put((f) => { const s = api.sub(f, "srs"); s[k] = grade(s[k], g); plan[k] = s[k].due; });
       if (g === 0) q.push(i); else done++;   // білмегені осы отырыста қайта келеді
       draw(true);
     }

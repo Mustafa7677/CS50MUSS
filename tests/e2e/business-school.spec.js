@@ -53,11 +53,11 @@ test("прогресс «ao17:business» кілтінде: тест пен ті�
   const qs = page.locator(".mk-q");
   const ans = await qs.evaluateAll((fs) => fs.map((f) => f.getAttribute("data-a")));
   await qs.nth(0).locator(`input:not([value="${ans[0]}"])`).first().check();
-  await page.getByRole("button", { name: "Тексеру" }).click();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(qs.nth(0)).toHaveClass(/is-bad/);
   await expect(qs.nth(0).locator(".mk-why")).toBeVisible();
   for (let i = 0; i < 4; i++) await qs.nth(i).locator(`input[value="${ans[i]}"]`).check();
-  await page.getByRole("button", { name: "Тексеру" }).click();
+  await page.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(page.locator("[data-mk-qres]")).toHaveText("4 / 4 дұрыс. Сабақ аяқталды ✓");
   await page.goto("academy/business/b02.html");
   await page.locator(".mk-cl input").first().check();

@@ -133,11 +133,11 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await page.goto("academy/mobile/m05.html");
   const p1 = page.locator('[data-tool="loop"] [data-p="0"]'), p4 = page.locator('[data-tool="loop"] [data-p="3"]');
   for (const o of ["1", "2", "3", "4"]) await p1.locator(`[data-o="${o}"]`).click();
-  await p1.getByRole("button", { name: "Тексеру" }).click();
+  await p1.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(p1.locator("[data-msg]")).toContainText("✗ Рет басқа");
   await p1.getByRole("button", { name: "Тазалау" }).click();
   for (const o of ["1", "4", "3", "2"]) await p1.locator(`[data-o="${o}"]`).click();
-  await p1.getByRole("button", { name: "Тексеру" }).click();
+  await p1.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(p1.locator("[data-msg]")).toContainText("✓ Дұрыс");
   await p1.getByRole("button", { name: "Қадамдап көру" }).click();
   await expect(p1.locator(".mb-stn")).toContainText("1 / 8");
@@ -145,7 +145,7 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await expect(p1.locator(".mb-stn")).toContainText("8 / 8");
   await expect(p1.locator(".mb-qs > div").nth(3).locator("li")).toHaveText(["1", "4", "3", "2"]);
   for (const o of ["a", "f", "c", "d", "b", "e"]) await p4.locator(`[data-o="${o}"]`).click();
-  await p4.getByRole("button", { name: "Тексеру" }).click();
+  await p4.getByRole("button", { name: "Тексеру", exact: true }).click();
   await expect(p4.locator("[data-msg]")).toContainText("✓ Дұрыс");
   await expect(page.locator('[data-tool="loop"] [data-n]')).toContainText("2 / 4");
   expect((await store(page)).loop.solved).toEqual({ p1: true, p4: true });

@@ -2,21 +2,21 @@
 // «Тақта режимі» (assets/js/ao-wings-class.js): бүкіл сабақ бір проекторда. Жоспар, слайдтар, пернелер, қол санау, үй тапсырмасының QR-коды,
 // соңғы партадан оқылатын көлем, 4:3 проектор мен телефон, бет өз қалпына қайтады, сынып туралы ештеңе сақталмайды.
 const { test, expect } = require("@playwright/test");
-const fs = require("fs");
+const fs = require("fs"), path = require("path");
 const { blockFonts, collectErrors } = require("../support/helpers");
 const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const axe = (page) => page.evaluate(async () => (await window.axe.run(document.querySelector(".wt"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
   .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes[0].html.slice(0, 140)}`));
-/** Беттегі батырма ao-wings.js-ке тәуелді: мұнда скрипттің өзін ғана тексереміз (ол ?taqta барда өзі ашылады). */
+/** Мекенжаймен ашылуы: ao-wings.js ?taqta барда файлды өзі жүктейді, тест ештеңе қоспайды. */
 async function openClass(page, url) {
   await page.goto(url);
-  await page.waitForFunction(() => window.AO17Wings || !document.getElementById("wg-data"));
-  if (!(await page.evaluate(() => !!window.AO17Class))) await page.addScriptTag({ url: await page.evaluate(() => document.querySelector('script[src*="assets/js/"]').src.replace(/assets\/js\/.*/, "assets/js/ao-wings-class.js")) });
   await expect(page.locator(".wt")).toBeVisible();
+  expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
 }
 const step = (page) => page.locator(".wt-rail [aria-current=step]");
 test.beforeEach(async ({ context }) => { await blockFonts(context); });
-test.use({ viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" });
+// reducedMotion тек contextOptions арқылы беріледі: онсыз axe слайдты кіру анимациясының ортасында (мөлдір күйінде) өлшейді
+test.use({ viewport: { width: 1366, height: 768 }, contextOptions: { reducedMotion: "reduce" } });
 
 test("20 минуттық сабақ пернемен басынан соңына дейін: әр слайд сыяды, жазуы 28px-тен кіші емес, ештеңе сақталмайды", async ({ page }) => {
   test.setTimeout(120_000);
@@ -83,26 +83,74 @@ test("қол санау: жағдаятта ең көп дауыс алған н
   await expect(page.locator(".wt-qi svg")).toBeVisible();
 });
 
-test("пернелер: Esc жауып, фокусты батырмаға қайтарады; N ескертуді жасырады; Tab терезеден шықпайды; қайта ашқанда сол слайд", async ({ page }) => {
-  await openClass(page, "academy/finance/f07.html?taqta=1");
+test("сабақ бетіндегі батырма: файл басылғанда ғана жүктеледі, Esc фокусты батырмаға қайтарады; N ескертуді жасырады; Tab терезеден шықпайды; қайта ашқанда сол слайд", async ({ page }) => {
+  const got = [];
+  page.on("request", (r) => { if (/ao-wings-class\./.test(r.url())) got.push(r.url().split("/").pop()); });
+  await page.goto("academy/finance/f07.html");
+  const go = page.locator("#synyp [data-taqta]"), box = page.locator(".wt");
+  await expect(go).toBeVisible();
+  expect(got).toEqual([]);
+  await go.click();
+  await expect(box).toBeVisible();
+  expect(got.length).toBeGreaterThan(0);
   expect(await page.locator(".wt [data-wtm][aria-pressed=true]").innerText()).toBe("45 минут");
   await page.keyboard.press("Escape");
-  await expect(page.locator(".wt")).toHaveCount(0);
-  const link = page.locator(".topbar a").first();
-  await link.focus();
-  await page.evaluate(() => { AO17Class.open(); });
-  await expect(page.locator(".wt")).toBeVisible();
+  await expect(box).toHaveCount(0);
+  await expect(go).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(box).toBeVisible();
   for (let i = 0; i < 25; i++) { await page.keyboard.press(i % 4 ? "Tab" : "Shift+Tab"); expect(await page.evaluate(() => !!document.activeElement.closest(".wt") || document.activeElement === document.body)).toBe(true); }
   await page.locator('[data-wta="begin"]').click();
   await page.keyboard.press("PageDown"); await page.keyboard.press("PageDown");
   await expect(step(page)).toContainText("Фильм");
   await page.keyboard.press("n");
   await expect(page.locator(".wt-note")).toBeHidden();
-  await page.evaluate(() => AO17Class.close());
-  await expect(link).toBeFocused();
-  await page.evaluate(() => { AO17Class.open(); });
+  await page.locator('[data-wta="close"]').click();
+  await expect(go).toBeFocused();
+  await go.click();
   await expect(step(page)).toContainText("Фильм");
   await expect(page.locator(".wt-note")).toBeHidden();
+});
+
+test("мекенжай: ?taqta=1 - 45 минут, ?taqta=20 - 20 минут; жапқанда мекенжай тазарады, бет орнында қалады", async ({ page }) => {
+  for (const [q, m] of [["1", "45 минут"], ["20", "20 минут"]]) {
+    await openClass(page, "academy/finance/f07.html?taqta=" + q);
+    expect(await page.locator(".wt [data-wtm][aria-pressed=true]").innerText()).toBe(m);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".wt")).toHaveCount(0);
+    expect(page.url()).toMatch(/f07\.html$/);
+    await expect(page.locator("h1").first()).toBeVisible();
+  }
+});
+
+test("академия түсімен жазылған мәтін барлық академияда екі тақырыпта да 4,5:1-ден кем емес", async ({ page }) => {
+  await openClass(page, "academy/business/b01.html?taqta=20");
+  const root = path.join(__dirname, "../.."), cols = new Set();
+  for (const d of fs.readdirSync(path.join(root, "academy"))) {
+    const f = path.join(root, "academy", d, "index.html");
+    if (!fs.existsSync(f)) continue;
+    const m = /--a:\s*(#[0-9a-f]{6});\s*--a2:\s*(#[0-9a-f]{6})/i.exec(fs.readFileSync(f, "utf8"));
+    if (m) cols.add(m[1] + " " + m[2]);
+  }
+  expect(cols.size).toBeGreaterThan(12);
+  const bad = await page.evaluate((cols) => {
+    const box = document.querySelector(".wt"), probe = document.createElement("i"), out = [], cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    box.append(probe);
+    // Фон үстіне салынған түстің нақты пикселі: color-mix-ті браузердің өзі есептейді
+    const px = (...cs) => { cx.clearRect(0, 0, 1, 1); cs.forEach((c) => { probe.style.color = c; cx.fillStyle = getComputedStyle(probe).color; cx.fillRect(0, 0, 1, 1); }); return cx.getImageData(0, 0, 1, 1).data; };
+    const lum = (d) => [.2126, .7152, .0722].reduce((s, k, i) => { const v = d[i] / 255; return s + k * (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0);
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+    for (const th of ["light", "dark"]) {
+      document.documentElement.dataset.theme = th;
+      for (const c of cols) {
+        const [a, a2] = c.split(" "); box.style.setProperty("--a", a); box.style.setProperty("--a2", a2);
+        const ink = px("var(--in)");
+        for (const [n, ...bg] of [["фон", "var(--bg)"], ["парақ", "var(--surface)"], ["рең", "var(--tint)"], ["дауыс жолағы", "var(--surface)", "color-mix(in srgb, var(--a2) 20%, transparent)"]]) { const r = ratio(ink, px(...bg)); if (r < 4.5) out.push(`${th} ${c} ${n}: ${r.toFixed(2)}`); }
+      }
+    }
+    return out;
+  }, [...cols]);
+  expect(bad).toEqual([]);
 });
 
 for (const [w, h, theme] of [[1366, 768, "light"], [1024, 768, "dark"], [390, 844, "light"], [360, 740, "dark"]]) {
@@ -128,5 +176,28 @@ for (const [w, h, theme] of [[1366, 768, "light"], [1024, 768, "dark"], [390, 84
     await page.locator('.wt-rail [aria-label^="Шығу сұрағы"]').evaluate((b) => b.click());
     await page.keyboard.press("PageDown");
     await expect(page.locator(".wt-rv")).toBeInViewport({ ratio: .9 });
+    expect(await axe(page), "жауабы ашылған сұрақ").toEqual([]);
   });
 }
+
+// Сызба түсіндірмесі шыққанда кішірейеді, бірақ қиылмайды; екі нұсқалы сұрақта санау батырмасы мәтіннің үстіне шықпайды
+test("сызба екі күйде де толық көрінеді, проектор 16:9 және 4:3", async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const [w, h] of [[1366, 768], [1024, 768]]) for (const u of ["finance/f07", "agi/a01", "agi/a03", "future/f06"]) {
+    await page.setViewportSize({ width: w, height: h });
+    await openClass(page, `academy/${u}.html?taqta=45`);
+    await page.locator('[data-wta="begin"]').click();
+    await page.keyboard.press("PageDown");
+    const clash = await page.evaluate(() => [...document.querySelectorAll(".wt-o li")].some((li) => { const r = document.createRange(); r.selectNodeContents(li.querySelector(".wt-tx")); return r.getBoundingClientRect().right > li.querySelector(".wt-n").getBoundingClientRect().left; }));
+    expect(clash, `${u} ${w}`).toBe(false);
+    await page.locator('.wt-rail [aria-label^="Сызба"]').click();
+    for (const at of ["алдымен", "түсіндірмесімен"]) {
+      await expect.poll(() => page.evaluate(() => {
+        const x = document.querySelector(".wt-box"), b = x.getBoundingClientRect(), out = [];
+        x.querySelectorAll("svg, li, b, span, p").forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.top < b.top - 2 || r.bottom > b.bottom + 2 || r.left < b.left - 2 || r.right > b.right + 2)) out.push(e.tagName + " " + e.textContent.slice(0, 20)); });
+        return out;
+      }), { message: `${u} ${w}x${h} ${at}` }).toEqual([]);
+      if (at === "алдымен") { await page.keyboard.press("PageDown"); await expect(page.locator(".wt-rv")).toBeVisible(); }
+    }
+  }
+});
