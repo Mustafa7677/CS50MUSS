@@ -7,11 +7,12 @@ const KEYS = ["cs50kz:progress", "cs50kz:days", "cs50kz:goal", "cs50kz:cloud", "
   "cs50kz:trace", "cs50kz:exam-run", "cs50kz:mixed-best", "cs50kz:weeks-won", "check:/lectures/week-1.html:t1"];
 const VALUES = { "бұзылған JSON": "{не JSON", null: "null", "жол": '"x"', "сан": "42", "тізім": "[1,2]", "қате пішін": '{"read":"x","quiz":[1],"last":5,"name":{"a":1},"qs":3}' };
 
-const LANES = 4;   // бет мыңнан асады: төрт қойынды қатар жүреді, әрқайсысының жады бөлек
+const PARTS = 2, LANES = 4;   // бет мыңнан асады: әр түр екі тестке бөлінген, әр тестте төрт қойынды қатар жүреді, әрқайсысының жады бөлек
 
-for (const [kind, val] of Object.entries(VALUES)) {
-  test(`бүлінген жад (${kind}): барлық беттер қатесіз ашылады`, async ({ browser }) => {
-    test.setTimeout(Math.max(180_000, PAGES.length * 5_000)); // бет саны өскен сайын уақыт шегі де өседі
+for (const [kind, val] of Object.entries(VALUES)) for (let part = 0; part < PARTS; part++) {
+  const LIST = PAGES.filter((_u, i) => i % PARTS === part);
+  test(`бүлінген жад (${kind}, ${part + 1}/${PARTS}): барлық беттер қатесіз ашылады`, async ({ browser }) => {
+    test.setTimeout(Math.max(180_000, LIST.length * 5_000)); // бет саны өскен сайын уақыт шегі де өседі
     const bad = [];
     await Promise.all(Array.from({ length: LANES }, async (_, lane) => {
       const c = await browser.newContext();
@@ -21,7 +22,7 @@ for (const [kind, val] of Object.entries(VALUES)) {
       }, [KEYS, val]);
       const p = await c.newPage();
       const errs = collectErrors(p);
-      for (const url of PAGES.filter((_u, i) => i % LANES === lane)) {
+      for (const url of LIST.filter((_u, i) => i % LANES === lane)) {
         errs.length = 0;
         await p.goto(url);
         await settleLogin(p, url);

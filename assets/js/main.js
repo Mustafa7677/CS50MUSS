@@ -1074,6 +1074,25 @@
       else if (e.key === "Tab" && t.dataset.tabfree) e.stopImmediatePropagation();
       else if (e.key !== "Shift") delete t.dataset.tabfree;
     }, true);
+    // Tab, Shift+Tab: фокустағы элемент жабысқақ жолақтың астында қалмайды (WCAG 2.4.11). CSS-тегі scroll-margin жетпейді:
+    // Chromium-ның бірқатар нұсқасы оны «элемент экранда тұр ма» дегенде есептемейді де, бетті жылжытпайды
+    const BARS = ".lbar, .wg-nav, .g-search, .acat-tools, .l3-secnav, .mx-filter, .ubt-bar, .qz-bar, .stu-nav, .ss-bar, .rt-bar, .xl-run-h";
+    const clearBars = (t) => {
+      const r = t.getBoundingClientRect(), H = window.innerHeight / 2;
+      if (!r.height || r.bottom <= 0 || r.top > H || r.height > H) return;   // алыстағысын браузер өзі ортаға әкеледі
+      const bars = [...document.querySelectorAll(BARS)];
+      if (!bars.length) return;
+      for (let p = t; p && p !== document.body; p = p.parentElement) if (/fixed|sticky/.test(getComputedStyle(p).position)) return;   // шапка, ашық терезе, жолақтың өзі
+      let low = 0;
+      bars.forEach((n) => {
+        const s = getComputedStyle(n), b = n.getBoundingClientRect();
+        if (s.position === "sticky" && b.height && b.top <= parseFloat(s.top) + 1 && r.left < b.right && r.right > b.left) low = Math.max(low, b.bottom);
+      });
+      if (r.top < low + 4) window.scrollBy({ top: r.top - low - 14, behavior: "instant" });
+    };
+    let tabbing = false;
+    document.addEventListener("keydown", (e) => { if (e.key === "Tab") { tabbing = true; setTimeout(() => { tabbing = false; }, 0); } }, true);
+    document.addEventListener("focusin", (e) => { if (tabbing) clearBars(e.target); });
     document.addEventListener("keydown", (e) => {
       const el = document.activeElement, typing = /INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable;
       if ((e.key === "k" || e.key === "K" || e.key === "қ" || e.key === "л") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); open(); }

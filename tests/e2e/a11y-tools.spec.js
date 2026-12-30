@@ -159,6 +159,29 @@ test("Shift+Tab-пен кері жүргенде фокустағы элемен
   await c.close();
 });
 
+test("жабысқақ жолағы бар беттерде кері жүргенде фокустағы элементті жолақ жаппайды: пән тізімі, 3D зертхана, сөздік", async ({ browser }) => {
+  test.slow();
+  const c = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" });
+  await blockFonts(c);
+  const bad = [];
+  await Promise.all([["math/index.html", ".mx-filter", 140], ["academy/3d/index.html", ".l3-secnav", 120], ["glossary.html", ".g-search", 60]].map(async ([u, q, n]) => {
+    const p = await c.newPage();
+    await p.goto(u);
+    await expect(p.locator(q)).toBeVisible();
+    await p.locator(".footer a").last().focus();
+    for (let i = 0; i < n; i++) {
+      await p.keyboard.press("Shift+Tab");
+      const r = await p.evaluate((sel) => {
+        const e = document.activeElement, bar = document.querySelector(sel), b = e.getBoundingClientRect(), s = bar.getBoundingClientRect();
+        return b.height && !bar.contains(e) && b.top >= s.top - 1 && b.bottom <= s.bottom + 1 && b.left < s.right && b.right > s.left ? `${e.tagName} «${e.textContent.trim().slice(0, 24)}» y=${Math.round(b.top)}` : "";
+      }, q);
+      if (r) bad.push(`${u}: ${r}`);
+    }
+  }));
+  expect(bad).toEqual([]);
+  await c.close();
+});
+
 test("телефонда ішінде айналатын кесте, код пен сызба пернетақтамен де ашылады, тыңдау батырмасының аты жазуынан басталады", async ({ browser }) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await blockFonts(c);
