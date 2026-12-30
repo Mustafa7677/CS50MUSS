@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 1-сабақ: Селектор, түс және қаріп - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 1-сабақ: Селектор, түс және қаріп - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 1-сабақ. Стиль файлын қосу, элементті таңдау, түс пен қаріпті баптау.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-7.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-7.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 1-сабақ: Селектор, түс және қаріп - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-7.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 1-сабақ. Стиль файлын қосу, элементті таңдау, түс пен қаріпті баптау.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="1">
+        <div class="num">CSS · 1-сабақ</div>
+        <h1>Селектор, түс және қаріп</h1>
+        <p>HTML бетте не жазылғанын белгілейді, ал оның қалай көрінетінін CSS шешеді. Осы сабақта бетке стиль файлын қосып, керек элементті дәл таңдап, түсі мен қарпін өзің баптайсың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 65 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-7" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-7" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#link" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#link" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>13 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Стиль файлын бетке қосып, алғашқы ережелерді жазу</li><li>Элементті тегі, класы, <code>id</code> мәні және орны бойынша таңдау</li><li>Түсті hex, <code>rgb()</code> және <code>hsl()</code> түрінде жазып, контрастын бағалау</li><li>Мәтінді оқуға жайлы ету: қаріп, көлем, жол биіктігі</li></ul></div>
+
+<h2 id="link">Мазмұн бөлек, көрініс бөлек</h2>
+<p>HTML кезеңінде жазған беттеріңнің бәрі бір-біріне ұқсайды: ақ фон, қара мәтін, бір қаріп. Ондай көріністі браузердің өзі таңдаған. Енді оны сен шешесің: HTML файлының қасына <code>style.css</code> деген екінші файл қосылады.</p>
+<figure class="wd-live" data-wd="w7-cinema" data-kind="web" data-view="page" data-h="250">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="kk"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Ауладағы кино&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Ауладағы кино&lt;/h1&gt;
+  &lt;p&gt;Сенбі, күн батқан соң. Экран - үйдің ақ қабырғасы.&lt;/p&gt;
+  &lt;p&gt;Көрпе мен термос ала кел.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">body {
+  background-color: #14213d;
+  color: #f1f5f9;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+h1 {
+  color: #ffd166;
+  font-size: 40px;
+}</code></pre></div>
+<figcaption><code>style.css</code> ішіндегі <code>#ffd166</code> орнына <code>tomato</code> жаз. Сосын <code>index.html</code> файлындағы <code>&lt;link&gt;</code> жолын өшіріп көр: мәтін қалады, көрініс кетеді.</figcaption>
+</figure>
+<p>HTML-де бір ғана жаңа жол бар: <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>. Ол <code>&lt;head&gt;</code> ішінде тұрады да, браузерге көріністі қай файлдан алу керегін айтады. <code>href</code> - файлға жол, сілтемедегідей жазылады.</p>
+<p>Екінші файл <strong>CSS</strong> (<span class="term-en">Cascading Style Sheets</span>) тілінде жазылған. Ол бірнеше <strong>ережеден</strong> тұрады. Соңғысына қарайық:</p>
+<pre data-lang="css"><code class="language-css">h1 {
+  color: #ffd166;
+  font-size: 40px;
+}</code></pre>
+<ul><li><code>h1</code> - <strong>селектор</strong> (<span class="term-en">selector</span>), ол стиль кімге тиетінін айтады.</li><li><code>color</code> мен <code>font-size</code> - <strong>қасиет</strong> (<span class="term-en">property</span>), олар нені өзгертетінін айтады. Мұнда мәтіннің түсі мен әріптің көлемі өзгереді.</li><li><code>#ffd166</code> мен <code>40px</code> - қасиеттің мәні. Қасиет пен мәннің арасына қос нүкте, әр жұптың соңына нүктелі үтір қойылады.</li></ul>
+<p>Сөзбен оқысаң: «бірінші деңгейлі тақырыптардың түсі сары, әрпі 40 пиксель болсын». Ал <code>body</code> ережесіндегі <code>background-color</code> фонды бояйды, <code>text-align</code> мәтінді ортаға қояды.</p>
+<div class="wd-predict" data-wd="w7-semicolon" data-kind="web" data-view="page">
+<p class="wd-q">Бірінші жолдың соңында нүктелі үтір жоқ. Абзац қандай болып шығады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Жарыс ертең басталады.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">p {
+  color: crimson
+  font-weight: bold;
+}</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w7-semicolon" value="0"> <span>Қызыл әрі қалың</span></label><label><input type="radio" name="w7-semicolon" value="1"> <span>Қызыл, бірақ жіңішке</span></label><label><input type="radio" name="w7-semicolon" value="2"> <span>Қара, бірақ қалың</span></label><label><input type="radio" name="w7-semicolon" value="3"> <span>Қара әрі жіңішке</span></label></fieldset>
+<div class="wd-why" hidden><p><code>font-weight: bold</code> қалың қаріп береді. Бірақ браузер мәнді нүктелі үтірге дейін оқиды, сондықтан <code>crimson font-weight: bold</code> дегеннің бәрі бір түстің атауы болып кетті. Ондай түс жоқ, браузер осы жазбаны тұтас тастап кетті, қалың қаріп те бірге жоғалды.</p></div>
+</div>
+<p>CSS-тің де қатеге мінезі HTML-дікіндей: хабар шықпайды, түсінбеген жазбасы ғана істемей қалады. Стильге ескерту де қалдыра аласың, ол <code>/*</code> пен <code>*/</code> арасына жазылады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>&lt;link&gt;</code> жолы тұр, ал бет өзгермейді. Көбіне <code>href</code> ішіндегі жол файлдың шын атауымен сәйкес келмейді: файл <code>css</code> бумасында жатыр немесе аты <code>styles.css</code>. Бас әріпке де қара: көп серверде <code>Style.css</code> пен <code>style.css</code> - екі бөлек файл.</p>
+</div>
+<h2 id="selectors">Кімге айтылды: селектор</h2>
+<p>Барлық абзац бірдей болса, <code>p</code> жеткілікті. Ал біреуін ғана бөлектегің келсе, оған атау бересің.</p>
+<figure class="wd-live" data-wd="w7-paper" data-kind="web" data-view="page" data-h="330">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2 id="top"&gt;Мектеп газеті&lt;/h2&gt;
+&lt;p class="date"&gt;14-сан, 12 қаңтар&lt;/p&gt;
+&lt;h3&gt;Волейболшылар финалда&lt;/h3&gt;
+&lt;p&gt;Қыздар командасы жартылай финалды 3:1 есебімен ұтты.&lt;/p&gt;
+&lt;p class="author"&gt;Жазған: Аружан&lt;/p&gt;
+&lt;h3&gt;Кітапханада жаңа сөре&lt;/h3&gt;
+&lt;p&gt;Комикстер енді бірінші қабатта тұр.&lt;/p&gt;
+&lt;p&gt;Жазған: Санжар&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">#top {
+  color: #9b2226;
+  font-size: 32px;
+}
+
+h3 {
+  color: #005f73;
+}
+
+.author, .date {
+  color: #5f6368;
+  font-size: 14px;
+}</code></pre></div>
+<figcaption>Екінші авторға да кішірек сұр көрініс бер: <code>index.html</code> ішінде соңғы абзацқа <code>class="author"</code> қос.</figcaption>
+</figure>
+<p><strong>Класс</strong> (<span class="term-en">class</span>) - өзің ойлап табатын атау. HTML-де ол <code>class="author"</code> болып атрибутқа жазылады, CSS-те алдына нүкте қойылады: <code>.author</code>. Бір класты қанша элементке берсең де болады, бір элементке бірнеше класс та беріледі: <code>class="author guest"</code>.</p>
+<p><code>id</code> болса, бір бетте бір-ақ рет тұрады, CSS-те оған <code>#</code> белгісімен жүгінеді. Оны сен сілтеме мен <code>&lt;label&gt;</code> үшін қолдандың. Көрініске класс алған ыңғайлы: ертең екінші сондай элемент қосылса, ережені қайта жазбайсың.</p>
+<table><thead><tr><th scope="col">Селектор</th><th scope="col">Кімді таңдайды</th></tr></thead><tbody><tr><td><code>h3</code></td><td>беттегі барлық <code>&lt;h3&gt;</code></td></tr><tr><td><code>.author</code></td><td><code>author</code> класы бар элементтің бәрі, тегі қандай болса да</td></tr><tr><td><code>#top</code></td><td><code>id="top"</code> жазылған жалғыз элемент</td></tr><tr><td><code>p.author</code></td><td><code>&lt;p&gt;</code> болсын, әрі <code>author</code> класы болсын</td></tr><tr><td><code>.author, .date</code></td><td>екеуі де: үтір бөлек екі селекторды қатар береді</td></tr></tbody></table>
+<p>Кейде элементке атау берудің қажеті жоқ, оның қай жерде тұрғаны жеткілікті.</p>
+<figure class="wd-live" data-wd="w7-hike" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;nav&gt;
+  &lt;a href="#plan"&gt;Жоспар&lt;/a&gt;
+  &lt;a href="#list"&gt;Керек-жарақ&lt;/a&gt;
+&lt;/nav&gt;
+&lt;main&gt;
+  &lt;h2 id="plan"&gt;Көлге жорық&lt;/h2&gt;
+  &lt;p&gt;Таңғы сегізде шығамыз. Не алу керегі &lt;a href="#list"&gt;тізімде&lt;/a&gt; тұр.&lt;/p&gt;
+  &lt;blockquote&gt;
+    &lt;p&gt;Былтыр жаңбыр жауды, плащ ұмытылмасын.&lt;/p&gt;
+  &lt;/blockquote&gt;
+  &lt;h3 id="list"&gt;Керек-жарақ&lt;/h3&gt;
+  &lt;p&gt;Су, бас киім, жылы көйлек.&lt;/p&gt;
+&lt;/main&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">nav a {
+  color: #b45309;
+  font-weight: bold;
+}
+
+main &gt; p {
+  font-size: 20px;
+}</code></pre></div>
+<figcaption><code>main &gt; p</code> ішіндегі <code>&gt;</code> белгісін өшіріп, бос орын қалдыр. Енді ескерту де үлкейді, неге?</figcaption>
+</figure>
+<p><code>nav a</code> дегендегі бос орын «ішінде» дегенді білдіреді: <code>&lt;nav&gt;</code> ішіндегі сілтемелер ғана қоңыр болды, абзацтағы сілтеме көк күйінде қалды. Мұны <strong>ұрпақ селекторы</strong> (<span class="term-en">descendant selector</span>) дейді, элемент қанша терең жатса да табылады.</p>
+<p><code>main &gt; p</code> - <strong>бала селекторы</strong> (<span class="term-en">child selector</span>). Ол тек тікелей ішіндегіні алады. Ескерту абзацы <code>&lt;main&gt;</code> ішінде тұр, бірақ екеуінің арасында <code>&lt;blockquote&gt;</code> бар, сондықтан оған тимейді.</p>
+<div class="wd-predict" data-wd="w7-space" data-kind="web" data-view="page">
+<p class="wd-q">Нүктенің алдында бос орын тұр: <code>li .new</code>. Қай мәтін қызыл болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;ul&gt;
+  &lt;li class="new"&gt;Шахмат үйірмесі&lt;/li&gt;
+  &lt;li&gt;Дойбы үйірмесі, &lt;span class="new"&gt;бос орын бар&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">li .new {
+  color: crimson;
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w7-space" value="0"> <span>«Шахмат үйірмесі» ғана</span></label><label><input type="radio" name="w7-space" value="1"> <span>«бос орын бар» ғана</span></label><label><input type="radio" name="w7-space" value="2"> <span>Екеуі де</span></label><label><input type="radio" name="w7-space" value="3"> <span>Екінші жол түгел</span></label></fieldset>
+<div class="wd-why" hidden><p><code>li .new</code> - «<code>&lt;li&gt;</code> ішінде жатқан, <code>new</code> класы бар элемент». Бірінші жолда класс <code>&lt;li&gt;</code> тегінің өзінде, ішінде емес. Оны да бояу үшін бос орынсыз <code>li.new</code> не жай <code>.new</code> жазылады.</p></div>
+</div>
+<p>Бір таңба мағынаны осылай өзгертеді. Мына екі ереженің бірі де істемей тұр:</p>
+<figure class="wd-live" data-wd="w7-clubs" data-kind="web" data-view="page" data-h="210">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Бос орын бар ма?&lt;/h3&gt;
+&lt;p class="free"&gt;Үстел теннисі: 6 орын бар.&lt;/p&gt;
+&lt;p&gt;Волейбол: &lt;span class="full"&gt;орын қалмады&lt;/span&gt;.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">free {
+  color: #1b7f4b;
+}
+
+p.full {
+  color: #b42318;
+}</code></pre></div>
+<figcaption>Екі селекторды түзет: <code>free</code> жазылған жол жасыл, <code>full</code> жазылған сөздер қызыл болуы керек. HTML-ге тиме.</figcaption>
+</figure>
+<p>Нүктесіз <code>free</code> сөзін браузер тег атауы деп түсінеді, ондай тег бетте жоқ. Ал <code>p.full</code> дегені - класы бар абзац, бізде класс оның ішіндегі <code>&lt;span&gt;</code> тегінде тұр.</p>
+<h2 id="colors">Түс</h2>
+<p><code>tomato</code>, <code>crimson</code> сияқты дайын атаулар жүзден асады, бірақ олармен керек реңді дәл айту қиын. Сондықтан түсті көбіне сандармен жазады. Мына төрт жолдың фоны бірдей:</p>
+<figure class="wd-live" data-wd="w7-same" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="a"&gt;tomato&lt;/p&gt;
+&lt;p class="b"&gt;#ff6347&lt;/p&gt;
+&lt;p class="c"&gt;rgb(255 99 71)&lt;/p&gt;
+&lt;p class="d"&gt;hsl(9 100% 64%)&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.a { background-color: tomato; }
+.b { background-color: #ff6347; }
+.c { background-color: rgb(255 99 71); }
+.d { background-color: hsl(9 100% 64%); }</code></pre></div>
+<figcaption><code>hsl</code> жазуындағы бірінші санды 9-дан 200-ге ауыстыр. Сосын үшінші санды 64%-дан 85%-ға көтер. Екеуі түстің несін өзгертті?</figcaption>
+</figure>
+<p>Экрандағы әр нүкте қызыл, жасыл, көк жарықтың қоспасы. <code>rgb(255 99 71)</code> сол үшеуінің күшін 0-ден 255-ке дейінгі санмен береді. Hex жазуы (<code>#ff6347</code>) - дәл сол үш сан, тек он алтылық жүйеде: <code>ff</code> - 255, <code>63</code> - 99, <code>47</code> - 71.</p>
+<p><code>hsl()</code> түсті адамша сипаттайды. Бірінші сан - реңк: шеңбердегі орны, 0 - қызыл, 120 - жасыл, 240 - көк. Екіншісі - қанықтық: 0% болса, сұр. Үшіншісі - ашықтық: 0% қара, 100% ақ. Демек, бір түстің ашық не күңгірт түрі керек болса, үшінші санды ғана өзгертесің.</p>
+<figure class="wd-live" data-wd="w7-frost" data-kind="web" data-view="page" data-h="200">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Таңғы ауа райы&lt;/h3&gt;
+&lt;p class="cool"&gt;Дүйсенбі: 4 градус аяз&lt;/p&gt;
+&lt;p class="cold"&gt;Сейсенбі: 14 градус аяз&lt;/p&gt;
+&lt;p class="frost"&gt;Сәрсенбі: 27 градус аяз&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.cool { background-color: hsl(210 80% 92%); }
+.cold { background-color: hsl(210 80% 75%); }
+.frost {
+  background-color: hsl(210 80% 28%);
+  color: white;
+}</code></pre></div>
+<figcaption><code>.frost</code> ішіндегі <code>color: white;</code> жолын өшір. Мәтінді оқу неге қиындап кетті?</figcaption>
+</figure>
+<p>Күңгірт фондағы қара мәтін оқылмайды, өйткені екеуінің жарықтығы жақын. Осы айырманы <strong>контраст</strong> (<span class="term-en">contrast</span>) дейді. Бірдей екі түсте ол 1:1, қара мен ақта 21:1. Қолжетімділік нұсқаулығы (WCAG) кәдімгі мәтінге кемінде 4,5:1, ірі тақырыпқа 3:1 талап етеді.</p>
+<p>Көзбен бағалау алдамшы: өз экраныңда анық көрінген сұр мәтін күн астындағы телефонда жоғалып кетеді. Сондықтан контрастты есептейтін құрал қолданылады, ол браузердің өзінде бар. Қайда екенін <a href="#own">төменде</a> көресің.</p>
+<details class="wd-deep"><summary>Тереңірек: бірдей ашықтық көзге бірдей көрінбейді</summary><div class="details-body">
+<p><code>hsl(60 100% 50%)</code> - сары, <code>hsl(240 100% 50%)</code> - көк. Ашықтық саны екеуінде де 50%, бірақ ақ фондағы сары мәтін мүлде оқылмайды (контрасты 1,07:1), ал көк анық көрінеді (8,59:1). Көзіміз сары мен жасылды көктен әлдеқайда жарық қабылдайды.</p>
+<p>Осы кемшілікті түзету үшін қазіргі CSS-ке <code>oklch()</code> жазуы қосылды: онда ашықтық саны көздің қабылдауына сай келеді. Оны барлық негізгі браузер түсінеді, бірақ бастау үшін <code>hsl()</code> жеткілікті.</p>
+</div></details>
+<h2 id="type">Қаріп және жол</h2>
+<p>Ұзақ мәтінді оқу жеңіл болуы үшін түс жеткіліксіз. Мына екі абзацтың сөзі де, көлемі де бірдей:</p>
+<figure class="wd-live" data-wd="w7-saiga" data-kind="web" data-view="page" data-h="330">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Ақбөкеннің тұмсығы&lt;/h2&gt;
+&lt;p&gt;Ақбөкеннің тұмсығы үлкен әрі жұмсақ. Жазда ол үйір көтерген шаңды сүзеді,
+қыста аязды ауаны өкпеге жеткенше жылытады.&lt;/p&gt;
+&lt;p class="easy"&gt;Ақбөкеннің тұмсығы үлкен әрі жұмсақ. Жазда ол үйір көтерген шаңды сүзеді,
+қыста аязды ауаны өкпеге жеткенше жылытады.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">h2 {
+  text-align: center;
+  font-weight: 600;
+}
+
+.easy {
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+}</code></pre></div>
+<figcaption><code>.easy</code> ішіндегі <code>line-height</code> мәнін <code>1.1</code> қыл, сосын <code>2.4</code> қыл. Қай аралықта оқу жайлы?</figcaption>
+</figure>
+<table><thead><tr><th scope="col">Қасиет</th><th scope="col">Нені өзгертеді</th><th scope="col">Мәні</th></tr></thead><tbody><tr><td><code>font-family</code></td><td>қаріптің түрін</td><td><code>Verdana, Arial, sans-serif</code></td></tr><tr><td><code>font-size</code></td><td>әріптің көлемін</td><td><code>16px</code> - көп браузердегі бастапқы көлем</td></tr><tr><td><code>font-weight</code></td><td>қалыңдығын</td><td><code>400</code> - кәдімгі, <code>700</code> не <code>bold</code> - қалың</td></tr><tr><td><code>line-height</code></td><td>жолдың биіктігін</td><td><code>1.7</code> - әріп көлемінің 1,7 есесі</td></tr><tr><td><code>text-align</code></td><td>мәтіннің қай шетке туралануын</td><td><code>start</code>, <code>center</code>, <code>end</code></td></tr></tbody></table>
+<p><code>font-family</code> - тізім. Браузер оны солдан оңға оқып, компьютерде бар бірінші қаріпті алады. Оқушыңның телефонында Verdana болмауы мүмкін, сондықтан тізім жалпы атаумен бітеді: <code>serif</code> - әрпінің ұшында сызықшасы бар қаріп, <code>sans-serif</code> - сызықшасыз, <code>monospace</code> - барлық таңбасының ені бірдей.</p>
+<div class="wd-predict" data-wd="w7-fallback" data-kind="web" data-view="page">
+<p class="wd-q">Компьютерде «Қиял» деген қаріп жоқ. Абзац қалай шығады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Билет нөмірі: 4071&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">p {
+  font-family: "Қиял", monospace;
+  font-size: 22px;
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w7-fallback" value="0"> <span>Абзац көрінбейді, орны бос қалады</span></label><label><input type="radio" name="w7-fallback" value="1"> <span>Браузердің бастапқы қарпімен шығады</span></label><label><input type="radio" name="w7-fallback" value="2"> <span>Барлық таңбасының ені бірдей қаріппен шығады</span></label><label><input type="radio" name="w7-fallback" value="3"> <span>Қаріп табылмады деген хабар шығады</span></label></fieldset>
+<div class="wd-why" hidden><p>Бірінші атау табылмаса, браузер тізімнің келесісіне көшеді. Ол - <code>monospace</code>. Атауында бос орын не кирилл әрпі бар қаріпті тырнақшаға алады, ал <code>monospace</code> сияқты жалпы атауларға тырнақша қойылмайды.</p></div>
+</div>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Өлшем бірлігін ұмыту: <code>font-size: 20</code>. Браузер 20 ненің саны екенін білмейді де, жазбаны тастап кетеді, қаріп бұрынғы күйінде қалады. Дұрысы - <code>20px</code>. Бірліксіз жазылатыны - <code>line-height: 1.7</code> пен <code>font-weight: 700</code>.</p>
+</div>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Қаріп таңдағанда «ә, ғ, қ, ң, ө, ұ, ү, һ, і» әріптерін қарап ал. Қаріпте олар болмаса, браузер дәл сол әріптерді басқа қаріптен алады, сөз ала-құла болып шығады.</p>
+</div>
+<h2 id="own">Өз компьютеріңде</h2>
+<p>Осы кезеңде сен екі файлмен қатар жұмыс істейсің: мазмұны бірінде, көрінісі екіншісінде.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Өзің жасаған бір бетті аш та, <code>index.html</code> файлының қасына <code>style.css</code> деген файл құр.</li><li><code>&lt;head&gt;</code> ішіне <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> жолын қос.</li><li><code>style.css</code> ішіне <code>body { background-color: lightyellow; }</code> деп жазып, екі файлды да сақта. Браузерде <code>F5</code> бас: фон өзгерсе, файлдар байланысты.</li><li>Фон өзгермесе, <code>F12</code> басып, Console бөлімін аш. Файл табылмаса, сол жерде <code>style.css</code> атауы бар қызыл жол тұрады.</li><li>Енді Elements бөлімінен бір абзацты таңда. Оң жақта Styles деген тақта бар. Ондағы түстің шаршысын бассаң, түс таңдағыш ашылып, контраст саны (Contrast ratio) шығады.</li></ol>
+</div>
+<p>Styles тақтасында мәндерді бірден өзгертіп көруге болады, бірақ олар сақталмайды. Ұнаған мәнді <code>style.css</code> файлына өзің көшіресің.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-bread" data-wd="w7-bread" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Рецепт ақ-қара күйінде қалды</h3></div>
+<p>Жанель баурсақтың рецептін бетке жазып, көрінісін <code>style.css</code> файлына дайындап қойды. Бірақ бет әлі ақ-қара: екі файл байланыспаған.</p>
+<p><code>index.html</code> файлының <code>&lt;head&gt;</code> бөлігіне бір жол қосып, дайын стильді бетке қос. <code>style.css</code> файлын өзгертудің қажеті жоқ.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-library" data-wd="w7-library" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Кітап апталығы</h3></div>
+<p>Кітапхана есігіне ілінетін хабарландырудың HTML-і дайын, оны өзгертпейсің. <code>style.css</code> ішіне үш ереже жаз:</p>
+<ul><li><code>&lt;h1&gt;</code> тақырыбының түсі <code>#1d4e89</code>, мәтіні ортада тұрсын (<code>text-align</code>);</li><li>әр абзацтың әріп көлемі <code>20px</code> болсын;</li><li><code>&lt;strong&gt;</code> ішіндегі сөздердің түсі <code>crimson</code> болсын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bus" data-wd="w7-bus" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Аялдамадағы табло</h3></div>
+<p>Табло бес рейсті көрсетеді. Бәрі бірдей болғандықтан, маңыздысы көзге түспейді. HTML-ге атаулар беріп, стилін жаз:</p>
+<ul><li>12 және 64-автобус кешігеді. Сол екі жолға <code>late</code> класын бер, мәтіні <code>#b42318</code> түсті болсын;</li><li>бірінші жол - ең жақын рейс. Оған <code>id="next"</code> бер, қарпі қалың (<code>bold</code>), фоны <code>#e6f4ea</code> болсын;</li><li>қалған екі жол бұрынғыдай қалсын: қара, жіңішке, фонсыз.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-museum" data-wd="w7-museum" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Бес сілтеме, үш көрініс</h3></div>
+<p>Мектеп мұражайының бетінде бес сілтеме бар. HTML файлын өзгертуге болмайды, ал онда бірде-бір класс жоқ. Элементті тұрған орнына қарай таңда:</p>
+<ul><li><code>&lt;nav&gt;</code> ішіндегі екі сілтеме: түсі <code>#7c2d12</code>, қарпі қалың (<code>bold</code>);</li><li><code>&lt;main&gt;</code> ішіндегі екі сілтеме: түсі <code>#0b6e4f</code>;</li><li><code>&lt;main&gt;</code> элементінің тікелей ішіндегі абзац <code>20px</code>, ал <code>&lt;aside&gt;</code> ішіндегі абзац бұрынғы <code>16px</code> күйінде;</li><li><code>&lt;footer&gt;</code> ішіндегі сілтемеге тиме.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bike" data-wd="w7-bike" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Стиль бар, бірақ істемейді</h3></div>
+<p>Санжар велосипед дүкеніне баға парағын жасады. HTML дұрыс, ал <code>style.css</code> ішінде төрт қате бар, сондықтан бет түссіз тұр. Қателерді тауып түзет. Дұрысталған бетте:</p>
+<ul><li>тақырыптың түсі <code>#1f4e5f</code>, көлемі <code>28px</code>;</li><li>үш бағаның бәрі қалың қаріппен;</li><li>жеңілдік бар жолдың (<code>sale</code> класы) фоны <code>#fff3bf</code>, қалған жолдар фонсыз;</li><li>төменгі ескерту <code>14px</code>.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-air" data-wd="w7-air" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ауа сапасының белгілері</h3></div>
+<p>Қала сайты ауа сапасын үш жолмен көрсетеді. Реңктерін өзің таңда, HTML-ге тиме:</p>
+<ul><li><code>.good</code> жолының фоны жасыл: <code>hsl()</code> жазуындағы бірінші сан 90 бен 160 арасында;</li><li><code>.fair</code> жолының фоны сары не қызғылт сары: 30 бен 60 арасында;</li><li><code>.bad</code> жолының фоны қызыл: 345 пен 360 не 0 мен 15 арасында;</li><li>үш жолда да мәтін мен фонның контрасты кемінде 4,5:1.</li></ul>
+<p>Ашықтық пен қанықтық - өз таңдауың. Фон ақшыл болса, мәтін күңгірт, фон күңгірт болса, мәтін ашық болады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lake" data-wd="w7-lake" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Оқуға жайлы мақала</h3></div>
+<p>Дәурен мектеп газетіне Балқаш туралы мақала жазды. Мәтіні дайын, көрінісі жоқ. Екі файлды да өзгерте аласың. Мынадай бет жаса:</p>
+<ul><li>беттің фоны ақ емес, негізгі мәтіннің фонмен контрасты кемінде 7:1;</li><li>абзацтардың әрпі 17-20 пиксель, жол биіктігі әріп көлемінің 1,5-1,8 есесі;</li><li>қаріп тізімінде кемінде екі атау бар, соңғысы <code>serif</code> не <code>sans-serif</code>;</li><li><code>&lt;h1&gt;</code> ортада, әрпі абзацтардікінен кемінде 1,6 есе үлкен;</li><li>екі <code>&lt;h2&gt;</code> бір түсті. Ол түс абзацтардікінен бөлек, фонмен контрасты кемінде 4,5:1;</li><li><code>&lt;h1&gt;</code> тақырыбынан кейінгі абзацқа <code>lead</code> класын бер, оның әрпі басқа абзацтардан кемінде 2 пиксель үлкен;</li><li><code>&lt;footer&gt;</code> ішіндегі абзац оң шетке тураланған, әрпі 14-16 пиксель.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Стиль бөлек файлда тұрады. Оны <code>&lt;head&gt;</code> ішіндегі <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> жолы қосады.</li><li>Ереже селектордан және <code>қасиет: мән;</code> жұптарынан тұрады. Қате жұпты браузер үндемей өткізіп жібереді.</li><li><code>h2</code> тегті, <code>.new</code> класты, <code>#top</code> жалғыз элементті таңдайды. Үтір бірнеше толық селекторды қатар береді.</li><li><code>nav a</code> - <code>&lt;nav&gt;</code> ішіндегі кез келген сілтеме, <code>main &gt; p</code> - <code>&lt;main&gt;</code> элементінің тікелей ішіндегі абзац.</li><li>Бір түсті hex, <code>rgb()</code> не <code>hsl()</code> түрінде жазуға болады. Ашық не күңгірт реңін алу <code>hsl()</code> арқылы оңай.</li><li>Кәдімгі мәтіннің фонмен контрасты кемінде 4,5:1 болсын.</li><li>Қаріп тізімі <code>serif</code>, <code>sans-serif</code> сияқты жалпы атаумен бітеді, жол биіктігі бірліксіз жазылады: <code>line-height: 1.6</code>.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>CSS</strong> (<span class="term-en">Cascading Style Sheets</span>)</dt><dd>Беттің түсін, қарпін және орналасуын сипаттайтын тіл.</dd></div><div><dt><strong>ереже</strong> (<span class="term-en">rule</span>)</dt><dd>Кімнің көрінісі қалай өзгеретінін айтатын жазба: селектор мен жүйелі жақшадағы қасиеттер.</dd></div><div><dt><strong>селектор</strong> (<span class="term-en">selector</span>)</dt><dd>Стиль беттегі қай элементтерге тиетінін көрсететін бөлік, мысалы <code>nav a</code>.</dd></div><div><dt><strong>қасиет</strong> (<span class="term-en">property</span>)</dt><dd>Көріністің бір қыры: түсі, көлемі, қалыңдығы. Қос нүктеден кейін мәні жазылады.</dd></div><div><dt><strong>класс</strong> (<span class="term-en">class</span>)</dt><dd>Бірнеше элементке берілетін ортақ атау. Стильде оның алдына нүкте қойылады.</dd></div><div><dt><strong>ұрпақ селекторы</strong> (<span class="term-en">descendant selector</span>)</dt><dd>Бос орынмен жазылады және сыртқы элементтің ішіндегінің бәрін таңдайды, қанша терең болса да.</dd></div><div><dt><strong>бала селекторы</strong> (<span class="term-en">child selector</span>)</dt><dd><code>&gt;</code> белгісімен жазылады және сыртқы элементтің тікелей ішіндегіні ғана таңдайды.</dd></div><div><dt><strong>контраст</strong> (<span class="term-en">contrast</span>)</dt><dd>Мәтін мен фонның жарықтық айырмасы, 1:1-ден 21:1-ге дейінгі қатынас.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd7-self"><li><input type="checkbox"> <span>Стиль файлын бетке қосып, алғашқы ережелерді жазу</span></li><li><input type="checkbox"> <span>Элементті тегі, класы, <code>id</code> мәні және орны бойынша таңдау</span></li><li><input type="checkbox"> <span>Түсті hex, <code>rgb()</code> және <code>hsl()</code> түрінде жазып, контрастын бағалау</span></li><li><input type="checkbox"> <span>Мәтінді оқуға жайлы ету: қаріп, көлем, жол биіктігі</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="c">
+<p class="q-text">1. <code>index.html</code> мен <code>style.css</code> бір бумада тұр. HTML-де <code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code> деп жазылған. Бет қалай ашылады?</p>
+<label><input type="radio" value="a"> Ашылмайды, орнына қате туралы хабар шығады</label>
+<label><input type="radio" value="b"> Толық ашылады, браузер файлды қасынан тауып алады</label>
+<label><input type="radio" value="c"> Мазмұны толық көрінеді, бірақ стильсіз</label>
+<label><input type="radio" value="d"> <code>&lt;link&gt;</code> жолы беттің басында мәтін болып тұрады</label>
+<p class="explain">Браузер дәл жазылған жолды ғана сұрайды, <code>css</code> деген бума болмағандықтан файл табылмайды. Мазмұн HTML-де тұр, сондықтан ол көріне береді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">2. Бетте <code>news</code> класы бар бөлім және оның сыртында тағы екі абзац бар. Мына ереже кімді бояйды?</p>
+<pre data-lang="css"><code class="language-css">.news h3, p {
+  color: green;
+}</code></pre>
+<label><input type="radio" value="a"> <code>.news</code> ішіндегі <code>&lt;h3&gt;</code> пен беттегі барлық <code>&lt;p&gt;</code></label>
+<label><input type="radio" value="b"> <code>.news</code> ішіндегі <code>&lt;h3&gt;</code> пен <code>.news</code> ішіндегі <code>&lt;p&gt;</code></label>
+<label><input type="radio" value="c"> Беттегі барлық <code>&lt;h3&gt;</code> пен барлық <code>&lt;p&gt;</code></label>
+<label><input type="radio" value="d"> <code>.news</code> ішінде қатар тұрған <code>&lt;h3&gt;</code> бен <code>&lt;p&gt;</code></label>
+<p class="explain">Үтір екі толық селекторды бөледі: <code>.news h3</code> және <code>p</code>. Екіншісінде <code>.news</code> жоқ, сондықтан ол кез келген абзацқа тиеді. Тек бөлімнің іші керек болса, <code>.news h3, .news p</code> деп жазылады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Беттегі он батырманың үшеуі «Себетке салу» деп тұр. Сол үшеуіне бірдей көрініс керек. Қайсысы дұрыс?</p>
+<label><input type="radio" value="a"> Үшеуіне де <code>id="cart"</code> беріп, <code>#cart</code> ережесін жазу</label>
+<label><input type="radio" value="b"> <code>button</code> селекторына бір ереже жазу</label>
+<label><input type="radio" value="c"> Үшеуіне үш түрлі <code>id</code> беріп, үш ереже жазу</label>
+<label><input type="radio" value="d"> Үшеуіне <code>cart</code> класын беріп, <code>.cart</code> ережесін жазу</label>
+<p class="explain">Класс - бірнеше элементтің ортақ атауы. Бір <code>id</code> бетте қайталанбайды, <code>button</code> он батырмаға да тиеді, ал үш бөлек ережені әр өзгерісте үш рет түзетесің.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. Дүкеннің негізгі түсі - <code>hsl(210 80% 60%)</code>. Осы реңктің күңгірт түрі қайсысы?</p>
+<label><input type="radio" value="a"> <code>hsl(30 80% 60%)</code></label>
+<label><input type="radio" value="b"> <code>hsl(210 80% 25%)</code></label>
+<label><input type="radio" value="c"> <code>hsl(210 15% 60%)</code></label>
+<label><input type="radio" value="d"> <code>hsl(105 40% 30%)</code></label>
+<p class="explain">Үшінші сан - ашықтық, оны азайтсаң, түс күңгірттенеді. Екінші сан азайса, түс сұрланады, ал бірінші сан өзгерсе, мүлде басқа түс шығады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. Абзацқа мына ереже жазылды. Не өзгереді?</p>
+<pre data-lang="css"><code class="language-css">p {
+  font-size: 22;
+  color: navy;
+}</code></pre>
+<label><input type="radio" value="a"> Ештеңе: бір қате бүкіл ережені өшіреді</label>
+<label><input type="radio" value="b"> Көлем де, түс те өзгереді</label>
+<label><input type="radio" value="c"> Түс өзгереді, көлем бұрынғыдай қалады</label>
+<label><input type="radio" value="d"> Көлем өзгереді, түс бұрынғыдай қалады</label>
+<p class="explain">Әр жұп бөлек оқылады. <code>22</code> санында бірлік жоқ, сол жазба ғана тасталады. Нүктелі үтір орнында, сондықтан <code>color</code> оған ілесіп жоғалмайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. <code>main &gt; p</code> селекторы неше абзацты таңдайды?</p>
+<pre data-lang="html"><code class="language-html">&lt;main&gt;
+  &lt;p&gt;Бірінші&lt;/p&gt;
+  &lt;section&gt;
+    &lt;p&gt;Екінші&lt;/p&gt;
+    &lt;p&gt;Үшінші&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</code></pre>
+<label><input type="radio" value="a"> Үшеуін де</label>
+<label><input type="radio" value="b"> Екеуін: «Екінші» мен «Үшінші»</label>
+<label><input type="radio" value="c"> Бірде-бірін</label>
+<label><input type="radio" value="d"> Біреуін: «Бірінші»</label>
+<p class="explain"><code>&gt;</code> белгісі тек тікелей ішінде тұрғанды алады. «Екінші» мен «Үшінші» <code>&lt;section&gt;</code> ішінде жатыр. Үшеуі де керек болса, <code>main p</code> деп жазылады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. Ақ фондағы ашық сұр мәтіннің контрасты 2,3:1 екен. Қай түзету мәселені шешеді?</p>
+<label><input type="radio" value="a"> Мәтіннің түсін күңгірттеп, қатынасты 4,5:1-ге жеткізу</label>
+<label><input type="radio" value="b"> Фонды да ашық сұр түске бояп, екеуін жақындату</label>
+<label><input type="radio" value="c"> Мәтіннің жол биіктігін 1,8-ге дейін көтеру</label>
+<label><input type="radio" value="d"> Қаріп тізімінің басына жаңа қаріп қосу</label>
+<p class="explain">Контраст - екі түстің жарықтық айырмасы, оны түсті өзгертіп қана түзетесің. Фонды мәтінге жақындатсаң, қатынас одан сайын төмендейді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">8. Сайтта «қала» сөзінің бірінші әрпі қалғандарынан басқаша қаріппен тұр. Себебі қайсысы?</p>
+<label><input type="radio" value="a"> <code>&lt;meta charset="utf-8"&gt;</code> жолы жазылмай қалған</label>
+<label><input type="radio" value="b"> Тізімдегі бірінші қаріпте «қ» әрпі жоқ</label>
+<label><input type="radio" value="c"> <code>font-weight</code> мәні дұрыс жазылмаған</label>
+<label><input type="radio" value="d"> <code>&lt;html&gt;</code> тегінде <code>lang="kk"</code> жоқ</label>
+<p class="explain">Браузер қаріпте жоқ әріпті тізімнің келесі қарпінен алады. Кодтау бұзылса, әріптің орнында мүлде түсініксіз таңба тұрар еді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-7.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>13 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-4.html"><small>Алдыңғы</small>← HTML · 5-сабақ: Форма</a>
+        <a class="next" href="week-21.html"><small>Келесі</small>JavaScript · 5-сабақ: Массивтер →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

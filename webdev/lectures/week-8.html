@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 2-сабақ: Каскад, мұрагерлік және айнымалылар - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 2-сабақ: Каскад, мұрагерлік және айнымалылар - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 2-сабақ. Екі ереже таласса, қайсысы жеңеді; қайталанған мәнді айнымалыға шығару.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-8.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-8.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 2-сабақ: Каскад, мұрагерлік және айнымалылар - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-8.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 2-сабақ. Екі ереже таласса, қайсысы жеңеді; қайталанған мәнді айнымалыға шығару.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="2">
+        <div class="num">CSS · 2-сабақ</div>
+        <h1>Каскад, мұрагерлік және айнымалылар</h1>
+        <p>Бір элементке бірнеше ереже қатар тигенде, браузер біреуін таңдайды. Осы сабақта қайсысы жеңетінін алдын ала айтуды, істемей тұрған стильдің себебін табуды және бүкіл беттің реңін бір жолмен ауыстыруды үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 65 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-8" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-8" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#cascade" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#cascade" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>6 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>11 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Таласқан ережелердің қайсысы жеңетінін алдын ала айту</li><li>Стиль неге істемей тұрғанын браузердің Styles тақтасынан табу</li><li>Қаріп пен түсті бір жерде жазып, ішкі элементтерге мұраға беру</li><li>Қайталанған мәнді айнымалыға шығарып, беттің реңін бір жерден ауыстыру</li></ul></div>
+
+<h2 id="cascade">Бір қасиетке екі ереже</h2>
+<p>Өткен сабақта бір элементке көбіне бір ереже тиді. Нағыз сайтта бір сөзге он ереже қатар тиюі мүмкін.</p>
+<figure class="wd-live" data-wd="w8-rink" data-kind="web" data-view="page" data-h="190">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Мұз айдынына билет&lt;/h3&gt;
+&lt;p class="price"&gt;Ересектерге: 1500 теңге&lt;/p&gt;
+&lt;p class="price sale"&gt;Оқушыларға: 700 теңге&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.price {
+  color: #334155;
+  font-size: 20px;
+}
+
+.sale {
+  color: #b42318;
+  font-weight: bold;
+}</code></pre></div>
+<figcaption>Екі ереженің орнын ауыстыр: <code>.sale</code> ережесін жоғары шығар. Түс өзгереді, ал әріптің қалыңдығы өзгермейді. Неге?</figcaption>
+</figure>
+<p>Соңғы жолда екі класс бар, демек оған екі ереже де тиеді. Олар бірін-бірі тұтас ауыстырмайды, әр қасиет бөлек шешіледі. Көлем бірінші ережеден, қалыңдық екіншісінен келді. Түске екеуі де таласты, күші тең болғандықтан кейін жазылғаны жеңді.</p>
+<p>Осындай таласты шешетін тәртіпті <strong>каскад</strong> (<span class="term-en">cascade</span>) дейді, CSS атауының бірінші әрпі содан шыққан. Браузер үш сұрақты кезекпен қояды, алдыңғысы тең болса ғана келесісіне көшеді:</p>
+<ol><li>Қай жазбада <code>!important</code> белгісі бар?</li><li>Қай селектор нақтырақ?</li><li>Қай ереже кейін жазылған?</li></ol>
+<p>Браузердің өз стилі де бар: тақырыпты ірі, сілтемені көк қылып тұрған - сол. Ол сенің ережелеріңнен әлсіз, сондықтан оны қарапайым <code>h1</code> не <code>a</code> ережесі де жеңеді.</p>
+<div class="wd-predict" data-wd="w8-order" data-kind="web" data-view="page">
+<p class="wd-q">HTML-де алдымен <code>done</code>, сосын <code>late</code> тұр. CSS-те керісінше. Жазу қандай түсті болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;ul&gt;
+  &lt;li class="done late"&gt;Тарихтан баяндама&lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.late {
+  color: crimson;
+}
+
+.done {
+  color: green;
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w8-order" value="0"> <span>Қызыл</span></label><label><input type="radio" name="w8-order" value="1"> <span>Жасыл</span></label><label><input type="radio" name="w8-order" value="2"> <span>Қара: екеуі бірін-бірі өшіреді</span></label><label><input type="radio" name="w8-order" value="3"> <span>Қызыл мен жасылдың қоспасы</span></label></fieldset>
+<div class="wd-why" hidden><p><code>class</code> атрибутындағы сөздердің реті ештеңе шешпейді, ол - жай атаулар жиыны. Маңыздысы - ережелердің CSS файлындағы реті. <code>.done</code> кейін жазылған, сондықтан жасыл түс жеңді.</p></div>
+</div>
+<h2 id="specificity">Нақтылық: медаль кестесі</h2>
+<p>Кейде кейін жазылған ереже де жеңіліп қалады. Мұнда «Тіркелу» сілтемесі жасыл болуы керек еді:</p>
+<figure class="wd-live" data-wd="w8-menu" data-kind="web" data-view="page" data-h="150">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;nav id="menu"&gt;
+  &lt;a href="#plan"&gt;Кесте&lt;/a&gt;
+  &lt;a href="#join" class="join"&gt;Тіркелу&lt;/a&gt;
+&lt;/nav&gt;
+&lt;p id="plan"&gt;Жүзу: сейсенбі мен жұма, 16:00.&lt;/p&gt;
+&lt;p id="join"&gt;Тіркелу үшін бассейннің кассасына кел.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">#menu a {
+  color: #334155;
+}
+
+.join {
+  color: #15803d;
+  font-weight: bold;
+}</code></pre></div>
+<figcaption><code>#menu a</code> орнына <code>nav a</code> деп жаз. Енді «Тіркелу» неге жасыл болды?</figcaption>
+</figure>
+<p>Қаріп қалыңдады, демек <code>.join</code> ережесі сілтемеге тиіп тұр. Бірақ түсті <code>#menu a</code> алып қойды. Себебі - селектордың <strong>нақтылығы</strong> (<span class="term-en">specificity</span>).</p>
+<p>Ол үш саннан тұрады: неше <code>id</code>, неше класс, неше тег. Салыстыру олимпиаданың медаль кестесіндегідей жүреді. Алдымен алтынға қарайды, тең болса күміске, ол да тең болса қолаға. Бір алтын қанша күміс болса да жеңеді.</p>
+<table><thead><tr><th scope="col">Селектор</th><th scope="col"><code>id</code></th><th scope="col">класс</th><th scope="col">тег</th></tr></thead><tbody><tr><td><code>a</code></td><td>0</td><td>0</td><td>1</td></tr><tr><td><code>nav a</code></td><td>0</td><td>0</td><td>2</td></tr><tr><td><code>.join</code></td><td>0</td><td>1</td><td>0</td></tr><tr><td><code>nav .join</code></td><td>0</td><td>1</td><td>1</td></tr><tr><td><code>#menu a</code></td><td>1</td><td>0</td><td>1</td></tr></tbody></table>
+<p>Бос орын мен <code>&gt;</code> белгісі есепке кірмейді. Үтір бөлек екі селекторды қатар қояды, олардың әрқайсысы өзінше саналады.</p>
+<p>Осыдан шығатын әдет: селекторды қажетінен күшті қылма. Класпен жазылған ережені кейін тағы бір класпен түзетесің, ал <code>id</code> арқылы жазылғанын түзету үшін тағы бір <code>id</code> керек болады.</p>
+<div class="wd-predict" data-wd="w8-medal" data-kind="web" data-view="page">
+<p class="wd-q">Үш ереже бір жолдың түсіне таласады. Ол қандай түсті болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;ul class="plan"&gt;
+  &lt;li class="free"&gt;Сейсенбіде бос орын бар&lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.plan .free {
+  color: green;
+}
+
+li.free {
+  color: orange;
+}
+
+ul li {
+  color: navy;
+}</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w8-medal" value="0"> <span>Жасыл</span></label><label><input type="radio" name="w8-medal" value="1"> <span>Қызғылт сары</span></label><label><input type="radio" name="w8-medal" value="2"> <span>Көк</span></label><label><input type="radio" name="w8-medal" value="3"> <span>Қара</span></label></fieldset>
+<div class="wd-why" hidden><p>Үш санды қатар жаз: <code>.plan .free</code> - 0, 2, 0. <code>li.free</code> - 0, 1, 1. <code>ul li</code> - 0, 0, 2. Күміс медалі ең көп бірінші ереже жеңді. Соңғысы кейін жазылғанымен, ретке тек сандар тең болғанда қарайды.</p></div>
+</div>
+<h2 id="debug">Стиль неге істемей тұр</h2>
+<p>Ережесі жеңіліп қалған адам көбіне <code>!important</code> қосып жібере салады. Бұл белгі жазбаны кезектен тыс бірінші орынға шығарады. Мұнда біреу оны бұрын қойып кеткен:</p>
+<figure class="wd-live" data-wd="w8-war" data-kind="web" data-view="page" data-h="140">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="note"&gt;Сабақ 9:00-де басталады.&lt;/p&gt;
+&lt;p class="note urgent"&gt;Ертең 8:30-да жинал, автобус ерте кетеді.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.note {
+  color: #475569 !important;
+}
+
+.urgent {
+  color: #b42318;
+}</code></pre></div>
+<figcaption><code>.urgent</code> түсіне де <code>!important</code> қос: істейді. Енді екеуінен де алып таста: бұл да істейді. Қайсысын кейін түзету оңай?</figcaption>
+</figure>
+<p>Бір <code>!important</code> екіншісін шақырады, ол үшіншісін. Ақырында ешқандай ережені қарапайым жолмен түзете алмайсың. Сондықтан оны көрсең, шешім деп емес, белгі деп қабылда: бір жерде селектор тым күшті болып кеткен.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Көріністі HTML-дің ішіне жазу: <code>&lt;p style="color: red"&gt;</code>. Мұндай атрибут кез келген селектордан күшті, тіпті <code>id</code> де оны жеңе алмайды. Он жерге жазсаң, он жерден іздеп түзетесің. Көрініс <code>style.css</code> ішінде тұрсын.</p>
+</div>
+<p>Қай ереже жеңгенін болжап отырмай, браузердің өзінен көруге болады.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Бетті браузерде аш, керек элементті тінтуірдің оң жағымен басып, Inspect дегенді таңда.</li><li>Styles тақтасында осы элементке тиген ережелердің бәрі тұр, ең күштісі - жоғарыда. Әр ереженің қасында файлы мен жолы жазылған.</li><li>Сызылып тұрған жол - таласта жеңілген жазба. Қасында сары ескерту белгісі болса, онда мәннің өзі қате жазылған.</li><li>Ережең тізімде мүлде жоқ болса, селектор бұл элементке тимей тұр: класты, нүктені, бос орынды тексер.</li><li>Жеңген жазбаның сол жағындағы құсбелгіні алып таста, ол уақытша өшеді. Орнына қай ереже іске қосылғанын бірден көресің.</li></ol>
+</div>
+<details class="wd-deep"><summary>Тереңірек: күшті қабатпен реттеу</summary><div class="details-body">
+<p>Үлкен жобада күштің ретін селектордан бөлек белгілеуге болады. <code>@layer base, page;</code> деген жол екі қабат ашады: <code>page</code> ішіндегі ереже нақтылығы төмен болса да, <code>base</code> ішіндегіні жеңеді. Ешқандай қабатқа салынбаған ереже екеуінен де күшті.</p>
+<p>Бұл бөтен стиль жинағын бетке қосқанда пайдалы: жинақты төменгі қабатқа саласың да, өз ережелеріңді қарапайым күйінде жазасың. Осы курстың тапсырмаларына қабат керек болмайды.</p>
+</div></details>
+<h2 id="inherit">Мұрагерлік</h2>
+<p>Мына бетте бір ғана ереже бар, ол <code>&lt;article&gt;</code> элементіне жазылған. Ішіндегілерге не өткенін қара:</p>
+<figure class="wd-live" data-wd="w8-letter" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;article&gt;
+  &lt;h3 id="top"&gt;Апамның хаты&lt;/h3&gt;
+  &lt;p&gt;Сендерге &lt;strong&gt;екі банка тосап&lt;/strong&gt; пен бір қап құрт жібердім.&lt;/p&gt;
+  &lt;p&gt;Келесі аптада өзім де барамын.&lt;/p&gt;
+  &lt;button type="button"&gt;Жауап жазу&lt;/button&gt;
+  &lt;a href="#top"&gt;Басына қайту&lt;/a&gt;
+&lt;/article&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">article {
+  color: #5b3a1e;
+  font-family: Georgia, serif;
+  font-size: 18px;
+}</code></pre></div>
+<figcaption>Мына ережені қос: <code>a, button { color: inherit; font: inherit; }</code>. Сілтеме мен батырмада не өзгерді?</figcaption>
+</figure>
+<p>Тақырып, абзац және <code>&lt;strong&gt;</code> қоңыр түс пен қаріпті өздері алды. Қасиеттің мәні сыртқы элементтен ішкісіне өтуін <strong>мұрагерлік</strong> (<span class="term-en">inheritance</span>) дейді. Мұраға мәтінге қатысты қасиеттер өтеді: <code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>line-height</code>, <code>text-align</code>. Фон мен өлшем өтпейді.</p>
+<p>Сілтеме мен батырма бөлек қалды. Браузердің өз стилінде сілтеменің түсі, батырманың түсі мен қарпі тікелей жазылған, ал тікелей жазылған ереже мұрадан әрқашан күшті. Мұраны қайтару үшін <code>inherit</code> деген мән бар: <code>font: inherit</code> қаріпке қатысты қасиеттің бәрін бірден сыртқы элементтен алады.</p>
+<div class="wd-predict" data-wd="w8-weak" data-kind="web" data-view="page">
+<p class="wd-q">Бірінші ережеде бір тег қана, екіншісінде <code>id</code> бар. Абзац қандай түсті болады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;section id="board"&gt;
+  &lt;p&gt;Үйірме жетекшілері бейсенбіде жиналады.&lt;/p&gt;
+&lt;/section&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">p {
+  color: green;
+}
+
+#board {
+  color: crimson;
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w8-weak" value="0"> <span>Қызыл: <code>id</code> тегтен күшті</span></label><label><input type="radio" name="w8-weak" value="1"> <span>Қызыл: екінші ереже кейін жазылған</span></label><label><input type="radio" name="w8-weak" value="2"> <span>Жасыл</span></label><label><input type="radio" name="w8-weak" value="3"> <span>Қара</span></label></fieldset>
+<div class="wd-why" hidden><p>Екі ереже бір элементке таласып тұрған жоқ. <code>#board</code> бөлімге тиеді, абзацқа оның түсі тек мұра болып жетер еді. Ал <code>p</code> абзацтың өзіне жазылған. Мұраның күші ең төменгі ережеден де аз.</p></div>
+</div>
+<h2 id="vars">Айнымалы: бір мән, көп жер</h2>
+<p>Клубтың түсі бетте үш жерде керек. Оны үш рет жазсаң, ертең үш жерден түзетесің. Сондықтан мәнге атау берген ыңғайлы:</p>
+<figure class="wd-live" data-wd="w8-club" data-kind="web" data-view="page" data-h="240">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Тоғызқұмалақ клубы&lt;/h3&gt;
+&lt;p&gt;Жаттығу сәрсенбіде. Алдымен &lt;a href="#rules"&gt;ережесін&lt;/a&gt; оқы.&lt;/p&gt;
+&lt;button type="button"&gt;Клубқа жазылу&lt;/button&gt;
+&lt;p id="rules"&gt;Әр ойыншыда тоғыз отау, әр отауда тоғыз құмалақ бар.&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">:root {
+  --club: #7b2d8b;
+}
+
+h3, a {
+  color: var(--club);
+}
+
+button {
+  background-color: var(--club);
+  color: white;
+  font: inherit;
+}</code></pre></div>
+<figcaption><code>--club</code> мәнін <code>#0b6e4f</code> қыл. Бір жолды өзгерттің, ал бетте неше жер ауысты?</figcaption>
+</figure>
+<p><code>--club</code> - <strong>CSS айнымалысы</strong> (<span class="term-en">custom property</span>). Атауын өзің қоясың, ол екі дефистен басталады. Сақталған мәнді <code>var(--club)</code> алады. <code>:root</code> - беттің <strong>түбір элементі</strong> (<span class="term-en">root element</span>), яғни <code>&lt;html&gt;</code>. Айнымалы да мұраға өтеді, сондықтан сол жерде жазылғаны бүкіл бетке жетеді.</p>
+<p>Айнымалы каскадқа да бағынады: класс оған өз ішінде басқа мән бере алады.</p>
+<figure class="wd-live" data-wd="w8-sky" data-kind="web" data-view="page" data-h="260">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;section class="card"&gt;
+  &lt;h3&gt;Күндіз&lt;/h3&gt;
+  &lt;p&gt;18 градус жылы, жел солтүстіктен.&lt;/p&gt;
+&lt;/section&gt;
+&lt;section class="card night"&gt;
+  &lt;h3&gt;Түнде&lt;/h3&gt;
+  &lt;p&gt;6 градус жылы, аспан ашық.&lt;/p&gt;
+&lt;/section&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.card {
+  --sky: #dff1ff;
+  --ink: #0f3552;
+  background-color: var(--sky);
+  color: var(--ink);
+}
+
+.night {
+  --sky: #0f1b33;
+  --ink: #dbe7f5;
+}</code></pre></div>
+<figcaption><code>dawn</code> класы бар үшінші карточка қос: <code>.dawn</code> ережесінде <code>--sky</code> мен <code>--ink</code> мәндерін ғана бер.</figcaption>
+</figure>
+<p><code>.night</code> ережесінде бірде-бір <code>color</code> жоқ. Ол екі айнымалының мәнін ғана ауыстырды, ал оларды қайда қолдану <code>.card</code> ішінде бір рет жазылған. Сайттардың күндізгі және түнгі режимі де осылай жасалады.</p>
+<p><code>var()</code> ішіне екінші мән қосуға болады: <code>var(--ink, black)</code>. Ол - <strong>қосалқы мән</strong> (<span class="term-en">fallback value</span>), айнымалы табылмаса қолданылады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>var()</code> сөзін тастап кету: <code>color: --ink</code>. Мұндай жазбаны браузер қате деп тастайды. Атаудың әрпіне де мұқият бол: <code>--ink</code> пен <code>--Ink</code> - екі бөлек айнымалы.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: айнымалы табылмаса не болады</summary><div class="details-body">
+<p>Айнымалы ешқай жерде берілмесе, <code>color: var(--ink)</code> жазбасы қате саналып тасталмайды. Оның орнына мұраға келген түс алынады. Сондықтан алдыңғы дұрыс жазба да көмектеспейді: <code>p { color: green; color: var(--joq); }</code> дегенде абзац жасыл емес, сыртқы элементтің түсімен шығады.</p>
+<p>Күтпеген жерден қара мәтін көрсең, айнымалының атауын екі жерден салыстыр.</p>
+</div></details>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-asyk" data-wd="w8-asyk" data-kind="web" data-view="page" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Чемпион түссіз қалды</h3></div>
+<p>Асық ату жарысының нәтижесінде бірінші орын ерекшеленуі керек еді: мәтіні <code>#8a5a00</code>, фоны <code>#fff3c4</code>. Екі ереже де дұрыс жазылған, бірақ бірі екіншісін басып тұр.</p>
+<p>Түзет те, мынаны сақта: үш жолдың да әрпі <code>18px</code>, қалған екі жолдың мәтіні <code>#334155</code>, фоны <code>#f1f5f9</code>. <code>!important</code> қолданба.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-jersey" data-wd="w8-jersey" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Бір түс, төрт жер</h3></div>
+<p>Волейбол командасының түсі файлда төрт рет қайталанған. Келесі маусымда ол өзгереді, сондықтан мәнді бір жерге жина:</p>
+<ul><li><code>:root</code> ішінде <code>--team</code> айнымалысын ашып, мәнін <code>#0f766e</code> қыл;</li><li>төрт жердің төртеуі де түсті осы айнымалыдан алсын.</li></ul>
+<p>Бет бұрынғыдай көрінеді. Тексеру <code>--team</code> мәнін басқа түске ауыстырып көреді: сонда төртеуі бірге өзгеруі керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-notice" data-wd="w8-notice" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Үш бірдей хабарландыру</h3></div>
+<p>Хабарландыру тақтасында үш жолдың үшеуі де бірдей көрінеді, бәрінде <code>!important</code> тұр. CSS файлын тәртіпке келтір:</p>
+<ul><li>кәдімгі хабар: түсі <code>#334155</code>, әрпі <code>18px</code>;</li><li><code>urgent</code> класы бар хабар: түсі <code>#b42318</code>, қалың, әрпі <code>18px</code>;</li><li><code>done</code> класы бар хабар: түсі <code>#64748b</code>, әрпі <code>15px</code>;</li><li>файлда бірде-бір <code>!important</code> қалмасын.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-dombyra" data-wd="w8-dombyra" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Форма бөтен қаріппен тұр</h3></div>
+<p>Домбыра үйірмесінің бетінде өріс, тізім және батырма басқа, ұсақ қаріппен шығып тұр. Төмендегі сілтеме де айналасындағы мәтіннен бөлек. CSS-ке ереже қосып, мынаған жет:</p>
+<ul><li><code>&lt;input&gt;</code>, <code>&lt;select&gt;</code> және <code>&lt;button&gt;</code> қаріптің түрі мен көлемін беттің өзінен мұраға алсын;</li><li><code>&lt;footer&gt;</code> ішіндегі сілтеме түсін айналасындағы мәтіннен мұраға алсын, асты сызылған күйінде қалсын;</li><li><code>Verdana</code> мен <code>#5b6472</code> файлда бір-бір рет қана жазылсын.</li></ul>
+<p>Тексеру <code>body</code> қарпі мен <code>footer</code> түсін ауыстырып көреді: форма мен сілтеме солармен бірге өзгеруі керек.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-kit" data-wd="w8-kit" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Дайын стильді жеңу</h3></div>
+<p>Мектеп дүкенінің бетіне бөтен стиль жинағы қосылған: <code>kit.css</code>. Оны да, HTML-ді де өзгертуге болмайды. Өз ережелерің <code>style.css</code> ішінде, ол жинақтан кейін қосылған, бірақ батырмалар бәрібір көк.</p>
+<p><code>style.css</code> ішіндегі ережені түзет:</p>
+<ul><li>екі батырманың да фоны <code>#8c1c2b</code> болсын;</li><li>мәтіннің ақ түсі, «Себетке салу» батырмасының <code>20px</code> көлемі мен қалыңдығы жинақтағыдай қалсын;</li><li><code>!important</code> қолданба.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-seasons" data-wd="w8-seasons" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Жыл мезгілдерінің карточкалары</h3></div>
+<p>Төрт карточканың бәрі сұр. Жыл мезгіліне қарай реңі өзгерсін, бірақ <code>color</code> мен <code>background-color</code> бүкіл файлда бір-бір рет қана жазылсын:</p>
+<ul><li><code>.card</code> ішінде екі айнымалы аш: <code>--bg</code> мәні <code>#e5e7eb</code>, <code>--ink</code> мәні <code>#111827</code>. Фон біріншісінен, мәтін екіншісінен алынсын;</li><li><code>.winter</code>, <code>.summer</code>, <code>.autumn</code> ережелерінде сол екі айнымалының мәні ғана ауысады.</li></ul>
+<table><thead><tr><th scope="col">Класс</th><th scope="col"><code>--bg</code></th><th scope="col"><code>--ink</code></th></tr></thead><tbody><tr><td><code>.winter</code></td><td><code>#dbeafe</code></td><td><code>#1e3a5f</code></td></tr><tr><td><code>.summer</code></td><td><code>#dcfce7</code></td><td><code>#14532d</code></td></tr><tr><td><code>.autumn</code></td><td><code>#ffedd5</code></td><td><code>#7c2d12</code></td></tr></tbody></table>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-evening" data-wd="w8-evening" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Күндізгі және кешкі бет</h3></div>
+<p>Кешкі кітапхананың беті күндіз ашық, кешке күңгірт болуы керек. HTML дайын, стилін өзің жаз. Түстерді өзің таңдайсың:</p>
+<ul><li><code>:root</code> ішінде төрт айнымалы бар: <code>--page</code> (беттің фоны), <code>--ink</code> (мәтін), <code>--accent</code> (тақырыптар, сілтеме және батырманың фоны), <code>--on-accent</code> (батырманың мәтіні);</li><li><code>.dark</code> ережесі осы төртеудің мәнін ауыстырады. <code>&lt;body&gt;</code> тегіне <code>dark</code> класы берілсе, фон күңгірт, мәтін ашық болады;</li><li>бет, екі тақырып, сілтеме және батырма түсін осы айнымалылардан алады;</li><li>батырманың қарпі мен көлемі беттікімен бірдей;</li><li>екі көріністе де контраст кемінде 4,5:1: мәтін, тақырып және сілтеме беттің фонымен, батырманың мәтіні өз фонымен салыстырылады.</li></ul>
+<p>Кешкі көріністі көру үшін <code>&lt;body class="dark"&gt;</code> деп жаз. Тексеру класты өзі қосып, өзі алады.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Екі ереже бірін-бірі тұтас ауыстырмайды, әр қасиет бөлек шешіледі.</li><li>Алдымен <code>!important</code>, сосын селектордың нақтылығы, ең соңынан жазылу реті салыстырылады.</li><li>Нақтылық - үш сан: <code>id</code>, класс, тег. Бір <code>id</code> қанша класс болса да жеңеді, сондықтан көрініске класс қолданған дұрыс.</li><li>Мәтінге қатысты қасиеттер мұраға өтеді, фон мен өлшем өтпейді. Тікелей жазылған ереже мұрадан әрқашан күшті.</li><li>Өріс пен батырманың өз қарпі бар. Бетпен бірдей болсын десең, <code>font: inherit</code> жазасың.</li><li><code>--club: teal;</code> мәнді сақтайды, <code>var(--club)</code> оны алады. Класс айнымалының мәнін өз ішінде ауыстыра алады.</li><li>Стиль істемесе, <code>F12</code> басып, Styles тақтасынан сызылып тұрған жолды ізде.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>каскад</strong> (<span class="term-en">cascade</span>)</dt><dd>Бір элементке тиген ережелердің қайсысы орындалатынын шешетін тәртіп.</dd></div><div><dt><strong>нақтылық</strong> (<span class="term-en">specificity</span>)</dt><dd>Селектордың салмағы. Ол үш санмен өлшенеді: неше <code>id</code>, неше класс, неше тег.</dd></div><div><dt><strong>мұрагерлік</strong> (<span class="term-en">inheritance</span>)</dt><dd>Қасиет мәнінің сыртқы элементтен ішкісіне өтуі, мысалы мәтіннің түсі мен қарпі.</dd></div><div><dt><strong>CSS айнымалысы</strong> (<span class="term-en">custom property</span>)</dt><dd>Екі дефистен басталатын, атауын өзің қоятын қасиет. Мәні бір жерде тұрады, көп жерде қолданылады.</dd></div><div><dt><strong>қосалқы мән</strong> (<span class="term-en">fallback value</span>)</dt><dd><code>var()</code> ішіндегі екінші мән. Бірінші аталған айнымалы табылмаса, сол алынады.</dd></div><div><dt><strong>түбір элемент</strong> (<span class="term-en">root element</span>)</dt><dd>Беттің ең сыртқысы, HTML-де ол <code>&lt;html&gt;</code>. Стильде <code>:root</code> деп жазылады.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd8-self"><li><input type="checkbox"> <span>Таласқан ережелердің қайсысы жеңетінін алдын ала айту</span></li><li><input type="checkbox"> <span>Стиль неге істемей тұрғанын браузердің Styles тақтасынан табу</span></li><li><input type="checkbox"> <span>Қаріп пен түсті бір жерде жазып, ішкі элементтерге мұраға беру</span></li><li><input type="checkbox"> <span>Қайталанған мәнді айнымалыға шығарып, беттің реңін бір жерден ауыстыру</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="a">
+<p class="q-text">1. Екі ереженің селекторы бірдей. <code>card</code> класы бар абзац қандай болып шығады?</p>
+<pre data-lang="css"><code class="language-css">.card {
+  color: navy;
+  font-size: 18px;
+}
+
+.card {
+  color: teal;
+}</code></pre>
+<label><input type="radio" value="a"> Түсі <code>teal</code>, көлемі 18 пиксель</label>
+<label><input type="radio" value="b"> Түсі <code>teal</code>, көлемі браузердің бастапқысы</label>
+<label><input type="radio" value="c"> Түсі <code>navy</code>, көлемі 18 пиксель</label>
+<label><input type="radio" value="d"> Түсі <code>navy</code>, көлемі браузердің бастапқысы</label>
+<p class="explain">Талас тек түсте, онда кейінгі жазба жеңеді. Көлемге екінші ереже таласпайды, сондықтан ол біріншіден қалады. Кейінгі ереже алдыңғысын тұтас өшірмейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Төрт ереже бір сілтеменің түсіне таласып тұр. Қай селектор жеңеді?</p>
+<label><input type="radio" value="a"> <code>nav ul li a</code></label>
+<label><input type="radio" value="b"> <code>.menu .item a</code></label>
+<label><input type="radio" value="c"> <code>#menu a</code></label>
+<label><input type="radio" value="d"> <code>a.item.active</code></label>
+<p class="explain">Алдымен <code>id</code> саналады, ол тек <code>#menu a</code> ішінде бар. Екі класы бар <code>.menu .item a</code> мен <code>a.item.active</code> күшті көрінеді, бірақ класс қанша болса да бір <code>id</code> мәнін жеңбейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. <code>#menu a { color: gray; }</code> ережесі <code>.join { color: green; }</code> ережесін басып тұр. Кейін түзетуге де оңай болатын жол қайсысы?</p>
+<label><input type="radio" value="a"> <code>.join</code> түсіне <code>!important</code> белгісін қосу</label>
+<label><input type="radio" value="b"> HTML-де сілтемеге <code>style="color: green"</code> жазу</label>
+<label><input type="radio" value="c"> <code>.join</code> ережесін файлдың ең соңына көшіру</label>
+<label><input type="radio" value="d"> <code>#menu a</code> селекторын <code>nav a</code> деп әлсірету</label>
+<p class="explain">Файлдағы рет тек нақтылық тең болғанда шешеді, сондықтан соңына көшіру көмектеспейді. <code>!important</code> пен <code>style</code> қазір істейді, бірақ келесі өзгерісте өздері кедергі болады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. <code>body</code> ережесіне төрт қасиет жазылды. Қайсысы ішіндегі абзацтарға мұраға өтпейді?</p>
+<label><input type="radio" value="a"> <code>color</code></label>
+<label><input type="radio" value="b"> <code>background-color</code></label>
+<label><input type="radio" value="c"> <code>font-size</code></label>
+<label><input type="radio" value="d"> <code>line-height</code></label>
+<p class="explain">Мұраға мәтінге қатысты қасиеттер өтеді. Абзацтың фоны боялғандай көрінеді, бірақ оның өз фоны мөлдір, сен <code>body</code> фонын көріп тұрсың.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. <code>&lt;p&gt;Жарыс &lt;strong&gt;ертең&lt;/strong&gt; басталады.&lt;/p&gt;</code> абзацындағы «ертең» сөзі қандай түсті болады?</p>
+<pre data-lang="css"><code class="language-css">p {
+  color: navy !important;
+}
+
+strong {
+  color: crimson;
+}</code></pre>
+<label><input type="radio" value="a"> <code>navy</code>, өйткені <code>!important</code> ішіндегі элементке де өтеді</label>
+<label><input type="radio" value="b"> <code>crimson</code>, өйткені тікелей жазылған ереже мұрадан күшті</label>
+<label><input type="radio" value="c"> <code>navy</code>, өйткені ол ереже файлда бірінші тұр</label>
+<label><input type="radio" value="d"> Қара, өйткені екі ереже бірін-бірі өшіреді</label>
+<p class="explain"><code>!important</code> абзацтың өз түсін ғана қорғайды. <code>&lt;strong&gt;</code> ол түсті мұраға алар еді, бірақ оған тікелей ереже жазылған, ал мұра ондайды жеңе алмайды.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. <code>h2 { color: var(--accent, teal); }</code> ережесі бар, ал <code>--accent</code> ешқай жерде берілмеген. Тақырып қандай түсті болады?</p>
+<label><input type="radio" value="a"> Қара, өйткені айнымалы табылмады</label>
+<label><input type="radio" value="b"> Мөлдір, тақырып көрінбейді</label>
+<label><input type="radio" value="c"> Сілтеменің көк түсіндей</label>
+<label><input type="radio" value="d"> <code>teal</code>, ол қосалқы мән ретінде тұр</label>
+<p class="explain"><code>var()</code> ішіндегі екінші мән дәл осындай жағдайға арналған. Ол болмаса, тақырып мұраға келген түсті алар еді, бұл көбіне қара.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">7. <code>&lt;footer&gt;</code> ішіндегі және одан тыс абзацтар қандай түсті болады?</p>
+<pre data-lang="css"><code class="language-css">:root { --ink: navy; }
+footer { --ink: brown; }
+p { color: var(--ink); }</code></pre>
+<label><input type="radio" value="a"> Ішіндегісі <code>brown</code>, тысындағысы <code>navy</code></label>
+<label><input type="radio" value="b"> Екеуі де <code>brown</code>, өйткені ол кейін жазылған</label>
+<label><input type="radio" value="c"> Екеуі де <code>navy</code>, өйткені <code>:root</code> бәрінен күшті</label>
+<label><input type="radio" value="d"> Ішіндегісі <code>navy</code>, тысындағысы <code>brown</code></label>
+<p class="explain"><code>footer</code> айнымалыны өз ішінде ғана ауыстырады. Әр абзац мәнді өзіне ең жақын сыртқы элементтен алады. Рет мұнда шешпейді, себебі екі мән екі бөлек элементке жазылған.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">8. Styles тақтасында <code>.title</code> ережесінің <code>color</code> жолы сызылып тұр, <code>font-size</code> жолы сызылмаған, ескерту белгісі жоқ. Бұл нені білдіреді?</p>
+<label><input type="radio" value="a"> <code>.title</code> селекторы бұл элементке тимей тұр</label>
+<label><input type="radio" value="b"> Түстің мәні қате жазылған</label>
+<label><input type="radio" value="c"> Түс таласында басқа ереже жеңіп кеткен</label>
+<label><input type="radio" value="d"> <code>color</code> қасиеті мұраға өтпейді</label>
+<p class="explain">Сызылған жол - жеңілген жазба. Селектор тимесе, ереже тізімде мүлде болмас еді, ал мән қате болса, қасында ескерту белгісі тұрар еді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-8.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>11 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-7.html"><small>Алдыңғы</small>← CSS · 1-сабақ: Селектор, түс және қаріп</a>
+        <a class="next" href="week-11.html"><small>Келесі</small>CSS · 5-сабақ: Flexbox →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

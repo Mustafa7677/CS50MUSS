@@ -1,0 +1,461 @@
+diff --git a/assets/js/main.js b/assets/js/main.js
+index a8d5905f..9a09c6d1 100644
+--- a/assets/js/main.js
++++ b/assets/js/main.js
+@@ -6,7 +6,7 @@
+   const ROOT_URL = new URL("../../", document.currentScript.src).href;
+   // Курс: CS50x - түбірде (lectures/), басқалары өз қалтасында (python/lectures/ т.б.).
+   // CS50x-тің прогресс кілттері бұрынғыдай (week-0), басқа курстарда курс атымен (python:week-0) - шатаспайды.
+-  const COURSE = (location.pathname.match(/\/(python|sql|ai|web|cpp|java|en|math)\/(?:lectures\/[\w-]+\.html|index\.html)?$/) || location.pathname.match(/\/(en|math)\/[\w-]+\.html$/) || [])[1] || "x";
++  const COURSE = (location.pathname.match(/\/(python|sql|ai|web|webdev|cpp|java|en|math)\/(?:lectures\/[\w-]+\.html|index\.html)?$/) || location.pathname.match(/\/(en|math|webdev)\/[\w-]+\.html$/) || [])[1] || "x";
+   const PAGE = (() => { const n = (location.pathname.match(/lectures\/([\w-]+)\.html$/) || [])[1]; return n ? (COURSE === "x" ? n : COURSE + ":" + n) : null; })();
+   // Сабақ беті - тыныш: «кино» қабаты (кадр ауысуы, сахналар, ашылу) тек басқа беттерде.
+   // Кадр ауысуын CSS өшіреді (style.css: :root.is-lesson::view-transition-*); skipTransition() қолданбаймыз - ол уәдені қабылдамай, консольге қате шығарады
+@@ -31,7 +31,7 @@
+   // Ашық нәтиже тақтасы (assets/js/ao-outcomes.js, metrics.html#outcomes): бірінші талпыныстың себеті (0-4), нақты пайыз емес
+   function outcome(kind, course, pct) {
+     const p = Math.max(0, Math.min(100, +pct || 0)), b = p < 40 ? 0 : p < 55 ? 1 : p < 70 ? 2 : p < 85 ? 3 : 4;
+-    track(kind, `${/^(x|python|sql|ai|web|cpp|java|en|math)$/.test(course) ? course : "x"}/${b}`);
++    track(kind, `${/^(x|python|sql|ai|web|webdev|cpp|java|en|math)$/.test(course) ? course : "x"}/${b}`);
+   }
+   function track(kind, key) {
+     if (trackingOff()) return;
+@@ -48,7 +48,7 @@
+   }
+   const SITE_PATH = (() => { try { return decodeURIComponent(location.pathname).replace(/^.*?\/CS50MUSS\//, "").replace(/^\//, "").toLowerCase() || "index.html"; } catch (e) { return ""; } })();
+   function trackVisit() {
+-    const ac = ["en", "math"].includes(COURSE) ? COURSE : (PAGE || /^(python|sql|ai|web|cpp|java)\//.test(SITE_PATH) || SITE_PATH === "programming.html") ? "code" : "site";
++    const ac = ["en", "math"].includes(COURSE) ? COURSE : (PAGE || /^(python|sql|ai|web|webdev|cpp|java)\//.test(SITE_PATH) || SITE_PATH === "programming.html") ? "code" : "site";
+     let first = null;
+     try { first = localStorage.getItem("cs50kz:first"); if (!first) localStorage.setItem("cs50kz:first", new Date().toISOString().slice(0, 10)); } catch (e) { /* жоқ */ }
+     track("visit", "all"); // бүкіл сайт бойынша белсенді құрылғы
+@@ -124,7 +124,7 @@
+   } catch (e) { /* ескі браузер */ }
+   // Академия мінезі (Дизайн 5.0): бет қай академияға тиесілі - түсі, фактурасы, өту сипаты осыдан
+   root.dataset.ac = /\/en\//.test(location.pathname) ? "en" : /\/math\//.test(location.pathname) ? "math"
+-    : /\/(python|sql|ai|web|cpp|java)\/|\/lectures\/|\/(programming|courses|playground|practice|debug|flask|projects|map|cheatsheet|exam|games|detective|viz|flashcards)\.html$/.test(location.pathname) ? "code" : "core";
++    : /\/(python|sql|ai|web|webdev|cpp|java)\/|\/lectures\/|\/(programming|courses|playground|practice|debug|flask|projects|map|cheatsheet|exam|games|detective|viz|flashcards)\.html$/.test(location.pathname) ? "code" : "core";
+   // ---------- Беттер арасындағы өту грамматикасы (View Transitions, Chrome/Edge/Safari 18+) ----------
+   // Әр бет сайт картасында орны бар сахна: деңгейі (басты 0, академия 1, құрал 1.5, курс 2, сабақ 3), тобы, академиясы, реті.
+   // Өтудің түрі екі беттің орнынан шығады, сондықтан «артқа» батырмасы өздігінен кері қозғалыс береді:
+@@ -156,7 +156,8 @@
+     if ((m = p.match(/^(en|math)\/index\.html$/))) return { p, lv: 1, grp: "hub", ac: m[1], ord: AC_ORDER[m[1]] };
+     if (p === "lectures.html") return { p, lv: 2, grp: "course", ac: "code", ord: -1 };   // CS50x курсының беті (бұрын басты бетте)
+     if (p === "programming.html" || p === "courses.html") return { p, lv: 1, grp: "hub", ac: "code", ord: 0 };
+-    if ((m = p.match(/^(python|sql|ai|web|cpp|java)\/index\.html$/))) return { p, lv: 2, grp: "course", ac: "code", ord: "python sql ai web cpp java".split(" ").indexOf(m[1]) };
++    if ((m = p.match(/^(python|sql|ai|web|webdev|cpp|java)\/index\.html$/))) return { p, lv: 2, grp: "course", ac: "code", ord: "python sql ai web webdev cpp java".split(" ").indexOf(m[1]) };
++    if ((m = p.match(/^webdev\/(\w+)\.html$/))) return { p, lv: 2, grp: "tool:webdev", ac: "code", ord: "html css js ts react sql alan".split(" ").indexOf(m[1]) };   // кезең беттері мен «Код алаңы»
+     if ((m = p.match(/^(en|math)\/(\w+)\.html$/))) return { p, lv: 2, grp: "tool:" + m[1], ac: m[1], ord: m[2].charCodeAt(0) };
+     if (TOOLS.indexOf(p) >= 0) return { p, lv: 1.5, grp: "tools", ac: "code", ord: TOOLS.indexOf(p) };
+     if (p === "alash.html") return { p, lv: 1.5, grp: "archive", ac: "core", ord: 1 };
+@@ -399,7 +400,7 @@
+     if (document.querySelector(".ol")) loadScript("assets/js/ao-olimp.js");   // Олимпиадаға дайындық (olimp.html)
+     if (document.querySelector(".km")) loadScript("assets/js/ao-komekshi.js");   // Мұғалімнің көмекшісі (komekshi.html)
+     // «Кодпен қазақша»: бағдарламалау лекцияларында орысша аударма батырмасы және kodpen.html беті
+-    if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
++    if (document.querySelector(".kodpen") || (/^(x|python|sql|ai|web|webdev|cpp|java)$/.test(COURSE) && PAGE)) loadScript("assets/js/ao-kodpen.js").catch(() => {});
+     // Ауыл режимі: auyl.html беті және мұғалімнің тапсырма QR-коды (#task=KZT1.…) кез келген бетте қабылданады
+     if (document.querySelector(".auyl") || /[#&]task=KZT1\./.test(location.hash)) loadScript("assets/js/ao-shape.js").catch(() => {}).then(() => loadScript("assets/js/ao-auyl.js"));
+     if (document.querySelector("[data-ao-next]")) loadScript("assets/js/ao-next.js");
+@@ -632,12 +633,15 @@
+ 
+   // Барлық «check:<бет>:<тапсырма>» кілттерін бір рет оқып, лекция бойынша толық орындалған тапсырмаларды санайды.
+   // Кілттегі бет жолы курсты көрсетеді: .../python/lectures/week-3.html (курс) не .../lectures/week-3.html (CS50x).
++  // «Веб-әзірлеу»: тапсырманы код зертханасы тексереді, өткені cs50kz:webdev = {"w0-card": {ok: 1}} ішінде (беттегі өзін-өзі тексеру тізімі тапсырма емес).
+   function taskMap() {
+     const m = {};
++    Object.entries(readJson("cs50kz:webdev", {})).forEach(([k, v]) => { const w = v && v.ok ? k.match(/^w(\d+)-/) : null; if (w) m["webdev:week-" + w[1]] = (m["webdev:week-" + w[1]] || 0) + 1; });
+     try {
+       for (let i = 0; i < localStorage.length; i++) {
+         const k = localStorage.key(i);
+         if (!k || !k.startsWith("check:")) continue;
++        if (/\/webdev\/lectures\//.test(k)) continue;
+         const h = k.match(/\/(python|sql|ai|web|cpp|java|en|math)\/lectures\/(week-\d+)\.html:/);
+         const x = h ? null : k.match(/\/lectures\/(week-\d+|ai)\.html:/);
+         const id = h ? h[1] + ":" + h[2] : x ? x[1] : null;
+@@ -755,7 +759,7 @@
+   window.AO17Search = { fold, hit: wordHit, progress: academyState, open: (text) => (openSearch ? openSearch(text) : (searchWish = String(text ?? ""))) };
+   function initSearch() {
+     const RECENT = "aosearch:recent", IX = "assets/data/search-index.js";
+-    const CR = { python: "CS50P", sql: "CS50 SQL", ai: "CS50 AI", web: "CS50 Web", cpp: "C++", java: "Java", en: "English", math: "Math", x: "CS50x" };
++    const CR = { python: "CS50P", sql: "CS50 SQL", ai: "CS50 AI", web: "CS50 Web", webdev: "Веб-әзірлеу", cpp: "C++", java: "Java", en: "English", math: "Math", x: "CS50x" };
+     const CAP = { a: 5, l: 6, i: 6, g: 4 }, NAMES = { a: "Академиялар", l: "Сабақтар", i: "Лекциялар", g: "Ұғымдар" };
+     // Орысша жиі жазылатын сөздер: каталогта тура табылмаса ғана қолданылады
+     const ALIAS = { "кредит": "несие", "резюме": "түйіндеме", "собеседование": "сұхбат", "программирование": "бағдарламалау", "безопасность": "қауіпсіздік", "облако": "бұлт", "игра": "ойын", "игры": "ойын", "данные": "дерек",
+@@ -770,7 +774,7 @@
+       if (q.length < 2) return;
+       try { localStorage.setItem(RECENT, JSON.stringify([q, ...recent().filter((x) => fold(x) !== fold(q))].slice(0, 5))); } catch (e) { /* жеке режим */ }
+     };
+-    const courseOf = (u) => (/^(python|sql|ai|web|cpp|java|en|math)\//.exec(u) || [])[1] || (/^lectures\//.test(u) ? "x" : "");
++    const courseOf = (u) => (/^(python|sql|ai|web|webdev|cpp|java|en|math)\//.exec(u) || [])[1] || (/^lectures\//.test(u) ? "x" : "");
+ 
+     const build = () => {
+       modal = document.createElement("div");
+@@ -778,7 +782,7 @@
+       modal.innerHTML = `
+         <div class="search-box" role="dialog" aria-modal="true" aria-label="Іздеу">
+           <div class="search-input">${SVG(P.search)}<input type="search" role="combobox" aria-expanded="true" aria-controls="sr-list" aria-autocomplete="list" aria-label="Академия, сабақ не ұғым іздеу" placeholder="Не үйренгің келеді?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button type="button" class="sr-x" aria-label="Іздеуді жабу">${SVG(P.x)}</button></div>
+-          <div class="search-scope" role="group" aria-label="Қайдан іздеу">${[["all", "Барлығы"], ["ac", "Академиялар"], ["x", "CS50x"], ["python", "CS50P"], ["sql", "SQL"], ["ai", "AI"], ["web", "Web"], ["cpp", "C++"], ["java", "Java"], ["en", "English"], ["math", "Math"]].map(([c, n]) => `<button type="button" data-s="${c}" class="${c === "all" ? "on" : ""}" aria-pressed="${c === "all"}">${n}</button>`).join("")}</div>
++          <div class="search-scope" role="group" aria-label="Қайдан іздеу">${[["all", "Барлығы"], ["ac", "Академиялар"], ["x", "CS50x"], ["python", "CS50P"], ["sql", "SQL"], ["ai", "AI"], ["web", "Web"], ["webdev", "Веб-әзірлеу"], ["cpp", "C++"], ["java", "Java"], ["en", "English"], ["math", "Math"]].map(([c, n]) => `<button type="button" data-s="${c}" class="${c === "all" ? "on" : ""}" aria-pressed="${c === "all"}">${n}</button>`).join("")}</div>
+           <div class="search-results" id="sr-list" role="listbox" aria-label="Нәтижелер"></div>
+           <div class="search-foot"><p class="sr-live" role="status"></p><span class="sr-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> таңдау <kbd>Enter</kbd> ашу <kbd>Esc</kbd> жабу</span></div>
+         </div>`;
+@@ -1193,7 +1197,7 @@
+ 
+     // ← → пернелерімен лекциялар арасында жүру
+     document.addEventListener("keydown", (e) => {
+-      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
++      if (e.defaultPrevented || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+       const links = pager ? pager.querySelectorAll("a") : [];
+       if (e.key === "ArrowLeft" && links[0]) location.href = links[0].href;
+       if (e.key === "ArrowRight" && links[1]) location.href = links[1].href;
+@@ -1753,6 +1757,7 @@
+     { id: "sql", name: "CS50 SQL", title: "Дерекқорлар", color: "#7c3aed", total: 7, href: "sql/index.html" },
+     { id: "ai", name: "CS50 AI", title: "Жасанды интеллект", color: "#c42a68", total: 7, href: "ai/index.html" },
+     { id: "web", name: "CS50 Web", title: "Веб-бағдарламалау", color: "#c2410c", total: 9, href: "web/index.html" },
++    { id: "webdev", name: "Веб-әзірлеу", title: "HTML, CSS, JavaScript, TypeScript, React, SQL", color: "#4d7c0f", total: 59, href: "webdev/index.html", own: true, unit: "сабақ" },
+     { id: "cpp", name: "C++", title: "C++ бағдарламалау", color: "#4f46e5", total: 8, href: "cpp/index.html", own: true },
+     { id: "java", name: "Java", title: "Java бағдарламалау", color: "#d97706", total: 8, href: "java/index.html", own: true },
+     { id: "en", name: "English", title: "Ағылшын тілі A0-C1", color: "#0f766e", total: 48, href: "en/index.html", own: true, nocert: true, unit: "сабақ" },
+@@ -1765,7 +1770,10 @@
+   const MATH_COUNTS = [7, 8, 6, 8, 7, 7, 6, 6, 7, 5, 6, 6, 7, 6, 7, 6, 6, 7, 7, 6, 6, 5, 6, 6, 8];
+   const MATH_NAMES = ["Precalculus", "Linear Algebra", "Analytic Geometry", "Differential Calculus", "Integral Calculus", "Multivariable Calculus", "Vector Calculus", "Sequences and Series", "Ordinary Differential Equations", "Partial Differential Equations", "Complex Analysis", "Fourier & Laplace Transforms", "Probability Theory", "Mathematical Statistics", "Discrete Mathematics", "Numerical Analysis", "Mathematical Optimization", "Real Analysis", "Abstract Algebra", "Number Theory", "Topology", "Differential Geometry", "Functional Analysis", "Stochastic Processes", "Arithmetic"]; // пән атаулары ТЕК ағылшынша (tools/math_plan.py)
+   const mathLabel = (n) => { let i = 0; while (i < MATH_COUNTS.length - 1 && n >= MATH_COUNTS[i]) { n -= MATH_COUNTS[i]; i++; } return `${MATH_NAMES[i]} · ${n + 1}-сабақ`; };
+-  const unitLabel = (courseId, n) => (courseId === "en" ? (EN_PLAN[n] ? `${EN_LV[EN_PLAN[n][0]]} · ${EN_PLAN[n][1]}-сабақ` : `week-${n}`) : courseId === "math" ? mathLabel(n) : `${n}-апта`);
++  // Веб-әзірлеу: сабақ белгісі «HTML · 1-сабақ» (кезең, ондағы сабақ саны; жалғыз жоспар: tools/webdev/plan.py, тест: tests/academy/webdev_test.py)
++  const WD_STAGES = [["HTML", 7], ["CSS", 10], ["JavaScript", 14], ["TypeScript", 8], ["React", 11], ["SQL", 8]];
++  const webdevLabel = (n) => { for (const [name, k] of WD_STAGES) { if (n < k) return `${name} · ${n + 1}-сабақ`; n -= k; } return "Қорытынды сабақ"; };
++  const unitLabel = (courseId, n) => (courseId === "webdev" ? webdevLabel(n) : courseId === "en" ? (EN_PLAN[n] ? `${EN_LV[EN_PLAN[n][0]]} · ${EN_PLAN[n][1]}-сабақ` : `week-${n}`) : courseId === "math" ? mathLabel(n) : `${n}-апта`);
+   function courseReadCount(p, id) {
+     return Object.keys(p.read || {}).filter((k) => p.read[k] && (id === "x" ? ORDER.includes(k) : k.startsWith(id + ":"))).length;
+   }
+@@ -1846,7 +1854,7 @@
+   function catalogHere(cat, rel) {
+     const lab = (rel.match(/^academy\/3d\/([^/]+)\//) || [])[1];
+     const id = lab ? (cat.academies.find((a) => (a.labs || []).some((x) => x[0] === lab)) || {}).id
+-      : /^academy\/[msc]\d\d\//.test(rel) ? "cs" : (rel.match(/^academy\/([^/]+)\//) || [])[1] || (rel.match(/^(en|math)\//) || [])[1] || (/^(lectures|python|sql|ai|web|cpp|java)\/|^programming\.html$/.test(rel) ? "programming" : /^academy\/(index\.html)?$/.test(rel) ? "cs" : "");
++      : /^academy\/[msc]\d\d\//.test(rel) ? "cs" : (rel.match(/^academy\/([^/]+)\//) || [])[1] || (rel.match(/^(en|math)\//) || [])[1] || (/^(lectures|python|sql|ai|web|webdev|cpp|java)\/|^programming\.html$/.test(rel) ? "programming" : /^academy\/(index\.html)?$/.test(rel) ? "cs" : "");
+     return cat.site.find((s) => s.id === id);
+   }
+ 
+@@ -1869,13 +1877,13 @@
+   // курс бетінде сол курстың оқылған сабақтары, жалпы беттерде барлық курстар бойынша.
+   function filmInfo() {
+     const path = location.pathname;
+-    const own = (path.match(/\/(python|sql|ai|web|cpp|java|en|math)\//) || [])[1];
++    const own = (path.match(/\/(python|sql|ai|web|webdev|cpp|java|en|math)\//) || [])[1];
+     const p0 = Progress.load();
+     const metas = own ? COURSE_META.filter((m) => m.id === own) : COURSE_META;
+     const total = metas.reduce((a, m) => a + m.total, 0);
+     const done = metas.reduce((a, m) => a + courseReadCount(p0, m.id), 0);
+     const p = total ? Math.min(1, done / total) : 0;
+-    const con = { math: "math", en: "en", python: "python", sql: "sql", ai: "ai", web: "code", java: "code", cpp: "code" }[own] || (/\/(lectures|courses|programming)/.test(path) ? "code" : "sky");
++    const con = { math: "math", en: "en", python: "python", sql: "sql", ai: "ai", web: "code", webdev: "code", java: "code", cpp: "code" }[own] || (/\/(lectures|courses|programming)/.test(path) ? "code" : "sky");
+     // Саяхат басталмаса - таң; жол жүрген сайын түс, кеш; соңына жақын - түн, киіз үйде от жанып тұр
+     const phase = p < 0.2 ? "dawn" : p < 0.5 ? "day" : p < 0.8 ? "dusk" : "night";
+     return { p, phase, con, done, total, seed: [...path].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) };
+@@ -2108,7 +2116,7 @@
+ 
+   // ---------- «Үш әлем»: академиялар ортақ деректері ----------
+   const ACADEMIES = [
+-    { id: "code", name: "Бағдарламалау академиясы", href: "programming.html", courses: ["x", "python", "sql", "ai", "web", "cpp", "java"], color: "#7cc4ff" },
++    { id: "code", name: "Бағдарламалау академиясы", href: "programming.html", courses: ["x", "python", "sql", "ai", "web", "webdev", "cpp", "java"], color: "#7cc4ff" },
+     { id: "en", name: "English Academy", href: "en/index.html", courses: ["en"], color: "#fda4af" },
+     { id: "math", name: "Математика академиясы", href: "math/index.html", courses: ["math"], color: "#fcd34d" },
+   ];
+@@ -2267,7 +2275,7 @@
+       "academy/cards.html", "academy/plan.html", "academy/map.html", "academy/passport.html", "academy/exam.html", "academy/methods.html", "academy/learn.html"])) return "learn";
+     if (any(["profile.html", "yurt.html", "certificate.html", "login.html", "team.html", "team/", "alash.html", "about.html", "teacher.html", "admin.html", "control.html",
+       "academy/certificate.html", "copyright.html", "privacy.html", "terms.html"])) return "me";
+-    if (any(["academies.html", "academy/", "courses.html", "lectures.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "cpp/", "java/", "qazaqcode/"])) return "acad";
++    if (any(["academies.html", "academy/", "courses.html", "lectures.html", "programming.html", "programs.html", "en/", "math/", "lectures/", "python/", "sql/", "ai/", "web/", "webdev/", "cpp/", "java/", "qazaqcode/"])) return "acad";
+     return "";
+   }
+   // ---------- Академия сабағының жолағы: артқа, орны мен прогресі, келесі (шапканың астында үнемі көрінеді) ----------
+@@ -2413,8 +2421,8 @@
+   // ---------- Knowledge Constellation: бағдарламалау курстарының жұлдыздар жүйесі ----------
+   // Курс - жұлдыз, байланыс - бірінен кейін екіншісін оқу қисынды. Жұлдызға апарсаң (не мақсат таңдасаң),
+   // байланысты курстар мен жолдар жанады; басқанда сол курстың маршрутына түседі.
+-  const CON_POS = { x: [50, 46], python: [28, 30], sql: [12, 64], ai: [36, 80], web: [70, 22], cpp: [76, 70], java: [92, 44] };
+-  const CON_EDGES = [["x", "python"], ["x", "web"], ["x", "sql"], ["x", "cpp"], ["python", "sql"], ["python", "ai"], ["python", "web"], ["sql", "ai"], ["cpp", "java"], ["web", "java"], ["sql", "web"]];
++  const CON_POS = { x: [50, 46], python: [28, 30], sql: [12, 64], ai: [36, 80], web: [70, 22], webdev: [51, 11], cpp: [76, 70], java: [92, 44] };
++  const CON_EDGES = [["x", "python"], ["x", "web"], ["x", "sql"], ["x", "cpp"], ["python", "sql"], ["python", "ai"], ["python", "web"], ["sql", "ai"], ["cpp", "java"], ["web", "java"], ["sql", "web"], ["x", "webdev"], ["webdev", "web"], ["webdev", "sql"]];
+   function initConstellation() {
+     const tracks = [...document.querySelectorAll(".pa-track[data-course]")];
+     const anchor = document.getElementById("tracks");
+@@ -2949,7 +2957,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+     let course = "all";
+     // Әр жолдың курсы: сілтемесінен (python/, sql/, ai/, web/ не CS50x)
+     const inCourse = (r, c) => (r.dataset.c || "x").split(" ").includes(c);
+-    const names = { all: "Барлығы", x: "CS50x", python: "CS50P", sql: "SQL", ai: "AI", web: "Web", cpp: "C++", java: "Java", en: "English", math: "Math" };
++    const names = { all: "Барлығы", x: "CS50x", python: "CS50P", sql: "SQL", ai: "AI", web: "Web", webdev: "Веб-әзірлеу", cpp: "C++", java: "Java", en: "English", math: "Math" };
+     const present = new Set(rows.flatMap((r) => (r.dataset.c || "x").split(" ")));
+     const chips = document.createElement("div");
+     chips.className = "seg g-courses";
+@@ -2991,7 +2999,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
+       bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.c === c));
+     };
+     bar.addEventListener("click", (e) => { const b = e.target.closest("button[data-c]"); if (b) show(b.dataset.c); });
+-    const fromHash = () => (location.hash.match(/^#(python|sql|ai|web|cpp|java)-/) || [])[1];
++    const fromHash = () => (location.hash.match(/^#(python|sql|ai|web|webdev|cpp|java)-/) || [])[1];
+     show(fromHash() || "x");
+     window.addEventListener("hashchange", () => { const c = fromHash(); if (c) show(c); });
+   }
+diff --git a/tools/build.py b/tools/build.py
+index 8f5f44eb..5202c8ea 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import math_plan  # noqa: E402  («Математика» курсының жалғыз жоспары: tools/math_plan.py)
+ import math_pedagogy  # noqa: E402
+ import en_plan  # noqa: E402  («Ағылшын тілі» курсының жалғыз жоспары: tools/en_plan.py)
++from webdev import plan as webdev_plan  # noqa: E402  («Веб-әзірлеу» курсының жалғыз жоспары: tools/webdev/plan.py)
+ import team_build  # noqa: E402  («Команда»: team.html, team/*.html, басты беттің 8-сахнасы - licensing/team.json-нан)  (математика: сабақ ұзақтығы, алғышарттар, оқу жолы, емтихан банкі)
+ SITE_URL = "https://mustafa7677.github.io/CS50MUSS/"
+ TEAM = json.loads((ROOT / "licensing" / "team.json").read_text(encoding="utf-8"))   # авторлар: жалғыз дерек көзі
+@@ -51,6 +52,8 @@ COURSES = {
+ OWN_COURSES = {
+     "cpp": {"short": "C++", "color": "#4f46e5", "order": [f"week-{i}" for i in range(8)]},
+     "java": {"short": "Java", "color": "#d97706", "order": [f"week-{i}" for i in range(8)]},
++    # Веб-әзірлеу: HTML, CSS, JavaScript, TypeScript, React, SQL. Беттері мен деректерін tools/webdev_build.py сабақ мәтінінен (tools/webdev/lessons) жинайды.
++    webdev_plan.CODE: {"short": webdev_plan.NAME, "color": webdev_plan.COLOR, "order": webdev_plan.ORDER},
+     # Ағылшын тілі A0-C1: tools/en_plan.py (6 деңгей; week-K - тұрақты кілт, оқу реті жоспарда). Әлі жазылмаған сабақ беттерінде SOON белгісі бар:
+     # олар бет ретінде тұрады (бас, нав, footer, B лицензиясы), бірақ дайын лекция ретінде статистикаға, іздеуге, сайтмапқа кірмейді.
+     "en": {"short": "English", "color": "#0f766e", "order": en_plan.ORDER},
+@@ -66,8 +69,10 @@ def is_soon(text):
+ 
+ 
+ def unit_label(code, name):
+-    """Лекция белгісі: басқа курстарда «3-апта», ағылшын курсында «A1 · 2-сабақ»."""
++    """Лекция белгісі: басқа курстарда «3-апта», ағылшын курсында «A1 · 2-сабақ», веб-әзірлеуде «CSS · 5-сабақ»."""
+     n = int(name.split("-")[1])
++    if code == "webdev":
++        return webdev_plan.label(n)
+     if code == "en":
+         return en_plan.label(n)
+     if code == "math":
+@@ -79,8 +84,9 @@ def is_ready(code, name):
+     p = ROOT / code / "lectures" / f"{name}.html"
+     return p.exists() and not is_soon(p.read_text(encoding="utf-8"))
+ ALL_COURSES = {**COURSES, **OWN_COURSES}
+-# Үш дербес академия: бағдарламалау (жеті курс), ағылшын тілі, математика. Ағылшын мен математика бағдарламалаудың бөлімі емес.
+-ACADEMIES = {"code": ["x", "python", "sql", "ai", "web", "cpp", "java"], "en": ["en"], "math": ["math"]}
++# Үш дербес академия: бағдарламалау (сегіз курс), ағылшын тілі, математика. Ағылшын мен математика бағдарламалаудың бөлімі емес.
++ACADEMIES = {"code": ["x", "python", "sql", "ai", "web", "webdev", "cpp", "java"], "en": ["en"], "math": ["math"]}
++NUM_WORDS = {1: "бір", 2: "екі", 3: "үш", 4: "төрт", 5: "бес", 6: "алты", 7: "жеті", 8: "сегіз", 9: "тоғыз", 10: "он", 11: "он бір", 12: "он екі"}
+ OWN_RE = "|".join(OWN_COURSES)
+ 
+ # Курстар витринасы (courses.html мен басты бетте): <!-- build:courses --> ... <!-- /build:courses -->
+@@ -94,6 +100,7 @@ GLYPHS = {
+     "en": '<path d="M8 12h30a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H24l-8 7v-7h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M16 22h18M16 29h11"/><path d="M46 28h6a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-3v6l-7-6H34a4 4 0 0 1-4-4v-2"/>',
+     "web": '<circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c-8 8-11 16-11 24s3 16 11 24M32 8c8 8 11 16 11 24s-3 16-11 24M12 20h40M12 44h40"/>',
+     "math": '<path d="M48 10H18l16 22-16 22h30"/><path d="M40 22l8 8M48 22l-8 8" opacity=".55"/>',
++    "webdev": '<rect x="6" y="9" width="52" height="46" rx="6"/><path d="M6 21h52M13 15h.1M19 15h.1"/><path d="M23 31l-8 7 8 7M41 31l8 7-8 7M35 28l-6 20"/>',
+ }
+ CATALOG = [
+     {"id": "x", "code": "CS50x", "href": "lectures.html", "c": "#087a96", "c2": "#0a4c7a", "title": "Информатикаға кіріспе",
+@@ -111,6 +118,9 @@ CATALOG = [
+     {"id": "web", "code": "CS50 Web", "href": "web/", "c": "#c2410c", "c2": "#7a2a06", "title": "Веб-бағдарламалау",
+      "desc": "Толық веб-қосымшалар: HTML, CSS, Git, Django, SQL, JavaScript, React, тестілеу және қауіпсіздік.",
+      "tags": ["Django", "JavaScript", "React", "Git"], "state": "wip"},
++    {"id": "webdev", "code": "Web Dev", "href": "webdev/", "c": webdev_plan.COLOR, "c2": webdev_plan.COLOR2, "title": webdev_plan.NAME, "own": True,
++     "desc": "Нөлден өз қосымшаңа дейін алты кезең. Кодты браузерде жазасың, әр тапсырманы бағдарлама бірден тексереді.",
++     "tags": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "SQL"], "state": "wip"},
+     {"id": "cpp", "code": "C++", "href": "cpp/", "c": "#4f46e5", "c2": "#2e2a8a", "title": "C++ бағдарламалау", "own": True,
+      "desc": "C++ нөлден: жад пен көрсеткіштер, ООП, STL, шаблондар және өз жобаң.",
+      "tags": ["көрсеткіштер", "ООП", "STL", "шаблондар"], "state": "wip"},
+@@ -200,7 +210,7 @@ def write_math_plan():
+ 
+ 
+ # courses.html: курстар үш академия бойынша топталады (тақырып - академия беті)
+-ACAD_HEAD = {"x": ("Бағдарламалау академиясы", "programming.html", "жеті курс, әр тілдің өз маршруты"),
++ACAD_HEAD = {"x": ("Бағдарламалау академиясы", "programming.html", f"{NUM_WORDS[len(ACADEMIES['code'])]} курс, әр тілдің өз маршруты"),
+              "en": ("English Academy", "en/", "ағылшын тілі A0-C1, төрт дағды"),
+              "math": ("Математика академиясы", "math/", "25 пән, арифметикадан топологияға")}
+ 
+@@ -245,7 +255,7 @@ COURSE_LISTS = {}  # main() толтырады: курс коды -> дайын
+ 
+ 
+ def academy_code_block():
+-    """programming.html: Бағдарламалау академиясының жеті маршруты. Әр бекет - курстың дайын лекциясы, оқу ретімен.
++    """programming.html: Бағдарламалау академиясының маршруттары (ACADEMIES["code"]). Әр бекет - курстың дайын лекциясы, оқу ретімен.
+     main.js initAcademyCode() оқылғандарын белгілейді (li[data-id] - прогресс кілті: CS50x-те week-0, басқаларында python:week-0)."""
+     out = []
+     for cid in ACADEMIES["code"]:
+@@ -326,10 +336,10 @@ def route_block(prefix, code, local=False):
+     course_href = "#weeks" if local else (f"{prefix}lectures.html#main" if code == "x" else f"{prefix}{code}/index.html#weeks")
+     steps = [
+         (course_href, short, "Курсты таңда"),
+-        (lec(first), f"{num(first)} " + ("сабағы" if code in ("en", "math") else "лекциясы"), ("Оқы, " + (lambda m: f"≈ {math_pedagogy.fmt_min(m)}" if m else "45-75 минут")(math_pedagogy.week0_minutes()) if code == "math" else "Оқы, 15-20 минут")),
++        (lec(first), f"{num(first)} " + ("сабағы" if code in ("en", "math", "webdev") else "лекциясы"), ("Оқы, " + (lambda m: f"≈ {math_pedagogy.fmt_min(m)}" if m else "45-75 минут")(math_pedagogy.week0_minutes()) if code == "math" else "Оқы, 15-20 минут")),
+         (lec(first) + (f"#{task_id}" if task_id else ""), "Бірінші тапсырма", "Өзің орында"),
+         (lec(first) + (f"#{quiz_id}" if quiz_id else ""), "Нәтиже", "Тест және тексеру"),
+-        (lec(second) if second else lec(first), "Келесі сабақ" if code in ("en", "math") else "Келесі лекция", num(second) if second else "Жалғастыр"),
++        (lec(second) if second else lec(first), "Келесі сабақ" if code in ("en", "math", "webdev") else "Келесі лекция", num(second) if second else "Жалғастыр"),
+     ]
+     items = "\n".join(
+         f'      <li class="route-step" data-step="{i}"><a href="{h}"><span class="route-dot" aria-hidden="true">{i}</span>'
+@@ -341,7 +351,7 @@ def route_block(prefix, code, local=False):
+       <ol class="route-line">
+ {items}
+       </ol>
+-      <div class="route-cta"><a class="btn gold route-go" href="{lec(first)}">Бастау: {num(first)} <span aria-hidden="true">→</span></a><p class="route-note" aria-live="polite">Жаңа келдің бе? {"1-сабақтан" if code in ("en", "math") else num(first) + "дан"} баста: ең қысқа жол осы.</p></div>
++      <div class="route-cta"><a class="btn gold route-go" href="{lec(first)}">Бастау: {num(first)} <span aria-hidden="true">→</span></a><p class="route-note" aria-live="polite">Жаңа келдің бе? {"1-сабақтан" if code in ("en", "math", "webdev") else num(first) + "дан"} баста: ең қысқа жол осы.</p></div>
+     </section>
+     <!-- /build:route -->"""
+ 
+@@ -494,11 +504,11 @@ def course_of(rel):
+ 
+ 
+ PILL = {"x": ("CS50x", "#087a96"), "python": ("CS50P", "#3776ab"), "sql": ("SQL", "#7c3aed"), "ai": ("AI", "#c42a68"), "web": ("Web", "#c2410c"),
+-        "cpp": ("C++", "#4f46e5"), "java": ("Java", "#d97706"), "en": ("English", "#0f766e"), "math": ("Математика", "#15803d")}
++        "webdev": (webdev_plan.NAME, webdev_plan.COLOR), "cpp": ("C++", "#4f46e5"), "java": ("Java", "#d97706"), "en": ("English", "#0f766e"), "math": ("Математика", "#15803d")}
+ 
+ 
+ SWITCH = [("x", "CS50x", "lectures.html"), ("python", "CS50P", "python/"), ("sql", "SQL", "sql/"), ("ai", "AI", "ai/"), ("web", "Web", "web/"),
+-          ("cpp", "C++", "cpp/"), ("java", "Java", "java/"), ("en", "English", "en/"), ("math", "Математика", "math/")]
++          ("webdev", webdev_plan.NAME, "webdev/"), ("cpp", "C++", "cpp/"), ("java", "Java", "java/"), ("en", "English", "en/"), ("math", "Математика", "math/")]
+ 
+ 
+ def switch_block(prefix, course):
+@@ -575,7 +585,7 @@ def footer_block(p):
+         '<a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · '
+         '<a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · '
+         '<a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p>'
+-        f'<p class="ft-own">Авторлық курстар (AO17 командасы): <a href="{p}cpp/">C++</a> · <a href="{p}java/">Java</a> · <a href="{p}en/">Ағылшын тілі</a> · <a href="{p}math/">Математика</a></p>'
++        f'<p class="ft-own">Авторлық курстар (AO17 командасы): <a href="{p}webdev/">Веб-әзірлеу</a> · <a href="{p}cpp/">C++</a> · <a href="{p}java/">Java</a> · <a href="{p}en/">Ағылшын тілі</a> · <a href="{p}math/">Математика</a></p>'
+         '</div></div>\n'
+         '    </div>\n  </footer>')
+ 
+@@ -656,9 +666,9 @@ def static_crumbs(s, rel):
+         return s
+     t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip()
+     t = t if len(t) <= 42 else t[:41].rstrip() + "…"
+-    own = re.match(r"(en|math)/(?!index\.html$)\w+\.html$", rel)
+-    up = {"en": ("English Academy", "en/index.html"), "math": ("Математика", "math/index.html")}[own.group(1)] if own else (
+-        ("Бағдарламалау", "programming.html") if rel == "lectures.html" or re.match(r"(?:python|sql|ai|web|cpp|java)/index\.html$", rel) else None)
++    own = re.match(r"(en|math|webdev)/(?!index\.html$)\w+\.html$", rel)
++    up = {"en": ("English Academy", "en/index.html"), "math": ("Математика", "math/index.html"), "webdev": (webdev_plan.NAME, "webdev/index.html")}[own.group(1)] if own else (
++        ("Бағдарламалау", "programming.html") if rel == "lectures.html" or re.match(r"(?:python|sql|ai|web|webdev|cpp|java)/index\.html$", rel) else None)
+     p = "../" * rel.count("/")
+     li = "".join(f'<li><a href="{p}{u}">{n}</a></li>' for n, u in [("AO17", "index.html"), *([up] if up else [])])
+     return (s[:m.end()] + f'\n{m.group(1)}  <nav class="crumbs" aria-label="Навигациялық жол"><ol>{li}'
+@@ -666,15 +676,20 @@ def static_crumbs(s, rel):
+ 
+ 
+ def process_page(path, prefix, active):
+-    s = path.read_text(encoding="utf-8")
++    s = page_text(path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix(), prefix, active)
++    path.write_text(s, encoding="utf-8")
++    return s
++
++
++def page_text(s, rel, prefix, active):
++    """Бетке ортақ бөліктерді салады: бас, мәзір, footer, навигациялық жол. Дискіге тимейді: tools/webdev_build.py да осыны шақырады."""
+     title = html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1).strip())   # беттегі мәтін экрандалған: head_block оны қайта экрандайды
+     m = re.search(r'<meta name="description" content="([^"]*)">', s)
+-    rel = path.relative_to(ROOT).as_posix()
+     own = re.match(rf"({OWN_RE})/", rel)
+     desc = html.unescape(m.group(1)) if m else (("Ағылшын тілі A0-C1: авторлық оқу курсы, жаттығулар мен сөздік." if own.group(1) == "en" else "Математика: авторлық оқу курсы, қорытып шығарулар, есептер мен формулалар." if own.group(1) == "math" else f"{OWN_COURSES[own.group(1)]['short']} бағдарламалау: авторлық оқу курсы, тесттер мен жаттығулар.") if own
+                                  else "Гарвардтың CS50 курсы қазақ тілінде: лекциялар, тесттер, тапсырмалар.")
+     url = SITE_URL + ("" if rel == "index.html" else rel)
+-    og = f"assets/img/og/{path.stem}.jpg" if rel.startswith("lectures/") else "assets/img/og.jpg"
++    og = f"assets/img/og/{Path(rel).stem}.jpg" if rel.startswith("lectures/") else "assets/img/og.jpg"
+     if rel in ("cpp/index.html", "java/index.html"):
+         og = f"assets/img/og/{rel.split('/')[0]}.jpg"
+     if rel.split("/")[0] in ALL_COURSES and (ROOT / f"assets/img/og/course-{rel.split('/')[0]}.jpg").exists():
+@@ -699,6 +714,8 @@ def process_page(path, prefix, active):
+             if code == "math":  # математика: әр пәннің өз түсі мен белгісі (math_plan.STYLE)
+                 slug, col, glyph = math_plan.subject_style(int(m.group(1)))
+                 HEAD_STYLE.setdefault(rel, (col, m.group(1), f' data-msubj="{slug}" data-glyph="{html.escape(glyph)}"'))
++            elif code == "webdev":  # нөмірі - кезеңнің ішіндегі реті
++                HEAD_STYLE.setdefault(rel, (c["color"], str(webdev_plan.place(int(m.group(1))))))
+             else:
+                 HEAD_STYLE.setdefault(rel, (c["color"], m.group(1)))
+     kind = license_kind(rel)
+@@ -760,9 +777,7 @@ def process_page(path, prefix, active):
+                   '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>')
+     if rel.startswith("academy/"):
+         s = nobreak(s)
+-    s = static_crumbs(s, rel)
+-    path.write_text(s, encoding="utf-8")
+-    return s
++    return static_crumbs(s, rel)
+ 
+ 
+ def article_of(s):
+@@ -866,7 +881,7 @@ def build_cheatsheet(entries):  # entries: (meta, ul, course)
+         <p>{FLAT['Courses_word']} курстың әр лекциясының ең маңызды ұғымдары мен синтаксисі. Емтиханға не тапсырмаға дайындалғанда аш. Курсты таңдап, тек сол курсты басып шығаруға болады.</p>
+         <button type="button" class="btn gold cs-print" onclick="print()">🖨 Басып шығару / PDF</button>
+       </div>
+-      <div class="seg cs-courses" role="group" aria-label="Курс"><button type="button" data-c="x" class="on">CS50x</button><button type="button" data-c="python">CS50P</button><button type="button" data-c="sql">SQL</button><button type="button" data-c="ai">AI</button><button type="button" data-c="web">Web</button><button type="button" data-c="cpp">C++</button><button type="button" data-c="java">Java</button><button type="button" data-c="en">English</button><button type="button" data-c="all">Барлығы</button></div>
++      <div class="seg cs-courses" role="group" aria-label="Курс"><button type="button" data-c="x" class="on">CS50x</button><button type="button" data-c="python">CS50P</button><button type="button" data-c="sql">SQL</button><button type="button" data-c="ai">AI</button><button type="button" data-c="web">Web</button><button type="button" data-c="webdev">Веб-әзірлеу</button><button type="button" data-c="cpp">C++</button><button type="button" data-c="java">Java</button><button type="button" data-c="en">English</button><button type="button" data-c="all">Барлығы</button></div>
+       <div class="cs-grid">
+ {cards}
+       </div>
+@@ -963,7 +978,7 @@ def build_glossary(terms):
+ #   courses      - курс саны (CS50x + ALL_COURSES)
+ #   lect         - барлық лекция беті; lect_harvard (Harvard аудармасы, COURSES) және lect_own (авторлық, OWN_COURSES) бөлек
+ #   quiz, terms  - лекциялардағы тест сұрақтары / бірегей терминдер (сөздік дедупликациясымен бірдей)
+-#   tasks        - автотексерілетін тапсырма: autograder / js-grader / sql-grader / answer-check / en-ex / math-ex
++#   tasks        - автотексерілетін тапсырма: autograder / js-grader / sql-grader / answer-check / en-ex / math-ex / wd-task
+ #   ex           - сабақтағы барлық тапсырма (.task, en-ex, math-ex): курс карточкасындағы «N тапсырма»
+ #   games        - assets/js/games-*.js ішіндегі G.register(...) саны (games-core META-мен салыстырылады)
+ #   bugs         - assets/data/bugs.js «қатені тап» жаттығулары
+@@ -971,7 +986,6 @@ def build_glossary(terms):
+ #   by_course    - әр курс бойынша lect/quiz/terms/tasks/projects
+ # Жетістік санын әдейі ЕСЕПТЕМЕЙМІЗ: ол main.js achievementList() ішінде өзгеріп тұрады, мәтінде «жетістіктер» деп жазылады.
+ # ---------------------------------------------------------------------------------------------------------------------
+-NUM_WORDS = {1: "бір", 2: "екі", 3: "үш", 4: "төрт", 5: "бес", 6: "алты", 7: "жеті", 8: "сегіз", 9: "тоғыз", 10: "он"}
+ 
+ 
+ def compute_stats():
+@@ -989,7 +1003,7 @@ def compute_stats():
+                 continue
+             meta = lecture_meta(name, s, f"{prefix}/lectures/{name}.html" if prefix else None)
+             n_lect += 1
+-            n_tasks += len(re.findall(r'class="(?:(?:autograder|js-grader|sql-grader|answer-check)\b|en-ex[ "]|math-ex[ "])', s))
++            n_tasks += len(re.findall(r'class="(?:(?:autograder|js-grader|sql-grader|answer-check)\b|en-ex[ "]|math-ex[ "]|task wd-task")', s))
+             n_ex += len(re.findall(r'class="(?:task|en-ex|math-ex)[ "]', s))  # сабақтағы барлық тапсырма (автотексерілетіні де, өзі орындайтыны да)
+             q_code += quiz_questions(name, s, meta)
+             t_code += glossary_terms(name, s, dict(meta, num=meta["num"]), code)
+@@ -1025,8 +1039,9 @@ def flat_stats(st):
+     for code, d in st["by_course"].items():
+         for k, v in d.items():
+             f[f"{k}_{code}"] = str(v)
+-    w = NUM_WORDS.get(st["courses"], str(st["courses"]))
+-    f["courses_word"], f["Courses_word"] = w, w[:1].upper() + w[1:]
++    for k, n in (("courses", st["courses"]), ("code_courses", len(ACADEMIES["code"]))):   # «он курс», «Сегіз курс»
++        w = NUM_WORDS.get(n, str(n))
++        f[k], f[k + "_word"], f[k[0].upper() + k[1:] + "_word"] = str(n), w, w[:1].upper() + w[1:]
+     for a, ids in ACADEMIES.items():  # академия бойынша жиынтық: <!--n:lect_acode--> т.б.
+         for k in ("lect", "quiz", "tasks"):
+             f[f"{k}_a{a}"] = str(sum(st["by_course"][i][k] for i in ids))
+@@ -1102,7 +1117,7 @@ def course_tasks_label(code):
+ 
+ 
+ INV_NAMES = {"x": "CS50x", "python": "CS50P (Python)", "sql": "CS50 SQL", "ai": "CS50 AI", "web": "CS50 Web",
+-             "cpp": "C++", "java": "Java", "en": "Ағылшын тілі A0-C1", "math": "Математика (25 пән)"}
++             "webdev": "Веб-әзірлеу (HTML, CSS, JavaScript, TypeScript, React, SQL)", "cpp": "C++", "java": "Java", "en": "Ағылшын тілі A0-C1", "math": "Математика (25 пән)"}
+ 
+ 
+ def write_inventory():
+@@ -1141,6 +1156,9 @@ def main():
+     # AO17 интерактивті модельдері курс лекцияларына - ЕҢ АЛДЫМЕН, іздеу индексі мен лекция деректері соңғы мәтіннен жасалуы үшін
+     import viz_links  # tools/viz_links.py
+     viz_links.apply()
++    if "--stats" not in sys.argv:   # --stats тек оқиды
++        import webdev_build  # веб-әзірлеу: tools/webdev/lessons/*.md -> сабақ, курс, кезең беттері мен деректері (сандардан бұрын)
++        webdev_build.build()
+     global STATS, FLAT
+     STATS = compute_stats()
+     FLAT = flat_stats(STATS)
+@@ -1301,6 +1319,8 @@ def main():
+                       "assets/vendor/katex/katex.min.js", "assets/vendor/katex/auto-render.min.js", "assets/vendor/katex/katex.min.css"]
+         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/vendor/katex/fonts").glob("*.woff2"))
+         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("math-*.js"))
++        # Веб-әзірлеу: тапсырмалардың дерегі. Қозғалтқыш бөліктерін (редактор, React, TypeScript) assets/js/ao-weblab.js ашылғанда шақырады, мұнда жеңілдері ғана
++        own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/data").glob("webdev-*.js"))
+         # Сабақ-фильмнің кейіпкерлері мен көріністері: жолдарын assets/js/ao-wings.js құрастырады, бетте көрінбейді
+         own_files += sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "assets/img/wings").glob("*.svg"))
+         # Тақырып қарпі түгел: қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ) cyrillic-ext бөлігінде, ол жоқта тақырып офлайнда екі қаріппен шығады.

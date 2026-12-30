@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS, 5-сабақ: Flexbox - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="CSS, 5-сабақ: Flexbox - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, CSS · 5-сабақ. Элементтерді бір қатарға не бағанға жинау: мәзір, карточка қатары, ортаға қою.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-11.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-11.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS, 5-сабақ: Flexbox - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-11.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, CSS · 5-сабақ. Элементтерді бір қатарға не бағанға жинау: мәзір, карточка қатары, ортаға қою.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="5">
+        <div class="num">CSS · 5-сабақ</div>
+        <h1>Flexbox</h1>
+        <p>Мәзірді бір қатарға тізесің, есепті екі команданың дәл ортасына қоясың, карточкалардағы батырмаларды бір деңгейге түсіресің. Бәрі <code>display: flex</code> деген бір жолдан басталады.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-11" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-11" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#row" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#row" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>15 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Элементтерді қатарға не бағанға тізіп, аралығын тең қою</li><li>Негізгі және қосалқы осьті ажыратып, туралау қасиетін дұрыс таңдау</li><li>Сыймаған элементті келесі жолға түсіру</li><li>Бос орынды элементтерге керек үлеспен бөлу</li><li>Ұзын мәтін бұзған қатарды түзету</li></ul></div>
+
+<h2 id="row">Бір қасиет - бір қатар</h2>
+<p>Кітапхана сайтының жоғарғы жолағына қара. Атауы сол жақта, мәзір ортада, батырма оң жақта, үшеуі бір сызықтың бойында тұр.</p>
+<figure class="wd-live" data-wd="w11-bar" data-kind="web" data-view="page" data-h="90">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;header class="bar"&gt;
+  &lt;strong&gt;Оқырман&lt;/strong&gt;
+  &lt;nav class="menu"&gt;
+    &lt;a href="#books"&gt;Кітап&lt;/a&gt;
+    &lt;a href="#news"&gt;Жаңалық&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;button type="button"&gt;Кіру&lt;/button&gt;
+&lt;/header&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: #f3ead9;
+}
+
+.menu {
+  display: flex;
+  gap: 12px;
+}</code></pre></div>
+<figcaption>Бірінші <code>display: flex</code> жолын өшіріп, іске қос: жолақ бірнеше қабатқа бөлінеді. Сосын оны қайтарып, <code>space-between</code> орнына <code>center</code> жаз.</figcaption>
+</figure>
+<p>HTML-де үш бөлік бірінің астына бірі жазылған. Оларды қатарға <code>display: flex</code> тізді. Назар аудар: бұл қасиетті балалардың өзіне емес, олардың ата-анасына, <code>&lt;header&gt;</code> тегіне бердік.</p>
+<p><code>display: flex</code> берілген элементті <strong>флекс-контейнер</strong> (<span class="term-en">flex container</span>), оның тікелей балаларын <strong>флекс-элемент</strong> (<span class="term-en">flex item</span>) дейді. Мұндағы «тікелей» деген сөз маңызды. Сілтемелер <code>&lt;nav&gt;</code> ішінде жатыр, яғни жолақ үшін олар бала емес, немере. Сондықтан <code>.menu</code> ережесіне де <code>display: flex</code> керек болды.</p>
+<p>Тағы үш қасиет мынаны істеді:</p>
+<ul><li><code>justify-content: space-between</code> бос орынды элементтердің арасына бөледі, шеткі екеуі шетке тіреледі;</li><li><code>align-items: center</code> биіктігі әртүрлі элементтердің ортасын бір сызыққа келтіреді;</li><li><code>gap: 16px</code> көршілердің арасына кемінде 16 пиксель <strong>аралық</strong> (<span class="term-en">gap</span>) қояды. Контейнердің шетіне ештеңе қосылмайды.</li></ul>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>display: flex</code> қасиетін бір деңгей жоғары жазу. Мәзір <code>&lt;nav&gt;</code> ішіндегі <code>&lt;ul&gt;</code> болса, <code>&lt;nav&gt;</code> үшін бір ғана бала бар, ол - <code>&lt;ul&gt;</code>. Жалғыз элементті қатарға тізгеннен ештеңе өзгермейді, <code>&lt;li&gt;</code> тармақтары баған болып қала береді. Қатарға тұруы керек элементтердің дәл үстіндегі тегті тап: мұнда ол <code>&lt;ul&gt;</code>.</p>
+</div>
+<h2 id="axes">Екі ось</h2>
+<p>Элементтерді төмен қарай да тізуге болады. Бағытын <code>flex-direction</code> шешеді: <code>row</code> - қатар, <code>column</code> - баған. Ештеңе жазбасаң, қатар болады.</p>
+<p>Элементтер тізілетін бағыт - <strong>негізгі ось</strong> (<span class="term-en">main axis</span>). Оны тік бұрышпен қиып өтетін бағыт - <strong>қосалқы ось</strong> (<span class="term-en">cross axis</span>). Мына екі қорапта негізгі ось жуан қызыл сызықпен, қосалқы ось үзік көк сызықпен белгіленген.</p>
+<figure class="wd-live" data-wd="w11-axes" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="pair"&gt;
+  &lt;div class="box row"&gt;
+    &lt;span&gt;1&lt;/span&gt;
+    &lt;span&gt;2&lt;/span&gt;
+    &lt;span&gt;3&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="box column"&gt;
+    &lt;span&gt;1&lt;/span&gt;
+    &lt;span&gt;2&lt;/span&gt;
+    &lt;span&gt;3&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 6px;
+  width: 50%;
+  height: 200px;
+}
+
+.row { flex-direction: row; }
+.column { flex-direction: column; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">/* Осьтердің сызығы мен түстер */
+.pair { display: flex; gap: 20px; }
+.box { background: #faf6ee; }
+.row { border-top: 6px solid #9b2335; border-left: 4px dashed #1f5f8b; }
+.column { border-left: 6px solid #9b2335; border-top: 4px dashed #1f5f8b; }
+.box span { padding: 8px 12px; background: #f0dcae; font-weight: 700; }</code></pre></div>
+<figcaption><code>justify-content</code> мәнін <code>start</code>, сосын <code>space-between</code> қыл: екі қорапта да сандар қызыл сызықтың бойымен жылжиды. <code>align-items</code> мәнін <code>end</code> қылсаң, көк сызықтың бойымен жылжиды.</figcaption>
+</figure>
+<p>Екі қораптың <code>justify-content</code> пен <code>align-items</code> мәндері бірдей, ал нәтижесі екі түрлі. Себебі бұл қасиеттер «оң» мен «төменді» білмейді, олар тек осьті біледі.</p>
+<table><thead><tr><th scope="col">Қасиет</th><th scope="col">Қай осьпен жылжытады</th><th scope="col">Жиі керек мәндері</th></tr></thead><tbody><tr><td><code>justify-content</code></td><td>негізгі</td><td><code>start</code>, <code>center</code>, <code>end</code>, <code>space-between</code>, <code>space-evenly</code></td></tr><tr><td><code>align-items</code></td><td>қосалқы</td><td><code>stretch</code>, <code>start</code>, <code>center</code>, <code>end</code></td></tr></tbody></table>
+<p><code>align-items</code> жазылмаса, <code>stretch</code> жұмыс істейді: элементтер қосалқы осьтің бойымен созылады. Қатардағы карточкалардың биіктігі өздігінен теңесетіні содан. Бір элементті ғана басқаша туралау керек болса, соның өзіне <code>align-self</code> беріледі.</p>
+<p><code>justify-content</code> мәндерін қатар қойып салыстыр. Бес жолдың элементтері бірдей, айырмасы - бос орынның қайда кеткені.</p>
+<figure class="wd-live" data-wd="w11-spread" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;start&lt;/p&gt;
+&lt;div class="line start"&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;center&lt;/p&gt;
+&lt;div class="line center"&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;end&lt;/p&gt;
+&lt;div class="line end"&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;space-between&lt;/p&gt;
+&lt;div class="line between"&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/div&gt;
+&lt;p&gt;space-evenly&lt;/p&gt;
+&lt;div class="line evenly"&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.line { display: flex; }
+
+.start { justify-content: start; }
+.center { justify-content: center; }
+.end { justify-content: end; }
+.between { justify-content: space-between; }
+.evenly { justify-content: space-evenly; }</code></pre><pre data-file="look.css" data-lang="css"><code class="language-css">p { margin: 10px 0 2px; }
+.line { background: #faf6ee; }
+.line span { padding: 4px 12px; border: 1px solid #b08d57; background: #f0dcae; }</code></pre></div>
+<figcaption><code>.line</code> ережесіне <code>gap: 30px</code> қос. Қай жолдарда аралық өзгерді, қайсысында бұрынғыдай қалды?</figcaption>
+</figure>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Басқа біреудің кодында <code>flex-start</code> пен <code>flex-end</code> жиі кездеседі. Кәдімгі қатар мен бағанда олар <code>start</code> пен <code>end</code> сияқты жұмыс істейді.</p>
+</div>
+<p>Енді осьтерді түсінгеніңді тексер.</p>
+<div class="wd-predict" data-wd="w11-stuck" data-kind="web" data-view="page">
+<p class="wd-q">Баған үшін <code>justify-content: center</code> жазылды. Сандар қай жерде тұрады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="box"&gt;
+  &lt;span&gt;1&lt;/span&gt;
+  &lt;span&gt;2&lt;/span&gt;
+  &lt;span&gt;3&lt;/span&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 3px dashed #1f5f8b;
+}</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w11-stuck" value="0"> <span>Бірінің астында бірі, енінен алғанда дәл ортада</span></label><label><input type="radio" name="w11-stuck" value="1"> <span>Бірінің астында бірі, сол жақ шетте</span></label><label><input type="radio" name="w11-stuck" value="2"> <span>Бір қатарда, дәл ортада</span></label><label><input type="radio" name="w11-stuck" value="3"> <span>Бір қатарда, сол жақ шетте</span></label></fieldset>
+<div class="wd-why" hidden><p>Бағанның негізгі осі тік, сондықтан <code>justify-content</code> сандарды жоғары-төмен жылжытуы керек. Бірақ қораптың биіктігі берілмеген, ол үш санның биіктігіне дәл тең. Бос орын жоқ, жылжитын жер де жоқ. Енінен ортаға қою үшін <code>align-items: center</code> керек.</p></div>
+</div>
+<h2 id="wrap">Қатарға сыймаса</h2>
+<p>Экран тар болса, элементтер қатарға сыймай қалады. Flexbox мұндайда бірінші не істейтінін болжап көр.</p>
+<div class="wd-predict" data-wd="w11-narrow" data-kind="web" data-view="page">
+<p class="wd-q">Қатардың ені 300 пиксель, ал үш қораптың әрқайсысына <code>width: 150px</code> берілген. Олар қалай тұрады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="row"&gt;
+  &lt;span&gt;1&lt;/span&gt;
+  &lt;span&gt;2&lt;/span&gt;
+  &lt;span&gt;3&lt;/span&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.row {
+  display: flex;
+  width: 300px;
+  background: #e4d3ab;
+}
+
+.row span {
+  box-sizing: border-box;
+  width: 150px;
+  border: 2px solid #1f5f8b;
+}</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w11-narrow" value="0"> <span>Екеуі бір қатарда, үшіншісі келесі жолда</span></label><label><input type="radio" name="w11-narrow" value="1"> <span>Үшеуі 150 пиксельден, үшіншісі қатардан шығып тұрады</span></label><label><input type="radio" name="w11-narrow" value="2"> <span>Үшеуі де 100 пиксельге дейін тарылып, бір қатарға сыяды</span></label><label><input type="radio" name="w11-narrow" value="3"> <span>Алғашқы екеуі 150 пиксельден, үшіншісінің ені 0</span></label></fieldset>
+<div class="wd-why" hidden><p>Барлығына 450 пиксель керек, ал бары 300. Flexbox жетпей тұрған 150 пиксельді үшеуінен бірдей алып тастайды. Ол алдымен қатарды бүтін сақтауға тырысады, келесі жолға өздігінен түсірмейді.</p></div>
+</div>
+<p>Мәзірдің екі сөзі үшін бұл дұрыс, ал ұзын тізім үшін ыңғайсыз. <strong>Келесі жолға түсу</strong> (<span class="term-en">wrapping</span>) үшін контейнердің рұқсаты керек, оны <code>flex-wrap: wrap</code> береді.</p>
+<figure class="wd-live" data-wd="w11-tags" data-kind="web" data-view="page" data-h="170">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h3&gt;Жанрлар&lt;/h3&gt;
+&lt;ul class="tags"&gt;
+  &lt;li&gt;Ертегі&lt;/li&gt;
+  &lt;li&gt;Тарих&lt;/li&gt;
+  &lt;li&gt;Фантастика&lt;/li&gt;
+  &lt;li&gt;Комикс&lt;/li&gt;
+  &lt;li&gt;Өлең&lt;/li&gt;
+  &lt;li&gt;Детектив&lt;/li&gt;
+  &lt;li&gt;Саяхат&lt;/li&gt;
+&lt;/ul&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 6px 12px;
+  border: 1px solid #b08d57;
+  border-radius: 99px;
+}</code></pre></div>
+<figcaption><code>flex-wrap: wrap</code> жолын өшіріп, іске қос. Сосын қайтарып, <code>gap: 8px</code> орнына <code>gap: 24px 8px</code> жаз: бірінші сан - қатарлардың арасы, екіншісі - қатардағы көршілердің арасы.</figcaption>
+</figure>
+<p>Енді әр элемент өз енін сақтайды да, сыймағаны жаңа қатардан басталады. <code>list-style: none</code> тізімнің нүктелерін алып тастайды, ал <code>padding: 0</code> нүктеге арналған сол жақ шегіністі жояды.</p>
+<p>Аралықты <code>margin</code> арқылы қойсаң, қатардың соңғы элементінде де артық орын қалар еді. <code>gap</code> тек көршілердің арасына түседі, сондықтан элемент қай қатарға ауысса да, шеті тегіс тұрады.</p>
+<h2 id="grow">Бос орынды кім алады</h2>
+<p>Іздеу жолағында батырма өз сөзіндей ғана орын алады, ал қалған орынның бәрі өріске керек. Мұны бір қасиет шешеді.</p>
+<figure class="wd-live" data-wd="w11-grow" data-kind="web" data-view="page" data-h="80">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;form class="search"&gt;
+  &lt;label for="q"&gt;Кітап&lt;/label&gt;
+  &lt;input id="q" type="search"&gt;
+  &lt;button type="button"&gt;Іздеу&lt;/button&gt;
+&lt;/form&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search input {
+  flex: 1;
+}</code></pre></div>
+<figcaption>Батырмаға да <code>flex: 1</code> бер: бос орын екіге бөлінеді. Сосын өрістің мәнін <code>flex: 3</code> қылып, айырмасын көр.</figcaption>
+</figure>
+<p><code>flex: 1</code> элементке бос орыннан бір үлес береді. Үлес алған элемент жалғыз болса, бос орын түгел соныкі. Екеу болса, сандарына қарай бөліседі: <code>flex: 3</code> пен <code>flex: 1</code> қатар тұрса, біріншісіне төрт үлестің үшеуі тиеді.</p>
+<p>Бұл сан - <strong>өсу үлесі</strong> (<span class="term-en">flex grow factor</span>). Толық жазғанда <code>flex</code> үш мән қабылдайды: өсу үлесі, тарылу үлесі және <strong>бастапқы өлшем</strong> (<span class="term-en">flex basis</span>).</p>
+<table><thead><tr><th scope="col">Жазылуы</th><th scope="col">Элемент қалай жүреді</th><th scope="col">Қай жерде керек</th></tr></thead><tbody><tr><td>жазылмаса</td><td>өспейді, бірақ орын жетпесе тарылады</td><td>мәзір, белгілер</td></tr><tr><td><code>flex: 1</code></td><td>бос орынды бөлісіп өседі</td><td>іздеу өрісі, тең бағандар</td></tr><tr><td><code>flex: none</code></td><td>өспейді де, тарылмайды да</td><td>белгіше, дөңгелек сурет</td></tr><tr><td><code>flex: 1 1 200px</code></td><td>200 пиксельден бастап, өседі не тарылады</td><td>карточка қатары</td></tr></tbody></table>
+<p>Тарылудың шегі бар: элемент өзінің ең ұзын сөзінен кіші бола алмайды. Файлдың аты бос орынсыз жазылса, осы шек қатарды бұзады.</p>
+<figure class="wd-live" data-wd="w11-long" data-kind="web" data-view="page" data-h="110">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p class="file"&gt;
+  &lt;span class="name"&gt;tarih_baiandama_songy_nusqa_2.pdf&lt;/span&gt;
+  &lt;button type="button"&gt;Жүктеу&lt;/button&gt;
+&lt;/p&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  padding: 8px;
+  border: 2px dashed #9b2335;
+}
+
+.name {
+  flex: 1;
+}</code></pre></div>
+<figcaption>Батырма жақтаудан шығып тұр. <code>.name</code> ережесіне <code>overflow-wrap: anywhere;</code> жолын қос. Сосын оны өшіріп, орнына <code>min-width: 0; overflow: hidden; text-overflow: ellipsis;</code> жазып көр.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>flex: 1</code> жаздым, енді элемент керегінше тарыла береді деп ойлау. Бұл шекті алып тастаудың екі жолы бар:</p>
+<ul><li><code>overflow-wrap: anywhere</code> ұзын сөзді кез келген жерінен бөледі, мәтін түгел көрінеді;</li><li><code>min-width: 0</code> элементке сөзінен де кіші болуға рұқсат береді. Сонда артығын <code>overflow: hidden</code> кесіп, <code>text-overflow: ellipsis</code> кесілген жерге көп нүкте қояды.</li></ul>
+</div>
+<h2 id="patterns">Күнде керек үлгілер</h2>
+<p>Үйірме карточкаларының мәтіні әртүрлі, ал батырмалары бір деңгейде тұр. Мұнда контейнердің ішінде контейнер бар: сыртқысы карточкаларды қатарға тізеді, ал әр карточканың өзі - баған.</p>
+<figure class="wd-live" data-wd="w11-cards" data-kind="web" data-view="page" data-h="250">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;div class="cards"&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;Шахмат&lt;/h3&gt;
+    &lt;p&gt;Дүйсенбі, 15:00.&lt;/p&gt;
+    &lt;button type="button"&gt;Жазылу&lt;/button&gt;
+  &lt;/article&gt;
+  &lt;article class="card"&gt;
+    &lt;h3&gt;Садақ ату&lt;/h3&gt;
+    &lt;p&gt;Сенбі, 10:00. Бірінші сабаққа ата-анаңның рұқсатымен кел.&lt;/p&gt;
+    &lt;button type="button"&gt;Жазылу&lt;/button&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 120px;
+  padding: 12px;
+  border: 1px solid #d9c9a8;
+  border-radius: 10px;
+}
+
+.card h3 { margin: 0; }
+.card button { margin-top: auto; }</code></pre></div>
+<figcaption><code>margin-top: auto</code> жолын өшір: батырмалар мәтіннің соңына жабысады. Сосын <code>120px</code> орнына <code>300px</code> жазып, карточкалардың қалай бөлінгенін көр.</figcaption>
+</figure>
+<p>Карточкалардың биіктігін <code>stretch</code> теңестірді, сондықтан қысқа мәтіннің астында бос орын қалды. Флекс-контейнерде <code>auto</code> мәні бар <code>margin</code> сол бос орынды түгел өзіне алады. <code>margin-top: auto</code> батырманы түпке итереді, ал қатарда <code>margin-left: auto</code> элементті оң жақ шетке итерер еді.</p>
+<p>Осы сабақтың қасиеттерінен төрт дайын үлгі шығады:</p>
+<table><thead><tr><th scope="col">Не керек</th><th scope="col">Не жазасың</th></tr></thead><tbody><tr><td>Екі шетке тарату</td><td><code>justify-content: space-between</code></td></tr><tr><td>Дәл ортаға қою</td><td>контейнерге биіктік, <code>justify-content: center</code> және <code>align-items: center</code></td></tr><tr><td>Өздігінен бөлінетін карточкалар</td><td><code>flex-wrap: wrap</code>, карточкаға <code>flex: 1 1 200px</code></td></tr><tr><td>Батырманы түпке түсіру</td><td>карточка - баған, батырмаға <code>margin-top: auto</code></td></tr></tbody></table>
+<p>Flexbox-та элементтің орнын HTML-ге тимей-ақ ауыстыратын <code>order</code> қасиеті де бар. Саны кіші элемент алда тұрады, жазылмаса сан 0 болады. Бірақ оның бір қақпаны бар.</p>
+<div class="wd-predict" data-wd="w11-tab" data-kind="web" data-view="page">
+<p class="wd-q">Экранда сілтемелер «Үйге, Себет, Іздеу» ретімен тұр. <code>Tab</code> пернесін баса берсең, фокус қай ретпен жүреді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;nav class="menu"&gt;
+  &lt;a class="search" href="#s"&gt;Іздеу&lt;/a&gt;
+  &lt;a class="cart" href="#c"&gt;Себет&lt;/a&gt;
+  &lt;a class="home" href="#h"&gt;Үйге&lt;/a&gt;
+&lt;/nav&gt;</code></pre><pre data-file="style.css" data-lang="css"><code class="language-css">.menu {
+  display: flex;
+  gap: 16px;
+}
+
+.cart { order: 1; }
+.search { order: 2; }</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w11-tab" value="0"> <span>Үйге, Себет, Іздеу</span></label><label><input type="radio" name="w11-tab" value="1"> <span>Іздеу, Себет, Үйге</span></label><label><input type="radio" name="w11-tab" value="2"> <span>Себет, Іздеу, Үйге</span></label><label><input type="radio" name="w11-tab" value="3"> <span>Фокус тек бірінші сілтемеге барады</span></label></fieldset>
+<div class="wd-why" hidden><p>Фокус HTML-дегі ретпен жүреді, ал <code>order</code> тек көрінісін ауыстырды. Пернетақтамен жүрген адам үшін фокус экранда артқа секіріп жүргендей болады. Рет маңызды болса, HTML-дің өзін ауыстыр. <code>flex-direction: row-reverse</code> жазсаң да, осы қиындық шығады.</p></div>
+</div>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>Chrome не Edge браузерінде кез келген сайтты ашып, <code>F12</code> бас та, Elements бөліміне өт.</li><li><code>display: flex</code> берілген тегтің жанында <code>flex</code> деген белгіше тұрады. Соны бассаң, браузер контейнердің шегін, элементтерін және бос орындарын беттің үстіне сызып береді.</li><li>Styles бөлімінде <code>display: flex</code> жанындағы белгішені бас. Туралау мәндерін жазбай-ақ, суретінен таңдап көруге болады.</li></ol>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-menu" data-wd="w11-menu" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Қуыршақ театрының мәзірі</h3></div>
+<p>Театр сайтының мәзірі баған болып тұр. <code>style.css</code> файлындағы <code>.menu</code> ережесін толықтыр:</p>
+<ul><li>төрт тармақ бір қатарда, HTML-дегі ретімен тұрады;</li><li>көрші тармақтардың арасы 20 пиксель;</li><li>тізімнің нүктелері жоқ, бірінші тармақ мәзірдің сол жақ шетінен басталады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-ticket" data-wd="w11-ticket" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Автобус билеті</h3></div>
+<p>Билеттің бағасы бағыттың астында тұр, ал ол оң жақта болуы керек. <code>.ticket</code> ережесін толықтыр:</p>
+<ul><li>бағыт туралы бөлік билеттің сол жағында, <code>.price</code> оң жағында тұрады. Билеттің <code>padding</code> мәні сақталады, екеуі соның шегіне тіреледі;</li><li>екеуінің ортасы бір деңгейде;</li><li>экран тарылса да, арасында кемінде 16 пиксель қалады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-slots" data-wd="w11-slots" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Дәрігерге жазылу</h3></div>
+<p>Емхана бетінде ертеңгі бос уақыттар батырма болып тұр, бірақ олар бір-біріне жабысқан. <code>.slots</code> ережесін толықтыр:</p>
+<ul><li>батырмалар қатарға тізіледі, сыймағаны келесі қатарға түседі;</li><li>қатардағы көршілердің арасы 8 пиксель, қатарлардың арасы 14 пиксель;</li><li>әр батырма өз ені 84 пиксельді сақтайды, созылмайды да, тарылмайды да;</li><li>телефонда (ені 360 пиксель) ештеңе экраннан шықпайды, ал кең экранда (1000 пиксель) он батырма бір қатарға сыяды.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-diary" data-wd="w11-diary" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Апта бағанда қалып қойды</h3></div>
+<p>Жүгіру күнделігінде бес күн тақырыптың астында бір қатарда тұруы керек еді. Ал қазір күндер баған болып, тақырыптың оң жағында қалған. Қате <code>style.css</code> файлында, HTML-ге тиме.</p>
+<p>Дұрысталған бетте:</p>
+<ul><li>тақырып үстінде, бес күн оның астында бір қатарда тұрады;</li><li>күндердің ені бірдей, арасы 8 пиксель;</li><li>қатар <code>.diary</code> бөлігінің бүкіл енін алады, екі шетінде тек 16 пиксельдік <code>padding</code> қалады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-debate" data-wd="w11-debate" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Есеп дәл ортада</h3></div>
+<p>Дебат турнирінде команда атауларының ұзындығы әртүрлі, сондықтан есеп әр жолда басқа жерде тұр. <code>style.css</code> файлын толықтыр:</p>
+<ul><li>әр кездесуде <code>.home</code>, <code>.score</code> және <code>.guest</code> бір қатарда тұрады;</li><li>есептің ортасы жолақтың дәл ортасына келеді, атаулардың ұзындығы әсер етпейді;</li><li>атаулар есепке жақын тұрады: <code>.home</code> мәтіні оң жаққа, <code>.guest</code> мәтіні сол жаққа тураланады;</li><li>есеп пен атаулардың арасы 12 пиксель.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-chat" data-wd="w11-chat" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Сопақ белгіше</h3></div>
+<p>Сынып чатында екі ақау бар. Телефонда дөңгелек белгіше сопақ болып қалады, ал ұзын сілтемесі бар хабар экраннан шығып кетеді. <code>style.css</code> файлын түзет.</p>
+<p>Ені 360 пиксель экранда:</p>
+<ul><li>екі <code>.avatar</code> та дәл 48×48 пиксель;</li><li>хабардың мәтіні <code>.message</code> ішінен шықпайды, сілтеме түгел оқылады, ешқай жері кесілмейді;</li><li>белгіше мен мәтіннің арасы 12 пиксель болып қалады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-craft" data-wd="w11-craft" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Қолөнер дүкені</h3></div>
+<p>Дүкен сөресіндегі үш бұйымның сипаттамасы әртүрлі ұзын. <code>style.css</code> файлын толықтыр. HTML дайын, оны өзгертудің керегі жоқ.</p>
+<p>Кең экранда (900 пиксель):</p>
+<ul><li>үш <code>.card</code> бір қатарда, ендері де, биіктіктері де бірдей, арасы 16 пиксель;</li><li><code>.buy</code> бөлігі әр карточканың түбінде, карточканың ішкі шегінісіне (<code>padding</code>) тіреліп тұрады;</li><li><code>.buy</code> ішінде бағасы сол жақ, батырма оң жақ шетте, орталары бір деңгейде.</li></ul>
+<p>Телефонда (360 пиксель) карточкалар бірінің астына бірі түседі, әрқайсысы <code>.shop</code> бөлігінің бүкіл енін алады, арасы сол 16 пиксель.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-footer" data-wd="w11-footer" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Төменгі жолақ төменде тұрсын</h3></div>
+<p>Ауыл клубының бетінде мәтін аз, сондықтан төменгі жолақ экранның ортасында қалып қойды. <code>style.css</code> файлын толықтыр:</p>
+<ul><li>мазмұн аз болса, <code>&lt;footer&gt;</code> экранның төменгі шетіне дәл тіреледі, артық айналдыру жолағы пайда болмайды;</li><li>мазмұн экраннан ұзын болса, <code>&lt;footer&gt;</code> мазмұннан кейін тұрады, оның үстін жаппайды;</li><li><code>&lt;header&gt;</code> ішінде клубтың аты сол жақта, <code>&lt;nav&gt;</code> оң жақта, бір қатарда тұрады;</li><li><code>&lt;nav&gt;</code> ішіндегі сілтемелердің арасы 16 пиксель.</li></ul>
+<p>Экранның биіктігін <code>100vh</code> деп жазады: <code>vh</code> - экран биіктігінің жүзден бір бөлігі.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>display: flex</code> ата-анаға жазылады, қатарға оның тікелей балалары тұрады.</li><li><code>justify-content</code> негізгі осьпен, <code>align-items</code> қосалқы осьпен туралайды. <code>flex-direction: column</code> екі осьтің орнын ауыстырады.</li><li>Бос орын болмаса, <code>justify-content</code> ештеңе жылжытпайды.</li><li>Элементтер сыймаса, алдымен тарылады. Келесі жолға түсуі үшін <code>flex-wrap: wrap</code> керек.</li><li><code>flex: 1</code> бос орынды алады, <code>flex: none</code> өлшемін сақтайды, <code>flex: 1 1 200px</code> 200 пиксельден бастап өседі не тарылады.</li><li>Элемент ішіндегі ең ұзын сөзден кіші бола алмайды. Ондай сөзді <code>overflow-wrap: anywhere</code> бөледі, ал <code>min-width: 0</code> элементке тарылуға рұқсат береді.</li><li><code>order</code> мен <code>row-reverse</code> тек көрінетін ретті ауыстырады. <code>Tab</code> пернесі мен экран оқу құралы HTML ретімен жүреді.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>флекс-контейнер</strong> (<span class="term-en">flex container</span>)</dt><dd>Тікелей балаларын бір бағытпен тізетін элемент, оған <code>display: flex</code> беріледі.</dd></div><div><dt><strong>флекс-элемент</strong> (<span class="term-en">flex item</span>)</dt><dd>Флекс-контейнердің тікелей баласы. Немересі оған жатпайды.</dd></div><div><dt><strong>негізгі ось</strong> (<span class="term-en">main axis</span>)</dt><dd>Элементтер бірінен соң бірі тізілетін бағыт. Қатарда оңға, бағанда төмен қарайды.</dd></div><div><dt><strong>қосалқы ось</strong> (<span class="term-en">cross axis</span>)</dt><dd>Тізілу бағытын тік бұрышпен қиып өтетін бағыт. Қатарда ол жоғарыдан төмен жүреді.</dd></div><div><dt><strong>аралық</strong> (<span class="term-en">gap</span>)</dt><dd>Көрші элементтердің арасындағы бос орын. Контейнердің шетіне қосылмайды.</dd></div><div><dt><strong>келесі жолға түсу</strong> (<span class="term-en">wrapping</span>)</dt><dd>Сыймаған элементтің тарылмай, жаңа қатардан басталуы.</dd></div><div><dt><strong>өсу үлесі</strong> (<span class="term-en">flex grow factor</span>)</dt><dd>Артылған бос орынның қанша бөлігі осы элементке тиетінін айтатын сан.</dd></div><div><dt><strong>бастапқы өлшем</strong> (<span class="term-en">flex basis</span>)</dt><dd>Бос орын бөлінгенге дейінгі элементтің ені (бағанда биіктігі). Өсу мен тарылу осыдан басталады.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd11-self"><li><input type="checkbox"> <span>Элементтерді қатарға не бағанға тізіп, аралығын тең қою</span></li><li><input type="checkbox"> <span>Негізгі және қосалқы осьті ажыратып, туралау қасиетін дұрыс таңдау</span></li><li><input type="checkbox"> <span>Сыймаған элементті келесі жолға түсіру</span></li><li><input type="checkbox"> <span>Бос орынды элементтерге керек үлеспен бөлу</span></li><li><input type="checkbox"> <span>Ұзын мәтін бұзған қатарды түзету</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Мәзір былай жазылған. Төрт тармақ бір қатарға тұруы үшін <code>display: flex</code> қай элементке беріледі?</p>
+<pre data-lang="html"><code class="language-html">&lt;nav&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href="#a"&gt;Басты бет&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="#b"&gt;Кесте&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="#c"&gt;Сурет&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="#d"&gt;Байланыс&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+<label><input type="radio" value="a"> <code>&lt;nav&gt;</code> элементіне</label>
+<label><input type="radio" value="b"> <code>&lt;ul&gt;</code> элементіне</label>
+<label><input type="radio" value="c"> әр <code>&lt;li&gt;</code> элементіне</label>
+<label><input type="radio" value="d"> әр <code>&lt;a&gt;</code> элементіне</label>
+<p class="explain">Қатарға <code>&lt;li&gt;</code> элементтері тұруы керек, олардың ата-анасы - <code>&lt;ul&gt;</code>. <code>&lt;nav&gt;</code> элементіне берсең, оның жалғыз баласы бар. <code>&lt;li&gt;</code> элементіне берсең, оның ішіндегі жалғыз сілтеме ғана флекс-элемент болады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Контейнерге <code>display: flex; flex-direction: column; align-items: center;</code> жазылды. Элементтер қалай тұрады?</p>
+<label><input type="radio" value="a"> Бір қатарда, контейнердің дәл ортасында</label>
+<label><input type="radio" value="b"> Бірінің астында бірі, контейнердің түбінде</label>
+<label><input type="radio" value="c"> Бірінің астында бірі, контейнердің енінен ортада</label>
+<label><input type="radio" value="d"> Бірінің астында бірі, биіктігінен ортада</label>
+<p class="explain">Бағанның негізгі осі тік, ал <code>align-items</code> қосалқы осьпен, яғни көлденең бағытта жылжытады. Биіктігінен ортаға қоятын - <code>justify-content</code>, оған бос биіктік те керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Ені 400 пиксель қатарда аралығы жоқ үш элемент бар. Біріншісінде <code>flex: 2</code>, қалған екеуінде <code>flex: 1</code>. Біріншісінің ені қанша болады?</p>
+<label><input type="radio" value="a"> 100 пиксель</label>
+<label><input type="radio" value="b"> 133 пиксель</label>
+<label><input type="radio" value="c"> 267 пиксель</label>
+<label><input type="radio" value="d"> 200 пиксель</label>
+<p class="explain">Барлығы 2 + 1 + 1 = 4 үлес, бір үлесі 100 пиксель, біріншісіне екі үлес тиеді. 133 болар еді, егер үшеуінің саны бірдей болса.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. Ені 360 пиксель контейнерге <code>display: flex</code> қана жазылған. Ішінде төрт элемент бар, әрқайсысында <code>flex: none; width: 120px;</code>. Не болады?</p>
+<label><input type="radio" value="a"> Төртіншісі келесі қатарға түседі</label>
+<label><input type="radio" value="b"> Төртеуі де 90 пиксельге дейін тарылады</label>
+<label><input type="radio" value="c"> Төртіншісі контейнерден шығып тұрады</label>
+<label><input type="radio" value="d"> Контейнер 480 пиксельге дейін кеңейеді</label>
+<p class="explain"><code>flex: none</code> тарылуға рұқсат бермейді, ал <code>flex-wrap: wrap</code> жазылмаған, сондықтан жаңа қатар да ашылмайды. Элементтерге 480 пиксель керек, артығы сыртқа шығады. <code>flex: none</code> болмаса, b нұсқасы дұрыс болар еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">5. Бес элементтің арасына <code>gap: 10px</code> қойылды, бәрі бір қатарға сыйды. Аралықтар барлығы қанша орын алады?</p>
+<label><input type="radio" value="a"> 40 пиксель</label>
+<label><input type="radio" value="b"> 50 пиксель</label>
+<label><input type="radio" value="c"> 60 пиксель</label>
+<label><input type="radio" value="d"> 100 пиксель</label>
+<p class="explain">Бес элементтің арасында төрт аралық бар. <code>gap</code> шеткі элементтердің сыртына ештеңе қоспайды. 100 болар еді, егер әр элементке <code>margin: 0 10px</code> берсек.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">6. Карточкалар бір қатарда, биіктіктері тең. Әр карточка - <code>flex-direction: column</code> берілген контейнер. Батырмаларды түпке түсіріп, мәтінді жоғарыда қалдыру керек. Не жазасың?</p>
+<label><input type="radio" value="a"> Карточкаға <code>justify-content: end</code></label>
+<label><input type="radio" value="b"> Батырмаға <code>margin-top: auto</code></label>
+<label><input type="radio" value="c"> Батырмаға <code>align-self: end</code></label>
+<label><input type="radio" value="d"> Карточкалар қатарына <code>align-items: end</code></label>
+<p class="explain"><code>margin-top: auto</code> батырманың үстіндегі бос орынды алады, мәтін орнында қалады. <code>justify-content: end</code> мәтінді де батырмамен бірге төмен түсіреді, ал <code>align-self: end</code> батырманы оң жаққа жылжытады, себебі бағанның қосалқы осі көлденең.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">7. Дизайнер «Себет» сілтемесін мәзірдің басына шығарғың келетінін айтты. Пернетақтамен жүретін адамға да ыңғайлы жолы қайсы?</p>
+<label><input type="radio" value="a"> <code>.cart { order: -1; }</code> жазу</label>
+<label><input type="radio" value="b"> Мәзірге <code>flex-direction: row-reverse</code> беру</label>
+<label><input type="radio" value="c"> Сілтемеге <code>margin-right: auto</code> беру</label>
+<label><input type="radio" value="d"> HTML-де сілтемені бірінші орынға қою</label>
+<p class="explain">Фокус пен экран оқу құралы HTML ретімен жүреді. <code>order</code> мен <code>row-reverse</code> көрінісін ғана ауыстырады, сондықтан көзге көрінген рет пен <code>Tab</code> реті екі бөлек болып қалады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. Қатарда <code>flex: 1</code> берілген мәтін мен батырма тұр. Мәтіннің ішінде 40 таңбалық бос орынсыз сілтеме болса, батырма экраннан шығып кетеді. Себебі неде?</p>
+<label><input type="radio" value="a"> Элемент өзінің ең ұзын сөзінен тар бола алмайды</label>
+<label><input type="radio" value="b"> <code>flex: 1</code> элементтің тарылуына тыйым салады</label>
+<label><input type="radio" value="c"> <code>gap</code> мәні ұзын сөзге қарай өседі</label>
+<label><input type="radio" value="d"> Батырмаға <code>flex: none</code> берілген</label>
+<p class="explain">Флекс-элементтің ең кіші ені - ішіндегі бөлінбейтін мазмұнның ені. <code>flex: 1</code> тарылуға тыйым салмайды, бірақ бұл шектен асыра алмайды. Сөзді <code>overflow-wrap: anywhere</code> бөледі.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-11.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>15 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-7.html"><small>Алдыңғы</small>← CSS · 1-сабақ: Селектор, түс және қаріп</a>
+        <a class="next" href="week-14.html"><small>Келесі</small>CSS · 8-сабақ: Бейімделгіш бет →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

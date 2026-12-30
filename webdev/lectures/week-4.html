@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML, 5-сабақ: Форма - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="HTML, 5-сабақ: Форма - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, HTML · 5-сабақ. Өрістер, белгілер, таңдау батырмалары және браузердің өз тексеруі.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-4.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-4.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTML, 5-сабақ: Форма - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-4.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, HTML · 5-сабақ. Өрістер, белгілер, таңдау батырмалары және браузердің өз тексеруі.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="5">
+        <div class="num">HTML · 5-сабақ</div>
+        <h1>Форма</h1>
+        <p>Тіркелу де, іздеу де, билет алу да форма арқылы жүреді. Осы сабақта телефоннан да ыңғайлы толтырылатын форма құрасың, ал бос қалған не қате толған өрісті браузердің өзіне тексертесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 65 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-4" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-4" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#form" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#form" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>5 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>13 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Белгісі, өрісі және батырмасы бар форма құру</li><li>Сұралатын мәліметке сай өріс түрін таңдау</li><li>Форма серверге қандай жұптар жіберетінін айту</li><li>Толтыру ережесін атрибутпен беріп, браузерге тексерту</li></ul></div>
+
+<h2 id="form">Толтырылатын бет</h2>
+<p>Осыған дейінгі беттерді адам тек оқыды. Енді бет адамнан мәлімет алсын: төменде шахмат турниріне тіркелу формасы тұр.</p>
+<figure class="wd-live" data-wd="w4-first" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Шахмат турниріне тіркелу&lt;/h2&gt;
+&lt;form&gt;
+  &lt;p&gt;
+    &lt;label for="aty"&gt;Аты-жөнің&lt;/label&gt;
+    &lt;input type="text" id="aty" name="aty" required&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="synyp"&gt;Сыныбың&lt;/label&gt;
+    &lt;input type="number" id="synyp" name="synyp" min="5" max="11" required&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Тіркелу&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<figcaption>Ештеңе жазбай «Тіркелу» батырмасын бас. Сосын екі өрістегі <code>required</code> сөзін өшіріп, қайта іске қос та, тағы басып көр.</figcaption>
+</figure>
+<p>Бос форма жіберілмеді, толмаған өрісті браузер өзі көрсетті. Хабары браузердің өз тілінде шығады, сондықтан ол сенде орысша не ағылшынша болуы мүмкін. Енді кодты бөлшектеп қарайық:</p>
+<ul><li><code>&lt;form&gt;</code> - <strong>форма</strong> (<span class="term-en">form</span>). Ол өрістер мен батырманы біріктіреді: батырма басылғанда браузер осы элементке тиесілі жауаптарды жинап жібереді.</li><li><code>&lt;input&gt;</code> - адам жауап беретін <strong>өріс</strong> (<span class="term-en">form control</span>). Жабатын тегі жоқ, қандай өріс екенін <code>type</code> атрибуты айтады.</li><li><code>&lt;label&gt;</code> - <strong>өріс белгісі</strong> (<span class="term-en">label</span>), яғни не жазу керегін айтатын мәтін.</li><li><code>&lt;button type="submit"&gt;</code> - форманы жіберетін батырма.</li></ul>
+<p>Белгідегі <code>for</code> мәні өрістегі <code>id</code> мәнімен бірдей. Осы сәйкестік екеуін байланыстырады: «Аты-жөнің» деген сөздің өзін бассаң да, меңзер өріске түседі. Телефонда саусаққа кең орын пайда болады, ал экран оқу құралы өріске жеткенде белгіні дауыстап айтады.</p>
+<div class="wd-predict" data-wd="w4-link" data-kind="web" data-view="page">
+<p class="wd-q">Қай жазуды бассаң, меңзер өз өрісіне түседі?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;form&gt;
+  &lt;p&gt;&lt;label for="tel"&gt;Телефоның&lt;/label&gt; &lt;input type="tel" name="tel"&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label for="posta"&gt;Поштаң&lt;/label&gt; &lt;input type="email" id="posta" name="email"&gt;&lt;/p&gt;
+&lt;/form&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w4-link" value="0"> <span>«Телефоның» да, «Поштаң» да</span></label><label><input type="radio" name="w4-link" value="1"> <span>«Телефоның» ғана</span></label><label><input type="radio" name="w4-link" value="2"> <span>«Поштаң» ғана</span></label><label><input type="radio" name="w4-link" value="3"> <span>Екеуі де емес</span></label></fieldset>
+<div class="wd-why" hidden><p><code>for</code> мәні өрістің <code>id</code> мәнімен салыстырылады, <code>name</code> есепке алынбайды. Бірінші өрісте <code>id</code> жоқ, сондықтан оның белгісі ешқайда апармайды. Нәтижедегі екі жазуды да басып тексер.</p></div>
+</div>
+<p>Екеуін байланыстырудың тағы бір жолы бар: өрісті белгінің ішіне сал. Онда <code>for</code> да, <code>id</code> де керек болмайды:</p>
+<pre data-lang="html"><code class="language-html">&lt;label&gt;Қалаң &lt;input type="text" name="qala"&gt;&lt;/label&gt;</code></pre>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Белгінің орнына <code>placeholder</code> қою. <code>placeholder="Аты-жөнің"</code> - бос өрістің ішінде солғын тұратын үлгі жазу. Бірінші әріпті тергенде-ақ ол жоғалады, адам не сұралғанын көре алмай қалады. Сұрақ <code>&lt;label&gt;</code> ішінде тұрсын, ал <code>placeholder</code> тек үлгі көрсетсін: <code>placeholder="Мысалы, 8А"</code>.</p>
+</div>
+<h2 id="types">Сұраққа сай өріс</h2>
+<p><code>type</code> үш нәрсені шешеді: өріс қалай көрінеді, телефонда қандай пернетақта ашылады, браузер нені қате деп санайды.</p>
+<figure class="wd-live" data-wd="w4-types" data-kind="web" data-view="page" data-h="330">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Мұз айдынынан уақыт алу&lt;/h2&gt;
+&lt;form&gt;
+  &lt;p&gt;&lt;label for="posta"&gt;Поштаң&lt;/label&gt; &lt;input type="email" id="posta" name="posta"&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label for="tel"&gt;Телефоның&lt;/label&gt; &lt;input type="tel" id="tel" name="tel"&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label for="kun"&gt;Қай күні&lt;/label&gt; &lt;input type="date" id="kun" name="kun"&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label for="uaqyt"&gt;Сағат нешеде&lt;/label&gt; &lt;input type="time" id="uaqyt" name="uaqyt"&gt;&lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="san"&gt;Неше адам&lt;/label&gt;
+    &lt;input type="number" id="san" name="san" min="1" max="6"&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Уақыт алу&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<figcaption>Пошта өрісіне <code>@</code> белгісінсіз бір сөз жазып, батырманы бас. Сосын «Неше адам» өрісіне 9 жазып көр. Соңында <code>type="date"</code> дегенді <code>type="text"</code> қыл: күнтізбе жоғалады.</figcaption>
+</figure>
+<table><thead><tr><th scope="col">Не сұрайсың</th><th scope="col"><code>type</code></th><th scope="col">Не береді</th></tr></thead><tbody><tr><td>аты-жөні, қысқа жауап</td><td><code>text</code></td><td>кәдімгі бір жолдық өріс</td></tr><tr><td>электрондық пошта</td><td><code>email</code></td><td>телефон пернетақтасында <code>@</code> тұрады; <code>@</code> жоқ жауап өтпейді</td></tr><tr><td>телефон нөмірі</td><td><code>tel</code></td><td>сан терілетін пернетақта; нөмірдің дұрыстығын тексермейді</td></tr><tr><td>мөлшер, жас, саны</td><td><code>number</code></td><td>тек сан; <code>min</code> мен <code>max</code> шегін қоюға болады</td></tr><tr><td>күн, уақыт</td><td><code>date</code>, <code>time</code></td><td>күнтізбе мен сағат</td></tr><tr><td>құпиясөз</td><td><code>password</code></td><td>терілген таңбалар жасырылады</td></tr></tbody></table>
+<p>Телефон нөмірі цифрдан тұрады, бірақ ол мөлшер емес. Нөмірді ешкім қосып-азайтпайды, оның ішінде <code>+</code>, жақша мен бос орын болады, ал <code>number</code> өрісі ондай жазуды қабылдамайды. Абонент нөмірі, пошта индексі, кіру коды да мөлшер емес, оларға <code>text</code> дұрыс. Телефонда бірден сан пернетақтасы ашылсын десең, қасына <code>inputmode="numeric"</code> қосасың.</p>
+<p>Күн өрісі адамға оның браузері үйренген түрде көрінеді, мысалы 22.03.2027. Ал форма күнді әрқашан бір түрде жібереді: <code>2027-03-22</code>.</p>
+<h2 id="choice">Нұсқаны таңдату</h2>
+<p>Жауаптың нұсқалары алдын ала белгілі болса, адамға тергізбе, таңдат: «Сиыр», «сиыр еті», «Сыйыр» деген үш түрлі жауаптың орнына біреуі келеді.</p>
+<figure class="wd-live" data-wd="w4-choice" data-kind="web" data-view="page" data-h="400">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Тұшпара тапсырысы&lt;/h2&gt;
+&lt;form&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Ішіне не саламыз?&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="radio" name="ishi" value="siyr" checked&gt; Сиыр еті&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="ishi" value="tauyq"&gt; Тауық еті&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="ishi" value="kartop"&gt; Картоп&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Қосымша&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="qosymsha" value="qaimaq"&gt; Қаймақ&lt;/label&gt;
+    &lt;label&gt;&lt;input type="checkbox" name="qosymsha" value="piyaz"&gt; Көк пияз&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;p&gt;
+    &lt;label for="sany"&gt;Нешеуін пісірейік?&lt;/label&gt;
+    &lt;select id="sany" name="sany"&gt;
+      &lt;option value="15"&gt;15 дана&lt;/option&gt;
+      &lt;option value="25"&gt;25 дана&lt;/option&gt;
+      &lt;option value="40"&gt;40 дана&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="soz"&gt;Аспазға айтарың&lt;/label&gt;&lt;br&gt;
+    &lt;textarea id="soz" name="soz" rows="3"&gt;&lt;/textarea&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Тапсырыс беру&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<figcaption>«Сиыр еті» мен «Картопты» кезек бас, сосын екі қосымшаны да белгіле. Енді бірінші топқа «Асқабақ» деген төртінші нұсқа қос.</figcaption>
+</figure>
+<p>Мұнда төрт түрлі өріс бар:</p>
+<ul><li><code>type="radio"</code> - <strong>таңдау батырмасы</strong> (<span class="term-en">radio button</span>). Нұсқаның біреуі ғана алынады, бәрі көрініп тұрады.</li><li><code>type="checkbox"</code> - <strong>құсбелгі</strong> (<span class="term-en">checkbox</span>). Бірнешеуін де, ешқайсысын да белгілемеуге болады.</li><li><code>&lt;select&gt;</code> - ашылмалы тізім, әр нұсқасы <code>&lt;option&gt;</code> тегінде. Нұсқа көп болса, орын үнемдейді.</li><li><code>&lt;textarea&gt;</code> - бірнеше жолға созылатын еркін жауап. <code>rows</code> көрінетін жол санын береді.</li></ul>
+<p>Нұсқаның қасындағы жазу адамға арналған, ал серверге <code>value</code> мәні кетеді. <code>checked</code> сөзі бар нұсқа бет ашылғанда белгіленіп тұрады.</p>
+<p><code>&lt;fieldset&gt;</code> бір сұраққа қатысты өрістерді қоршайды, <code>&lt;legend&gt;</code> сол сұрақтың өзін жазады. Онсыз экран оқу құралы «Картоп» дейді де, не туралы сұралғанын айтпайды.</p>
+<div class="wd-predict" data-wd="w4-radios" data-kind="web" data-view="page">
+<p class="wd-q">Футболканың өлшемін таңдайтын үш батырма тұр. Адам қатарынан ең көбі нешеуін белгілей алады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;fieldset&gt;
+  &lt;legend&gt;Футболканың өлшемі&lt;/legend&gt;
+  &lt;label&gt;&lt;input type="radio" name="s" value="S"&gt; S&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="m" value="M"&gt; M&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="l" value="L"&gt; L&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w4-radios" value="0"> <span>Біреуін, <code>radio</code> әрқашан солай істейді</span></label><label><input type="radio" name="w4-radios" value="1"> <span>Екеуін</span></label><label><input type="radio" name="w4-radios" value="2"> <span>Үшеуін де</span></label><label><input type="radio" name="w4-radios" value="3"> <span>Ешқайсысын, батырмалар басылмайды</span></label></fieldset>
+<div class="wd-why" hidden><p>Браузер таңдау батырмаларын <code>name</code> мәніне қарап топтайды. Мұнда үш түрлі <code>name</code> тұр, демек үш бөлек топ бар, әр топтан бір-бірден белгіленеді. Үшеуіне де <code>name="olshem"</code> жазсаң, біреуі ғана қалады.</p></div>
+</div>
+<h2 id="send">Серверге не кетеді</h2>
+<p>Батырма басылғанда браузер әр өрістен бір жұп жасайды: <code>name</code> атрибутының мәні және адам берген жауап. Жұптар <strong>серверге</strong> (<span class="term-en">server</span>) кетеді. Ол - сайт тұрған, сұрауды қабылдап, жауап қайтаратын компьютер.</p>
+<p>Осы беттегі мысалдарда сервер жоқ, жазғаның ешқайда кетпейді. Төменде оның рөлін <code>server.js</code> деген дайын файл атқарады: келген жұптарды форманың астына шығарып береді. Ол JavaScript-пен жазылған, әзірге оның кодын емес, нәтижесін қара.</p>
+<figure class="wd-live" data-wd="w4-send" data-kind="web" data-view="page" data-h="330">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Кітапқа тапсырыс&lt;/h2&gt;
+&lt;form&gt;
+  &lt;p&gt;
+    &lt;label for="kitap"&gt;Кітап&lt;/label&gt;
+    &lt;input type="text" id="kitap" name="kitap" value="Абай жолы"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="dana"&gt;Неше дана&lt;/label&gt;
+    &lt;input type="number" id="dana" name="dana" value="2"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="auyl"&gt;Ауылың&lt;/label&gt;
+    &lt;input type="text" id="auyl" value="Ақсу"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;&lt;label&gt;&lt;input type="checkbox" name="oralsyn" value="ia"&gt; Сыйлыққа орап бер&lt;/label&gt;&lt;/p&gt;
+  &lt;button type="submit"&gt;Жіберу&lt;/button&gt;
+&lt;/form&gt;
+&lt;h3&gt;Серверге келгені&lt;/h3&gt;
+&lt;pre id="keldi"&gt;Әзірге ештеңе жоқ&lt;/pre&gt;</code></pre><pre data-file="server.js" data-lang="js"><code class="language-javascript">// Дайын файл: форманы сервердің орнына қабылдап, жұптарды бетке шығарады
+document.querySelector("form").addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+  const pairs = [...new FormData(event.target)].map(([name, value]) =&gt; `${name}=${value}`);
+  document.querySelector("#keldi").textContent = pairs.join("\n");
+});</code></pre></div>
+<figcaption>«Жіберу» батырмасын басып, келген жұптарды оқы. Ауыл неге жоқ? Өріске <code>name="auyl"</code> қосып, құсбелгіні де қойып, қайта жібер.</figcaption>
+</figure>
+<p>Жұптардың үш ережесі бар:</p>
+<ul><li><code>name</code> жоқ өріс жіберілмейді. Адам оны толтырса да, сервер білмей қалады.</li><li>Қойылмаған құсбелгі туралы ештеңе кетпейді, «жоқ» деген жұп та болмайды.</li><li>Таңдау батырмасы мен құсбелгіде <code>value</code> болмаса, серверге <code>on</code> деген сөз келеді. Не таңдалғаны белгісіз қалады.</li></ul>
+<p>Жұптардың қайда әрі қалай кететінін <code>&lt;form&gt;</code> тегінің екі атрибуты айтады:</p>
+<pre data-lang="html"><code class="language-html">&lt;form action="izdeu.html" method="get"&gt;</code></pre>
+<p><code>action</code> - мәліметті қабылдайтын бет. <code>method="get"</code> жұптарды мекенжайдың соңына жалғайды: <code>izdeu.html?soz=dombyra&amp;bet=2</code>. Іздеуге бұл ыңғайлы, ондай сілтемені сақтап, досыңа жібере аласың. Ал аты-жөн, телефон, құпиясөз сияқты мәліметке <code>method="post"</code> керек. Ол жұптарды мекенжайға шығармайды, әйтпесе олар браузердің тарихында қалып қояды.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>&lt;button&gt;</code> тегінің <code>type</code> атрибутын ұмыту. Форма ішіндегі мұндай батырма өздігінен <code>submit</code> болып саналады: «Телефонды жасыр» деген батырманы бассаң да, форма жіберіліп кетеді. Жібермейтін батырмаға <code>type="button"</code> жаз. Оған әрекетті кейін JavaScript-пен бересің.</p>
+</div>
+<h2 id="check">Браузердің тексеруі</h2>
+<p>Сервер бос не мағынасыз жауап алмасын десең, өріске ереже қоясың. Форма жіберілер алдындағы осындай <strong>тексеру</strong> (<span class="term-en">validation</span>) үшін бірнеше атрибут жеткілікті.</p>
+<figure class="wd-live" data-wd="w4-check" data-kind="web" data-view="page" data-h="300">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Бассейнге жазылу&lt;/h2&gt;
+&lt;form&gt;
+  &lt;p&gt;
+    &lt;label for="jas"&gt;Жасың (10-16)&lt;/label&gt;
+    &lt;input type="number" id="jas" name="jas" min="10" max="16" required&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="boi"&gt;Бойың, метр&lt;/label&gt;
+    &lt;input type="number" id="boi" name="boi" min="1" max="2.2" step="0.01"&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="bilet"&gt;Билет нөмірі (6 цифр)&lt;/label&gt;
+    &lt;input type="text" id="bilet" name="bilet" pattern="[0-9]{6}" title="Дәл алты цифр" required&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Жазылу&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<figcaption>Билет нөміріне бес цифр, бойыңа 3 жазып, батырманы кезек бас. Сосын <code>title</code> мәтінін өзгертіп, хабардың қай жері сенікі екенін көр.</figcaption>
+</figure>
+<table><thead><tr><th scope="col">Атрибут</th><th scope="col">Ережесі</th></tr></thead><tbody><tr><td><code>required</code></td><td>өріс бос қалмайды</td></tr><tr><td><code>min</code>, <code>max</code></td><td>санның, күннің не уақыттың шегі</td></tr><tr><td><code>step</code></td><td>санның қадамы; жазылмаса, бүтін сан ғана өтеді</td></tr><tr><td><code>minlength</code>, <code>maxlength</code></td><td>таңба саны</td></tr><tr><td><code>pattern</code></td><td>жауап үлгіге басынан аяғына дейін сай келеді</td></tr></tbody></table>
+<p><code>pattern="[0-9]{6}"</code> үлгісінде <code>[0-9]</code> - бір цифр, <code>{6}</code> - алты рет. Бес цифр да, жеті цифр да өтпейді. Қате шықса, браузер өз сөзіне <code>title</code> мәтінін қосып айтады. Бірақ адам ережені қателескенге дейін білсін: оны белгінің өзіне де жазып қой.</p>
+<div class="wd-predict" data-wd="w4-stop" data-kind="web" data-view="page">
+<p class="wd-q">Бет ашылған бойда, ештеңе өзгертпей «Жіберу» батырмасын басасың. Браузер қай өрісте тоқтайды?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;form&gt;
+  &lt;p&gt;&lt;label for="aty"&gt;Атың&lt;/label&gt; &lt;input type="text" id="aty" name="aty" value="Әлия" required&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label for="jas"&gt;Жасың&lt;/label&gt; &lt;input type="number" id="jas" name="jas" min="12"&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;label for="em"&gt;Поштаң&lt;/label&gt; &lt;input type="email" id="em" name="em" value="aliya.mektep"&gt;&lt;/p&gt;
+  &lt;button type="submit"&gt;Жіберу&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w4-stop" value="0"> <span>«Атың» өрісінде</span></label><label><input type="radio" name="w4-stop" value="1"> <span>«Жасың» өрісінде</span></label><label><input type="radio" name="w4-stop" value="2"> <span>«Поштаң» өрісінде</span></label><label><input type="radio" name="w4-stop" value="3"> <span>Ешқайсысында, форма жіберіледі</span></label></fieldset>
+<div class="wd-why" hidden><p>Атың толтырылған. Жасың бос, бірақ <code>min</code> бос өріске қарамайды: бос қалдыруға тыйым салатын тек <code>required</code>. Ал поштада жазу бар, оның ішінде <code>@</code> жоқ, сондықтан браузер сол жерде тоқтайды.</p></div>
+</div>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Браузер тексерді деп, серверге кез келген жауапты қабылдата беру. <code>required</code> сөзін <code>F12</code> арқылы ашылатын құралмен кім болса да өшіре алады. Браузердегі тексеру адал адамға көмектеседі, ал сервер келген деректі өзі қайта тексеруі керек.</p>
+</div>
+<details class="wd-deep"><summary>Тереңірек: неге аты-жөнге <code>pattern</code> қойылмайды</summary><div class="details-body">
+<p>«Тек әріп болсын» деп аты-жөнге <code>pattern="[А-Я][а-я]+"</code> жазған сайттар бар. Мұндай өріс Дана мен Тимурды қабылдайды, ал Әлия мен Жәнібекті өткізбейді: <code>[А-Я]</code> мен <code>[а-я]</code> ішінде «Ә, І, Ң, Ғ, Ү, Ұ, Қ, Ө, Һ» әріптері жоқ. Қос есім мен сызықша да өтпей қалады.</p>
+<p>Адамның өз атын қалай жазатынын сен шешпейсің. Аты-жөнге <code>required</code> жеткілікті, ал үлгіні пішімі анық нәрсеге ғана қой: билет нөміріне, кодқа, индекске.</p>
+</div></details>
+<p>Соңғы көмекші атрибут - <code>autocomplete</code>. Ол өрісте не сұралғанын браузерге айтады, сонда <strong>автотолтыру</strong> (<span class="term-en">autofill</span>) іске қосылады: сақталған аты-жөн, пошта не телефон бір басқанда орнына түседі.</p>
+<pre data-lang="html"><code class="language-html">&lt;input type="text" id="aty" name="aty" autocomplete="name"&gt;
+&lt;input type="email" id="posta" name="posta" autocomplete="email"&gt;
+&lt;input type="tel" id="tel" name="tel" autocomplete="tel"&gt;</code></pre>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Әр өріске «бұл маған не үшін керек?» деген сұрақ қой. Турнирге тіркелуге үйінің мекенжайы да, құжатының нөмірі де керек емес. Аз сұраған форма тез толтырылады, ал мәлімет біреудің қолына түсіп кетсе, зияны да аз болады.</p>
+</div>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-library" data-wd="w4-library" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Кітапханаға жазылу</h3></div>
+<p>Ауыл кітапханасы оқырмандарды бет арқылы тіркегісі келеді. Форманы аяқта: ішінде екі өріс пен бір батырма болсын.</p>
+<table><thead><tr><th scope="col">Белгісі</th><th scope="col">Өрістің түрі</th><th scope="col"><code>name</code> мәні</th></tr></thead><tbody><tr><td>Аты-жөнің</td><td><code>text</code></td><td><code>aty</code></td></tr><tr><td>Туған күнің</td><td><code>date</code></td><td><code>tugan</code></td></tr></tbody></table>
+<p>Белгіні басқанда меңзер өз өрісіне түсетін болсын. Соңына форманы жіберетін «Жазылу» батырмасын (<code>&lt;button&gt;</code>) қой.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bus" data-wd="w4-bus" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Автобус билеті</h3></div>
+<p>Автовокзалдың формасы дайын, бірақ бәрі <code>type="text"</code>. Сондықтан күннің орнына «ертең», санның орнына «екеу» деп те жіберуге болады. Әр өріске сұраққа сай түр таңда:</p>
+<ul><li>шығатын күн күнтізбеден алынады;</li><li>билет саны - сан, 1-ден 5-ке дейін;</li><li>нөмірді тергенде телефонда сан пернетақтасы ашылады;</li><li>поштада <code>@</code> болмаса, форма жіберілмейді.</li></ul>
+<p>Белгілер мен <code>name</code> мәндері өзгермейді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-shirt" data-wd="w4-shirt" data-kind="web" data-view="page" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Үш өлшем қатар таңдалып тұр</h3></div>
+<p>Санжар волейбол командасына футболка тапсырмақ, бірақ формасы дұрыс жұмыс істемейді. Достары үш шағым айтты:</p>
+<ol><li>«Арқадағы нөмір» деген жазуды басқанда меңзер өріске түспейді.</li><li>S, M, L өлшемдерінің үшеуін де қатар белгілеуге болады. Серверге <code>olshem</code> деген атпен бір ғана мән кетуі керек: <code>S</code>, <code>M</code> не <code>L</code>.</li><li>«Тапсырыс беру» батырмасын басқанда ештеңе болмайды.</li></ol>
+<p>Әр шағымның себебін тауып түзет. Беттегі сөздерді өзгертпе.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-shop" data-wd="w4-shop" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Дүкеннен үйге жеткізу</h3></div>
+<p>Ауыл дүкені азық-түлікті үйге жеткізеді. Дайын екі өрістен кейін, батырманың алдына үш өріс қос:</p>
+<table><thead><tr><th scope="col">Белгісі</th><th scope="col">Қандай өріс</th><th scope="col"><code>name</code></th><th scope="col">Серверге кететін мән</th></tr></thead><tbody><tr><td>Көшең</td><td><code>&lt;select&gt;</code> тізімі: «Абай», «Бейбітшілік», «Достық»</td><td><code>koshe</code></td><td><code>abai</code>, <code>beibit</code>, <code>dostyq</code></td></tr><tr><td>Жеткізушіге сөзің</td><td>бірнеше жолдық өріс</td><td><code>soz</code></td><td>адамның жазғаны</td></tr><tr><td>Есікті қақпа, қоңырау шал</td><td>құсбелгі, басында қойылмаған</td><td><code>qonyrau</code></td><td><code>ia</code></td></tr></tbody></table>
+<p>Белгінің әрқайсысы өз өрісіне байланған болсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-run" data-wd="w4-run" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Кросс ережелері</h3></div>
+<p>«Көктем кросы» формасы кез келген жауапты өткізіп жібереді. Өрістерге атрибутпен ереже қос:</p>
+<ul><li>аты-жөні мен жасы бос қалса, форма жіберілмейді;</li><li>жасы 12 мен 17 аралығында, екі шегі де өтеді;</li><li>қашықтық 1-ден 10 километрге дейін, жарты километрлік қадаммен: 2,5 өтеді, ал 2,3 өтпейді;</li><li>кеуде нөмірі - дәл үш цифр, мысалы 042. Нөмірі жоқ адам өрісті бос қалдыра алады;</li><li>кеуде нөмірі қате болса, хабарда «Үш цифр» деген түсіндірме шығады.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-meter" data-wd="w4-meter" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Су есептегіштің көрсеткіші</h3></div>
+<p>Ауыл тұрғындары су есептегішінің көрсеткішін айына бір рет бет арқылы жібереді. Форманы өзің құрастыр, әр сұраққа қай өріс лайық екенін өзің шеш:</p>
+<table><thead><tr><th scope="col">Белгісі</th><th scope="col"><code>name</code></th><th scope="col">Ереже</th></tr></thead><tbody><tr><td>Абонент нөмірі</td><td><code>abonent</code></td><td>дәл 8 цифр, 0-ден басталуы мүмкін</td></tr><tr><td>Көрсеткіш, текше метр</td><td><code>metr</code></td><td>0 не одан үлкен бүтін сан</td></tr><tr><td>Өлшенген күн</td><td><code>kun</code></td><td>күнтізбеден алынады</td></tr><tr><td>Су түрі</td><td><code>su</code></td><td>«Суық» не «Ыстық», біреуі ғана; серверге <code>suyq</code> не <code>ystyq</code> кетеді</td></tr></tbody></table>
+<p>Төрт сұрақтың да жауабы міндетті, бет ашылғанда су түрі таңдалмай тұрады. Әр сұрақтың жазуы өз өрісіне байланған болсын. Таңдау батырмаларын алсаң, «Су түрі» деген сұрақ <code>&lt;legend&gt;</code> ішінде тұрады. Соңында «Жіберу» деген батырма (<code>&lt;button&gt;</code>) болсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-vet" data-wd="w4-vet" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Серверге жарты дерек келеді</h3></div>
+<p>Мадина мал дәрігеріне жазылу бетін жасады. Күн туралы сұрақты ол ең соңында қосқан. Әлия форманы түгел толтырып жіберді, ал серверге үш жұп қана келді:</p>
+<pre data-lang="text"><code class="language-plaintext">iesi=Әлия
+mal=Сиыр
+egilgen=on</code></pre>
+<p>Дәрігерге мынадай бес жұп керек:</p>
+<pre data-lang="text"><code class="language-plaintext">iesi=Әлия
+mal=siyr
+belgi=Екі күннен бері жем жемейді
+kun=2027-04-05
+egilgen=ia</code></pre>
+<p>Төрт қатені тауып түзет. Беттегі сөздерді, өрістердің түрі мен <code>id</code> мәндерін өзгертпе. Қалған екі малдың мәні - <code>qoi</code> мен <code>jylqy</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-museum" data-wd="w4-museum" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Мұражайға экскурсия</h3></div>
+<p>Аудандық мұражай сыныптарды экскурсияға бет арқылы жазбақ. Толық бетті өзің құрастыр, экскурсиялардың атауын да, бағасын да өзің ойлап тап.</p>
+<ol><li>Толық қаңқа: <code>&lt;!DOCTYPE html&gt;</code>, <code>lang="kk"</code>, <code>utf-8</code> кодтауы, <code>viewport</code> жолы, бос емес <code>&lt;title&gt;</code>. Бетте бір ғана <code>&lt;h1&gt;</code> болады.</li><li>Экскурсиялар кестесі (<code>&lt;table&gt;</code>): <code>&lt;caption&gt;</code> атауы, баған тақырыпшалары <code>&lt;th scope="col"&gt;</code> тегінде, кемінде үш экскурсия, әрқайсысы бір <code>&lt;tr&gt;</code> жолында.</li><li><code>&lt;form method="post"&gt;</code> формасы, өрістері <code>&lt;fieldset&gt;</code> пен <code>&lt;legend&gt;</code> арқылы кемінде екі топқа бөлінген.</li></ol>
+<p>Формадағы сұрақтар:</p>
+<table><thead><tr><th scope="col"><code>name</code></th><th scope="col">Не сұрайды</th><th scope="col">Ереже</th></tr></thead><tbody><tr><td><code>synyp</code></td><td>сынып, мысалы 7А</td><td>міндетті</td></tr><tr><td><code>sany</code></td><td>оқушы саны</td><td>міндетті, 5-тен 30-ға дейін</td></tr><tr><td><code>kun</code></td><td>келетін күн</td><td>міндетті, күнтізбеден алынады</td></tr><tr><td><code>tur</code></td><td>кестедегі экскурсияның бірі</td><td>міндетті; нұсқа саны кестедегі экскурсия санымен бірдей</td></tr><tr><td><code>posta</code></td><td>жауап келетін пошта</td><td>міндетті, <code>@</code> тексеріледі</td></tr></tbody></table>
+<p>Әр өрістің өз белгісі болсын. Форманы <code>&lt;button&gt;</code> батырмасы жібереді.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li><code>&lt;form&gt;</code> өрістер мен батырманы біріктіреді, <code>&lt;button type="submit"&gt;</code> басылғанда жауаптарды жібереді.</li><li>Әр өрістің <code>&lt;label&gt;</code> белгісі болады. Белгідегі <code>for</code> мәні өрістегі <code>id</code> мәнімен бірдей, не өріс белгінің ішінде тұрады.</li><li><code>type</code> өрістің көрінісін, телефондағы пернетақтаны және тексеруді анықтайды.</li><li>Бір топтың таңдау батырмаларында <code>name</code> бірдей, <code>value</code> әртүрлі. Топты <code>&lt;fieldset&gt;</code> пен <code>&lt;legend&gt;</code> түсіндіреді.</li><li>Серверге <code>name=мән</code> жұптары кетеді. <code>name</code> жоқ өріс жіберілмейді, қойылмаған құсбелгі де жіберілмейді.</li><li><code>required</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>pattern</code> ережелерін браузер жіберуден бұрын тексереді. Бос өрісті тек <code>required</code> ұстайды.</li><li>Браузердің тексеруі адамға көмек. Серверді ол қорғамайды.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>форма</strong> (<span class="term-en">form</span>)</dt><dd>Өрістер мен жіберу батырмасын біріктіретін, адам толтыратын бөлік.</dd></div><div><dt><strong>өріс</strong> (<span class="term-en">form control</span>)</dt><dd>Адам жауабын теретін не таңдайтын орын, мысалы <code>&lt;input&gt;</code>.</dd></div><div><dt><strong>өріс белгісі</strong> (<span class="term-en">label</span>)</dt><dd>Не жазу керегін айтатын мәтін. Оны басқанда меңзер керек орынға түседі.</dd></div><div><dt><strong>таңдау батырмасы</strong> (<span class="term-en">radio button</span>)</dt><dd>Дөңгелек белгі: бір топтағы нұсқалардың біреуін ғана алуға болады.</dd></div><div><dt><strong>құсбелгі</strong> (<span class="term-en">checkbox</span>)</dt><dd>Шаршы белгі: әр нұсқаны басқаларына қарамай қосуға не алып тастауға болады.</dd></div><div><dt><strong>сервер</strong> (<span class="term-en">server</span>)</dt><dd>Сайт тұрған компьютер. Жіберілген деректі қабылдап, жауап қайтарады.</dd></div><div><dt><strong>тексеру</strong> (<span class="term-en">validation</span>)</dt><dd>Жауап ережеге сай ма, соны жіберуден бұрын қарау.</dd></div><div><dt><strong>автотолтыру</strong> (<span class="term-en">autofill</span>)</dt><dd>Браузер есінде сақтаған аты-жөні, поштасы сияқты мәліметті өзі ұсынуы.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd4-self"><li><input type="checkbox"> <span>Белгісі, өрісі және батырмасы бар форма құру</span></li><li><input type="checkbox"> <span>Сұралатын мәліметке сай өріс түрін таңдау</span></li><li><input type="checkbox"> <span>Форма серверге қандай жұптар жіберетінін айту</span></li><li><input type="checkbox"> <span>Толтыру ережесін атрибутпен беріп, браузерге тексерту</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="a">
+<p class="q-text">1. Өрісте <code>&lt;label&gt;</code> жоқ, оның орнына <code>placeholder="Туған жерің"</code> тұр. Адам қай сәтте қиналады?</p>
+<label><input type="radio" value="a"> Жаза бастағанда, себебі сұрақ жоғалып кетеді</label>
+<label><input type="radio" value="b"> Форманы жібергенде, себебі сұрақ жауаптың орнына кетеді</label>
+<label><input type="radio" value="c"> Бет ашылғанда, себебі үлгі жазу экранда көрінбейді</label>
+<label><input type="radio" value="d"> Телефоннан кіргенде, себебі пернетақта ашылмайды</label>
+<p class="explain">Үлгі жазу тек бос өрісте тұрады. Оны браузер жауап ретінде жібермейді, пернетақтаға да әсері жоқ, бірақ алғашқы әріптен кейін адам не сұралғанын көрмейді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">2. Қай сұраққа <code>type="number"</code> лайық?</p>
+<label><input type="radio" value="a"> Телефон нөмірі</label>
+<label><input type="radio" value="b"> Пошта индексі</label>
+<label><input type="radio" value="c"> Үйдегі адам саны</label>
+<label><input type="radio" value="d"> Банк картасының нөмірі</label>
+<p class="explain">Адам саны - мөлшер, оны азайтуға не көбейтуге болады. Қалған үшеуі цифрмен жазылғанмен, белгі ғана: ішінде бос орын не басында нөл болуы мүмкін.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">3. Адам «Ағылшынша» нұсқасын таңдап, форманы жіберді. Серверге не келеді?</p>
+<pre data-lang="html"><code class="language-html">&lt;label&gt;&lt;input type="radio" name="til"&gt; Қазақша&lt;/label&gt;
+&lt;label&gt;&lt;input type="radio" name="til"&gt; Ағылшынша&lt;/label&gt;</code></pre>
+<label><input type="radio" value="a"> <code>til=Ағылшынша</code></label>
+<label><input type="radio" value="b"> <code>Ағылшынша=on</code></label>
+<label><input type="radio" value="c"> <code>til=2</code></label>
+<label><input type="radio" value="d"> <code>til=on</code></label>
+<p class="explain">Нұсқаларда <code>value</code> жоқ, сондықтан браузер <code>on</code> деп жібереді, қайсысы таңдалғаны белгісіз қалады. Белгінің мәтіні адамға арналған, ол серверге кетпейді.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">4. Адам мына құсбелгіні қоймай, форманы жіберді. Сервер бұл өріс туралы не біледі?</p>
+<pre data-lang="html"><code class="language-html">&lt;label&gt;&lt;input type="checkbox" name="hat" value="ia"&gt; Жаңалықты поштама жібер&lt;/label&gt;</code></pre>
+<label><input type="radio" value="a"> <code>hat=joq</code> деген жұп келеді</label>
+<label><input type="radio" value="b"> Ештеңе келмейді</label>
+<label><input type="radio" value="c"> <code>hat=</code> деген бос жұп келеді</label>
+<label><input type="radio" value="d"> <code>hat=ia</code> деген жұп келеді</label>
+<p class="explain">Қойылмаған құсбелгі мүлде жіберілмейді, «жоқ» деген мәнді браузер ойлап таппайды. <code>ia</code> тек құсбелгі қойылса кетеді.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. Форма ашық тұр, адам мына өріске ештеңе жазбай жіберу батырмасын басты. Не болады?</p>
+<pre data-lang="html"><code class="language-html">&lt;input type="text" name="kod" pattern="[0-9]{4}"&gt;</code></pre>
+<label><input type="radio" value="a"> Браузер төрт цифр сұрап, форманы тоқтатады</label>
+<label><input type="radio" value="b"> Браузер өріске <code>0000</code> жазып жібереді</label>
+<label><input type="radio" value="c"> Форма жіберіледі, <code>kod</code> бос мәнмен кетеді</label>
+<label><input type="radio" value="d"> Форма жіберіледі, бірақ бет қате хабар шығарады</label>
+<p class="explain"><code>pattern</code> жазылған жауапты ғана тексереді, бос өріске тиіспейді. Өріс бос қалмасын десең, қасына <code>required</code> қосылады.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">6. Қазақстанның 17 облысы мен 3 қаласының біреуін таңдату керек. Телефонда қайсысы ыңғайлы?</p>
+<label><input type="radio" value="a"> Бір <code>&lt;select&gt;</code>, ішінде 20 нұсқа</label>
+<label><input type="radio" value="b"> Жиырма таңдау батырмасы</label>
+<label><input type="radio" value="c"> Мәтін өрісі, адам атауын өзі тереді</label>
+<label><input type="radio" value="d"> Жиырма құсбелгі</label>
+<p class="explain">Нұсқа көп, біреуі керек: ашылмалы тізім бір жол ғана орын алады. Батырмалар экранды толтырады, құсбелгі бірнешеуін алуға жол береді, ал терілген атау әркімде әртүрлі жазылады.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">7. Формада аты-жөн мен телефон сұралады. <code>method="get"</code> неге жарамайды?</p>
+<label><input type="radio" value="a"> <code>get</code> кирилл әрпін жібере алмайды</label>
+<label><input type="radio" value="b"> <code>get</code> мәліметті мекенжайға қосады, ол браузер тарихында қалады</label>
+<label><input type="radio" value="c"> <code>get</code> кезінде <code>required</code> тексерілмейді</label>
+<label><input type="radio" value="d"> <code>get</code> бір өрісті ғана жібереді</label>
+<p class="explain"><code>get</code> та бірнеше жұпты, кирилл әрпін де жібереді, браузер тексеруі де жүреді. Мәселе - мәлімет мекенжайда көрінеді, сондықтан жеке мәліметке <code>post</code> қолданылады.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">8. Өрісте <code>required</code> бар, ал серверге бұл өрістің бос мәні келді. Бұл қалай болды?</p>
+<label><input type="radio" value="a"> Мүмкін емес, браузер бос өрісті әрқашан ұстайды</label>
+<label><input type="radio" value="b"> <code>required</code> атрибуты телефонда жұмыс істемейді</label>
+<label><input type="radio" value="c"> Сервер мәнді оқымай, өзі өшіріп тастаған</label>
+<label><input type="radio" value="d"> Адам браузердегі кодты өзгертіп жіберген</label>
+<p class="explain">Беттің коды адамның өз компьютерінде тұр, <code>required</code> сөзін өшіру қиын емес. Сондықтан сервер келген деректі өзі қайта тексереді.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-4.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>13 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-0.html"><small>Алдыңғы</small>← HTML · 1-сабақ: Алғашқы веб-бет</a>
+        <a class="next" href="week-7.html"><small>Келесі</small>CSS · 1-сабақ: Селектор, түс және қаріп →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

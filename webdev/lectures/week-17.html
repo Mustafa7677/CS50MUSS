@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript, 1-сабақ: Айнымалылар мен дерек типтері - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="JavaScript, 1-сабақ: Айнымалылар мен дерек типтері - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, JavaScript · 1-сабақ. Мәнді атап сақтау, сан мен мәтінді ажырату, консольден нәтижені көру.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-17.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-17.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript, 1-сабақ: Айнымалылар мен дерек типтері - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-17.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, JavaScript · 1-сабақ. Мәнді атап сақтау, сан мен мәтінді ажырату, консольден нәтижені көру.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="1">
+        <div class="num">JavaScript · 1-сабақ</div>
+        <h1>Айнымалылар мен дерек типтері</h1>
+        <p>Осы сабақтан бастап бет есептей алады. Баға мен санды бір рет атап қоясың, қалғанын код өзі шығарады. Соңында сан мен мәтінді шатастырмай, жеті шағын есепті шешіп, өз бағдарламаңды жазасың.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 75 минут</span><span>8 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-17" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-17" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#start" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#start" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>8 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>13 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>Мәнді <code>const</code> пен <code>let</code> арқылы атап сақтау</li><li>Сан, мәтін және логикалық мәнді ажырату</li><li>Есептің нәтижесін дайын сөйлемге қойып, консольге шығару</li><li>Мәтін болып келген санды есепке дайындау</li><li>Скриптті бетке қосып, қате хабарын оқу</li></ul></div>
+
+<h2 id="start">Есепті код шығарады</h2>
+<p>Сынып театрға барады. Қанша оқушы баратыны соңғы күнге дейін өзгеріп тұрады, сондықтан жиналатын ақшаны қайта-қайта есептеу керек. Мына төрт жол сол жұмысты өзі істейді.</p>
+<figure class="wd-live" data-wd="w17-tickets" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const price = 1200;
+const count = 24;
+
+console.log("Оқушы саны:", count);
+console.log(`Жинайтын ақша: ${price * count} теңге`);</code></pre></div>
+<figcaption><code>count</code> мәнін 27 қылып өзгерт те, «Іске қосу» батырмасын бас. Жиналатын ақша өзі қайта есептеледі.</figcaption>
+</figure>
+<p>Бұл - JavaScript коды. HTML мазмұнды белгілейді, CSS оны безендіреді, ал JavaScript әрекет жасайды: есептейді, салыстырады, кейін бетті де өзгертеді. Браузер кодты жоғарыдан төмен, бір нұсқаудан кейін екіншісін орындайды.</p>
+<p>Кодтағы әр белгінің өз жұмысы бар:</p>
+<ul><li><code>const price = 1200;</code> 1200 санына <code>price</code> деген ат береді. Енді <code>price</code> деп жазсаң, оның орнына 1200 алынады.</li><li><code>price * count</code> екі санды көбейтеді. Көбейту белгісі - жұлдызша.</li><li><code>console.log(…)</code> жақшаның ішіндегісін <strong>консольге</strong> (<span class="term-en">console</span>) шығарады. Үтір қойсаң, бір жолға бірнеше мән шығады.</li><li><code>"Оқушы саны:"</code> - тырнақшаға алынған мәтін. Ол есептелмейді, сол күйінде шығады.</li><li><code>;</code> нұсқаудың соңын білдіреді.</li></ul>
+<p>Консоль - әзірлеушінің терезесі. Бетке кірген адам оны әдетте көрмейді, ал сен кодтың не істеп жатқанын содан оқисың. Соңғы жолдағы кері тырнақша мен <code>${…}</code> белгісіне <a href="#ops">төртінші бөлімде</a> ораламыз.</p>
+<p>HTML-де тегті ұмытсаң, браузер үндемей өткізіп жіберетін. JavaScript олай кешірмейді:</p>
+<figure class="wd-live" data-wd="w17-typo" data-kind="js" data-view="console" data-error="expected">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const price = 1200;
+
+console.log("Есеп басталды");
+console.log(prise * 2);
+console.log("Есеп бітті");</code></pre></div>
+<figcaption><code>prise</code> сөзін <code>price</code> қылып түзет. «Есеп бітті» деген жол енді неге шықты?</figcaption>
+</figure>
+<p><code>prise</code> деген ат еш жерде жасалмаған. Код сол жолға жеткенде тоқтады, сондықтан соңғы жол орындалмай қалды. Қызыл хабарда қатенің түрі (<code>ReferenceError</code>), себебі және жолы жазылады. Қатеден қорықпа: ол қай жерді қарау керегін айтып тұр.</p>
+<h2 id="vars">Мәнге ат беру: const және let</h2>
+<p>Мәнге берілген атты <strong>айнымалы</strong> (<span class="term-en">variable</span>) дейді. Оны <code>const</code> не <code>let</code> сөзінен бастап жасайсың.</p>
+<figure class="wd-live" data-wd="w17-score" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const team = "Қыран";
+let score = 0;
+
+score = score + 3;
+console.log(team, score);
+
+score = score + 2;
+console.log(team, score);</code></pre></div>
+<figcaption>«Қыран» тағы үш ұпай алды. Соңына екі жол қосып, консольге 8 шығар.</figcaption>
+</figure>
+<p><code>const</code> арқылы берілген мәнді кейін ауыстыруға болмайды, <code>let</code> арқылы берілгенін ауыстыруға болады. Команданың аты ойын бойы бір қалыпта тұрады, ал ұпай өсіп отырады. Әдет мынадай: алдымен <code>const</code> жаз, мәні өзгеретін болса ғана <code>let</code> қыл. Кодты оқыған адам қайсысы өзгеретінін бірден көреді.</p>
+<p><code>=</code> белгісі математикадағы теңдікті білдірмейді. Ол - нұсқау: оң жағын есепте де, нәтижесін сол жақтағы атқа бер. Мұны <strong>меншіктеу</strong> (<span class="term-en">assignment</span>) дейді. Сондықтан <code>score = score + 3</code> жазуында қайшылық жоқ: ескі мән алынады, оған 3 қосылады, нәтиже қайтадан <code>score</code> болады. <code>let</code> сөзі бір рет, айнымалы жасалған жолда ғана жазылады.</p>
+<div class="wd-predict" data-wd="w17-copy" data-kind="js" data-view="console">
+<p class="wd-q"><code>best</code> айнымалысына <code>score</code> мәні берілді, сосын <code>score</code> өзгерді. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">let score = 10;
+const best = score;
+score = 15;
+console.log(best);</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w17-copy" value="0"> <span><code>15</code></span></label><label><input type="radio" name="w17-copy" value="1"> <span><code>10</code></span></label><label><input type="radio" name="w17-copy" value="2"> <span><code>25</code></span></label><label><input type="radio" name="w17-copy" value="3"> <span><code>score</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Меншіктеу кезінде <code>best</code> 10 санының өзін алды. <code>score</code> атымен байланыс қалмайды, сондықтан ол кейін қалай өзгерсе де, <code>best</code> сол күйінде тұрады.</p></div>
+</div>
+<h3 id="names">Қандай ат беруге болады</h3>
+<ul><li>Атты латын әрпімен жазады. Сан қосуға болады, бірақ бірінші таңба сан болмайды, бос орын мүлде тұрмайды.</li><li>Аты бірнеше сөз болса, екіншісінен бастап бас әріппен жазылады: <code>ticketPrice</code>, <code>playerCount</code>.</li><li><code>price</code> пен <code>Price</code> - екі бөлек ат.</li><li>Ат мәннің не екенін айтсын: <code>x</code> емес, <code>price</code>.</li></ul>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>const</code> айнымалысына жаңа мән берсең, код тоқтайды: <code>TypeError: Assignment to constant variable.</code> Мән шынымен өзгеруі керек болса, айнымалы жасалған жолдағы <code>const</code> сөзін <code>let</code> қыл.</p>
+<p>Екінші тұзақ - пернетақта. Қазақша <code>с</code> мен латын <code>c</code> экранда бірдей көрінеді, бірақ компьютерге олар екі бөлек таңба. Ат дұрыс жазылған сияқты, ал консоль <code>is not defined</code> десе, сол сөзді латын пернетақтасымен қайта тер.</p>
+</div>
+<h2 id="types">Мәннің типі</h2>
+<p>Кітапхана бір кітап туралы төрт мәлімет сақтайды: атауы, бетінің саны, салмағы және сөреде бар-жоғы. <code>typeof</code> әрқайсысының типін көрсетеді.</p>
+<figure class="wd-live" data-wd="w17-types" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const title = "Дала ертегілері";
+const pages = 512;
+const weight = 0.7;
+const inStock = true;
+
+console.log(title, typeof title);
+console.log(pages, typeof pages);
+console.log(weight, typeof weight);
+console.log(inStock, typeof inStock);</code></pre></div>
+<figcaption><code>512</code> санын тырнақшаға ал: <code>"512"</code>. Консольдегі жазу өзгермейді, ал типі басқа болып шығады.</figcaption>
+</figure>
+<p>Мәннің түрін <strong>дерек типі</strong> (<span class="term-en">data type</span>) дейді. Онымен қандай амал жасауға болатыны соған байланысты.</p>
+<table><thead><tr><th scope="col">Тип</th><th scope="col">Мысалы</th><th scope="col">Қайда керек</th></tr></thead><tbody><tr><td><code>string</code></td><td><code>"Дала ертегілері"</code>, <code>"7А"</code></td><td>атау, хабар, сынып</td></tr><tr><td><code>number</code></td><td><code>512</code>, <code>0.7</code>, <code>-30</code></td><td>баға, сан, температура</td></tr><tr><td><code>boolean</code></td><td><code>true</code>, <code>false</code></td><td>иә не жоқ: сөреде бар ма, ашық па</td></tr><tr><td><code>undefined</code></td><td><code>undefined</code></td><td>айнымалы бар, мәні әлі берілмеген</td></tr><tr><td><code>null</code></td><td><code>null</code></td><td>«мұнда мән жоқ» деп әдейі жазылған</td></tr></tbody></table>
+<p>Бүтін сан мен бөлшек сан - бір тип. Бөлшек үтірмен емес, нүктемен жазылады: <code>0.7</code>. Цифрдан тұрса да, қосып-азайтпайтын мәнді, мысалы телефон нөмірін, мәтін қылып сақтайды. Сан қылып сақтасаң, басындағы нөл жоғалады.</p>
+<p>Соңғы екі тип былай кездеседі:</p>
+<pre data-lang="js"><code class="language-javascript">let winner;
+console.log(winner); // undefined: жарыс әлі біткен жоқ
+
+winner = null;       // жарыс бітті, бірақ жеңімпаз анықталмады</code></pre>
+<p><code>//</code> белгісінен жолдың соңына дейінгі сөз - түсініктеме. HTML-дегі <code>&lt;!-- --&gt;</code> сияқты, браузер оны орындамайды.</p>
+<details class="wd-deep"><summary>Тереңірек: неге null типі «object» болып шығады</summary><div class="details-body">
+<p><code>console.log(typeof null)</code> жазсаң, <code>object</code> шығады. Бұл - тілдің 1995 жылғы алғашқы нұсқасынан қалған қате. Оны түзетсе, ескі сайттардың бір бөлігі бұзылуы мүмкін, сондықтан ол сол күйінде қалды. Мәннің <code>null</code> екенін <code>typeof</code> емес, <code>===</code> арқылы тексереді.</p>
+</div></details>
+<h2 id="ops">Есеп пен дайын сөйлем</h2>
+<p>Амалдардың көбі математикадағыдай. Жаңасы - қалдық пен дәреже:</p>
+<table><thead><tr><th scope="col">Жазылуы</th><th scope="col">Мағынасы</th><th scope="col">Нәтижесі</th></tr></thead><tbody><tr><td><code>17 + 5</code></td><td>қосу</td><td><code>22</code></td></tr><tr><td><code>17 - 5</code></td><td>азайту</td><td><code>12</code></td></tr><tr><td><code>17 * 5</code></td><td>көбейту</td><td><code>85</code></td></tr><tr><td><code>17 / 5</code></td><td>бөлу</td><td><code>3.4</code></td></tr><tr><td><code>17 % 5</code></td><td>бөлудің қалдығы</td><td><code>2</code></td></tr><tr><td><code>17 ** 2</code></td><td>дәрежеге шығару</td><td><code>289</code></td></tr></tbody></table>
+<p>Қалдық сағат пен минутты бөлгенде керек болады.</p>
+<figure class="wd-live" data-wd="w17-film" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const total = 135;
+const hours = Math.floor(total / 60);
+const minutes = total % 60;
+
+console.log(`Фильм ${hours} сағат ${minutes} минутқа созылады.`);</code></pre></div>
+<figcaption><code>total</code> мәнін 90, сосын 59 қыл. Екінші жағдайда сағат неге нөл болды?</figcaption>
+</figure>
+<p>135-ті 60-қа бөлсең, <code>2.25</code> шығады. <code>Math.floor(…)</code> жақшадағы санды төмен қарай дөңгелектейді, сонда 2 сағат қалады. <code>%</code> бөлгеннен артылғанын береді: екі сағатты алып тастаса, 15 минут қалады. Жақын бүтін санға дөңгелектеу керек болса, <code>Math.round(…)</code> бар.</p>
+<p>Соңғы жолдағы мәтін кері тырнақшаға алынған. Мұндай мәтінді <strong>үлгі литерал</strong> (<span class="term-en">template literal</span>) дейді: <code>${…}</code> орнына айнымалының мәні не есептің нәтижесі қойылады. Кәдімгі тырнақшаның ішінде бұл белгі жұмыс істемейді, сол күйінде шыға береді. Кері тырнақша латын пернетақтасында <code>Esc</code> пернесінің астында тұр.</p>
+<div class="wd-predict" data-wd="w17-average" data-kind="js" data-view="console">
+<p class="wd-q">Үш сабақтың бағасынан орташа мән шығармақ болды. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const a = 4;
+const b = 5;
+const c = 3;
+console.log(a + b + c / 3);</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w17-average" value="0"> <span><code>4</code></span></label><label><input type="radio" name="w17-average" value="1"> <span><code>3</code></span></label><label><input type="radio" name="w17-average" value="2"> <span><code>10</code></span></label><label><input type="radio" name="w17-average" value="3"> <span><code>12</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Математикадағыдай, бөлу қосудан бұрын орындалады: <code>c / 3</code> бірге тең, сосын 4 + 5 + 1 = 10. Орташа мән керек болса, қосындыны жақшаға ал: <code>(a + b + c) / 3</code>.</p></div>
+</div>
+<details class="wd-deep"><summary>Тереңірек: неге <code>0.1 + 0.2</code> дәл <code>0.3</code> емес</summary><div class="details-body">
+<p><code>console.log(0.1 + 0.2)</code> жазсаң, <code>0.30000000000000004</code> шығады. Компьютер санды екілік жүйеде сақтайды, ал <code>0.1</code> ол жүйеде шексіз бөлшек болып кетеді де, жуықталады. Барлық тілде дерлік солай. Сондықтан ақшаны бүтін санмен есептейді, ал бөлшек шықса, <code>Math.round</code> арқылы дөңгелектейді.</p>
+</div></details>
+<h2 id="convert">Сан ба, мәтін бе</h2>
+<p>Формаға адам сан терсе де, код оны мәтін қылып алады. Келесі екі нәтиже осыдан шығады.</p>
+<div class="wd-predict" data-wd="w17-typed" data-kind="js" data-view="console">
+<p class="wd-q"><code>typed</code> - формадан келген мән. Консольге не шығады?</p>
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const typed = "15";
+const extra = 5;
+console.log(typed + extra, typed - extra);</code></pre></div>
+<fieldset data-a="3"><legend>Алдымен болжа</legend><label><input type="radio" name="w17-typed" value="0"> <span><code>20 10</code></span></label><label><input type="radio" name="w17-typed" value="1"> <span><code>155 155</code></span></label><label><input type="radio" name="w17-typed" value="2"> <span><code>20 NaN</code></span></label><label><input type="radio" name="w17-typed" value="3"> <span><code>155 10</code></span></label></fieldset>
+<div class="wd-why" hidden><p>Екі жақтың бірі мәтін болса, <code>+</code> қоспайды, жалғайды: <code>"15"</code> пен <code>5</code> қатар тұрып, <code>"155"</code> болды. Мәтінді азайтуға болмайды, сондықтан <code>-</code> екі жағын да санға айналдырып, 10 шығарды.</p></div>
+</div>
+<p>Мұндай тосын нәтижеге сенбей, типті өзің ауыстырған дұрыс. Мәннің типін ауыстыруды <strong>түрлендіру</strong> (<span class="term-en">type conversion</span>) дейді. <code>Number(…)</code> мәтіннен сан, <code>String(…)</code> саннан мәтін жасайды.</p>
+<figure class="wd-live" data-wd="w17-convert" data-kind="js" data-view="console">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const apples = "2";
+const pears = "3";
+
+console.log(apples + pears);
+console.log(Number(apples) + Number(pears));</code></pre></div>
+<figcaption><code>apples</code> мәнін <code>"2 кг"</code>, сосын <code>"2,5"</code>, соңында <code>"2.5"</code> қылып көр. Қайсысы санға айналды?</figcaption>
+</figure>
+<p>Санға айналмайтын мәтіннен <code>NaN</code> (Not a Number) шығады. Бұл - «сан болмады» деген белгі. Онымен жасалған есептің бәрі де <code>NaN</code> болады, сондықтан консольден <code>NaN</code> көрсең, есепке мәтін кіріп кеткен жерді ізде. Бөлшекті үтірмен терген адам да осындай нәтиже алады.</p>
+<p>Екі мәннің бірдей екенін <code>===</code> тексереді. Салыстырудың жауабы - <strong>логикалық мән</strong> (<span class="term-en">boolean</span>):</p>
+<pre data-lang="js"><code class="language-javascript">console.log("7" === 7);          // false: бірі мәтін, бірі сан
+console.log(Number("7") === 7);  // true
+console.log(8 &gt; 5);              // true
+console.log(5 &gt;= 8);             // false</code></pre>
+<p><code>&gt;=</code> «үлкен не тең», <code>&lt;=</code> «кіші не тең» дегенді білдіреді.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p><code>=</code>, <code>==</code>, <code>===</code> - үш бөлек белгі. Бір <code>=</code> салыстырмайды, мән береді. <code>==</code> салыстырмас бұрын типтерді өзі ауыстырып жібереді, сөйтіп <code>"" == 0</code> да <code>true</code> болып шығады. Екі мәнді салыстырғанда үш теңдік белгісін қой.</p>
+</div>
+<h2 id="script">Скрипт бетке қалай қосылады</h2>
+<p>Осыған дейін код бөлек орындалып келді. Нағыз бетте ол жеке файлда тұрады, ал HTML оны <code>&lt;script&gt;</code> тегімен шақырады.</p>
+<figure class="wd-live" data-wd="w17-page" data-kind="web" data-view="both" data-h="200">
+<div class="wd-src"><pre data-file="script.js" data-lang="js"><code class="language-javascript">const price = 1200;
+const count = 24;
+const total = price * count;
+
+console.log(`Есеп дайын: ${total} теңге`);</code></pre><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="kk"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Театрға барамыз&lt;/title&gt;
+  &lt;script src="script.js" defer&gt;&lt;/script&gt;
+  &lt;script src="show.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Театрға барамыз&lt;/h1&gt;
+  &lt;p id="info"&gt;Әлі есептелген жоқ&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><pre data-file="show.js" data-lang="js"><code class="language-javascript">// Дайын файл: есептің нәтижесін бетке шығарады
+document.querySelector("#info").textContent = `${count} оқушы, барлығы ${total} теңге`;</code></pre></div>
+<figcaption><code>script.js</code> ішінде <code>count</code> мәнін өзгерт: консоль де, бет те жаңарады. Сосын <code>index.html</code> ішінен <code>script.js</code> жолын өшіріп көр.</figcaption>
+</figure>
+<p><code>src</code> - файлдың аты. <code>defer</code> сөзі браузерге «алдымен бетті толық оқы, скриптті сосын іске қос» дейді. <code>show.js</code> - дайын берілген файл, ол нәтижені бетке жазады. Мұндай кодты <a href="week-24.html">DOM сабағында</a> өзің жазуды үйренесің.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li>VS Code ішінде <code>menin-betim</code> бумасын аш, <code>index.html</code> жанынан <code>script.js</code> деген файл құр.</li><li><code>index.html</code> ішіндегі <code>&lt;head&gt;</code> бөліміне <code>&lt;script src="script.js" defer&gt;&lt;/script&gt;</code> жолын қос.</li><li><code>script.js</code> ішіне <code>console.log("Код қосылды");</code> деп жазып, екі файлды да сақта.</li><li>Бетті браузерде ашып, <code>F12</code> бас (macOS-та <code>Cmd + Option + I</code>), сосын Console қойындысына өт.</li><li>Кодты өзгерткен сайын сақтап, бетті <code>F5</code> арқылы жаңарт. Қате шықса, хабардың жанындағы <code>script.js:4</code> сияқты жазуды бас: браузер сол жолды ашады.</li></ol>
+</div>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Бөтен адам «консольге мынаны көшіріп қой» десе, көшірме. Консольдегі код сол сайтта сенің атыңнан әрекет жасай алады: хабар жібереді, жазбаңды өшіреді.</p>
+</div>
+<p>Енді тапсырмалар. Әр файлдың басында берілген мәндер тұр. «Тексеру» сол мәндерді ауыстырып, кодыңды қайта іске қосады, сондықтан жауапты қолмен жазсаң, өтпейді. Берілген айнымалылардың атын өзгертпе.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-book" data-wd="w17-book" data-kind="js" data-view="console" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Кітап карточкасы</h3></div>
+<p>Кітапхананың бағдарламасы консольге үш жол шығаруы керек:</p>
+<pre data-lang="text"><code class="language-plaintext">Кітап: Дала ертегілері
+Оқылғаны: 120 бет
+Қалғаны: 330 бет</code></pre>
+<p>Бірінші жол дайын. Қалған екеуін қос, соңғы санды код өзі есептесін. Тексеру <code>title</code>, <code>pages</code>, <code>read</code> мәндерін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-run" data-wd="w17-run" data-kind="js" data-view="console" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Есептегіш тоқтап қалды</h3></div>
+<p>Дәурен үш жаттығуда жүгірген жолын қосып отыр, бірақ код қате беріп тоқтады. Іске қос та, қызыл хабарды оқы: онда қатенің себебі мен жолы жазылған.</p>
+<p>Түзетілген код <code>Барлығы: 14 км</code> деген жол шығарады. Тексеру <code>first</code>, <code>second</code>, <code>third</code> мәндерін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bus" data-wd="w17-bus" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Автобустағы есеп</h3></div>
+<p>Отбасы автобусқа мінді. Ересек билеті мен бала билетінің бағасы бөлек, кассаға <code>paid</code> теңге берілді. Код екі жол шығарсын:</p>
+<pre data-lang="text"><code class="language-plaintext">Жол ақысы: 420 теңге
+Қайтарым: 80 теңге</code></pre>
+<p>Екі санды да айнымалылардан есепте. Тексеру бес айнымалының бәрін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-scales" data-wd="w17-scales" data-kind="js" data-view="console" data-level="2" data-type="fix">
+<div class="task-head"><span class="badge medium">Орта</span><span class="wd-fix">Қатесін тап</span><h3>Таразы 23 келі дейді</h3></div>
+<p>Сатушы алма мен алмұрттың салмағын формаға терді: 2 және 3. Код 5 келі емес, 23 келі деп шығарды. Қатені тауып түзет, сонда консольге <code>Барлығы: 5 кг</code> шығады.</p>
+<p>Алғашқы екі жолды өзгертпе: форма мәнді әрдайым мәтін қылып береді. Тексеру басқа салмақтарды да қойып көреді, мысалы <code>"1.5"</code> пен <code>"2.25"</code>.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-swap" data-wd="w17-swap" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Орын ауыстыру</h3></div>
+<p>Аружан сол жақта, Санжар оң жақта отыр. Мұғалім екеуіне орын ауыстырып отыруды айтты. <code>left</code> пен <code>right</code> айнымалыларының мәнін ауыстыратын жолдарды қос, сонда консольге мынау шығады:</p>
+<pre data-lang="text"><code class="language-plaintext">Сол жақта: Санжар
+Оң жақта: Аружан</code></pre>
+<p><code>console.log</code> жолдарына тиіспе. Аттарды қолмен жазба: тексеру басқа екі оқушыны отырғызып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-lesson" data-wd="w17-lesson" data-kind="js" data-view="console" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Сабақ нешеде бітеді</h3></div>
+<p>Сабақ <code>startHour</code> сағат <code>startMinute</code> минутта басталып, <code>lesson</code> минутқа созылады. Оның қашан бітетінін шығар:</p>
+<pre data-lang="text"><code class="language-plaintext">Бітуі: 10 сағат 35 минут</code></pre>
+<p>Сабақ сол күні бітеді, түн ортасынан асып кетпейді. Тексеру үш айнымалының да мәнін ауыстырады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-receipt" data-wd="w17-receipt" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Дүкен түбіртегі</h3></div>
+<p>Дүкеннің бағдарламасы түбіртек басып шығарады. Баға формадан мәтін болып келген, жеңілдік пайызбен берілген. Код бес жол шығарсын:</p>
+<pre data-lang="text"><code class="language-plaintext">Ұн, 3 дана
+Жеңілдіксіз: 14970 теңге
+Жеңілдік: 1796 теңге
+Төлейтінің: 13174 теңге
+Тегін жеткізу: true</code></pre>
+<ul><li>Жеңілдік - жеңілдіксіз соманың <code>discount</code> пайызы, жақын бүтін санға дөңгелектелген.</li><li>Төлейтінің - жеңілдіксіз сома мен дөңгелектелген жеңілдіктің айырмасы.</li><li>Төленетін сома 10000 теңге не одан көп болса, соңғы жолда <code>true</code>, әйтпесе <code>false</code> тұрады. Бұл сөзді қолмен жазба, оны салыстыру берсін.</li></ul>
+<p>Тексеру төрт айнымалының бәрін ауыстырып көреді.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-own" data-wd="w17-own" data-kind="js" data-view="console" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз есебің</h3></div>
+<p>Өз өміріңнен санауға тұратын бір нәрсе тап: аптасына қанша уақыт жолда өтеді, айына қанша су ішесің, жинаған ақшаң неге жетеді. Сол есепті шығаратын бағдарлама жаз:</p>
+<ul><li>кемінде бір мәтін айнымалы және кемінде екі сан айнымалы бар, аттары мағыналы (үш әріптен кем емес);</li><li>консольге кемінде үш жол шығады;</li><li>кемінде бір санды қолмен жазбай, код есептеп шығарады;</li><li>екі сан айнымалының әрқайсысын өзгертсең, консольдегі нәтиже де өзгереді.</li></ul>
+<p>Өзіңнің мекенжайың мен телефон нөміріңді кодқа жазба.</p>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>Код жоғарыдан төмен орындалады. Қате шыққан жолда тоқтайды, консольге қызыл хабар түседі.</li><li>Өзгермейтін мәнге <code>const</code>, өзгеретініне <code>let</code> жазылады. <code>=</code> белгісі - теңдік емес, меншіктеу.</li><li>Негізгі типтер - <code>string</code>, <code>number</code>, <code>boolean</code>. Мәні жоқ болса, <code>undefined</code> не <code>null</code>. Типті <code>typeof</code> көрсетеді.</li><li><code>%</code> бөлудің қалдығын береді, <code>Math.floor</code> төмен қарай, <code>Math.round</code> жақын бүтін санға дөңгелектейді.</li><li>Кері тырнақша ішіндегі <code>${…}</code> орнына айнымалының мәні не есептің нәтижесі қойылады.</li><li>Екі жақтың бірі мәтін болса, <code>+</code> қоспайды, жалғайды. Формадан келген мәнді алдымен <code>Number(…)</code> арқылы санға айналдыр.</li><li>Салыстыруға <code>===</code> керек. Жауабы - <code>true</code> не <code>false</code>.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>консоль</strong> (<span class="term-en">console</span>)</dt><dd>Код өз хабарын шығаратын терезе. Оны әзірлеуші көреді, бетке кірген адам әдетте көрмейді.</dd></div><div><dt><strong>айнымалы</strong> (<span class="term-en">variable</span>)</dt><dd>Мәнге берілген ат. Кодта сол ат тұрған жерде мәннің өзі алынады.</dd></div><div><dt><strong>меншіктеу</strong> (<span class="term-en">assignment</span>)</dt><dd>Теңдік белгісінің оң жағындағы мәнді сол жақтағы атқа беру.</dd></div><div><dt><strong>дерек типі</strong> (<span class="term-en">data type</span>)</dt><dd>Мәннің түрі: сан, мәтін, иә не жоқ. Онымен қандай амал жасауға болатынын анықтайды.</dd></div><div><dt><strong>логикалық мән</strong> (<span class="term-en">boolean</span>)</dt><dd>Екі жауаптың бірі: <code>true</code> (иә) не <code>false</code> (жоқ).</dd></div><div><dt><strong>үлгі литерал</strong> (<span class="term-en">template literal</span>)</dt><dd>Кері тырнақшаға алынған мәтін. Ішіндегі <code>${…}</code> орнына есептің нәтижесі қойылады.</dd></div><div><dt><strong>түрлендіру</strong> (<span class="term-en">type conversion</span>)</dt><dd>Мәннің типін ауыстыру, мысалы <code>"15"</code> мәтінінен 15 санын жасау.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd17-self"><li><input type="checkbox"> <span>Мәнді <code>const</code> пен <code>let</code> арқылы атап сақтау</span></li><li><input type="checkbox"> <span>Сан, мәтін және логикалық мәнді ажырату</span></li><li><input type="checkbox"> <span>Есептің нәтижесін дайын сөйлемге қойып, консольге шығару</span></li><li><input type="checkbox"> <span>Мәтін болып келген санды есепке дайындау</span></li><li><input type="checkbox"> <span>Скриптті бетке қосып, қате хабарын оқу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. Ойыншының аты ойын бойы өзгермейді, ал ұпайы өсіп отырады. Айнымалыларды қалай жасаған дұрыс?</p>
+<label><input type="radio" value="a"> Екеуін де <code>const</code> арқылы</label>
+<label><input type="radio" value="b"> Атын <code>const</code>, ұпайын <code>let</code> арқылы</label>
+<label><input type="radio" value="c"> Атын <code>let</code>, ұпайын <code>const</code> арқылы</label>
+<label><input type="radio" value="d"> Екеуін де <code>let</code> арқылы</label>
+<p class="explain">Ұпай <code>const</code> болса, бірінші ұпайда-ақ <code>Assignment to constant variable</code> шығады. Екеуін де <code>let</code> қылсаң, код жүреді, бірақ атты байқамай өзгертіп алсаң, ешкім ескертпейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. Үш нұсқаудан кейін <code>x</code> мәні қандай болады?</p>
+<pre data-lang="js"><code class="language-javascript">let x = 5;
+x = x + 2;
+x = x * 10;
+console.log(x);</code></pre>
+<label><input type="radio" value="a"> <code>25</code></label>
+<label><input type="radio" value="b"> <code>52</code></label>
+<label><input type="radio" value="c"> <code>5</code></label>
+<label><input type="radio" value="d"> <code>70</code></label>
+<p class="explain">Нұсқаулар ретімен орындалады: 5, сосын 7, сосын 70. 25 шығуы үшін қосу мен көбейту бір өрнекте тұруы керек еді: <code>5 + 2 * 10</code>.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. 23 оқушы бес-бестен топқа бөлінді. Топқа кірмей қалғандардың санын қай жазу береді?</p>
+<label><input type="radio" value="a"> <code>23 % 5</code></label>
+<label><input type="radio" value="b"> <code>23 / 5</code></label>
+<label><input type="radio" value="c"> <code>23 - 5</code></label>
+<label><input type="radio" value="d"> <code>Math.floor(23 / 5)</code></label>
+<p class="explain">Қалдық - 3 оқушы. <code>Math.floor(23 / 5)</code> толық топтардың санын береді, ол 4-ке тең, ал <code>23 / 5</code> нәтижесі - <code>4.6</code>.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. Мына жол консольге нені шығарады?</p>
+<pre data-lang="js"><code class="language-javascript">const price = 500;
+console.log("Баға: ${price}");</code></pre>
+<label><input type="radio" value="a"> <code>Баға: 500</code></label>
+<label><input type="radio" value="b"> <code>Баға: price</code></label>
+<label><input type="radio" value="c"> <code>Баға: ${price}</code></label>
+<label><input type="radio" value="d"> Ештеңе, код қате беріп тоқтайды</label>
+<p class="explain"><code>${…}</code> кері тырнақшаның ішінде ғана орындалады. Кәдімгі тырнақшада ол - жай таңбалар, сондықтан қате де шықпайды, сан да шықпайды.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">5. Формадан <code>age</code> мәні <code>"14"</code> болып келді. Келесі жылғы жасты қай жазу дұрыс шығарады?</p>
+<label><input type="radio" value="a"> <code>age + 1</code></label>
+<label><input type="radio" value="b"> <code>Number(age) + 1</code></label>
+<label><input type="radio" value="c"> <code>Number(age + 1)</code></label>
+<label><input type="radio" value="d"> <code>"age" + 1</code></label>
+<p class="explain"><code>age + 1</code> мәтінді жалғап, <code>"141"</code> береді. <code>Number(age + 1)</code> сол жалғанған мәтінді кейін ғана санға айналдырады, сондықтан 141 шығады. Алдымен түрлендіріп, сосын қосу керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">6. <code>let winner;</code> деп жазылды, мәні берілмеді. <code>console.log(winner)</code> не шығарады?</p>
+<label><input type="radio" value="a"> <code>null</code></label>
+<label><input type="radio" value="b"> <code>0</code></label>
+<label><input type="radio" value="c"> Бос жол</label>
+<label><input type="radio" value="d"> <code>undefined</code></label>
+<p class="explain">Мәні берілмеген айнымалы <code>undefined</code> болады. <code>null</code> өздігінен пайда болмайды, оны «мән жоқ» деп әзірлеуші өзі жазады.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">7. Кодта <code>total</code> айнымалысы бар, ал консольде <code>ReferenceError: totl is not defined</code> деп тұр. Не болған?</p>
+<label><input type="radio" value="a"> <code>total</code> айнымалысының мәні бос</label>
+<label><input type="radio" value="b"> <code>total</code> ішінде сан емес, мәтін тұр</label>
+<label><input type="radio" value="c"> Бір жерде аттың әрпі түсіп қалған</label>
+<label><input type="radio" value="d"> <code>const</code> орнына <code>let</code> жазылған</label>
+<p class="explain">Хабар <code>totl</code> деген аттың жоқ екенін айтады. Мәні бос айнымалы мұндай қате бермейді, консольге жай <code>undefined</code> шығар еді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">8. Адам формаға салмақты үтірмен терді. <code>Number("2,5")</code> не береді?</p>
+<label><input type="radio" value="a"> <code>NaN</code></label>
+<label><input type="radio" value="b"> <code>2.5</code></label>
+<label><input type="radio" value="c"> <code>25</code></label>
+<label><input type="radio" value="d"> <code>2</code></label>
+<p class="explain">JavaScript бөлшекті тек нүктемен оқиды, сондықтан бұл мәтін санға айналмайды. Үтір өзі түсіп қалмайды, нүктеге де айналмайды.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-17.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>13 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="week-14.html"><small>Алдыңғы</small>← CSS · 8-сабақ: Бейімделгіш бет</a>
+        <a class="next" href="week-21.html"><small>Келесі</small>JavaScript · 5-сабақ: Массивтер →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>

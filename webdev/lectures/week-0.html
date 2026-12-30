@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML, 1-сабақ: Алғашқы веб-бет - AO17</title>
+  <!-- build:head -->
+  <meta name="theme-color" content="#120d0a">
+  <meta name="color-scheme" content="light dark only">
+  <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/img/icon-192.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AO17">
+  <meta property="og:title" content="HTML, 1-сабақ: Алғашқы веб-бет - AO17">
+  <meta property="og:description" content="Веб-әзірлеу курсы, HTML · 1-сабақ. Тег пен атрибуттан толық бетке дейін: браузер файлды қалай оқиды, беттің қаңқасы неден тұрады.">
+  <meta property="og:url" content="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-0.html">
+  <meta property="og:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mustafa7677.github.io/CS50MUSS/assets/img/og.jpg">
+  <link rel="canonical" href="https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-0.html">
+  <meta name="copyright" content="© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved.">
+  <link rel="license" href="../../copyright.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTML, 1-сабақ: Алғашқы веб-бет - AO17","url":"https://mustafa7677.github.io/CS50MUSS/webdev/lectures/week-0.html","inLanguage":"kk","author":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}],"isAccessibleForFree":true,"license":"https://mustafa7677.github.io/CS50MUSS/copyright.html","copyrightHolder":{"@type":"Organization","name":"AO17 командасы","member":[{"@type":"Person","name":"Tutkabayeva Gulzat","jobTitle":"Бас дизайнер"},{"@type":"Person","name":"Toktybay Dastan","jobTitle":"Мазмұн және сапа"},{"@type":"Person","name":"Sagid Mustafa","jobTitle":"Жоба жетекшісі, архитектура"},{"@type":"Person","name":"Magzhan Romanov","jobTitle":"Frontend әзірлеуші"},{"@type":"Person","name":"Kopenova Merey","jobTitle":"Дизайнер"}]},"copyrightYear":2026,"copyrightNotice":"© 2026 AO17 командасы (Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey). All Rights Reserved."}</script>
+  <!-- /build:head -->
+  <meta name="description" content="Веб-әзірлеу курсы, HTML · 1-сабақ. Тег пен атрибуттан толық бетке дейін: браузер файлды қалай оқиды, беттің қаңқасы неден тұрады.">
+  <meta name="author" content="AO17 командасы">
+  <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-weblab.css">
+  <link rel="stylesheet" href="../../assets/css/webdev.css">
+  <script defer src="../../assets/js/ao-weblab.js"></script>
+  <link rel="stylesheet" href="../../assets/css/ao-wings-lite.css">
+  <script defer src="../../assets/js/ao-wings-lite.js"></script>
+</head>
+<body data-license="B">
+  <a class="skip-link" href="#main">Мазмұнға өту</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="profile-open is-lead" href="../../profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <a class="brand" href="../../index.html">AO<span>17</span></a>
+      <nav class="nav" aria-label="Негізгі мәзір">
+        <button class="course-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Веб-әзірлеу: академия не курс таңдау" data-course="webdev" style="--c:#4d7c0f"><span class="cp-dot" aria-hidden="true"></span><span class="cp-label">Веб-әзірлеу</span><span class="cp-chev" aria-hidden="true"></span></button>
+        <a href="../../academies.html" class="nv-r">Академиялар</a>
+        <a href="../../formats.html">Форматтар</a>
+        <a href="../../lab.html" class="nv-r">Зертхана</a>
+        <a href="../../practice.html">Жаттығу</a>
+        <a href="../../webdev/index.html" class="active">Лекциялар</a>
+        <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <h4>Мазмұны</h4>
+      <ol></ol>
+    </aside>
+
+    <article class="content wd" id="main" role="main">
+      <div class="lecture-head" style="--lc:#4d7c0f" data-n="1">
+        <div class="num">HTML · 1-сабақ</div>
+        <h1>Алғашқы веб-бет</h1>
+        <p>Кез келген сайттың артында браузер оқитын мәтін тұр. Осы сабақта сол мәтінді өзің жазып, толық беттің қаңқасын құрасың және браузер үндемей өткізіп жіберетін қатені табуды үйренесің.</p>
+        <p class="lecture-meta mx-meta" aria-label="Сабақтың шамамен ұзақтығы"><span>≈ 50 минут</span><span>7 тапсырма</span><span>8 сұрақ</span></p>
+      </div>
+      <!-- wl:strip --><nav class="wl-strip" aria-label="Сабақтың форматтары" data-wl="webdev-week-0" data-wl-key="ao17:prog" data-wl-test="lec|webdev:week-0" style="--a:#e2b04a;--a2:#7c1d2e"><ul><li><a href="#file" data-wing="r"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Мәтін</span></a></li><li><a href="#file" data-wing="code"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Код<small>7 мысал</small></span></a></li><li><a href="#exercises" data-wing="e"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Тапсырма<small>7 дана</small></span></a></li><li><a href="#quiz" data-wing="q"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>Тест<small>8 сұрақ</small></span></a></li><li><a href="#wl-play" data-wing="g"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойын<small>4 түрлі</small></span></a></li><li><a href="#wl-play" data-wing="k"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Карточка<small>16 дана</small></span></a></li></ul></nav><!-- /wl:strip -->
+      <div class="wd-goals"><p>Сабақ соңында қолыңнан келеді</p><ul><li>HTML кодын жазып, нәтижесін браузерден көру</li><li>Тегті, элементті және атрибутты ажырату</li><li>Толық беттің қаңқасын көмексіз жазу</li><li>Браузер айтпайтын қатені кодтың өзінен табу</li></ul></div>
+
+<h2 id="file">Бет - браузер оқитын мәтін</h2>
+<p>Браузерде бет ашқанда саған дайын сурет емес, мәтін келеді. Мәтіннің ішінде қай сөз тақырып, қайсысы жай абзац екені белгіленіп қойылған. Браузер оны жоғарыдан төмен қарай оқиды да, экранға салады.</p>
+<p>Төменде үш жол код пен одан шыққан бет тұр.</p>
+<figure class="wd-live" data-wd="w0-first" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h1&gt;Сәлем, әлем!&lt;/h1&gt;
+&lt;p&gt;Бұл - менің алғашқы бетім.&lt;/p&gt;
+&lt;p&gt;Оны кәдімгі мәтінмен жаздым.&lt;/p&gt;</code></pre></div>
+<figcaption>«Сәлем, әлем!» сөздерін өз атыңа ауыстыр да, «Іске қосу» батырмасын бас.</figcaption>
+</figure>
+<p>Бетте <code>&lt;h1&gt;</code> де, <code>&lt;p&gt;</code> да көрінбейді. Браузер бұл белгілерді оқып, айтқанын істеді: <code>&lt;h1&gt;</code> арасындағы сөзді ірі тақырып қылды, <code>&lt;p&gt;</code> арасындағы сөйлемдерді бөлек абзацқа шығарды.</p>
+<p>Осылай белгілейтін тілдің аты - <strong>HTML</strong> (<span class="term-en">HyperText Markup Language</span>). Ол есеп шығармайды, шарт тексермейді, тек мазмұнды белгілейді. Сондықтан оны бағдарламалау тілі емес, белгілеу тілі дейді. Ал бетті жүктеп, экранға салатын бағдарлама - <strong>браузер</strong> (<span class="term-en">browser</span>).</p>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Кез келген сайтты ашып, компьютерде <code>Ctrl + U</code> бас (macOS-та <code>Cmd + Option + U</code>). Сол беттің HTML коды ашылады. Әзірге көбі түсініксіз болады, бірақ <code>&lt;p&gt;</code> мен <code>&lt;h1&gt;</code> белгілерін қазірдің өзінде таба аласың.</p>
+</div>
+<h2 id="tags">Тег, элемент, атрибут</h2>
+<p>Бұрыштық жақшаға алынған белгіні <strong>тег</strong> (<span class="term-en">tag</span>) дейді. Көп тег жұбымен жүреді: <code>&lt;p&gt;</code> абзацты ашады, <code>&lt;/p&gt;</code> жабады. Жабатын тегтің айырмасы - бір қиғаш сызық.</p>
+<p>Ашатын тег, жабатын тег және олардың арасындағы мәтін бірігіп, <strong>элемент</strong> (<span class="term-en">element</span>) болады. Элементтің ішіне басқа элемент салуға болады.</p>
+<figure class="wd-live" data-wd="w0-nest" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Сынып кездесуі&lt;/h2&gt;
+&lt;p&gt;Кездесу &lt;strong&gt;сағат 15:00-де&lt;/strong&gt; басталады, бейсенбіде.&lt;/p&gt;</code></pre></div>
+<figcaption>«бейсенбіде» сөзін де <code>&lt;strong&gt;</code> ішіне ал. Сосын бірінші <code>&lt;/strong&gt;</code> тегін бір сөз оңға жылжытып көр.</figcaption>
+</figure>
+<p><code>&lt;h2&gt;</code> - <code>&lt;h1&gt;</code> тақырыбынан бір саты кіші тақырып. <code>&lt;strong&gt;</code> маңызды сөзді белгілейді, браузер оны қалың қаріппен шығарады.</p>
+<p>Жабу ретіне назар аудар. <code>&lt;strong&gt;</code> абзацтың ішінде ашылды, демек абзацтан бұрын жабылады. Қораптың ішіне қорап салғандай: кішісінің қақпағын жаппай тұрып, үлкенін жаба алмайсың.</p>
+<p>Кейде тегтің атауы жеткіліксіз, браузерге нақты мән керек. Мысалы, жолақтың қанша бөлігі толғанын айту керек. Ондай мәнді <strong>атрибут</strong> (<span class="term-en">attribute</span>) береді.</p>
+<figure class="wd-live" data-wd="w0-bar" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Дананың оқу жоспары&lt;/h2&gt;
+&lt;p&gt;12 тараудың 9-ы оқылды.&lt;/p&gt;
+&lt;progress value="9" max="12"&gt;&lt;/progress&gt;</code></pre></div>
+<figcaption><code>value</code> мәнін 5 қыл, сосын 12 қыл. Енді <code>max</code> мәнін 24 қылсаң, жолақ неге қысқарады?</figcaption>
+</figure>
+<p>Атрибут ашатын тегтің ішінде тұрады: алдымен атауы, сосын теңдік белгісі, сосын тырнақша ішінде мәні. Мұнда <code>value</code> толған бөлікті, <code>max</code> толық мөлшерді білдіреді. 12-нің 9-ы толды, сондықтан жолақтың төрттен үші боялды.</p>
+<p>Кей атрибутқа мән керек емес, оның тегте тұрғаны жеткілікті. <code>&lt;details&gt;</code> элементінің <code>open</code> атрибуты сондай.</p>
+<figure class="wd-live" data-wd="w0-open" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;details open&gt;
+  &lt;summary&gt;Кітапхана қай күні жабық?&lt;/summary&gt;
+  &lt;p&gt;Жексенбіде.&lt;/p&gt;
+&lt;/details&gt;
+&lt;details&gt;
+  &lt;summary&gt;Кітапты қанша күнге береді?&lt;/summary&gt;
+  &lt;p&gt;Он төрт күнге.&lt;/p&gt;
+&lt;/details&gt;</code></pre></div>
+<figcaption><code>open</code> сөзін өшіріп, қайта іске қос. Енді оны екінші <code>&lt;details&gt;</code> тегіне жаз.</figcaption>
+</figure>
+<p><code>&lt;details&gt;</code> - басқанда ашылатын бөлік. Көрініп тұратын сұрақ <code>&lt;summary&gt;</code> ішіне, жасырын жауап одан кейін жазылады.</p>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Тырнақшаның бірін ұмыту: <code>value="9 max="12"</code>. Браузер келесі тырнақшаға дейінгі таңбаның бәрін бір мән деп оқиды, сөйтіп <code>max</code> жоғалады. Редакторда код түсі бір жерден бастап өзгеріп кетсе, тырнақшаны сол жерден ізде.</p>
+</div>
+<h2 id="skeleton">Беттің қаңқасы</h2>
+<p>Жоғарыдағы мысалдар - беттің бөліктері. Толық беттің қаңқасы бар, ол барлық сайтта дерлік бірдей.</p>
+<figure class="wd-live" data-wd="w0-full" data-kind="web" data-view="page" data-h="230">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="kk"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Тау жорығы&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Тауға сенбіде шығамыз&lt;/h1&gt;
+  &lt;p&gt;Жиналатын жер - мектеп алдындағы аялдама.&lt;/p&gt;
+  &lt;p&gt;Өзіңмен &lt;strong&gt;су мен бас киім&lt;/strong&gt; ала кел.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<figcaption><code>&lt;h1&gt;</code> мәтінін өзгертсең, бет өзгереді. <code>&lt;title&gt;</code> мәтіні беттің ішінде емес, браузер қойындысында тұрады.</figcaption>
+</figure>
+<p>Қаңқада екі үлкен бөлік бар. <code>&lt;head&gt;</code> ішінде браузерге арналған мәлімет, <code>&lt;body&gt;</code> ішінде адам көретін мазмұн тұрады. Әр жолдың өз міндеті бар:</p>
+<table><thead><tr><th scope="col">Код</th><th scope="col">Не береді</th><th scope="col">Болмаса</th></tr></thead><tbody><tr><td><code>&lt;!DOCTYPE html&gt;</code></td><td>бет қазіргі ережемен салынады</td><td>браузер ескі сайттарға арналған тәртіпке көшеді, кей өлшем басқаша шығады</td></tr><tr><td><code>lang="kk"</code></td><td>беттің тілі қазақша екенін айтады</td><td>экран оқу құралы мәтінді басқа тілше оқуы мүмкін</td></tr><tr><td><code>charset="utf-8"</code></td><td>«қ», «ң», «ә» дұрыс шығады</td><td>әріптің орнына <code>Ò›</code> сияқты таңба шығуы мүмкін</td></tr><tr><td><code>name="viewport"</code></td><td>бет телефонның еніне сай салынады</td><td>телефон бетті кең экрандағыдай салып, кішірейтіп көрсетеді</td></tr><tr><td><code>&lt;title&gt;</code></td><td>қойынды мен іздеу нәтижесіндегі атау</td><td>қойындыда файлдың атауы ғана тұрады</td></tr></tbody></table>
+<p>Әр әріп файлда сан болып сақталады. Қай санның қай әріп екені туралы келісімді <strong>кодтау</strong> (<span class="term-en">character encoding</span>) дейді, веб-беттерде ол UTF-8. Ал <strong>көру аймағы</strong> (<span class="term-en">viewport</span>) - экранның бет көрінетін бөлігі.</p>
+<p><code>&lt;meta&gt;</code> тегінде жабатын жұп жоқ. Оның ішіне мәтін жазылмайды, бар мәлімет атрибутта тұр.</p>
+<div class="wd-predict" data-wd="w0-tab" data-kind="web" data-view="page">
+<p class="wd-q">Мына беттің ішінде қай сөздер көрінеді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="kk"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Нан дүкені&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Таңғы нан&lt;/h1&gt;
+  &lt;p&gt;Күн сайын 7:00-де пісеміз.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<fieldset data-a="2"><legend>Алдымен болжа</legend><label><input type="radio" name="w0-tab" value="0"> <span>Үш жазудың бәрі</span></label><label><input type="radio" name="w0-tab" value="1"> <span>«Нан дүкені» ғана</span></label><label><input type="radio" name="w0-tab" value="2"> <span>«Таңғы нан» мен «Күн сайын 7:00-де пісеміз.»</span></label><label><input type="radio" name="w0-tab" value="3"> <span>«Нан дүкені» мен «Таңғы нан»</span></label></fieldset>
+<div class="wd-why" hidden><p>Беттің ішіне <code>&lt;body&gt;</code> ғана шығады. <code>&lt;title&gt;</code> мәтіні <code>&lt;head&gt;</code> ішінде тұр, сондықтан оны беттен емес, браузер қойындысынан көресің.</p></div>
+</div>
+<details class="wd-deep"><summary>Тереңірек: браузер бетті ағашқа айналдырады</summary><div class="details-body">
+<p>Браузер HTML-ді оқи отырып, жадында ағаш құрады. Түбірі - <code>&lt;html&gt;</code>, одан екі бұтақ шығады: <code>&lt;head&gt;</code> пен <code>&lt;body&gt;</code>. Әр элемент өзі салынған элементтің бұтағы болады. Мұндай ағаштың аты - DOM (Document Object Model).</p>
+<p>Компьютерде <code>F12</code> басып, Elements бөлімін ашсаң, жазған мәтініңді емес, дәл осы ағашты көресің. Жазуың қате болса, ағаш күткеніңнен басқаша шығады. Кейін, JavaScript кезеңінде, осы ағашты кодпен өзгертуді үйренесің.</p>
+</div></details>
+<h2 id="space">Бос орын мен түсініктеме</h2>
+<p>Код бірнеше жолға бөлінген, ал бетте сөйлем бүтін шығады. Неге екенін өзің болжап көр.</p>
+<div class="wd-predict" data-wd="w0-spaces" data-kind="web" data-view="page">
+<p class="wd-q">Абзацтың ішінде артық бос орындар мен жаңа жолдар бар. Бетте ол қалай шығады?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Бір,        екі,
+
+үш.&lt;/p&gt;</code></pre></div>
+<fieldset data-a="1"><legend>Алдымен болжа</legend><label><input type="radio" name="w0-spaces" value="0"> <span>Кодтағыдай, бос орындар да, жаңа жол да сақталады</span></label><label><input type="radio" name="w0-spaces" value="1"> <span>Бір жолда, сөздердің арасында бір-бір бос орынмен</span></label><label><input type="radio" name="w0-spaces" value="2"> <span>«үш.» сөзі келесі жолға түседі</span></label><label><input type="radio" name="w0-spaces" value="3"> <span>Сөздер жабысып қалады: «Бір,екі,үш.»</span></label></fieldset>
+<div class="wd-why" hidden><p>Қатар тұрған бос орын мен жаңа жолдың бәрі бетте бір бос орынға айналады. Мәтін келесі жолдан басталсын десең, жаңа <code>&lt;p&gt;</code> ашасың.</p></div>
+</div>
+<p>Сондықтан кодты өзіңе ыңғайлы етіп бөліп, шегіндіріп жаза бересің, беттің көрінісі өзгермейді. Ішкі элементті екі бос орынға шегіндіретін әдет бар: әр тегтің жұбы қай жерде екені бірден көрінеді.</p>
+<p>Кодқа ескерту де қалдыруға болады. <strong>Түсініктеме</strong> (<span class="term-en">comment</span>) <code>&lt;!--</code> белгісінен басталып, <code>--&gt;</code> белгісімен бітеді. Браузер оны бетке шығармайды.</p>
+<figure class="wd-live" data-wd="w0-comment" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Асхана мәзірі&lt;/h2&gt;
+&lt;!-- Мәзірді дүйсенбі сайын жаңарту керек --&gt;
+&lt;p&gt;Дүйсенбі: сорпа мен палау.&lt;/p&gt;
+&lt;p&gt;Сейсенбі: кеспе мен салат.&lt;/p&gt;</code></pre></div>
+<figcaption>Соңғы абзацтың алдына <code>&lt;!--</code>, артына <code>--&gt;</code> қой. Абзац беттен жоғалады, бірақ кодта қалады.</figcaption>
+</figure>
+<div class="callout warn">
+<div class="callout-title">Жиі қате</div>
+<p>Түсініктемеге құпиясөз не телефон нөмірін жазу. Бетте көрінбегенімен, <code>Ctrl + U</code> басқан адам оны бірден оқиды.</p>
+</div>
+<h2 id="errors">Браузер қатені айтпайды</h2>
+<p>Көп бағдарлама қате көрсе, тоқтап хабар береді. Браузер олай істемейді: тегті ұмытсаң да, не айтқың келгенін болжап, бетті салып шығады. Бет ашылғанымен, күткеніңнен басқаша көрінеді.</p>
+<div class="wd-predict" data-wd="w0-unclosed" data-kind="web" data-view="page">
+<p class="wd-q">Бірінші абзацта <code>&lt;/strong&gt;</code> жазылмай қалды. Екінші абзац қалай көрінеді?</p>
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;p&gt;Жарыс &lt;strong&gt;ертең басталады.&lt;/p&gt;
+&lt;p&gt;Өз добыңды ала кел.&lt;/p&gt;</code></pre></div>
+<fieldset data-a="0"><legend>Алдымен болжа</legend><label><input type="radio" name="w0-unclosed" value="0"> <span>Қалың қаріппен, ерекшелеу екінші абзацқа да өтеді</span></label><label><input type="radio" name="w0-unclosed" value="1"> <span>Кәдімгі қаріппен, қате бірінші абзацтың ішінде қалады</span></label><label><input type="radio" name="w0-unclosed" value="2"> <span>Екінші абзац мүлде шықпайды</span></label><label><input type="radio" name="w0-unclosed" value="3"> <span>Беттің орнына қате туралы хабар шығады</span></label></fieldset>
+<div class="wd-why" hidden><p>Браузер ерекшелеудің қай жерде бітетінін білмейді, сондықтан оны келесі абзацта да жалғастыра береді. Бір таңбаның қатесі беттің басқа жерінен көрінеді.</p></div>
+</div>
+<p>Мына бетте қате екеу. Алдымен нәтижеге қара да, қай жерден бастап бұзылғанын тап.</p>
+<figure class="wd-live" data-wd="w0-fixme" data-kind="web" data-view="page">
+<div class="wd-src"><pre data-file="index.html" data-lang="html"><code class="language-html">&lt;h2&gt;Футбол жарысы&lt;h2&gt;
+&lt;p&gt;Ойын жексенбіде, 10:00-де басталады.&lt;/p&gt;
+&lt;p&gt;Жеңілген команда &lt;strong&gt;алаңды жинайды&lt;strong&gt;.&lt;/p&gt;
+&lt;p&gt;Көрермендерге кіру тегін.&lt;/p&gt;</code></pre></div>
+<figcaption>Екі жабатын тегті түзет. Дұрысталса, тақырып пен «алаңды жинайды» деген сөздер ғана қалың болып қалады.</figcaption>
+</figure>
+<details class="wd-deep"><summary>Тереңірек: неге барлық браузер бірдей «кешіреді»</summary><div class="details-body">
+<p>Браузердің қатені өз бетінше түзеуі кездейсоқ емес. HTML стандартында қате жазылған кодты да қалай оқу керегі қадам-қадаммен сипатталған. Сондықтан қатесі бар бет Chrome-да да, Firefox-та да бірдей көрінеді.</p>
+<p>Мұның пайдасы бар: ескі сайттар әлі ашылады. Зияны да бар: қатені саған ешкім айтпайды, оны өзің іздейсің.</p>
+</div></details>
+<div class="callout note">
+<div class="callout-title">Байқа</div>
+<p>Бет басқаша көрінсе, үш нәрсені кезекпен қара. Жабатын белгі толық па, мысалы <code>&lt;/h2&gt;</code> не <code>--&gt;</code>? Тырнақша жұбымен тұр ма? Тегтің атауы дұрыс жазылған ба? Осы сабақтағы қателердің бәрі үшеуінің біріне жатады.</p>
+</div>
+<h2 id="own">Өз компьютеріңде</h2>
+<p>Тапсырмаларды осы беттің өзінде орындайсың, ештеңе орнату керек емес. Компьютерің болса, дәл осы бетті файл қылып сақтап көр.</p>
+<div class="callout tip wd-do">
+<div class="callout-title">Өз компьютеріңде</div>
+<ol><li><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a> редакторын орнат. Ол тегін.</li><li>Жұмыс үстелінде <code>menin-betim</code> деген бума жаса. Бума мен файлдың атауын латын әрпімен, бос орынсыз жазған ыңғайлы.</li><li>VS Code ішінде File &gt; Open Folder арқылы сол буманы аш та, <code>index.html</code> деген жаңа файл құр.</li><li>Бос файлға <code>!</code> белгісін теріп, <code>Tab</code> пернесін бас. Редактор қаңқаны өзі толтырады. <code>lang="en"</code> дегенді <code>lang="kk"</code> қыл.</li><li><code>&lt;body&gt;</code> ішіне тақырып пен екі абзац жазып, <code>Ctrl + S</code> арқылы сақта.</li><li>Бумадағы <code>index.html</code> файлын екі рет бас, бет браузерде ашылады. Кодты өзгерткен сайын сақтап, браузерде <code>F5</code> басасың.</li></ol>
+</div>
+<p>Бұл бетті әзірге тек сен көресің, себебі файл интернетте емес, өз компьютеріңде тұр. Бет орнына код мәтіні ашылса, файлдың атауын тексер: Windows оны <code>index.html.txt</code> деп сақтап қоюы мүмкін.</p>
+
+<h2 id="exercises">Тапсырмалар</h2>
+<p>Әр тапсырманы осы беттің өзінде жазасың: «Іске қосу» нәтижесін көрсетеді, «Тексеру» әр талапты жеке тексереді. Тұрып қалсаң, кеңестерді бірінен соң бірін аш.</p>
+<section class="task wd-task" id="t-canteen" data-wd="w0-canteen" data-kind="web" data-view="page" data-level="1" data-type="write">
+<div class="task-head"><span class="badge easy">Оңай</span><h3>Асхана есігіндегі бет</h3></div>
+<p>Мектеп асханасының есігіне ілінетін шағын бет жаз. Онда үш элемент болады:</p>
+<ul><li>«Асхана» деген <code>&lt;h1&gt;</code> тақырып;</li><li>«Жұмыс уақыты: 8:00-16:00» деген <code>&lt;p&gt;</code>;</li><li>«Бүгін түскі асқа сорпа мен палау» деген тағы бір <code>&lt;p&gt;</code>.</li></ul>
+<p>Мәтінді дәл осылай, осы ретпен жаз.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-fair" data-wd="w0-fair" data-kind="web" data-view="page" data-level="1" data-type="fix">
+<div class="task-head"><span class="badge easy">Оңай</span><span class="wd-fix">Қатесін тап</span><h3>Бәрі ірі шығып тұр</h3></div>
+<p>Хабарландыруда тек тақырып ірі болуы керек еді, бірақ бүкіл мәтін ірі шықты. Себебі - жетіспей тұрған бір таңба. Соны тауып қос, сөздерді өзгертпе.</p>
+<p>Дұрысталған бетте бір <code>&lt;h1&gt;</code> пен екі <code>&lt;p&gt;</code> болады, абзацтар тақырыптан кейін бөлек тұрады.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-plan" data-wd="w0-plan" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Жазғы жоспардың жолақтары</h3></div>
+<p>Санжар жазғы жоспарын бетке шығарғысы келеді. Бет «Жазғы жоспар» деген <code>&lt;h1&gt;</code> тақырыптан басталады. Одан кейін әр пәнге бір абзац және сол абзацтан кейін бірден бір <code>&lt;progress&gt;</code> жолағы тұрады:</p>
+<table><thead><tr><th scope="col">Абзацтың мәтіні</th><th scope="col">Орындалғаны</th><th scope="col">Барлығы</th></tr></thead><tbody><tr><td>Математика: 15 есептің 12-сі</td><td>12</td><td>15</td></tr><tr><td>Ағылшын тілі: 40 сөздің 10-ы</td><td>10</td><td>40</td></tr><tr><td>Тарих: 6 тараудың 6-сы</td><td>6</td><td>6</td></tr></tbody></table>
+<p>Жолақ абзацтың ішінде емес, одан кейін тұрсын. Пәндердің ретін сақта.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-questions" data-wd="w0-questions" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Ашылатын сұрақтар</h3></div>
+<p>Дәурен күрес үйірмесінің бетіне үш сұрақ-жауап қосады. Әрқайсысы бөлек <code>&lt;details&gt;</code> элементі: сұрағы <code>&lt;summary&gt;</code> ішінде, жауабы одан кейінгі <code>&lt;p&gt;</code> ішінде тұрады.</p>
+<ol><li>«Қай күні жаттығамыз?» Жауабы: «Сейсенбі мен бейсенбіде.»</li><li>«Не киіп келу керек?» Жауабы: «Спорт киімі мен таза аяқ киім.»</li><li>«Ата-анам көре ала ма?» Жауабы: «Иә, айдың соңғы жаттығуы ашық өтеді.»</li></ol>
+<p>Бет ашылғанда тек бірінші сұрақтың жауабы көрініп тұрсын.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-bones" data-wd="w0-bones" data-kind="web" data-view="page" data-level="2" data-type="write">
+<div class="task-head"><span class="badge medium">Орта</span><h3>Қаңқаны бос файлдан жаз</h3></div>
+<p>Файл бос. Толық бетті басынан аяғына дейін өзің жаз:</p>
+<ul><li>бірінші жолы - <code>&lt;!DOCTYPE html&gt;</code>;</li><li><code>&lt;html&gt;</code> тегінде беттің тілі көрсетілген: <code>lang="kk"</code>;</li><li><code>&lt;head&gt;</code> ішінде <code>utf-8</code> кодтауы, <code>viewport</code> жолы (<code>width=device-width, initial-scale=1</code>) және «Ауа райы күнделігі» деген <code>&lt;title&gt;</code>;</li><li><code>&lt;body&gt;</code> ішінде «Бүгін күн ашық» деген <code>&lt;h1&gt;</code> және «Түсте 18 градус жылы» деген <code>&lt;p&gt;</code>.</li></ul>
+<p>Мысалдан көшірмей, есіңнен жазып көр. Бұл қаңқаны әр жаңа бетте қайталайсың.</p>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-repair" data-wd="w0-repair" data-kind="web" data-view="page" data-level="3" data-type="fix">
+<div class="task-head"><span class="badge hard">Қиын</span><span class="wd-fix">Қатесін тап</span><h3>Бес қате және аппақ бет</h3></div>
+<p>Аружан кітап алмасу бетін жазды, ал браузер аппақ бет көрсетті. Кодта бес қате бар. Бәрін тауып түзет, сөздерді өзгертпе.</p>
+<p>Дұрысталған бетте:</p>
+<ul><li>қойындыда «Кітап алмасу» тұрады, <code>&lt;h1&gt;</code> мәтіні де сондай;</li><li><code>&lt;strong&gt;</code> ішінде тек «бейсенбі күні» деген сөздер бар;</li><li>жолақтың 30-дан 18-і толған;</li><li>«Қай кітап жарамайды?» сұрағын басқанда жауабы ашылады;</li><li>екі түсініктеме де орнында, бірақ бетте көрінбейді.</li></ul>
+<div class="wd-lab"></div>
+</section>
+<section class="task wd-task" id="t-club" data-wd="w0-club" data-kind="web" data-view="page" data-level="3" data-type="write">
+<div class="task-head"><span class="badge hard">Қиын</span><h3>Өз үйірмеңнің беті</h3></div>
+<p>Өзің баратын не ойдан шығарған үйірменің толық бетін жаз. Сөздерін өзің таңдайсың, ал құрылымы мынадай болсын:</p>
+<ul><li>толық қаңқа: <code>&lt;!DOCTYPE html&gt;</code>, <code>lang="kk"</code>, <code>utf-8</code> кодтауы, <code>viewport</code> жолы және бос емес <code>&lt;title&gt;</code>;</li><li>бір <code>&lt;h1&gt;</code> және кемінде екі <code>&lt;h2&gt;</code>, әр <code>&lt;h2&gt;</code> тақырыбынан кейін бірден <code>&lt;p&gt;</code> тұрады;</li><li>толған орындарды көрсететін бір <code>&lt;progress&gt;</code>: <code>max</code> мәні 10 не одан көп, <code>value</code> мәні 1-ден <code>max</code> мәніне дейін;</li><li>кемінде екі <code>&lt;details&gt;</code>, әрқайсысында <code>&lt;summary&gt;</code> пен <code>&lt;p&gt;</code> бар;</li><li>кемінде бір абзацтың ішінде <code>&lt;strong&gt;</code>;</li><li><code>&lt;body&gt;</code> ішінде өзіңе арналған бір түсініктеме.</li></ul>
+<div class="wd-lab"></div>
+</section>
+
+<h2 id="summary">Қысқа конспект</h2>
+<ul><li>HTML беттің мазмұнын тегтермен белгілейді, браузер сол мәтінді оқып, экранға салады.</li><li>Элемент ашатын тегтен, мазмұннан және жабатын тегтен тұрады. Ішкі элемент сыртқысынан бұрын жабылады.</li><li>Атрибут ашатын тегтің ішінде тұрады, мысалы <code>value="9"</code>. Кейбіріне мән керек емес, мысалы <code>open</code>.</li><li>Толық бет төрт бөліктен құралады: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="kk"&gt;</code>, браузерге арналған <code>&lt;head&gt;</code> және адам көретін <code>&lt;body&gt;</code>.</li><li>Қатар тұрған бос орын мен жаңа жол бетте бір бос орынға айналады.</li><li>Түсініктеме бетте көрінбейді, бірақ беттің кодын ашқан адам оны оқи алады.</li><li>Браузер қатені айтпайды. Бет басқаша көрінсе, жабатын тегті, тырнақшаны және тегтің атауын тексер.</li></ul>
+<h3 id="terms">Сабақтың терминдері</h3>
+<dl class="wd-terms"><div><dt><strong>HTML</strong> (<span class="term-en">HyperText Markup Language</span>)</dt><dd>Беттің қай бөлігі тақырып, қайсысы абзац екенін белгілейтін тіл.</dd></div><div><dt><strong>браузер</strong> (<span class="term-en">browser</span>)</dt><dd>Бетті жүктеп алып, экранға салатын бағдарлама, мысалы Chrome, Safari, Firefox не Edge.</dd></div><div><dt><strong>тег</strong> (<span class="term-en">tag</span>)</dt><dd>Бұрыштық жақшаға алынған белгі. Бірі элементті ашады, екіншісі жабады.</dd></div><div><dt><strong>элемент</strong> (<span class="term-en">element</span>)</dt><dd>Ашатын тегтен жабатын тегке дейінгі бөлік, ішіндегі мәтінімен бірге.</dd></div><div><dt><strong>атрибут</strong> (<span class="term-en">attribute</span>)</dt><dd>Ашатын тегтің ішіне жазылатын қосымша мәлімет: атауы мен тырнақшадағы мәні.</dd></div><div><dt><strong>кодтау</strong> (<span class="term-en">character encoding</span>)</dt><dd>Әр әріп файлда қандай санмен сақталатыны туралы келісім. Веб-беттерде ол UTF-8.</dd></div><div><dt><strong>көру аймағы</strong> (<span class="term-en">viewport</span>)</dt><dd>Экранның бет көрінетін бөлігі. Телефонда тар, компьютерде кең.</dd></div><div><dt><strong>түсініктеме</strong> (<span class="term-en">comment</span>)</dt><dd>Кодтың ішіне жазылған, бетте көрінбейтін ескерту.</dd></div></dl>
+<h3 id="self">Өзіңді тексер</h3>
+<ul class="checklist" data-id="wd0-self"><li><input type="checkbox"> <span>HTML кодын жазып, нәтижесін браузерден көру</span></li><li><input type="checkbox"> <span>Тегті, элементті және атрибутты ажырату</span></li><li><input type="checkbox"> <span>Толық беттің қаңқасын көмексіз жазу</span></li><li><input type="checkbox"> <span>Браузер айтпайтын қатені кодтың өзінен табу</span></li></ul>
+<p class="progress"></p>
+
+<h2 id="quiz">Тест</h2>
+<div class="quiz">
+<div class="question" data-answer="b">
+<p class="q-text">1. HTML бетте қандай жұмыс атқарады?</p>
+<label><input type="radio" value="a"> Батырма басылғанда есеп шығарады</label>
+<label><input type="radio" value="b"> Қай мәтін тақырып, қайсысы абзац екенін белгілейді</label>
+<label><input type="radio" value="c"> Беттің түсі мен қарпін таңдайды</label>
+<label><input type="radio" value="d"> Бетті интернеттен жүктеп алады</label>
+<p class="explain">HTML мазмұнды белгілейді. Түс пен қаріпке CSS, есепке JavaScript жауап береді, ал бетті браузердің өзі жүктейді.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">2. <code>&lt;p&gt;Сәлем!&lt;/p&gt;</code> жазуында элемент деп нені айтамыз?</p>
+<label><input type="radio" value="a"> Тек <code>&lt;p&gt;</code> белгісін</label>
+<label><input type="radio" value="b"> Тек «Сәлем!» деген мәтінді</label>
+<label><input type="radio" value="c"> <code>&lt;p&gt;</code> пен <code>&lt;/p&gt;</code> белгілерін, мәтінсіз</label>
+<label><input type="radio" value="d"> Екі тегті және арасындағы мәтінді бірге</label>
+<p class="explain">Тег - бір белгі ғана. Элемент ашатын тегтен басталып, жабатын тегпен бітеді, ішіндегі мәтін де соған кіреді.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">3. <code>&lt;progress value="20" max="80"&gt;&lt;/progress&gt;</code> жолағының қанша бөлігі толады?</p>
+<label><input type="radio" value="a"> Төрттен бірі</label>
+<label><input type="radio" value="b"> Бестен бірі</label>
+<label><input type="radio" value="c"> Жартысы</label>
+<label><input type="radio" value="d"> Бестен төрті</label>
+<p class="explain">20-ны 80-ге бөлсең, төрттен бірі шығады. Бестен бірі болар еді, егер толық мөлшер 100 болса, бірақ мұнда <code>max</code> мәні 80.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">4. Браузер қойындысындағы атау қай элементтен алынады?</p>
+<label><input type="radio" value="a"> <code>&lt;h1&gt;</code></label>
+<label><input type="radio" value="b"> <code>&lt;body&gt;</code></label>
+<label><input type="radio" value="c"> <code>&lt;title&gt;</code></label>
+<label><input type="radio" value="d"> <code>&lt;html&gt;</code></label>
+<p class="explain"><code>&lt;title&gt;</code> мәтіні қойындыда және іздеу нәтижесінде тұрады. <code>&lt;h1&gt;</code> - беттің ішіндегі тақырып, екеуі екі бөлек жазу.</p>
+</div>
+<div class="question" data-answer="c">
+<p class="q-text">5. Беттегі «қ», «ң», «ә» орнына түсініксіз таңбалар шықты. Алдымен нені тексересің?</p>
+<label><input type="radio" value="a"> <code>&lt;h1&gt;</code> тегі жабылған ба</label>
+<label><input type="radio" value="b"> <code>&lt;title&gt;</code> ішінде мәтін бар ма</label>
+<label><input type="radio" value="c"> <code>&lt;head&gt;</code> ішінде <code>&lt;meta charset="utf-8"&gt;</code> бар ма</label>
+<label><input type="radio" value="d"> <code>&lt;!DOCTYPE html&gt;</code> бас әріппен жазылған ба</label>
+<p class="explain">Әріпке жауап беретін - кодтау жолы. Жабылмаған тег мәтінді бұзбайды, оның көрінісін ғана өзгертеді. DOCTYPE кіші әріппен жазылса да дұрыс.</p>
+</div>
+<div class="question" data-answer="a">
+<p class="q-text">6. Кодта екі сөздің арасында он бос орын мен екі жаңа жол тұр. Бетте олардың арасында не болады?</p>
+<label><input type="radio" value="a"> Бір бос орын</label>
+<label><input type="radio" value="b"> Он бос орын</label>
+<label><input type="radio" value="c"> Екі жаңа жол</label>
+<label><input type="radio" value="d"> Ештеңе, сөздер жабысады</label>
+<p class="explain">Қатар тұрған бос орын мен жаңа жолды браузер бір бос орынға айналдырады. Жаңа жолдан бастау үшін жаңа <code>&lt;p&gt;</code> керек.</p>
+</div>
+<div class="question" data-answer="d">
+<p class="q-text">7. HTML түсініктемесіне жазылған мәтінді кім оқи алады?</p>
+<label><input type="radio" value="a"> Файлды жазған адам ғана</label>
+<label><input type="radio" value="b"> Ешкім, браузер оны өшіріп тастайды</label>
+<label><input type="radio" value="c"> Сайтқа тіркелген адам ғана</label>
+<label><input type="radio" value="d"> Беттің кодын ашқан кез келген адам</label>
+<p class="explain">Түсініктеме бетке шықпайды, бірақ файлмен бірге келеді. Сондықтан оған құпия мәлімет жазылмайды.</p>
+</div>
+<div class="question" data-answer="b">
+<p class="q-text">8. Бірінші абзацта <code>&lt;/strong&gt;</code> ұмытылды, одан кейін тағы үш абзац бар. Бет қалай көрінеді?</p>
+<label><input type="radio" value="a"> Браузер қатені айтып, бетті ашпайды</label>
+<label><input type="radio" value="b"> Қалған абзацтар да қалың қаріппен шығады</label>
+<label><input type="radio" value="c"> Бірінші абзац қана қалың, қалғаны кәдімгідей</label>
+<label><input type="radio" value="d"> Қатесі бар абзац беттен жоғалады</label>
+<p class="explain">Браузер ерекшелеудің соңын таппай, оны келесі абзацтарда да жалғастырады. Бет ашылады, бірақ қате туралы хабар болмайды.</p>
+</div>
+<button class="btn quiz-check" type="button">Жауаптарды тексеру</button>
+<p class="result" aria-live="polite"></p>
+</div>
+
+      <!-- wl:play --><section class="wl" id="wl-play" data-wl-src="assets/data/webdev-lite-0.js" aria-labelledby="wl-h" style="--a:#e2b04a;--a2:#7c1d2e"><h2 class="wl-h" id="wl-h">Ойын мен карточка</h2><p class="wl-p">Ойындар: «Асық ату», «Бәйге», «Бес тас», «Арқан тарту». Карточка білмегеніңді жиірек, білгеніңді сирек қайтарады.</p><p class="wl-acts"><button type="button" class="btn gold" data-wl-open="g" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg><span>Ойнау</span></button><button type="button" class="btn secondary" data-wl-open="k" aria-expanded="false"><svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>16 карточка</span></button></p><div class="wl-box" id="wp-k" data-wl-box></div><noscript><p>Ойын мен карточка браузерде JavaScript қосулы болғанда ашылады. Сабақтың мәтіні мен жауаптары онсыз да оқылады.</p></noscript></section><!-- /wl:play -->
+
+      <nav class="pager">
+        <a href="../index.html"><small>Курс</small>← Веб-әзірлеу</a>
+        <a class="next" href="../html.html"><small>Кезең</small>HTML: барлық сабақ →</a>
+      </nav>
+
+      <p class="translator-note">Бұл сабақ - AO17 командасының авторлық оқу материалы: мәтіні, мысалдары, тапсырмалары мен деректері өзіміздікі. Harvard CS50 лекциясының аудармасы емес. © 2026 AO17 командасы, барлық құқықтар қорғалған. <a href="../../copyright.html">Авторлық құқық және лицензиялар</a>.</p>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="ft-brand"><a class="ft-logo" href="../../index.html"><img src="../../assets/img/seal.svg" alt="" width="44" height="44"><span><b>AO</b>17</span></a><p>Бір сабақ - сегіз қанат. Атауы: Алаш Орда, 1917 - ұлтты біліммен көтерген ағартушыларға құрмет. Тегін және офлайн.</p></div>
+      <div class="ft-col"><h2>Академиялар</h2><ul><li><a href="../../academies.html">Барлық академиялар</a></li><li><a href="../../academies.html?g=edu">Білім</a></li><li><a href="../../academies.html?g=tech">Технология</a></li><li><a href="../../academies.html?g=prof">Кәсіп</a></li><li><a href="../../academies.html?g=uni">Университет</a></li><li><a href="../../academies.html?g=future">Болашақ</a></li><li><a href="../../academies.html?g=money">Қаржы</a></li></ul></div>
+      <div class="ft-col"><h2>Оқу</h2><ul><li><a href="../../profile.html">Менің кабинетім</a></li><li><a href="../../formats.html">Форматтар</a></li><li><a href="../../lectures.html#main">Лекциялар</a></li><li><a href="../../courses.html">Барлық курстар</a></li><li><a href="../../glossary.html" class="ft-lk">Сөздік</a></li><li><a href="../../cheatsheet.html" class="ft-lk">Қысқа конспект</a></li><li><a href="../../yurt.html">Менің шаңырағым</a></li><li><a href="../../academy/codeexam/index.html">Code Exam (EN)</a></li></ul></div>
+      <div class="ft-col"><h2>Жаттығу</h2><ul><li><a href="../../lab.html">Зертхана</a></li><li><a href="../../practice.html" class="ft-lk">Жаттығулар</a></li><li><a href="../../games.html" class="ft-lk">Ойындар</a></li><li><a href="../../flashcards.html" class="ft-lk">Карточкалар</a></li><li><a href="../../exam.html" class="ft-lk">Қорытынды емтихан</a></li><li><a href="../../playground.html" class="ft-lk">Сынақ алаңы</a></li><li><a href="../../academy/bank/index.html">Build a Bank жобасы</a></li><li><a href="../../world.html">Комикс пен фильмдер</a></li></ul></div>
+      <div class="ft-col"><h2>Көмек</h2><ul><li><a href="../../platform.html">Платформа туралы</a></li><li><a href="../../teacher.html">Мұғалімге</a></li><li><a href="../../schools.html">Мектептерге</a></li><li><a href="../../programs.html">Бағдарламалар</a></li><li><a href="../../partners.html">Серіктестерге</a></li><li><a href="../../login.html">Кіру</a></li><li><a href="../../international.html">AO17 in English</a></li></ul></div>
+      <div class="ft-legal"><p class="ft-copy"><strong>© 2026 AO17 командасы.</strong> Барлық құқықтар қорғалған.</p><p class="ft-links"><a href="../../copyright.html">Авторлық құқық және лицензиялар</a> <a href="../../privacy.html">Құпиялылық</a> <a href="../../accessibility.html">Қолжетімділік</a> <a href="../../terms.html">Пайдалану шарттары</a> <a href="https://github.com/Mustafa7677/CS50MUSS" target="_blank" rel="noopener">GitHub</a> <a href="#" class="fb-open">Пікір қалдыру</a></p><div class="ft-lic"><p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: Tutkabayeva Gulzat, Toktybay Dastan, Sagid Mustafa, Magzhan Romanov, Kopenova Merey. <a href="../../team.html">Команда</a></p><p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. Қазақша аудармалардың авторы: Sagid Mustafa.</p><p>AO17 - Гарвард университетінен тәуелсіз жоба.</p><p class="ft-src">Түпнұсқа (Harvard CS50): <a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · <a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">SQL</a> · <a href="https://cs50.harvard.edu/ai/" target="_blank" rel="noopener">AI</a> · <a href="https://cs50.harvard.edu/web/" target="_blank" rel="noopener">Web</a></p><p class="ft-own">Авторлық курстар (AO17 командасы): <a href="../../webdev/">Веб-әзірлеу</a> · <a href="../../cpp/">C++</a> · <a href="../../java/">Java</a> · <a href="../../en/">Ағылшын тілі</a> · <a href="../../math/">Математика</a></p></div></div>
+    </div>
+  </footer>
+</body>
+</html>
