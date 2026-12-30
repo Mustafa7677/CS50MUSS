@@ -93,7 +93,7 @@ if __name__ == "__main__":
     main()</code></pre>
       <p>Бұл кодты өзіңіз-ақ тексере аласыз: іске қосып, <code>2</code> деп жазасыз, <code>4</code> шықты, жарайды. Бірақ ойланып көріңіз: неге бұған бөлек тест жазу керек? Себебі «2» деген бір ғана жағдай. Бағдарлама үлкейгенде қолмен тексеру қиындап, біреуін ұмытып кетеміз. Тестті бір рет жазып қойсақ, кодты өзгерткен сайын оны бір секундта қайта жүргізе аламыз.</p>
       <p>Дәстүр бойынша тест файлының аты <code>test_</code> деп басталады. Жаңа файл ашайық: <code>code test_calculator.py</code>.</p>
-<pre data-lang="python"><code class="language-python">from calculator import square
+<pre data-lang="python" data-norun><code class="language-python">from calculator import square
 
 
 def main():
@@ -115,7 +115,7 @@ if __name__ == "__main__":
 
       <h2 id="assert">assert</h2>
       <p>Python-да бұған арнайы команда бар: <code>assert</code>, яғни «бекіту». Ол интерпретаторға былай дейді: «Мынау ақиқат екеніне сенімдімін. Егер олай болмай шықса, дереу қате бер». Тестімізді қайта жазайық:</p>
-<pre data-lang="python"><code class="language-python">from calculator import square
+<pre data-lang="python" data-norun><code class="language-python">from calculator import square
 
 
 def main():
@@ -148,7 +148,7 @@ if __name__ == "__main__":
         <div class="details-body"><p>Себебі 2 үшін <code>n + n</code> мен <code>n * n</code> бірдей нәтиже береді (екеуі де 4). Қате тек басқа сан берген кезде ғана білінеді. Мұнан үлкен сабақ шығады: тесттегі мәндерді ойланып таңдау керек, бір «ыңғайлы» санға сүйенуге болмайды.</p></div>
       </details>
       <p>Ал енді тағы бір қиындық. <code>AssertionError</code> шықты, бірақ <em>қайсысы</em> құлады? Өкінішке қарай, ол өте қысқа хабар береді. Қолданушыға түсінікті хабар шығарғымыз келсе, ойға бірінші келетін жол мынау:</p>
-<pre data-lang="python"><code class="language-python">from calculator import square
+<pre data-lang="python" data-norun><code class="language-python">from calculator import square
 
 
 def main():
@@ -189,7 +189,7 @@ if __name__ == "__main__":
 <pre class="terminal"><code class="language-plaintext">$ pip install pytest</code></pre>
       <p>Мұнда <code>pip</code> - Python пакеттерін орнататын құрал. Ол кітапхананы интернеттен тауып жүктеп береді.</p>
       <p>Ең алдымен тест кодымызды жеңілдетейік. Енді <code>main</code>-нің қажеті жоқ (кодта қалып қойса да, <code>pytest</code> оны шақырмайды), <code>assert</code>-тердің барлығын бір функцияға салып қоямыз (<code>try</code> та керек емес):</p>
-<pre data-lang="python"><code class="language-python">from calculator import square
+<pre data-lang="python" data-norun><code class="language-python">from calculator import square
 
 
 def main():
@@ -230,7 +230,7 @@ def square(n):
 if __name__ == "__main__":
     main()</code></pre>
       <p>Шешім қарапайым: тесттерді тақырыбы бойынша бөлек функцияларға бөлеміз. <code>pytest</code> әр функцияны бөлек іске қосады және біреуі құласа да, қалғандарын жалғастыра береді:</p>
-<pre data-lang="python"><code class="language-python">from calculator import square
+<pre data-lang="python" data-norun><code class="language-python">from calculator import square
 
 
 def test_positive():
@@ -261,7 +261,7 @@ if __name__ == "__main__":
 
       <h3 id="pytest-raises">Ерекше жағдайларды тексеру</h3>
       <p>Тағы бір маңызды нәрсе. Кейде дұрыс бағдарлама <em>қате беруі тиіс</em>. Мысалы, <code>square("cat")</code> дегенде не болуы керек? «Мысықты» квадраттай алмаймыз ғой, сондықтан <code>TypeError</code> шығуы заңды. Бұл күтілген қате екенін тестте қалай жазамыз? <code>pytest</code>-тің өз құралы бар: <code>raises</code>. Оны қолдану үшін файлдың басына <code>import pytest</code> қосамыз:</p>
-<pre data-lang="python"><code class="language-python">import pytest
+<pre data-lang="python" data-norun><code class="language-python">import pytest
 
 from calculator import square
 
@@ -302,7 +302,7 @@ def hello(to="world"):
 if __name__ == "__main__":
     main()</code></pre>
       <p>Мұндағы <code>hello</code> функциясын тексергіміз келеді. Мынадай <code>test_hello.py</code> жазып көрелік:</p>
-<pre data-lang="python"><code class="language-python">from hello import hello
+<pre data-lang="python" data-norun><code class="language-python">from hello import hello
 
 
 def test_hello():
@@ -327,7 +327,7 @@ if __name__ == "__main__":
     main()</code></pre>
       <p>Енді <code>hello</code> жол қайтарады, сондықтан <code>pytest</code> оны тексере алады. <code>pytest test_hello.py</code> деп жазсақ, барлық тест өтеді!</p>
       <p>Алдыңғы мысалдағыдай, тесттерді бөлек функцияларға бөлеміз, сонда біреуі құласа да, екіншісі жүре береді:</p>
-<pre data-lang="python"><code class="language-python">from hello import hello
+<pre data-lang="python" data-norun><code class="language-python">from hello import hello
 
 
 def test_default():
@@ -348,7 +348,7 @@ def test_argument():
       <p>Содан кейін сол қалтаның ішінде тест файлын ашамыз. Жолдағы <code>test/</code> терминалға «файлды <code>test</code> қалтасында жаса» дегенді білдіреді:</p>
 <pre class="terminal"><code class="language-plaintext">$ code test/test_hello.py</code></pre>
       <p>Файлға таныс тестімізді жазамыз:</p>
-<pre data-lang="python"><code class="language-python">from hello import hello
+<pre data-lang="python" data-norun><code class="language-python">from hello import hello
 
 
 def test_default():
