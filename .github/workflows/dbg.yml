@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   focus:
-    name: Фокус пен жабысқақ жолақ
+    name: Түс орныққанда өлшенеді
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -26,67 +26,8 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           npm ci
           npx playwright install --with-deps chromium
-      - name: Аралау
-        working-directory: tests
-        run: |
-          (cd .. && python3 -m http.server 8767 >/dev/null 2>&1 &)
-          sleep 2
-          cat > cover.js <<'JS'
-          // Tab мен Shift+Tab: фокустағы элементті жабысқақ не бекітілген жолақ толық жауып тұр ма. cover.js <url>... (env BASE, W, H, MAX)
-          const { chromium } = require(process.env.PW || 'playwright'); const BASE = process.env.BASE || 'http://127.0.0.1:8767/', MAX = +process.env.MAX || 260; const q = process.argv.slice(2);
-          (async () => { const b = await chromium.launch(); console.log('chromium', b.version()); let bad = 0, n = 0;
-            await Promise.all([0, 1, 2, 3].map(async () => { const c = await b.newContext({ viewport: { width: +process.env.W || 1366, height: +process.env.H || 768 }, reducedMotion: 'reduce', serviceWorkers: 'block' }); await c.route('**/*', (r) => (r.request().url().startsWith('http://127') ? r.continue() : r.abort())); const p = await c.newPage();
-              while (q.length) { const u = q.shift(); const out = []; let k = 0; try { await p.goto(BASE + u); await p.waitForTimeout(1200);
-                for (const key of ['Tab', 'Shift+Tab']) { if (key === 'Shift+Tab') await p.locator('.footer a').last().focus().catch(() => {}); 
-                  for (let i = 0; i < MAX; i++) { const ta = await p.evaluate(() => document.activeElement.tagName === 'TEXTAREA'); if (ta) await p.keyboard.press('Escape'); await p.keyboard.press(key);
-                    const r = await p.evaluate(() => { const e = document.activeElement; if (e === document.body) return 'END'; const b = e.getBoundingClientRect(); if (!b.width || !b.height) return ''; const xs = [b.left + 3, b.left + b.width / 2, b.right - 3], ys = [b.top + 3, b.top + b.height / 2, b.bottom - 3]; let seen = 0, tot = 0, by = '';
-                      for (const x of xs) for (const y of ys) { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue; tot++; const h = document.elementFromPoint(x, y); if (!h) continue; if (h === e || e.contains(h) || h.contains(e) || (h.tagName === 'LABEL')) { seen++; continue; } let s = h; while (s && !/sticky|fixed/.test(getComputedStyle(s).position)) s = s.parentElement; if (!s || s.contains(e)) seen++; else by = s.className.toString().slice(0, 30); }
-                      return tot && !seen ? `${e.tagName} «${(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24)}» y=${Math.round(b.top)}-${Math.round(b.bottom)} жапқан: ${by}` : tot ? '' : `${e.tagName} экраннан тыс y=${Math.round(b.top)}`; });
-                    k++; if (r === 'END') break; if (r) out.push(key + ' ' + i + ' ' + r); } } } catch (e) { out.push('қате ' + e.message.slice(0, 90)); }
-                n += k; bad += out.length; console.log(u, 'аялдама', k, 'жабық', out.length); out.slice(0, 5).forEach((x) => console.log('   ', x)); } await c.close(); }));
-            console.log('барлығы', n, 'жабық', bad); await b.close(); })();
-          JS
-          PW=@playwright/test MAX=150 node cover.js academy/agi/a01.html glossary.html academies.html academy/3d/index.html math/index.html math/formulas.html practice.html formats.html academy/business/b01.html academy/exam.html academy/ielts/reading-test.html
       - name: Тесттер
         working-directory: tests
         run: |
-          npx playwright test a11y-tools.spec.js wings-class.spec.js olimp.spec.js --repeat-each=2
-  shift:
-    name: Бет секіре ме
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: tests/package-lock.json
-      - name: Браузер
-        working-directory: tests
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          npm ci
-          npx playwright install --with-deps chromium
-      - name: Секіріс көзі
-        working-directory: tests
-        run: |
-          (cd .. && python3 -m http.server 8767 >/dev/null 2>&1 &)
-          sleep 2
-          fc-list | grep -i "liberation\|roboto\|arial\|dejavu" | head -20
-          cat > shiftci.js <<'JS'
-          // no-jump.spec.js-тің жүрісі, секіріс көзін көрсетеді: shiftci.js <қайталау> <ені>
-          const { chromium } = require('@playwright/test'); (async () => { const b = await chromium.launch(); const [n, w] = process.argv.slice(2).map(Number); const sum = {};
-            for (let k = 0; k < n; k++) { const c = await b.newContext({ viewport: { width: w, height: w < 700 ? 844 : 768 }, baseURL: 'http://127.0.0.1:8767/' }); await c.route(/fonts\.(googleapis|gstatic)|supabase/, (r) => r.abort()); const p = await c.newPage();
-              await p.addInitScript(() => { window.__s = []; const nm = (n) => !n ? '?' : n.nodeType === 3 ? '#' + nm(n.parentElement) + ' «' + n.textContent.trim().slice(0, 24) + '»' : n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
-                const R = (r) => [r.x, r.y, r.width, r.height].map(Math.round).join(','); new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__s.push([Math.round(e.startTime), +e.value.toFixed(4), e.sources.map((s) => nm(s.node) + ' ' + R(s.previousRect) + ' -> ' + R(s.currentRect))]); })).observe({ type: 'layout-shift', buffered: true });
-                try { sessionStorage.setItem('ao17:intro', '1'); } catch (e) {} });
-              await p.route(/\/assets\/js\/(?!main\.js)[\w-]+\.js/, async (r) => { await new Promise((f) => setTimeout(f, 350)); await r.continue(); });
-              for (const u of ['index.html', 'academies.html', 'yurt.html', 'profile.html', 'academy/finance/f07.html', 'academy/sat/index.html', 'academy/study.html', 'login.html', 'exam.html', 'map.html']) {
-                await p.goto(u); await p.waitForTimeout(1200); const s = await p.evaluate(() => window.__s); const t = s.reduce((a, x) => a + x[1], 0); (sum[u] = sum[u] || []).push(+t.toFixed(3));
-                if (t > 0.05) { console.log(k, w, u, t.toFixed(4)); s.filter((x) => x[1] > 0.004).forEach((x) => console.log('   ' + x[0] + ' мс ' + x[1] + '\n      ' + x[2].join('\n      '))); } }
-              await c.close(); }
-            console.log(w, JSON.stringify(sum)); await b.close(); })();
-          JS
-          node shiftci.js 14 390 > a.txt & node shiftci.js 14 390 > b.txt & node shiftci.js 8 1366 > c.txt & wait
-          cat a.txt b.txt c.txt
+          npx playwright test a11y-tools.spec.js -g "құралдардың түсі мен рөлі" --repeat-each=10
+          npx playwright test ao17-assign.spec.js a11y-tools.spec.js no-jump.spec.js --repeat-each=2

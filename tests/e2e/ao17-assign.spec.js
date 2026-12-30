@@ -10,7 +10,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe, calm } = require("../support/helpers");
 const ROOT = path.resolve(__dirname, "../..");
 const ASSIGN_JS = fs.readFileSync(path.join(ROOT, "assets/js/ao17-assign.js"), "utf8");
 const CATALOG = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/js/ao-catalog.js"), "utf8").match(/window\.AO_CATALOG = (.*);\s*$/s)[1]);
@@ -223,7 +223,7 @@ const ASSIGNMENTS_A = [
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });   // .reveal (main.js) өтпелі мөлдірлігін axe өлшемесін
   // emulateMedia басталып қойған CSS өтуін тоқтатпайды: жартылай мөлдір мәтін axe-та color-contrast болып шығады, сондықтан шекті анимациялардың аяқталуын күтеміз
-  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline && Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
+  await calm(page);
   await addAxe(page);
   return page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));

@@ -4,7 +4,7 @@
 // мұғалім мен оқушыға жабық, дерекқор жаңартылмаса - түсінікті хабар, телефонда бет көлденең жылжымайды.
 // Нақты құқықты дерекқор тексереді: supabase/platform_test.sql. Мұнда Supabase толық моктелген.
 const { test, expect } = require("@playwright/test");
-const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe, calm } = require("../support/helpers");
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
 const now = Date.now();
@@ -93,7 +93,7 @@ async function mock(context, role, over = {}) {
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // кешіккен блоктар (MFA ұсынысы) мен анимациялар орнына келгенше күтеміз: әйтпесе axe аралық түсті өлшейді
-  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
+  await calm(page);
   await page.waitForTimeout(50);
   // тегіс айналу тоқтағанша күтеміз: әйтпесе axe жабысқақ мәзір астындағы түсті өлшейді
   await page.evaluate(() => new Promise((done) => {

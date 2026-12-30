@@ -5,7 +5,7 @@
 //  * ұсынысты «Кейінірек» батырмасымен 30 күнге жасыруға болады (Super Admin-де бұл батырма жоқ).
 // Нақты құқықты дерекқор шешеді: supabase/platform_test.sql («Мұғалім екі факторлы кіру»). Мұнда Supabase толық моктелген.
 const { test, expect } = require("@playwright/test");
-const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
+const { blockFonts, collectErrors, addAxe, calm } = require("../support/helpers");
 
 async function mock(context, role, over = {}) {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -59,7 +59,7 @@ async function mock(context, role, over = {}) {
 async function axeClean(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // кешіккен блоктар (MFA ұсынысы) мен анимациялар орнына келгенше күтеміз: әйтпесе axe аралық түсті өлшейді
-  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));
+  await calm(page);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(50);
   await addAxe(page);
