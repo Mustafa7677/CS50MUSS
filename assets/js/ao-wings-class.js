@@ -409,8 +409,7 @@
   function art() {
     const u = $$(".wv-list p[data-who]").map((p) => [p.getAttribute("data-who").toLowerCase(), p.getAttribute("data-mood")]), n = u.some((x) => x[0] === "n");
     const all = $$(".wv-list [data-bg]").map((s) => "bg-" + s.getAttribute("data-bg")).concat(u.map(([w, m]) => `${w === "m" && n ? "ml" : w}-${m}`));
-    // calm - үндемей тұрған кейіпкер. Суреттерге сілтеме сақталады: әйтпесе браузер жадын тазалағанда олар да кетіп, желі үзілсе қайта алынбайды
-    S.pics = ["n-calm", "m-calm", "ml-calm", "b-calm", ...all].filter((f, i, a) => a.indexOf(f) === i).map((f) => Object.assign(new Image(), { src: `${ROOT}assets/img/wings/${f}.svg` }));
+    if (W.AO17Wings && W.AO17Wings.keepArt) W.AO17Wings.keepArt([...new Set(["n-calm", "m-calm", "ml-calm", "b-calm", ...all])]);   // calm - үндемей тұрған кейіпкер
   }
   const still = () => document.documentElement.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 

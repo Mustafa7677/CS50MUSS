@@ -96,16 +96,33 @@
         document.body.classList.add("math-no-katex");
       }
     } catch (e) { /* формула көрсетілмесе - мәтін қалады, бет бұзылмайды */ }
+    fitInline(el);
     markScrollable(el);
     if (window.ResizeObserver && el.querySelectorAll) {
       if (!renderMath.ro) renderMath.ro = new ResizeObserver(function (es) { es.forEach(function (e) { markScrollable(e.target.parentNode || e.target); }); });
       el.querySelectorAll(".katex-display").forEach(function (d) { renderMath.ro.observe(d); });
     }
   }
+  /* Мәтін ішіндегі бөлінбейтін формула қатардан ұзын болса (360px телефон), беттің өзі емес, сол формула ғана айналады */
+  function fitInline(root) {
+    if (!HAS_DOM || !root || !root.querySelectorAll) return;
+    var all = [].slice.call(root.querySelectorAll(".katex")).filter(function (k) { return !k.closest(".katex-display"); });
+    all.forEach(function (k) { k.classList.remove("mx-wide"); });
+    all.filter(function (k) {   /* алдымен бәрін өлшейміз, сосын бір-ақ жазамыз: бет бір рет қана есептеледі */
+      var box = k.closest("li, p, td, dd, div, summary"), r = box && box.getBoundingClientRect();
+      return r && r.width && [].some.call(k.querySelectorAll(".base"), function (b) { return b.getBoundingClientRect().right > r.right + 1; }) && !k.closest(".math-table, .table-wrap, .mx-otxt");
+    }).forEach(function (k) { k.classList.add("mx-wide"); });
+  }
+  if (HAS_DOM) {
+    var refit = function () { fitInline(document); markScrollable(document); }, refitT = 0;
+    window.addEventListener("resize", function () { clearTimeout(refitT); refitT = setTimeout(refit, 200); });
+    document.addEventListener("toggle", function (e) { if (e.target && e.target.open) { fitInline(e.target); markScrollable(e.target); } }, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (document.querySelector(".katex")) refit(); });
+  }
   /* Ұзын display-формула өз ішінде айналады: пернетақтамен де айналдыруға болсын (WCAG: scrollable-region-focusable) */
   function markScrollable(root) {
     if (!HAS_DOM || !root || !root.querySelectorAll) return;
-    root.querySelectorAll(".katex-display, .mx-otxt").forEach(function (d) {
+    root.querySelectorAll(".katex-display, .mx-otxt, .katex.mx-wide").forEach(function (d) {
       var lbl = d.classList.contains("mx-otxt") ? "Қадам мәтіні (көлденең айналады)" : "Формула (көлденең айналады)";
       if (d.scrollWidth > d.clientWidth + 1) {
         if (!d.hasAttribute("tabindex")) { d.setAttribute("tabindex", "0"); d.setAttribute("role", "group"); d.setAttribute("aria-label", lbl); }

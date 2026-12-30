@@ -335,10 +335,14 @@ test("бет жаңарса, сабақ сол жерінен жалғасады
 
 test("сабақ басталған соң интернет үзілсе де ойын өз түрімен ашылады; ойынның жазуы экранмен бірге өседі; үлгінің жағдаяты слайдта", async ({ page, context }) => {
   test.setTimeout(90_000);
-  const lost = [];
-  page.on("requestfailed", (r) => { if (/img\/wings\//.test(r.url())) lost.push(r.url().split("/").pop()); });
+  const lost = [], going = new Set(), art = (r) => /img\/wings\//.test(r.url());
+  let taken = 0, last = 0;
+  page.on("request", (r) => { if (art(r)) { going.add(r); last = Date.now(); } });
+  page.on("requestfinished", (r) => { if (going.delete(r)) taken++; });
+  page.on("requestfailed", (r) => { if (art(r)) { going.delete(r); lost.push(r.url().split("/").pop()); } });
   await openClass(page, "academy/business/b01.html?taqta=1");
-  await page.waitForLoadState("networkidle");
+  // суреттер алынып болғанша күтеміз: «networkidle» бет ашылғанда-ақ, тақта режимі сурет сұрамай тұрып өтіп кетуі мүмкін
+  await expect.poll(() => taken > 0 && !going.size && Date.now() - last > 800, { timeout: 30_000 }).toBe(true);
   const cdp = await context.newCDPSession(page);
   for (let i = 0; i < 3; i++) await cdp.send("HeapProfiler.collectGarbage");   // ұзақ сабақта браузер жадын тазалайды: алдын ала алынған суреттер бәрібір қалуы керек
   await context.setOffline(true);

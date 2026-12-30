@@ -21,6 +21,7 @@
 .katex { font-size: 1.08em; }
 .katex-display { margin: 1em 0; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; -webkit-overflow-scrolling: touch; }
 .katex-display > .katex { max-width: 100%; }
+.katex.mx-wide { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; vertical-align: middle; -webkit-overflow-scrolling: touch; }
 .content .katex, .math-ex .katex { overflow-wrap: normal; }
 .math-no-katex .math-ex, .math-no-katex .math-formula { }
 .math-no-katex .content::before {
@@ -67,10 +68,10 @@
 /* ---------- Қорытып шығару ---------- */
 details.math-derive { margin: 20px 0; border: 1px solid var(--mc-line); border-left: 5px solid var(--mc); border-radius: 12px; background: var(--surface); }
 details.math-derive > summary {
-  cursor: pointer; padding: 12px 18px; font: 700 16px var(--font); color: var(--mc); list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  position: relative; display: block; min-height: 44px; padding: 12px 18px 12px 40px; font: 700 16px/1.45 var(--font); color: var(--mc); list-style: none; cursor: pointer;   /* flex болса, мәтін мен әр формула бөлек бағанға түсіп қалады */
 }
 details.math-derive > summary::-webkit-details-marker { display: none; }
-details.math-derive > summary::before { content: "▸"; display: inline-block; transition: transform .15s; }
+details.math-derive > summary::before { content: "▸"; position: absolute; left: 18px; top: 12px; transition: transform .15s; }
 details.math-derive[open] > summary::before { transform: rotate(90deg); }
 details.math-derive > summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
 .math-derive-body { padding: 4px 18px 16px; border-top: 1px dashed var(--mc-line); }
@@ -311,7 +312,7 @@ details.math-derive > summary:focus-visible { outline: 3px solid var(--gold); ou
 .mx-eres tr.weak td { color: var(--bad); }
 .mx-pass { color: var(--ok); font-weight: 700; }
 .mx-fail { color: var(--bad); font-weight: 700; }
-.katex-display:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.katex-display:focus-visible, .katex.mx-wide:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* ---------- Әр пәннің өз түсі мен белгісі (tools/math_plan.py: STYLE) ---------- */
 .mx-subj[style*="--sc"], .math-lesson[style*="--sc"], .mx-rsubj[style*="--sc"], .mx-exam[style*="--sc"] { --mc: var(--sc, #166534); --mc-soft: color-mix(in srgb, var(--mc) 8%, var(--surface)); --mc-line: color-mix(in srgb, var(--mc) 32%, var(--surface)); }

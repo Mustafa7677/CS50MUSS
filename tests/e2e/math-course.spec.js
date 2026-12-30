@@ -1107,3 +1107,21 @@ test("сызбамен түсіндіру: кезеңдер, сызбалар, �
   await expect(page.locator("#subj-4 .mx-suni")).toContainText("1-курс, 1-семестр, Математикалық анализ I");
   await expect(page.locator(".mx-suni")).toHaveCount(25);
 });
+
+test("360px: ұзын формула бетті кеңейтпейді, өзі айналады; «Қорытып шығару» тақырыбындағы мәтін мен формула бір қатармен оқылады", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+  await blockFonts(ctx);
+  const page = await ctx.newPage();
+  for (const n of [22, 25, 38, 103]) {
+    await page.goto(`math/lectures/week-${n}.html`);
+    await expect(page.locator(".content .katex").first()).toBeAttached({ timeout: 20_000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: `week-${n}` }).toBeLessThanOrEqual(360);
+    // бұрын мәтін мен әр формула бөлек бағанға түсіп, сөз әріп-әріптен үзілетін (биіктігі 300px-тен асатын)
+    expect(await page.locator("details.math-derive > summary").evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().height)).filter((h) => h > 170)), `week-${n}`).toEqual([]);
+  }
+  await page.goto("math/lectures/week-103.html");
+  const wide = page.locator(".katex.mx-wide").first();
+  await expect(wide).toHaveAttribute("tabindex", "0");   // пернетақтамен де айналады
+  expect(await wide.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  await ctx.close();
+});

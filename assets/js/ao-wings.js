@@ -184,8 +184,11 @@
 
   // Дауыс файлы: алдымен толық алып, жадтан ойнатамыз (орнын ауыстыру серверге тәуелді болмайды, офлайнда да жүреді); үлгермесе, тікелей ағынмен
   const blobs = {}, asks = {};
-  const grab = (src) => asks[src] || (asks[src] = fetch(ROOT + src).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-    .then((b) => (blobs[src] = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })))).catch(() => { delete asks[src]; return null; }));
+  const grab = (src, type = "audio/mpeg") => asks[src] || (asks[src] = fetch(ROOT + src).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then((b) => (blobs[src] = URL.createObjectURL(new Blob([b], { type })))).catch(() => { delete asks[src]; return null; }));
+  // Фильмнің кейіпкерлері мен көріністері: тақта режимі алдын ала алған көшірме болса, соны қоямыз (желі үзілсе де, браузер кэшін тазаласа да сурет қалады)
+  const pic = (u) => blobs[u.slice(ROOT.length)] || u;
+  const keepArt = (names) => Promise.all(names.map((n) => grab(`assets/img/wings/${n}.svg`, "image/svg+xml")));
 
   // ================================================================ 1. сабақ-фильм
   let film = null, audio = null;
@@ -228,17 +231,16 @@
       grab(A.src).then((b) => { if (pend === null) return; const t = pend; if (b) au.src = b; pend = null; au.currentTime = t; if (playing && !silent) { const p = au.play(); if (p && p.catch) p.catch(() => {}); } });
     }
     function setBg(name) {
-      const u = `url("${ROOT}assets/img/wings/bg-${name}.svg")`;
       if (bgs[bgi].dataset.n === name) return;
       bgi = 1 - bgi;
-      bgs[bgi].style.backgroundImage = u; bgs[bgi].dataset.n = name;
+      bgs[bgi].style.backgroundImage = `url("${pic(`${ROOT}assets/img/wings/bg-${name}.svg`)}")`; bgs[bgi].dataset.n = name;
       bgs[bgi].classList.add("on"); bgs[1 - bgi].classList.remove("on");
     }
     function actor(slot, w, m) {
       const f = file(w, m, slot === acR ? "r" : "l");
       if (slot.dataset.f === f) return;
       slot.dataset.f = f; slot.dataset.who = w;
-      slot.style.backgroundImage = `url("${f}")`;
+      slot.style.backgroundImage = `url("${pic(f)}")`;
     }
     function fit() {
       const f = figBox.firstElementChild;
@@ -909,5 +911,5 @@
     document.addEventListener("ao17:lesson", () => { paint(); if (testDone()) after("top"); });   // тест тапсырылды: келесі сабақ пен қалған қанат
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  window.AO17Wings = { grade, day, DAYS, raise, open, order, get film() { return film; } };   // тесттер мен қайталау беті үшін
+  window.AO17Wings = { grade, day, DAYS, raise, open, order, keepArt, get film() { return film; } };   // тесттер мен қайталау беті үшін
 })();
