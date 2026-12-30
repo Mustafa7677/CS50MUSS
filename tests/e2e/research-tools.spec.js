@@ -152,7 +152,7 @@ test("APA 7: баспасы жоқ ұйым кітабы сабақтағыда�
 });
 
 test("«Сынап көр» жазу кезінде кездейсоқ орындалмайды, шалағай шешім өтпейді, дұрысы өтеді", async ({ page }) => {
-  const type = async (a, n, v) => { await a.locator(`[name=${n}]`).click(); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.type(v, { delay: 25 }); await page.keyboard.press("Tab"); };
+  const type = async (a, n, v) => { await a.locator(`[name=${n}]`).click(); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.type(v, { delay: 25 }); await page.keyboard.press("Tab"); await page.waitForTimeout(60); };   // сынақ өрістен шыққан соң, келесі кезекте қаралады
   const got = () => page.locator(".mk-try li").evaluateAll((x) => x.map((e) => +e.classList.contains("is-ok")).join(""));
   let a = await open(page, "r06", "sample");
   await type(a, "N", "2000");   // жолдағы «2», «20» саны есепке алынбайды
@@ -161,7 +161,7 @@ test("«Сынап көр» жазу кезінде кездейсоқ орын�
   expect(await got()).toBe("000");
   await type(a, "N", "60.000");   // нүктемен бөлінген мыңдық та 60 000 деп оқылады
   await expect(a.locator("[data-s]")).toHaveText("Керек жауап: 382");
-  expect(await got()).toBe("010");
+  await expect.poll(got).toBe("010");
   a = await open(page, "r04", "hypo");
   await a.locator("[data-exm]").click();
   await type(a, "dv", "диктанттағы қате саны");
@@ -176,7 +176,7 @@ test("«Сынап көр» жазу кезінде кездейсоқ орын�
   a = await open(page, "r12", "abstract");
   await a.locator("[data-exm]").click();
   await type(a, "res", "Орташа балл 16,73 және 14,17, р-мән 0,016, Коэннің d-сы - 1,14.");   // сабақтағы жазылуы, кирилше «р»
-  expect(await got()).toBe("010");
+  await expect.poll(got).toBe("010");
 });
 
 [["мәтін", "abc"], ["бөтен тізім", { list: [null, 3, {}], draft: "x", own: "y" }], ["бөтен өрістер", { list: "zz", draft: [1], own: { q: 1 }, p: "x", t: "y", n: "k" }]].forEach(([name, v]) => test(`бүлінген сақтау құралды тоқтатпайды: ${name}`, async ({ page }) => {

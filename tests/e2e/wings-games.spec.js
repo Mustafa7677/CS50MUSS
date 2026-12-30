@@ -257,6 +257,23 @@ test("сақтау бүлінсе де ойналады; қос басу кел�
   expect(errs).toEqual([]);
 });
 
+test("бір жерді тоқтамай тез басу ойынды тоқтатып қоймайды: әр 0,4 секунд сайын бір басу есепке алынады", async ({ page, context }) => {
+  const errs = await openGames(page, context);
+  await page.locator('[data-game="bestas"]').click();
+  const at = await page.evaluate(async () => {
+    const hand = () => document.querySelector(".ug-hand b").textContent, out = [], t0 = performance.now();
+    while (performance.now() - t0 < 1800) {   // басқа тасты қолға алу: әр есепке алынған басуда қолдағы тас ауысады
+      const was = hand(), e = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, clientX: 300, clientY: 500 });
+      document.querySelector(".ug-stone").dispatchEvent(e); if (hand() !== was) out.push(e.timeStamp);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    return out;
+  });
+  expect(at.length).toBeGreaterThanOrEqual(3);
+  at.slice(1).forEach((t, i) => expect(t - at[i]).toBeGreaterThanOrEqual(400));
+  expect(errs).toEqual([]);
+});
+
 test("аласа экран (200% масштаб): келесі сұрақ жолақтың дәл астынан басталады; бос жерді басқан соң да пернелер жұмыс істейді; топ есебі экран оқитын құралға айтылады", async ({ page, context }) => {
   await page.setViewportSize({ width: 683, height: 384 });
   await page.emulateMedia({ reducedMotion: "reduce" });

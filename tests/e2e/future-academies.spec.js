@@ -380,7 +380,7 @@ test("Future Systems: әр құралдың сөйлемі күйді дұрыс
   await expect(t.locator("[data-msg]")).toContainText("2 мин ұзарды");
   await t.locator("[name=a4]").selectOption("E-F");   // кеңес сол сұрақтың өзіне айтылады
   await t.locator("[data-check]").click();
-  await expect(t.locator('li[data-i="4"] [data-r]')).toContainText("жеке жауып");
+  await expect(t.locator('li[data-i="4"] [data-r]')).toContainText("кезекпен жауып");   // сұрақтың өз кеңесі (future_m2.py, h)
   t = await open("f07", "grid");
   await t.locator("[data-nobat]").click();
   await expect(t.locator("[data-kv]")).toContainText("803,8 МВт·сағ");
