@@ -59,3 +59,20 @@ test("360px көлденең жылжымайды; axe таза", async ({ brows
   expect(v).toEqual([]);
   await ctx.close();
 });
+
+test("код өрісінен пернетақтамен шығады: Tab - шегініс, Esc, сосын Tab - келесі батырма (екі жаққа да)", async ({ page }) => {
+  await page.goto("olimp.html");
+  const ta = page.locator(".ol-ed textarea");
+  await ta.focus();
+  const before = await ta.inputValue();
+  await page.keyboard.press("Tab");
+  await expect(ta).toBeFocused();
+  expect(await ta.inputValue()).not.toBe(before);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(ta).not.toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(ta).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(ta).not.toBeFocused();
+});

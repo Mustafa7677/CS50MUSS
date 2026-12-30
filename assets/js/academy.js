@@ -33,7 +33,7 @@
   const PY_FAIL = "Python жүктелмеді (интернет қажет, бірінші рет ~10 секунд). Байланысты тексеріп, қайта басыңыз.";
   function codeArea(value, rows) {
     const ta = document.createElement("textarea");
-    ta.className = "ac-pyed"; ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.setAttribute("aria-label", "Код өрісі (Tab - шегініс)"); ta.rows = rows || Math.min(18, Math.max(4, String(value).split("\n").length + 1));
+    ta.className = "ac-pyed"; ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.setAttribute("aria-label", "Код өрісі (Tab - шегініс; Esc, сосын Tab - шығу)"); ta.rows = rows || Math.min(18, Math.max(4, String(value).split("\n").length + 1));
     ta.value = value;
     ta.addEventListener("keydown", (e) => {
       if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const a = ta.selectionStart; ta.setRangeText("    ", a, ta.selectionEnd, "end"); }

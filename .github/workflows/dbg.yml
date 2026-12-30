@@ -1,0 +1,48 @@
+name: Тексеру (уақытша)
+
+# Уақытша: Chromium 141-де ғана шыққан екі қатені тез қайталап көру үшін. Жарияланғанша өшіріледі.
+on:
+  push:
+    branches: ["claude/confident-mayer-8xrle8"]
+
+permissions:
+  contents: read
+
+jobs:
+  dbg:
+    name: Екі тест Chromium 141-де
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Браузер
+        working-directory: tests
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Фокустың орны
+        working-directory: tests
+        run: |
+          (cd .. && python3 -m http.server 8767 >/dev/null 2>&1 &)
+          sleep 2
+          cat > dbg.js <<'JS'
+          const { chromium } = require('@playwright/test'); (async () => { const b = await chromium.launch(); console.log(b.version());
+            for (const old of [0, 1]) { const c = await b.newContext({ viewport: { width: 1366, height: 850 }, reducedMotion: 'reduce', serviceWorkers: 'block' }); await c.route('**/*', (r) => (r.request().url().startsWith('http://127') ? r.continue() : r.abort())); const p = await c.newPage();
+              await p.goto('http://127.0.0.1:8767/academy/agi/a01.html'); await p.waitForSelector('.lbar.has-fmt');
+              if (old) await p.addStyleTag({ content: '.lbar ~ * :where(a,button,input,select,textarea,summary,[tabindex]):not(:focus-visible){scroll-margin-top:0 !important}' });
+              await p.locator('.footer a').last().focus(); console.log(old ? '--- ескі ереже' : '--- жаңа ереже');
+              for (let i = 0; i < 160; i++) { if (await p.evaluate(() => document.activeElement.tagName === 'TEXTAREA')) await p.keyboard.press('Escape'); const y0 = await p.evaluate(() => scrollY); await p.keyboard.press('Shift+Tab');
+                const r = await p.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(), l = document.querySelector('.lbar').getBoundingClientRect(), s = getComputedStyle(e); return [e.tagName, e.type || '', (e.closest('[class]') || e).className.toString().slice(0, 24), 'y', Math.round(b.top), 'h', Math.round(b.height), 'sm', s.scrollMarginTop, e.matches(':focus-visible') ? 'fv' : 'жоқ-fv', 'pos', s.position, 'lbar', Math.round(l.top), Math.round(l.bottom), 'sy', Math.round(scrollY)]; });
+                if (r[0] === 'INPUT' || r[4] < 129) console.log(i, 'бұрын', Math.round(y0), r.join(' ')); } await c.close(); } await b.close(); })();
+          JS
+          node dbg.js
+      - name: Тесттер
+        working-directory: tests
+        run: |
+          npx playwright test a11y-tools.spec.js wings-class.spec.js olimp.spec.js math-course.spec.js -g "Shift.Tab-пен кері|интернет үзілсе де|360px: ұзын|Esc, сосын Tab" --repeat-each=3

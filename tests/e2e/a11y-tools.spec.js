@@ -142,7 +142,7 @@ test("Shift+Tab-пен кері жүргенде фокустағы элемен
   await p.goto("academy/agi/a01.html");
   await expect(p.locator(".lbar.has-fmt")).toBeVisible();
   await p.locator(".footer a").last().focus();
-  const hidden = [];
+  const hidden = [], seen = new Set();
   for (let i = 0; i < 170; i++) {
     if (await p.evaluate(() => document.activeElement.tagName === "TEXTAREA")) await p.keyboard.press("Escape");   // код редакторынан шығу: Esc, сосын Tab
     await p.keyboard.press("Shift+Tab");
@@ -152,8 +152,10 @@ test("Shift+Tab-пен кері жүргенде фокустағы элемен
         .filter(([, n]) => b.height && b.top >= n.top && b.bottom <= n.bottom && b.left < n.right && b.right > n.left).map(([k]) => `${e.tagName} «${e.textContent.trim().slice(0, 24)}» y=${Math.round(b.top)}: ${k}`)[0];
     });
     if (r) hidden.push(r);
+    seen.add(await p.evaluate(() => document.activeElement.className.toString().split(" ")[0]));
   }
   expect(hidden).toEqual([]);
+  expect(seen.has("skip-link"), "код редакторы фокусты артқа да жібереді: беттің басына жеттік").toBe(true);
   await c.close();
 });
 

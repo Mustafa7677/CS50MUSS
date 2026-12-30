@@ -1069,7 +1069,7 @@
     // Код редакторларындағы Tab (шегініс) пернетақта тұзағы болмасын (WCAG 2.1.2): Esc басқан соң Tab фокусты шығарады
     document.addEventListener("keydown", (e) => {
       const t = e.target;
-      if (!t || t.tagName !== "TEXTAREA" || !t.classList.contains("pg-editor") && !t.classList.contains("ag-code")) return;
+      if (!t || t.tagName !== "TEXTAREA") return;   // әр беттің редакторының класы әртүрлі; жай өрістерге әсері жоқ
       if (e.key === "Escape") t.dataset.tabfree = "1";
       else if (e.key === "Tab" && t.dataset.tabfree) e.stopImmediatePropagation();
       else if (e.key !== "Shift") delete t.dataset.tabfree;
