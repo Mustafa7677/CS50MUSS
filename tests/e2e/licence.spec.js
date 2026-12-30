@@ -136,6 +136,10 @@ test("лицензиялық құжаттар бар, реестр толық (�
   expect(lic).toContain("бір лицензия бүкіл жобаға қолданылмайды");
   expect(read("LICENSE-HARVARD.md")).toContain("CC BY-NC-SA 4.0");
   expect(read("LICENSE-PROPRIETARY.md")).toContain("All Rights Reserved");
+  // Lucide (ISC + Feather MIT): лицензия мәтіні белгішелермен бірге жарияланады; дауыс дерегінің авторы мен CC BY 4.0 сілтемемен
+  expect(read("copyright.html")).toContain('href="assets/img/wings/LICENSE-lucide.txt"');
+  expect(read("assets/img/wings/LICENSE-lucide.txt")).toBe(read("tools/academy/data/wing_icons.LICENSE.txt"));
+  for (const f of ["copyright.html", "formats.html"]) for (const u of ["https://github.com/IS2AI/Kazakh_TTS", "https://creativecommons.org/licenses/by/4.0/"]) expect(read(f), f).toContain(`href="${u}"`);
   expect(read("COPYRIGHT.md")).toMatch(/\| Файл \/ жол \| Компонент \| Құқық иесі \| Лицензия \|/);
 });
 

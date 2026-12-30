@@ -94,6 +94,18 @@ test("Нарық ойыны: стоп бағаның дұрыс жағында �
   await expect(g.locator("[data-hud]")).toContainText("Құлдырауда аман қал");
 });
 
+test("Шам: төрт баға тең болса, пайыз жазылмайды (NaN жоқ); кәдімгі шамда дененің үлесі шығады", async ({ page }) => {
+  await blockFonts(page);
+  await page.goto("academy/trading/t04.html");
+  const a = page.locator('[data-tool="candle"]');
+  for (const k of ["o", "hi", "lo", "c"]) await a.locator(`[name=${k}]`).fill("7");
+  await expect(a.locator("[data-s]")).toContainText("баға өзгермеген");
+  await expect(a.locator("[data-st] li").first()).toHaveText("Дене: |7,00 - 7,00| = 0,00");
+  await expect(a).not.toContainText("NaN");
+  await a.getByRole("button", { name: "Балға" }).click();
+  await expect(a.locator("[data-st] li").first()).toHaveText("Дене: |1006,00 - 1000,00| = 6,00 (диапазонның 12%-ы)");
+});
+
 test("Акциялар академиясы: толық баға, себет пен мерзім құралдары нәтиже береді", async ({ page }) => {
   await blockFonts(page.context());
   const errs = collectErrors(page);

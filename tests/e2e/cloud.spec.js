@@ -62,6 +62,10 @@ test("мұғалім сыныбы, екі құрылғы, автоматты с�
 
   const C = await mk({ viewport: { width: 390, height: 800 } });
   await C.goto(`profile.html#login=${id}.${secret}`);
+  await expect(C.locator(".pf-ask")).toContainText(id);              // сілтеме өзі кіргізбейді: беттің сұрағы, әдепкісі - «Жоқ»
+  await expect(C.locator(".pf-no")).toBeFocused();
+  expect(await C.evaluate(() => (JSON.parse(localStorage.getItem("cs50kz:cloud")) || {}).on || false)).toBe(false);
+  await C.click(".pf-yes");
   await expect(C.locator(".cl-cred")).toBeVisible();
   expect(await C.evaluate(() => CS50KZ.profile().id)).toBe(id);
   for (const p of [T, A, B, C]) expect(p.errs).toEqual([]);
@@ -214,7 +218,7 @@ test("мұғалім тапсырма береді: оқушы баннерді 
   await S.goto("profile.html");
   await expect(S.locator(".cp-rank b")).toHaveText("1/1");
   await expect(S.locator(".cp-card")).toContainText("тапсырманы орындағандар: 1/1");
-  await expect(S.locator(".cp-legend")).toContainText("1 / 12 дәріс");
+  await expect(S.locator(".cp-legend")).toContainText("1 / 12 лекция");
   await S.screenshot({ path: test.info().outputPath("pulse.png"), fullPage: true });
 
   // Мұғалім хабарламасы оқушының басты бетінде шығады, өшірсе жоғалады

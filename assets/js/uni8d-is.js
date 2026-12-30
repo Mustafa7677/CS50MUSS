@@ -198,7 +198,7 @@
     i01: [
       (R) => { const c = int(R, 3, 40), o = int(R, 5, 60); return { q: `clients кестесінде ${c} жол, orders кестесінде ${o} жол. CROSS JOIN неше жол береді?`, ans: c * o, u: "", tol: 0, abs: 0.5, how: `${c} × ${o} = ${c * o}.` }; },
       (R) => { const c = int(R, 5, 50), o = int(R, 20, 300); return { q: `${c} клиент, ${o} тапсырыс, әр тапсырыстың клиенті бар. orders JOIN clients ON orders.client_id = clients.id неше жол береді?`, ans: o, u: "", tol: 0, abs: 0.5, how: `Әр тапсырыс дәл бір клиентпен қосылады: ${o} жол.` }; },
-      (R) => { const c = int(R, 8, 40), w = int(R, 2, c - 3), o = int(R, 30, 200); return { q: `${c} клиенттің ${w}-інде тапсырыс жоқ, қалғандарында бар. ${o} тапсырыс. clients LEFT JOIN orders неше жол береді?`, ans: o + w, u: "", tol: 0, abs: 0.5, how: `${o} жұп + тапсырысы жоқ ${w} клиент (NULL-мен) = ${o + w}.` }; },
+      (R) => { const c = int(R, 8, 40), w = int(R, 2, c - 3), o = int(R, 30, 200); return { q: `${c} клиент, оның ішінде тапсырысы жоқ клиент саны: ${w}. Барлығы ${o} тапсырыс. clients LEFT JOIN orders неше жол береді?`, ans: o + w, u: "", tol: 0, abs: 0.5, how: `${o} жұп + тапсырысы жоқ ${w} клиент (NULL-мен) = ${o + w}.` }; },
     ],
     i02: [
       (R) => { const e = int(R, 3, 9), m = pick(R, [10, 100, 1000]); const h = P.btree(10 ** e, m); return { q: `Кестеде 10^${e} жазба, B-ағаштың тармақтануы ${m}. Іздеуге неше деңгей оқылады?`, ans: h, u: "", tol: 0, abs: 0.5, how: `⌈log_${m} 10^${e}⌉ = ⌈${e} / ${dec(Math.log10(m), 0)}⌉ = ${h}.` }; },

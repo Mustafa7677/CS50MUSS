@@ -160,7 +160,7 @@
   /** Жабық беттің қабығы (tools/gate.py): мазмұны серверде, сондықтан бумаға кірмейді. */
   const isShell = (html) => html.length < 3000 && html.includes("ao-gate.js");
   /** Академия бумасына кіретін, бірақ бетте көрсетілмейтін файлдар: бары ғана алынады. */
-  const EXTRA = (id) => [...FILM, "komekshi.html", "assets/data/quiz.js", "assets/js/ao-wings-games.js", "assets/css/ao-wings-games.css", "assets/js/ao-wings-class.js", "assets/css/ao-wings-class.css", "assets/js/ao-auyl.js", "assets/vendor/qrcode/qrcode.js",
+  const EXTRA = (id) => [...FILM, "komekshi.html", "assets/js/ao-komekshi.js", "assets/data/quiz.js", "assets/js/ao-a11y.js", "assets/css/academies.css", "assets/js/ao-wings-games.js", "assets/css/ao-wings-games.css", "assets/js/ao-wings-class.js", "assets/css/ao-wings-class.css", "assets/js/ao-auyl.js", "assets/vendor/qrcode/qrcode.js",
     "assets/js/ao-catalog.js", "assets/js/ao-acad.js", `academy/${id}/exam.html`, `academy/${id}/review.html`, `academy/${id}/bank.js`, `academy/${id}/plan.js`, "academy/plan-index.js"];
   /** Файл көлемі адам тілінде: «820 КБ», «3,4 МБ». */
   const size = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " КБ" : (n / 1048576).toFixed(n < 104857600 ? 1 : 0).replace(".", ",") + " МБ");

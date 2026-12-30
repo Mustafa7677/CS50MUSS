@@ -411,22 +411,27 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });
 
-    // Кодта басқа ID не бұлтқа кіру кілті болса: прогресс онсыз да біріктірілді, ал ID мен бұлтты оқушы бөлек шешеді (әдепкісі - «Жоқ»)
-    function askAccount(ask) {
+    // Кодта басқа ID не бұлтқа кіру кілті болса: прогресс онсыз да біріктірілді, ал ID мен бұлтты оқушы бөлек шешеді (әдепкісі - «Жоқ»).
+    // cloud.js-тегі #login= сілтемесі де осы сұрақпен өтеді: onYes - «Иә» дегенде adopt орнына орындалатын кіру
+    function askAccount(ask, onYes) {
       const q = el.querySelector(".pf-ask");
       q.hidden = !ask;
       if (!ask) { q.innerHTML = ""; return; }
       const who = `<b>${esc(ask.id)}</b>${ask.n ? ` (${esc(ask.n)})` : ""}`, moved = ask.mine !== ask.id;
       q.innerHTML = `<h4 id="pf-ask-t">${ask.s ? "Осы құрылғы бұлтқа қосылсын ба?" : "ID-ің ауыссын ба?"}</h4>
         <p id="pf-ask-d">${ask.s
-          ? `Кодта бұлтқа кіру кілті бар, ID: ${who}. «Иә» десең, атың мен прогресің осы ID-дің бұлтына жіберіліп тұрады${moved ? `, ал сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады` : ""}.`
-          : `Код басқа ID-мен жасалған: ${who}. «Иә» десең, сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады, мұғалімге баратын есепте де сол тұрады.`} Код өзіңдікі болса ғана келіс.</p>
+          ? `${onYes ? "Сілтемеде" : "Кодта"} бұлтқа кіру кілті бар, ID: ${who}. «Иә» десең, атың мен прогресің осы ID-дің бұлтына жіберіліп тұрады${moved ? `, ал сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады` : ""}.`
+          : `Код басқа ID-мен жасалған: ${who}. «Иә» десең, сенің ID-ің ${esc(ask.mine)} орнына ${esc(ask.id)} болады, мұғалімге баратын есепте де сол тұрады.`} ${onYes ? "Сілтеме" : "Код"} өзіңдікі болса ғана келіс.</p>
         <div class="pf-actions"><button type="button" class="btn gold pf-no">Жоқ</button><button type="button" class="btn secondary pf-yes">Иә</button></div>`;
       const done = (t) => { q.hidden = true; q.innerHTML = ""; el.querySelector(".pf-result").insertAdjacentHTML("beforeend", `<br><small>${esc(t)}</small>`); render(); el.querySelector(".pf-in").focus({ preventScroll: true }); };
       q.querySelector(".pf-no").addEventListener("click", () => done(`ID-ің өзгерген жоқ: ${ask.mine}.` + (ask.s ? " Бұлт баптауы да бұрынғыдай." : "")));
-      q.querySelector(".pf-yes").addEventListener("click", () => { adopt(ask); done(`Енді ID-ің: ${ask.id}.` + (ask.s ? " Бұлт қосылды." : "")); });
+      q.querySelector(".pf-yes").addEventListener("click", () => {
+        if (onYes) { q.hidden = true; q.innerHTML = ""; onYes(); return; }
+        adopt(ask); done(`Енді ID-ің: ${ask.id}.` + (ask.s ? " Бұлт қосылды." : ""));
+      });
       q.querySelector(".pf-no").focus();
     }
+    window.CS50KZ_SYNC.askAccount = askAccount;
 
     async function doImport(code) {
       const res = el.querySelector(".pf-result");

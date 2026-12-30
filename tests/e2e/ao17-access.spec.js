@@ -1,7 +1,7 @@
 // © 2026 AO17 командасы. All Rights Reserved. Дербес авторлық бағдарлама: рұқсатсыз көшіруге, таратуға, өзгертуге және коммерциялық пайдалануға болмайды. LICENSE-PROPRIETARY.md, COPYRIGHT.md.
-// Жеке доступ (supabase/platform.sql: ao_access_grants, ao_audit; docs/PLATFORM.md). Құқықты дерекқор шешеді - оны
-// supabase/platform_test.sql тексереді. Мұнда интерфейс: Super Admin доступ ашады (дұрыс сұраныс), тізімде күйі (ашық, мерзімі
-// бітті, жабылды), себебімен жабады; мұғалімде бұл бөлім жоқ; оқушы кабинетінде «Менің доступым»; дерекқор жаңартылмаса - түсінікті хабар.
+// Жеке рұқсат (supabase/platform.sql: ao_access_grants, ao_audit; docs/PLATFORM.md). Құқықты дерекқор шешеді - оны
+// supabase/platform_test.sql тексереді. Мұнда интерфейс: Super Admin рұқсат ашады (дұрыс сұраныс), тізімде күйі (ашық, мерзімі
+// бітті, жабылды), себебімен жабады; мұғалімде бұл бөлім жоқ; оқушы кабинетінде «Менің рұқсаттарым»; дерекқор жаңартылмаса - түсінікті хабар.
 // Supabase жауаптары тестте беріледі (желіге шықпайды).
 const { test, expect } = require("@playwright/test");
 const { blockFonts, collectErrors, addAxe } = require("../support/helpers");
@@ -51,7 +51,7 @@ async function mock(context, role, over = {}) {
   return calls;
 }
 
-test("Super Admin: жеке доступ ашады (сұраныс дұрыс), тізімде күйі, себебімен жабады; мұғалім жоспарлары курс тізімінде жоқ; axe таза", async ({ page, context }) => {
+test("Super Admin: жеке рұқсат ашады (сұраныс дұрыс), тізімде күйі, себебімен жабады; мұғалім жоспарлары курс тізімінде жоқ; axe таза", async ({ page, context }) => {
   await blockFonts(context);
   const errs = collectErrors(page);
   const calls = await mock(context, "admin");
@@ -102,7 +102,7 @@ test("Super Admin: тіркелмеген email - түсінікті хабар;
   await expect(page.locator("[data-gmsg]")).toHaveText("Бұл email-мен тіркелген адам жоқ: алдымен оқушы өзі тіркелуі керек");
 });
 
-test("мұғалімде «Жеке доступ» бөлімі жоқ; оқушы кабинетінде «Менің доступым» күйімен, доступ жоқ болса бөлім жасырын", async ({ browser }) => {
+test("мұғалімде «Жеке рұқсат» бөлімі жоқ; оқушы кабинетінде «Менің рұқсаттарым» күйімен, рұқсат жоқ болса бөлім жасырын", async ({ browser }) => {
   const c1 = await browser.newContext();
   const calls = await mock(c1, "teacher");
   const p1 = await c1.newPage();

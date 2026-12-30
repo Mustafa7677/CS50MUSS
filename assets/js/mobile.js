@@ -8,7 +8,7 @@
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
   const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/\s/g, "")); return isFinite(x) ? x : d; };
-  const r1 = (x) => (Math.round(x * 10) / 10).toString();
+  const r1 = (x) => (Math.round(x * 10) / 10).toString().replace(".", ",");   // оқырманға шығатын бөлшек: үтірмен
   const lessonId = () => ((document.querySelector("[data-mk-lesson]") || {}).dataset || {}).mkLesson || "";
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
   const lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -47,7 +47,7 @@
       <div class="mk-row">
         ${h.field("label", "Жазу", "Аяқталды")}
         ${h.field("font", "Әріп өлшемі, sp", "14", "number")}
-        <label class="mk-f mk-f-s"><span>Мәтін масштабы</span><select name="scale"><option value="1">1.0</option><option value="1.3">1.3</option><option value="2">2.0</option></select></label>
+        <label class="mk-f mk-f-s"><span>Мәтін масштабы</span><select name="scale"><option value="1">1,0</option><option value="1.3">1,3</option><option value="2">2,0</option></select></label>
         <label class="mk-f mk-f-s"><span>Бағыты</span><select name="orient"><option value="port">Тік</option><option value="land">Жатық</option></select></label></div>
       <div class="mb-devs" data-v></div>
       <div class="mk-tw" tabindex="0" role="region" aria-label="Құрылғылар бойынша нәтиже"><table class="mk-tab"><thead><tr><th>Құрылғы</th><th>Ені, dp</th><th>Физикалық ені, px</th><th>Батырма ені</th><th>Сыйды ма</th><th>Басу аумағы</th><th>Жазу</th></tr></thead><tbody data-t></tbody></table></div>
@@ -78,14 +78,14 @@
           b.style.fontSize = (r.c.font * r.c.scale) + "px";
           scr.appendChild(b);
         }
-        if (r.c.over) { const o = el("span", "mb-ovf mb-ovf-r"); o.title = `overflowed by ${r1(r.c.over)} pixels`; scr.appendChild(o); }
+        if (r.c.over) { const o = el("span", "mb-ovf mb-ovf-r"); o.title = `overflowed by ${Math.round(r.c.over * 10) / 10} pixels`; scr.appendChild(o); }
         const wrap = el("div", "mb-dev-w"); wrap.style.height = (H * k + 16) + "px"; wrap.appendChild(scr);
         fig.appendChild(wrap);
         fig.appendChild(el("figcaption", null, `${r.name} · ${r.W} dp`));
         box.appendChild(fig);
       });
       const all = rows.every((r) => r.okPort), sc = num(v.scale, 1);
-      root.querySelector("[data-n]").innerHTML = all && sc >= 1.3 ? "<b>✓</b> Төрт құрылғыда (тік) және мәтін масштабы " + sc + " кезінде бәрі сыяды." : (all ? "Тік бағытта бәрі сыяды. Енді мәтін масштабын кемінде 1.3-ке қойып тексер." : "Тік бағытта сыймайтын құрылғы бар: кестедегі ✗ белгісін қара.");
+      root.querySelector("[data-n]").innerHTML = all && sc >= 1.3 ? "<b>✓</b> Төрт құрылғыда (тік) және мәтін масштабы " + r1(sc) + " болғанда да бәрі сыяды." : (all ? "Тік бағытта бәрі сыяды. Енді мәтін масштабын кемінде 1,3-ке қойып тексер." : "Тік бағытта сыймайтын құрылғы бар: кестедегі ✗ белгісін қара.");
       h.put("device", { form: v, pack: all && sc >= 1.3, n: rows[0] ? rows[0].c.n : 0, mode: v.mode, scale: sc, height: num(v.h, 40), worst: Math.max(0, ...rows.map((r) => r.c.over)) });
     };
     root.addEventListener("input", draw);
@@ -945,7 +945,7 @@
     const dv = s("device"), nl = s("nulls"), pp = s("pipeline"), md = s("model"), ap = s("api"), lp = s("loop"), ph = s("phone"), nt = s("net"), sk = s("streak");
     const loopN = Object.values(lp.solved || {}).filter(Boolean).length, pol = nt.policy || {};
     const parts = [
-      ["Экран өлшемдері (1-сабақ)", !!dv.pack, dv.form ? `${dv.n} батырма, ${dv.mode === "expanded" ? "Expanded" : "тұрақты ен"}, биіктігі ${dv.height} dp, мәтін масштабы ${dv.scale}.` : "", "m01"],
+      ["Экран өлшемдері (1-сабақ)", !!dv.pack, dv.form ? `${dv.n} батырма, ${dv.mode === "expanded" ? "Expanded" : "тұрақты ен"}, биіктігі ${dv.height} dp, мәтін масштабы ${r1(num(dv.scale, 1))}.` : "", "m01"],
       ["Null safety (2-сабақ)", (nl.score || 0) >= 10, nl.answered ? `${nl.score} / 12 дұрыс.` : "", "m02"],
       ["Коллекциялар (3-сабақ)", (pp.solved || []).length >= 3, pp.solved ? `${pp.solved.length} / 3 тапсырма шешілді.` : "", "m03"],
       ["Асинхронды код (5-сабақ)", loopN >= 4, `${loopN} / 4 бағдарлама дұрыс болжанды.`, "m05"],
@@ -955,7 +955,7 @@
       ["Тесттер (9-сабақ)", !!sk.ok, sk.count ? `${sk.count} тест, ${sk.killed} / 5 мутант ұсталды.` : "", "m09"],
     ];
     root.innerHTML = `<div class="mb-pass" data-doc>
-      <h3>«Әдет» 1.0: техникалық паспорт</h3><p class="mb-sim">Simulated Industry Project · AO17 Technologies (оқу симуляциясы) · тапсырыс беруші: «Тұлпар» спорт мектебі (ойдан алынған)</p>
+      <h3>«Әдет» 1.0: техникалық паспорт</h3><p class="mb-sim">Оқу жобасы: шартты компания (Simulated Industry Project) · AO17 Technologies · тапсырыс беруші: «Тұлпар» спорт мектебі (ойдан алынған)</p>
       ${h.field("goal", "Мақсаты: кімге және қандай мәселені шешеді (бір сөйлем)", "Спорт мектебінің оқушылары күнделікті әдетін 10 секундта белгілейді ...")}
       ${h.field("user", "Негізгі пайдаланушы", "12-17 жастағы оқушы, телефоны Android, интернеті тұрақсыз")}
       <ol class="au-parts">${parts.map(([t, ok, txt, lid]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b><p>${h.esc(txt) || "Әзірге бос."}</p>${ok ? "" : `<a href="${lid}.html#tool">Сабаққа оралу</a>`}</li>`).join("")}</ol>
@@ -972,7 +972,7 @@
       h.put("passport", v);
       return v;
     };
-    const readme = (v) => `# Әдет 1.0\n\n> Simulated Industry Project: AO17 Technologies (оқу симуляциясы). Тапсырыс беруші «Тұлпар» спорт мектебі ойдан алынған.\n\n`
+    const readme = (v) => `# Әдет 1.0\n\n> Оқу жобасы, шартты компания (Simulated Industry Project): AO17 Technologies. Тапсырыс беруші «Тұлпар» спорт мектебі ойдан алынған.\n\n`
       + `## Мақсаты\n\n${v.goal || "-"}\n\n**Пайдаланушы:** ${v.user || "-"}\n\n## Не дайын\n\n${parts.map(([t, ok, txt]) => `- [${ok ? "x" : " "}] **${t}**: ${txt || "дайын емес"}`).join("\n")}\n\n`
       + (md.code ? "## Дерек моделі (4-сабақ)\n\n```dart\n" + md.code + "\n```\n\n" : "")
       + (ap.code ? "## Сервердің жауабына модель (7-сабақ)\n\n```dart\n" + ap.code + "\n```\n\n" : "")

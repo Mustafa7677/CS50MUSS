@@ -64,7 +64,7 @@
         <td><button type="button" class="mk-x" data-del="${i}" aria-label="${h.esc(r.who)}: өшіру">×</button></td></tr>`).join("");
       if (!log.length) { root.querySelector("[data-sum]").textContent = "Әзірге сұхбат жоқ. Мақсат - он сұхбат."; return; }
       const avg = log.reduce((s, r) => s + r.pain, 0) / log.length, hi = log.filter((r) => r.pain >= 4).length;
-      root.querySelector("[data-sum]").innerHTML = `<b>${log.length}</b> сұхбат · орташа ауырлық <b>${avg.toFixed(1)}</b> · ауыр деп бағалағандар (4-5): <b>${hi}</b> (${Math.round(100 * hi / log.length)}%)`
+      root.querySelector("[data-sum]").innerHTML = `<b>${log.length}</b> сұхбат · орташа ауырлық <b>${avg.toFixed(1).replace(".", ",")}</b> · ауыр деп бағалағандар (4-5): <b>${hi}</b> (${Math.round(100 * hi / log.length)}%)`
         + (log.length >= 10 ? " · Он сұхбат бар ✓" : ` · тағы ${10 - log.length} сұхбат`);
     };
     const form = root.querySelector("[data-add]");
@@ -248,7 +248,7 @@
   T.channels = (root, h) => {
     const saved = h.get("channels", null);
     const base = saved && saved.rows ? saved.rows : (h.DATA.ch || []).map(([n]) => [n, 5, 5, 5]);
-    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Impact</th><th scope="col">Confidence</th><th scope="col">Ease</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
+    root.innerHTML = `<div class="mk-tw" tabindex="0" role="region" aria-label="Арналар кестесі"><table class="mk-tab mk-ice"><thead><tr><th scope="col">Арна</th><th scope="col">Әсері (I)</th><th scope="col">Сенімділік (C)</th><th scope="col">Оңайлығы (E)</th><th scope="col">ICE</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-rows></tbody></table></div>
       <p><button type="button" class="btn secondary" data-add>Арна қосу</button></p><div class="mk-out" aria-live="polite"><h3>30 күндік жоспар</h3><ol class="mk-tips" data-o></ol></div>`;
     const tb = root.querySelector("[data-rows]");
     const sc = (k, v, n) => `<td><input type="number" min="1" max="10" data-${k} value="${v}" aria-label="${h.esc(n)}: ${k.toUpperCase()}"></td>`;
@@ -256,7 +256,7 @@
     base.forEach((r) => addRow(...r));
     const draw = () => {
       const cl = (x) => Math.min(10, Math.max(1, num(x, 5)));
-      const rs = [...tb.querySelectorAll("tr")].map((tr) => { const r = [tr.querySelector("[data-n]").value.trim(), cl(tr.querySelector("[data-i]").value), cl(tr.querySelector("[data-c]").value), cl(tr.querySelector("[data-e]").value)]; tr.querySelector("[data-ice]").textContent = ((r[1] + r[2] + r[3]) / 3).toFixed(1); return r; });
+      const rs = [...tb.querySelectorAll("tr")].map((tr) => { const r = [tr.querySelector("[data-n]").value.trim(), cl(tr.querySelector("[data-i]").value), cl(tr.querySelector("[data-c]").value), cl(tr.querySelector("[data-e]").value)]; tr.querySelector("[data-ice]").textContent = ((r[1] + r[2] + r[3]) / 3).toFixed(1).replace(".", ","); return r; });
       const rank = rs.filter((r) => r[0]).map((r) => [r[0], (r[1] + r[2] + r[3]) / 3]).sort((a, b) => b[1] - a[1]);
       const [a, b] = rank;
       root.querySelector("[data-o]").innerHTML = a ? [

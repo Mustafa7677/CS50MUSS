@@ -220,7 +220,7 @@ test("«Менің курстарым»: басты бет пен профиль
   expect(errs).toEqual([]);
 });
 
-test("шпаргалка: курс бойынша сүзіледі, сөздікте курс бойынша терминдер", async ({ page }) => {
+test("қысқа конспект: курс бойынша сүзіледі, сөздікте курс бойынша терминдер", async ({ page }) => {
   const errs = collectErrors(page);
   await blockFonts(page.context());
   const ownCards = (require("fs").readFileSync(require("path").join(ROOT, "cheatsheet.html"), "utf8").match(/class="cs-card" id="(?:cpp|java|en)-/g) || []).length;

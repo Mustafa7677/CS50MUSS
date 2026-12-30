@@ -113,3 +113,10 @@ test("курстар витринасындағы «N лекция · M тапс
     expect(m[1]).toContain(d.ex ? `${d.ex} тапсырма` : `${d.projects} жоба`);
   }
 });
+
+test("бөлісу суреті (og.jpg): үлгідегі сандар мен форматтар деректен, қолмен жазылған сан жоқ; 200 КБ-тан жеңіл", () => {
+  const body = fs.readFileSync(path.join(ROOT, "tools/og-main.html"), "utf8").split("<body>")[1];
+  expect(body.replace('AO<b>17</b>', "").replace(/<\/?h\d>/g, "")).not.toMatch(/\d/);
+  for (const [, k] of body.matchAll(/\{\{(\w+)\}\}/g)) if (!["yurt", "formats"].includes(k)) expect(+F[k], k).toBeGreaterThan(0);
+  expect(fs.statSync(path.join(ROOT, "assets/img/og.jpg")).size).toBeLessThan(200 * 1024);
+});

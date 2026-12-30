@@ -146,13 +146,13 @@ test("құралдар 5-8: LinkedIn, мәдениетаралық жағдая�
   a = page.locator(".mk-app");
   await fill(a, { net: "2000", hours: "25", plat: "10", pay: "3", proj: "40" });
   const k = a.locator("[data-k] p");
-  await expect(k.nth(1)).toContainText("$21.15");
+  await expect(k.nth(1)).toContainText("$21,15");
   await expect(k.nth(2)).toContainText("$22 / сағ");
   await expect(k.nth(3)).toContainText("$880");
   await expect(k).toHaveCount(4);
   await expect(a.locator("[data-t]")).toContainText("Салық енгізілмеген");
   await a.locator("[name=kzt]").fill("500");
-  await expect(k.nth(4)).toContainText(/1\s000\s000 ₸/);
+  await expect(k.nth(4)).toContainText(/1\s000\s000\s₸/);
   await a.locator("[name=tax]").fill("10");
   await expect(a.locator("[data-t]")).not.toContainText("Салық енгізілмеген");
   expect((await store(page)).usd.rate).toBeGreaterThan(23);
@@ -213,7 +213,7 @@ test("құралдар 9-12: шарт, локализация (Intl), мотив
     await a.getByLabel(String(i % 2 ? 4 : 3), { exact: true }).check();
     await a.getByRole("button", { name: "Сақтау" }).click();
   }
-  await expect(a.locator("[data-s]")).toHaveText("5 жаттығу · орташа баға 3.4 · Бес жаттығу бар ✓");
+  await expect(a.locator("[data-s]")).toHaveText("5 жаттығу · орташа баға 3,4 · Бес жаттығу бар ✓");
   const qs = (await store(page)).iv.map((x) => x.q);
   expect(new Set(qs).size).toBe(5);   // жаңа сұрақтар алдымен
 
@@ -249,6 +249,20 @@ test("басты бет, мәзір, футер және бағдарламал�
   await expect(sec.locator('a[href="academy/global/index.html"]')).toHaveCount(1);
   await expect(page.locator(".prg-en a[href=\"academy/global/index.html\"]")).toHaveText("Global Academy");
   await expect(page.locator('select[name="program"] option', { hasText: "шетелде оқуға дайындық" })).toHaveCount(0);
+});
+
+test("Ғылыми зерттеу құралдары (сол қозғалтқыш): бөлшек оқырманға үтірмен, есеп нүктемен де, үтірмен де енгізіледі", async ({ page }) => {
+  await blockFonts(page);
+  await page.goto("academy/research/r08.html");
+  let a = page.locator('[data-tool="stats"]');
+  await a.locator("[name=x]").fill("16,7 14.2 15 18 16");
+  await expect(a.locator("[data-s]")).toHaveText("n = 5, орта = 15,98, SD = 1,48");
+  await page.goto("academy/research/r09.html");
+  a = page.locator('[data-tool="ttest"]');
+  await a.locator("[name=a]").fill("16 17 18 16 19 17");
+  await a.locator("[name=b]").fill("14 15 13 14 16 15");
+  await expect(a).toContainText(/p (=|<) 0,\d{3}/);
+  await expect(a).not.toContainText(/\d\.\d/);
 });
 
 test("360px: академия беті мен сабақтар көлденең жылжымайды; axe таза", async ({ browser }) => {

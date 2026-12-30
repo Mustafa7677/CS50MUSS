@@ -11,6 +11,7 @@
   // Сабақ беті - тыныш: «кино» қабаты (кадр ауысуы, сахналар, ашылу) тек басқа беттерде.
   // Кадр ауысуын CSS өшіреді (style.css: :root.is-lesson::view-transition-*); skipTransition() қолданбаймыз - ол уәдені қабылдамай, консольге қате шығарады
   if (PAGE) document.documentElement.classList.add("is-lesson");
+  document.documentElement.classList.add("has-js");   // скрипт бар: CSS кейін қосылатын бөліктердің (бүйір мәзір, қойындылар, сабақ жолағы, ойнатқыш) орнын алдын ала сақтайды, бет секірмейді
   try { if (localStorage.getItem("ao17:auth")) document.documentElement.classList.add("is-in"); } catch (e) {}   // кірген адамға «кіру керек» белгісі керек емес
 
   // Ашық метрикалар (metrics.html): cookie-сіз жалпы санақ. Жіберілетіні тек (түр, академия не бет жолы):
@@ -406,7 +407,7 @@
     initAchievements();
     initPrefs();
     initShare();
-    if (document.querySelector(".teacher")) loadScript("assets/js/ao-shape.js").then(initTeacher).catch(() => toast("Бет толық жүктелмеді: интернетті тексеріп, бетті жаңартыңыз"));
+    if (document.querySelector(".teacher")) loadScript("assets/js/ao-shape.js").then(initTeacher).catch(() => toast("Бет толық жүктелмеді: интернетті тексеріп, бетті жаңарт"));
   });
 
   // Код блоктарына «Көшіру» батырмасы
@@ -510,7 +511,7 @@
           if (!prev || correct >= prev.best) p.quiz[PAGE] = { best: correct, total: questions.length };
           Progress.save(p);
           logDay();
-          if (correct === questions.length) { celebrate(); botaSay("Керемет! Тестті 100% өттіңіз. Сіз нағыз бағдарламашысыз! 🎉"); }
+          if (correct === questions.length) { celebrate(); botaSay("Керемет! Тестті 100% өттің. Сен нағыз бағдарламашысың! 🎉"); }
           checkAchievements();
         }
       });
@@ -526,7 +527,7 @@
       const answers = box.dataset.answer.split("|").map(normalize);
       const check = () => {
         const ok = answers.includes(normalize(input.value));
-        result.textContent = ok ? "Дұрыс! ✓" : "Қайталап көріңіз";
+        result.textContent = ok ? "Дұрыс! ✓" : "Қайталап көр";
         result.className = "result " + (ok ? "ok" : "bad");
       };
       btn.addEventListener("click", check);
@@ -1131,8 +1132,8 @@
     const render = () => {
       const read = !!Progress.load().read[PAGE];
       done.innerHTML = read
-        ? `<div><strong>Бұл лекция оқылды ✓</strong><p>Керемет! Келесі лекцияға өтіңіз.</p></div><button type="button" class="btn secondary">Белгіні алып тастау</button>`
-        : `<div><strong>Лекцияны оқып шықтыңыз ба?</strong><p>Белгілеп қойыңыз, прогресіңіз басты бетте көрінеді.</p></div><button type="button" class="btn gold">Оқыдым ✓</button>`;
+        ? `<div><strong>Бұл лекция оқылды ✓</strong><p>Керемет! Келесі лекцияға өт.</p></div><button type="button" class="btn secondary">Белгіні алып тастау</button>`
+        : `<div><strong>Лекцияны оқып шықтың ба?</strong><p>Белгілеп қой, прогресің басты бетте көрінеді.</p></div><button type="button" class="btn gold">Оқыдым ✓</button>`;
       done.classList.toggle("is-read", read);
       done.querySelector("button").addEventListener("click", () => {
         const q = Progress.load();
@@ -1643,7 +1644,7 @@
   }
 
   // Лекция оқылғанда Бота ұлы сөзбен құттықтайды
-  function quoteCheer(head = "Жарайсыз!") {
+  function quoteCheer(head = "Жарайсың!") {
     loadScript("assets/data/quotes.js").then(() => {
       const Q = window.CS50KZ_QUOTES || [];
       if (!Q.length) return;
@@ -1711,7 +1712,7 @@
       const pct = ready ? Math.round((read / ready) * 100) : 0;
       const last = readJson("cs50kz:last:" + c, null);
       bar.innerHTML = `<div class="cp2-ring" style="--pct:${pct}"><b>${read}<small>/${ready}</small></b></div>
-        <div><b>${read ? "Жарайсыз, жалғастырыңыз!" : "Курсты бастаңыз"}</b><span>${ready} лекция дайын · ${read} оқылды</span></div>
+        <div><b>${read ? "Жарайсың, жалғастыр!" : "Курсты баста"}</b><span>${ready} лекция дайын · ${read} оқылды</span></div>
         ${last && last.id && last.id.startsWith(c + ":") ? `<a class="btn gold" href="${ROOT_URL}${c}/lectures/${escapeHtml(last.id.split(":")[1])}.html">Жалғастыру: ${escapeHtml(last.num || "")} →</a>` : ""}`;
     }
   }
@@ -1783,7 +1784,7 @@
         <div class="cm-more">${links([["academy/course.html", "AO17 CS курсы"], ["academy/3d/index.html", "3D зертханалар"], ["academy/3d/app/index.html", "3D қолданба"], ["academy/labs/index.html", "CS зертханалары"],
           ["academy/pro/index.html", "Кәсіби IT бағдарламалары"], ["academy/comics.html", "Комикстер"], ["academy/methods.html", "Оқу тактикалары"], ["academy/oyu.html", "Ою студиясы"], ["academy/bota.html", "Бота әлемі"],
           ["academy/xray.html", "AO17 X-RAY"], ["academy/morph.html", "AO17 MORPH"], ["academy/study.html", "Менің оқуым"]])}</div>
-        <div class="cm-site">${links([["lectures.html#main", "Лекциялар"], ["practice.html", "Жаттығу"], ["games.html", "Ойындар"], ["playground.html", "Сынақ алаңы"], ["glossary.html", "Сөздік"], ["map.html", "CS50x картасы"], ["cheatsheet.html", "Шпаргалка"], ["profile.html", "Профиль"]])}</div>`;
+        <div class="cm-site">${links([["lectures.html#main", "Лекциялар"], ["practice.html", "Жаттығу"], ["games.html", "Ойындар"], ["playground.html", "Сынақ алаңы"], ["glossary.html", "Сөздік"], ["map.html", "CS50x картасы"], ["cheatsheet.html", "Қысқа конспект"], ["profile.html", "Менің кабинетім"]])}</div>`;
       document.body.appendChild(menu);
       document.addEventListener("focusin", (e) => { if (!menu.hidden && !menu.contains(e.target) && !pill.contains(e.target)) close(); });   // Tab мәзірден шықса, ол бетті жауып тұрмайды
       return directions(menu.querySelector(".cm-top"));
@@ -1835,7 +1836,7 @@
     // Жетіқарақшы (Үлкен аю): жалпы беттерге
     sky: [[[6, 34], [24, 26], [40, 36], [54, 44], [58, 74], [86, 80], [92, 50], [54, 44]]],
   };
-  // Сахна лекция беттерінде жоқ (мәтінге назар); қалған беттерде Бота - сіздің нақты жолыңыз:
+  // Сахна лекция беттерінде жоқ (мәтінге назар); қалған беттерде Бота - сенің нақты жолың:
   // курс бетінде сол курстың оқылған сабақтары, жалпы беттерде барлық курстар бойынша.
   function filmInfo() {
     const path = location.pathname;
@@ -2393,7 +2394,7 @@
     const sky = document.createElement("div");
     sky.className = "kc";
     const lines = CON_EDGES.filter(([a, b]) => info[a] && info[b]).map(([a, b]) => `<line x1="${CON_POS[a][0]}" y1="${CON_POS[a][1]}" x2="${CON_POS[b][0]}" y2="${CON_POS[b][1]}" data-a="${a}" data-b="${b}"/>`).join("");
-    sky.innerHTML = `<p class="kc-hint">Курсқа апарыңыз: онымен байланысты курстар жанады. Басса - маршрутына өтесіз.</p><div class="kc-sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lines}</svg><ul>` +
+    sky.innerHTML = `<p class="kc-hint">Курсқа апар: онымен байланысты курстар жанады. Басса - маршрутына өтесің.</p><div class="kc-sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lines}</svg><ul>` +
       Object.keys(CON_POS).filter((k) => info[k]).map((k) => `<li style="left:${CON_POS[k][0]}%;top:${CON_POS[k][1]}%;--c:${info[k].c}"><a href="#t-${k}" data-k="${k}" aria-label="${info[k].full.replace(/"/g, "&quot;")}: маршрутқа өту"><span class="kc-star" aria-hidden="true"></span><span class="kc-name" aria-hidden="true">${info[k].name.replace(/</g, "&lt;")}</span></a></li>`).join("") + "</ul></div>";
     anchor.after(sky);
     const stars = [...sky.querySelectorAll("a[data-k]")], edges = [...sky.querySelectorAll("line")];
@@ -2583,7 +2584,7 @@
     if (!L) {
       go.setAttribute("href", certHref);
       go.innerHTML = c === "en" || c === "math" ? 'Курс бетіне оралу <span aria-hidden="true">→</span>' : 'Сертификатты алу <span aria-hidden="true">→</span>';
-      note.textContent = c === "math" ? "Курс толық оқылды. Жаттықтырғышта қайталап, формулалар анықтамалығын пайдаланыңыз." : c === "en" ? "Курс толық оқылды. Сөздік карточкаларымен қайталап, жобаңызды аяқтаңыз." : "Курс толық оқылды. Қорытынды емтиханнан өтіп, сертификат алыңыз.";
+      note.textContent = c === "math" ? "Курс толық оқылды. Жаттықтырғышта қайталап, формулалар анықтамалығын пайдалан." : c === "en" ? "Курс толық оқылды. Сөздік карточкаларымен қайталап, жобаңды аяқта." : "Курс толық оқылды. Қорытынды емтиханнан өтіп, сертификат ал.";
       return;
     }
     const target = [url(L), url(L), url(L, L.task || ""), url(L, L.quiz ? "quiz" : ""), next ? url(next) : certHref][st.current - 1];
@@ -2593,7 +2594,7 @@
     if (st.started) {
       const names = ["Курсты таңдау", "Лекцияны оқу", "Бірінші тапсырма", "Тест пен тексеру нәтижесі", "Келесі лекцияға өту"];
       note.textContent = `${st.current}-қадам: ${names[st.current - 1]}. ${st.readN}/${list.length} лекция оқылды.` +
-        (st.current === 5 ? ` «${L.num}» дайын: лекция соңында «Оқыдым» деп белгілеңіз.` : "");
+        (st.current === 5 ? ` «${L.num}» дайын: лекция соңында «Оқыдым» деп белгіле.` : "");
     }
   }
 
@@ -2698,7 +2699,7 @@
         } catch (e) {
           if (e instanceof Event || !pyodideReady) {
             pyodideReady = null;
-            out.textContent = "Python жүктелмеді. Интернет байланысын тексеріп, қайта басып көріңіз.";
+            out.textContent = "Python жүктелмеді. Интернет байланысын тексеріп, қайта басып көр.";
             out.classList.add("err");
             btn.disabled = false;
             return;
@@ -2889,7 +2890,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
     run();
   }
 
-  // ---------- Шпаргалка: курс бойынша сүзу ----------
+  // ---------- Қысқа конспект: курс бойынша сүзу ----------
   function initCheatsheet() {
     const bar = document.querySelector(".cs-courses");
     if (!bar) return;
@@ -2927,7 +2928,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
       : {
           src: `${course}/data/lectures.js`, total: CC.total, exam: true, code: CC.code,
           list: () => ((window.CS50KZ_COURSE_LECTURES || {})[course] || []).map((l) => ({ ...l, id: course + ":" + l.id })),
-          intro: `Барлық ${CC.total} лекцияны оқып шыққан соң, атыңыз жазылған ${CC.code} сертификатын басып шығарыңыз не PDF ретінде сақтаңыз.`,
+          intro: `Барлық ${CC.total} лекцияны оқып шыққан соң, атың жазылған ${CC.code} сертификатын басып шығар не PDF ретінде сақта.`,
           text: CC.own
             ? `${CC.what} курсының барлық ${CC.total} лекциясын оқып шыққанын растайды: ${CC.topics}.`
             : `${CC.what} курсының қазақ тіліндегі нұсқасының барлық ${CC.total} лекциясын оқып шыққанын растайды: ${CC.topics}.`,
@@ -2954,7 +2955,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
       date.textContent = `${d.getFullYear()} ж. ${d.getDate()} ${months[d.getMonth()]}`;
       nameInput.value = p.name;
       const sync = () => {
-        nameOut.textContent = nameInput.value.trim() || "Сіздің атыңыз";
+        nameOut.textContent = nameInput.value.trim() || "Сенің атың";
         const q = Progress.load(); q.name = nameInput.value.trim(); Progress.save(q);
       };
       const examKey = course === "x" ? "cs50kz:exam" : "cs50kz:exam:" + course;
@@ -2976,10 +2977,10 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
         gate.innerHTML = `<div class="cg-head"><b>${done} / ${all} лекция оқылды</b>${exam}</div>
           <div class="cg-bar"><span style="width:${(done / all) * 100}%"></span></div>
           <div class="cg-steps">${steps}</div>
-          <p>Сертификат ашылу үшін әр лекцияның соңындағы «Оқыдым ✓» батырмасын басыңыз.${left.length ? ` Келесісі: <a href="${ROOT_URL + left[0].url}">${escapeHtml(left[0].num + ": " + left[0].title)} →</a>` : ""}${more}</p>`;
+          <p>Сертификат ашылу үшін әр лекцияның соңындағы «Оқыдым ✓» батырмасын бас.${left.length ? ` Келесісі: <a href="${ROOT_URL + left[0].url}">${escapeHtml(left[0].num + ": " + left[0].title)} →</a>` : ""}${more}</p>`;
       } else {
         gate.classList.add("open");
-        gate.innerHTML = `<div class="cg-head"><b>Құттықтаймыз! 🎉 Барлық ${lectures.length} лекция оқылды</b>${exam}</div><div class="cg-bar"><span style="width:100%"></span></div><p>Атыңызды жазып, сертификатты басып шығарыңыз не PDF ретінде сақтаңыз.</p>`;
+        gate.innerHTML = `<div class="cg-head"><b>Құттықтаймыз! 🎉 Барлық ${lectures.length} лекция оқылды</b>${exam}</div><div class="cg-bar"><span style="width:100%"></span></div><p>Атыңды жазып, сертификатты басып шығар не PDF ретінде сақта.</p>`;
         document.querySelector(".cert-print").disabled = false;
       }
       document.querySelector(".cert-print").addEventListener("click", () => print());
@@ -3002,8 +3003,8 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
     const rows = [
       { k: "lectures", t: "Лекциялар", num: `лекциялар: ${c.lectures.cur}/${c.lectures.goal}, керек: ${c.lectures.goal}`, frac: c.lectures.cur / (c.lectures.goal || 1), hint: `<a href="${lecHref}">Лекцияларға өту →</a>`, short: "лекциялар" },
       { k: "exam", t: "Қорытынды емтихан", num: `емтихан: ${c.exam.cur == null ? "тапсырылмаған" : c.exam.cur + "%"}, керек: ${c.exam.goal}%`, frac: (c.exam.cur || 0) / c.exam.goal, hint: `<a href="${examHref}">${c.exam.cur == null ? "Емтихан тапсыру" : "Қайта тапсыру"} →</a>`, short: "емтихан" },
-      { k: "tasks", t: "Практикалық тапсырмалар", num: `тапсырма: ${c.tasks.cur}/${c.tasks.total}, керек: ${c.tasks.goal} (${Math.round(CERT_RULE.tasks * 100)}%)`, frac: c.tasks.cur / (c.tasks.goal || 1), hint: "Лекция соңындағы тапсырмалардың тексеру тізімін толық белгілеңіз.", short: "тапсырмалар" },
-      { k: "quiz", t: "Лекция тесттері", num: `тест: орта ${c.quiz.cur}%, керек: ${c.quiz.goal}% (${c.quiz.taken}/${c.quiz.total} тест тапсырылған)`, frac: c.quiz.cur / c.quiz.goal, hint: "Әр лекцияның соңындағы тестті тапсырыңыз: тапсырылмаған тест 0% болып есептеледі.", short: "тест" },
+      { k: "tasks", t: "Практикалық тапсырмалар", num: `тапсырма: ${c.tasks.cur}/${c.tasks.total}, керек: ${c.tasks.goal} (${Math.round(CERT_RULE.tasks * 100)}%)`, frac: c.tasks.cur / (c.tasks.goal || 1), hint: "Лекция соңындағы тапсырмалардың тексеру тізімін толық белгіле.", short: "тапсырмалар" },
+      { k: "quiz", t: "Лекция тесттері", num: `тест: орта ${c.quiz.cur}%, керек: ${c.quiz.goal}% (${c.quiz.taken}/${c.quiz.total} тест тапсырылған)`, frac: c.quiz.cur / c.quiz.goal, hint: "Әр лекцияның соңындағы тестті тапсыр: тапсырылмаған тест 0% болып есептеледі.", short: "тест" },
     ];
     const missing = rows.filter((r) => !c[r.k].ok);
     const okN = rows.length - missing.length;
@@ -3041,7 +3042,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
     }
     vc.dataset.course = course;
     vc.classList.toggle("is-locked", !st.verified);
-    const syncName = () => { const n = vc.querySelector(".vc-name"); if (n) n.textContent = nameInput.value.trim() || "Сіздің атыңыз"; };
+    const syncName = () => { const n = vc.querySelector(".vc-name"); if (n) n.textContent = nameInput.value.trim() || "Сенің атың"; };
     nameInput.addEventListener("input", syncName); syncName();
 
     // Оқу сертификаты бетінде расталған түрге сілтеме
@@ -3060,7 +3061,7 @@ def __cs50kz_run(src, inputs, argv=None, files=None, limit=2000000, seed=None):
       btn.disabled = !can;
       btn.textContent = v ? "Басып шығару / PDF (расталған)" : "Басып шығару / PDF";
       reason.hidden = !(v && !st.verified);
-      if (v && !st.verified) reason.textContent = `Расталған сертификат әзірге жүктелмейді: орындалмаған шарттар - ${missing.map((r) => r.short).join(", ")}. Жоғарыдағы карточкадан әрқайсысына қанша қалғанын көре аласыз.`;
+      if (v && !st.verified) reason.textContent = `Расталған сертификат әзірге жүктелмейді: орындалмаған шарттар - ${missing.map((r) => r.short).join(", ")}. Жоғарыдағы карточкадан әрқайсысына қанша қалғанын көре аласың.`;
       document.title = (v ? "Расталған сертификат - " : "") + (course === "x" ? "Сертификат - AO17" : code + " сертификаты - AO17");
     };
     document.querySelector(".cert-tiers").addEventListener("click", (ev) => {
@@ -3246,7 +3247,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       if (l === "web") { history.replaceState(null, "", "#web"); mark("web"); return; }
       editor.value = store("pg:" + l) || Object.values(EXAMPLES[l])[0];
       chips.innerHTML = Object.keys(EXAMPLES[l]).map((k) => `<button type="button">${escapeHtml(k)}</button>`).join("");
-      out.innerHTML = `<p class="sql-msg">${l === "python" ? "Python кодын жазып, «Іске қосу» басыңыз (Ctrl+Enter)." : "SQL сұрауын жазып, «Іске қосу» басыңыз (Ctrl+Enter)."}</p>`;
+      out.innerHTML = `<p class="sql-msg">${l === "python" ? "Python кодын жазып, «Іске қосу» бас (Ctrl+Enter)." : "SQL сұрауын жазып, «Іске қосу» бас (Ctrl+Enter)."}</p>`;
       if (l === "sql") showSchema();
       history.replaceState(null, "", "#" + l);
     };
@@ -3278,7 +3279,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
         } catch (e) {
           box.classList.add("err");
           box.textContent = e instanceof Event || !pyodideReady
-            ? "Python жүктелмеді. Интернет байланысын тексеріп, қайта көріңіз."
+            ? "Python жүктелмеді. Интернет байланысын тексеріп, қайта көр."
             : (e.partial || "") + pythonError(e);
           if (e instanceof Event) pyodideReady = null;
           else if (pyodideReady) coach({ lang: "python", code, error: pythonError(e), anchor: box, onLine: (n) => selectLine(editor, n) });
@@ -3655,7 +3656,7 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
       modal.innerHTML = `<div class="search-box share-box" role="dialog" aria-modal="true" aria-label="Прогресті жіберу">
         <h3>Прогресті мұғалімге жіберу</h3>
         <p class="sql-msg">Мұғалім QR-кодты телефон камерасымен сканерлейді не кодты өзінің <a href="${ROOT_URL}teacher.html">мұғалім бетіне</a> қояды. Ешқандай тіркелу жоқ, деректер тек кодтың ішінде.</p>
-        <input class="share-name" type="text" maxlength="40" placeholder="Аты-жөніңіз" value="${escapeHtml(p.name || "")}" aria-label="Аты-жөніңіз">
+        <input class="share-name" type="text" maxlength="40" placeholder="Аты-жөнің" value="${escapeHtml(p.name || "")}" aria-label="Аты-жөнің">
         <div class="share-qr"></div>
         <div class="share-code"><code></code><button type="button" class="btn gold share-copy">Көшіру</button></div>
         <button type="button" class="btn secondary share-close">Жабу</button>
@@ -3748,24 +3749,24 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
     const hi = h < 5 ? "Түн жарымы болды" : h < 12 ? "Қайырлы таң" : h < 18 ? "Қайырлы күн" : "Қайырлы кеш";
     const who = name ? ", " + escapeHtml(name.split(" ")[0]) : "";
     if (!read) return `${hi}${who}! Курсты бірге бастайық па?`;
-    if (read === total) return `${hi}${who}! Сіз бүкіл курсты бітірдіңіз! 🎓`;
-    if (read >= total / 2) return `${hi}${who}! Жартысынан астын өттіңіз, тоқтамаңыз!`;
-    return `${hi}${who}! Жақсы бастадыңыз, жалғастырайық!`;
+    if (read === total) return `${hi}${who}! Сен бүкіл курсты бітірдің! 🎓`;
+    if (read >= total / 2) return `${hi}${who}! Жартысынан астын өттің, тоқтама!`;
+    return `${hi}${who}! Жақсы бастадың, жалғастырайық!`;
   }
 
   const BOTA_TIPS = [
-    "Тапсырманы бастамас бұрын, оны қағазға псевдокод ретінде жазып көріңіз.",
-    "Код жұмыс істемесе, резеңке үйрекке (не маған!) түсіндіріп көріңіз: қате көбіне сөйлеп тұрғанда табылады.",
-    "Компилятордың бірінші қате хабарламасынан бастаңыз: қалғандары көбіне соның салдары.",
-    "printf пен print - ең қарапайым әрі ең күшті дебаггер. Айнымалының мәнін басып шығарыңыз!",
-    "Шешімді көшірмеңіз: 30 минут өзіңіз ойлансаңыз, ол 3 сағат оқығаннан пайдалы.",
-    "Әр функция бір ғана іс істесін. Функция ұзын болса, оны бөліңіз.",
-    "Шаршасаңыз, демалыңыз. Миыңыз мәселені ұйықтап жатқанда да шешеді.",
-    "Айнымалыға түсінікті ат беріңіз: x емес, height немесе coins.",
-    "check50-ге дейін өзіңіз тексеріңіз: шеткі жағдайларды (0, теріс сан, бос жол) ұмытпаңыз.",
-    "Флэш-карточкалармен күніне 10 минут терминдерді қайталаңыз: аз-аздан, бірақ күнде.",
-    "Қиналсаңыз, «Кеңес» бөлімін ашыңыз, шешімді тек соңында қараңыз.",
-    "Код - адамдарға арналған мәтін, компьютер оны тек орындайды. Әдемі жазыңыз!",
+    "Тапсырманы бастамас бұрын, оны қағазға псевдокод ретінде жазып көр.",
+    "Код жұмыс істемесе, резеңке үйрекке (не маған!) түсіндіріп көр: қате көбіне сөйлеп тұрғанда табылады.",
+    "Компилятордың бірінші қате хабарламасынан баста: қалғандары көбіне соның салдары.",
+    "printf пен print - ең қарапайым әрі ең күшті дебаггер. Айнымалының мәнін басып шығар!",
+    "Шешімді көшірме: 30 минут өзің ойлансаң, ол 3 сағат оқығаннан пайдалы.",
+    "Әр функция бір ғана іс істесін. Функция ұзын болса, оны бөл.",
+    "Шаршасаң, демал. Миың мәселені ұйықтап жатқанда да шешеді.",
+    "Айнымалыға түсінікті ат бер: x емес, height немесе coins.",
+    "check50-ге дейін өзің тексер: шеткі жағдайларды (0, теріс сан, бос жол) ұмытпа.",
+    "Флэш-карточкалармен күніне 10 минут терминдерді қайтала: аз-аздан, бірақ күнде.",
+    "Қиналсаң, «Кеңес» бөлімін аш, шешімді тек соңында қара.",
+    "Код - адамдарға арналған мәтін, компьютер оны тек орындайды. Әдемі жаз!",
   ];
 
   function botaSay(text, mood = "happy", opts) {
@@ -3786,15 +3787,15 @@ try{\n${code.replace(/<\/script/gi, "<\\/script")}\n}catch(e){__s("Қате: "+e
 
   // ---------- Математика: «Көмекші» батырмасы (көмекші өзі шықпайды, тек басқанда) ----------
   const MATH_HELP = {
-    lesson: ["Осы сабақта: «{h}». Алдымен интуицияны оқыңыз, қорытып шығаруды жауып қойып өзіңіз қайталап көріңіз.",
-      "Есептерде алдымен өзіңіз шешіп көріңіз. Қиын болса, «Кеңес» және «Келесі қадам» батырмаларын біртіндеп ашыңыз.",
-      "Формуланы жаттамаңыз: оның шартын және қайдан шыққанын түсініңіз. Жиі қателер бөлімін міндетті оқыңыз.",
-      "Қажет ұғым ұмыт болса, «Қысқаша еске салу» бөліміне оралыңыз: ол сабақтың өзінде жазылған."],
-    index: ["Пәнді таңдаңыз: пәндер бір-біріне байланбайды, кез келгенін ашып оқи беруге болады.",
+    lesson: ["Осы сабақта: «{h}». Алдымен интуицияны оқы, қорытып шығаруды жауып қойып өзің қайталап көр.",
+      "Есептерде алдымен өзің шешіп көр. Қиын болса, «Кеңес» және «Келесі қадам» батырмаларын біртіндеп аш.",
+      "Формуланы жаттама: оның шартын және қайдан шыққанын түсін. Жиі қателер бөлімін міндетті оқы.",
+      "Қажет ұғым ұмыт болса, «Қысқаша еске салу» бөліміне орал: ол сабақтың өзінде жазылған."],
+    index: ["Пәнді таңда: пәндер бір-біріне байланбайды, кез келгенін ашып оқи беруге болады.",
       "Жоғарыдағы мазмұннан пәнге тез өтуге болады. Әр пәнде сабақтарды 1, 2, 3 ретімен оқыған ыңғайлы."],
-    formulas: ["Пәнді таңдап немесе іздеу жолына сөз жазып, керек формуланы табыңыз. Әр формуланың шарты мен сабағына сілтеме бар."],
-    glossary: ["Терминді іздеңіз: қазақша да, ағылшынша да жұмыс істейді. Анықтаманың жанында қай сабақта түсіндірілгені көрсетілген."],
-    practice: ["Пәнді және қиындықты таңдап, «Серияны бастау» батырмасын басыңыз. Әр сайын сандар өзгереді.", "Қате болса, жауабын көрмей тұрып қайта ойланыңыз: кеңес пен қадамдық шешім өз қалауыңызбен ашылады."],
+    formulas: ["Пәнді таңдап немесе іздеу жолына сөз жазып, керек формуланы тап. Әр формуланың шарты мен сабағына сілтеме бар."],
+    glossary: ["Терминді ізде: қазақша да, ағылшынша да жұмыс істейді. Анықтаманың жанында қай сабақта түсіндірілгені көрсетілген."],
+    practice: ["Пәнді және қиындықты таңдап, «Серияны бастау» батырмасын бас. Әр сайын сандар өзгереді.", "Қате болса, жауабын көрмей тұрып қайта ойлан: кеңес пен қадамдық шешім өз қалауыңмен ашылады."],
   };
   function initMathHelper() {
     if (COURSE !== "math" || document.querySelector(".math-help-btn")) return;

@@ -3935,6 +3935,7 @@ a.cx-card:hover { transform: none; box-shadow: none; }
   .inv-cmp tr { margin: 0 0 10px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
   .content .inv-cmp tbody th { background: var(--surface-2); }
   .content .inv-cmp td { display: grid; grid-template-columns: 1.3em 1fr auto; gap: 6px; border-bottom: 1px solid var(--border); }
+  .inv-cmp td:not(.y, .h, .n)::before { content: ""; }   /* белгісі жоқ ұяшық («Баға»): мәтіні тар белгі бағанына түспейді */
   .inv-cmp td::after { content: attr(data-l); grid-column: 3; grid-row: 1; color: var(--muted); font-weight: 500; font-size: 13px; text-align: right; }
   .content .inv-cmp td:nth-child(2) { background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
 }
@@ -4913,6 +4914,7 @@ html.lite { --ink-blot: none; }
 .ao-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0 0 18px; }
 .ao-top h1 { margin: 0; }
 .ao-who { margin: 4px 0 0; color: var(--muted); }
+.has-js [data-ao-next]:empty { min-height: 76px; } @media (max-width: 620px) { .has-js [data-ao-next]:empty { min-height: 124px; } }   /* кабинет қойындыларының орны (ao-next.js) */
 .ao-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 16px; }
 .ao-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 12px; font: inherit; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
 .ao-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
@@ -5329,7 +5331,7 @@ body.has-bnav .topbar .nav > a.nv-r { display: none; }
   .bnav a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
   .bnav a.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
   .bnav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  body.has-bnav { padding-left: 84px; }
+  body.has-bnav, .has-js body:has(> .topbar):not([data-bnav="off"]) { padding-left: 84px; }   /* екіншісі: мәзір скриптпен салынғанша бет оңға секірмейді */
   body.has-bnav .math-help-btn { left: 100px; }
   body.has-bnav .cm-site { display: flex; }
   /* сол жақ панель енді 84px алады: мұқаба сөресі экран енімен емес, қалған енмен есептеледі, әйтпесе соңғы мұқаба экраннан шығып кетеді */
@@ -5658,9 +5660,11 @@ main.hh { display: block; padding: 16px 16px 32px; }
 
 /* ---------- Академия сабағының жолағы (main.js initLessonBar): артқа · орны мен прогресі · келесі ---------- */
 /* overflow-anchor: none - жабысқақ жолақ айналдыру «зәкірі» болмауы керек, әйтпесе беттің басына оралғанда бет бірнеше пиксельге жылжып қалады */
-.lbar { overflow-anchor: none; position: sticky; top: 64px; z-index: 9; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+.lbar { overflow-anchor: none; position: sticky; top: 64px; z-index: 9; display: grid; grid-template-columns: minmax(44px, 1fr) minmax(0, auto) auto; align-items: center; gap: 10px;
   margin: 0 0 14px; padding: 4px 8px; border-radius: 14px; border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+/* жолақты main.js беттің мәтіні көрінген соң қосады: орны (54 + 14 px) алдын ала сақталады, мәтін секірмейді */
+.has-js #main:is(.mk-lesson, .ac-lesson, .l3:not(.acx), .gd, .ce) > :first-child:not(.lbar) { margin-top: 68px; }
 .lbar a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 10px;
   color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
 .lbar a:hover { background: var(--surface-2); }
@@ -5669,6 +5673,7 @@ main.hh { display: block; padding: 16px 16px 32px; }
 .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .lb-pos { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .lb-pos:empty { display: none; }
+.lbar .lb-next { white-space: nowrap; } .lb-pos { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* тар экранда батырма екі жолға бөлініп, жолақ биіктемейді */
 .lb-pos b { color: var(--text); }
 .lb-bar { grid-column: 1 / -1; display: block; width: 100%; min-width: 80px; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
 .lb-bar i { display: block; height: 100%; background: var(--gold); }

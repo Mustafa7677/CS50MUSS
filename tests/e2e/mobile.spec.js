@@ -82,7 +82,7 @@ test("құралдар: Device Laboratory, null safety, коллекция ко�
   await dv.locator("[name=mode]").selectOption("expanded");
   await dv.locator("[name=h]").fill("48");
   await dv.locator("[name=scale]").selectOption("1.3");
-  await expect(dv.locator("[data-t] tr").first()).toContainText("≈80.1 dp");   // 8 әріп × 0,55 × 14 × 1,3; батырма 73 dp
+  await expect(dv.locator("[data-t] tr").first()).toContainText("≈80,1 dp");   // 8 әріп × 0,55 × 14 × 1,3; батырма 73 dp
   await dv.locator("[name=n]").fill("3");
   await expect(dv.locator("[data-n]")).toContainText("✓");
   await expect(dv.locator(".mb-dev.is-bad")).toHaveCount(0);

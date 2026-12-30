@@ -34,11 +34,11 @@
     try { html = await window.AO.fetchGated(path); }
     catch (e) {
       if (e.status === 401) return toLogin();
-      if (e.status === 403) return say(`<h1>Бұл бет әлі ашылмаған</h1><p>Мұғалім бұл сабақты сіздің класыңызға ашқан кезде осы жерде көрінеді.</p><p><a class="btn" href="${ROOT}student.html">Менің кабинетім</a></p>`);
+      if (e.status === 403) return say(`<h1>Бұл бет әлі ашылмаған</h1><p>Мұғалім бұл сабақты сыныбыңа ашқанда, осы жерде көрінеді.</p><p><a class="btn" href="${ROOT}student.html">Мектеп кабинеті</a></p>`);
       return say(`<h1>Бет жүктелмеді</h1><p>${esc(e.message || e)}</p><p><button class="btn" type="button" onclick="location.reload()">Қайталау</button></p>`);
     }
     try { html = await inlineGated(html); }
-    catch (e) { return say("<h1>Бет толық жүктелмеді</h1><p>Беттің кейбір бөлігі сізге әлі ашылмаған.</p>"); }
+    catch (e) { return say("<h1>Бет толық жүктелмеді</h1><p>Беттің кейбір бөлігі саған әлі ашылмаған.</p>"); }
     document.open();
     document.write(html);
     document.close();

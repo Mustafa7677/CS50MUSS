@@ -166,7 +166,7 @@ test("мұғалім панелі: бұрын берілген тапсырма�
   await page.locator('[data-t="assign"]').click();
   await expect(page.locator(".ao-assign-list")).toContainText("Әзірге тапсырма жоқ.");
   await page.locator('[data-form="assign"] button[type="submit"]').click();
-  await expect(page.locator("[data-cmsg]")).toHaveText("Бұл тапсырма бұл класқа бұрын берілген");
+  await expect(page.locator("[data-cmsg]")).toHaveText("Бұл тапсырма бұл сыныпқа бұрын берілген");
 });
 
 test("оқушы кабинеті: «Менің тапсырмаларым» - күйі осы құрылғыдағы прогрестен, сілтемелер; axe таза", async ({ page, context }) => {

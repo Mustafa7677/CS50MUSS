@@ -10,7 +10,7 @@
   2. Барлық беттегі навигацияны бірдей етеді.
   3. assets/data/lectures.js - лекциялар тізімі (прогресс панелі үшін).
   4. assets/data/search-index.js - бүкіл сайт бойынша іздеу индексі.
-  5. glossary.html - лекциялардағы терминдерден қазақша–ағылшынша сөздік.
+  5. glossary.html - лекциялардағы терминдерден қазақша-ағылшынша сөздік.
   6. Сандардың ЖАЛҒЫЗ дерекқөзі: site_stats (compute_stats). Беттерде <!--n:КІЛТ-->мән<!--/n--> белгілері, мета-сипаттамалар
      (DESC_TEMPLATES), README.md және курстар витринасы осыдан толтырылады.
 Скрипт идемпотентті: қайта-қайта іске қоса беруге болады.
@@ -97,7 +97,7 @@ GLYPHS = {
 }
 CATALOG = [
     {"id": "x", "code": "CS50x", "href": "lectures.html", "c": "#087a96", "c2": "#0a4c7a", "title": "Информатикаға кіріспе",
-     "desc": "Бағдарламалау әлеміне ең жақсы кіру есігі: алгоритмдерден веб пен жасанды интеллектке дейін.",
+     "desc": "Бағдарламалауды нөлден бастайтын курс: алгоритмдерден веб пен жасанды интеллектке дейін.",
      "tags": ["Scratch", "C", "Python", "SQL", "HTML/CSS/JS", "Flask"], "state": "ready"},
     {"id": "python", "code": "CS50P", "href": "python/", "c": "#3776ab", "c2": "#1d3f66", "title": "Python бағдарламалау",
      "desc": "Python-ды нөлден тереңге: функциялар, ерекше жағдайлар, кітапханалар, тесттер, тұрақты өрнектер, ООП.",
@@ -409,7 +409,7 @@ def license_ld(kind, title, url, lang="kk"):
     else:
         base.update({"license": SITE_URL + "copyright.html", "isBasedOn": HARVARD_URL, "copyrightHolder": TEAM_ORG,
                      "copyrightYear": TEAM["year"], "copyrightNotice": f"{TEAM_COPY} (бағдарлама, дизайн, авторлық материалдар). Harvard CS50 бейімдеулері: CC BY-NC-SA 4.0."})
-    return json.dumps(base, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(base, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 ORG_LD = {"@type": "Organization", "name": "AO17", "url": SITE_URL, "logo": SITE_URL + "assets/img/icon-192.png",
@@ -431,7 +431,7 @@ def extra_ld(rel, title, desc, url):
               "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "inLanguage": "kk"}}
     if m.group(1) in COURSES:
         course["isBasedOn"] = HARVARD_URL
-    return json.dumps(course, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(course, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 # Жабық платформаның беттері (кіру, мұғалім панелі, оқушы кабинеті): Content-Security-Policy.
@@ -524,7 +524,7 @@ def nav_block(prefix, active, course=None):
         <a href="{home}"{' class="active"' if active == "index" else ''}>Лекциялар</a>
         <button class="search-open" type="button" aria-keyshortcuts="Control+K"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><span class="label">Іздеу</span><kbd aria-hidden="true">Ctrl K</kbd></button>
         <button class="prefs-open" type="button" aria-label="Аа - оқу баптаулары" title="Оқу баптаулары">Аа</button>
-        <button class="theme-toggle" type="button" aria-label="Түсті ауыстыру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
+        <button class="theme-toggle" type="button" aria-label="Күндізгі не түнгі режим" title="Күндізгі не түнгі режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg></button>
         <a class="profile-open{' active' if active == 'profile' else ''}" href="{prefix}profile.html" aria-label="Менің кабинетім" title="Менің кабинетім"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
       </nav>"""
 
@@ -558,7 +558,7 @@ def footer_block(p):
         f'<p>AO17 платформасының тәуелсіз бағдарламалық жасақтамасы, дизайны және авторлық оқу материалдары командаға тиесілі: {TEAM_NAMES}. <a href="{p}team.html">Команда</a></p>'
         '<p>Harvard CS50 курстарының бастапқы материалдары мен олардың қазақша бейімдеулері тиісті Creative Commons лицензиясының талаптарына сәйкес таратылады. '
         'Қазақша аудармалардың авторы: Sagid Mustafa.</p>'
-        '<p>AO17 — Harvard University-ден тәуелсіз жоба.</p>'
+        '<p>AO17 - Гарвард университетінен тәуелсіз жоба.</p>'
         '<p class="ft-src">Түпнұсқа (Harvard CS50): '
         '<a href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">CS50x</a> · '
         '<a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener">CS50P</a> · '
@@ -627,13 +627,32 @@ def nobreak(s):
     return s[:a] + "".join(out) + s[z:]
 
 
+# Навигациялық жол («AO17 › бет») түбір беттерде HTML-дің өзінде тұрады: main.js (initCrumbs) кейін қосса, баяу желіде бүкіл бет төмен секіреді.
+# Скрипт дайын жолды қайталамайды; мәтіні - беттің h1 тақырыбы, скрипттегідей 42 таңбаға дейін.
+CRUMB_SKIP = {"index.html", "404.html", "offline.html", "lectures.html", "login.html", "admin.html", "control.html"}
+
+
+def static_crumbs(s, rel):
+    if "/" in rel or rel in CRUMB_SKIP:
+        return s
+    s = re.sub(r'\n[ \t]*<nav class="crumbs"[^>]*>.*?</nav>', "", s, count=1, flags=re.S)
+    m = re.search(r'\n([ \t]*)<(?:article|main|div)\b[^>]*\bid="main"[^>]*>', s)
+    h = re.search(r"<h1\b[^>]*>(.*?)</h1>", s[m.end():], re.S) if m else None
+    if not h:
+        return s
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip()
+    t = t if len(t) <= 42 else t[:41].rstrip() + "…"
+    return (s[:m.end()] + f'\n{m.group(1)}  <nav class="crumbs" aria-label="Навигациялық жол"><ol><li><a href="index.html">AO17</a></li>'
+            f'<li><span aria-current="page">{html.escape(t, quote=False)}</span></li></ol></nav>' + s[m.end():])
+
+
 def process_page(path, prefix, active):
     s = path.read_text(encoding="utf-8")
-    title = re.search(r"<title>(.*?)</title>", s, re.S).group(1).strip()
+    title = html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1).strip())   # беттегі мәтін экрандалған: head_block оны қайта экрандайды
     m = re.search(r'<meta name="description" content="([^"]*)">', s)
     rel = path.relative_to(ROOT).as_posix()
     own = re.match(rf"({OWN_RE})/", rel)
-    desc = m.group(1) if m else (("Ағылшын тілі A0-C1: авторлық оқу курсы, жаттығулар мен сөздік." if own.group(1) == "en" else "Математика: авторлық оқу курсы, қорытып шығарулар, есептер мен формулалар." if own.group(1) == "math" else f"{OWN_COURSES[own.group(1)]['short']} бағдарламалау: авторлық оқу курсы, тесттер мен жаттығулар.") if own
+    desc = html.unescape(m.group(1)) if m else (("Ағылшын тілі A0-C1: авторлық оқу курсы, жаттығулар мен сөздік." if own.group(1) == "en" else "Математика: авторлық оқу курсы, қорытып шығарулар, есептер мен формулалар." if own.group(1) == "math" else f"{OWN_COURSES[own.group(1)]['short']} бағдарламалау: авторлық оқу курсы, тесттер мен жаттығулар.") if own
                                  else "Гарвардтың CS50 курсы қазақ тілінде: лекциялар, тесттер, тапсырмалар.")
     url = SITE_URL + ("" if rel == "index.html" else rel)
     og = f"assets/img/og/{path.stem}.jpg" if rel.startswith("lectures/") else "assets/img/og.jpg"
@@ -667,7 +686,7 @@ def process_page(path, prefix, active):
     block = head_block(prefix, title, desc, url, og if (ROOT / og).exists() else "assets/img/og.jpg", kind, extra_ld(rel, title, desc, url),
                        platform_csp() if rel in PLATFORM_PAGES else "", page_lang(rel))
     if "<!-- build:head -->" in s:
-        s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", block, s, flags=re.S)
+        s = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", lambda _: block, s, flags=re.S)
     else:
         s = s.replace("</title>", "</title>\n  " + block, 1)
     if "<!-- build:academy-code" in s:
@@ -721,6 +740,7 @@ def process_page(path, prefix, active):
                   '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>')
     if rel.startswith("academy/"):
         s = nobreak(s)
+    s = static_crumbs(s, rel)
     path.write_text(s, encoding="utf-8")
     return s
 
@@ -804,12 +824,13 @@ def quiz_questions(name, s, meta):
 
 
 def build_cheatsheet(entries):  # entries: (meta, ul, course)
-    """Әр лекцияның «Қорытынды» бөлімінен бір беттік шпаргалка."""
+    """Әр лекцияның «Қорытынды» бөлімінен бір беттік қысқа конспект."""
     tpl = (ROOT / "about.html").read_text(encoding="utf-8")
     top = tpl[:tpl.index('<div class="layout')]
     top = re.sub(r"<!-- build:head -->.*?<!-- /build:head -->", "", top, flags=re.S)
-    top = re.sub(r"<title>.*?</title>", "<title>Шпаргалка - AO17</title>", top)
-    top = top.replace('<meta name="author"', '<meta name="description" content="AO17: ' + FLAT["courses_word"] + ' курстың қысқаша конспектісі бір бетте, басып шығаруға ыңғайлы.">\n  <meta name="author"', 1)
+    top = re.sub(r"<title>.*?</title>", "<title>Қысқа конспект - AO17</title>", top)
+    top = re.sub(r'  <meta name="description"[^>]*>\n', "", top)
+    top = top.replace('<meta name="author"', '<meta name="description" content="AO17: ' + FLAT["courses_word"] + ' курстың қысқа конспектісі бір бетте, басып шығаруға ыңғайлы.">\n  <meta name="author"', 1)
     foot = tpl[tpl.index("  <footer"):]
     cards = "\n".join(
         f'''      <section class="cs-card" id="{(c + "-" if c != "x" else "") + m["id"]}" data-c="{c}">
@@ -820,9 +841,9 @@ def build_cheatsheet(entries):  # entries: (meta, ul, course)
     page = top + f"""<div class="layout single wide">
     <article class="content cheatsheet">
       <div class="lecture-head">
-        <div class="num">Шпаргалка</div>
+        <div class="num">Қысқа конспект</div>
         <h1>Барлық курс бір бетте</h1>
-        <p>{FLAT['Courses_word']} курстың әр лекциясының ең маңызды ұғымдары мен синтаксисі. Емтиханға не тапсырмаға дайындалғанда қолданыңыз. Курсты таңдап, тек сол курсты басып шығаруға болады.</p>
+        <p>{FLAT['Courses_word']} курстың әр лекциясының ең маңызды ұғымдары мен синтаксисі. Емтиханға не тапсырмаға дайындалғанда аш. Курсты таңдап, тек сол курсты басып шығаруға болады.</p>
         <button type="button" class="btn gold cs-print" onclick="print()">🖨 Басып шығару / PDF</button>
       </div>
       <div class="seg cs-courses" role="group" aria-label="Курс"><button type="button" data-c="x" class="on">CS50x</button><button type="button" data-c="python">CS50P</button><button type="button" data-c="sql">SQL</button><button type="button" data-c="ai">AI</button><button type="button" data-c="web">Web</button><button type="button" data-c="cpp">C++</button><button type="button" data-c="java">Java</button><button type="button" data-c="en">English</button><button type="button" data-c="all">Барлығы</button></div>
@@ -896,7 +917,8 @@ def build_glossary(terms):
     tpl = (ROOT / "about.html").read_text(encoding="utf-8")
     top = tpl[:tpl.index('<div class="layout')]
     top = re.sub(r"<title>.*?</title>", "<title>Терминдер сөздігі - AO17</title>", top)
-    top = top.replace('<meta name="author"', '<meta name="description" content="Информатика терминдерінің қазақша–ағылшынша сөздігі: CS50 лекцияларынан жиналған.">\n  <meta name="author"', 1) if 'name="description"' not in top else top
+    top = re.sub(r'  <meta name="description"[^>]*>\n', "", top)   # үлгінің (about.html) сипаттамасы емес, осы беттікі
+    top = top.replace('<meta name="author"', '<meta name="description" content="Информатика терминдерінің қазақша-ағылшынша сөздігі: сайттағы курстардың лекцияларынан жиналған.">\n  <meta name="author"', 1) if 'name="description"' not in top else top
     foot = tpl[tpl.index("  <footer"):]
     page = top + f"""<div class="layout single">
     <article class="content glossary">
@@ -905,7 +927,7 @@ def build_glossary(terms):
         <h1>Терминдер сөздігі</h1>
         <p>{FLAT['Courses_word']} курстағы <!--n:terms-->{len(items)}<!--/n--> термин: қазақшасы, ағылшыншасы және алғаш түсіндірілген жері. Курс бойынша сүзуге болады.</p>
       </div>
-      <div class="g-search"><input type="search" placeholder="Терминді іздеңіз: массив, pointer, хэш..." autocomplete="off" aria-label="Терминді іздеу"><span class="g-count"></span></div>
+      <div class="g-search"><input type="search" placeholder="Терминді ізде: массив, pointer, хэш..." autocomplete="off" aria-label="Терминді іздеу"><span class="g-count"></span></div>
       <nav class="g-letters">{"".join(f'<a href="#l-{i + 1}">{html.escape(l)}</a>' for i, l in enumerate(letters))}</nav>
 {chr(10).join(rows)}
     </article>
@@ -999,6 +1021,7 @@ def flat_stats(st):
     n_ac = len(academy_build.RG.entries())
     f["academies"], f["academies_word"] = str(n_ac), academy_build.AC.kk_num(n_ac)
     f["Academies_word"] = f["academies_word"][:1].upper() + f["academies_word"][1:]
+    f["math_subjects"] = str(len(math_plan.SUBJECTS))
     f["tech_academies"] = str(len(academy_build.AC.ACADEMIES))
     # сегіз форматты сабақтар (tools/academy/wings): about.html, schools.html, partners.html
     WK = academy_build.WX.WK
@@ -1024,16 +1047,17 @@ def fill_numbers(text):
 
 # Мета-сипаттамаларда HTML-түсініктеме жұмыс істемейді, сондықтан үлгі осында; {кілт} - flat_stats кілті.
 SITE_DESC = ("{academies} академия, {courses} курс, {lect} лекция, {quiz} тест сұрағы: бағдарламалау, математика, ағылшын тілі, IELTS, SAT, технология, мансап, бизнес, дизайн, ғылым және қаржы қазақ тілінде. "
-             "Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге жабық платформа. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.")
+             "Гарвардтың CS50 курстарының аудармасы, браузерде орындалатын тапсырмалар, мектептерге арналған кабинет. Тегін. Harvard CS50 аудармалары (Sagid Mustafa) CC BY-NC-SA 4.0; дербес құралдар мен авторлық курстар авторлық құқықпен қорғалған.")
 DESC_TEMPLATES = {
     "index.html": SITE_DESC,
     "platform.html": "AO17 платформасы туралы: Алаш бастаған білім жолы, төрт қағида, {academies} академия, команда, мұғалімге арналған құралдар және жаңалықтар.",
     "exam.html": "AO17 курсының қорытынды емтиханы: {exam_q} сұрақ, {exam_min} минут, барлық {lect_x} лекция. Нәтиже апталар бойынша талданып, сертификатқа жазылады.",
-    "map.html": "AO17 курсының картасы: {lect_x} лекция, тақырыптар және сіздің прогресіңіз.",
+    "map.html": "AO17 курсының картасы: {lect_x} лекция, тақырыптар және сенің прогресің.",
     "cpp/index.html": "C++ бағдарламалау: авторлық қазақша курс. Жад пен көрсеткіштер, ООП, STL, шаблондар және өз жобаң. {lect_cpp} лекция, тесттер, жаттығулар.",
     "java/index.html": "Java бағдарламалау: авторлық қазақша курс. Нысандар, интерфейстер, Collections, Stream API, көп ағын және өз жобаң. {lect_java} лекция, тесттер, жаттығулар.",
-    "en/index.html": "Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. 24 сабақ, деңгей анықтау тесті.",
-    "math/index.html": "Математика: авторлық қазақша курс. 25 пән: Linear Algebra, Calculus, Probability Theory, Discrete Mathematics, Number Theory, Topology және т.б. Қорытып шығарулар, шешілген мысалдар, интерактивті есептер.",
+    "en/index.html": "Ағылшын тілі A0-C1: авторлық қазақша курс. Грамматика, сөздік, оқу, жазу, тыңдау мен айту жаттығулары, IT-ағылшын. {lect_en} сабақ, деңгей анықтау тесті.",
+    "math/index.html": "Математика: авторлық қазақша курс. {math_subjects} пән: Linear Algebra, Calculus, Probability Theory, Discrete Mathematics, Number Theory, Topology және т.б. Қорытып шығарулар, шешілген мысалдар, интерактивті есептер.",
+    "math/formulas.html": "Математика формулаларының анықтамалығы: {math_subjects} пән бойынша іздеу, шарттары және сабаққа сілтеме.",
 }
 INDEX_LD = "Гарвард университетінің CS50x курсы қазақ тілінде: {lect_x} лекция, тесттер, тапсырмалар, интерактив визуализациялар."
 
@@ -1154,7 +1178,7 @@ def main():
             terms += glossary_terms(name, s, labeled, code)
             quiz += [dict(q, c=code) for q in quiz_questions(name, s, meta)]
             sm = re.search(r'<h2 id="summary">.*?</h2>\s*(?:<p>(?:(?!</p>).)*</p>\s*)?(<ul>.*?</ul>|<table>.*?</table>)', s, re.S)
-            if sm and code != "math":  # math: формулалар TeX; шпаргалка беті KaTeX жүктемейді
+            if sm and code != "math":  # math: формулалар TeX; қысқа конспект беті KaTeX жүктемейді
                 sheets.append((meta, sm.group(1), code))
             course_pages.append(meta["url"])
         if (ROOT / code / "index.html").exists():

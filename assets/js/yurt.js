@@ -172,7 +172,7 @@
     ctx.save(); ctx.translate(cx, base); ctx.scale(K, K); ctx.translate(-cx, -base);   // үй кадрды толтырады
     // кереге: 6 панель; түсі - қай академияда өскені
     var built = clamp((st.total - 0) / 30, 0, 1) * 6, panels = Math.ceil(built - 1e-9), colors = panelColors(st, Math.max(1, panels)), pw = Ww / 6;
-    ctx.fillStyle = "rgba(22,17,12,.5)"; ctx.fillRect(cx - Ww / 2, ty, Ww, Hw); if (panels < 6) { ctx.save(); ctx.setLineDash([10, 9]); ctx.strokeStyle = "rgba(191,162,118,.4)"; ctx.lineWidth = 2; ctx.strokeRect(cx - Ww / 2, ty, Ww, Hw); ctx.restore(); }
+    ctx.fillStyle = "rgba(22,17,12,.5)"; ctx.fillRect(cx - Ww / 2, ty, Ww, Hw); if (panels < 6) { ctx.save(); ctx.setLineDash([10, 9]); ctx.strokeStyle = "rgba(214,184,132,.75)"; ctx.lineWidth = 3; ctx.strokeRect(cx - Ww / 2, ty, Ww, Hw); ctx.restore(); }
     for (i = 0; i < panels; i++) {
       var part = clamp(built - i, 0, 1), px = cx - Ww / 2 + i * pw, ph2 = Hw * part, py = base - ph2;
       ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph2); ctx.clip();
@@ -237,7 +237,8 @@
         ctx.lineWidth = 2; ctx.strokeStyle = lit ? "rgba(255,240,210,.8)" : "rgba(123,105,69,.6)"; ctx.beginPath(); ctx.ellipse(rcx, rcy, rx * .62, ry * .62, 0, 0, 6.2832); ctx.stroke();
       }
     } else {
-      ctx.fillStyle = "rgba(191,162,118,.55)"; ctx.beginPath(); ctx.arc(cx, ty - 120, 5, 0, 6.2832); ctx.fill();
+      // төбе әлі жоқ: болашақ сұлбасы үзік сызықпен
+      ctx.save(); ctx.setLineDash([12, 10]); ctx.strokeStyle = "rgba(214,184,132,.75)"; ctx.lineWidth = 3; roofPath(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(rcx, rcy, rx, ry, 0, 0, 6.2832); ctx.stroke(); ctx.restore();
     }
     // Ақ үй: туы мен жылтыраған қақпа
     if (sg.i >= 5) {
@@ -284,7 +285,7 @@
       var bar = $("yurt-bar"); bar.style.width = sg.pct + "%"; bar.parentNode.setAttribute("aria-valuenow", sg.pct);
       // Бос орынды бөлісуге шақырмаймыз: сурет пен бөлісу бірінші кезеңнен бастап; оған дейін негізгі батырма - сабақ
       $("yurt-acts").hidden = !sg.i; $("yurt-go").className = "btn " + (sg.i ? "secondary" : "gold");
-      $("yurt-light").textContent = !sg.i ? "Салынатын үйіңнің сызбасы. " + sg.left + " әрекеттен кейін кереге тұрғызылады" : st.streak > 0 ? st.streak + " күн қатарынан: шаңырақ жарқырап тұр" : "Шаңырақ тыныш. Бүгін бір әрекет жасасаң, от тұтанады";
+      $("yurt-light").textContent = !sg.i ? "Салынатын үйіңнің сызбасы. " + sg.left + " әрекеттен кейін кереге тұрғызылады" : st.streak > 0 ? st.streak + " күн қатарынан" + (sg.i >= 3 ? ": шаңырақ жарқырап тұр" : " оқып келесің. Шаңырақ орнаса, жарқырап тұрады") : "Шаңырақ тыныш. Бүгін бір әрекет жасасаң, от тұтанады";
       cv.setAttribute("aria-label", "Қазақ үйі: «" + sg.name + "», " + st.total + " әрекет, " + st.streak + " күн қатарынан");
       [["prog", st.prog], ["eng", st.eng], ["math", st.math], ["lab", st.lab || 0], ["acad", st.acad || 0]].forEach(function (p) { var e = $("yurt-" + p[0]); if (e) e.textContent = p[1]; });
       var dn = $("yurt-demo"); if (dn) dn.hidden = !demo;

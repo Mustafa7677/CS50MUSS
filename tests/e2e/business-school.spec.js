@@ -101,7 +101,7 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
     await a.locator("[data-add] [name=pain]").selectOption(i < 4 ? "5" : "2");
     await a.getByRole("button", { name: "Қосу" }).click();
   }
-  await expect(a.locator("[data-sum]")).toHaveText("10 сұхбат · орташа ауырлық 3.2 · ауыр деп бағалағандар (4-5): 4 (40%) · Он сұхбат бар ✓");
+  await expect(a.locator("[data-sum]")).toHaveText("10 сұхбат · орташа ауырлық 3,2 · ауыр деп бағалағандар (4-5): 4 (40%) · Он сұхбат бар ✓");
   await a.getByRole("button", { name: "Оқушы 10: өшіру" }).click();
   await expect(a.locator("[data-sum]")).toContainText("9 сұхбат");
   await a.locator("[data-add] [name=who]").fill("Оқушы 10");
@@ -142,9 +142,9 @@ test("құралдар 1-6: мәселе, сұхбат журналы, құнд�
   a = page.locator(".mk-app");
   await a.locator("[name=arpu]").fill("15000"); await a.locator("[name=gm]").fill("80"); await a.locator("[name=churn]").fill("4"); await a.locator("[name=cac]").fill("36000");
   const kp = a.locator("[data-k] p");
-  await expect(kp.nth(0)).toContainText(/12\s000 ₸/);
+  await expect(kp.nth(0)).toContainText(/12\s000\s₸/);
   await expect(kp.nth(1)).toContainText("25 ай");
-  await expect(kp.nth(2)).toContainText(/300\s000 ₸/);
+  await expect(kp.nth(2)).toContainText(/300\s000\s₸/);
   await expect(kp.nth(3)).toContainText("8,33");
   await expect(kp.nth(4)).toContainText("3 ай");
   await a.locator("[name=cac]").fill("400000");
@@ -176,14 +176,14 @@ test("құралдар 7-12: MVP, воронка, арналар, қаржы ж�
   const last = a.locator("tbody tr").last();
   const name = await last.locator("[data-n]").inputValue();
   for (const k of ["i", "c", "e"]) await last.locator(`[data-${k}]`).fill("9");
-  await expect(last.locator("[data-ice]")).toHaveText("9.0");
+  await expect(last.locator("[data-ice]")).toHaveText("9,0");
   await expect(a.locator("[data-o] li").first()).toContainText(`«${name}»`);
 
   // 10. қаржы жоспары: 24 ай, шығынсыздық айы, runway; шығын көп болса - ескерту
   await page.goto("academy/business/b10.html");
   a = page.locator(".mk-app");
   await a.locator("[name=cash]").fill("400000"); await a.locator("[name=rev]").fill("30000"); await a.locator("[name=g]").fill("15");
-  await expect(a.locator("[data-k] p").nth(0)).toContainText(/45\s000 ₸/);
+  await expect(a.locator("[data-k] p").nth(0)).toContainText(/45\s000\s₸/);
   await expect(a.locator("[data-k] p").nth(3)).toContainText("4-ай");
   await expect(a.locator("[data-t] tr")).toHaveCount(24);
   await a.locator("[name=cash]").fill("50000"); await a.locator("[name=g]").fill("0");

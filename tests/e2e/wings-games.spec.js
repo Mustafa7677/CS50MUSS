@@ -394,8 +394,8 @@ test("сабақ қозғалтқышы: «Құрал» қанаты бір ба
   await page.goto("academy/business/b06.html");
   await expect(page.locator(".wg-tq")).toContainText("«Сынап көр»");
   const N = (n) => page.locator(`#tool [name="${n}"]`), up = async () => !!((((await fmt(page)).w || {}).b06 || {}).t);
-  await N("cac").fill("20000"); await N("churn").fill("2");
-  await page.clock.runFor(2000);
+  for (const [n, v] of [["arpu", "15000"], ["gm", "60"], ["cac", "20000"], ["churn", "2"]]) await N(n).fill(v);
+  await page.clock.runFor(130000);
   expect(await up()).toBe(false);   // екі тапсырма шешілді, үшіншісі қалды
   await N("cac").fill("1000000");
   await page.clock.runFor(2000);

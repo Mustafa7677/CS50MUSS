@@ -12,6 +12,7 @@ test("ағылшынша кіру беті: lang, inLanguage, Code Exam Academy 
   await expect(page.locator("#main")).toHaveAttribute("lang", "en");
   await expect(page.locator("h1")).toHaveText("Learn to code by running it, in your browser");
   await expect(page.locator('.lecture-head a[href="academy/codeexam/index.html"]')).toBeVisible();
+  await expect(page.locator("#main")).not.toContainText("No account is needed to learn");   // лекциялар мен құралдарға аккаунт керек (tools/gate.py)
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
   expect(ld.inLanguage).toBe("en");
   await expect(page.locator('footer a[href="international.html"]')).toHaveText("AO17 in English");

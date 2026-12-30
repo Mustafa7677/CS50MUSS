@@ -365,7 +365,7 @@ def codeexam():
     (m1, (t1, _), ls1), (m2, (t2, _), ls2) = CE.MODULES
     route = dict(title="Five stations", src="AO17 Code Exam Academy: the five stations of every lesson (the academy's own data)", lay="c", cam="1 1.05 0 0 6 -6",
                  kicker="Every lesson", h="Five stations, two modules", art=route_art(stops, "road"),
-                 lead=f"Module {m1}, {t1}: {len(ls1)} lessons. Module {m2}, {t2}: {len(ls2)} lessons. Every lesson walks the same five stations, from one rule to spaced review.")
+                 lead=f"Module {m1}, {t1}: {len(ls1) - 1} lessons and an exam. Module {m2}, {t2}: {len(ls2) - 1} lessons and an exam. Every lesson walks the same five stations, from one rule to spaced review.")
     return dict(
         id="codeexam", name="Code Exam Academy", drone=[55, 82.4, 110],
         desc="AO17 Code Exam Academy film: one statement at a time, a trace table that marks where your model splits from the machine, the best-so-far box and the five stations of every lesson.",

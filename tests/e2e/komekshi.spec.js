@@ -40,6 +40,8 @@ test("шығу парағы екеу, бақылау жұмысы A мен B, Қ
   await km.getByRole("button", { name: "Дайындау" }).click();
   await expect(km.locator(".km-exit")).toHaveCount(2);
   await expect(km.locator(".km-exit").first().locator(".km-qs > li")).toHaveCount(3);
+  const sheets = async () => (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+  expect(((await sheets()).match(/\/Type\s*\/Page[^s]/g) || []).length).toBe(2);   // екі парақша бір А4-те, екінші бет - жауап кілті
   await km.locator("input[name=kind][value=test]").check();
   await km.getByRole("button", { name: "Дайындау" }).click();
   await expect(km.locator(".km-dh h2")).toHaveText(["Бақылау жұмысы · A нұсқа", "Бақылау жұмысы · B нұсқа"]);
@@ -59,6 +61,7 @@ test("Мұғалім беті көмекшіге апарады; 360px; axe та
   const page = await ctx.newPage();
   await page.goto("teacher.html");
   await expect(page.locator('.t-km a[href="komekshi.html"]')).toBeVisible();
+  await expect(page.locator('.t-km a[href="komekshi.html?lesson=business/b01"], .t-km a[href="academy/business/b01.html?taqta=1"]')).toHaveCount(2);
   await page.goto("komekshi.html");
   const km = page.locator(".km");
   await expect(km.locator("[name=topic] option").first()).toBeAttached();
@@ -87,6 +90,12 @@ test("академия сабағы: ?lesson= бірден жоспар ашад
   await expect(sheet.locator(".km-qr svg")).toBeVisible();
   await expect(km.locator('.km-links a[href$="academy/business/b01.html?taqta=45"]')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("ao17:komekshi"))).toBeNull();
+  // ҚМЖ: бағалау мен ресурстар бағаны бар; бөлім мен мақсаттың коды бос, түзету батырмасынсыз да жазылады
+  await expect(sheet.locator("thead th")).toHaveText(["Кезең, уақыт", "Педагогтің әрекеті", "Оқушының әрекеті", "Бағалау", "Ресурстар"]);
+  const goal = sheet.getByRole("textbox", { name: "Оқу бағдарламасына сәйкес оқыту мақсаты (коды)" });
+  await expect(goal).toHaveText("");
+  await goal.click(); await page.keyboard.type("9.1.2.3");
+  await expect(goal).toHaveText("9.1.2.3");
   // Түзету баспаға сол күйі шығады
   await km.getByRole("button", { name: "Мәтінін түзету" }).click();
   await sheet.locator("h2").click();
@@ -149,4 +158,35 @@ test("жоспардағы кілттің әрпі тақтадағы дұрыс
   }
   await page.goto("komekshi.html?lesson=foo/bar");
   await expect(page.locator(".km-msg")).toContainText("табылмады");
+});
+
+test("жарияланған сайт, кірмеген мұғалім: курстар жабық, себебі мен кіру сілтемесі айтылады, академиядан бәрі жасалады", async ({ page }) => {
+  await page.addInitScript(() => { window.AO_GATED = ["assets/data/quiz.js"]; });   // tools/gate.py dist-те осылай қояды
+  await page.route("**/assets/data/quiz.js", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.goto("komekshi.html");
+  const km = page.locator(".km");
+  await expect(page.locator("[data-ready]")).toBeAttached();
+  await expect(km.locator("[name=course]")).toHaveValue(/^a:/);
+  expect(await km.locator("optgroup").last().evaluate((g) => [g.label, g.disabled])).toEqual(["Курстар - кіру керек", true]);
+  await expect(km.locator(".km-lock")).toContainText("мұғалім ашқан аккаунтпен ашылады");
+  await expect(km.locator('.km-lock a[href*="login.html"]')).toBeVisible();
+  await km.getByRole("button", { name: "Дайындау" }).click();
+  await expect(km.locator(".km-out .km-qs > li").first()).toBeVisible();
+  await expect(km.locator(".km-msg")).not.toContainText("сұрақ жоқ");
+});
+
+test("қағаз: атаулы бет тек сертификатта - жатық, жиексіз, бір парақ; сабақ пен үй тапсырмасының QR-парағы тік А4", async ({ page }) => {
+  const print = async () => { const s = (await page.pdf({ preferCSSPageSize: true })).toString("latin1"); return [...s.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/g)].map((m) => (+m[1] > +m[2] ? "жатық" : "тік")); };
+  await page.goto("certificate.html");
+  expect(await print()).toEqual(["жатық"]);
+  await page.goto("academy/business/b01.html");
+  expect(new Set(await print())).toEqual(new Set(["тік"]));
+  await page.goto("auyl.html?lesson=business/b01#give");
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.locator("[data-au-form] [name=m]").fill("Дәптерге үш мысал жаз");
+  await page.locator("[data-au-form] [type=submit]").click();
+  await expect(page.locator(".au-qrimg svg")).toBeVisible();
+  await expect(page.locator("[data-au-qr] .au-qn")).toHaveText("Дәптерге үш мысал жаз");
+  await page.evaluate(() => document.body.classList.add("au-printing"));
+  expect(await print()).toEqual(["тік"]);
 });

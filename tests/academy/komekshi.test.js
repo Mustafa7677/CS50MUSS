@@ -84,6 +84,12 @@ test("сабақ жоспары: әр академияның әр сабағын
     assert.ok(P.goal && P.mat.length && P.easy.length && P.hard.length && P.home.length, at);
     assert.ok(fs.existsSync(path.join(ROOT, P.url)), at + ": " + P.url);
     assert.ok(P.exit.length <= 3 && P.exit.every((q) => q[1][q[2]]), at);
+    assert.ok(P.rows.every((r) => r.length === 8 && r[7].startsWith(P.url)), at + ": бағалау, ресурс және мекенжайы");
+    // Тізбектегі нүктелер қосарланбайды («time.; Only», «for one..»); мұғалімге «сіз» деп айтылады; сан мен бірлік арасы таза
+    const say = [...P.rows.map((r) => r[2]), ...P.easy, ...P.hard, ...P.mat].join("\n");
+    assert.ok(!/\.;|[^.]\.\.(?![.\d])|;\.(?!\.)/.test(say), at + ": " + (say.match(/.{20}(?:\.;|[^.]\.\.(?![.\d])|;\.).{0,20}/) || [""])[0]);
+    assert.ok(/^Мақсатты оқытыңыз/.test(P.rows[0][2]) && P.mat[0].endsWith("жүктеп алыңыз"), at);
+    assert.ok(!/жауабы \d{4,}| \)/.test(say), at);
     const h = K.sheetHtml(P, {}, PLAN[aid].kk);
     assert.ok(!/undefined|\[object|[—–]|:\d\d\.\d/.test(h), at + ": " + (h.match(/.{30}(?:undefined|\[object|[—–]).{30}/) || [""])[0]);
     if (L.w) wings++; else plain++;
@@ -97,6 +103,19 @@ test("жоспар қадамдары «Тақта режимімен» бір: 
   assert.ok(P.rows.some((r) => r[2].includes(L.w.f[0])) && P.rows.some((r) => r[4] === L.w.s[3]));
   const N = PLAN.security.lessons[0], S = K.wingPlan("security", N, 45, C);
   assert.ok(!/фильм|комикс|жағдаят/i.test(JSON.stringify(S.rows)));
+});
+
+test("ҚМЖ пішіні: бағандардың реті, мұғалім толтыратын бос жолдар ештеңе ойдан қоспайды", () => {
+  const cols = (h) => [...h.matchAll(/<th scope="col">([^<]+)/g)].map((x) => x[1]), want = ["Кезең, уақыт", "Педагогтің әрекеті", "Оқушының әрекеті", "Бағалау", "Ресурстар"];
+  const sheet = K.sheetHtml(K.wingPlan("business", PLAN.business.lessons[0], 45, C), { teacher: "А. <b>", date: "2027-01-15" }, "Бизнес");
+  const course = K.render("plan", { cls: "7А" }, K.pick(BANK, "x", ["lectures/week-0.html"], 5, 9), { label: "0-апта", title: "0-апта" }, 9);
+  for (const h of [sheet, course]) {
+    assert.deepStrictEqual(cols(h), want);
+    for (const l of ["Бөлім", "Қатысқандар / қатыспағандар", "Оқу бағдарламасына сәйкес оқыту мақсаты (коды)"]) assert.ok(h.includes(`contenteditable="true" role="textbox" spellcheck="false" aria-label="${l}"></span>`), l);
+  }
+  assert.ok(sheet.includes("15.01.2027") && sheet.includes("А. &lt;b&gt;"));
+  assert.ok(K.lessonPlan({ title: "t" }, new Array(6).fill({ q: "" }), 45).criteria.some((x) => x === "Кемінде 5 тест сұрағына дұрыс жауап береді"));
+  assert.match(K.render("work", { cls: "7А" }, K.pick(BANK, "x", ["lectures/week-0.html"], 3, 9), { label: "x" }, 9), /7А сыныбы/);
 });
 
 test("академия тесті жұмыс парағына жарайды: дұрыс жауабы сақталады, HTML мәтінге айналады", () => {

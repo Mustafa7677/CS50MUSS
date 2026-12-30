@@ -28,7 +28,7 @@
     if (COURSE) {
       const t = document.querySelector(".ex-title"), l = document.querySelector(".ex-lead");
       if (t) t.textContent = CODE + ": қорытынды емтихан 📝";
-      if (l) l.textContent = "Курстың барлық лекциясын бір емтиханда тексеріңіз. Уақыт шектеулі, жауаптар соңында ғана ашылады. Нәтижеңіз осы курстың сертификатына жазылады.";
+      if (l) l.textContent = "Курстың барлық лекциясын бір емтиханда тексер. Уақыт шектеулі, жауаптар соңында ғана ашылады. Нәтижең осы курстың сертификатына жазылады.";
       document.title = CODE + " қорытынды емтихан - AO17";
     }
     await K.loadScript("assets/data/quiz.js");
@@ -63,8 +63,8 @@
             <li>Әр лекциядан ${PER_LECTURE} кездейсоқ сұрақ, ${pool.length} сұрақтың ішінен.</li>
             <li>Жауаптың дұрыс-бұрыстығы соңында ғана көрсетіледі, нағыз емтихандағыдай.</li>
             <li>Сұрақтар арасында еркін ауысуға және күмәнді сұрақты 🚩 белгілеуге болады.</li>
-            <li>Бетті жауып қойсаңыз да емтихан сақталады, бірақ уақыт жүре береді.</li>
-            <li>${PASS}% және одан жоғары жинасаңыз, нәтиже сертификатқа жазылады.</li>
+            <li>Бетті жауып қойсаң да емтихан сақталады, бірақ уақыт жүре береді.</li>
+            <li>${PASS}% және одан жоғары жинасаң, нәтиже сертификатқа жазылады.</li>
           </ul>
           ${res.tries.length ? `<div class="ex-history"><b>Алдыңғы әрекеттер</b>${res.tries.slice(-6).reverse().map((t) => `<span class="${t.p >= PASS ? "ok" : ""}">${t.p}% <small>${esc(t.d)}</small></span>`).join("")}</div>` : ""}
           <button type="button" class="btn gold ex-start">${res.tries.length ? "Қайта тапсыру" : "Емтиханды бастау"} →</button>
@@ -187,7 +187,7 @@
           </div>
           <div class="ex-verdict">
             <h3>${pass ? (pct >= 90 ? "Үздік нәтиже! 🏆" : "Емтихан тапсырылды! 🎉") : "Бұл жолы өтпеді"}</h3>
-            <p>${timeout ? "Уақыт бітті. " : ""}${pass ? "Нәтижеңіз сертификатқа жазылды." : `Өту үшін кемінде ${PASS}% керек. Төмендегі әлсіз тақырыптарды қайталап, қайта көріңіз.`}</p>
+            <p>${timeout ? "Уақыт бітті. " : ""}${pass ? "Нәтижең сертификатқа жазылды." : `Өту үшін кемінде ${PASS}% керек. Төмендегі әлсіз тақырыптарды қайталап, қайта көр.`}</p>
             <div class="ex-stats"><span>⏱ ${mmss(secs)}</span><span>🏅 Үздігі: ${best}%</span></div>
             <div class="ex-actions">
               ${pass ? `<a class="btn gold" href="${K.ROOT_URL}certificate.html${COURSE ? "?course=" + COURSE : ""}">Сертификатты ашу 🎓</a>` : ""}
@@ -204,7 +204,7 @@
           return `<details class="ex-rv ${ok ? "ok" : "bad"}"${ok ? "" : " open"}>
             <summary><span class="ex-rv-ico">${ok ? "✓" : "✗"}</span><span class="ex-rv-n">${i + 1}.</span> <span class="ex-rv-q">${q.q}</span></summary>
             <div class="ex-rv-body">
-              ${ans[i] == null ? `<p class="ex-rv-mine">Жауап берілмеген</p>` : ok ? "" : `<p class="ex-rv-mine">Сіздің жауабыңыз: ${q.o[ans[i]]}</p>`}
+              ${ans[i] == null ? `<p class="ex-rv-mine">Жауап берілмеген</p>` : ok ? "" : `<p class="ex-rv-mine">Сенің жауабың: ${q.o[ans[i]]}</p>`}
               <p class="ex-rv-right">Дұрыс жауап: ${q.o[q.a]}</p>
               <p>${q.e} <a href="${K.ROOT_URL + q.u}">${esc(q.l)} →</a></p>
             </div>

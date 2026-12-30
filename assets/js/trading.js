@@ -294,7 +294,7 @@
     root.innerHTML = `<div class="mk-grid2"><div>${rngIn(h, "p", "Ұту ықтималдығы", 20, 80, 1, 50, "%")}
       <div class="mk-row">${nf(h, "w", "Ұтыс, ₸", 1000)}${nf(h, "l", "Шығын, ₸", 1000)}${nf(h, "c", "Бір мәміленің шығыны, ₸", 60)}</div>
       <div class="mk-row"><button type="button" class="btn secondary" data-p="50,1000,1000,0">Тиын (шығынсыз)</button><button type="button" class="btn secondary" data-p="50,1000,1000,60">Тиын + шығын</button><button type="button" class="btn secondary" data-p="40,2000,1000,60">40% ұту, 2:1</button></div>
-      <p class="mk-note">Әр ойыншының шоты 100 000 ₸ (ойын ақшасы), 100 мәміле, 1000 ойыншы. Модель тұқымды: нәтиже қайталанады.</p></div>
+      <p class="mk-note">Әр ойыншының шоты 100 000 ₸ (ойын ақшасы), 100 мәміле, 1000 ойыншы. Кездейсоқ сандардың бастапқы саны (seed) бекітілген: нәтиже қайталанады.</p></div>
       <div class="mk-out" aria-live="polite"><p class="mk-big" data-s></p><ol class="mk-bars" data-c></ol><ul class="mk-res" data-r></ul></div></div>`;
     h.fillForm(root, h.get("edge", null));
     root.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const [p, w, l, c] = b.dataset.p.split(","); h.fillForm(root, { p, w, l, c }); draw(); });
@@ -377,13 +377,13 @@
       const ok = hi >= Math.max(o, c) && lo <= Math.min(o, c) && lo > 0;
       if (!ok) {
         root.querySelector("[data-g]").innerHTML = ""; root.querySelector("[data-st]").innerHTML = "";
-        root.querySelector("[data-s]").innerHTML = "Шам мүмкін емес: ең жоғары баға ашылу мен жабылудан төмен болмайды, ең төмені - жоғары емес.";
+        root.querySelector("[data-s]").innerHTML = "Мұндай шам болмайды: ең жоғары баға ашылу мен жабылудан төмен, ал ең төмен баға олардан жоғары бола алмайды.";
         root.querySelector("[data-r]").innerHTML = ""; return;
       }
       const sh = candleShape(o, hi, lo, c), rg = hi - lo, body = Math.abs(c - o);
       root.querySelector("[data-g]").innerHTML = chart([{ o, h: hi, l: lo, c }], { w: 220, h: 220, label: "Шам" });
       root.querySelector("[data-s]").innerHTML = `<b>${h.esc(sh.t)}</b>`;
-      root.querySelector("[data-st]").innerHTML = [`Дене: |${p2(c)} - ${p2(o)}| = ${p2(body)}${rg ? ` (${pct(body / rg, 0)} диапазон)` : ""}`, `Жоғарғы көлеңке: ${p2(hi - Math.max(o, c))}`,
+      root.querySelector("[data-st]").innerHTML = [`Дене: |${p2(c)} - ${p2(o)}| = ${p2(body)}${rg ? ` (диапазонның ${pct(body / rg, 0)}-ы)` : ""}`, `Жоғарғы көлеңке: ${p2(hi - Math.max(o, c))}`,
         `Төменгі көлеңке: ${p2(Math.min(o, c) - lo)}`, `Түсі: ${c > o ? "жасыл (жабылу > ашылу)" : c < o ? "қызыл (жабылу < ашылу)" : "бейтарап"}`].map((x) => `<li>${x}</li>`).join("");
       root.querySelector("[data-r]").innerHTML = checks(h, [["Бір шам - сигнал емес: оны тренд пен деңгейдің контексінде оқы", true]]);
       const seen = (h.get("candle", {}) || {}).seen || [];
@@ -589,7 +589,7 @@
       root.querySelector("[data-l]").textContent = `Иін ×${lev}: бағаның ${pct(1 / lev, 1)} қарсы қозғалысы бүкіл шотты жояды.` + (lev > 1 ? " Иінмен шығын салымнан тезірек өседі." : "");
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Тәуекел 2%-дан аспайды", rk <= 0.02, "Үлкен тәуекелде қатарынан бірнеше шығын шотты терең құлдыратады."],
-        [`Құлдырауды қалпына келтіру: -${pct(S.p90, 0)} кейін +${pct(S.p90 < 1 ? S.p90 / (1 - S.p90) : 99, 0)} керек`, S.p90 <= 0.3, "Құлдырау тереңдеген сайын қалпына келтіру қиындайды."],
+        [`Құлдыраудан қалпына келу: -${pct(S.p90, 0)} түскен шот +${pct(S.p90 < 1 ? S.p90 / (1 - S.p90) : 99, 0)} өсуі керек`, S.p90 <= 0.3, "Құлдырау тереңдеген сайын қалпына келтіру қиындайды."],
       ]);
       const tried = st.tried || [], k = String(Math.round(rk * 1000) / 10);
       st.tried = tried.includes(k) ? tried : tried.concat(k).slice(-20);
@@ -683,7 +683,7 @@
       <div class="mk-out" data-res hidden></div>
       <details class="tr-log"><summary>Мәмілелер журналы</summary><div class="mk-tw" tabindex="0" role="region" aria-label="Журнал"><table class="mk-tab"><caption class="sr-only">Мәмілелер</caption>
         <thead><tr><th scope="col">#</th><th scope="col">Бағыт</th><th scope="col">Дана</th><th scope="col">Кіру</th><th scope="col">Шығу</th><th scope="col">Себеп</th><th scope="col">Нәтиже</th><th scope="col">R</th></tr></thead><tbody data-log></tbody></table></div></details>
-      <p class="mk-note">Баға - жасанды (тұқымды модель), ақша - ойын ақшасы ${h.fmt(CFG.cash || 1000000)} ₸, иін жоқ. Комиссия әр жаққа ${pct(CFG.fee == null ? 0.001 : CFG.fee, 1)}, спред ${pct(CFG.spread == null ? 0.0005 : CFG.spread, 2)}.
+      <p class="mk-note">Баға - жасанды (компьютерлік модель), ақша - ойын ақшасы ${h.fmt(CFG.cash || 1000000)} ₸, иін жоқ. Комиссия әр жаққа ${pct(CFG.fee == null ? 0.001 : CFG.fee, 1)}, спред ${pct(CFG.spread == null ? 0.0005 : CFG.spread, 2)}.
       Стоп пен мақсат шамның ішінде тексеріледі; екеуі бір шамда тисе, алдымен стоп есептеледі. Бұл - білім беру, қаржылық кеңес емес.</p></div>`;
     let mi = clamp(+(saved.mi || 0), 0, MS.length - 1), g;
     const $ = (s) => root.querySelector(s), msg = (t) => { $("[data-msg]").textContent = t || ""; };

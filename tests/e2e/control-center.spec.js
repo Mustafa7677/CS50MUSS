@@ -325,7 +325,7 @@ test("Платформа: техникалық жұмыс режимі (қосу
   const data = JSON.parse(require("fs").readFileSync(await file.path(), "utf8"));
   expect(data).toMatchObject({ format: "ao17-backup", version: 1 });
   expect(data.tables.ao_profiles).toHaveLength(4);
-  await expect(pane.locator("[data-emsg]")).toContainText("4 пайдаланушы, 2 класс, 3 тест, 7 әрекет");
+  await expect(pane.locator("[data-emsg]")).toContainText("4 пайдаланушы, 2 сынып, 3 тест, 7 әрекет");
   // хабар мұғалім панелінде де
   await page.goto("admin.html");
   await expect(page.locator(".ao-maint")).toContainText("Дерекқор жаңартылуда, 20:00-ге дейін");

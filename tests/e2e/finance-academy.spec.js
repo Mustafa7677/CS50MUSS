@@ -218,6 +218,7 @@ test("құралдар 7-12 және «Жеке қаржы жоспары» па
   await expect(a.locator("[data-s]")).toHaveText(tg("Медиана: 282 966 ₸"));
   await expect(a.locator("[data-w]")).toHaveText("Акция: 20% (қалғаны)");
   await a.getByRole("button", { name: "Тек акция" }).click();
+  await expect(a.locator("[data-c] .mk-score")).toHaveText(/\(1\s000 жағдайдың ішінде: \d+\)$/);   // айнымалы санға жалғау тіркелмейді
   await expect(a.locator("[data-w]")).toHaveText("Акция: 100% (қалғаны)");
   let s = (await store(page)).risk;
   expect(s.loss).toBeGreaterThan(0);

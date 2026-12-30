@@ -105,6 +105,7 @@ test("лекция беті: дәріс Markdown-нан, тапсырма, те�
   await expect(s1.locator(".l3-body h3").first()).toHaveText("Идея");
   await expect(s1.locator(".l3-body pre code")).toHaveCount(1);
   await expect(s1.locator(".l3-body blockquote")).toContainText("Түйін");
+  await expect(page.locator(".l3-body blockquote").filter({ hasText: /💡|⚠/ })).toHaveCount(0);   // эмодзи емес, сызба белгі
   await expect(s1.locator(".l3-task a[href='../app/index.html#arch-1-binary']")).toHaveCount(1);
   // тест: алдымен қате жауап, сосын дұрыс
   const q = s1.locator(".l3-quiz .l3-q").first();

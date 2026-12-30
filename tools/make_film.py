@@ -552,7 +552,8 @@ def academies():
                                    "<!--{{WAVE}}-->": wave(), "<!--{{ROOF_LINES}}-->": roof_lines()}, rng)
     build_academy("en", "en", {"<!--{{DOOR}}-->": door(), "<!--{{STAIRS}}-->": stairs(), **{f"<!--{{{{{k}}}}}-->": v for k, v in SKILLS.items()}}, rng)
     order, tree = cs_bfs()
-    build_academy("cs", "cs", {"<!--{{CS_GRAPH}}-->": cs_graph(), "<!--{{CS_GRAPH_FAINT}}-->": cs_graph(True), "<!--{{CS_STEPS}}-->": cs_steps(),
+    n_cs = len(list((ROOT / "academy").glob("[mcs][0-9][0-9]/l*.html")))   # CS Universe сабақтарының саны: сайттағы cs_lessons-пен бірдей
+    build_academy("cs", "cs", {"{{CS_N}}": str(n_cs), "<!--{{CS_GRAPH}}-->": cs_graph(), "<!--{{CS_GRAPH_FAINT}}-->": cs_graph(True), "<!--{{CS_STEPS}}-->": cs_steps(),
                                '<svg viewBox="0 0 1000 520" aria-hidden="true">\n        <defs><radialGradient id="starGlow">':
                                f'<svg viewBox="0 0 1000 520" aria-hidden="true" data-order=\'{json.dumps(order)}\' data-tree=\'{json.dumps(tree)}\'>\n        <defs><radialGradient id="starGlow">'}, rng)
     build_academy("ielts", "ielts", {"<!--{{IE_WAVE}}-->": ie_wave(), "<!--{{IE_WAVE_FAINT}}-->": ie_wave(True), "<!--{{IE_SYL}}-->": ie_syl()}, rng)

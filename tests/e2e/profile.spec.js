@@ -250,6 +250,10 @@ test("бөтен код бұлтты өзі қоспайды: сұрақ ID-ді
   await A.keyboard.press("Enter");                                 // фокус «Жоқ» батырмасында
   await expect(ask).toBeHidden();
   await expect(A.locator(".pf-result")).toContainText("ID-ің өзгерген жоқ: " + A.id);
+  // кіру сілтемесі (#login=) де сол сұрақпен: «Жоқ» десе, ештеңе жіберілмейді
+  await A.goto("index.html"); await A.goto("profile.html#login=" + FOE + ".ABCD2345");
+  await expect(ask).toContainText("Сілтемеде бұлтқа кіру кілті бар, ID: " + FOE);
+  await A.click(".pf-no");
   await A.goto("index.html"); await A.goto("profile.html"); await A.waitForTimeout(800);
   const st = await A.evaluate(() => ({ id: CS50KZ.profile().id, cl: localStorage.getItem("cs50kz:cloud"), p: JSON.parse(localStorage.getItem("cs50kz:progress")) }));
   expect(st.id).toBe(A.id); expect(st.cl).toBeNull();

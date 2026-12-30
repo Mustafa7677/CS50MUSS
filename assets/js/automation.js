@@ -7,7 +7,7 @@
   "use strict";
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
   const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/\s/g, "")); return isFinite(x) ? x : d; };
-  const r1 = (x) => (Math.round(x * 10) / 10).toString();
+  const r1 = (x) => (Math.round(x * 10) / 10).toString().replace(".", ",");   // оқырманға шығатын бөлшек: үтірмен
   const lessonId = () => ((document.querySelector("[data-mk-lesson]") || {}).dataset || {}).mkLesson || "";
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
   const lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -160,11 +160,11 @@
       let out = "";
       if (cur) {
         out += `<p class="mk-big">Процестің қабілеті: <b>${r1(cur.cap)}</b> өтінім/сағ · тар жер: <b>${h.esc(cur.bn)}</b></p>`;
-        out += cur.grow > 0 ? `<p class="is-no">Сағатына ${r1(st.arrival)} өтінім келеді: кезек сағатына ${r1(cur.grow)}-ке, 8 сағатта ${Math.round(cur.grow * 8)}-ге өседі.</p>`
+        out += cur.grow > 0 ? `<p class="is-no">Сағатына ${r1(st.arrival)} өтінім келеді: кезек ұзара береді: сағатына +${r1(cur.grow)} өтінім, 8 сағатта +${Math.round(cur.grow * 8)} өтінім.</p>`
           : `<p class="is-ok">Кезек өспейді: тар жердің жүктемесі ${Math.round(cur.util * 100)}%.</p>`;
         out += `<p>Кезекті босату уақыты: кезекте ${r1(st.wip)} өтінім болса, жаңа өтінім шамамен <b>${r1(st.wip / cur.cap)}</b> сағат күтеді. Бір өтінімге жұмсалатын жұмыс уақыты: ${r1(cur.touch)} мин.</p>`;
       }
-      if (a && b) out += `<h3>Қазір мен жаңаның айырмасы</h3><ul class="mk-tips"><li>Қабілеті: ${r1(a.cap)} → <b>${r1(b.cap)}</b> өтінім/сағ (${b.cap > a.cap ? "өсті" : "өскен жоқ"})</li><li>Тар жер: ${h.esc(a.bn)} → <b>${h.esc(b.bn)}</b>${a.bn !== b.bn ? " (тар жер көшті)" : ""}</li><li>Кезектің өсуі, сағатына: ${r1(a.grow)} → <b>${r1(b.grow)}</b></li></ul>`;
+      if (a && b) out += `<h3>Қазіргі мен жаңа процестің айырмасы</h3><ul class="mk-tips"><li>Қабілеті: ${r1(a.cap)} → <b>${r1(b.cap)}</b> өтінім/сағ (${b.cap > a.cap ? "өсті" : "өскен жоқ"})</li><li>Тар жер: ${h.esc(a.bn)} → <b>${h.esc(b.bn)}</b>${a.bn !== b.bn ? " (тар жер көшті)" : ""}</li><li>Кезектің өсуі, сағатына: ${r1(a.grow)} → <b>${r1(b.grow)}</b></li></ul>`;
       else if (a && !b) out += `<p class="mk-note">«Жаңа (to-be)» қойындысына жаңа процесті енгізсең, екеуі салыстырылады.</p>`;
       root.querySelector("[data-out]").innerHTML = out;
       h.put("bn", Object.assign(st, { capAs: a ? a.cap : 0, capTo: b ? b.cap : 0 }));
@@ -189,7 +189,7 @@
   const CRIT = [["vol", "Көлем"], ["rule", "Ереженің айқындығы"], ["data", "Дерек құрылымы"], ["stab", "Тұрақтылық"], ["risk", "Қатенің құны"]];
   function decide(x) {
     if (x.rule <= 2 || x.stab <= 2) return ["std", "Автоматтандырма: алдымен процесті стандартта"];
-    if (x.data <= 2) return ["assist", "Көмекші: AI не ереже ұсынады, адам шешеді"];
+    if (x.data <= 2) return ["assist", "Көмекші: ЖИ не ереже ұсынады, адам шешеді"];
     if (x.vol <= 2) return ["low", "Тиімсіз: көлемі аз, құны ақталмайды"];
     if (x.risk >= 4) return ["human", "Адамның растауымен автоматтандыру"];
     return ["full", "Толық автоматтандыру, ерекше жағдай адамға"];
@@ -318,7 +318,7 @@
     const vague = [x.want, x.why].concat(cr).filter((t) => VAGUE.test(t || ""));
     return [
       ["Үлгі: рөл, әрекет және себебі", !!(x.role && x.want.trim() && x.why.trim()), "«Мен ... ретінде ... қалаймын, себебі ...» - үш бөлігі де керек."],
-      [`Критерий саны: ${cr.length} (керегі кемінде 2)`, cr.length >= 2, "Бақытты жол мен қате жағдайы үшін кемінде екі критерий жаз."],
+      [`Критерий саны: ${cr.length} (керегі кемінде 2)`, cr.length >= 2, "Бәрі дұрыс жүретін жағдай мен қате жағдайы үшін кемінде екі критерий жаз."],
       ["Критерийлер «Берілгені ... Егер ... онда ...» үлгісінде", cr.length > 0 && fmt.length === cr.length, "Әр жол «Берілгені:», «Егер» және «онда» сөздерін қамтысын."],
       ["Кемінде бір теріс критерий (қате не ерекше жағдай)", cr.some((c) => NEG.test(c)), "Жүйе жауап бермесе, нөмір жоқ болса не мерзім өтсе не болады?"],
       ["Кемінде бір критерий өлшенеді (уақыт, сома, сан)", cr.some((c) => MEASURE.test(c)), "Мысалы «1 минут ішінде», «50 000 ₸-ден көп»."],
@@ -332,7 +332,7 @@
     root.innerHTML = `<form data-f><div class="mk-row"><label class="mk-f mk-f-s"><span>Мен ... ретінде</span><select name="role">${roles.map((r) => `<option>${h.esc(r)}</option>`).join("")}</select></label>
         ${h.field("want", "... қалаймын", "өтінімнің тапсырысы автоматты табылғанын")}</div>
       ${h.field("why", "себебі ...", "үш жүйеде іздеуге 8 минут кетеді")}
-      <label class="mk-f"><span>Қабылдау критерийлері: әр жолға бір критерий</span><textarea name="crit" rows="4" placeholder="Берілгені: хатта тапсырыс нөмірі бар. Егер нөмір жүйеде болса, онда сомасы мен күйі 1 минут ішінде қосылады.&#10;Берілгені: нөмір жүйеде жоқ. Егер іздеу нәтижесіз болса, онда өтінім маманның кезегіне түседі."></textarea></label>
+      <label class="mk-f"><span>Жұмысты қабылдау шарттары (критерийлер): әр жолға біреу</span><textarea name="crit" rows="4" placeholder="Берілгені: хатта тапсырыс нөмірі бар. Егер нөмір жүйеде болса, онда сомасы мен күйі 1 минут ішінде қосылады.&#10;Берілгені: нөмір жүйеде жоқ. Егер іздеу нәтижесіз болса, онда өтінім маманның кезегіне түседі."></textarea></label>
       <ul class="mk-tips" data-c aria-live="polite"></ul>
       <p><button class="btn secondary" type="submit">Әңгімені сақтау</button></p></form>
       <h3>Сақталған әңгімелер</h3><ol class="au-stories" data-l></ol><p class="mk-note" data-n aria-live="polite"></p>`;
@@ -380,7 +380,7 @@
       <label class="mk-f"><span>Үш тәуекел және қарсы шара</span><textarea name="risks" rows="3" placeholder="1) Өтінімнің аз бөлігі ғана автоматты шешіледі - нашар сценарий бөлек есептелді ..."></textarea></label>
       <p class="mk-big" data-n aria-live="polite"></p></div>
       <p class="mk-cta"><button type="button" class="btn secondary" data-print>Басып шығару</button> <button type="button" class="btn secondary" data-json>JSON-ға жүктеу</button></p>
-      <p class="mk-note">Бұл тексеріс тек ұсыныстың толықтығын көрсетеді. Сапасын (сандардың көзі, картаның шындығы, түсіндіру) Mastery Score рубрикасы бойынша өзің не мұғалімің бағалайды.</p>`;
+      <p class="mk-note">Бұл тексеріс тек ұсыныстың толықтығын көрсетеді. Сапасын (сандардың көзі, картаның шындығы, түсіндіру) Меңгеру бағасының рубрикасы (Mastery Score) бойынша өзің не мұғалімің бағалайды.</p>`;
     h.fillForm(root, own);
     const draw = () => {
       const v = h.readForm(root), n = parts.filter((p) => p[1]).length + (v.problem.trim() && MEASURE.test(v.problem) ? 1 : 0) + (lines(v.risks).length >= 3 ? 1 : 0) + (v.not.trim() ? 1 : 0);

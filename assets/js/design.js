@@ -31,7 +31,8 @@
   }
   const lum = (x) => { const c = rgb(x).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const r2 = (r) => (Math.floor(r * 100) / 100).toFixed(2);   // WCAG: дөңгелектеп өткізуге болмайды, сондықтан төмен қарай
+  const r2 = (r) => (Math.floor(r * 100) / 100).toFixed(2).replace(".", ",");   // WCAG: дөңгелектеп өткізуге болмайды, сондықтан төмен қарай
+  const dc = (x) => String(+x.toFixed(1)).replace(".", ",");   // оқырманға шығатын бөлшек: үтірмен
   // Түстің реңкін сақтап, ашықтығын ғана өзгертіп, шекке жететін ең жақын нұсқа
   function nearest(fg, bg, min) {
     if (ratio(fg, bg) >= min) return fg;
@@ -83,7 +84,7 @@
       const fg = okHex(v.fg, "#be185d"), bg = okHex(v.bg, "#fff7ed"), cr = ratio(fg, bg);
       root.querySelector("[data-o]").innerHTML = ornSvg(v, 240);
       root.querySelector("[data-small]").innerHTML = ornSvg(v, 32);
-      root.querySelector("[data-s]").innerHTML = `Айналмалы симметрия: <b>${n}</b> рет, әр бұрылыс <b>${+(360 / n).toFixed(1)}°</b>. Элемент саны: <b>${n * (v.mir ? 2 : 1)}</b>.`;
+      root.querySelector("[data-s]").innerHTML = `Айналмалы симметрия: <b>${n}</b> рет, әр бұрылыс <b>${dc(360 / n)}°</b>. Элемент саны: <b>${n * (v.mir ? 2 : 1)}</b>.`;
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Пішін мен фонның контрасты кемінде 3:1 (" + r2(cr) + ":1)", cr >= 3, "Графикалық белгіге 3:1 керек: түстердің біреуін қоюлат не ашықтат."],
         ["Сызық 32 пиксельде жоғалмайды", sw >= 3, "Кішкентай өлшемде жіңішке сызық көрінбейді: жуандығын кемінде 3 қой."],
@@ -113,7 +114,7 @@
         + `<rect width="320" height="100" rx="14" fill="${bg}"/><text x="20" y="44" fill="${fg}" font-size="25" font-weight="700">Кітапты брондау</text>`
         + `<text x="20" y="76" fill="${fg}" font-size="15">14 күнге алуға болады.</text></svg>`;
       root.querySelector("[data-s]").innerHTML = `Контраст: <b>${r2(r)}:1</b>`;
-      root.querySelector("[data-t]").innerHTML = LV.map(([t, m]) => `<tr><th scope="row">${t}</th><td>${m}:1</td><td class="${r >= m ? "is-ok" : "is-no"}">${r >= m ? "✓ өтеді" : "✗ өтпейді"}</td></tr>`).join("");
+      root.querySelector("[data-t]").innerHTML = LV.map(([t, m]) => `<tr><th scope="row">${t}</th><td>${dc(m)}:1</td><td class="${r >= m ? "is-ok" : "is-no"}">${r >= m ? "✓ өтеді" : "✗ өтпейді"}</td></tr>`).join("");
       const fx = root.querySelector("[data-fix]");
       if (pass) fx.innerHTML = `<p class="mk-note">Кәдімгі мәтін AA-дан өтеді.</p>`;
       else {
@@ -159,7 +160,7 @@
       root.querySelector("[data-ro]").innerHTML = Object.keys(NM).map((k) => `<li><span class="mk-sw" style="background:${r[k]}"></span><b>${NM[k]}</b> <code>${r[k]}</code></li>`).join("");
       const pairs = [["Мәтін фонда", r.text, r.bg], ["Мәтін карточка фонында", r.text, r.surface], ["Ақ мәтін негізгі батырмада", "#ffffff", r.primary],
         ["Негізгі түс (сілтеме) фонда", r.primary, r.bg], ["Мәтін екпін түсінде", r.text, r.accent]];
-      const res = pairs.map(([t, a, b]) => [`${t}: ${r2(ratio(a, b))}:1`, ratio(a, b) >= 4.5, "AA-ға 4.5:1 керек: негізгі түсті өзгерт не үйлесімді ауыстыр."]);
+      const res = pairs.map(([t, a, b]) => [`${t}: ${r2(ratio(a, b))}:1`, ratio(a, b) >= 4.5, "AA-ға 4,5:1 керек: негізгі түсті өзгерт не үйлесімді ауыстыр."]);
       const n = res.filter((x) => x[1]).length;
       root.querySelector("[data-s]").innerHTML = `<b>${n} / ${res.length}</b> жұп AA-дан өтеді.`;
       root.querySelector("[data-r]").innerHTML = checks(h, res);
@@ -170,16 +171,16 @@
     draw();
   };
 
-  // ================================================================ 4. Шрифт шкаласы
+  // ================================================================ 4. Қаріп шкаласы
   const LEVELS = [["small", "Кіші мәтін", -1], ["body", "Мәтін", 0], ["h4", "Ішкі тақырып", 1], ["h3", "Тақырып 3", 2], ["h2", "Тақырып 2", 3], ["h1", "Басты тақырып", 4]];
   const sizes = (b, q) => Object.fromEntries(LEVELS.map(([k, , p]) => [k, Math.round(b * Math.pow(q, p))]));
   T.type = (root, h) => {
     root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row"><label class="mk-f mk-f-s"><span>Негіз (px)</span><input type="number" name="base" min="12" max="24" value="16"></label>
-      <label class="mk-f"><span>Қатынас</span><select name="ratio">${[["1.125", "1.125 (кіші секунда)"], ["1.2", "1.2 (кіші терция)"], ["1.25", "1.25 (үлкен терция)"], ["1.333", "1.333 (кварта)"], ["1.5", "1.5 (квинта)"], ["1.618", "1.618 (алтын қима)"]]
+      <label class="mk-f"><span>Қатынас</span><select name="ratio">${[["1.125", "1,125 (кіші секунда)"], ["1.2", "1,2 (кіші терция)"], ["1.25", "1,25 (үлкен терция)"], ["1.333", "1,333 (кварта)"], ["1.5", "1,5 (квинта)"], ["1.618", "1,618 (алтын қима)"]]
         .map(([k, t]) => `<option value="${k}"${k === "1.25" ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       <label class="mk-f mk-f-s"><span>Мәтін блогының ені (px)</span><input type="number" name="width" min="200" max="1600" value="720"></label></div>
       <div class="mk-tsc" data-p></div></div>
-      <div class="mk-out" aria-live="polite"><div class="mk-tw" tabindex="0" role="region" aria-label="Шрифт деңгейлері"><table class="mk-tab"><thead><tr><th scope="col">Деңгей</th><th scope="col">Өлшем</th><th scope="col">Жол аралығы</th></tr></thead><tbody data-t></tbody></table></div>
+      <div class="mk-out" aria-live="polite"><div class="mk-tw" tabindex="0" role="region" aria-label="Қаріп деңгейлері"><table class="mk-tab"><thead><tr><th scope="col">Деңгей</th><th scope="col">Өлшем</th><th scope="col">Жол аралығы</th></tr></thead><tbody data-t></tbody></table></div>
       <p class="mk-score" data-s></p><ul class="mk-res" data-r></ul><pre class="mk-pre" tabindex="0" aria-label="CSS" data-css></pre><div class="mk-row"><button type="button" class="btn secondary" data-copy>Көшіру</button></div></div></div>`;
     h.fillForm(root, h.get("type", null));
     let css = "";
@@ -187,11 +188,11 @@
       const v = h.readForm(root), b = clamp(num(v.base, 16), 10, 32), q = clamp(num(v.ratio, 1.25), 1.05, 2), w = clamp(num(v.width, 720), 100, 3000);
       const sz = sizes(b, q), cpl = Math.round(w / (b * 0.5)), ok = cpl >= 45 && cpl <= 75;
       const lh = (k) => (k === "body" || k === "small" ? 1.5 : k === "h4" ? 1.3 : 1.2);
-      root.querySelector("[data-t]").innerHTML = LEVELS.slice().reverse().map(([k, t]) => `<tr><th scope="row">${t}</th><td>${sz[k]} px</td><td>${lh(k)}</td></tr>`).join("");
+      root.querySelector("[data-t]").innerHTML = LEVELS.slice().reverse().map(([k, t]) => `<tr><th scope="row">${t}</th><td>${sz[k]} px</td><td>${dc(lh(k))}</td></tr>`).join("");
       root.querySelector("[data-p]").innerHTML = LEVELS.slice().reverse().map(([k, t]) => `<p style="font-size:${sz[k]}px;line-height:${lh(k)}"><span>${sz[k]}</span> ${k === "body" || k === "small" ? "Қазақ әріптері: ә ғ қ ң ө ұ ү һ і" : t}</p>`).join("");
       root.querySelector("[data-s]").innerHTML = `Жолға шамамен <b>${cpl}</b> таңба сияды.`;
       root.querySelector("[data-r]").innerHTML = checks(h, [
-        ["Жол ұзындығы 45-75 таңба", ok, cpl > 75 ? `Блокты ${Math.round(75 * b * 0.5)} px-ке дейін тарылт не шрифтті үлкейт.` : `Блокты ${Math.round(45 * b * 0.5)} px-тен кеңейт.`],
+        ["Жол ұзындығы 45-75 таңба", ok, cpl > 75 ? `Блокты ${Math.round(75 * b * 0.5)} px-ке дейін тарылт не қаріпті үлкейт.` : `Блокты ${Math.round(45 * b * 0.5)} px-тен кеңейт.`],
         ["Мәтін кемінде 16 px", b >= 16, "Экранда 16 px-тен кіші мәтін оқуға ауыр."],
         ["Деңгейлер бір-бірінен ажыратылады", q >= 1.125, "Қатынас тым кіші: тақырыптар мәтіннен ерекшеленбейді."],
       ]);
@@ -220,14 +221,14 @@
       const v = h.readForm(root), W = clamp(num(v.w, 1200), 1, 9999), C = clamp(Math.round(num(v.c, 12)), 1, 24), G = clamp(num(v.g, 24), 0, 999), M = clamp(num(v.m, 0), 0, 999);
       const k = clamp(Math.round(num(v.k, 3)), 1, C), col = (W - 2 * M - (C - 1) * G) / C, card = k * col + (k - 1) * G, per = Math.floor(C / k);
       const fits = col > 0;
-      root.querySelector("[data-s]").innerHTML = fits ? `Бағанның ені: <b>${+col.toFixed(1)} px</b>` : `<b>Баған сыймайды</b>`;
-      root.querySelector("[data-c]").innerHTML = fits ? `Карточка ${k} баған: <b>${+card.toFixed(1)} px</b>, қатарға <b>${per}</b> карточка сияды.` : "";
+      root.querySelector("[data-s]").innerHTML = fits ? `Бағанның ені: <b>${dc(col)} px</b>` : `<b>Баған сыймайды</b>`;
+      root.querySelector("[data-c]").innerHTML = fits ? `Карточка ${k} баған: <b>${dc(card)} px</b>, қатарға <b>${per}</b> карточка сияды.` : "";
       root.querySelector("[data-g]").innerHTML = fits ? `<div style="grid-template-columns:repeat(${C},1fr);column-gap:${(100 * G / W).toFixed(3)}%;margin:0 ${(100 * M / W).toFixed(3)}%">${"<i></i>".repeat(C)}</div>` : "";
       const r8 = (x) => x % 4 === 0;
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Баған сыяды", fits, "Аралық не өріс тым үлкен: оларды кішірейт не баған санын азайт."],
         ["Аралық пен өріс 4-ке еселі (8 пиксельдік жүйе)", r8(G) && r8(M), "Мысалы 16, 24 не 32 px таңда."],
-        ["Карточка қатарды тең толтырады", C % k === 0, `${C} баған ${k}-ке тең бөлінбейді: соңында бос орын қалады.`],
+        ["Карточка қатарды тең толтырады", C % k === 0, `${C} баған ${k} бағандық карточкаға тең бөлінбейді: соңында бос орын қалады.`],
       ]);
       h.put("grid", { w: W, c: C, g: G, m: M, k, col: +col.toFixed(1), ok: fits });
     };
@@ -432,10 +433,10 @@
       }
       tasks.forEach((_, i) => { const t = root.querySelector(`[name=t${i}]`); if (t) tasks[i] = t.value.slice(0, 80); });
       const sc = ans.slice(0, np).map(susScore);
-      sc.forEach((s, p) => { root.querySelector(`[data-sc="${p}"]`).textContent = s === null ? "-" : String(s); });
+      sc.forEach((s, p) => { root.querySelector(`[data-sc="${p}"]`).textContent = s === null ? "-" : dc(s); });
       tasks.forEach((_, i) => { const n = okm.slice(0, np).filter((r) => r[i]).length; root.querySelector(`[data-tr="${i}"]`).textContent = `${n} / ${np}`; });
       const done = sc.filter((s) => s !== null), avg = done.length ? done.reduce((a, b) => a + b, 0) / done.length : 0;
-      root.querySelector("[data-s]").innerHTML = done.length ? `Орташа SUS: <b>${+avg.toFixed(1)}</b> (${done.length} адам)` : "Кемінде бір қатысушының он жауабын толтыр.";
+      root.querySelector("[data-s]").innerHTML = done.length ? `Орташа SUS: <b>${dc(avg)}</b> (${done.length} адам)` : "Кемінде бір қатысушының он жауабын толтыр.";
       root.querySelector("[data-n]").textContent = done.length ? (avg >= 68 ? "Әдебиетте жиі келтірілетін орташа деңгейден (шамамен 68) жоғары." : "Жиі келтірілетін орташа деңгейден (шамамен 68) төмен: ең аз орындалған тапсырмадан бастап түзет.") : "";
       h.put("sus", { np, tasks, ok: okm.slice(0, np), a: ans.slice(0, np), n: done.length, avg: +avg.toFixed(1) });
     };
@@ -479,7 +480,7 @@
       }, null, 2);
       root.querySelector("[data-css]").textContent = css;
       root.querySelector("[data-json]").textContent = json;
-      const src = [["Палитра 3-сабақтан", !!(pal && pal.roles), "3-сабақтың құралында палитраңды құр: әзірге әдепкі түстер."], ["Шрифт шкаласы 4-сабақтан", !!(ty && ty.sizes), "4-сабақта шкалаңды құр: әзірге 16 px пен 1.25."], ["Тор 5-сабақтан", !!(gr && gr.c), "5-сабақта торыңды есепте: әзірге 12 баған."]];
+      const src = [["Палитра 3-сабақтан", !!(pal && pal.roles), "3-сабақтың құралында палитраңды құр: әзірге әдепкі түстер."], ["Қаріп шкаласы 4-сабақтан", !!(ty && ty.sizes), "4-сабақта шкалаңды құр: әзірге 16 px пен 1,25."], ["Тор 5-сабақтан", !!(gr && gr.c), "5-сабақта торыңды есепте: әзірге 12 баған."]];
       root.querySelector("[data-src]").innerHTML = checks(h, src);
       const VN = { primary: "--tp", bg: "--tbg", surface: "--tsf", text: "--ttx", accent: "--tac" };
       const vars = Object.entries(col).map(([k, c]) => `${VN[k] || "--tx"}:${c}`).join(";") + `;--tfb:${fs.body}px;--tfh:${fs.h3}px`;

@@ -97,7 +97,10 @@ svg.wf-ring { width: 100%; height: auto; }
 .wf-orb > svg path { stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .wf-orb li { position: absolute; transform: translate(-50%, -50%); width: 7.6em; display: grid; justify-items: center; gap: .3em; padding: .55em .4em; text-align: center; line-height: 1.2; border: 2px solid var(--f-line); border-radius: .9em; background: var(--f-bg); font-size: .92em; }
 .wf-orb li span { overflow-wrap: anywhere; }
-.wf-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 7em; text-align: center; font: 800 1em/1.2 Inter, system-ui, sans-serif; color: var(--f-acc); }
+.wf-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: min(7em, calc(74% - 7.4em)); text-align: center; font: 800 1em/1.2 Inter, system-ui, sans-serif; color: var(--f-acc); }
+
+/* 360 px телефон: төрт түйін бір-біріне тимейді, ортадағы сөз екі қапталдағы түйіннің арасына сияды */
+@container (max-width: 320px) { .wf-orb li, .wf-mid { font-size: .84em; } }
 
 /* қабаттар, пирамида */
 .wf-lay { display: flex; flex-direction: column-reverse; align-items: center; gap: .4em; }
@@ -312,13 +315,19 @@ circle.wf-mk { stroke-dasharray: none; }
   .mk .wg-nav a { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 6px 13px 6px 10px; border-radius: 99px; white-space: nowrap; }
   .wg-ic { width: 20px; height: 20px; }
 }
-.lbar.has-fmt { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.lbar.has-fmt { grid-template-columns: minmax(44px, 1fr) minmax(0, auto) auto auto; }
 .lbar .lb-fmt { border: 1.5px solid var(--border); } .lbar .lb-fmt b { font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .lbar .lb-fmt span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .lbar.has-fmt .lb-name { display: none; } }
 .mk-lesson [id] { scroll-margin-top: 44px; } .mk-lesson .wg-p { scroll-margin-top: 116px; } .mk-lesson .wg { scroll-margin-top: 34px; }
 @media (max-width: 860px) { .mk-lesson .wg-p { scroll-margin-top: 104px; } }
 .wg .btn:focus-visible, .wg button:focus-visible, .wg a:focus-visible, .wg-more button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .wg.js .wg-p[hidden] { display: none; }
+/* Баяу желіде алғашқы сурет ao-wings.js-тен бұрын шығады: бір панель мен ойнатқыштың орны ғана көрінеді, скрипт келгенде мәтін секірмейді.
+   Скрипт жүктелмесе (academy_build.py: onerror), has-js белгісі алынып, барлық формат бұрынғыдай ашық тұрады. */
+.has-js .wg:not(.js) .wg-p + .wg-p, .has-js .wg:not(.js) .wv-list { display: none; }
+.has-js .wg:not(.js) [data-film]:empty { box-sizing: border-box; padding-bottom: 56px; overflow: hidden; border-radius: 18px; background: #0b1018; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); }
+.has-js .wg:not(.js) [data-film]:empty::before { content: ""; display: block; aspect-ratio: 16 / 9; }
+@media (max-width: 700px) { .has-js .wg:not(.js) [data-film]:empty { padding-bottom: 80px; } .has-js .wg:not(.js) [data-film]:empty::before { aspect-ratio: 10 / 17; } }
 .wg-p + .wg-p { margin-top: 26px; }
 .wg.js .wg-p + .wg-p { margin-top: 0; }
 .mk .wg-p h3 { margin: 4px 0 4px; font: 700 calc(var(--fz) * 1.24)/1.25 var(--display); }
@@ -444,7 +453,7 @@ body.wv-lock { overflow: hidden; }
 .mk .wv .wg-on .btn { flex: 0 1 auto; } .mk .wv .wg-on p { flex: 1 1 0; } @media (max-width: 560px) { .wv .wg-on .secondary { display: none; } }
 .mk .wv .wg-on .secondary { background: none; border-color: rgb(255 255 255 / .5); color: #fff; }
 .mk .wg-tq { margin: 0 0 12px; color: var(--muted); font-size: calc(var(--fz) * .92); line-height: 1.5; }
-.wv-list { margin: 0; padding: 0 0 0 1.4em; }
+.wv-list { margin: 0; padding: 0 14px 10px 2em; }
 .wv-sc { margin: 0 0 18px; padding-left: 4px; }
 .wv-sc h4 { margin: 0 0 8px; font-size: calc(var(--fz) * 1.02); }
 .wv-sc .wg-box { max-width: 620px; margin: 0 0 10px; font-size: calc(var(--fz) * .92); }
@@ -506,8 +515,8 @@ html.reduce-motion .wv :is(.wf-k, .wf-draw, .wf-bars i, .wv-ac, .wv-bg) { transi
 .wa-now { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--mk-tint); line-height: 1.5; min-height: 4.6em; }
 .wa-now.is-gap { background: var(--gold-soft); color: var(--text); }
 .wa-now em { display: block; font-style: normal; font-weight: 700; color: var(--gold-text); }
-.wa-text ol { padding-left: 1.4em; line-height: 1.55; }
-.wa-text li[data-who="N"] { font-weight: 700; } .wa-text li[data-who="M"] { list-style: none; margin-bottom: 8px; }
+.wa-text ol { margin: 0; padding: 0 14px 10px; list-style: none; line-height: 1.55; }
+.wa-text li[data-who="N"] { font-weight: 700; } .wa-text li[data-who="M"] { margin-bottom: 8px; }
 
 /* ================================================================ 5. жағдаят, қолдану сұрақтары */
 .wc, .wq { padding: clamp(14px, 2.4vw, 22px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); max-width: 760px; }
@@ -622,7 +631,7 @@ html.reduce-motion .wv :is(.wf-k, .wf-draw, .wf-bars i, .wv-ac, .wv-bg) { transi
 .wk-a small { display: block; margin-top: 2px; color: var(--muted); font-weight: 500; font-size: calc(var(--fz) * .8); }
 .wk-a [data-g="0"] { border-color: var(--bad); } .wk-a [data-g="1"] { border-color: #d99a00; } .wk-a [data-g="2"] { border-color: var(--ok); }
 .wk-e { padding: 26px 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); } .wk-e p:has(> .btn) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.wk-list dl { display: grid; gap: 8px; margin: 0; } .wk-list dt { font-weight: 700; } .wk-list dt span { margin-left: 8px; color: var(--muted); font-weight: 500; font-size: calc(var(--fz) * .9); } .wk-list dd { margin: 0; line-height: 1.55; } .wk-list em { display: block; font-style: normal; color: var(--muted); font-size: calc(var(--fz) * .92); }
+.wk-list dl { display: grid; gap: 8px; margin: 0; padding: 2px 16px 14px; } .wk-list dt { font-weight: 700; } .wk-list dt span { margin-left: 8px; color: var(--muted); font-weight: 500; font-size: calc(var(--fz) * .9); } .wk-list dd { margin: 0; line-height: 1.55; } .wk-list em { display: block; font-style: normal; color: var(--muted); font-size: calc(var(--fz) * .92); }
 html.reduce-motion .wk-in { transition: none; } @media (prefers-reduced-motion: reduce) { .wk-in { transition: none; } }
 
 /* басып шығару: бір беттік конспект. Парақ body-дің өзіне салынады, қалғаны display: none болады, сондықтан артынан бос бет шықпайды.

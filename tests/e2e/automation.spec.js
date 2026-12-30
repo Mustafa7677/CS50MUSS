@@ -109,7 +109,7 @@ test("құралдар: SIPOC, as-is картасы, тар жер, матриц
   const bn = page.locator('[data-tool="bottleneck"]');
   await expect(bn.locator('[data-tab="to"]')).toHaveAttribute("aria-selected", "true");
   await expect(bn.locator("[data-out] .mk-big")).toContainText("15 өтінім/сағ · тар жер: Тапсырысты үш жүйеден іздеу");
-  await expect(bn.locator("[data-out]")).toContainText("8 сағатта 180-ге өседі");
+  await expect(bn.locator("[data-out]")).toContainText("кезек ұзара береді: сағатына +22,5 өтінім, 8 сағатта +180 өтінім.");
   await bn.locator('tr[data-i="1"] [name=min]').fill("0.5");
   await expect(bn.locator("[data-out] .mk-big")).toContainText("30 өтінім/сағ · тар жер: Менеджер шешімі");
   await expect(bn.locator("[data-out] .mk-tips")).toContainText("15 → 30");

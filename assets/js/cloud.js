@@ -251,17 +251,17 @@
     const diff = Math.round((p.my_read - p.avg_read) * 10) / 10;
     const note = p.size < 2 ? "Сыныптастарың қосылғанда салыстыру пайда болады."
       : p.rank === 1 ? "Сыныпта бірінші тұрсың. Осы қарқынмен жалғастыр."
-      : diff > 0 ? `Сынып орташасынан ${diff} дәріс алдасың.`
-      : diff < 0 ? `Сынып орташасына жету үшін тағы ${Math.ceil(-diff)} дәріс оқы.`
-      : "Сынып орташасымен теңсің: бір дәріс алға шығарады.";
+      : diff > 0 ? `Сынып орташасынан ${String(diff).replace(".", ",")} лекция алдасың.`
+      : diff < 0 ? `Сынып орташасына жету үшін тағы ${Math.ceil(-diff)} лекция оқы.`
+      : "Сынып орташасымен теңсің: бір лекция алға шығарады.";
     return `<div class="cp-card" aria-label="Сыныптағы орның">
       <div class="cp-rank"><small>Сыныптағы орның</small><b>${p.rank}<span>/${p.size}</span></b></div>
       <div class="cp-body">
-        <div class="cp-track" role="img" aria-label="Сен ${p.my_read} дәріс оқыдың, сынып орташасы ${p.avg_read}, ең көбі ${p.max_read}">
+        <div class="cp-track" role="img" aria-label="Сен ${p.my_read} лекция оқыдың, сынып орташасы ${String(p.avg_read).replace(".", ",")}, ең көбі ${p.max_read}">
           <i class="cp-fill" style="width:${pct(p.my_read)}%"></i>
           <i class="cp-avg ${pct(p.avg_read) < 12 ? "l" : pct(p.avg_read) > 88 ? "r" : ""}" style="left:${pct(p.avg_read)}%"><span>орташа ${p.avg_read}</span></i>
         </div>
-        <div class="cp-legend"><span><b>${p.my_read}</b> / ${total} дәріс - сен</span><span>ең көбі: ${p.max_read}</span></div>
+        <div class="cp-legend"><span><b>${p.my_read}</b> / ${total} лекция - сен</span><span>ең көбі: ${p.max_read}</span></div>
         <p class="cp-note">${note}</p>
         <div class="cp-chips">
           <span>${p.size} оқушы</span>
@@ -385,9 +385,9 @@
       const m = location.hash.match(/login=(KZ-[0-9A-Z]{4}-[0-9A-Z]{4})\.([0-9A-Z]{8})/);
       if (m) {
         history.replaceState(null, "", location.pathname);
-        if (confirm(`${m[1]} ретінде кіріп, прогресті осы құрылғыда жалғастыру керек пе? Атың мен прогресің осы ID-дің бұлтына жіберіліп тұрады.`)) {
-          login(m[1], m[2]).then(() => { render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
-        }
+        // Сілтеме басқаныкі болуы мүмкін: беттің өз сұрағы ID-ді атайды, әдепкісі - «Жоқ» (profile.js: askAccount)
+        const go = () => login(m[1], m[2]).then(() => { render(); msg("✓ Кірдің. Прогресс осы құрылғыға біріктірілді."); }).catch((err) => { render(); msg("Қате: " + human(err), true); });
+        sync().then((X) => X.askAccount({ id: m[1], s: m[2], mine: K.profile().id }, go)).catch((err) => msg("Қате: " + human(err), true));
       }
       // Мұғалім берген сілтеме не QR: #join=СЫНЫП_КОДЫ → бұлт өзі қосылып, оқушы сыныпқа кіреді
       const j = location.hash.match(/join=([2-9A-Za-z]{6})/);
@@ -494,7 +494,7 @@
       for (let i = 1; i < perLec.length; i++) if (perLec[i - 1] - perLec[i] > drop.d) drop = { d: perLec[i - 1] - perLec[i], i };
       const tiles = [
         ["Оқушы", n, ""],
-        ["Орташа оқылған", avgRead.toFixed(1), `/ ${ORDER.length} лекция`],
+        ["Орташа оқылған", avgRead.toFixed(1).replace(".", ","), `/ ${ORDER.length} лекция`],
         ["Тест нәтижесі", qb ? Math.round((qa / qb) * 100) + "%" : "-", "орташа"],
         ["Емтиханнан өтті", examPass, `/ ${examTaken.length} тапсырған`],
         ["Белсенді", active, "соңғы 24 сағат"],
@@ -580,7 +580,7 @@
           <div><small>Тапсырма</small><b>${+d.t || 0}</b></div>
           <div><small>Емтихан</small><b>${d.e != null ? +d.e + "%" : "-"}</b></div>
           <div><small>Жетістік</small><b>${+d.a || 0}</b></div>
-          <div><small>Стрик</small><b>🔥 ${+d.s || 0}</b></div>
+          <div><small>Қатарынан, күн</small><b>🔥 ${+d.s || 0}</b></div>
         </div>
         <ol class="sc-list">${lines}</ol>
       </div>`;
@@ -674,7 +674,7 @@ footer { margin-top: 24px; color: #8a92a3; font-size: 11px; display: flex; justi
 <header><div><small>AO17 · сынып есебі</small><h1>${esc(v.title)}</h1></div><div style="text-align:right"><div class="code">${esc(v.code)}</div><small>${esc(date)}</small></div></header>
 <div class="kpi">
   <div><small>Оқушы</small><b>${n}</b></div>
-  <div><small>Орташа оқылған</small><b>${n ? avg(S.map((x) => x.read)).toFixed(1) : "-"}</b> <small>/ ${ORDER.length} лекция</small></div>
+  <div><small>Орташа оқылған</small><b>${n ? avg(S.map((x) => x.read)).toFixed(1).replace(".", ",") : "-"}</b> <small>/ ${ORDER.length} лекция</small></div>
   <div><small>Тест нәтижесі</small><b>${qAvg != null ? Math.round(qAvg) + "%" : "-"}</b></div>
   <div><small>Емтиханнан өтті</small><b>${exam.filter((x) => x.d.e >= 70).length}</b> <small>/ ${exam.length} тапсырған</small></div>
   <div><small>Апта ішінде белсенді</small><b>${act7}</b></div>

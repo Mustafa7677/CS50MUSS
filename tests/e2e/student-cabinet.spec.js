@@ -133,7 +133,7 @@ test("оқушы кабинеті: бос кабинет - қайдан баст
   await mockStudent(context);
   await page.goto("student.html");
   await expect(page.locator(".stu-step")).toHaveCount(1);
-  await expect(page.locator(".stu-step")).toContainText("класқа қосылыңыз");
+  await expect(page.locator(".stu-step")).toContainText("сыныпқа қосыл.");
   await expect(page.locator(".stu-step a")).toHaveAttribute("href", /academies\.html$/);
   await expect(page.locator(".stu-tile b")).toHaveText(["0", "0", "0", "0"]);
   await expect(page.locator("[data-notes-card]")).toBeHidden();

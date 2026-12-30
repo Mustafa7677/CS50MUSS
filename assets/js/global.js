@@ -192,7 +192,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
 
   // ================================================================ 5. LinkedIn тақырыбы мен «About»
   T.headline = (root, h) => {
-    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${h.field("role", "Рөл", "Junior Data Analyst")}${h.field("stack", "Технологиялар (үтірмен)", "Python, SQL, Power BI")}</div>
+    root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${h.field("role", "Лауазым", "Junior Data Analyst")}${h.field("stack", "Технологиялар (үтірмен)", "Python, SQL, Power BI")}</div>
       ${h.field("value", "Құндылық: не істейсің (етістіктен баста)", "turn raw data into clear weekly decisions")}${h.field("target", "Кімге көмектесесің", "small businesses")}
       ${h.field("proof", "Бір нақты нәтиже (өткен шақта)", "automated a weekly report that saves my team 3 hours")}${h.field("open", "Не іздейсің", "remote data roles and freelance projects")}</div>
       <div class="mk-out" aria-live="polite"><h3>Тақырып нұсқалары</h3><ol class="mk-hl" data-h lang="en"></ol><h3>About</h3><pre class="mk-pre" lang="en" tabindex="0" aria-label="Құрастырылған мәтін" data-o></pre>
@@ -212,7 +212,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
     };
     const draw = () => {
       const { v, f, st, hl, about } = parts(), ok = !!(f("role") && f("value") && st.length);
-      root.querySelector("[data-h]").innerHTML = ok ? hl.map((x, i) => `<li><span>${h.esc(x)}</span> <small class="${x.length > 220 ? "is-no" : ""}">${x.length} / 220</small> <button type="button" class="mk-link" data-c="${i}">көшіру</button></li>`).join("") : "<li>Рөлді, технологияларды және құндылықты толтыр.</li>";
+      root.querySelector("[data-h]").innerHTML = ok ? hl.map((x, i) => `<li><span>${h.esc(x)}</span> <small class="${x.length > 220 ? "is-no" : ""}">${x.length} / 220</small> <button type="button" class="mk-link" data-c="${i}">көшіру</button></li>`).join("") : "<li>Лауазымды, технологияларды және құндылықты толтыр.</li>";
       root.querySelector("[data-o]").textContent = about;
       root.querySelector("[data-n]").textContent = CYR.test(Object.values(v).join(" ")) ? "Кириллица бар: профиль ағылшынша болсын." : `About: ${h.words(about)} сөз.`;
       h.put("headline", { ...v, ok: ok && !CYR.test(Object.values(v).join(" ")), headline: ok ? hl[0] : "", about });
@@ -286,7 +286,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
   };
 
   // ================================================================ 8. Долларлық мөлшерлеме
-  const usd = (x) => `$${(Math.round(x * 100) / 100).toFixed(2)}`;
+  const usd = (x) => `$${(Math.round(x * 100) / 100).toFixed(2).replace(".", ",")}`;
   T.usd = (root, h) => {
     root.innerHTML = `<div class="mk-grid2"><div><div class="mk-row">${h.field("net", "Айлық таза табыс, $", "2000", "number")}${h.field("hours", "Төленетін сағат / апта", "25", "number")}</div>
       <div class="mk-row">${h.field("plat", "Платформа комиссиясы, %", "10", "number")}${h.field("pay", "Аударым шығыны, %", "3", "number")}${h.field("tax", "Салық, %", "", "number")}</div>
@@ -337,7 +337,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
   };
 
   // ================================================================ 10. Локализация
-  const LOC = [["en-US", "АҚШ"], ["en-GB", "Ұлыбритания"], ["de-DE", "Германия"], ["fr-FR", "Франция"], ["ja-JP", "Жапония"], ["ar-EG", "Египет (араб тілі)"], ["kk-KZ", "Қазақстан"]];
+  const LOC = [["en-US", "АҚШ"], ["en-GB", "Ұлыбритания"], ["de-DE", "Германия"], ["fr-FR", "Франция"], ["ja-JP", "Жапония"], ["ar-EG", "Мысыр (араб тілі)"], ["kk-KZ", "Қазақстан"]];
   const SAMPLE_CODE = `<html>
 <script>
   const total = 1234.5;
@@ -370,7 +370,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
         ["Интерфейс мәтіні кодқа тікелей жазылмаған", !/(textContent|innerText|innerHTML|alert)\s*(=|\()\s*["'`][^"'`$]*[A-Za-zА-Яа-яӘәІіҢңҒғҮүҰұҚқӨөҺһ]{3}/.test(code), "Мәтінді аударма файлына шығар (мысалы, en.json, kk.json)."],
       ];
       const n = list.filter((q) => q[1]).length;
-      root.querySelector("[data-s]").innerHTML = code.trim() ? `<b>${n} / ${list.length}</b> ${n === list.length ? "жиі қате табылмады." : "тексеріс өтті."}` : "Кодыңды қой не «Үлгі код» батырмасын бас.";
+      root.querySelector("[data-s]").innerHTML = code.trim() ? `<b>${n} / ${list.length}</b> ${n === list.length ? "тексеріс өтті: жиі кездесетін қате жоқ." : "тексеріс өтті."}` : "Кодыңды қой не «Үлгі код» батырмасын бас.";
       root.querySelector("[data-r]").innerHTML = code.trim() ? checks(h, list) : "";
       h.put("i18n", { amount: v.amount, day: v.day, code, score: code.trim() ? n : 0 });
     };
@@ -420,7 +420,7 @@ Python (pandas), SQL, Power BI, Git, English (B2)`;
       const log = h.get("iv", []);
       if (!Array.isArray(log) || !log.length) { root.querySelector("[data-s]").textContent = "Әзірге жаттығу жоқ. Мақсат - бес жаттығу."; return; }
       const avg = log.reduce((s, r) => s + r.r, 0) / log.length;
-      root.querySelector("[data-s]").innerHTML = `<b>${log.length}</b> жаттығу · орташа баға <b>${avg.toFixed(1)}</b>${log.length >= 5 ? " · Бес жаттығу бар ✓" : ` · тағы ${5 - log.length}`}`;
+      root.querySelector("[data-s]").innerHTML = `<b>${log.length}</b> жаттығу · орташа баға <b>${avg.toFixed(1).replace(".", ",")}</b>${log.length >= 5 ? " · Бес жаттығу бар ✓" : ` · тағы ${5 - log.length}`}`;
     };
     const pick = () => {
       const log = h.get("iv", []), last = {};

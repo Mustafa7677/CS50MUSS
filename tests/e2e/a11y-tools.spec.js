@@ -306,6 +306,8 @@ test("«Аа» ең үлкен өлшемі форматтарға, емтиха
     await formatTab(p, "k");
     await size("карточка", ".wk-bk");
     await fits("карточка");
+    // цикл сызбасы: ортадағы сөз түйіннің астында қалмайды
+    expect(await p.evaluate(() => { const g = document.createRange(), o = document.querySelector(".wg-fig .wf-orb"); g.selectNodeContents(o.querySelector(".wf-mid")); const m = g.getBoundingClientRect(); return [...o.querySelectorAll("li")].map((e) => e.getBoundingClientRect()).filter((r) => r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top).length; }), `цикл, ${fs}`).toBe(0);
     await formatTab(p, "g");
     await p.locator("[data-game=asyq]").press("Enter");
     await size("ойын", ".ug-q p");

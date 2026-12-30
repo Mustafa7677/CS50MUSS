@@ -152,7 +152,7 @@
       chunks(a.lab, 5).forEach((c) => steps.push(["3D зертхана", brief(c)]));
       chunks(a.deep, 2).forEach((c) => steps.push(["Тереңдету", brief(c)]));
       steps.push(["Жоба", `${a.project}: алғашқы екі қадам`]);
-      steps.push(["Жоба", "соңғы екі қадам, README мен кейс-стади"]);
+      steps.push(["Жоба", "соңғы екі қадам, README мен жобаның сипаттамасы (кейс-стади)"]);
       const rows = steps.map(([k, t], i) => {
         const w = span === 1 ? `${i + 1}` : `${i * 2 + 1}-${i * 2 + 2}`;
         const c = car[i] || ["", ""];
@@ -264,7 +264,7 @@
     const pr = (i) => `<fieldset class="mk-pj-f"><legend>${i}-жоба</legend>${field(`p${i}n`, "Атауы", i === 1 ? "Village Weather" : "")}${field(`p${i}l`, "Сілтеме", "https://...")}${field(`p${i}b`, "Тармақтар (әр жолға біреу)", i === 1 ? "Built a Flask app that marks watering days from a 7-day forecast" : "", "area")}</fieldset>`;
     root.innerHTML = `<div class="mk-cvw"><div class="mk-cvf">
       <label class="mk-f mk-f-s"><span>Тақырыптар тілі</span><select name="hl"><option value="kk">Қазақша</option><option value="en">English</option></select></label>
-      ${field("name", "Аты-жөні", "Айгерім Сейтқали")}${field("role", "Қалаған рөл", "Junior Frontend Developer")}
+      ${field("name", "Аты-жөні", "Айгерім Сейтқали")}${field("role", "Қалаған лауазым", "Junior Frontend Developer")}
       <div class="mk-row">${field("email", "Email", "name@example.com", "email")}${field("phone", "Телефон", "+7 ...")}${field("city", "Қала", "Алматы")}</div>
       <div class="mk-row">${field("gh", "GitHub", "github.com/...")}${field("li", "LinkedIn", "linkedin.com/in/...")}${field("web", "Портфолио", "")}</div>
       ${field("sum", "Қысқаша (2 сөйлем)", "", "area")}
@@ -341,18 +341,18 @@
   function toolApps(root) {
     root.innerHTML = `<h3>Ілеспе хат</h3><div class="mk-grid2"><div>
       <label class="mk-f mk-f-s"><span>Тілі</span><select name="lg"><option value="kk">Қазақша</option><option value="en">English</option></select></label>
-      ${field("co", "Компания", "Дала Логистика")}${field("ro", "Рөл", "Junior Data Analyst")}${field("fact", "Неге осы компания: нақты дерек", "Маршрут дерегін ашық API-мен беретініңізді блогтарыңыздан оқыдым.", "area")}
+      ${field("co", "Компания", "Дала Логистика")}${field("ro", "Лауазым", "Junior Data Analyst")}${field("fact", "Неге осы компания: нақты дерек", "Маршрут дерегін ашық API-мен беретініңізді блогтарыңыздан оқыдым.", "area")}
       ${field("proj", "Не әкелесің: жоба және нәтиже", "Деректер академиясында 12 000 жазбалық журналдан апталық есеп жасадым: екі сағаттық жұмыс бес минутқа қысқарды.", "area")}${field("nm", "Атың", "Дәулет")}</div>
       <div class="mk-out" aria-live="polite"><p class="mk-score" data-s></p><pre class="mk-pre" data-o></pre><p><button type="button" class="btn secondary" data-copy>Көшіру</button></p></div></div>
       <h3>Өтінімдер кестесі</h3>
-      <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required autocomplete="off"></label><label class="mk-f"><span>Рөл</span><input name="r" autocomplete="off"></label>
+      <form class="mk-row mk-appf" data-add><label class="mk-f"><span>Компания</span><input name="c" required autocomplete="off"></label><label class="mk-f"><span>Лауазым</span><input name="r" autocomplete="off"></label>
         <label class="mk-f mk-f-s"><span>Күні</span><input name="d" type="date"></label><p class="mk-f mk-f-b"><button class="btn gold" type="submit">Қосу</button></p></form>
-      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Рөл</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
+      <p class="mk-score" data-sum aria-live="polite"></p><div class="mk-tw" tabindex="0" role="region" aria-label="Өтінімдер кестесі"><table class="mk-tab"><thead><tr><th scope="col">Компания</th><th scope="col">Лауазым</th><th scope="col">Күні</th><th scope="col">Кезең</th><th scope="col"><span class="mk-sr">Әрекет</span></th></tr></thead><tbody data-apps></tbody></table></div>`;
     const lf = root.querySelector(".mk-grid2");
     fillForm(lf, get("letter", null));
     const letter = (v) => v.lg === "en"
       ? `Hello,\n\nI'm applying for the ${v.ro || "[role]"} position at ${v.co || "[company]"}. ${v.fact || ""}\n\n${v.proj || ""}\n\nI'd be glad to talk in a short interview at any time.\n\nBest regards,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n")
-      : `Сәлеметсіз бе!\n\n${v.co || "[компания]"} компаниясындағы ${v.ro || "[рөл]"} рөліне өтінім беріп отырмын. ${v.fact || ""}\n\n${v.proj || ""}\n\nҚысқа сұхбатқа кез келген уақытта дайынмын.\n\nҚұрметпен,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n");
+      : `Сәлеметсіз бе!\n\n${v.co || "[компания]"} компаниясындағы ${v.ro || "[лауазым]"} лауазымына өтінім беріп отырмын. ${v.fact || ""}\n\n${v.proj || ""}\n\nҚысқа сұхбатқа кез келген уақытта дайынмын.\n\nҚұрметпен,\n${v.nm || ""}`.replace(/\n{3,}/g, "\n\n");
     const drawL = () => {
       const v = readForm(lf), t = letter(v), n = words(t);
       root.querySelector("[data-o]").textContent = t;
@@ -463,9 +463,9 @@
     const stop = () => { if (timer) clearInterval(timer); timer = null; };
     const stats = () => {
       const iv = get("iv", []);
-      if (!iv.length) { root.querySelector("[data-st]").textContent = "Әзірге сессия жоқ. Бес сессиядан кейін өтінімге дайын пакеттің тармағы белгіленеді."; root.querySelector("[data-weak]").innerHTML = ""; return; }
+      if (!iv.length) { root.querySelector("[data-st]").textContent = "Әзірге жаттығу жоқ. Бес жаттығудан кейін өтінімге дайын пакеттің тармағы белгіленеді."; root.querySelector("[data-weak]").innerHTML = ""; return; }
       const avg = iv.reduce((s, x) => s + x.sc, 0) / iv.length;
-      root.querySelector("[data-st]").innerHTML = `<b>${iv.length}</b> сессия, орташа баға <b>${avg.toFixed(1)} / 12</b>.`;
+      root.querySelector("[data-st]").innerHTML = `<b>${iv.length}</b> жаттығу, орташа баға <b>${avg.toFixed(1).replace(".", ",")} / 12</b>.`;
       const last = {};
       iv.forEach((x) => { if (!(x.q in last)) last[x.q] = x.sc; });
       const weak = Object.keys(last).filter((q) => last[q] <= 6).slice(0, 3);
@@ -801,7 +801,7 @@
   const FOC = "button,select,textarea,input,summary,a[href],[tabindex]", can = (e) => !e.disabled && e.tabIndex >= 0 && !!e.getClientRects().length;
   function assist(root) {
     const say = el('<p class="sr-only" role="status" data-say></p>'), LIVE = "[data-live]", KEYS = ".mk-big,.mk-score,.mk-msg,.mk-qres,[data-msg]";
-    let last = null, base = null, timer = 0, click = false, hot = null;
+    let last = null, base = null, timer = 0, click = false, hot = null, ptr = false;
     root.after(say);
     // ---- фокус
     const kind = (c) => { const t = c.textContent.trim(); return [c.tagName, c.type, [...c.attributes].map((a) => a.name).filter((n) => n.startsWith("data-")), c.classList.contains("mk-x"), t.length < 3 ? t.replace(/\d/g, "") : ""].join("|"); };
@@ -824,10 +824,11 @@
       let t = all[i];
       if (t && !can(t)) t = [...t.parentElement.querySelectorAll("button")].find((b) => can(b) && s) || all.slice(i).find(can) || all.find(can);   // шеткі жолда «жоғары» өшулі: қасындағы «төмен»
       if (!t && del) t = [...root.querySelectorAll("button")].find((b) => can(b) && /қосу|^\s*\+/i.test(b.textContent));
+      if (ptr && !(t && t.tagName === "BUTTON")) return;   // тінтуір мен саусақ: экран пернетақтасы өзі ашылмайды, бет секірмейді
       if (!t) { const p = up.find((x) => x.isConnected && x.textContent.trim()) || root; t = [...p.querySelectorAll(FOC)].find(can) || p; if (t === p) p.tabIndex = -1; }
       t.focus({ preventScroll: true });
       const r = t.getBoundingClientRect();
-      if (r.top < 70 || r.bottom > innerHeight - 90) t.scrollIntoView({ block: "center" });
+      if (!ptr && (r.top < 70 || r.bottom > innerHeight - 90)) t.scrollIntoView({ block: "center" });
       if (document.activeElement === t) mark({ target: t });
     };
     // ---- сан: құрал шығарған сома мен пайыз тар экранда ортасынан бөлінбейді
@@ -864,7 +865,7 @@
       say.textContent = ""; say.textContent = t;
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(tell, 700); };
-    const act = (e) => { if (!base) base = lines(); if (e.type !== "pointerdown") mark(e); if (e.type === "input" && timer) later(); if (e.type === "click") { click = true; hot = null; } else if (e.type === "input") click = false; };
+    const act = (e) => { if (!base) base = lines(); if (e.type === "pointerdown") ptr = true; else if (e.type === "keydown") ptr = false; if (e.type !== "pointerdown") mark(e); if (e.type === "input" && timer) later(); if (e.type === "click") { click = true; hot = null; } else if (e.type === "input") click = false; };
     strip();
     glue(root);
     root.querySelectorAll("output").forEach((o) => o.setAttribute("aria-live", "off"));   // жүгірткі мәнін өзі айтады

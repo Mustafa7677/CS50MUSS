@@ -298,7 +298,7 @@
         <span class="fc-progress"></span>
       </div>
       <div class="fc-mastery"><span></span></div>
-      <button type="button" class="fc-card" aria-live="polite"><span class="fc-face"></span><span class="fc-hint">Аудару үшін басыңыз немесе <kbd>Space</kbd></span></button>
+      <button type="button" class="fc-card" aria-live="polite"><span class="fc-face"></span><span class="fc-hint">Аудару үшін бас немесе <kbd>Space</kbd></span></button>
       <div class="fc-actions">
         <button type="button" class="btn secondary fc-no">✗ Білмедім <kbd>1</kbd></button>
         <button type="button" class="btn gold fc-yes">✓ Білемін <kbd>2</kbd></button>
@@ -337,8 +337,8 @@
       K.check && K.check();
       if (++cur >= deck.length) {
         K.celebrate();
-        el.querySelector(".fc-card").innerHTML = `<span class="fc-face"><b>Жарайсыз! 🎉</b><small>20 карточка қайталанды. Меңгерілген: ${mastered()} / ${cards.length}</small></span><span class="fc-hint">Жаңа жиынтық үшін басыңыз</span>`;
-        card.onclick = () => { card.innerHTML = '<span class="fc-face"></span><span class="fc-hint">Аудару үшін басыңыз немесе <kbd>Space</kbd></span>'; card.onclick = null; location.reload(); };
+        el.querySelector(".fc-card").innerHTML = `<span class="fc-face"><b>Жарайсыз! 🎉</b><small>20 карточка қайталанды. Меңгерілген: ${mastered()} / ${cards.length}</small></span><span class="fc-hint">Жаңа жиынтық үшін бас</span>`;
+        card.onclick = () => { card.innerHTML = '<span class="fc-face"></span><span class="fc-hint">Аудару үшін бас немесе <kbd>Space</kbd></span>'; card.onclick = null; location.reload(); };
         return;
       }
       show();
@@ -488,7 +488,7 @@
       if (qs.length === 10 && score > store.get("cs50kz:mixed-best", 0)) store.set("cs50kz:mixed-best", score);
       K.check && K.check();
       if (pct >= 80) K.celebrate();
-      box.innerHTML = `<div class="mq-final"><b>${score} / ${qs.length}</b><p>${pct >= 80 ? "Керемет нәтиже! 🎉" : pct >= 50 ? "Жақсы! Қате кеткен тақырыптарды қайталаңыз." : "Лекцияларды тағы бір оқып шығыңыз, сосын қайталаңыз."}</p><button type="button" class="btn gold mq-again">Қайта бастау</button></div>`;
+      box.innerHTML = `<div class="mq-final"><b>${score} / ${qs.length}</b><p>${pct >= 80 ? "Керемет нәтиже! 🎉" : pct >= 50 ? "Жақсы! Қате кеткен тақырыптарды қайтала." : "Лекцияларды тағы бір оқып шық, сосын қайтала."}</p><button type="button" class="btn gold mq-again">Қайта бастау</button></div>`;
       box.querySelector(".mq-again").addEventListener("click", start);
     });
     el.querySelector(".mq-from").addEventListener("change", (e) => { from = e.target.value; start(); });
@@ -500,8 +500,8 @@
     const bits = Array(8).fill(0);
     let target = 0;
     el.innerHTML = `
-      <div class="viz-head"><b>Екілік жүйе: шамдарды жағыңыз</b><span class="viz-big">8 бит = 1 байт</span></div>
-      <p class="viz-note">Әр бит - шам: қосулы (1) не өшік (0). Шамды басып, санды құрастырыңыз. Әр орынның мәні - 2-нің дәрежесі.</p>
+      <div class="viz-head"><b>Екілік жүйе: шамдарды жақ</b><span class="viz-big">8 бит = 1 байт</span></div>
+      <p class="viz-note">Әр бит - шам: қосулы (1) не өшік (0). Шамды басып, санды құрастыр. Әр орынның мәні - 2-нің дәрежесі.</p>
       <div class="bin-bits">${[128, 64, 32, 16, 8, 4, 2, 1].map((v, i) => `<button type="button" data-i="${i}"><span class="bulb"></span><b>0</b><small>${v}</small></button>`).join("")}</div>
       <div class="bin-out">
         <div><small>Ондық</small><b class="dec">0</b></div>
@@ -515,7 +515,7 @@
       </div>`;
     const newGoal = () => {
       target = 1 + Math.floor(Math.random() * 126);
-      el.querySelector(".bin-goal").innerHTML = `Тапсырма: <b>${target}</b> санын жасаңыз`;
+      el.querySelector(".bin-goal").innerHTML = `Тапсырма: <b>${target}</b> санын жаса`;
     };
     const render = () => {
       const n = bits.reduce((acc, b) => acc * 2 + b, 0);
@@ -623,8 +623,8 @@
         <span class="viz-stats sq-msg"></span>
       </div>`;
     const TXT = {
-      stack: { big: "LIFO", note: "Last In, First Out - соңғы кірген бірінші шығады. Асханадағы науалар сияқты: үстіне қоясыз, үстінен аласыз. Gmail жәшігі де - стек.", in: "push (үстіне қою)", out: "pop (үстінен алу)" },
-      queue: { big: "FIFO", note: "First In, First Out - бірінші кірген бірінші шығады. Дүкендегі кезек сияқты: соңына тұрасыз, басынан шығасыз.", in: "enqueue (соңына)", out: "dequeue (басынан)" },
+      stack: { big: "LIFO", note: "Last In, First Out - соңғы кірген бірінші шығады. Асханадағы науалар сияқты: үстіне қоясың, үстінен аласың. Gmail жәшігі де - стек.", in: "push (үстіне қою)", out: "pop (үстінен алу)" },
+      queue: { big: "FIFO", note: "First In, First Out - бірінші кірген бірінші шығады. Дүкендегі кезек сияқты: соңына тұрасың, басынан шығасың.", in: "enqueue (соңына)", out: "dequeue (басынан)" },
     };
     const render = (fresh = -1) => {
       const t = TXT[mode];
@@ -684,7 +684,7 @@
     const valid = (w) => /^[A-Za-z][A-Za-z'-]*$/.test(w);
     el.querySelector(".hs-add").addEventListener("click", () => {
       const inp = el.querySelector(".hs-in"), w = inp.value.trim();
-      if (!valid(w)) return msg("Латын әрпінен басталатын ат жазыңыз (мысалы, Hermione).");
+      if (!valid(w)) return msg("Латын әрпінен басталатын ат жаз (мысалы, Hermione).");
       const b = hash(w);
       if (table[b].some((x) => x.toLowerCase() === w.toLowerCase())) return msg(`${esc(w)} кестеде бар.`);
       table[b].push(w[0].toUpperCase() + w.slice(1));
@@ -694,7 +694,7 @@
     });
     el.querySelector(".hs-find").addEventListener("click", async () => {
       const w = el.querySelector(".hs-in").value.trim();
-      if (!valid(w)) return msg("Іздейтін атты жазыңыз.");
+      if (!valid(w)) return msg("Іздейтін атты жаз.");
       const b = hash(w);
       for (let i = 0; i < table[b].length; i++) {
         render(b, i); await sleep(400);
@@ -719,7 +719,7 @@
     const count = (n) => (n ? 1 + count(n.l) + count(n.r) : 0);
     el.innerHTML = `
       <div class="viz-head"><b>Екілік іздеу ағашы</b><span class="viz-big bst-big"></span></div>
-      <p class="viz-note">Сол жақтағы бала кіші, оң жақтағы бала үлкен. Іздегенде әр қадамда ағаштың жартысын тастаймыз - теңдестірілген ағашта O(log n). Бірақ сандарды ретімен қоссаңыз, ағаш «тізімге» айналады: O(n).</p>
+      <p class="viz-note">Сол жақтағы бала кіші, оң жақтағы бала үлкен. Іздегенде әр қадамда ағаштың жартысын тастаймыз - теңдестірілген ағашта O(log n). Бірақ сандарды ретімен қоссаң, ағаш «тізімге» айналады: O(n).</p>
       <div class="viz-controls">
         <input class="viz-input bst-in" type="number" min="0" max="99" placeholder="Сан" aria-label="Сан">
         <button type="button" class="btn gold bst-add">Қосу</button>
@@ -753,7 +753,7 @@
     });
     el.querySelector(".bst-find").addEventListener("click", async () => {
       const v = parseInt(el.querySelector(".bst-in").value, 10);
-      if (Number.isNaN(v)) { el.querySelector(".bst-msg").textContent = "Іздейтін санды жазыңыз."; return; }
+      if (Number.isNaN(v)) { el.querySelector(".bst-msg").textContent = "Іздейтін санды жаз."; return; }
       K.mark && K.mark("viz-bst");
       const path = []; let n = root;
       while (n) {
@@ -804,7 +804,7 @@
   }
 
   const FILTERS = {
-    original: { name: "Түпнұсқа", code: "// Сүзгіні таңдаңыз" },
+    original: { name: "Түпнұсқа", code: "// Сүзгіні таңда" },
     grayscale: {
       name: "Grayscale",
       code: "int avg = round((r + g + b) / 3.0);\nimage[i][j].rgbtRed = avg;\nimage[i][j].rgbtGreen = avg;\nimage[i][j].rgbtBlue = avg;",
@@ -874,7 +874,7 @@
   function vizFilter(el) {
     el.innerHTML = `
       <div class="viz-head"><b>Сурет сүзгілері</b><span class="viz-big">Problem Set 4: Filter</span></div>
-      <p class="viz-note">Сурет - пиксельдер торы, әр пиксель - үш байт: қызыл, жасыл, көк (RGB). Сүзгіні таңдаңыз, ал тышқанды (не саусақты) суреттің үстіне апарып, пиксельдің мәнін көріңіз.</p>
+      <p class="viz-note">Сурет - пиксельдер торы, әр пиксель - үш байт: қызыл, жасыл, көк (RGB). Сүзгіні таңда, ал тышқанды (не саусақты) суреттің үстіне апарып, пиксельдің мәнін көр.</p>
       <div class="viz-controls">
         <div class="seg ft-seg">${Object.entries(FILTERS).map(([k, f], i) => `<button type="button" data-f="${k}" class="${i ? "" : "on"}">${f.name}</button>`).join("")}</div>
         <label class="btn secondary ft-upload">📷 Өз суретім<input type="file" accept="image/*" hidden></label>
@@ -939,7 +939,7 @@
       <div class="bh-top"><div class="bh-dots"></div><span class="bh-score"></span></div>
       <div class="bh-card">
         <div class="bh-meta"></div>
-        <p class="bh-task"><span class="bota-mini" aria-hidden="true"></span>Бұл кодта бір қате бар. <b>Қате жолды басыңыз.</b></p>
+        <p class="bh-task"><span class="bota-mini" aria-hidden="true"></span>Бұл кодта бір қате бар. <b>Қате жолды бас.</b></p>
         <pre class="bh-code"></pre>
         <div class="bh-result" hidden></div>
         <div class="bh-nav"><button type="button" class="btn secondary bh-prev">← Алдыңғы</button><button type="button" class="btn gold bh-next">Келесі →</button></div>
@@ -994,7 +994,7 @@
       <div class="bh-top"><div class="bh-dots"></div><span class="bh-score"></span></div>
       <div class="bh-card">
         <div class="bh-meta"></div>
-        <p class="bh-task"><span class="bota-mini" aria-hidden="true"></span>Кодты іске қоспай, басыңызда «орындаңыз». <b>Экранға не шығады?</b></p>
+        <p class="bh-task"><span class="bota-mini" aria-hidden="true"></span>Кодты іске қоспай, басыңда «орында». <b>Экранға не шығады?</b></p>
         <pre class="tr-code"><code></code></pre>
         <div class="tr-q"></div>
         <div class="bh-nav"><button type="button" class="btn secondary bh-prev">← Алдыңғы</button><button type="button" class="btn gold bh-next">Келесі →</button></div>
@@ -1043,7 +1043,7 @@
     el.innerHTML = `
       <div class="ag-head"><b>✅ Автотексеруші</b><span>check50 сияқты, бірақ браузерде</span></div>
       ${keys.length > 1 ? `<div class="seg ag-seg">${keys.map((k, i) => `<button type="button" data-k="${k}" class="${i ? "" : "on"}">${esc(window.CS50KZ_CHECKS[k].title.replace("Sentimental: ", ""))}</button>`).join("")}</div>` : ""}
-      <p class="ag-note">Шешіміңізді (<code class="ag-file"></code>) осында қойып, «Тексеру» басыңыз. Бағдарлама жасырын кірістермен бірнеше рет іске қосылып, шығысы күтілген нәтижемен салыстырылады. Код браузеріңізде сақталады.</p>
+      <p class="ag-note">Шешіміңді (<code class="ag-file"></code>) осында қойып, «Тексеру» бас. Бағдарлама жасырын кірістермен бірнеше рет іске қосылып, шығысы күтілген нәтижемен салыстырылады. Код браузеріңде сақталады.</p>
       <p class="ag-note ag-extra"></p>
       <textarea class="pg-editor ag-code" spellcheck="false" autocapitalize="off" aria-label="Python коды"></textarea>
       <div class="pg-actions"><button type="button" class="btn gold ag-run">▶ Тексеру</button><span class="ag-score"></span></div>
@@ -1074,7 +1074,7 @@
       el.querySelector(".ag-score").textContent = "Python жүктелуде...";
       let py;
       try { py = await K.getPyodide(); } catch (e) {
-        el.querySelector(".ag-score").textContent = "Python жүктелмеді. Интернетті тексеріп, қайта көріңіз.";
+        el.querySelector(".ag-score").textContent = "Python жүктелмеді. Интернетті тексеріп, қайта көр.";
         btn.disabled = false; return;
       }
       const runOne = py.globals.get("__cs50kz_run");
@@ -1095,7 +1095,7 @@
         if (ok) pass++;
         li.className = ok ? "ok" : "bad";
         li.innerHTML = `<span class="ag-ico">${ok ? "✓" : "✗"}</span>${esc(t.n)}` + (ok ? "" :
-          `<div class="ag-diff"><div><small>${t.argv ? "Команда" : "Кіріс"}</small><pre>${esc(t.argv ? "python " + t.argv.join(" ") + ((t.in || []).length ? "\n" + t.in.join("\n") : "") : (t.in || []).join("\n"))}</pre></div><div><small>Күтілген</small><pre>${esc(t.out)}</pre></div><div><small>Сіздің шығысыңыз</small><pre>${esc(err ? (out ? out + "\n" : "") + err : out || "(бос)")}</pre></div></div>`);
+          `<div class="ag-diff"><div><small>${t.argv ? "Команда" : "Кіріс"}</small><pre>${esc(t.argv ? "python " + t.argv.join(" ") + ((t.in || []).length ? "\n" + t.in.join("\n") : "") : (t.in || []).join("\n"))}</pre></div><div><small>Күтілген</small><pre>${esc(t.out)}</pre></div><div><small>Сенің шығысың</small><pre>${esc(err ? (out ? out + "\n" : "") + err : out || "(бос)")}</pre></div></div>`);
         // Misconception Engine: бірінші құлаған тест жиі қатеге ұқсаса (шексіз цикл, IndexError, / мен // ...), себебін түсіндіру
         if (!ok && !mcDone && !t.raises && !t.contains) {
           mcDone = true;
@@ -1127,7 +1127,7 @@
     const key = el.dataset.check, c = window.CS50KZ_JSCHECKS[key];
     el.innerHTML = `
       <div class="ag-head"><b>✅ JavaScript автотексеруші</b><span>браузерде, қорғалған ортада</span></div>
-      <p class="ag-note">Шешіміңізді (<code>${esc(c.file)}</code>) осында қойып, «Тексеру» басыңыз.${c.note ? " " + esc(c.note) : ""}</p>
+      <p class="ag-note">Шешіміңді (<code>${esc(c.file)}</code>) осында қойып, «Тексеру» бас.${c.note ? " " + esc(c.note) : ""}</p>
       <textarea class="pg-editor ag-code" spellcheck="false" autocapitalize="off" aria-label="JavaScript коды"></textarea>
       <div class="pg-actions"><button type="button" class="btn gold ag-run">▶ Тексеру</button><span class="ag-score"></span></div>
       <ul class="ag-results">${c.tests.map((t) => `<li class="wait"><span class="ag-ico">○</span>${esc(t.n)}</li>`).join("")}</ul>`;
@@ -1158,7 +1158,7 @@
           const got = r.err ? r.err : t.logs ? (r.logs || []).join("\n") : JSON.stringify(r.val);
           list.children[i].className = ok ? "ok" : "bad";
           list.children[i].innerHTML = `<span class="ag-ico">${ok ? "✓" : "✗"}</span>${esc(t.n)}` + (ok ? "" :
-            `<div class="ag-diff"><div><small>Тексеру</small><pre>${esc(t.run || "console.log")}</pre></div><div><small>Күтілген</small><pre>${esc(want)}</pre></div><div><small>Сіздің нәтижеңіз</small><pre>${esc(got === undefined ? "undefined" : got)}</pre></div></div>`);
+            `<div class="ag-diff"><div><small>Тексеру</small><pre>${esc(t.run || "console.log")}</pre></div><div><small>Күтілген</small><pre>${esc(want)}</pre></div><div><small>Сенің нәтижең</small><pre>${esc(got === undefined ? "undefined" : got)}</pre></div></div>`);
         });
         el.querySelector(".ag-score").textContent = `${pass} / ${c.tests.length} тест өтті`;
         if (pass === c.tests.length) { K.celebrate(); const g = store.get("cs50kz:graded", {}); g[key] = Date.now(); store.set("cs50kz:graded", g); K.check && K.check(); }
@@ -1228,7 +1228,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     async function run() {
       const q = ed.value.trim(), t = set.tasks[i], msg = el.querySelector(".sg-msg"), out = el.querySelector(".sg-out");
       saved[i] = ed.value; store.set(KEY, saved);
-      if (!q) { msg.textContent = "Сұрау жазыңыз"; return; }
+      if (!q) { msg.textContent = "Сұрау жаз"; return; }
       msg.textContent = "SQLite жүктелуде...";
       let db;
       try { db = await K.getDb(set.db, true); } catch (e) { msg.textContent = "SQLite жүктелмеді"; return; }
@@ -1263,33 +1263,33 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     domb: {
       script: "assets/data/mystery.js", data: () => window.CS50KZ_MYSTERY, db: "mystery", key: "cs50kz:mystery", flag: "detective",
       bota: "seal.svg",
-      story: `<p><b>Бота:</b> Детектив, көмегіңіз керек! Наурыз мейрамында, <b>2026 жылғы 21 наурызда</b>, Алмалы қаласындағы <b>Абай көшесіндегі мұражайдан</b> халықтың мақтанышы - <b>алтын домбыра</b> ұрланды!</p>
-          <p>Қаланың барлық деректері - тұрақ камерасы, банкоматтар, телефон қоңыраулары, әуежай - SQL дерекқорында. Табыңыз: <b>ұры кім</b>, ол <b>қай қалаға қашты</b> және оған <b>кім көмектесті</b>?</p>`,
+      story: `<p><b>Бота:</b> Детектив, көмегің керек! Наурыз мейрамында, <b>2026 жылғы 21 наурызда</b>, Алмалы қаласындағы <b>Абай көшесіндегі мұражайдан</b> халықтың мақтанышы - <b>алтын домбыра</b> ұрланды!</p>
+          <p>Қаланың барлық деректері - тұрақ камерасы, банкоматтар, телефон қоңыраулары, әуежай - SQL дерекқорында. Тап: <b>ұры кім</b>, ол <b>қай қалаға қашты</b> және оған <b>кім көмектесті</b>?</p>`,
       start: "SELECT description\nFROM crime_scene_reports\nWHERE year = 2026 AND month = 3 AND day = 21 AND street = 'Abai Street';",
       hints: [
-        "Алдымен оқиға орнынан бастаңыз: <code>crime_scene_reports</code> кестесінен 2026 жылғы 21 наурыздағы, Abai Street-тегі есепті табыңыз.",
-        "Есепте куәлар туралы айтылды. <code>interviews</code> кестесінен сол күнгі сұхбаттарды оқыңыз. Әр куә бір ізді көрсетеді.",
-        "Бірінші куә: <code>museum_parking_logs</code> кестесінен сағат 10:15–10:25 аралығында (<code>activity = 'exit'</code>) шыққан көліктерді табыңыз, сосын <code>people</code>-ден олардың иелерін.",
-        "Екінші куә: <code>atm_transactions</code> → <code>bank_accounts</code> → <code>people</code>. Үшінші куә: сол күнгі 60 секундтан қысқа <code>phone_calls</code>. Күдіктілердің тізімдерін <code>IN (...)</code> арқылы қиыстырыңыз.",
-        "Ертеңгі (22 наурыз) Алмалыдан ұшатын ең ерте рейс: <code>flights</code>-ті <code>ORDER BY hour, minute LIMIT 1</code> арқылы табыңыз, сосын <code>passengers</code>. Сыбайлас - ұры қоңырау шалған адам (<code>receiver</code>).",
+        "Алдымен оқиға орнынан баста: <code>crime_scene_reports</code> кестесінен 2026 жылғы 21 наурыздағы, Abai Street-тегі есепті тап.",
+        "Есепте куәлар туралы айтылды. <code>interviews</code> кестесінен сол күнгі сұхбаттарды оқы. Әр куә бір ізді көрсетеді.",
+        "Бірінші куә: <code>museum_parking_logs</code> кестесінен сағат 10:15-10:25 аралығында (<code>activity = 'exit'</code>) шыққан көліктерді тап, сосын <code>people</code>-ден олардың иелерін.",
+        "Екінші куә: <code>atm_transactions</code> → <code>bank_accounts</code> → <code>people</code>. Үшінші куә: сол күнгі 60 секундтан қысқа <code>phone_calls</code>. Күдіктілердің тізімдерін <code>IN (...)</code> арқылы қиыстыр.",
+        "Ертеңгі (22 наурыз) Алмалыдан ұшатын ең ерте рейс: <code>flights</code>-ті <code>ORDER BY hour, minute LIMIT 1</code> арқылы тап, сосын <code>passengers</code>. Сыбайлас - ұры қоңырау шалған адам (<code>receiver</code>).",
       ],
-      win: "🎉 <b>Құпия ашылды!</b> Алтын домбыра мұражайға оралды. Сіз - нағыз SQL детективісіз!",
+      win: "🎉 <b>Құпия ашылды!</b> Алтын домбыра мұражайға оралды. Сен - нағыз SQL детективісің!",
       winBota: "Рахмет, детектив! Алтын домбыра орнына оралды! 🎉",
     },
     baikonur: {
       script: "assets/data/mystery2.js", data: () => window.CS50KZ_MYSTERY2, db: "baikonur", key: "cs50kz:mystery2", flag: "detective2",
       bota: "seal.svg",
-      story: `<p><b>Бота:</b> Детектив, тағы да сізге жүгініп тұрмын! <b>2026 жылғы 12 сәуірде</b>, Ғарышкерлер күні мерекесі кезінде, <b>Байқоңыр</b> космодромының Конструкторлық бюросынан жаңа <b>«Тұлпар-1»</b> зымыранының құпия сызбалары жоғалды!</p>
-          <p>Космодромның пропуск сканерлері, принтерлері, электрондық поштасы мен Төретам станциясының билеттері SQL дерекқорында. Бұл жолы <code>JOIN</code>, <code>GROUP BY</code> мен <code>LIKE</code> керек болады. Табыңыз: <b>ұры кім</b>, ол <b>қай қалаға қашты</b> және сызбаларды <b>кімге жіберді</b>?</p>`,
+      story: `<p><b>Бота:</b> Детектив, тағы да саған жүгініп тұрмын! <b>2026 жылғы 12 сәуірде</b>, Ғарышкерлер күні мерекесі кезінде, <b>Байқоңыр</b> космодромының Конструкторлық бюросынан жаңа <b>«Тұлпар-1»</b> зымыранының құпия сызбалары жоғалды!</p>
+          <p>Космодромның пропуск сканерлері, принтерлері, электрондық поштасы мен Төретам станциясының билеттері SQL дерекқорында. Бұл жолы <code>JOIN</code>, <code>GROUP BY</code> мен <code>LIKE</code> керек болады. Тап: <b>ұры кім</b>, ол <b>қай қалаға қашты</b> және сызбаларды <b>кімге жіберді</b>?</p>`,
       start: "SELECT description\nFROM incident_reports\nWHERE date = '2026-04-12' AND building = 'Design Bureau';",
       hints: [
-        "Оқиғадан бастаңыз: <code>incident_reports</code> кестесінен 2026-04-12 күнгі, <code>Design Bureau</code> ғимаратындағы есепті оқыңыз. Сосын сол күнгі <code>interviews</code>.",
+        "Оқиғадан баста: <code>incident_reports</code> кестесінен 2026-04-12 күнгі, <code>Design Bureau</code> ғимаратындағы есепті оқы. Сосын сол күнгі <code>interviews</code>.",
         "Уақыт мәтін ретінде сақталған: <code>'2026-04-12 14:07'</code>. Мұндай мәтіндерді <code>BETWEEN '2026-04-12 14:00' AND '2026-04-12 15:00'</code> не <code>LIKE '2026-04-12%'</code> арқылы салыстыруға болады.",
-        "Бірінші куә: <code>badge_scans</code>-тан архив есігінен (<code>door = 'archive'</code>) 14:00–15:00 аралығында кіріп, 16:00-ге дейін шыққандарды табыңыз. Кестені өзімен <code>JOIN</code> жасаңыз (кіру мен шығу), сосын <code>employees</code>-пен <code>badge_id</code> арқылы байланыстырыңыз.",
+        "Бірінші куә: <code>badge_scans</code>-тан архив есігінен (<code>door = 'archive'</code>) 14:00-15:00 аралығында кіріп, 16:00-ге дейін шыққандарды тап. Кестені өзімен <code>JOIN</code> жаса (кіру мен шығу), сосын <code>employees</code>-пен <code>badge_id</code> арқылы байланыстыр.",
         "Екінші куә: <code>printer_jobs</code>-тан B-2 принтерінде сол күні барлығы 50-ден көп парақ басқандар: <code>GROUP BY employee_id HAVING SUM(pages) &gt; 50</code>. Үшінші куә: <code>emails</code>-тен <code>size_kb &gt; 5000</code> және <code>recipient NOT LIKE '%@baikonur.kz'</code>.",
-        "Пойыз: <code>stations</code> мен <code>trains</code>-ті <code>JOIN</code> жасап, 13 сәуірде Toretam-нан шығатын ең ерте пойызды табыңыз (<code>ORDER BY departure LIMIT 1</code>), сосын <code>tickets</code>. Сыбайлас - ұрының үлкен хатын алған адам (<code>people.email</code>).",
+        "Пойыз: <code>stations</code> мен <code>trains</code>-ті <code>JOIN</code> жасап, 13 сәуірде Toretam-нан шығатын ең ерте пойызды тап (<code>ORDER BY departure LIMIT 1</code>), сосын <code>tickets</code>. Сыбайлас - ұрының үлкен хатын алған адам (<code>people.email</code>).",
       ],
-      win: "🚀 <b>Құпия ашылды!</b> «Тұлпар-1» сызбалары Байқоңырға оралды. Сіз - ғарыш деңгейіндегі SQL детективісіз!",
+      win: "🚀 <b>Құпия ашылды!</b> «Тұлпар-1» сызбалары Байқоңырға оралды. Сен - ғарыш деңгейіндегі SQL детективісің!",
       winBota: "Керемет! Сызбалар табылды, «Тұлпар-1» ұшуға дайын! 🚀",
     },
   };
@@ -1316,7 +1316,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
         <div class="dt-main">
           <textarea class="pg-editor dt-code" spellcheck="false" autocapitalize="off" aria-label="SQL сұрауы" placeholder="SELECT description FROM crime_scene_reports WHERE ...;"></textarea>
           <div class="pg-actions"><button type="button" class="btn gold dt-run">▶ Орындау</button><span class="pg-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span><span class="ag-score dt-msg"></span></div>
-          <div class="dt-out"><p class="sql-msg">Нәтиже осында шығады. Бастау үшін <code>.schema</code> орнына оң жақтағы кестелер тізімін қараңыз.</p></div>
+          <div class="dt-out"><p class="sql-msg">Нәтиже осында шығады. Бастау үшін <code>.schema</code> орнына оң жақтағы кестелер тізімін қара.</p></div>
         </div>
         <aside class="dt-side">
           <h3>📋 Кестелер</h3>
@@ -1328,7 +1328,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
         </aside>
       </div>
       <div class="dt-answer">
-        <h3>🔍 Жауабыңыз</h3>
+        <h3>🔍 Жауабың</h3>
         <div class="dt-fields">
           <label>Ұры <input class="dt-thief" type="text" placeholder="Аты-жөні (латынша)"></label>
           <label>Қай қалаға қашты <input class="dt-city" type="text" placeholder="Қала"></label>
@@ -1392,11 +1392,11 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
         K.celebrate();
       } else {
         const n = r.filter(Boolean).length;
-        v.textContent = n ? `${n} / 3 дұрыс. Тергеуді жалғастырыңыз!` : "Әзірге дұрыс емес. Деректерді тағы бір тексеріңіз.";
+        v.textContent = n ? `${n} / 3 дұрыс. Тергеуді жалғастыр!` : "Әзірге дұрыс емес. Деректерді тағы бір тексер.";
         v.className = "dt-verdict bad";
       }
     });
-    if (st.solved) { el.querySelector(".dt-verdict").innerHTML = "✓ Сіз бұл құпияны ашқансыз. Қайта шешіп көруге болады!"; el.querySelector(".dt-verdict").className = "dt-verdict good"; }
+    if (st.solved) { el.querySelector(".dt-verdict").innerHTML = "✓ Сен бұл құпияны ашқансың. Қайта шешіп көруге болады!"; el.querySelector(".dt-verdict").className = "dt-verdict good"; }
   }
 
   // ================= Веб-жоба редакторы (HTML/CSS/JS, алдын ала қарау) =================
@@ -1496,7 +1496,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     const names = Object.keys(files), html = names.filter((n) => n.endsWith(".html"));
     const res = [];
     const add = (ok, t, d = "") => res.push({ ok, t, d });
-    add(html.length >= 4, `Кемінде 4 HTML беті (${html.length})`, html.length >= 4 ? "" : "«+ файл» арқылы about.html, hobbies.html сияқты беттер қосыңыз.");
+    add(html.length >= 4, `Кемінде 4 HTML беті (${html.length})`, html.length >= 4 ? "" : "«+ файл» арқылы about.html, hobbies.html сияқты беттер қос.");
     // Сілтемелер: index.html-ден барлық бетке жетуге бола ма
     const links = {};
     html.forEach((f) => { links[f] = [...files[f].matchAll(/<a\b[^>]*href=["']\.?\/?([\w-]+\.html)(?:#[^"']*)?["']/gi)].map((m) => m[1]); });
@@ -1515,7 +1515,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     const all = html.map((f) => files[f]).join("\n");
     const bsLink = /bootstrap[^"']*\.css/i.test(all);
     const bsComp = /class=["'][^"']*\b(navbar|card|btn|carousel|alert|badge|accordion|modal|list-group|nav-tabs|dropdown|table)\b/i.test(all);
-    add(bsLink && bsComp, "Bootstrap қосылған және кемінде бір компонент қолданылған", !bsLink ? "<head>-ке Bootstrap CSS сілтемесін қосыңыз." : !bsComp ? "navbar, card, btn, carousel сияқты компонент қолданыңыз." : "");
+    add(bsLink && bsComp, "Bootstrap қосылған және кемінде бір компонент қолданылған", !bsLink ? "<head>-ке Bootstrap CSS сілтемесін қос." : !bsComp ? "navbar, card, btn, carousel сияқты компонент қолдан." : "");
     // CSS
     const css = names.filter((n) => n.endsWith(".css")).map((n) => files[n]).join("\n") + [...all.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
     const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -1527,7 +1527,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
       m[2].split(";").forEach((d) => { const pr = d.split(":")[0].trim().toLowerCase(); if (/^[a-z-]+$/.test(pr)) props.add(pr); });
     });
     const linkedCss = html.some((f) => /<link\b[^>]*href=["'][\w-]+\.css["']/i.test(files[f]));
-    add(names.some((n) => n.endsWith(".css")) && linkedCss, "Жеке .css файлы бар және беттерге қосылған", linkedCss ? "" : '<link href="styles.css" rel="stylesheet"> жолын қосыңыз.');
+    add(names.some((n) => n.endsWith(".css")) && linkedCss, "Жеке .css файлы бар және беттерге қосылған", linkedCss ? "" : '<link href="styles.css" rel="stylesheet"> жолын қос.');
     add(props.size >= 5, `Кемінде 5 түрлі CSS қасиеті (${props.size})`, [...props].join(", "));
     add(sels.size >= 5, `Кемінде 5 түрлі CSS селекторы (${sels.size})`, [...sels].join(", "));
     add([...sels].some((x) => /#[\w-]/.test(x)), "Кемінде бір #id селекторы", "");
@@ -1535,7 +1535,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
     // JavaScript
     const js = names.filter((n) => n.endsWith(".js")).some((n) => files[n].trim()) && /<script\b[^>]*src=["'][\w-]+\.js["']/i.test(all);
     const inline = [...all.matchAll(/<script\b(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/gi)].some((m) => m[1].trim());
-    add(js || inline, "JavaScript-пен интерактив мүмкіндік", js || inline ? "" : "script.js жазып, <script src=\"script.js\"></script> арқылы қосыңыз.");
+    add(js || inline, "JavaScript-пен интерактив мүмкіндік", js || inline ? "" : "script.js жазып, <script src=\"script.js\"></script> арқылы қос.");
     // HTML дұрыстығы
     const probs = [];
     html.forEach((f) => {
@@ -1563,12 +1563,12 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
   function homepage(el) {
     el.innerHTML = `
       <div class="ag-head"><b>✅ Homepage тексерушісі</b><span>талаптар автоматты түрде тексеріледі</span></div>
-      <p class="ag-note">Сайтыңыздың файлдарын осында жасаңыз не көшіріп қойыңыз. Оң жақта нәтиже бірден көрінеді, ал сілтемелерді басып беттер арасында жүруге болады. «Тексеру» тапсырманың барлық талабын қарайды. Ресми тапсыру бәрібір <code>submit50</code> арқылы.</p>
+      <p class="ag-note">Сайтыңның файлдарын осында жаса не көшіріп қой. Оң жақта нәтиже бірден көрінеді, ал сілтемелерді басып беттер арасында жүруге болады. «Тексеру» тапсырманың барлық талабын қарайды. Ресми тапсыру бәрібір <code>submit50</code> арқылы.</p>
       <div class="hp-editor"></div>
       <div class="pg-actions"><button type="button" class="btn gold hp-run">▶ Тексеру</button><span class="ag-score hp-score"></span></div>
       <ul class="ag-results hp-results"></ul>`;
     const start = {
-      "index.html": '<!DOCTYPE html>\n<html lang="kk">\n    <head>\n        <meta name="viewport" content="width=device-width, initial-scale=1">\n        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n        <link href="styles.css" rel="stylesheet">\n        <title>Менің сайтым</title>\n    </head>\n    <body>\n        <h1 id="title">Сәлем! Мен - ...</h1>\n        <p class="lead">Өзіңіз туралы жазыңыз.</p>\n        <script src="script.js"></script>\n    </body>\n</html>\n',
+      "index.html": '<!DOCTYPE html>\n<html lang="kk">\n    <head>\n        <meta name="viewport" content="width=device-width, initial-scale=1">\n        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n        <link href="styles.css" rel="stylesheet">\n        <title>Менің сайтым</title>\n    </head>\n    <body>\n        <h1 id="title">Сәлем! Мен - ...</h1>\n        <p class="lead">Өзің туралы жаз.</p>\n        <script src="script.js"></script>\n    </body>\n</html>\n',
       "styles.css": "#title {\n    color: #0a4c7a;\n}\n",
       "script.js": "",
     };
@@ -1579,7 +1579,7 @@ parent.postMessage({tag:${JSON.stringify(tag)},res:__res},"*");<\/script>`;
       el.querySelector(".hp-results").innerHTML = r.map((x) => `<li class="${x.ok ? "ok" : "bad"}"><span class="ag-ico">${x.ok ? "✓" : "✗"}</span>${esc(x.t)}${x.d ? `<div class="hp-detail">${esc(x.d)}</div>` : ""}</li>`).join("");
       el.querySelector(".hp-score").textContent = `${pass} / ${r.length} талап орындалды`;
       if (pass === r.length) {
-        K.celebrate(); K.botaSay && K.botaSay("Тамаша сайт! Енді оны submit50 арқылы тапсырыңыз 🎉", "happy");
+        K.celebrate(); K.botaSay && K.botaSay("Тамаша сайт! Енді оны submit50 арқылы тапсыр 🎉", "happy");
         const g = store.get("cs50kz:graded", {}); g.homepage = Date.now(); store.set("cs50kz:graded", g); K.check && K.check();
       }
     });

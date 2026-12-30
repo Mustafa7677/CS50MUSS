@@ -224,13 +224,13 @@ def lesson_html(L, prev_l, next_l, tmpl):
       <ul class="ac-chips"><li>{E(L['level'])}</li><li>≈ {L['minutes']} мин</li><li>{len(L['practice']) + len(L['mastery'])} жаттығу</li><li><span data-gd-badge></span></li></ul>
     </header>
     {strip8}
-    <section class="gd-sec"><h2>Не үйренесіз</h2><ul class="ac-obj">{li(L['goals'])}</ul></section>
+    <section class="gd-sec"><h2>Не үйренесің</h2><ul class="ac-obj">{li(L['goals'])}</ul></section>
     {film_html}
     <section class="gd-sec gd-hook"><h2>Алдымен ойланыңыз</h2>{L['hook']['text']}
       <div class="gd-predict" data-gd-predict><p class="gd-q">{E(pr['q'])}</p><ol type="A">{li(pr['options'])}</ol></div></section>
     <section class="gd-sec" id="gd-text"><h2>Түсіндірме</h2>{explain}</section>
     <section class="gd-sec gd-method"><h2>{E(L['method']['title'])}</h2><ol class="gd-steps">{method}</ol></section>
-    <section class="gd-sec" id="gd-worked"><h2>Қадамдық мысалдар</h2><p class="ac-note">Әр қадамды кезекпен ашыңыз: алдымен келесі қадамды өзіңіз болжап көріңіз.</p>{worked}</section>
+    <section class="gd-sec" id="gd-worked"><h2>Қадамдық мысалдар</h2><p class="ac-note">Әр қадамды кезекпен аш: алдымен келесі қадамды өзің болжап көр.</p>{worked}</section>
     <section class="gd-sec"><h2>Жиі қателер</h2><ul class="gd-traps">{traps}</ul></section>
     <section class="gd-sec" id="gd-practice"><h2>Жаттығу</h2><p class="ac-note">Қате жауапқа себебі түсіндіріледі. Көмек үш деңгейлі: бағыт, ұқсас мысал, қадамдық шешім.</p>
       <ol class="gd-exs" data-gd-set="practice">{"".join(ex_static(x, i) for i, x in enumerate(L['practice']))}</ol></section>
@@ -268,13 +268,13 @@ def hub_block(lessons):
     secs = {}
     for L in lessons:
         secs.setdefault(L["section"], []).append(L)
-    out = ['<p class="ac-note">Курс нөлден басталады: сабақтарды ретімен өтіңіз. Әр сабақ: нақты мәселе, түсіндірме, емтихандағы әдіс, қадамдық мысалдар, жиі қателер, жаттығу және көмексіз меңгеру тексерісі.</p>']
+    out = ['<p class="ac-note">Курс нөлден басталады: сабақтарды ретімен өт. Әр сабақ: нақты мәселе, түсіндірме, емтихандағы әдіс, қадамдық мысалдар, жиі қателер, жаттығу және көмексіз меңгеру тексерісі.</p>']
     for sec, ls in secs.items():
         out.append(f'<h3 class="gd-hsec">{E(sec)}</h3><ol class="gd-list">' + "".join(
             f'<li><a href="lesson-{L["slug"]}.html">{E(L["title"])}</a><small>{E(L["goals"][0])} · ≈ {L["minutes"]} мин</small></li>' for L in ls) + "</ol>")
     fin = FINALS.get(lessons[0]["acad"], [])
     if fin:
-        out.append('<h3 class="gd-hsec">Курс соңы: сынақтар</h3><p class="ac-note">Сабақтарды өткен соң білімді емтихан форматында тексеріңіз.</p><ol class="gd-list gd-fin">' + "".join(
+        out.append('<h3 class="gd-hsec">Курс соңы: сынақтар</h3><p class="ac-note">Сабақтарды өткен соң білімді емтихан форматында тексер.</p><ol class="gd-list gd-fin">' + "".join(
             f'<li><a href="{h}">{E(t)}</a><small>{E(d)}</small></li>' for h, t, d in fin) + "</ol>")
     return "\n      ".join(out)
 

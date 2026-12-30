@@ -95,8 +95,8 @@ def _flow_html(S, L):
       </section>
       <section class="mk-sec pro-challenge" id="challenge" aria-labelledby="h-challenge"><h2 id="h-challenge">{h2(4)}</h2>
 {task}
-        <h3>Қабылдау критерийлері</h3><ul class="pro-crit">{crit_html}</ul>
-        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды критерийлер бойынша өзің тексер және оны біреуге түсіндіріп бер.</p>{WK.challenge_html(L, w)}
+        <h3>Жұмысқа қойылатын талаптар</h3><ul class="pro-crit">{crit_html}</ul>
+        <p class="pro-own">Дайын шешім берілмейді: жұмысыңды осы талаптар бойынша өзің тексер, сосын оны біреуге түсіндіріп бер.</p>{WK.challenge_html(L, w)}
       </section>
       <section class="mk-sec pro-debug" id="debug" aria-labelledby="h-debug"><h2 id="h-debug">{h2(5)}</h2>
         <p>{E(d_intro)}</p>

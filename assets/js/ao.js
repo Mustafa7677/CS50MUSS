@@ -38,21 +38,21 @@
     const code = (e && e.code) || "";
     // Supabase-тің кіріктірілген пошта қызметі хатты тек команда мүшелеріне және сағатына санаулы рет жібереді:
     // жеке SMTP қосылмаса, тіркелу мен құпиясөзді қалпына келтіру хаты оқушыға жетпейді.
-    if (code === "email_address_not_authorized" || /not authori[sz]ed/i.test(m)) return "Растау хатын бұл поштаға қазір жібере алмаймыз. Мұғаліміңізге не AO17 командасына хабарласыңыз";
-    if (code === "over_email_send_rate_limit" || /email rate limit/i.test(m)) return "Хат жіберу шегі толды - бір сағаттан кейін қайталаңыз";
-    if (/Error sending (confirmation|recovery|magic link)? ?email/i.test(m)) return "Хат жіберілмеді - кейінірек қайталаңыз";
+    if (code === "email_address_not_authorized" || /not authori[sz]ed/i.test(m)) return "Растау хатын бұл поштаға қазір жібере алмаймыз. Мұғалімге не AO17 командасына хабарласу керек";
+    if (code === "over_email_send_rate_limit" || /email rate limit/i.test(m)) return "Хат жіберу шегі толды - бір сағаттан кейін қайталау керек";
+    if (/Error sending (confirmation|recovery|magic link)? ?email/i.test(m)) return "Хат жіберілмеді - кейінірек қайталау керек";
     if (code === "signup_disabled" || /Signups not allowed/i.test(m)) return "Тіркелу қазір жабық";
     if (code === "email_address_invalid" || /invalid format|is invalid/i.test(m)) return "Email дұрыс емес";
     if (/Invalid login credentials/i.test(m)) return "Логин не құпиясөз қате";
-    if (/Email not confirmed/i.test(m)) return "Email әлі расталмаған: поштаңыздағы хатты ашыңыз";
-    if (/already registered|already exists/i.test(m)) return "Бұл email тіркелген - кіріңіз";
+    if (/Email not confirmed/i.test(m)) return "Email әлі расталмаған: поштадағы хатты ашу керек";
+    if (/already registered|already exists/i.test(m)) return "Бұл email тіркелген: «Кіру» қойындысынан кіруге болады";
     if (/Password should be|weak/i.test(m)) return "Құпиясөз тым әлсіз: кемінде 10 таңба, әріп пен сан";
-    if (/rate limit|too many/i.test(m)) return "Тым көп әрекет - бір минуттан кейін қайталаңыз";
+    if (/rate limit|too many/i.test(m)) return "Тым көп әрекет - бір минуттан кейін қайталау керек";
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Интернет жоқ";
     if (/код қате/.test(m)) return "Код не сілтеме қате";
-    if (/қосылу жабық/.test(m)) return "Бұл класқа қосылу қазір жабық";
+    if (/қосылу жабық/.test(m)) return "Бұл сыныпқа қосылу қазір жабық";
     if (/тек әкімші/.test(m)) return "Бұл әрекет тек әкімшіге рұқсат";
-    if (code === "user_banned" || /banned|бұғатталған/i.test(m)) return "Аккаунт бұғатталған. Сұрақ болса, мұғаліміңізге не AO17 командасына хабарласыңыз";
+    if (code === "user_banned" || /banned|бұғатталған/i.test(m)) return "Аккаунт бұғатталған. Сұрақ болса, мұғалімге не AO17 командасына хабарласу керек";
     if (/өзіңізді бұғаттай алмайсыз/.test(m)) return "Өзіңізді бұғаттай алмайсыз";
     if (code === "mfa_verification_failed" || /Invalid TOTP|invalid.*code|mfa.*failed/i.test(m)) return "Код қате не мерзімі өтті: қосымшадағы жаңа кодты енгізіңіз";
     return m;

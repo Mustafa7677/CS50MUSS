@@ -270,9 +270,9 @@
       const pa = xa / na, pb = xb / nb, p = (xa + xb) / (na + nb), se = Math.sqrt(p * (1 - p) * (1 / na + 1 / nb)), z = se ? (pb - pa) / se : 0;
       const pv = se ? erfc(Math.abs(z) / Math.SQRT2) : 1, se2 = Math.sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb), d = pb - pa;
       kv.innerHTML = [["A конверсиясы", S.dec(pa * 100, 2) + "%"], ["B конверсиясы", S.dec(pb * 100, 2) + "%"], ["z", S.dec(z, 2)], ["p мәні", S.dec(pv, 4)],
-        ["95% аралық, п.п.", S.dec((d - 1.96 * se2) * 100, 2) + " … " + S.dec((d + 1.96 * se2) * 100, 2)],
+        ["95% аралық, пайыздық тармақ", S.dec((d - 1.96 * se2) * 100, 2) + " … " + S.dec((d + 1.96 * se2) * 100, 2)],
         ["Маңызды ма (α = " + S.dec(AL, 2) + ")", pv < AL ? "иә" : "жоқ"]].map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join("");
-      root.querySelector("[data-g]").textContent = g ? `Қорғаныс метрикасы «${g[0]}»: A - ${S.dec(g[1] * 100, 1)}%, B - ${S.dec(g[2] * 100, 1)}%, рұқсат етілген нашарлау - ${S.dec(g[3], 1)} п.п.` : "Өз сандарың: қорғаныс метрикасы берілмеген.";
+      root.querySelector("[data-g]").textContent = g ? `Қорғаныс метрикасы «${g[0]}»: A - ${S.dec(g[1] * 100, 1)}%, B - ${S.dec(g[2] * 100, 1)}%, рұқсат етілген нашарлау - ${S.dec(g[3], 1)} пайыздық тармақ` : "Өз сандарың: қорғаныс метрикасы берілмеген.";
     };
     root.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", () => {
       const e = X[+b.dataset.x];
@@ -350,7 +350,7 @@
       root.querySelector("[data-chart]").innerHTML = S.chart([{ d, cls: "a" }, { d, cls: "b", dots: true }],
         { x0: c0, x1: c0 + 6, y0: 0, y1: 120, fy: (y) => y + " мин" }, "Орташа күту уақыты дәрігер санына қарай",
         (sx, sy) => `<line class="ref" x1="${sx(c0)}" x2="${sx(c0 + 6)}" y1="${sy(tgt)}" y2="${sy(tgt)}"/>`);
-      root.querySelector("[data-leg]").innerHTML = S.legend([["", "Wq, минут (120-дан жоғары кесілген)"], ["ref", "Күту шегі " + S.dec(tgt, 0) + " мин"]]);
+      root.querySelector("[data-leg]").innerHTML = S.legend([["", "Wq, минут (120 минуттан асқаны көрсетілмейді)"], ["ref", "Күту шегі " + S.dec(tgt, 0) + " мин"]]);
       h.put("queue", Object.assign(h.get("queue", {}) || {}, { v: { lam: v.lam, mu: v.mu, c: v.c } }));
     };
     ins.forEach((i) => i.addEventListener("input", calc));

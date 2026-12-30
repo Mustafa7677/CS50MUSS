@@ -542,7 +542,9 @@ CORE_JS = ("academy-logic", "academy-arith", "academy-disc", "academy-pseudo", "
 
 def page(rel, title, desc, body, scripts=(), body_cls="ao-acad", styles=(), lean=False):
     pre = "../" * rel.count("/")
-    sc = "".join(f'\n  <script src="{pre}{s}" defer></script>' for s in (*(() if lean else (f"assets/js/{x}.js" for x in CORE_JS)), *scripts))
+    # ao-wings.js жүктелмесе, оны күтіп жасырылған форматтар ашылады (assets/css/ao-wings.css: .has-js .wg:not(.js))
+    fail = lambda x: ' onerror="document.documentElement.classList.remove(\'has-js\')"' if x == "assets/js/ao-wings.js" else ""
+    sc = "".join(f'\n  <script src="{pre}{s}" defer{fail(s)}></script>' for s in (*(() if lean else (f"assets/js/{x}.js" for x in CORE_JS)), *scripts))
     css = "".join(f'\n  <link rel="stylesheet" href="{pre}{s}">' for s in (*(() if lean else ("assets/css/ao-viz.css", "assets/css/ao-labs.css")), "assets/css/comic.css", *styles))
     return f"""<!DOCTYPE html>
 <html lang="kk">

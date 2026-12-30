@@ -202,7 +202,7 @@ test("академия бумасы: фильмнің кейіпкерлері �
     expect(await p.evaluate((l) => Promise.all(l.map((s) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = s; }))), art)).toEqual(art.map(() => true));
     await p.goto(S.B + "komekshi.html?lesson=business/b05");
     await expect(p.locator("h1").first()).toHaveText("Мұғалімнің көмекшісі");
-    await expect(p.locator("#main")).toContainText("Гипотеза", { timeout: 15_000 });
+    await expect(p.locator(".km-msg")).toContainText("Жоспар дайын", { timeout: 15_000 });
     expect(lost).toEqual([]);
 
     // жаңа шығарылым: сайттың кэшінде жаңа скрипт, ал бумадан ашылған ескі бет өз бумасының скриптін алады
@@ -255,7 +255,9 @@ test("бүкіл сайт: тізім sitemap-тан, жабық беттің қ
     expect(Object.keys(S.hits).length).toBeLessThan(a.n);   // бұрын алынғаны қайта сұралмайды
     // толық сақталған бума қайта басылса, жаңа мәтін келеді
     S.swap["academy/business/b01.html"] = "<!DOCTYPE html><title>x</title><h1>Жаңа сабақ</h1>";
+    S.hits = {};
     await get.click();
+    await expect.poll(() => S.hits["academy/business/b01.html"] || 0).toBe(1);
     await expect(info(p)).toContainText("Сайт сақталды", { timeout: 120_000 });
     S.off = true;
     await p.goto(S.B + "academy/business/b01.html");

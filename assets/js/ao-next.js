@@ -156,12 +156,13 @@
   }
   function render(el, steps, rootUrl) {
     if (!document.getElementById("ao-next-css")) { var st = document.createElement("style"); st.id = "ao-next-css"; st.textContent = CSS; document.head.appendChild(st); }
-    var cur = here(rootUrl), html = "";
+    var cur = here(rootUrl), html = "", at = document.querySelector("[data-ao-steps]");   // бар болса, «Келесі қадам» сонда шығады (yurt.html: үйдің астында, сурет төмен секірмейді)
     if (!el.hasAttribute("data-ao-next-notabs")) {
       html += '<nav class="nx-tabs" aria-label="Кабинет бөлімдері">' + TABS.map(function (t) {
         return '<a href="' + esc(rootUrl + t[0]) + '"' + (t[0] === cur ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
       }).join("") + "</nav>";
     }
+    if (at) { el.innerHTML = html; html = ""; }
     if (steps.length) {
       var m = steps[0];
       html += '<section class="nx" aria-labelledby="nx-h" data-ao-next-first="' + esc(m.id) + '"><h2 id="nx-h">Келесі қадам</h2>' +
@@ -170,7 +171,7 @@
           return '<li data-ao-next-step="' + esc(s.id) + '"><a href="' + esc(rootUrl + s.href) + '">' + esc(s.title) + "</a><p>" + esc(s.why) + "</p></li>";
         }).join("") + "</ul>" : "") + "</section>";
     }
-    el.innerHTML = html;
+    (at || el).innerHTML = html;
   }
   /** Осы құрылғыдағы деректен: {signals, me, steps}. Кабинет беттері де, басты бет те осыны ғана шақырады; extra - signals-ке қосымша (goalShown). */
   function local(extra) {

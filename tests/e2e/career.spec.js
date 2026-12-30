@@ -258,7 +258,7 @@ test("құралдар: түйіндеме, тармақ тексерушісі,
   await page.goto("academy/career/c08.html");
   await page.locator("input[name=co]").fill("Дала Логистика");
   await page.locator("input[name=ro]").fill("Junior Data Analyst");
-  await expect(page.locator(".mk-pre")).toContainText("Дала Логистика компаниясындағы Junior Data Analyst рөліне");
+  await expect(page.locator(".mk-pre")).toContainText("Дала Логистика компаниясындағы Junior Data Analyst лауазымына");
   await page.locator("select[name=lg]").selectOption("en");
   await expect(page.locator(".mk-pre")).toContainText("I'm applying for the Junior Data Analyst position at Дала Логистика.");
   const form = page.locator("[data-add]");
@@ -302,16 +302,16 @@ test("құралдар: STAR, сұхбат тренажері, баға есеп
   await expect(page.locator("[data-m]")).toHaveText("Үш өлшемнің бәрін бағала.");
   for (let i = 0; i < 3; i++) await page.locator(`.mk-rate input[name=r${i}][value="4"]`).check();
   await page.locator("[data-eval]").getByRole("button", { name: "Сақтау" }).click();
-  await expect(page.locator(".mk-score[data-st]")).toHaveText("1 сессия, орташа баға 12.0 / 12.");
+  await expect(page.locator(".mk-score[data-st]")).toHaveText("1 жаттығу, орташа баға 12,0 / 12.");
   // 11. баға: (400 000 + 40 000) / (20 × 52 / 12) ≈ 5 077 ₸; 13 сағат + 25% = 16,25 сағ ≈ 82 500 ₸
   await page.goto("academy/career/c11.html");
   await page.locator("input[name=inc]").fill("400000");
   await page.locator("input[name=exp]").fill("40000");
-  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s077 ₸ \/ сағат$/);
-  await expect(page.locator("[data-p]")).toContainText(/82\s500 ₸/);
+  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s077\s₸ \/ сағат$/);
+  await expect(page.locator("[data-p]")).toContainText(/82\s500\s₸/);
   await expect(page.locator(".mk-pre")).toContainText(/50% алдын ала \(41\s250 ₸\)/);
   await page.locator("input[name=tax]").fill("10");
-  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s641 ₸ \/ сағат$/);
+  await expect(page.locator(".mk-big[data-h]")).toHaveText(/^5\s641\s₸ \/ сағат$/);
   // 12. командалық ағылшын: үлгі және шартты бөлік
   expect(await page.evaluate(() => [AO17Career.fill("A {x?is {x}.|none.}", { x: "ok" }), AO17Career.fill("A {x?is {x}.|none.}", {})])).toEqual(["A is ok.", "A none."]);
   await page.goto("academy/career/c12.html");

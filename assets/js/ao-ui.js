@@ -21,7 +21,7 @@
   const qs = new URLSearchParams(location.search);
   const COURSES = { x: "CS50x · Информатикаға кіріспе", python: "CS50P · Python", sql: "CS50 SQL", ai: "CS50 AI", web: "CS50 Web", cpp: "C++", java: "Java", en: "English A0-C1", math: "Математика", tools: "Жаттығу, ойын, емтихан", projects: "Жобалар", academy: "AO17 CS Universe", teach: "Мұғалімге: сабақ жоспарлары" };
   const cname = (c) => COURSES[c] || c;
-  // Жеке доступ (supabase/platform.sql: ao_access_grants): негізі және қазіргі күйі
+  // Жеке рұқсат (supabase/platform.sql: ao_access_grants): негізі және қазіргі күйі
   const SOURCES = { purchase: "Сатып алу", trial: "Сынақ мерзімі", scholarship: "Грант", subscription: "Жазылым", bundle: "Пакет", manual: "Қолмен" };
   const accessState = (a, now) => (a.status === "revoked" ? ["revoked", "Жабылды"] : a.status === "suspended" ? ["revoked", "Тоқтатылды"]
     : Date.parse(a.starts_at) > now ? ["pending", "Әлі басталмады"] : a.expires_at && Date.parse(a.expires_at) <= now ? ["overdue", "Мерзімі бітті"] : ["done", "Ашық"]);
@@ -71,10 +71,10 @@
           <button class="btn gold" type="submit">Кіру</button>
         </form>
         <form class="ao-form" data-form="up" hidden>
-          <label>Аты-жөніңіз<input name="name" autocomplete="name" maxlength="80" required></label>
+          <label>Аты-жөні<input name="name" autocomplete="name" maxlength="80" required></label>
           <label>Email<input name="email" type="email" autocomplete="email" required></label>
           <label>Құпиясөз <small>(кемінде 10 таңба)</small><input name="pw" type="password" autocomplete="new-password" minlength="10" required></label>
-          <label>Құпиясөзді қайталаңыз<input name="pw2" type="password" autocomplete="new-password" minlength="10" required></label>
+          <label>Құпиясөз тағы бір рет<input name="pw2" type="password" autocomplete="new-password" minlength="10" required></label>
           <button class="btn gold" type="submit">Аккаунт ашу</button>
         </form>
         <form class="ao-form" data-form="forgot" hidden>
@@ -82,9 +82,9 @@
           <button class="btn gold" type="submit">Қалпына келтіру хатын жіберу</button>
         </form>
         <form class="ao-form" data-form="reset" hidden>
-          <p>Жаңа құпиясөз ойлап табыңыз.</p>
+          <p>Аккаунтқа жаңа құпиясөз керек.</p>
           <label>Жаңа құпиясөз<input name="pw" type="password" autocomplete="new-password" minlength="10" required></label>
-          <label>Қайталаңыз<input name="pw2" type="password" autocomplete="new-password" minlength="10" required></label>
+          <label>Жаңа құпиясөз тағы бір рет<input name="pw2" type="password" autocomplete="new-password" minlength="10" required></label>
           <button class="btn gold" type="submit">Сақтау</button>
         </form>
         <p class="ao-msg" role="status" aria-live="polite"></p>
@@ -116,7 +116,7 @@
       try {
         const r = await AO.signUp(f.email.value, f.pw.value, f.name.value);
         if (r.session) return done(await AO.me());
-        msg(out, "Дайын! " + f.email.value + " поштасына растау хаты жіберілді. Хаттағы сілтемені ашқан соң осы жерден кіріңіз.");
+        msg(out, "Дайын! " + f.email.value + " поштасына растау хаты жіберілді. Хаттағы сілтеме ашылған соң осы жерден кіруге болады.");
         f.reset();
       } catch (err) { msg(out, AO.human(err), true); }
     });
@@ -126,7 +126,7 @@
         const c = await AO.client();
         const { error } = await c.auth.resetPasswordForEmail(e.target.email.value.trim(), { redirectTo: ROOT + "login.html?reset=1" });
         if (error) throw error;
-        msg(out, "Хат жіберілді (email тіркелген болса). Поштаңызды тексеріңіз.");
+        msg(out, "Email тіркелген болса, хат жіберілді: поштаны тексеру керек.");
       } catch (err) { msg(out, AO.human(err), true); }
     });
     $('[data-form="reset"]', page).addEventListener("submit", async (e) => {
@@ -162,7 +162,7 @@
   }
   function renderPasswordChange(p, after) {
     page.innerHTML = header(p, "Құпиясөзді ауыстыру") + `
-      <div class="ao-card"><p>Бұл - алғашқы кіру. Уақытша құпиясөзді өзіңіз ғана білетін жаңа құпиясөзге ауыстырыңыз (кемінде 12 таңба: әріп, сан, белгі).</p>
+      <div class="ao-card"><p>Бұл - алғашқы кіру. Уақытша құпиясөздің орнына тек аккаунт иесі білетін жаңа құпиясөз керек (кемінде 12 таңба: әріп, сан, белгі).</p>
       <form class="ao-form" data-form="chg">
         <label>Жаңа құпиясөз<input name="pw" type="password" autocomplete="new-password" minlength="12" required></label>
         <label>Қайталаңыз<input name="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
@@ -230,7 +230,7 @@
     box.hidden = false;
     box.innerHTML = `<h2>Екі факторлы қорғаныс қосылмаған</h2>
       <p>${admin ? "Құпиясөз біреуге белгілі болса, ол бүкіл платформаны басқара алады. Аутентификатор қосылғаннан кейін Super Admin құқығы тек телефондағы кодпен ашылады."
-        : "Құпиясөз біреуге белгілі болса, ол сіздің кластарыңызды, оқушылардың бағаларын және тест банкін өзгерте алады. Аутентификатор қосылғаннан кейін мұғалім құқығы тек телефондағы кодпен ашылады."}</p>
+        : "Құпиясөз біреуге белгілі болса, ол сіздің сыныптарыңызды, оқушылардың бағаларын және тест банкін өзгерте алады. Аутентификатор қосылғаннан кейін мұғалім құқығы тек телефондағы кодпен ашылады."}</p>
       <p><button class="btn gold" type="button" data-mfa-start>Қосу</button>${admin ? "" : ' <button class="btn ghost" type="button" data-mfa-later>Кейінірек</button>'}</p><p class="ao-msg" role="status" aria-live="polite" data-mfa-msg></p>`;
     const mm = $("[data-mfa-msg]", box), later = $("[data-mfa-later]", box);
     if (later) later.addEventListener("click", () => {
@@ -265,7 +265,7 @@
 
   async function renderAdmin() {
     const p = await requireUser(); if (!p) return;
-    if (p.role !== "admin" && p.role !== "teacher") { page.innerHTML = header(p, "Рұқсат жоқ") + '<div class="ao-card"><p>Бұл бет мұғалім мен Super Admin үшін. Мұғалім аккаунтын Super Admin береді. <a href="student.html">Кабинетіңізге өтіңіз</a>.</p></div>'; bindLogout(); return; }
+    if (p.role !== "admin" && p.role !== "teacher") { page.innerHTML = header(p, "Рұқсат жоқ") + '<div class="ao-card"><p>Бұл бет мұғалім мен Super Admin үшін. Мұғалім аккаунтын Super Admin береді. Оқушының орны - <a href="student.html">Мектеп кабинеті</a>.</p></div>'; bindLogout(); return; }
     if (p.must_change_password) return renderPasswordChange(p, renderAdmin);
     if (!(await mfaGate(p, renderAdmin))) return;
     page.innerHTML = header(p, "Мұғалім панелі") + `
@@ -273,31 +273,31 @@
       ${p.role === "admin" ? '<p class="ct-link"><a class="btn gold" href="control.html">Басқару орталығы</a> <span class="ao-hint">пайдаланушылар, бұғаттау, сессиялар, аудит журналы, аналитика</span></p>' : ""}
       <div class="ao-admin">
         <aside class="ao-card ao-classes">
-          <h2>Кластар</h2>
-          <form class="ao-inline" data-form="new"><input name="title" placeholder="Мысалы, Python 2026" maxlength="80" required aria-label="Жаңа класс атауы"><button class="btn gold" type="submit">Ашу</button></form>
+          <h2>Сыныптар</h2>
+          <form class="ao-inline" data-form="new"><input name="title" placeholder="Мысалы, Python 2026" maxlength="80" required aria-label="Жаңа сынып атауы"><button class="btn gold" type="submit">Ашу</button></form>
           <ul class="ao-list" data-list="classes"></ul>
           <p class="qz-banklink"><button class="btn" type="button" data-bank>Тест банкі</button> <span class="ao-hint">өз тесттеріңізді құру және өңдеу</span></p>
           ${p.role === "admin" ? `<div class="ao-teachers">
             <h2>Мұғалімдер</h2>
-            <p class="ao-hint">Мұғалім алдымен өзі тіркеледі, сосын осында оның email-ін енгізесіз. Мұғалім тек өзі ашқан кластарды көреді.</p>
+            <p class="ao-hint">Мұғалім алдымен өзі тіркеледі, сосын осында оның email-ін енгізесіз. Мұғалім тек өзі ашқан сыныптарды көреді.</p>
             <form class="ao-inline" data-form="teacher"><input name="email" type="email" placeholder="мұғалімнің email-і" required aria-label="Мұғалімнің email-і"><button class="btn" type="submit">Мұғалім ету</button></form>
             <ul class="ao-list" data-list="teachers"></ul>
           </div>` : ""}
         </aside>
-        <section class="ao-card ao-detail" data-detail><p class="ao-empty">Сол жақтан класс таңдаңыз не жаңасын ашыңыз.</p></section>
+        <section class="ao-card ao-detail" data-detail><p class="ao-empty">Сол жақтан сынып таңдаңыз не жаңасын ашыңыз.</p></section>
       </div><p class="ao-msg" role="status" aria-live="polite" data-gmsg></p>
       ${p.role === "admin" ? `<section class="ao-card ao-access" aria-labelledby="ao-acc-h">
-        <h2 id="ao-acc-h">Жеке доступ</h2>
-        <p class="ao-hint">Курсты класс арқылы емес, бір оқушыға ашу: сатып алу, сынақ мерзімі, грант. Оқушы алдымен өзі тіркеледі. Әр ашу мен жабу аудит журналына жазылады.</p>
+        <h2 id="ao-acc-h">Жеке рұқсат</h2>
+        <p class="ao-hint">Курсты сынып арқылы емес, бір оқушыға ашу: сатып алу, сынақ мерзімі, грант. Оқушы алдымен өзі тіркеледі. Әр ашу мен жабу аудит журналына жазылады.</p>
         <form class="ao-access-form" data-form="access">
           <label>Оқушының email-і<input name="email" type="email" required autocomplete="off"></label>
           <label>Курс<select name="course" required></select></label>
           <label>Негізі<select name="source">${Object.entries(SOURCES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></label>
           <label>Мерзімі<select name="days"><option value="7">7 күн</option><option value="30" selected>30 күн</option><option value="90">90 күн</option><option value="180">180 күн</option><option value="365">1 жыл</option><option value="">Мерзімсіз</option></select></label>
           <label class="ao-wide">Себебі (мысалы, төлемнің нөмірі)<input name="reason" maxlength="300"></label>
-          <button class="btn" type="submit">Доступ ашу</button>
+          <button class="btn" type="submit">Рұқсат ашу</button>
         </form>
-        <form class="ao-inline" data-form="access-find"><input name="q" type="search" placeholder="email бойынша іздеу" aria-label="Доступты email бойынша іздеу"><button class="btn ghost" type="submit">Іздеу</button></form>
+        <form class="ao-inline" data-form="access-find"><input name="q" type="search" placeholder="email бойынша іздеу" aria-label="Рұқсатты email бойынша іздеу"><button class="btn ghost" type="submit">Іздеу</button></form>
         <div data-access-list><p class="ao-empty">Жүктелуде…</p></div>
       </section>` : ""}`;
     bindLogout();
@@ -316,7 +316,7 @@
     else mfaOffer($("[data-mfa]", page), p);
   }
 
-  // ---------- Super Admin: жеке доступ (ao_admin_grant_access, ao_admin_revoke_access, ao_admin_access_list) ----------
+  // ---------- Super Admin: жеке рұқсат (ao_admin_grant_access, ao_admin_revoke_access, ao_admin_access_list) ----------
   function bindAccess() {
     const f = $('[data-form="access"]', page), find = $('[data-form="access-find"]', page), box = $("[data-access-list]", page), gm = $("[data-gmsg]", page);
     if (!f) return;
@@ -330,12 +330,12 @@
         ${rows.map((a) => { const [st, lb] = accessState(a, now); return `<tr data-gid="${a.id}"><td>${esc(a.display_name || a.email)}<small>${esc(a.email)}</small></td><td>${esc(cname(a.course))}</td>
           <td>${esc(SOURCES[a.source] || a.source)}${a.reason ? `<small>${esc(a.reason)}</small>` : ""}</td><td>${a.expires_at ? esc(fmt(a.expires_at)) : "мерзімсіз"}<small>ашқан: ${esc(a.granted_by || "-")}</small></td>
           <td><span class="ao-badge ${st}">${esc(lb)}</span></td><td>${a.status !== "revoked" ? `<button class="btn ghost danger" type="button" data-revoke="${a.id}">Жабу</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`
-        : '<p class="ao-empty">Әзірге жеке доступ жоқ.</p>';
+        : '<p class="ao-empty">Әзірге жеке рұқсат жоқ.</p>';
       box.querySelectorAll("[data-revoke]").forEach((b) => b.addEventListener("click", async () => {
-        const why = prompt("Доступты жабу себебі (міндетті емес):", "");
+        const why = prompt("Рұқсатты жабу себебі (міндетті емес):", "");
         if (why === null) return;
         try { await AO.rpc("ao_admin_revoke_access", { p_id: +b.dataset.revoke, p_reason: why }); } catch (err) { return msg(gm, AO.human(err), true); }
-        msg(gm, "Доступ жабылды ✓");
+        msg(gm, "Рұқсат жабылды ✓");
         load();
       }));
     };
@@ -360,11 +360,11 @@
     if (!ul) return;
     let rows = [];
     try { rows = (await AO.rpc("ao_admin_teachers")) || []; } catch (err) { ul.innerHTML = `<li class="ao-empty">${esc(migr(err) ? MIGR : AO.human(err))}</li>`; return; }
-    ul.innerHTML = rows.length ? rows.map((t) => `<li class="ao-teacher"><span><b>${esc(t.display_name || t.email)}</b><small>${esc(t.email)} · ${t.classes} класс</small></span>
+    ul.innerHTML = rows.length ? rows.map((t) => `<li class="ao-teacher"><span><b>${esc(t.display_name || t.email)}</b><small>${esc(t.email)} · ${t.classes} сынып</small></span>
         <button class="btn ghost danger" type="button" data-unteach="${esc(t.email)}">Мұғалімдікті алу</button></li>`).join("")
       : '<li class="ao-empty">Әзірге мұғалім жоқ.</li>';
     ul.querySelectorAll("[data-unteach]").forEach((b) => b.addEventListener("click", async () => {
-      if (!confirm(b.dataset.unteach + " мұғалімдігін аласыз ба? Оның кластары сақталады, бірақ оларды тек Super Admin басқарады.")) return;
+      if (!confirm(b.dataset.unteach + " мұғалімдігін аласыз ба? Оның сыныптары сақталады, бірақ оларды тек Super Admin басқарады.")) return;
       try { await AO.rpc("ao_admin_set_role", { p_email: b.dataset.unteach, p_role: "student" }); } catch (err) { return msg($("[data-gmsg]", page), AO.human(err), true); }
       msg($("[data-gmsg]", page), "Мұғалімдігі алынды ✓");
       loadTeachers();
@@ -390,13 +390,13 @@
     const ul = $('[data-list="classes"]', page);
     ul.innerHTML = A.classes.length ? A.classes.map((k) => `<li><button type="button" data-class="${k.id}" aria-current="${k.id === A.cur}">
         <b>${esc(k.title)}</b><span>${k.members} оқушы · ${k.grants} ашық${k.archived ? " · мұрағат" : !k.join_open ? " · қосылу жабық" : ""}</span></button></li>`).join("")
-      : '<li class="ao-empty">Әзірге класс жоқ.</li>';
+      : '<li class="ao-empty">Әзірге сынып жоқ.</li>';
     ul.querySelectorAll("[data-class]").forEach((b) => b.addEventListener("click", () => { A.cur = b.dataset.class; loadClasses(); }));
     if (A.cur) renderClass(A.classes.find((k) => k.id === A.cur));
   }
   function renderClass(k) {
     const box = $("[data-detail]", page);
-    if (!k) { box.innerHTML = '<p class="ao-empty">Класс табылмады.</p>'; return; }
+    if (!k) { box.innerHTML = '<p class="ao-empty">Сынып табылмады.</p>'; return; }
     const link = ROOT + "student.html?invite=" + k.invite_token;
     box.innerHTML = `
       <div class="ao-class-head">
@@ -517,7 +517,7 @@
     el.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => studentDetail(rows[+b.dataset.open], $("[data-student]", el))));
     el.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
       const r = rows.find((x) => x.user_id === b.dataset.rm);
-      if (!confirm((r.display_name || r.email) + " оқушысын «" + k.title + "» класынан шығарасыз ба? Оның прогресі сақталады, бірақ бұл класқа ашылған мазмұн оған жабылады.")) return;
+      if (!confirm((r.display_name || r.email) + " оқушысын «" + k.title + "» сыныбынан шығарасыз ба? Оның прогресі сақталады, бірақ бұл сыныпқа ашылған мазмұн оған жабылады.")) return;
       const c = await AO.client();
       const { error } = await c.from("ao_members").delete().match({ class_id: k.id, user_id: r.user_id });
       if (error) return msg(out, AO.human(error), true);
@@ -559,7 +559,7 @@
     lessons.forEach((x) => (weeks[x.id.split(".")[1]] = weeks[x.id.split(".")[1]] || []).push(x));
     const optTests = T.TESTS.map((m) => `<option value="test|${m}">${esc(T.testLabel(m))}</option>`).join("");
     const optLessons = Object.keys(weeks).sort().map((m) => `<optgroup label="${+m.slice(1)}-апта: сабақтар">${weeks[m].map((x) => `<option value="lesson|${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("");
-    // Академиялар (assets/js/ao-catalog.js): сабақтары ашық, доступ керек емес; орындалғаны оқушы жиынтығынан (assets/js/ao-acad.js)
+    // Академиялар (assets/js/ao-catalog.js): сабақтары ашық, рұқсат керек емес; орындалғаны оқушы жиынтығынан (assets/js/ao-acad.js)
     const X = window.AOAcad, ACS = X ? X.academies() : [], groups = (window.AO_CATALOG && window.AO_CATALOG.groups) || [];
     const optSrc = '<option value="ao17">AO17 CS курсы: сынақтар мен сабақтар</option>' + groups.map(([g, label]) => {
       const xs = ACS.filter((a) => a.g === g);
@@ -571,8 +571,8 @@
       return a.lessons.map(one).join("");
     };
     const HINT_AO17 = `Оқушы тапсырманы ашуы үшін сабақ не сынақ «Ашылатын мазмұн» қойындысында ашық болуы керек. Сынақ ${T.PASS}%-дан бастап, сабақ меңгерілгенде орындалды деп саналады.`;
-    const HINT_ACAD = "Академия сабақтары бәріне ашық: доступ ашудың қажеті жоқ. Сабақ аяқталғанда орындалды деп саналады: 3D сабақта барлық тест шешілгенде, дағды және кәсіби академияда сабақтың тесті толық тапсырылғанда, Code Exam Academy-де барлық бекет біткенде. Прогресс оқушы жабық платформаға кірген құрылғыдан келеді.";
-    // Бүкіл академия - курс ретінде (AOAcad.plan): сабақтар аптаға топталады, бұл класқа бұрын берілгені өткізіледі
+    const HINT_ACAD = "Академия сабақтары бәріне ашық: рұқсат ашудың қажеті жоқ. Сабақ аяқталғанда орындалды деп саналады: 3D сабақта барлық тест шешілгенде, дағды және кәсіби академияда сабақтың тесті толық тапсырылғанда, Code Exam Academy-де барлық бекет біткенде. Прогресс оқушы жабық платформаға кірген құрылғыдан келеді.";
+    // Бүкіл академия - курс ретінде (AOAcad.plan): сабақтар аптаға топталады, бұл сыныпқа бұрын берілгені өткізіледі
     const given = new Set(list.filter((a) => a.kind === "acad").map((a) => a.target));
     const optAcad = groups.map(([g, label]) => {
       const xs = ACS.filter((a) => a.g === g);
@@ -608,7 +608,7 @@
           <label>Қай сабақтан<select name="from"></select></label>
           <button class="btn" type="submit">Курсты беру</button>
         </form>
-        <p class="ao-hint">Сабақтар ретімен аптаға топталады: әр аптаның сабақтарының мерзімі - сол аптаның соңғы күні, 23:59. Бұл класқа бұрын берілген сабақ қайта берілмейді.</p>
+        <p class="ao-hint">Сабақтар ретімен аптаға топталады: әр аптаның сабақтарының мерзімі - сол аптаның соңғы күні, 23:59. Бұл сыныпқа бұрын берілген сабақ қайта берілмейді.</p>
         <div data-cprev></div>
       </details>` : ""}
       ${lessons.length ? "" : '<p class="ao-hint" data-anolessons>AO17 CS сабақтарының тізімі мазмұн каталогынан алынады. Каталог бос болса, AO17 CS бойынша тек сынақ беруге болады.</p>'}
@@ -657,7 +657,7 @@
         e.preventDefault();
         const all = rowsOf(), p = all.filter((r) => !given.has(r.target));
         if (!all.length) return msg(out, "Басталу күнін және аптасына 1-ден 7-ге дейін сабақ санын енгізіңіз", true);
-        if (!p.length) return msg(out, "Бұл сабақтардың бәрі бұл класқа бұрын берілген", true);
+        if (!p.length) return msg(out, "Бұл сабақтардың бәрі бұл сыныпқа бұрын берілген", true);
         const { error } = await c.from("ao_assignments").upsert(p.map((r) => ({ class_id: k.id, kind: "acad", target: r.target, title: r.title, due_at: r.due_at })),
           { onConflict: "class_id,kind,target", ignoreDuplicates: true });
         if (error) return msg(out, migr(error) ? MIGR : AO.human(error), true);
@@ -673,7 +673,7 @@
       const title = kind === "test" ? T.testLabel(target) : found ? `${found.L.t} (${found.a.kk})`.slice(0, 160) : (lessons.find((x) => x.id === target) || {}).title || target;
       const due = f.due.value ? new Date(f.due.value).toISOString() : null;
       const { error } = await c.from("ao_assignments").insert({ class_id: k.id, kind, target, title, due_at: due });
-      if (error) return msg(out, error.code === "23505" ? "Бұл тапсырма бұл класқа бұрын берілген" : migr(error) ? MIGR : AO.human(error), true);
+      if (error) return msg(out, error.code === "23505" ? "Бұл тапсырма бұл сыныпқа бұрын берілген" : migr(error) ? MIGR : AO.human(error), true);
       msg(out, "Тапсырма берілді ✓");
       paneAssign(k, el, out);
     });
@@ -730,7 +730,7 @@
       w.document.write(`<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Пилот есебі - ${esc(k.title)}</title>
         <style>body{font:14px/1.5 system-ui,sans-serif;color:#000;margin:24px}h1{font-size:20px;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #888;padding:4px 8px;text-align:left}small{display:block;color:#555}.n{color:#444;font-size:12px}</style></head><body>
         <h1>AO17 CS пилот есебі</h1>
-        <p>Класс: <b>${esc(k.title)}</b> · ${esc(R.label(P.mode))} · ${esc(new Date().toISOString().slice(0, 10))}</p>
+        <p>Сынып: <b>${esc(k.title)}</b> · ${esc(R.label(P.mode))} · ${esc(new Date().toISOString().slice(0, 10))}</p>
         <p>${sum}</p>
         ${pilotHtml(P)}
         <p class="n">Бастапқы деңгей - сынақтың алғашқы әрекеті, қорытынды - ең соңғы әрекеті. Нормаланған өсім g = (қорытынды − бастапқы) / (100 − бастапқы), сынып орташасы бойынша. Дерек оқушылардың құрылғысынан синхрондалған.</p>
@@ -752,7 +752,7 @@
   }
 
   // ---------- академия журналы: оқушылардың академиялардағы прогресі (assets/js/ao-acad.js, assets/js/ao-catalog.js; docs/PLATFORM.md) ----------
-  // Дерек - класс мүшелерінің бұлттағы жиынтығы (ao_admin_members: snapshot.a): сабақтың аяқталғаны, шешілген сұрақ саны, ұпайы. Мәтін жоқ.
+  // Дерек - сынып мүшелерінің бұлттағы жиынтығы (ao_admin_members: snapshot.a): сабақтың аяқталғаны, шешілген сұрақ саны, ұпайы. Мәтін жоқ.
   async function paneJournal(k, el, out) {
     const X = window.AOAcad;
     el.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
@@ -814,13 +814,13 @@
 
   // ---------- баптау ----------
   function paneSettings(k, el, out) {
-    el.innerHTML = `<form class="ao-form" data-form="title"><label>Класс атауы<input name="title" value="${esc(k.title)}" maxlength="80" required></label><button class="btn" type="submit">Атауын сақтау</button></form>
+    el.innerHTML = `<form class="ao-form" data-form="title"><label>Сынып атауы<input name="title" value="${esc(k.title)}" maxlength="80" required></label><button class="btn" type="submit">Атауын сақтау</button></form>
       <div class="ao-switches">
         <label><input type="checkbox" name="join_open"${k.join_open ? " checked" : ""}> Жаңа оқушылар қосыла алады</label>
-        <label><input type="checkbox" name="archived"${k.archived ? " checked" : ""}> Мұрағат (барлық мазмұн бұл класс үшін жабылады)</label>
+        <label><input type="checkbox" name="archived"${k.archived ? " checked" : ""}> Мұрағат (барлық мазмұн бұл сынып үшін жабылады)</label>
       </div>
-      <p><button class="btn ghost" type="button" data-regen>Қосылу коды мен сілтемені жаңарту</button> <small>Ескі код пен сілтеме жұмыс істемей қалады; бар оқушылар класта қалады.</small></p>
-      <p><button class="btn ghost danger" type="button" data-del>Класты жою</button></p>`;
+      <p><button class="btn ghost" type="button" data-regen>Қосылу коды мен сілтемені жаңарту</button> <small>Ескі код пен сілтеме жұмыс істемей қалады; бар оқушылар сыныпта қалады.</small></p>
+      <p><button class="btn ghost danger" type="button" data-del>Сыныпты жою</button></p>`;
     const upd = async (patch) => {
       const c = await AO.client();
       const { error } = await c.from("ao_classes").update(patch).eq("id", k.id);
@@ -834,17 +834,17 @@
       try { await AO.rpc("ao_admin_regen_codes", { p_class: k.id }); msg(out, "Жаңартылды ✓"); loadClasses(); } catch (err) { msg(out, AO.human(err), true); }
     });
     $("[data-del]", el).addEventListener("click", async () => {
-      if (prompt("Жою қайтарылмайды: класс, оның мүшелігі мен рұқсаттары өшеді (оқушылардың аккаунты мен прогресі қалады). Растау үшін класс атауын жазыңыз:") !== k.title) return;
+      if (prompt("Жою қайтарылмайды: сынып, оның мүшелігі мен рұқсаттары өшеді (оқушылардың аккаунты мен прогресі қалады). Растау үшін сынып атауын жазыңыз:") !== k.title) return;
       const c = await AO.client();
       const { error } = await c.from("ao_classes").delete().eq("id", k.id);
       if (error) return msg(out, AO.human(error), true);
-      A.cur = null; loadClasses(); $("[data-detail]", page).innerHTML = '<p class="ao-empty">Класс жойылды.</p>';
+      A.cur = null; loadClasses(); $("[data-detail]", page).innerHTML = '<p class="ao-empty">Сынып жойылды.</p>';
     });
   }
 
   // ======================================================================== оқушы кабинеті
   // Бір бет, бөлімге бір әрекетпен жетеді (жоғарыдағы мәзір): келесі қадам, тапсырмалар мен күнтізбе, академиялар,
-  // нәтижелер мен сертификат, кластар мен доступ. Есептері - assets/js/ao-student.js (таза функциялар, тесті бар).
+  // нәтижелер мен сертификат, сыныптар мен рұқсат. Есептері - assets/js/ao-student.js (таза функциялар, тесті бар).
   const SEEN = "ao17:stu-seen";   // кабинетті соңғы ашқан уақыты (тек осы құрылғыда, «жаңа тапсырма» хабарламасы үшін)
   const MONTH = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
   const store = () => { try { return window.localStorage; } catch (e) { return null; } };
@@ -856,27 +856,27 @@
     page.innerHTML = header(p, "Мектеп кабинеті") + `
       ${p.role === "admin" || p.role === "teacher" ? '<p><a class="btn" href="admin.html">Мұғалім панеліне өту</a></p>' : ""}
       <nav class="stu-nav" aria-label="Кабинет бөлімдері">
-        <a href="#stu-next">Келесі қадам</a><a href="#stu-tasks">Тапсырмалар</a><a href="#stu-acad">Академиялар</a><a href="#stu-res">Нәтижелер</a><a href="#stu-class">Кластар</a></nav>
+        <a href="#stu-next">Келесі қадам</a><a href="#stu-tasks">Тапсырмалар</a><a href="#stu-acad">Академиялар</a><a href="#stu-res">Нәтижелер</a><a href="#stu-class">Сыныптар</a></nav>
       <div class="stu-sum" data-sum aria-live="polite"></div>
       <section class="ao-card stu-next" id="stu-next" tabindex="-1"><h2>Келесі қадам</h2><div data-next><p class="ao-empty">Жүктелуде…</p></div></section>
       <section class="ao-card stu-cnotes" data-cnotes hidden><h2>Мұғалім хабарландырулары</h2><ul class="ao-list qz-notices" data-cnlist></ul></section>
       <section class="ao-card stu-notes" data-notes-card hidden><h2>Хабарламалар</h2><ul class="ao-list stu-notelist" data-notes></ul></section>
       <section class="ao-card" id="stu-tasks" tabindex="-1"><h2>Менің тапсырмаларым</h2><div data-cal></div><div data-assign><p class="ao-empty">Жүктелуде…</p></div></section>
       <section class="ao-card" id="stu-acad" tabindex="-1" data-myacad-card><h2>Академиялардағы прогресім</h2><div data-myacad><p class="ao-empty">Жүктелуде…</p></div>
-        <p class="ao-hint">Класс мұғаліміне тек осы жиынтық көрінеді: сабақтың аяқталғаны, шешілген сұрақ саны және ұпайы. Құралдарға жазғаның осы құрылғыдан шықпайды.</p></section>
+        <p class="ao-hint">Сынып мұғаліміне тек осы жиынтық көрінеді: сабақтың аяқталғаны, шешілген сұрақ саны және ұпайы. Құралдарға жазғаның осы құрылғыдан шықпайды.</p></section>
       <section class="ao-card" id="stu-res" tabindex="-1"><h2>Нәтижелер мен сертификаттар</h2><div data-results><p class="ao-empty">Жүктелуде…</p></div></section>
-      <section class="ao-card" id="stu-class" tabindex="-1"><h2>Класқа қосылу</h2>
+      <section class="ao-card" id="stu-class" tabindex="-1"><h2>Сыныпқа қосылу</h2>
         <form class="ao-inline" data-form="join"><input name="code" placeholder="8 таңбалы код" maxlength="32" autocomplete="off" required aria-label="Қосылу коды"><button class="btn gold" type="submit">Қосылу</button></form>
         <p class="ao-msg" role="status" aria-live="polite" data-jmsg></p>
-        <h2 class="stu-sub">Менің кластарым</h2><ul class="ao-list" data-my></ul></section>
-      <div class="ao-card" data-mygrants-card hidden><h2>Менің доступым</h2><ul class="ao-list ao-mygrants" data-mygrants></ul></div>
+        <h2 class="stu-sub">Менің сыныптарым</h2><ul class="ao-list" data-my></ul></section>
+      <div class="ao-card" data-mygrants-card hidden><h2>Менің рұқсаттарым</h2><ul class="ao-list ao-mygrants" data-mygrants></ul></div>
       <div class="ao-card"><h2>Маған ашық мазмұн</h2><div data-access><p class="ao-empty">Жүктелуде…</p></div></div>`;
     bindLogout();
     const jm = $("[data-jmsg]", page);
     const join = async (code) => {
       try {
         const r = await AO.rpc("ao_join", { p_code: code });
-        msg(jm, r.already ? "Сіз «" + r.title + "» класындасыз." : "«" + r.title + "» класына қосылдыңыз ✓");
+        msg(jm, r.already ? "Сен «" + r.title + "» сыныбындасың." : "«" + r.title + "» сыныбына қосылдың ✓");
         load();
       } catch (err) { msg(jm, AO.human(err), true); }
     };
@@ -889,7 +889,7 @@
     AO.startSync();
     load();
     async function load() {
-      // тапсырмалар бөлек: дерекқор әлі жаңартылмаса да кластар мен мазмұн көрінеді
+      // тапсырмалар бөлек: дерекқор әлі жаңартылмаса да сыныптар мен мазмұн көрінеді
       const asgP = AO.rpc("ao_my_assignments").catch(() => null);
       const grP = AO.rpc("ao_my_access_grants").catch(() => null);
       const qrP = AO.rpc("ao_my_quiz_results").catch(() => null);   // мұғалім тесттері: дерекқор жаңартылмаса - null
@@ -905,7 +905,7 @@
       myNotes(ag, seen, now);
       mySummary(ag, ac);
       if (asg) try { ls && ls.setItem(SEEN, String(now)); } catch (e) { /* жеке режим: хабарлама әр жолы көрсетіледі */ }
-      $("[data-my]", page).innerHTML = (cls || []).length ? cls.map((k) => `<li><b>${esc(k.title)}</b><span>қосылған: ${esc(fmt(k.joined_at))}</span></li>`).join("") : '<li class="ao-empty">Әзірге ешбір класта емессіз. Мұғалім берген кодты жоғарыға енгізіңіз.</li>';
+      $("[data-my]", page).innerHTML = (cls || []).length ? cls.map((k) => `<li><b>${esc(k.title)}</b><span>қосылған: ${esc(fmt(k.joined_at))}</span></li>`).join("") : '<li class="ao-empty">Әзірге ешбір сыныпта емессің. Мұғалім берген кодты жоғарыға енгіз.</li>';
       const by = {};
       (acc || []).forEach((x) => (by[x.course] = by[x.course] || []).push(x));
       $("[data-access]", page).innerHTML = Object.keys(by).length ? Object.keys(by).map((cid) => `<details class="ao-course" open><summary><b>${esc(cname(cid))}</b> <small>${by[cid].length} бет</small></summary>
@@ -914,7 +914,7 @@
     }
   }
 
-  // Оқушының жеке доступы (сатып алу, сынақ, грант): курс, негізі, мерзімі, күйі
+  // Оқушының жеке рұқсаты (сатып алу, сынақ, грант): курс, негізі, мерзімі, күйі
   function myGrants(rows) {
     const card = $("[data-mygrants-card]", page);
     if (!card || !rows || !rows.length) return;
@@ -929,7 +929,7 @@
   function myAcademies() {
     const X = window.AOAcad, box = $("[data-myacad]", page);
     if (!box) return null;
-    if (!X || !X.academies().length) { box.innerHTML = '<p class="ao-empty">Академия тізімі жүктелмеді. Бетті жаңартып көріңіз.</p>'; return null; }
+    if (!X || !X.academies().length) { box.innerHTML = '<p class="ao-empty">Академия тізімі жүктелмеді. Бетті жаңартып көр.</p>'; return null; }
     const dg = X.fromLocal(store());
     const list = X.academies().map((a) => ({ a, t: X.academyStats(a, dg) })).filter((x) => x.t.done || x.t.started);
     box.innerHTML = list.length ? `<ul class="ao-list ao-myacad">${list.map(({ a, t }) => `<li><a href="${esc(ROOT + "academy/" + a.id + "/index.html")}"><b>${esc(a.kk)}</b></a><span>аяқталды: ${t.done} / ${t.total}${t.started ? `, басталды: ${t.started}` : ""}</span>
@@ -980,7 +980,7 @@
     if (r) out.push(`<div class="stu-step"><span class="stu-k">${esc(r.a.kk)} · ${r.done} / ${r.total}</span>
         <b>${esc(r.L.t || r.L.id)}</b><span>${r.kind === "started" ? "Басталған сабақ" : "Келесі сабақ"}</span>
         <a class="btn${out.length ? "" : " gold"}" href="${esc(ROOT + ac.X.href(r.a, r.L))}">Жалғастыру</a></div>`);
-    if (!out.length) out.push(`<div class="stu-step"><span class="stu-k">Бастау</span><b>${cls.length ? "Ашық тапсырма жоқ. Академиядан өз бетіңізше оқи аласыз." : "Академия таңдаңыз немесе мұғалім берген кодпен класқа қосылыңыз."}</b>
+    if (!out.length) out.push(`<div class="stu-step"><span class="stu-k">Бастау</span><b>${cls.length ? "Ашық тапсырма жоқ. Академиядан өз бетіңше оқи аласың." : "Академия таңда немесе мұғалім берген кодпен сыныпқа қосыл."}</b>
         <span>Тегін, қазақ тілінде, кез келген құрылғыдан.</span><a class="btn gold" href="${esc(ROOT)}academies.html">Академия таңдау</a></div>`);
     box.innerHTML = `<div class="stu-steps">${out.join("")}</div>`;
   }
@@ -1013,7 +1013,7 @@
       <span><span class="ao-badge ${r.pass ? "done" : "pending"}">${r.best}%${r.pass ? " · өтті" : ""}</span></span></li>`).join("")}</ul>`);
     if (avg.length) parts.push(`<h3 class="stu-sub">Академиялардағы орташа ұпай</h3><ul class="ao-list stu-exams">${avg.map(({ a, t }) => `<li><b>${esc(a.kk)}</b><span>${t.score}%</span></li>`).join("")}</ul>`);
     if (full.length) parts.push(`<h3 class="stu-sub">Толық аяқталған академиялар</h3><ul class="ao-list">${full.map(({ a, t }) => `<li><b>${esc(a.kk)}</b><span>${t.total} сабақтың бәрі ✓</span></li>`).join("")}</ul>`);
-    box.innerHTML = parts.length ? parts.join("") : `<p class="ao-empty">Әзірге нәтиже жоқ. AO17 CS сынағын тапсырсаңыз немесе академия сабағын аяқтасаңыз, осында көрінеді.</p>
+    box.innerHTML = parts.length ? parts.join("") : `<p class="ao-empty">Әзірге нәтиже жоқ. AO17 CS сынағын тапсырсаң немесе академия сабағын аяқтасаң, осында көрінеді.</p>
       <p><a class="btn" href="${esc(ROOT)}academy/exam.html">Сынақ тапсыру</a></p>`;
   }
 
@@ -1032,7 +1032,7 @@
   }
 
   // ======================================================================== мұғалім тесттері (assets/js/ao-quiz.js; supabase/platform.sql: ao_tests, ao_quiz_*)
-  // Мұғалім: тест банкі (құру, өңдеу, мәтіннен импорт, көшірме) → класқа беру (ашылу/жабылу уақыты) → нәтижелер, талдау, журнал.
+  // Мұғалім: тест банкі (құру, өңдеу, мәтіннен импорт, көшірме) → сыныпқа беру (ашылу/жабылу уақыты) → нәтижелер, талдау, журнал.
   // Оқушы: student.html?quiz=<тапсырма id> - сұрақтар жауапсыз келеді, жауап серверде сақталады, баға мен уақытты сервер шешеді.
   const QZ = () => window.AOQuiz;
   const nl = (s) => esc(s).replace(/\n/g, "<br>");
@@ -1040,7 +1040,7 @@
   function qField(q, k, a) {
     if (q.type === "one" || q.type === "many") {
       const multi = q.type === "many", on = new Set(multi ? (Array.isArray(a) ? a : []) : [a]);
-      return `${multi ? '<p class="qz-tip">Барлық дұрыс нұсқаны белгілеңіз.</p>' : ""}<div class="qz-opts-take">${q.o.map((o) => `<label class="qz-opt">
+      return `${multi ? '<p class="qz-tip">Барлық дұрыс нұсқаны белгіле.</p>' : ""}<div class="qz-opts-take">${q.o.map((o) => `<label class="qz-opt">
         <input type="${multi ? "checkbox" : "radio"}" name="qz${k}" value="${o.i}" data-qid="${esc(q.id)}"${on.has(o.i) ? " checked" : ""}> <span>${esc(o.t)}</span></label>`).join("")}</div>`;
     }
     const isNum = q.type === "num";
@@ -1075,7 +1075,7 @@
     const open = openId && tests.find((x) => x.id === openId);
     if (open) return renderEditor(box, open);
     box.innerHTML = `<h2>Тест банкі</h2>
-      <p class="ao-hint">Тесті бір рет құрасыз, кез келген класқа «Тесттер» қойындысынан бересіз. Дұрыс жауаптар оқушыға жіберілмейді: баға мен уақытты сервер тексереді.</p>
+      <p class="ao-hint">Тесті бір рет құрасыз, кез келген сыныпқа «Тесттер» қойындысынан бересіз. Дұрыс жауаптар оқушыға жіберілмейді: баға мен уақытты сервер тексереді.</p>
       <form class="ao-inline" data-form="tnew"><input name="title" maxlength="160" required placeholder="Мысалы, 7-сынып: алгоритмдер, бақылау 1" aria-label="Жаңа тест атауы"><button class="btn gold" type="submit">Тест құру</button></form>
       <ul class="qz-tests">${tests.length ? tests.map((t) => `<li class="qz-test"><div><b>${esc(t.title)}</b>
           <span>${t.questions.length} сұрақ · ${Q.maxScore(t.questions)} ұпай · ${t.time_limit ? t.time_limit + " мин" : "уақыт шексіз"} · ${t.attempts} әрекет · өзгерді ${esc(ago(t.updated_at))}</span></div>
@@ -1090,7 +1090,7 @@
       const tb = $("[data-trash]", box);
       if (!tb || !gone.length) return;
       tb.innerHTML = `<details class="qz-trash"><summary>Өшірілген тесттер (${gone.length})</summary>
-        <p class="ao-hint">Тест мазмұнымен және баптауымен қайтады, бірақ кластарға қайта беру керек: тапсырмалар мен оқушылардың нәтижелері өшкен.</p>
+        <p class="ao-hint">Тест мазмұнымен және баптауымен қайтады, бірақ сыныптарға қайта беру керек: тапсырмалар мен оқушылардың нәтижелері өшкен.</p>
         <ul class="qz-hlist">${gone.map((v) => `<li><div><b>${esc(v.title)}</b><span>${(v.questions || []).length} сұрақ · өшірілді ${esc(fmt(v.saved_at))}</span></div>
           <button class="btn ghost" type="button" data-tback="${v.id}">Қайтару</button></li>`).join("")}</ul></details>`;
       tb.querySelectorAll("[data-tback]").forEach((b) => b.addEventListener("click", async () => {
@@ -1116,7 +1116,7 @@
     }));
     box.querySelectorAll("[data-tdel]").forEach((b) => b.addEventListener("click", async () => {
       const t = byId(b, "tdel");
-      if (!confirm(`«${t.title}» тестін өшіресіз бе? Оны берген барлық класс тапсырмасы мен оқушылардың нәтижелері де өшеді. Тесттің өзін кейін «Өшірілген тесттер» бөлімінен қайтаруға болады, нәтижелер қайтпайды.`)) return;
+      if (!confirm(`«${t.title}» тестін өшіресіз бе? Оны берген барлық сынып тапсырмасы мен оқушылардың нәтижелері де өшеді. Тесттің өзін кейін «Өшірілген тесттер» бөлімінен қайтаруға болады, нәтижелер қайтпайды.`)) return;
       const r = await c.from("ao_tests").delete().eq("id", t.id);
       if (r.error) return msg(bm, AO.human(r.error), true);
       renderBank(box);
@@ -1303,7 +1303,7 @@
     draw();
   }
 
-  // ---------- класс: тесттер ----------
+  // ---------- сынып: тесттер ----------
   const winText = (a, now) => {
     const o = a.opens_at && Date.parse(a.opens_at), d = a.due_at && Date.parse(a.due_at);
     const st = o && now < o ? ["pending", "ашылмаған"] : d && now >= d ? ["overdue", "жабық"] : ["open", "ашық"];
@@ -1346,7 +1346,7 @@
             ${!a.due_at || Date.parse(a.due_at) > now ? ' · <button class="ao-link-btn" type="button" data-qclose>Қазір жабу</button>' : ""} · <button class="ao-link-btn danger" type="button" data-qdel>Өшіру</button></span></div>
         <form class="ao-assign-form" data-qwinf hidden><label>Ашылады<input type="datetime-local" name="opens" value="${toLocal(a.opens_at)}"></label>
           <label>Жабылады<input type="datetime-local" name="due" value="${toLocal(a.due_at)}"></label><button class="btn" type="submit">Сақтау</button></form></li>`; }).join("")
-        : '<li class="ao-empty">Бұл класқа әлі тест берілмеген.</li>'}</ul>
+        : '<li class="ao-empty">Бұл сыныпқа әлі тест берілмеген.</li>'}</ul>
       <div data-qdetail></div>`;
     $("[data-bankgo]", el).addEventListener("click", () => openBank());
     const win = (fo) => {
@@ -1360,7 +1360,7 @@
       const t = tests.find((x) => x.id === +fa.test.value), w = win(fa);
       if (!t || !w) return;
       const r = await c.from("ao_assignments").insert(Object.assign({ class_id: k.id, kind: "quiz", target: "t" + t.id, title: t.title.slice(0, 160) }, w));
-      if (r.error) return msg(out, r.error.code === "23505" ? "Бұл тест бұл класқа бұрын берілген" : migr(r.error) ? MIGR : AO.human(r.error), true);
+      if (r.error) return msg(out, r.error.code === "23505" ? "Бұл тест бұл сыныпқа бұрын берілген" : migr(r.error) ? MIGR : AO.human(r.error), true);
       msg(out, "Тест берілді ✓");
       paneTests(k, el, out);
     });
@@ -1428,7 +1428,7 @@
           <td>${esc(m.display_name || m.email)}<small>${esc(m.email)}</small></td><td>${m.attempts.length} / ${allowed}${m.extra ? `<small>қосымша: ${m.extra}</small>` : ""}</td>
           <td>${b ? `${Q.pct(+b.score, +b.max)}%<small>${b.score} / ${b.max}</small>` : "-"}</td><td><span class="ao-badge ${sc}">${sl}</span></td>
           <td><button class="ao-link-btn" type="button" data-mopen="${i}"${m.attempts.length ? "" : " disabled"}>Жауаптары</button>
-            ${m.extra < 5 ? ` · <button class="ao-link-btn" type="button" data-extra="${i}">+1 әрекет</button>` : ""}${m.extra ? ` · <button class="ao-link-btn" type="button" data-unextra="${i}">Қосымшаны алу</button>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="5" class="ao-empty">Класта оқушы жоқ.</td></tr>'}
+            ${m.extra < 5 ? ` · <button class="ao-link-btn" type="button" data-extra="${i}">+1 әрекет</button>` : ""}${m.extra ? ` · <button class="ao-link-btn" type="button" data-unextra="${i}">Қосымшаны алу</button>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="5" class="ao-empty">Сыныпта оқушы жоқ.</td></tr>'}
       </tbody></table></div>
       <div data-mdetail></div>
       ${S.submitted ? `<h4>Сұрақ талдауы</h4><p class="ao-hint">Әр оқушының ең жақсы әрекеті бойынша. Дұрыс жауабы аз сұрақты сабақта қайта түсіндіру керек болуы мүмкін.</p>
@@ -1473,16 +1473,16 @@
     });
   }
 
-  // ---------- класс: хабарландырулар ----------
+  // ---------- сынып: хабарландырулар ----------
   async function paneNotices(k, el, out) {
     el.innerHTML = '<p class="ao-empty">Жүктелуде…</p>';
     const c = await AO.client();
     const { data, error } = await c.from("ao_notices").select("id,body,pinned,created_at").eq("class_id", k.id).order("pinned", { ascending: false }).order("created_at", { ascending: false });
     if (error) { el.innerHTML = `<p class="ao-empty">${esc(migr(error) ? MIGR : AO.human(error))}</p>`; return; }
     const rows = data || [];
-    el.innerHTML = `<form class="qz-notice-form" data-form="notice"><label>Класқа хабарландыру<textarea name="body" rows="3" maxlength="2000" required placeholder="Мысалы: ертең 3-сабақта бақылау тесті болады, 1-2 тақырыпты қайталаңыз."></textarea></label>
+    el.innerHTML = `<form class="qz-notice-form" data-form="notice"><label>Сыныпқа хабарландыру<textarea name="body" rows="3" maxlength="2000" required placeholder="Мысалы: ертең 3-сабақта бақылау тесті болады, 1-2 тақырыпты қайталаңыз."></textarea></label>
         <label class="qz-check"><input type="checkbox" name="pinned"> Жоғарыда бекіту</label><button class="btn" type="submit">Жариялау</button></form>
-      <p class="ao-hint">Хабарландыру класс оқушыларының кабинетінде көрінеді. Email не SMS жіберілмейді.</p>
+      <p class="ao-hint">Хабарландыру сынып оқушыларының кабинетінде көрінеді. Email не SMS жіберілмейді.</p>
       <ul class="ao-list qz-notices">${rows.length ? rows.map((n) => `<li data-nid="${n.id}"><p class="qz-nbody">${nl(n.body)}</p>
         <span>${n.pinned ? '<span class="ao-badge open">бекітілген</span> ' : ""}${esc(fmt(n.created_at))} · <button class="ao-link-btn" type="button" data-npin>${n.pinned ? "Босату" : "Бекіту"}</button> · <button class="ao-link-btn danger" type="button" data-ndel>Өшіру</button></span></li>`).join("")
         : '<li class="ao-empty">Әзірге хабарландыру жоқ.</li>'}</ul>`;
@@ -1515,7 +1515,7 @@
     page.innerHTML = header(p, "Тест") + '<p class="qz-back"><a href="student.html">← Кабинетке</a></p><div data-quiz><p class="ao-empty">Жүктелуде…</p></div>';
     bindLogout();
     const box = $("[data-quiz]", page);
-    if (!Q) { box.innerHTML = '<p class="ao-empty">Тест модулі жүктелмеді: бетті жаңартыңыз.</p>'; return; }
+    if (!Q) { box.innerHTML = '<p class="ao-empty">Тест модулі жүктелмеді: бетті жаңарт.</p>'; return; }
     let skew = 0;
     const fail = (err) => { box.innerHTML = `<div class="ao-card"><p class="ao-msg bad" role="alert">${esc(migr(err) ? MIGR : AO.human(err))}</p><p><a class="btn" href="student.html">Кабинетке</a></p></div>`; };
     async function intro(note) {
@@ -1528,8 +1528,8 @@
         <dl class="qz-facts">${fact("Сұрақ", o.count)}${fact("Ұпай", esc(o.max))}${fact("Уақыт", o.time_limit ? o.time_limit + " мин" : "шексіз")}${fact("Әрекет", `${o.used} / ${o.attempts}`)}
           ${o.due_at ? fact("Жабылады", esc(fmt(o.due_at))) : ""}${fact("Өту шегі", o.pass + "%")}</dl>
         ${note ? `<p class="ao-msg bad" role="alert">${esc(note)}</p>` : ""}
-        ${o.open_attempt ? `<p><button class="btn gold" type="button" data-go>Жалғастыру</button> <span class="ao-hint">Жауаптарыңыз сақталған.${o.open_ends ? " Аяқталу уақыты: " + esc(fmt(o.open_ends)) + "." : ""}</span></p>`
-          : o.can_start ? `<p><button class="btn gold" type="button" data-go>${o.used ? "Қайта тапсыру" : "Тестті бастау"}</button>${o.time_limit ? ` <span class="ao-hint">Бастағаннан кейін ${o.time_limit} минут жүреді: бетті жапсаңыз да уақыт тоқтамайды.</span>` : ""}</p>`
+        ${o.open_attempt ? `<p><button class="btn gold" type="button" data-go>Жалғастыру</button> <span class="ao-hint">Жауаптарың сақталған.${o.open_ends ? " Аяқталу уақыты: " + esc(fmt(o.open_ends)) + "." : ""}</span></p>`
+          : o.can_start ? `<p><button class="btn gold" type="button" data-go>${o.used ? "Қайта тапсыру" : "Тестті бастау"}</button>${o.time_limit ? ` <span class="ao-hint">Бастағаннан кейін ${o.time_limit} минут жүреді: бетті жапсаң да уақыт тоқтамайды.</span>` : ""}</p>`
           : `<p class="ao-msg">${esc(WHY[o.why] || "")}</p>`}
         ${o.past.length ? `<h3>Әрекеттерім</h3><ul class="ao-list">${o.past.map((x) => `<li><b>${x.n}-әрекет</b><span>${esc(fmt(x.submitted_at))}${x.score != null ? ` · ${esc(x.score)} / ${esc(x.max)} (${Q.pct(+x.score, +x.max)}%)` : " · тапсырылды"}
           ${o.review ? ` · <button class="ao-link-btn" type="button" data-rev="${x.id}">Талдау</button>` : ""}</span></li>`).join("")}</ul>` : ""}
@@ -1560,7 +1560,7 @@
         if (!dirty || done) return;
         dirty = false;
         try { await AO.rpc("ao_quiz_save", { p_attempt: s.attempt, p_answers: ans }); msg(sm, "Сақталды ✓"); }
-        catch (err) { if (/уақыт бітті/.test(String(err && err.message))) return submit(true); dirty = true; msg(sm, "Сақталмады: интернетті тексеріңіз", true); }
+        catch (err) { if (/уақыт бітті/.test(String(err && err.message))) return submit(true); dirty = true; msg(sm, "Сақталмады: интернетті тексер", true); }
       };
       form.addEventListener("input", (e) => {
         const id2 = e.target.dataset.qid, q = id2 && qs.find((x) => x.id === id2);
@@ -1573,11 +1573,11 @@
       async function submit(auto) {
         if (done) return;
         const miss = qs.length - Q.answered(qs, ans);
-        if (!auto && !confirm(miss ? `${miss} сұраққа жауап берілмеген. Тапсырасыз ба?` : "Тестті тапсырасыз ба? Кейін жауапты өзгерту мүмкін емес.")) return;
+        if (!auto && !confirm(miss ? `${miss} сұраққа жауап берілмеген. Тапсырасың ба?` : "Тестті тапсырасың ба? Кейін жауапты өзгерту мүмкін емес.")) return;
         done = true; clearInterval(timer); clearTimeout(saveT);
         let r;
         try { r = await AO.rpc("ao_quiz_submit", { p_attempt: s.attempt, p_answers: ans }); }
-        catch (err) { done = false; return msg(sm, "Тапсырылмады: " + AO.human(err) + ". Қайта басыңыз.", true); }
+        catch (err) { done = false; return msg(sm, "Тапсырылмады: " + AO.human(err) + ". Батырманы қайта бас.", true); }
         window.removeEventListener("beforeunload", guard);
         result(r, auto);
       }
@@ -1614,7 +1614,7 @@
         <ol class="qz-take">${r.questions.map((q, k) => { const d = det[q.id] || { got: 0, pts: Q.ptsOf(q) }, ok = +d.got >= +d.pts; return `<li class="ao-card qz-rev ${ok ? "ok" : "bad"}">
           <p class="qz-n">${k + 1}-сұрақ · ${esc(d.got)} / ${esc(d.pts)} ұпай ${ok ? '<span class="ao-badge done">дұрыс</span>' : +d.got > 0 ? '<span class="ao-badge late">жартылай</span>' : '<span class="ao-badge overdue">қате</span>'}</p>
           <p class="qz-text">${nl(q.q)}</p>
-          <p><span class="qz-k">Сіздің жауабыңыз:</span> ${esc(Q.answerText(q, ans[q.id]))}</p>
+          <p><span class="qz-k">Сенің жауабың:</span> ${esc(Q.answerText(q, ans[q.id]))}</p>
           ${ok ? "" : `<p><span class="qz-k">Дұрыс жауап:</span> ${esc(Q.correctText(q))}</p>`}${q.ex ? `<p class="qz-ex">${nl(q.ex)}</p>` : ""}</li>`; }).join("")}</ol>`;
       $("[data-back]", box).addEventListener("click", () => intro());
     }
@@ -1635,14 +1635,14 @@
   // Мұғалім панелінен бөлек: шолу (нақты сандар), пайдаланушылар (рөл, бұғаттау, сессияларды өшіру), аудит журналы.
   // Құқықты дерекқор тексереді (ao_require_admin, supabase/platform.sql), бет тек көрсетеді.
   const ROLES = { admin: "Super Admin", teacher: "Мұғалім", student: "Оқушы" };
-  const ACTIONS = { "role.set": "Рөл өзгерді", "access.grant": "Доступ ашылды", "access.revoke": "Доступ жабылды",
+  const ACTIONS = { "role.set": "Рөл өзгерді", "access.grant": "Рұқсат ашылды", "access.revoke": "Рұқсат жабылды",
     "user.block": "Бұғатталды", "user.unblock": "Бұғат алынды", "user.sessions_end": "Сессиялар өшірілді",
     "site.maintenance": "Техникалық жұмыс режимі", "site.export": "Резервтік көшірме алынды" };
   const PER = 50;
   async function renderControl() {
     const p = await requireUser(); if (!p) return;
     if (p.role !== "admin") {
-      page.innerHTML = header(p, "Рұқсат жоқ") + `<div class="ao-card"><p>Басқару орталығы тек Super Admin үшін. <a href="${p.role === "teacher" ? "admin.html" : "student.html"}">${p.role === "teacher" ? "Мұғалім панеліне" : "Кабинетіңізге"} өтіңіз</a>.</p></div>`;
+      page.innerHTML = header(p, "Рұқсат жоқ") + `<div class="ao-card"><p>Басқару орталығы тек Super Admin үшін. <a href="${p.role === "teacher" ? "admin.html" : "student.html"}">${p.role === "teacher" ? "Мұғалім панелі" : "Мектеп кабинеті"}</a></p></div>`;
       bindLogout(); return;
     }
     if (p.must_change_password) return renderPasswordChange(p, renderControl);
@@ -1650,7 +1650,7 @@
     const TABS = [["stats", "Шолу"], ["users", "Пайдаланушылар"], ["audit", "Аудит журналы"], ["site", "Платформа"]];
     page.innerHTML = header(p, "Басқару орталығы") + `
 <section class="ao-card ct-mfa" data-mfa hidden></section>
-      <p class="ao-hint">Кластар, мұғалімдер және жеке доступ: <a href="admin.html">Мұғалім панелі</a>. Мұндағы әр өзгеріс аудит журналына жазылады.</p>
+      <p class="ao-hint">Сыныптар, мұғалімдер және жеке рұқсат: <a href="admin.html">Мұғалім панелі</a>. Мұндағы әр өзгеріс аудит журналына жазылады.</p>
       <div class="ao-tabs ct-tabs" role="tablist" aria-label="Басқару бөлімдері">${TABS.map(([k, t], i) =>
         `<button type="button" role="tab" id="ct-t-${k}" aria-controls="ct-${k}" aria-selected="${i === 0}" data-ct="${k}">${t}</button>`).join("")}</div>
       <section class="ao-card" id="ct-stats" role="tabpanel" aria-labelledby="ct-t-stats" data-pane="stats"><div data-stats><p class="ao-empty">Жүктелуде…</p></div></section>
@@ -1672,7 +1672,7 @@
         <p><button class="btn ghost" type="button" data-more hidden>Тағы көрсету</button></p></section>
       <section class="ao-card" id="ct-site" role="tabpanel" aria-labelledby="ct-t-site" data-pane="site" hidden>
         <h2>Техникалық жұмыс режимі</h2>
-        <p class="ao-hint">Дерекқорды жаңартар алдында қосыңыз. Платформа беттерінің жоғарғы жағында хабар шығады; класқа қосылу, жаңа класс және жаңа тест уақытша тоқтайды. Басталған тесттер сақталады және тапсырылады. Сізге шектеу жоқ. Мерзімі өтсе, режим өзі өшеді.</p>
+        <p class="ao-hint">Дерекқорды жаңартар алдында қосыңыз. Платформа беттерінің жоғарғы жағында хабар шығады; сыныпқа қосылу, жаңа сынып және жаңа тест уақытша тоқтайды. Басталған тесттер сақталады және тапсырылады. Сізге шектеу жоқ. Мерзімі өтсе, режим өзі өшеді.</p>
         <div data-site><p class="ao-empty">Жүктелуде…</p></div>
         <form class="ct-site-form" data-form="site" hidden>
           <label class="ct-check"><input type="checkbox" name="on"> Режим қосулы</label>
@@ -1682,7 +1682,7 @@
         </form>
         <p class="ao-msg" role="status" aria-live="polite" data-smsg></p>
         <h2>Резервтік көшірме</h2>
-        <p class="ao-hint">Кластар, оқушылар, ашылған мазмұн, тапсырмалар, жеке доступ, тест банкі, нәтижелер, хабарландырулар, прогресс және аудит журналының соңғы 5000 жазбасы - бір JSON файлда. Құпиясөздер көшірмеге кірмейді. Файлда оқушылардың деректері бар: оны тек өзіңізде, бөтен адамға бермей сақтаңыз.</p>
+        <p class="ao-hint">Сыныптар, оқушылар, ашылған мазмұн, тапсырмалар, жеке рұқсат, тест банкі, нәтижелер, хабарландырулар, прогресс және аудит журналының соңғы 5000 жазбасы - бір JSON файлда. Құпиясөздер көшірмеге кірмейді. Файлда оқушылардың деректері бар: оны тек өзіңізде, бөтен адамға бермей сақтаңыз.</p>
         <p><button class="btn" type="button" data-export>Көшірмені жүктеу</button></p>
         <p class="ao-msg" role="status" aria-live="polite" data-emsg></p></section>`;
     bindLogout();
@@ -1724,7 +1724,7 @@
     $('[data-form="site"]', page).addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target, sm = $("[data-smsg]", page), on = f.on.checked;
-      if (on && !confirm("Техникалық жұмыс режимі қосылады: оқушылар класқа қосыла алмайды, мұғалімдер жаңа класс ашпайды, жаңа тест басталмайды. Растайсыз ба?")) return;
+      if (on && !confirm("Техникалық жұмыс режимі қосылады: оқушылар сыныпқа қосыла алмайды, мұғалімдер жаңа сынып ашпайды, жаңа тест басталмайды. Растайсыз ба?")) return;
       const until = on && f.until.value ? new Date(f.until.value).toISOString() : null;
       try { await AO.rpc("ao_admin_set_maintenance", { p_on: on, p_message: on ? f.message.value.trim() : "", p_until: until }); }
       catch (err) { return msg(sm, /өтіп кеткен/.test(String(err && err.message)) ? "Аяқталу уақыты өтіп кеткен: болашақ уақытты таңдаңыз" : migr(err) ? MIGR : AO.human(err), true); }
@@ -1743,7 +1743,7 @@
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       const c = (data && data.counts) || {};
-      msg(em, `${name} жүктелді ✓ ${Number(c.ao_profiles) || 0} пайдаланушы, ${Number(c.ao_classes) || 0} класс, ${Number(c.ao_tests) || 0} тест, ${Number(c.ao_attempts) || 0} әрекет`);
+      msg(em, `${name} жүктелді ✓ ${Number(c.ao_profiles) || 0} пайдаланушы, ${Number(c.ao_classes) || 0} сынып, ${Number(c.ao_tests) || 0} тест, ${Number(c.ao_attempts) || 0} әрекет`);
       b.disabled = false;
       loaded.audit = false;
     });
@@ -1755,8 +1755,8 @@
       const n = (k) => Number(st && st[k]) || 0;
       const T = [["Пайдаланушы", n("users"), `${n("students")} оқушы · ${n("teachers")} мұғалім · ${n("admins")} Super Admin`],
         ["Белсенді, 7 күн", n("active7"), `30 күнде: ${n("active30")}`], ["Жаңа тіркелген, 7 күн", n("new7"), `30 күнде: ${n("new30")}`],
-        ["Белсенді класс", n("classes"), `${n("members")} мүше · мұрағатта ${n("archived")}`], ["Тапсырма", n("assignments"), "барлық кластарда"],
-        ["Жарамды жеке доступ", n("access_valid"), "сатып алу, сынақ, грант"], ["Жабық бет", n("pages"), "каталогта"], ["Бұғатталған", n("blocked"), "аккаунт"]];
+        ["Белсенді сынып", n("classes"), `${n("members")} мүше · мұрағатта ${n("archived")}`], ["Тапсырма", n("assignments"), "барлық сыныптарда"],
+        ["Жарамды жеке рұқсат", n("access_valid"), "сатып алу, сынақ, грант"], ["Жабық бет", n("pages"), "каталогта"], ["Бұғатталған", n("blocked"), "аккаунт"]];
       box.innerHTML = `<div class="ct-stats">${T.map(([k, v, sub], i) => `<div class="ct-stat${i === 7 && v ? " bad" : ""}"><b>${esc(v)}</b><span>${esc(k)}</span><small>${esc(sub)}</small></div>`).join("")}</div>
         <p class="ao-hint">Дерекқордағы нақты сандар, ${esc(fmt(st && st.at))}. «Белсенді» - сол мерзімде прогресі бұлтқа жазылған оқушы.</p>`;
     }
@@ -1783,7 +1783,7 @@
           <td><b>${esc(u.display_name || "-")}</b><small>${esc(u.email || "")}</small><small>тіркелген: ${esc(day(u.created_at))}</small></td>
           <td>${adm ? `<span class="ao-badge open">${ROLES.admin}</span>` : `<select data-role aria-label="${esc((u.email || "") + " рөлі")}">${["student", "teacher"].map((r) => `<option value="${r}"${u.role === r ? " selected" : ""}>${ROLES[r]}</option>`).join("")}</select>`}</td>
           <td>${u.blocked_at ? `<span class="ao-badge overdue">Бұғатталған</span><small>${esc(day(u.blocked_at))}${u.blocked_reason ? ": " + esc(u.blocked_reason) : ""}</small>` : '<span class="ao-badge done">Белсенді</span>'}</td>
-          <td><small>${u.last_active ? "прогресі: " + esc(fmt(u.last_active)) : "прогресі жоқ"}</small><small>${Number(u.classes) || 0} класс${Number(u.owned) ? ` · ${Number(u.owned)} класс иесі` : ""}</small></td>
+          <td><small>${u.last_active ? "прогресі: " + esc(fmt(u.last_active)) : "прогресі жоқ"}</small><small>${Number(u.classes) || 0} сынып${Number(u.owned) ? ` · ${Number(u.owned)} сынып иесі` : ""}</small></td>
           <td class="ct-acts">${adm || self ? "" : u.blocked_at ? '<button class="btn ghost" type="button" data-act="unblock">Бұғатты алу</button>' : '<button class="btn danger" type="button" data-act="block">Бұғаттау</button>'}
             <button class="btn ghost" type="button" data-act="sessions">Сессияларды өшіру</button></td></tr>`; }).join("")}</tbody></table></div>`;
       const last = Math.min(U.off + rows.length, total);
@@ -1802,7 +1802,7 @@
         tr.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
           const a = b.dataset.act;
           if (a === "block") {
-            const why = prompt(`${u.email} бұғатталады: кіре алмайды, барлық сессиясы өшеді, мазмұн мен класс жабылады. Деректері сақталады, бұғатты кейін алуға болады.\nСебебі (міндетті емес):`, "");
+            const why = prompt(`${u.email} бұғатталады: кіре алмайды, барлық сессиясы өшеді, мазмұн мен сынып жабылады. Деректері сақталады, бұғатты кейін алуға болады.\nСебебі (міндетті емес):`, "");
             if (why === null) return;
             run(() => AO.rpc("ao_admin_block", { p_id: u.id, p_reason: why.slice(0, 300) }), `${u.email} бұғатталды ✓`);
           } else if (a === "unblock") {
@@ -1852,7 +1852,7 @@
     const el = old || document.createElement("div");
     el.className = "ao-maint";
     el.setAttribute("role", "status");
-    el.innerHTML = `<b>Платформада техникалық жұмыс жүріп жатыр.</b> ${st.message ? esc(st.message) + " " : ""}${st.until ? `Жоспарланған аяқталуы: ${esc(fmt(st.until))}. ` : ""}<span>Сабақтар ашық, басталған тесттер сақталады; класқа қосылу, жаңа класс және жаңа тест уақытша тоқтатылды.</span>`;
+    el.innerHTML = `<b>Платформада техникалық жұмыс жүріп жатыр.</b> ${st.message ? esc(st.message) + " " : ""}${st.until ? `Жоспарланған аяқталуы: ${esc(fmt(st.until))}. ` : ""}<span>Сабақтар ашық, басталған тесттер сақталады; сыныпқа қосылу, жаңа сынып және жаңа тест уақытша тоқтатылды.</span>`;
     if (!old) page.insertAdjacentElement("beforebegin", el);
   }
   siteBanner();

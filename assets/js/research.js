@@ -8,7 +8,7 @@
   "use strict";
   const num = (v, d) => { const x = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/\s/g, "")); return isFinite(x) ? x : d; };
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const f2 = (x) => String(+(+x).toFixed(2));
+  const f2 = (x) => String(+(+x).toFixed(2)).replace(".", ",");   // оқырманға шығатын бөлшек: үтірмен
   const T = window.AO17SkillTools = window.AO17SkillTools || {};
   const checks = (h, list) => list.map(([t, ok, tip]) => `<li class="${ok ? "is-ok" : "is-no"}"><b>${ok ? "✓" : "✗"} ${h.esc(t)}</b>${ok || !tip ? "" : `<small>${h.esc(tip)}</small>`}</li>`).join("");
   const tokens = (s) => String(s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
@@ -86,7 +86,7 @@
     const sp = Math.sqrt(((na - 1) * va + (nb - 1) * vb) / (na + nb - 2)), tc = tCrit(df, 0.05);
     return { na, nb, ma, mb, sda: Math.sqrt(va), sdb: Math.sqrt(vb), diff: ma - mb, se, t, df, p: pT(Math.abs(t), df), d: sp ? (ma - mb) / sp : 0, lo: ma - mb - tc * se, hi: ma - mb + tc * se };
   }
-  const fp = (p) => (p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
+  const fp = (p) => (p < 0.001 ? "p < 0,001" : `p = ${p.toFixed(3).replace(".", ",")}`);
 
   // Тұқымды кездейсоқ сандар (mulberry32) және Фишер-Йейтс араластыруы
   function rng(seed) {
@@ -294,7 +294,7 @@
       if (rr < 1) st.push(`Жауап беру ${Math.round(rr * 100)}%: ${R.n} / ${f2(rr)} → сауалнаманы <b>${R.inv}</b> адамға жібер`);
       root.querySelector("[data-st]").innerHTML = st.map((x) => `<li>${x}</li>`).join("");
       root.querySelector("[data-r]").innerHTML = checks(h, [
-        ["Қателік шегі 10%-тен аспайды", e <= 0.1, "Қателік 10%-тен үлкен болса, нәтиже тым бұлыңғыр."],
+        ["Қателік шегі 10%-дан аспайды", e <= 0.1, "Қателік 10%-дан үлкен болса, нәтиже тым бұлыңғыр."],
         ["Іріктеме бас жиынтықтан кіші", !(N > 0) || R.n < N, "Іріктеме бас жиынтыққа тең: барлығын сұраған дұрыс (толық санақ)."],
         ["Жауап беру үлесі ескерілді", rr < 1, "Бәрі жауап бермейді: тәжірибеде 50-80% деп ал."],
       ]);
@@ -333,7 +333,7 @@
       return [
         ["Бағыттаушы емес", !f.leading, "«...келісесіз бе?», «...емес пе?» жауапқа итермелейді: «қалай бағалайсыз?» деп сұра."],
         ["Бір сұрақта бір нәрсе", !f.double, "«және», «әрі» екі нәрсені біріктіреді: екі сұраққа бөл."],
-        ["Абсолют сөз жоқ", !f.absolute, "«әрқашан», «ешқашан», «барлық» орнына шкаланы қолдан."],
+        ["Үзілді-кесілді сөз жоқ", !f.absolute, "«әрқашан», «ешқашан», «барлық» орнына шкаланы қолдан."],
         ["Қос терістеу жоқ", !f.neg, "Сұрақты болымды етіп жаз."],
         ["Сұрақ белгісімен аяқталады, 20 сөзге дейін", /[?？]$/.test(q.trim()) && n > 0 && n <= 20, "Қысқа, нақты сұрақ жаз."],
       ];
@@ -391,7 +391,7 @@
       }
       root.querySelector("[data-s]").innerHTML = `n = <b>${s.n}</b>, орта = <b>${f2(s.mean)}</b>, SD = <b>${f2(s.sd)}</b>`;
       const rows = [["Мән саны (n)", s.n], ["Арифметикалық орта", f2(s.mean)], ["Медиана", f2(s.med)], ["Стандартты ауытқу (n - 1)", f2(s.sd)], ["Ең кіші / ең үлкен", `${f2(s.min)} / ${f2(s.max)}`],
-        ["Q1 / Q3", `${f2(s.q1)} / ${f2(s.q3)}`], ["IQR = Q3 - Q1", f2(s.iqr)], ["Тьюки шекаралары", `${f2(s.lo)} … ${f2(s.hi)}`], ["Шеткі мәндер", s0.out.length ? s0.out.map(f2).join(", ") + (v.rm && s !== s0 ? " (алынды)" : "") : "жоқ"]];
+        ["Q1 / Q3", `${f2(s.q1)} / ${f2(s.q3)}`], ["IQR = Q3 - Q1", f2(s.iqr)], ["Тьюки шекаралары", `${f2(s.lo)} … ${f2(s.hi)}`], ["Шеткі мәндер", s0.out.length ? s0.out.map(f2).join("; ") + (v.rm && s !== s0 ? " (алынды)" : "") : "жоқ"]];
       root.querySelector("[data-t]").innerHTML = `<table class="mk-tab"><tbody>${rows.map(([a, b]) => `<tr><th scope="row">${h.esc(a)}</th><td>${h.esc(b)}</td></tr>`).join("")}</tbody></table>`;
       root.querySelector("[data-hg]").innerHTML = s.n >= 2 && s.max > s.min ? histSvg(s, h.esc) : "";
       root.querySelector("[data-r]").innerHTML = checks(h, [
@@ -425,7 +425,7 @@
       const ad = Math.abs(R.d), size = ad < 0.2 ? "өте кіші" : ad < 0.5 ? "кіші" : ad < 0.8 ? "орташа" : "үлкен";
       root.querySelector("[data-p]").innerHTML = `Айырма: <b>${f2(R.diff)}</b> (95% сенім аралығы ${f2(R.lo)} … ${f2(R.hi)}), df = ${f2(R.df)}, Коэннің d = <b>${f2(R.d)}</b> (${size} әсер)`;
       root.querySelector("[data-i]").textContent = R.p < 0.05
-        ? `Айырма статистикалық мәнді (p < 0.05): егер шын мәнінде айырма жоқ болса, мұндай айырма сирек шығар еді. Есепте «дерек гипотезаны қолдайды» деп жаз.`
+        ? `Айырма статистикалық мәнді (p < 0,05): егер шын мәнінде айырма жоқ болса, мұндай айырма сирек шығар еді. Есепте «дерек гипотезаны қолдайды» деп жаз.`
         : `Айырма статистикалық мәнді емес: бұл әсердің жоқтығын дәлелдемейді. Мүмкін, іріктеме тым кіші.`;
       root.querySelector("[data-r]").innerHTML = checks(h, [
         ["Әр топта кемінде 10 мән", R.na >= 10 && R.nb >= 10, "Шағын іріктеме: нәтижені сақ түсіндір, шектеу ретінде жаз."],
@@ -589,8 +589,8 @@
     if (rq.q) P.push(`Зерттеу сұрағы: ${rq.q}`);
     if (hy.h1) P.push(`Гипотеза: ${hy.h1}`);
     if (sa.n) P.push(`Іріктеме көлемі: n = ${sa.n}`);
-    if (stt.n) P.push(`Статистика: n = ${stt.n}, орта = ${stt.mean}, SD = ${stt.sd}`);
-    if (tt.p != null && tt.t != null) P.push(`t-тест: ${tt.na} мен ${tt.nb} адам, орталар ${tt.ma} және ${tt.mb}, t = ${tt.t}, ${fp(tt.p)}, d = ${tt.d}`);
+    if (stt.n) P.push(`Статистика: n = ${stt.n}, орта = ${f2(stt.mean)}, SD = ${f2(stt.sd)}`);
+    if (tt.p != null && tt.t != null) P.push(`t-тест: ${tt.na} мен ${tt.nb} адам, орталар ${f2(tt.ma)} және ${f2(tt.mb)}, t = ${f2(tt.t)}, ${fp(tt.p)}, d = ${f2(tt.d)}`);
     if ((ci.list || []).length) P.push(`Дереккөздер: ${ci.list.length}`);
     root.querySelector("[data-pj]").innerHTML = P.length ? `<b>Жобаңнан (алдыңғы сабақтар):</b><ul>${P.map((x) => `<li>${h.esc(x)}</li>`).join("")}</ul>` : "Алдыңғы сабақтардың құралдарын толтырсаң, аннотацияға керек сандар осында шығады.";
     let text = "";

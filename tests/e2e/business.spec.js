@@ -25,7 +25,14 @@ test("мектептерге: ұсыныс, сандар деректен, пи�
   await expect(page.locator(".inv-stats b").nth(1)).toHaveText(String(LESSONS.length));
   await expect(page.locator(".sch-grid section")).toHaveCount(6);
   await expect(page.locator(".sch-steps li")).toHaveCount(4);
-  await expect(page.locator(".sch-plans tbody tr")).toHaveCount(6);
+  await expect(page.locator(".sch-plans tbody tr")).toHaveCount(7);
+  // тегін, бірақ бәрі тіркелусіз емес: лекция мен құралдарға мұғалім ашқан аккаунт керек; C браузерде жүрмейді
+  await expect(page.locator(".sch-plans tbody tr").nth(0)).toContainText("Тіркелусіз");
+  await expect(page.locator(".sch-plans tbody tr").nth(1)).toContainText("Мұғалім ашқан аккаунтпен");
+  for (const u of ["schools.html", "about.html", "partners.html"]) {
+    const s = fs.readFileSync(path.join(ROOT, u), "utf8").split("<footer")[0];
+    expect(s, u).not.toMatch(/Python, SQL,? (және |мен )?C[^S+\w]|IP[^.<]{0,20} жіберілмейді|анонимді|[–—]/);
+  }
   await expect(page.locator(".sch-plans tbody tr").last()).toContainText("Оқушы санына қарай, өтінім бойынша");
   await expect(page.locator(".sch-faq details")).toHaveCount(6);
   for (const h of await page.locator("#main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
@@ -53,12 +60,13 @@ test("мектептерге: өтінім - бос өріс тексеріле�
   expect(sent[0].p_message).toBe("Байланыс: +7 700 000 00 00\n9-10 сынып, 60 оқушы");
 });
 
-test("құпиялылық: жоба деп белгіленген; деректердің бес түрі, үшінші тараптар; деректер туралы сұрау бөлек түрмен жіберіледі", async ({ page }) => {
+test("құпиялылық: жоба деп белгіленген; деректердің алты түрі, үшінші тараптар; деректер туралы сұрау бөлек түрмен жіберіледі", async ({ page }) => {
   const sent = await capture(page);
   await page.goto("privacy.html");
   await expect(page.locator(".legal-status")).toContainText("Құжаттың күйі: жоба");
   await expect(page.locator(".legal-status")).toContainText("заңгер тексеруінен әлі өткен жоқ");
-  await expect(page.locator(".legal-table tbody tr")).toHaveCount(5);
+  await expect(page.locator(".legal-table tbody tr")).toHaveCount(6);
+  await expect(page.locator(".legal-table tbody tr").last()).toContainText("хэші");   // пікірдің IP хэші бір күн тұрады: supabase/platform.sql
   for (const t of ["Supabase", "GitHub Pages", "jsDelivr", "cdnjs"]) await expect(page.locator("#third + ul")).toContainText(t);
   await expect(page.locator("#main")).not.toContainText("cookie қолданамыз");
   const f = page.locator("#request .inv-form");

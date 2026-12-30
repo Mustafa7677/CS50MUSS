@@ -69,7 +69,7 @@ test("басты бет: күн сөзі шығады, «Келесі» ауыс
   await page.locator(".qt-card").screenshot({ path: test.info().outputPath("quote.png") });
   await page.goto("lectures/week-0.html");
   await page.locator(".mark-read .btn.gold").click();
-  await expect(page.locator(".bota-pop")).toContainText("Жарайсыз!");
+  await expect(page.locator(".bota-pop")).toContainText("Жарайсың!");
   expect(errs).toEqual([]);
 });
 
