@@ -409,3 +409,26 @@ test("«Иә» деген кілтті алдымен бұлт тексеред�
     await c.close();
   }
 });
+
+test("«Менің оқуым» бетіндегі файл: уланғаны да, біреудікі де сұрақсыз прогрестің орнына жазылмайды", async ({ browser }) => {
+  const L = "ao17-foundation.m01.l01", own = JSON.stringify({ v: 1, lessons: { [L]: { ex: {}, reflect: {}, score: 90 } } });
+  const c = await browser.newContext(); await blockFonts(c);
+  const p = await c.newPage(); let yes = false; const asked = [], errs = [];
+  p.on("pageerror", (e) => errs.push(e.message)); p.on("dialog", (d) => { asked.push(d.message()); return yes ? d.accept() : d.dismiss(); });
+  await p.goto("about.html"); await put(p, { "cs50kz:academy": own });
+  await p.goto("academy/study.html");
+  const file = { name: "k.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ao17: 1, academy: JSON.stringify({ v: 1, lessons: { "ao17-foundation.m01.l02": { score: 50, seen: BAD, ex: { "code:0": { ok: true, tries: BAD } } }, [BAD]: { score: 1 } } }),
+    tutor: JSON.stringify({ v: 1, skills: { "py.loops": { title: BAD, url: "javascript:window.__x=1", tries: ["1", BAD], n: 1, ok: 1, last: 1 }, [BAD]: { tries: [], n: 1, ok: 1 } }, mistakes: [], review: {}, log: [] }) })) };
+  await p.setInputFiles("#st-import", file);
+  await expect(p.locator("#st-msg")).toHaveText("Ештеңе өзгерген жоқ.");
+  expect(asked).toHaveLength(1); expect(asked[0]).toContain("Файл өзіңдікі болса ғана келіс");
+  expect(await p.evaluate(() => localStorage.getItem("cs50kz:academy"))).toBe(own);
+  yes = true;
+  await p.setInputFiles("#st-import", file);
+  await expect(p.locator("#st-msg")).toHaveText("Прогресс жүктелді.");
+  expect(await p.evaluate(() => JSON.parse(localStorage.getItem("cs50kz:academy")).lessons)).toEqual({ "ao17-foundation.m01.l02": { score: 50, ex: { "code:0": { ok: true } }, reflect: {} } });
+  expect(await p.locator('a[href^="javascript:"]').count()).toBe(0);
+  await clean(p, ["academy/study.html"]);
+  expect(errs).toEqual([]);
+  await c.close();
+});

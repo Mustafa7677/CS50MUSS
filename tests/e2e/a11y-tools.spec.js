@@ -512,7 +512,7 @@ test("құралдардың түсі мен рөлі екі тақырыпта 
     if (u === "business/b11") for (const x of await t.locator("textarea").all()) await x.fill("Бірінші жол\nекінші жол\nүшінші жол");
     if (u === "qa/q02") await t.locator(".qa-seg").first().click();
     if (u === "waves/w02") await t.locator("[data-goal]").evaluate((e) => { e.textContent = "Мақсатқа жеттің ✓"; });
-    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));   // түс ауысып жатқанда емес, орныққанда өлшенеді
+    await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline && Number.isFinite(a.effect && a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]));   // түс ауысып жатқанда емес, орныққанда өлшенеді
     await addAxe(page);
     const v = await page.evaluate(async () => (await window.axe.run(".mk-app", { resultTypes: ["violations"] })).violations.filter((x) => /serious|critical/.test(x.impact)).map((x) => `${x.id}: ${x.nodes[0].target}`));
     bad.push(...v.map((x) => `${u} ${theme} ${x}`));

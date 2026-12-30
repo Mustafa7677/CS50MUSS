@@ -453,7 +453,7 @@
             return `<details class="ao-group" data-group="${esc(gr.key)}"${A.open.has("g|" + cid + "|" + gr.key) ? " open" : ""}>
               <summary><b>${esc(gr.title)}</b><small>${gr.pages.length} бет · ${st}</small></summary>
               <div class="ao-group-acts"><label>Бүкіл топ<select data-gstate aria-label="${esc(gr.title)}: бүкіл топ"><option value="inherit">Курс бойынша</option><option value="open">Ашық</option><option value="closed">Жабық</option></select></label>
-                <button class="btn ghost" type="button" data-gsave="${cid}|${gi}">Топқа қолдану</button></div>
+                <button class="btn ghost" type="button" data-gsave="${esc(cid)}|${gi}">Топқа қолдану</button></div>
               <ul class="ao-pages">${gr.pages.map((p) => {
                 const pg = g["page:" + p.path];
                 const v = pg ? (pg.open ? "open" : "closed") : "inherit";

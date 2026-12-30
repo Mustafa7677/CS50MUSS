@@ -51,7 +51,8 @@
   function app(root) {
     const D = window.CS50KZ_EN_SKILLS;
     if (!D) { root.innerHTML = '<p class="sk-note">Дерек жүктелмеді. Бетті жаңартыңыз.</p>'; return; }
-    const st = get(KEY, {}) || {};
+    let st = get(KEY, {});
+    if (!st || typeof st !== "object" || Array.isArray(st)) st = {};   // бүлінген мән бетті құлатпасын
     LV.forEach((l) => { const x = st[l]; if (!x || typeof x !== "object") { delete st[l]; return; } x.read = Math.min(100, +x.read || 0); ["dict", "speak"].forEach((k) => { if (x[k] && !Array.isArray(x[k])) x[k] = []; }); });   // бүлінген жазба бетке сан болып қана шығады
     const place = get("cs50kz:en:placement", null);
     let lv = get(KEY + ":lv", null) || (place && LV[place.rec]) || "A0";

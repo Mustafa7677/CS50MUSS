@@ -109,7 +109,7 @@ test("AO17Results: дерек қатаң оқылады; пилот есебі -
   expect(lines[3].startsWith('"\'=HYPERLINK(""x"")";0;')).toBe(true);
 });
 
-function mockPlatform(context, members) {
+function mockPlatform(context, members, pages = []) {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const user = { id: "u-admin", aud: "authenticated", role: "authenticated", email: "mustafa_admin@admin.ao17.local", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
@@ -124,7 +124,8 @@ function mockPlatform(context, members) {
       if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
       const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: CORS, body: JSON.stringify(body) });
       if (p.endsWith("/rest/v1/ao_profiles")) return json([{ id: user.id, email: user.email, display_name: "Әкімші", role: "admin", must_change_password: false }]);
-      if (p.endsWith("/rest/v1/ao_pages") || p.endsWith("/rest/v1/ao_grants") || p.endsWith("/rest/v1/ao_progress")) return json([]);
+      if (p.endsWith("/rest/v1/ao_pages")) return json(pages);
+      if (p.endsWith("/rest/v1/ao_grants") || p.endsWith("/rest/v1/ao_progress")) return json([]);
       if (p.endsWith("/rest/v1/rpc/ao_admin_overview")) return json([klass]);
       if (p.endsWith("/rest/v1/rpc/ao_admin_members")) return json(members);
       if (p.includes("/auth/v1/token")) return json(session);
@@ -166,6 +167,24 @@ test("мұғалім панелі: «Нәтижелер» - сынып кест�
   const v = await page.evaluate(async () => (await axe.run(document.getElementById("main"), { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations
     .filter((x) => ["serious", "critical"].includes(x.impact)).map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0].html.slice(0, 140)})`));
   expect(v).toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+test("мұғалім панелі: оқушыдан не каталогтан келген бөтен мәтін бетке HTML болып түспейді (мазмұн, оқушылар, нәтижелер)", async ({ page, context }) => {
+  await blockFonts(context);
+  const errs = collectErrors(page), BAD = `"'><img src=x data-pwn>`;
+  const snap = { v: 1, n: BAD, d: { "ao17cs:exam": { p1: { best: BAD, last: BAD, first: BAD, runs: BAD }, [BAD]: { best: 1 } }, "cs50kz:exam": { best: BAD }, ["cs50kz:exam:" + BAD]: { best: BAD },
+    "cs50kz:progress": { read: { [BAD]: 1 }, quiz: { [BAD]: { best: BAD, total: BAD } } }, "cs50kz:academy": { lessons: { [BAD]: { mastered: 1 } } } }, a: { [BAD]: BAD } };
+  await mockPlatform(context, [{ user_id: "s1", email: "a@b.kz", display_name: "Ару" + BAD, joined_at: BAD, updated_at: BAD, summary: { [BAD]: BAD }, snapshot: snap }],
+    [{ path: "academy/m01/" + BAD, title: BAD, course: BAD, sort: 1 }, { path: "academy/m01/l01.html", title: BAD, course: "ao17", sort: 2 }]);
+  await page.goto("admin.html");
+  await page.locator('[data-class="c1"]').click();
+  for (const t of await page.locator("[data-t]").all()) {
+    await t.click();
+    await page.waitForTimeout(250);
+    for (const b of await page.locator("[data-open]").all()) await b.click();
+    expect(await page.locator("[data-pwn]").count(), await t.getAttribute("data-t")).toBe(0);
+  }
   expect(errs).toEqual([]);
 });
 

@@ -1224,16 +1224,29 @@
    * ===================================================================== */
   var PLAN = function () { return window.CS50KZ_MATH_PLAN || null; };
   var DATA_LOADED = {};
+  /* main.js ортақ жүктегішін DOMContentLoaded кезінде жариялайды, ал бұл файл (defer) одан сәл бұрын іске қосылады: соны күтеміз */
+  function shared() {
+    return new Promise(function (ok) {
+      var done = function () { ok(K().loadScript || null); };
+      if (K().loadScript || document.readyState === "complete") return done();
+      document.addEventListener("DOMContentLoaded", done); window.addEventListener("load", done);
+    });
+  }
   function loadData(kind, slug) { /* kind: formulas | terms | problems | exam */
     var k = kind + ":" + slug;
     if (DATA_LOADED[k]) return DATA_LOADED[k];
-    DATA_LOADED[k] = new Promise(function (resolve) {
-      var s = document.createElement("script");
-      s.src = ROOT() + "assets/data/math-" + kind + "-" + slug + ".js";
-      s.onload = function () { resolve(true); };
-      s.onerror = function () { resolve(false); };
-      document.head.appendChild(s);
-    });
+    var rel = "assets/data/math-" + kind + "-" + slug + ".js";
+    /* жарияланған сайтта бұл файлдар жабық: ортақ жүктегіш (main.js) оларды кірген аккаунттың рұқсатымен алады */
+    DATA_LOADED[k] = shared().then(function (load) {
+      if (load) return load(rel).then(function () { return true; }, function () { return false; });
+      return new Promise(function (resolve) {
+        var s = document.createElement("script");
+        s.src = ROOT() + rel;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
+      });
+    }).then(function (ok) { if (!ok) delete DATA_LOADED[k]; return ok; });   /* желі үзілсе, келесі сұрауда қайта жүктеледі */
     return DATA_LOADED[k];
   }
   var _root = null;

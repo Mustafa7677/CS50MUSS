@@ -102,6 +102,15 @@ test("кірген оқушы: жабық сабақтар, формат ойы�
     await expect(page.locator("[data-wl-box]"), u).toHaveText(/\S[\s\S]{30,}/, { timeout: 20_000 });
     await expect(page.locator("[data-wl-box] [role=alert]"), u).toHaveCount(0);
   }
+  for (const [u, n] of [["math/formulas.html", 800], ["math/glossary.html", 900]]) {   // дерегі скриптпен, пәні бойынша бөлек файлдардан келетін беттер
+    await page.goto(BASE + u);
+    await expect(page.locator(".mx-count"), u).toHaveText(/: [1-9]\d{2,}/, { timeout: 30_000 });
+    expect(+(await page.locator(".mx-count").textContent()).replace(/\D/g, ""), u).toBeGreaterThan(n);
+  }
+  await page.goto(BASE + "games.html");
+  await page.locator("button", { hasText: "Word Match" }).first().click();
+  await page.locator("button:visible", { hasText: "Бастау" }).first().click();
+  await expect.poll(() => page.evaluate(() => Object.keys(window.CS50KZ_EN_VOCAB || {}).length), { timeout: 20_000 }).toBe(6);   // деңгейлердің сөздігі, қосалқы шағын қор емес
   for (const u of ["python/lectures/week-1.html", "lectures/week-1.html", "practice.html", "exam.html", "glossary.html", "flashcards.html"]) {
     await page.goto(BASE + u);
     await expect(page.locator("h1").first(), u).toBeVisible({ timeout: 20_000 });

@@ -74,6 +74,9 @@
       if (!window.AO17Shape) await window.CS50KZ.loadScript("assets/js/ao-shape.js").catch(() => { throw new Error("тексеру файлы жүктелмеді, интернетті тексер"); });
       const A = d.academy ? window.AO17Shape.academy(JSON.parse(d.academy)) : null;   // пішінге сай келмеген өрістер алынбайды
       if (d.academy && !A) throw new Error("файлдағы CS Universe прогресі бүлінген");
+      // Импорт біріктірмейді, орнына жазады: мұнда прогресс бар болса, алдымен сұраймыз (файл басқаныкі не ескі болуы мүмкін)
+      const has = localStorage.getItem("cs50kz:academy") || Object.keys(JSON.parse(T.exportJSON()).skills || {}).length;
+      if (has && !confirm("Файлдағы прогресс пен кодтар осы құрылғыдағы CS Universe және зертхана прогресінің орнына жазылады. Файл өзіңдікі болса ғана келіс.")) { msg.textContent = "Ештеңе өзгерген жоқ."; e.target.value = ""; return; }
       if (d.tutor) T.importJSON(d.tutor);
       if (A) localStorage.setItem("cs50kz:academy", JSON.stringify(A));
       msg.textContent = "Прогресс жүктелді."; render();

@@ -436,9 +436,10 @@
     const labOf = (id) => (id === "ai" ? "AI" : id.replace(/^.*week-/, ""));
     const rawSum = (st) => ((st.raw || st).summary) || {};
     const rawR = (st, c) => String(c === "x" ? rawSum(st).r || "" : (((rawSum(st).c || {})[c]) || {}).r || "");
+    const okNums = (d) => { const x = window.AO17Shape && window.AO17Shape.row({ ...d, n: "-" }); return x ? { t: x.t, s: x.s, a: x.a, e: x.e } : {}; };   // кестеге «NaN%» шықпасын
     const okQ = (q) => (window.AO17Shape ? window.AO17Shape.quizzes(q) : String(q || ""));   // жол оқушының құрылғысынан келген
     const rawQ = (st, c) => okQ(c === "x" ? rawSum(st).q : (((rawSum(st).c || {})[c]) || {}).q);
-    const adapt = (v) => ({ ...v, students: (v.students || []).map((st) => ({ ...st, raw: st.raw || st, summary: { ...rawSum(st), r: rawR(st, vcourse).padEnd(ORDER.length, "0").slice(0, ORDER.length), q: rawQ(st, vcourse) } })) });
+    const adapt = (v) => ({ ...v, students: (v.students || []).map((st) => ({ ...st, raw: st.raw || st, summary: { ...rawSum(st), ...okNums(rawSum(st)), r: rawR(st, vcourse).padEnd(ORDER.length, "0").slice(0, ORDER.length), q: rawQ(st, vcourse) } })) });
     const lecCourse = (lec) => (String(lec).includes(":") ? String(lec).split(":")[0] : "x");
     const doneBy = (st, lec) => { const c = lecCourse(lec), i = idsOf(c).indexOf(lec); return i >= 0 && rawR(st, c)[i] === "1"; };
     const start = () => {

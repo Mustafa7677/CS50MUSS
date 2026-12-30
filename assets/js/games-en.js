@@ -67,7 +67,9 @@
       let left = files.length;
       if (!left) return resolve();
       const done = () => { if (--left <= 0) resolve(); };
-      files.forEach((src) => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.head.appendChild(s); });
+      // жарияланған сайтта бұл файлдар жабық: ортақ жүктегіш (main.js) оларды кірген аккаунттың рұқсатымен алады
+      const get = (window.CS50KZ || {}).loadScript;
+      files.forEach((src) => { if (get) { get(src).then(done, done); return; } const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.head.appendChild(s); });
       setTimeout(resolve, 5000);
     });
     return loadP;

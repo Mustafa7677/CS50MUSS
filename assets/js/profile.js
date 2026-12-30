@@ -495,7 +495,7 @@
         res.className = "pf-result ok";
         res.innerHTML = `<b>Прогресс біріктірілді.</b> ` + (r.w ? "Академиялардағы қанаттар, тесттер мен карточкалар қосылды. " : "") +
           (r.n ? `Лекция: ${+r.after.read}/12${d("read") ? ` (+${d("read")})` : ""} · тапсырма: ${+r.after.tasks}${d("tasks") ? ` (+${d("tasks")})` : ""}` +
-            (r.after.exam != null ? ` · емтихан: ${+r.after.exam}%` : "") : r.w ? "" : "Жаңа дерек жоқ: бұл құрылғыда бәрі бар екен.") +
+            (r.after.exam != null ? ` · емтихан: ${+r.after.exam}%` : "") : r.w ? "" : r.ask && r.ask.code ? "Кодта жаңадан тек бағдарламалар бар." : "Жаңа дерек жоқ: бұл құрылғыда бәрі бар екен.") +
           (r.from.n ? `<br><small>Оқушы: ${esc(r.from.n)} · ID ${esc(r.from.id || "-")}</small>` : "");
         el.querySelector(".pf-in").value = "";
         K.celebrate && (r.n || r.w) && K.celebrate();

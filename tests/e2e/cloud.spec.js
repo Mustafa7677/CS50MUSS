@@ -68,7 +68,25 @@ test("мұғалім сыныбы, екі құрылғы, автоматты с�
   await C.click(".pf-yes");
   await expect(C.locator(".cl-cred")).toBeVisible();
   expect(await C.evaluate(() => CS50KZ.profile().id)).toBe(id);
-  for (const p of [T, A, B, C]) expect(p.errs).toEqual([]);
+
+  // Прогресс кодымен: «Иә» дегенше құрылғы бөлек, содан кейін сол ID, сол бұлт, сол сынып
+  await A.goto("profile.html");
+  await A.click(".pf-make");
+  await expect(A.locator(".pf-code")).toHaveText(/^KZP1\./);
+  const D = await mk({ viewport: { width: 390, height: 800 } });
+  await D.goto("profile.html#import=" + (await A.locator(".pf-code").innerText()).trim());
+  await expect(D.locator(".pf-ask")).toContainText("Осы құрылғы бұлтқа қосылсын ба?");
+  expect(await D.evaluate(() => localStorage.getItem("cs50kz:cloud"))).toBeNull();
+  await D.click(".pf-yes");
+  await expect(D.locator(".pf-result")).toContainText("Енді ID-ің: " + id + ". Бұлт қосылды.");
+  await expect(D.locator(".cl-class")).toContainText("10А информатика");
+  expect(await D.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("cs50kz:progress")).read).length)).toBe(4);
+  // Бұлтта жоқ ID мен кілт: бұлт танымайды, кіру кодың орнында қалады
+  const fake = "KZP1.j" + Buffer.from(JSON.stringify({ v: 1, id: "KZ-ZZZZ-ZZZZ", n: "", c: { s: "AAAAAAAA" }, d: {} })).toString("base64url");
+  await D.fill(".pf-in", fake); await D.click(".pf-import"); await D.click(".pf-yes");
+  await expect(D.locator(".pf-result")).toContainText("Кодтағы кіру кілтін бұлт танымады");
+  expect(await D.evaluate(() => [CS50KZ.profile().id, JSON.parse(localStorage.getItem("cs50kz:cloud")).secret])).toEqual([id, secret]);
+  for (const p of [T, A, B, C, D]) expect(p.errs).toEqual([]);
 });
 
 test("оқушы мұғалімнің сілтемесі арқылы бір қадаммен сыныпқа қосылады", async ({ browser }) => {
