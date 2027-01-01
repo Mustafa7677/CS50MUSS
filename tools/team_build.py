@@ -123,6 +123,34 @@ def shell(prefix, title, desc, main, scripts=""):
 """
 
 
+# ---------- team.html: «Бүгінгі AO17» ----------
+# Сандар - <!--n:КІЛТ--> белгілері: tools/build.py (flat_stats) толтырады, қолмен жазылмайды.
+TODAY_NUMS = [("academies", "академия"), ("fmt_lessons", "сегіз форматты сабақ"), ("lect", "курс лекциясы"), ("tasks", "автотексерілетін тапсырма")]
+# Жаңа бөлімдер: кім қайсысын жасағаны бөлек жазылмаған, сондықтан команданың ортақ ісі деп көрсетіледі.
+TODAY_NEW = [
+    ("Оқушыға", [("formats.html", "Бір сабақ - сегіз қанат", "Бір тақырып фильм, аудио, комикс, ойын не мәтін түрінде."),
+                 ("robot.html", "Робот полигоны", "Виртуал роботты Python-мен басқару, 12 миссия."),
+                 ("olimp.html", "Олимпиадаға дайындық", "Үш деңгейдегі түпнұсқа есептер, автотексеру."),
+                 ("academy/ailit/index.html", "ЖИ сауаттылығы", "ЖИ-ді түсініп, қауіпсіз қолдану."),
+                 ("kodpen.html", "Кодпен қазақша", "IT терминдері қазақша, орысша, ағылшынша.")]),
+    ("Мұғалім мен ата-анаға", [("komekshi.html", "Мұғалімнің көмекшісі", "Сабақ жоспары, жұмыс парағы, бақылау жұмысы."),
+                              ("ata-ana.html", "Ата-анаға апталық есеп", "Баланың аптасы бір сілтемеде не QR-да.")]),
+    ("Баршаға қолжетімді", [("auyl.html", "Ауыл режимі", "Интернеті жоқ сыныпқа арналған сабақ."),
+                            ("accessibility.html", "Қолжетімділік", "Экран оқу құралы, жоғары контраст, оқуға жеңіл мәтін.")]),
+]
+
+
+def today():
+    nums = "".join(f'<li><b><!--n:{k}-->0<!--/n--></b><span>{E(t)}</span></li>' for k, t in TODAY_NUMS)
+    cols = "".join(f'<div><h3>{E(h)}</h3><ul>' + "".join(f'<li><a href="{u}">{E(t)}</a><p>{E(d)}</p></li>' for u, t, d in items) + "</ul></div>" for h, items in TODAY_NEW)
+    return f"""    <section class="tm-sec tm-now" id="today" aria-labelledby="tw-h" data-reveal>
+      <h2 id="tw-h">Бесеуі бірге не салды</h2>
+      <p class="tn-lead">2026 жылдың соңындағы AO17. Төмендегі бөлімдер - бес автордың ортақ ісі.</p>
+      <ul class="tn-nums" aria-label="Платформа санмен">{nums}</ul>
+      <div class="tn-new">{cols}</div>
+    </section>"""
+
+
 # ---------- team.html ----------
 def film_shots(prefix):
     g = "assets/img/team/group-hd.jpg"
@@ -228,7 +256,7 @@ def team_page():
     </div>
       <div class="tmx-ui">
         <div class="tmx-cap" aria-live="polite"><p class="tmx-k"></p><h2 class="tmx-n"></h2><p class="tmx-r"></p><p class="tmx-t"></p><p class="tmx-a"><a class="tmx-go" href="#">Жеке беті</a><a class="tmx-film" href="#">Фильмдегі сахнасы</a></p></div>
-        <div class="tmx-work" aria-hidden="true"><iframe data-src="index.html?nofilm" data-anchor="academies" title="AO17 басты беті" tabindex="-1" loading="lazy"></iframe><span class="tmx-work-l">Тірі AO17 беті · фотодағы ноутбук статикалық</span></div>
+        <div class="tmx-work" aria-hidden="true"><iframe data-src="index.html?nofilm" data-anchor="academies-all" title="AO17 басты беті" tabindex="-1" loading="lazy"></iframe><span class="tmx-work-l">Тірі AO17 беті · фотодағы ноутбук статикалық</span></div>
         <div class="tmx-side">{orbit("tmx-orb", "", False)}<button type="button" class="tmx-replay">Басынан</button><a class="tmx-skip" href="#uyq-h">Өткізу: бес автор</a></div>
         <div class="tmx-nav"><button type="button" class="tmx-prev" aria-label="Алдыңғы">&#8592;</button><span class="tmx-hint">Скролл - уақыт · сүйреу - кеңістік</span><button type="button" class="tmx-next" aria-label="Келесі">&#8594;</button></div>
         <span class="tmx-bar" aria-hidden="true"><i></i></span>
@@ -250,6 +278,8 @@ def team_page():
 
     <div class="orn" data-scrub="through" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMid meet"><path class="orn-l" pathLength="1" d="M520 40H40M680 40H1160"/><path class="orn-h" pathLength="1" d="M600 58V40C600 22 584 12 570 18C556 24 558 44 572 44C582 44 584 32 576 30M600 40C600 22 616 12 630 18C644 24 642 44 628 44C618 44 616 32 624 30"/><path class="orn-h" pathLength="1" d="M520 40C536 40 540 30 532 26M680 40C664 40 660 30 668 26M40 40l-14-10M40 40l-14 10M1160 40l14-10M1160 40l14 10"/><path class="orn-d" d="M600 62l6 6-6 6-6-6z"/></svg></div>
 
+{today()}
+
     <section class="tm-sec tm-seal" aria-labelledby="tn-h" data-reveal>
       <img class="tm-seal-img" src="assets/img/seal.svg" alt="" width="132" height="132">
       <div class="tm-seal-tx">
@@ -269,8 +299,10 @@ def stats():
     import guide_build   # noqa: E402
     G = guide_build.load()
     math = [f for f in glob.glob(str(ROOT / "math/lectures/*.html")) if "<!-- soon -->" not in Path(f).read_text(encoding="utf-8")]
-    return [(len(G), "оқулық сабағы", "SAT және IELTS: нөлден дайындық курсы"),
-            (sum(len(L["practice"]) + len(L["mastery"]) for L in G), "тексерілетін жаттығу", "оқулықтағы әр жаттығудың жауабы мен түсіндірмесі"),
+    en = [f for f in glob.glob(str(ROOT / "en/lectures/*.html")) if "<!-- soon -->" not in Path(f).read_text(encoding="utf-8")]
+    ex = sum(len(L["practice"]) + len(L["mastery"]) for L in G)
+    return [(len(en), "ағылшын сабағы", "A0-ден C1-ге дейін, алты деңгей"),
+            (len(G), "SAT және IELTS сабағы", f"нөлден дайындық оқулығы, {ex} тексерілетін жаттығу"),
             (len(math), "математика сабағы", "25 пәннің дайын сабақтары"),
             (len(glob.glob(str(ROOT / "tests/e2e/*.spec.js"))), "браузерлік тест файлы", "әр жариялау алдында іске қосылады")]
 
@@ -286,7 +318,7 @@ def signature(m, prefix):
     if sig == "palette":
         sw = [("#120d0a", "Сия"), ("#7a1f2b", "Бордо"), ("#8a6634", "Қола"), ("#d9b468", "Алтын"), ("#efe6d3", "Киіз")]
         cols = "".join(f'<li style="--c:{c};--i:{i}"><i></i><b>{n}</b><code>{c}</code></li>' for i, (c, n) in enumerate(sw))
-        return ("Сайттың бес негізгі түсі және Алаш мөрі: барлық бет осы палитрадан құралады.",
+        return ("Сайттың бес негізгі түсі және Алаш мөрі: Алаш стиліндегі беттер осы палитрадан құралады.",
                 f'<div class="sg sg-pal"><ul class="sg-sw" aria-label="Палитра">{cols}</ul>'
                 f'<img class="sg-seal" src="{prefix}assets/img/seal.svg" alt="AO17 мөрі" width="160" height="160"></div>')
     if sig == "bota":

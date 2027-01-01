@@ -79,6 +79,21 @@ test("жеке беттер: рөл, жас, қолтаңба, нақты сіл
   expect(fs.readFileSync(path.join(ROOT, "assets/js/rl-mathexpr.js"), "utf8")).toContain((await page.locator(".sg-ln").nth(1).textContent()).trim());
 });
 
+test("«Бесеуі бірге не салды»: сандар сайттың ортақ санағымен бірдей, сілтемелер бар беттерге апарады", async ({ page }) => {
+  const nums = (f) => Object.fromEntries([...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/<!--n:(\w+)-->(\d+)<!--\/n-->/g)].map((x) => [x[1], x[2]]));
+  const team = nums("team.html"), site = nums("platform.html");
+  expect(Object.keys(team).sort()).toEqual(["academies", "fmt_lessons", "lect", "tasks"]);
+  for (const [k, v] of Object.entries(team)) expect(v, k).toBe(site[k]);
+  await page.goto("team.html");
+  await expect(page.locator("#today .tn-nums li")).toHaveCount(4);
+  const hrefs = await page.locator("#today .tn-new a").evaluateAll((a) => a.map((e) => e.getAttribute("href")));
+  expect(hrefs.length).toBeGreaterThan(5);
+  for (const h of hrefs) expect(fs.existsSync(path.join(ROOT, h)), h).toBe(true);
+  // ноутбук сахнасындағы якорь басты бетте шынымен бар
+  const anchor = await page.locator(".tmx-work iframe").getAttribute("data-anchor");
+  expect(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")).toContain(`id="${anchor}"`);
+});
+
 test("фото - басты кейіпкер: топ фотосы толық (кесілмейді), шаңырақ - бес түйінді навигация; галерея Sagid-ке жетеді", async ({ page }) => {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h });
